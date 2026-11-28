@@ -45,8 +45,9 @@ name: deploy
 # The one issue this workflow files: `deploy run failed`, under the `deploy`
 # label, kept by the `report` job (below). A red scheduled or dispatched run
 # opens it, or comments on it, reopening it when closed; the first green run
-# of those two kinds closes it with a line linking that run. Only a first
-# attempt counts; a re-run, a push, a hand dispatch and a pull request file
+# of those two kinds closes it with a line linking that run. A first
+# attempt counts, and so does a rerun that built other than the lock (Q480
+# on #482); a full rerun, a push, a hand dispatch and a pull request file
 # nothing (#117).
 on:
   push:
@@ -450,10 +451,12 @@ jobs:
   # typed here, so there is one copy of it (s24, 2026-09-17).
   #
   # Only a first attempt's deploy of a push, a schedule or a dispatch is
-  # announced: not a `workflow_dispatch` preview, not a re-run, which deploys
-  # what an earlier attempt or the lock already put live (Q479 on #482). And a notification must never fail a
-  # deploy: the job may fail without failing the run, and the step exits 0
-  # whatever Bing answers, printing the status for the log to keep.
+  # announced: not a `workflow_dispatch` preview, and not a rerun, even one
+  # that puts new data live, since the next deploy, or Bing's own read of the
+  # sitemap, carries those addresses (Q479 on #482). And a notification must
+  # never fail a deploy: the job may fail without failing the run, and the
+  # step exits 0 whatever Bing answers, printing the status for the log to
+  # keep.
   indexnow:
     needs: [build, deploy]
     if: |
@@ -499,9 +502,9 @@ jobs:
   # A scheduled or dispatched deploy has nobody at the other end, so its red
   # keeps one issue, `deploy run failed`, and its first green closes it, with
   # a line linking the run (#117, decisions 3 to 6 and 13). A push, a hand
-  # dispatch, a full re-run and a pull request have a person watching: they
-  # keep nothing, and a push's or a full re-run's green proves nothing about
-  # the daily page, since both build against data.lock's data. A re-run of the
+  # dispatch, a full rerun and a pull request have a person watching: they
+  # keep nothing, and a push's or a full rerun's green proves nothing about
+  # the daily page, since both build against data.lock's data. A rerun of the
   # failed jobs that deploys the first attempt's newest data does keep it, so
   # the alarm that attempt raised closes when its data goes live (Q480 on
   # #482). IndexNow is not among the needs: it cannot redden the run, so it

@@ -311,8 +311,8 @@ click on the tracker link. Answers never leave the device.
   fails the deploy (#110, #199). Beside the build, the audit job reads the
   site's lockfile: an advisory reddens the run, never holds the deploy; only
   `report` waits on it, and runs whatever its result. `report` runs last, on
-  a scheduled or dispatched run's first attempt, after every other job but
-  IndexNow: a red keeps one issue, `deploy run failed`, and the
+  a scheduled or dispatched run's first attempt, or a rerun that built other
+  than the lock, after every other job but IndexNow: a red keeps one issue, `deploy run failed`, and the
   first green closes it, through the data package's kept-issue CLI built from
   the commit `data.lock` names (#117). Both workflows run on a named image,
   `ubuntu-26.04`, never `-latest` (#24).

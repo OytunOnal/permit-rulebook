@@ -18,7 +18,7 @@ const runsRunModule = (step: string): boolean => /\bscripts\/data-lock-run\/data
  *
  * A workflow that says `actions/checkout@v4` runs whatever that tag points at
  * today; a workflow with repository-wide write runs every step with it. And a
- * site whose sibling floats cannot rebuild its own past: re-running the last
+ * site whose sibling floats cannot rebuild its own past: rerunning the last
  * green deploy tested old site code against new data and failed.
  */
 
@@ -124,13 +124,10 @@ function expectNode22BeforeRunModule(): void {
 
 /**
  * The lock names what was deployed, whichever attempt deployed it (Q478 on
- * #482). A full rerun builds the lock's own commit, because data-commit
- * chooses the newest data on a first attempt only; a rerun of the failed jobs
- * keeps data-commit's and build's outputs from the attempt that built, and
- * deploys what that attempt built. So pin keys on what was built against the
- * lock, never on the attempt.
+ * #482); why a full rerun and a rerun of the failed jobs need no attempt
+ * gate is the comment above the pin job.
  */
-function expectLockFollowsWhatDeployed(): void {
+function expectLockFollowsWhatWasDeployed(): void {
   // data-commit's choice of the data commit reads the attempt; what it
   // makes of it is the run module's, run by `tests/data-commit.test.ts`.
   expect(pages).toContain("RUN_ATTEMPT: ${{ github.run_attempt }}");
@@ -196,7 +193,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
 
   it("every job that runs the run module sets up node 22 first, at the workflow's one pinned setup-node", expectNode22BeforeRunModule);
 
-  it("the two newest-data triggers advance the lock to what was built, on whichever attempt deployed it", expectLockFollowsWhatDeployed);
+  it("the two newest-data triggers advance the lock to what was built, on whichever attempt deployed it", expectLockFollowsWhatWasDeployed);
 
   it("the pin job writes the lock with the run module's pin-built alone, then commits and pushes it in shell", expectPinByPinBuiltThenCommitInShell);
 });
@@ -275,10 +272,8 @@ describe("a red deploy nobody watches keeps deploy run failed", () => {
   it("report runs whatever their result, on a scheduled or dispatched run's first attempt or an attempt that built other than the lock", () => {
     // `always()`: a red or cancelled job is what the report is there to say.
     // The exact string, since any other way to name an event could widen the
-    // set past those two. A full rerun builds against data.lock's old data
-    // and has a person watching, so it keeps nothing; a rerun of the failed
-    // jobs that deploys the first attempt's newest data closes what that
-    // attempt opened (Q480 on #482).
+    // set past those two. Which reruns keep the issue, and why, is the
+    // comment above the report job (Q480 on #482).
     expect(jobConditionOf(report)).toBe(
       "always() && (github.run_attempt == 1 || needs.build.outputs.built != needs.data-commit.outputs.locked) && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')",
     );
