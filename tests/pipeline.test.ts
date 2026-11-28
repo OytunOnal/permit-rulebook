@@ -123,22 +123,23 @@ function expectNode22BeforeRunModule(): void {
 }
 
 /**
- * A rerun keeps the event name of the run it repeats. A re-run schedule would
- * therefore build against today's data and pin it — the float this lock
- * exists to end, on the trigger that fires every day (Spec review,
- * 2026-09-08).
+ * The lock names what was deployed, whichever attempt deployed it (Q478 on
+ * #482). A full rerun builds the lock's own commit, because data-commit
+ * chooses the newest data on a first attempt only; a rerun of the failed jobs
+ * keeps data-commit's and build's outputs from the attempt that built, and
+ * deploys what that attempt built. So pin keys on what was built against the
+ * lock, never on the attempt.
  */
-function expectOnlyFirstAttemptAdvancesLock(): void {
+function expectLockFollowsWhatDeployed(): void {
   // data-commit's choice of the data commit reads the attempt; what it
   // makes of it is the run module's, run by `tests/data-commit.test.ts`.
   expect(pages).toContain("RUN_ATTEMPT: ${{ github.run_attempt }}");
-  // And so does the job that writes it back.
   const job = (name: string) => pages.slice(pages.indexOf(`${LF}  ${name}:`));
   const pin = job("pin").slice(0, job("pin").indexOf(`${LF}  deploy:`));
   expect(pin, "no job writes the lock back").not.toBe("");
-  expect(pin).toContain("github.run_attempt == 1");
-  expect(pin).toContain("github.event_name == 'schedule' || github.event_name == 'repository_dispatch'");
-  expect(pin).toContain("needs.build.outputs.built != needs.data-commit.outputs.locked");
+  expect(jobConditionOf(pin)).toBe(
+    "(github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && needs.build.outputs.built != needs.data-commit.outputs.locked",
+  );
   // It is the only job with a write token, and the build has none.
   expect(pin).toContain("permissions:");
   expect(pin).toContain("contents: write");
@@ -195,7 +196,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
 
   it("every job that runs the run module sets up node 22 first, at the workflow's one pinned setup-node", expectNode22BeforeRunModule);
 
-  it("only a first attempt of the two newest-data triggers may advance the lock", expectOnlyFirstAttemptAdvancesLock);
+  it("the two newest-data triggers advance the lock to what was built, on whichever attempt deployed it", expectLockFollowsWhatDeployed);
 
   it("the pin job writes the lock with the run module's pin-built alone, then commits and pushes it in shell", expectPinByPinBuiltThenCommitInShell);
 });
@@ -236,8 +237,9 @@ function expectReportBuildsFromLockedCommit(): void {
   const lockSteps = steps.filter((step) => /^ {8}id: lock$/m.test(step));
   expect(lockSteps, "report has no step, or more than one, with id: lock").toHaveLength(1);
   expect(stepRunLineOf(lockSteps[0]!)).toBe("node scripts/data-lock-run/data-lock-run.mjs read-locked-commit");
-  // Never the run's own data checkout, never a dispatch's sha.
-  expect(report).not.toMatch(/client_payload|steps\.data\.outputs|needs\.build\.outputs/);
+  // Never the run's own data checkout, never a dispatch's sha, in any step;
+  // the job's `if:` reads the build's commit only to say whether to run.
+  expect(steps.join("")).not.toMatch(/client_payload|steps\.data\.outputs|needs\.build\.outputs/);
   // Only the CLI is built, with no install script run beside the write token.
   expect(report).toMatch(/^\s+run: npm ci --ignore-scripts$/m);
   expect(report).toMatch(/^\s+run: npm run build:kept-issue$/m);
@@ -270,14 +272,15 @@ describe("a red deploy nobody watches keeps deploy run failed", () => {
     for (const job of needs) expect(report).toContain(`"${job}":"\${{ needs.${job}.result }}"`);
   });
 
-  it("report runs whatever their result, on a scheduled or dispatched run's first attempt only", () => {
+  it("report runs whatever their result, on a scheduled or dispatched run's first attempt or an attempt that built other than the lock", () => {
     // `always()`: a red or cancelled job is what the report is there to say.
     // The exact string, since any other way to name an event could widen the
-    // set past those two. A re-run builds against data.lock's old data and
-    // has a person watching, so only a first attempt keeps the issue, as
-    // `pin` and `indexnow` ask.
+    // set past those two. A full rerun builds against data.lock's old data
+    // and has a person watching, so it keeps nothing; a rerun of the failed
+    // jobs that deploys the first attempt's newest data closes what that
+    // attempt opened (Q480 on #482).
     expect(jobConditionOf(report)).toBe(
-      "always() && github.run_attempt == 1 && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')",
+      "always() && (github.run_attempt == 1 || needs.build.outputs.built != needs.data-commit.outputs.locked) && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')",
     );
   });
 
