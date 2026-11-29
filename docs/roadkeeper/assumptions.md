@@ -161,6 +161,10 @@ Belief-based claims coming out of the grill half-round (2026-09-01). Statuses:
   With the verdict inside the interview and tested only through its entry, no
   case that guards a reader is lost (#489, Q475, the human's word 2026-11-27).
   — `untested`
+- **A42 — only test files in tests/ makes the reader list whole.** With every
+  helper turned into code with a place in the map, or folded into its test,
+  the reader list of any changed file names every suite that reads it (#490,
+  Q483 and Q484, the human's word 2026-11-28). — `untested`
 
 ## The journey beyond the first permit (candidate bets, human's idea 2026-09-11)
 
