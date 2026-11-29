@@ -3,13 +3,15 @@
  * Which data commit a deploy run builds, and the folder it checks the data
  * out into: chosen once, in the workflow's `data-commit` job, and handed on.
  *
- * A push, a pull request or a manual run builds the lock's commit: re-running
+ * A push, a pull request or a manual run builds the lock's commit: rerunning
  * a green deploy rebuilds what deployed, and no data commit can break a
  * deploy that changed nothing on the site. The schedule and the data watch's
  * dispatch exist to build the newest data, so their first attempt builds the
- * data master's newest commit or the dispatch's payload, and the pin job writes it
- * back into the lock when the run goes green. A rerun keeps its event's name,
- * so only a first attempt may move off the lock.
+ * data master's newest commit or the dispatch's payload, and the pin job
+ * writes into the lock whatever that run deployed. A full rerun keeps its
+ * event's name, so it chooses again here and builds the lock's commit; a
+ * rerun of the failed jobs does not choose again, and keeps the first
+ * attempt's commit.
  *
  * Every value it returns comes from a file a pull request may change or from
  * an event's payload, and each becomes a step output, where a second line

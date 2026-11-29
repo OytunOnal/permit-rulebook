@@ -45,8 +45,9 @@ name: deploy
 # The one issue this workflow files: `deploy run failed`, under the `deploy`
 # label, kept by the `report` job (below). A red scheduled or dispatched run
 # opens it, or comments on it, reopening it when closed; the first green run
-# of those two kinds closes it with a line linking that run. Only a first
-# attempt counts; a re-run, a push, a hand dispatch and a pull request file
+# of those two kinds closes it with a line linking that run. A first
+# attempt counts, and so does a rerun that built other than the lock (Q480
+# on #482); a full rerun, a push, a hand dispatch and a pull request file
 # nothing (#117).
 on:
   push:
@@ -372,16 +373,16 @@ jobs:
       - name: Audit the dependencies
         run: npm audit --audit-level=high
 
-  # The lock records a combination that actually built and deployed. Only the
-  # two triggers that build against the newest data may move it, and only on a
-  # first attempt: a rerun keeps its event name, and would otherwise pin
-  # whatever the data repository happens to be at today (Spec review,
-  # 2026-09-08).
+  # The lock records a combination that actually built and deployed, whichever
+  # attempt deployed it. Only the two triggers that build against the newest
+  # data may move it. A full rerun builds the lock's own commit (data-commit
+  # chooses the newest on a first attempt only), so it pins nothing; a rerun
+  # of the failed jobs keeps data-commit's and build's outputs from the
+  # attempt that built, deploys that build, and pins it (Q478 on #482).
   pin:
     needs: [data-commit, build, deploy]
     if: |
-      github.run_attempt == 1
-      && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')
+      (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')
       && needs.build.outputs.built != needs.data-commit.outputs.locked
     runs-on: ubuntu-26.04 # named, never -latest: the build job says why
     permissions:
@@ -449,11 +450,13 @@ jobs:
   # (docs/roadkeeper/threats.md). The key is read from the committed file, never
   # typed here, so there is one copy of it (s24, 2026-09-17).
   #
-  # Only a real deploy is announced — the gate `pin` uses, minus its
-  # data-commit condition, plus the push: not a `workflow_dispatch` preview,
-  # not a re-run that deployed nothing. And a notification must never fail a
-  # deploy: the job may fail without failing the run, and the step exits 0
-  # whatever Bing answers, printing the status for the log to keep.
+  # Only a first attempt's deploy of a push, a schedule or a dispatch is
+  # announced: not a `workflow_dispatch` preview, and not a rerun, even one
+  # that puts new data live, since the next deploy, or Bing's own read of the
+  # sitemap, carries those addresses (Q479 on #482). And a notification must
+  # never fail a deploy: the job may fail without failing the run, and the
+  # step exits 0 whatever Bing answers, printing the status for the log to
+  # keep.
   indexnow:
     needs: [build, deploy]
     if: |
@@ -499,10 +502,13 @@ jobs:
   # A scheduled or dispatched deploy has nobody at the other end, so its red
   # keeps one issue, `deploy run failed`, and its first green closes it, with
   # a line linking the run (#117, decisions 3 to 6 and 13). A push, a hand
-  # dispatch, a re-run and a pull request have a person watching: they keep
-  # nothing, and a push's or a re-run's green proves nothing about the daily
-  # page, since both build against data.lock's data. IndexNow is not among the
-  # needs: it cannot redden the run, so it cannot raise the alarm either.
+  # dispatch, a full rerun and a pull request have a person watching: they
+  # keep nothing, and a push's or a full rerun's green proves nothing about
+  # the daily page, since both build against data.lock's data. A rerun of the
+  # failed jobs that deploys the first attempt's newest data does keep it, so
+  # the alarm that attempt raised closes when its data goes live (Q480 on
+  # #482). IndexNow is not among the needs: it cannot redden the run, so it
+  # cannot raise the alarm either.
   #
   # `always()`, because a red or cancelled job is what it is here to say. What
   # the run found is `scripts/deploy-finding.mjs`'s; the tracker is kept by the
@@ -511,7 +517,7 @@ jobs:
   # master nor a dispatch naming no data commit can silence this job.
   report:
     needs: [data-commit, data-check, build, deploy, pin, audit]
-    if: ${{ always() && github.run_attempt == 1 && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') }}
+    if: ${{ always() && (github.run_attempt == 1 || needs.build.outputs.built != needs.data-commit.outputs.locked) && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') }}
     runs-on: ubuntu-26.04 # named, never -latest: the build job says why
     permissions:
       # Reads `data.lock` and the finding's module out of the site.
