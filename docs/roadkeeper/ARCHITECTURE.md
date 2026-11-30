@@ -280,7 +280,9 @@ click on the tracker link. Answers never leave the device.
   constants and key, the card's and the search's markup, an `import()` of the
   record or with a computed path, and any arrow or function body written in a
   string. A probe a test sends into a page is a real function, passed its
-  inputs, so the lint reads it too (#475). `tests/browser-walk.ts` keeps the
+  inputs, so the lint reads it too (#475). A refusal names the module's file
+  and lists none of its calls, which a new call would leave stale (#487).
+  `tests/browser-walk.ts` keeps the
   walk's own helpers on top of it.
   The data clone is found in one place, `dataClonePath()` in the
   `scripts/data-lock` module, which holds the lock's rules:
