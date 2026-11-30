@@ -6,10 +6,10 @@ import { questionCardProbes } from "./probes/question-card-probes.mjs";
 
 /**
  * The interview as tests and scripts drive it: `new InterviewPage(site)` takes
- * the page a walk is handed on the site, and seeds the record on the device,
- * opens the interview, answers the question on the screen, reads which screen
- * is shown, and reads or clears the stored record. The storage key and the
- * record's format stay in here, and the question card's markup in the probes
+ * the page a walk is handed on the site, and its methods below are every call
+ * a test or script makes on the interview, its record and its question card,
+ * each said in its own comment. The storage key and the record's format stay
+ * in here, and the question card's markup in the probes
  * `question-card-probes.mjs` holds for it, so a change to any of them is made
  * there alone.
  *

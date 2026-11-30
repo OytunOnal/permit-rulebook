@@ -177,9 +177,10 @@ const THE_INTERVIEW_MODULE = "scripts/interview-page/**";
 /** The record's unit test, which reads the record's constants on purpose (Q396). */
 const THE_RECORDS_TEST = "tests/record.test.ts";
 
-/** What a refused record or card says to write instead. */
+/** What a refused record or card says to write instead: the module, not a list of its calls, which a new call would
+ * leave stale (#487, Q493). */
 const THROUGH_INTERVIEW_PAGE =
-  "goes through InterviewPage (scripts/interview-page/interview-page.mjs): seed, open, answer, readScreen, readRecord, clearRecord";
+  "goes through InterviewPage (scripts/interview-page/interview-page.mjs): its calls are the class's methods there";
 
 /** The record's storage key, spelled (Q396). */
 const SPELLED_KEY = String.raw`/permit-rulebook\.record\.v1/`;
