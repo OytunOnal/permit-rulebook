@@ -177,9 +177,9 @@ const THE_INTERVIEW_MODULE = "scripts/interview-page/**";
 /** The record's unit test, which reads the record's constants on purpose (Q396). */
 const THE_RECORDS_TEST = "tests/record.test.ts";
 
-/** What a refused record or card says to write instead: the module, not a list of its calls, which a new call would
- * leave stale (#487, Q493). */
-const THROUGH_INTERVIEW_PAGE =
+/** The words a refused record or card ends on, saying what to write instead: the module, not a list of its calls,
+ * which a new call would leave stale (#487, Q493, Q497). */
+const REFUSAL_ENDING =
   "goes through InterviewPage (scripts/interview-page/interview-page.mjs): its calls are the class's methods there";
 
 /** The record's storage key, spelled (Q396). */
@@ -198,8 +198,8 @@ const FUNCTION_BODY = String.raw`/=>|\bfunction\b\s*[\w$]*\s*\(/`;
 
 /** Each refused string, in a literal and in a template, with what it says. */
 const REFUSED_STRINGS = [
-  [SPELLED_KEY, `the record's storage key ${THROUGH_INTERVIEW_PAGE}`],
-  [CARD_SELECTORS, `the question card's markup ${THROUGH_INTERVIEW_PAGE}`],
+  [SPELLED_KEY, `the record's storage key ${REFUSAL_ENDING}`],
+  [CARD_SELECTORS, `the question card's markup ${REFUSAL_ENDING}`],
 ].flatMap(([pattern, message]) => [
   { selector: `Literal[value=${pattern}]`, message },
   { selector: `TemplateElement[value.raw=${pattern}]`, message },
@@ -209,7 +209,7 @@ const REFUSED_STRINGS = [
 const RECORD_MODULE_PATH = String.raw`(^|\x2f)src\x2flib\x2frecord(\.[jt]s)?$`;
 
 /** What a refused import of the record says instead. */
-const RECORD_REFUSED = `building and reading the record ${THROUGH_INTERVIEW_PAGE}`;
+const RECORD_REFUSED = `building and reading the record ${REFUSAL_ENDING}`;
 
 /** An `import()` whose path is not written out: a template with an expression, or any other value (Q445). */
 const IMPORT_OF_AN_UNWRITTEN_PATH =

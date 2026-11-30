@@ -8383,7 +8383,7 @@
     "exported": false
    },
    {
-    "name": "THROUGH_INTERVIEW_PAGE",
+    "name": "REFUSAL_ENDING",
     "kind": "const",
     "exported": false
    },
@@ -12679,5 +12679,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "fb273329e68811ed9d58f7f8ae02af58437585a6f1bb5e8a7247ee48df9cd034"
+ "digest": "412b6e482237c7357c4a992339d9aa402ef0dbf664bbe8271f5eabcc45329e4b"
 }
