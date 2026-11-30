@@ -13,7 +13,7 @@ import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
 import { setStamp, writeMasthead } from "./masthead.js";
-import type { DrawingSurface } from "./surface/drawing-surface.js";
+import type { DrawingSurface } from "./drawing-surface.js";
 import { announce, paint } from "./paint.js";
 
 type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
@@ -22,17 +22,17 @@ type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
  * Hangs a question card's listeners: its answers, "Keep this answer" and
  * "← Back". `chosen` is the answer on file for it, if any.
  */
-function wireQuestion(page: DrawingSurface, q: Question, chosen: string | undefined): void {
-  const { main } = page.els;
-  const { hands } = page;
+function wireQuestion(surface: DrawingSurface, q: Question, chosen: string | undefined): void {
+  const { main } = surface.els;
+  const { hands } = surface;
   /** The card's one door for a commit, shut for the beat. `recordedAs` is the
    * words the next screen says were recorded, where the control can commit a
    * row that is not the text in the box. */
   const answer = (value: string, recordedAs?: string) => {
-    if (!page.beat.inside()) hands.makeGesture({ kind: "answered", value, recordedAs });
+    if (!surface.beat.inside()) hands.makeGesture({ kind: "answered", value, recordedAs });
   };
   if (isLongList(q)) {
-    const classed = hasClasses(q) ? { dataset: page.ds, field: q.field } : null;
+    const classed = hasClasses(q) ? { dataset: surface.ds, field: q.field } : null;
     mountCountrySearch(main, countrySearchOf(q.options, { chosen, classed }, answer));
   } else {
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
@@ -44,12 +44,12 @@ function wireQuestion(page: DrawingSurface, q: Question, chosen: string | undefi
 
 /** Meets the reader at the question card just drawn: the scroll the step
  * asks for, the focus, and the beat. */
-function meetQuestion(page: DrawingSurface, step: InterviewStep): void {
-  const { main } = page.els;
+function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
+  const { main } = surface.els;
   const card = main.querySelector<HTMLElement>(".qcard");
   /** The card a gesture drew, as opposed to the one the first paint put in the box. */
   const gestureCard = step.meeting === "untouched" ? null : card;
-  if (gestureCard) scrollToQuestion(page, gestureCard, step.meeting);
+  if (gestureCard) scrollToQuestion(surface, gestureCard, step.meeting);
   // The box a long list is asked through, where the card drew one.
   const search = main.querySelector<HTMLInputElement>("#cfilter");
   if (search) {
@@ -61,20 +61,20 @@ function meetQuestion(page: DrawingSurface, step: InterviewStep): void {
   } else if (gestureCard) {
     focusFirst(gestureCard);
   }
-  if (step.beat) page.beat.begin();
+  if (step.beat) surface.beat.begin();
 }
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function cardHtml(page: DrawingSurface, step: InterviewStep, { q, backTo }: { q: Question; backTo: string | null }): string {
+function cardHtml(surface: DrawingSurface, step: InterviewStep, { q, backTo }: { q: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
   const glossary: Glossary = new Set();
-  const remaining = remainingQuestions(page.ds, state.answers);
-  const arrival = lines.arrival ? arrivalLineHtml(page.ds, lines.arrival, glossary) : "";
+  const remaining = remainingQuestions(surface.ds, state.answers);
+  const arrival = lines.arrival ? arrivalLineHtml(surface.ds, lines.arrival, glossary) : "";
   return questionCardHtml({
-    dataset: page.ds, question: q, answers: state.answers, asked: state.asked, editing: state.editing,
+    dataset: surface.ds, question: q, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
   });
@@ -83,22 +83,22 @@ function cardHtml(page: DrawingSurface, step: InterviewStep, { q, backTo }: { q:
 /** Draws the question screen a step leads to, then meets the reader there.
  * `backTo` is the question the history says the screen's Back goes to. */
 export function renderQuestion(
-  page: DrawingSurface, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
+  surface: DrawingSurface, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
 ): void {
-  const { app, main } = page.els;
+  const { app, main } = surface.els;
   const { answers } = step.state;
   // A question a still-alive route cares about, or the one on the record.
-  const q = remainingQuestions(page.ds, answers).find((x) => x.field === screen.field)
-    ?? page.questions.find((x) => x.field === screen.field)!;
+  const q = remainingQuestions(surface.ds, answers).find((x) => x.field === screen.field)
+    ?? surface.questions.find((x) => x.field === screen.field)!;
   // A question drawn over the verdict takes the stamp back to the rules' date.
   if (app.dataset.state !== "questions") {
-    setStamp(page, "rules-read");
+    setStamp(surface, "rules-read");
     app.dataset.state = "questions";
   }
-  writeMasthead(page, questionMastheadOf(screen), screen.started ? "started" : "fresh");
+  writeMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
   announce("");
-  renderDeclaration(page, step, q.field);
-  paint(main, cardHtml(page, step, { q, backTo }), () => wireQuestion(page, q, answers[q.field]));
-  if (step.lines.resumed) lendRestartToResumedLine(page);
-  meetQuestion(page, step);
+  renderDeclaration(surface, step, q.field);
+  paint(main, cardHtml(surface, step, { q, backTo }), () => wireQuestion(surface, q, answers[q.field]));
+  if (step.lines.resumed) lendRestartToResumedLine(surface);
+  meetQuestion(surface, step);
 }

@@ -8,7 +8,7 @@ import { takeCoversOff } from "../../first-paint.js";
 import type { InterviewStep } from "../flow/interview-after.js";
 import { foldLedgerByWidth, openFoldsForPrint } from "./screen/ledger.js";
 import { setStamp } from "./screen/masthead.js";
-import { drawingSurfaceOf, type GestureHands } from "./screen/surface/drawing-surface.js";
+import { drawingSurfaceOf, type GestureHands } from "./screen/drawing-surface.js";
 import { renderQuestion } from "./screen/question-screen.js";
 import { renderResults } from "./screen/verdict-screen.js";
 
@@ -29,19 +29,19 @@ export interface Drawing {
  */
 export function openDrawing(ds: Dataset, questions: Question[], hands: GestureHands): Drawing {
   for (const standIn of document.querySelectorAll(".stand-in")) standIn.remove();
-  const page = drawingSurfaceOf(ds, questions, hands);
-  setStamp(page, "rules-read");
-  page.els.restart.addEventListener("click", (e) => {
+  const surface = drawingSurfaceOf(ds, questions, hands);
+  setStamp(surface, "rules-read");
+  surface.els.restart.addEventListener("click", (e) => {
     e.preventDefault();
     hands.makeGesture({ kind: "restarted", search: location.search });
   });
-  foldLedgerByWidth(page);
+  foldLedgerByWidth(surface);
   openFoldsForPrint();
   return {
-    uncover: () => takeCoversOff(page.els.root),
+    uncover: () => takeCoversOff(surface.els.root),
     drawStep: (step, backTo) => {
-      if (step.screen.kind === "verdict") renderResults(page, step);
-      else renderQuestion(page, step, { screen: step.screen, backTo });
+      if (step.screen.kind === "verdict") renderResults(surface, step);
+      else renderQuestion(surface, step, { screen: step.screen, backTo });
     },
   };
 }

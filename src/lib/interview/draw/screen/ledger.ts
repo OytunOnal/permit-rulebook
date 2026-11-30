@@ -7,13 +7,13 @@
 import { declarationHtml, setAsideHtml } from "../../../question.js";
 import { declarationCount } from "../../../copy/interview.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
-import type { DrawingSurface } from "./surface/drawing-surface.js";
+import type { DrawingSurface } from "./drawing-surface.js";
 import { draw, paint, say } from "./paint.js";
 
 /** Hangs the ✎ gesture on each answered row the ledger drew. */
-function wireRows(page: DrawingSurface): void {
-  page.els.declList.querySelectorAll<HTMLElement>("[data-field]").forEach((row) => {
-    const jump = () => page.hands.makeGesture({ kind: "editedRow", field: row.dataset.field! });
+function wireRows(surface: DrawingSurface): void {
+  surface.els.declList.querySelectorAll<HTMLElement>("[data-field]").forEach((row) => {
+    const jump = () => surface.hands.makeGesture({ kind: "editedRow", field: row.dataset.field! });
     row.addEventListener("click", jump);
     row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(); } });
   });
@@ -24,17 +24,17 @@ function wireRows(page: DrawingSurface): void {
  * the table (`currentField`, null on the verdict), so a field never asked
  * never appears.
  */
-export function renderDeclaration(page: DrawingSurface, step: InterviewStep, currentField: string | null): void {
+export function renderDeclaration(surface: DrawingSurface, step: InterviewStep, currentField: string | null): void {
   const { answers, asked } = step.state;
-  const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = page.els;
+  const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = surface.els;
   // "Start over" is the ledger's control. The resumed line borrows it for one
   // screen, and every render takes it back first, so the box never holds a
   // node the renderer did not draw and the next write cannot destroy it.
   if (restart.parentElement !== decl) decl.append(restart);
-  paint(declList, declarationHtml(page.ds, { answers, asked, currentField }), () => wireRows(page));
+  paint(declList, declarationHtml(surface.ds, { answers, asked, currentField }), () => wireRows(surface));
   // One line, in two places: under the rows, and in the summary row of a
   // phone's folded panel. The stylesheet shows the one that can be seen.
-  const setAsideLine = setAsideHtml(page.ds, step.lines.setAside);
+  const setAsideLine = setAsideHtml(surface.ds, step.lines.setAside);
   draw(declSetAside, setAsideLine);
   draw(declSetAsideFolded, setAsideLine);
   say(declCount, declarationCount(asked.length));
@@ -55,8 +55,8 @@ export function renderDeclaration(page: DrawingSurface, step: InterviewStep, cur
  * one control and one listener, on a question screen or the verdict. The
  * ledger takes it back on the next render.
  */
-export function lendRestartToResumedLine(page: DrawingSurface): void {
-  const { main, restart } = page.els;
+export function lendRestartToResumedLine(surface: DrawingSurface): void {
+  const { main, restart } = surface.els;
   const line = main.querySelector<HTMLElement>(".resumed");
   if (!line) return;
   line.append(" ", restart);
@@ -69,9 +69,9 @@ export function lendRestartToResumedLine(page: DrawingSurface): void {
  * v0.7, F8). Wide is always open, its summary no control. Narrow starts
  * folded, and once the reader opens or closes it, that stands.
  */
-export function foldLedgerByWidth(page: DrawingSurface): void {
-  const { decl, root } = page.els;
-  const { wide } = page;
+export function foldLedgerByWidth(surface: DrawingSurface): void {
+  const { decl, root } = surface.els;
+  const { wide } = surface;
   let chosen = false;
   const sync = () => {
     if (!chosen || wide.matches) decl.open = wide.matches;

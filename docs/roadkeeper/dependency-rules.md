@@ -14,7 +14,6 @@
 - `src/lib/frame`
 - `src/lib/interview`
 - `src/lib/interview/draw`
-- `src/lib/interview/draw/screen/surface`
 - `src/lib/interview-history`
 - `src/lib/route-page`
 - `src/lib/verdict`

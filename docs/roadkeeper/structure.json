@@ -227,25 +227,13 @@
    ],
    "files": [
     "src/lib/interview/draw/drawing.ts",
+    "src/lib/interview/draw/screen/drawing-surface.ts",
     "src/lib/interview/draw/screen/ledger.ts",
     "src/lib/interview/draw/screen/masthead.ts",
     "src/lib/interview/draw/screen/meeting.ts",
     "src/lib/interview/draw/screen/paint.ts",
     "src/lib/interview/draw/screen/question-screen.ts",
     "src/lib/interview/draw/screen/verdict-screen.ts"
-   ]
-  },
-  {
-   "path": "src/lib/interview/draw/screen/surface",
-   "entries": [
-    {
-     "file": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-     "level": "presentation"
-    }
-   ],
-   "files": [
-    "src/lib/interview/draw/screen/surface/beat/beat.ts",
-    "src/lib/interview/draw/screen/surface/drawing-surface.ts"
    ]
   },
   {
@@ -474,13 +462,12 @@
   "src/lib/interview-history/list/entry-state.ts": "domain",
   "src/lib/interview-history/list/screen-list.ts": "domain",
   "src/lib/interview/draw/drawing.ts": "presentation",
+  "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
   "src/lib/interview/draw/screen/masthead.ts": "presentation",
   "src/lib/interview/draw/screen/meeting.ts": "presentation",
   "src/lib/interview/draw/screen/paint.ts": "presentation",
   "src/lib/interview/draw/screen/question-screen.ts": "presentation",
-  "src/lib/interview/draw/screen/surface/beat/beat.ts": "presentation",
-  "src/lib/interview/draw/screen/surface/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/verdict-screen.ts": "presentation",
   "src/lib/interview/flow/interview-after.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
@@ -1963,6 +1950,11 @@
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/drawing.ts",
    "to": "src/lib/interview/draw/screen/ledger.ts",
    "kind": "dependency"
   },
@@ -1978,16 +1970,21 @@
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/drawing.ts",
    "to": "src/lib/interview/draw/screen/verdict-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
+   "to": "src/lib/interview/flow/interview-after.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
   },
@@ -1998,13 +1995,13 @@
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/interview/draw/screen/paint.ts",
-   "kind": "dependency"
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "kind": "type-only"
+   "to": "src/lib/interview/draw/screen/paint.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
@@ -2023,13 +2020,13 @@
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
-   "to": "src/lib/interview/draw/screen/paint.ts",
-   "kind": "dependency"
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "kind": "type-only"
+   "to": "src/lib/interview/draw/screen/paint.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
@@ -2038,7 +2035,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/meeting.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -2063,6 +2060,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/draw/screen/ledger.ts",
    "kind": "dependency"
   },
@@ -2083,11 +2085,6 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
   },
@@ -2095,21 +2092,6 @@
    "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/question.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "to": "src/lib/interview/draw/screen/surface/beat/beat.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -2123,6 +2105,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/draw/screen/ledger.ts",
    "kind": "dependency"
   },
@@ -2140,11 +2127,6 @@
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/draw/screen/paint.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
-   "to": "src/lib/interview/draw/screen/surface/drawing-surface.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -8017,38 +7999,6 @@
     "exported": true
    }
   ],
-  "src/lib/interview/draw/screen/surface/drawing-surface.ts": [
-   {
-    "name": "GestureHands",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "PageElements",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "DrawingSurface",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "byId",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "pageElementsOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawingSurfaceOf",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "src/lib/route-page/route-page.ts": [
    {
     "name": "neighbours",
@@ -12722,5 +12672,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2f6c941734a08442346ff10e35a91fee3d2251974e1ecb028583cf6ac84fba4c"
+ "digest": "ecac134e8e97908dc4e64720685a42f73c5c7ce7458ce8d2546d9934445cb43f"
 }

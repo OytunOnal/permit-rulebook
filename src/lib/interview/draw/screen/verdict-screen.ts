@@ -12,7 +12,7 @@ import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
 import { setStamp, writeMasthead } from "./masthead.js";
-import type { DrawingSurface } from "./surface/drawing-surface.js";
+import type { DrawingSurface } from "./drawing-surface.js";
 import { announce, unwire } from "./paint.js";
 
 /**
@@ -21,32 +21,32 @@ import { announce, unwire } from "./paint.js";
  * answers the reader outright is the whole body: the arrival line stands over
  * a comparison only.
  */
-function lineAboveVerdictHtml(page: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
+function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
   const { arrival, resumed } = step.lines;
   if (resumed) return resumedLineHtml(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.
   const glossary: Glossary = new Set();
-  return arrivalLineHtml(page.ds, arrival, glossary);
+  return arrivalLineHtml(surface.ds, arrival, glossary);
 }
 
-export function renderResults(page: DrawingSurface, step: InterviewStep): void {
-  const { app, main } = page.els;
+export function renderResults(surface: DrawingSurface, step: InterviewStep): void {
+  const { app, main } = surface.els;
   // A verdict that replaces a question is brought to its headline; one drawn
   // over a result the reader is still reading is not moved under them (s20).
   const drawnOver = app.dataset.state === "results" ? "verdict" : "question";
   // The verdict writes the box itself and hangs its own listeners, so what
   // `paint` remembers about the box stops being true here.
   unwire(main);
-  renderDeclaration(page, step, null);
+  renderDeclaration(surface, step, null);
   app.dataset.state = "results";
-  setStamp(page, "record");
+  setStamp(surface, "record");
   const { answers, asked, scopedRouteId } = step.state;
-  const verdict = verdictOf(page.ds, answers, { cameFrom: scopedRouteId, answered: asked.length });
-  writeMasthead(page, verdict.action.masthead, null);
-  main.innerHTML = lineAboveVerdictHtml(page, step, verdict) + verdictHtml(verdict);
-  if (step.lines.resumed) lendRestartToResumedLine(page);
+  const verdict = verdictOf(surface.ds, answers, { cameFrom: scopedRouteId, answered: asked.length });
+  writeMasthead(surface, verdict.action.masthead, null);
+  main.innerHTML = lineAboveVerdictHtml(surface, step, verdict) + verdictHtml(verdict);
+  if (step.lines.resumed) lendRestartToResumedLine(surface);
   announce(verdict.action.masthead.announced);
-  meetVerdict(page, step.meeting, drawnOver);
+  meetVerdict(surface, step.meeting, drawnOver);
 }
