@@ -7,11 +7,11 @@
 import { declarationHtml, setAsideHtml } from "../../../question.js";
 import { declarationCount } from "../../../copy/interview.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
-import type { InterviewPage } from "./interview-page.js";
+import type { DrawingSurface } from "./surface/drawing-surface.js";
 import { draw, paint, say } from "./paint.js";
 
 /** Hangs the ✎ gesture on each answered row the ledger drew. */
-function wireRows(page: InterviewPage): void {
+function wireRows(page: DrawingSurface): void {
   page.els.declList.querySelectorAll<HTMLElement>("[data-field]").forEach((row) => {
     const jump = () => page.hands.makeGesture({ kind: "editedRow", field: row.dataset.field! });
     row.addEventListener("click", jump);
@@ -24,7 +24,7 @@ function wireRows(page: InterviewPage): void {
  * the table (`currentField`, null on the verdict), so a field never asked
  * never appears.
  */
-export function renderDeclaration(page: InterviewPage, step: InterviewStep, currentField: string | null): void {
+export function renderDeclaration(page: DrawingSurface, step: InterviewStep, currentField: string | null): void {
   const { answers, asked } = step.state;
   const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = page.els;
   // "Start over" is the ledger's control. The resumed line borrows it for one
@@ -55,7 +55,7 @@ export function renderDeclaration(page: InterviewPage, step: InterviewStep, curr
  * one control and one listener, on a question screen or the verdict. The
  * ledger takes it back on the next render.
  */
-export function lendRestartToResumedLine(page: InterviewPage): void {
+export function lendRestartToResumedLine(page: DrawingSurface): void {
   const { main, restart } = page.els;
   const line = main.querySelector<HTMLElement>(".resumed");
   if (!line) return;
@@ -69,7 +69,7 @@ export function lendRestartToResumedLine(page: InterviewPage): void {
  * v0.7, F8). Wide is always open, its summary no control. Narrow starts
  * folded, and once the reader opens or closes it, that stands.
  */
-export function foldLedgerByWidth(page: InterviewPage): void {
+export function foldLedgerByWidth(page: DrawingSurface): void {
   const { decl, root } = page.els;
   const { wide } = page;
   let chosen = false;

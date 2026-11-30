@@ -7,7 +7,7 @@
  */
 import { isoDay, RECORD_GENERATED, RULES_READ } from "../../../copy/frame.js";
 import type { Masthead, VerdictMasthead } from "../../../screen.js";
-import type { InterviewPage } from "./interview-page.js";
+import type { DrawingSurface } from "./surface/drawing-surface.js";
 import { draw, say } from "./paint.js";
 
 /**
@@ -16,7 +16,7 @@ import { draw, say } from "./paint.js";
  * verdict, the day this record was made, in local time, the day the person in
  * front of it is having. ISO, like every date the product prints (decision 12).
  */
-export function setStamp(page: InterviewPage, kind: "rules-read" | "record"): void {
+export function setStamp(page: DrawingSurface, kind: "rules-read" | "record"): void {
   const { stampLabel, stampDate, stampTime } = page.els;
   const record = kind === "record";
   stampLabel.textContent = record ? RECORD_GENERATED : RULES_READ;
@@ -33,7 +33,7 @@ export function setStamp(page: InterviewPage, kind: "rules-read" | "record"): vo
  * on every other screen.
  */
 export function writeMasthead(
-  page: InterviewPage, m: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
+  page: DrawingSurface, m: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
   standing: "started" | "fresh" | null,
 ): void {
   const { headline, subline, stepsLine, root } = page.els;

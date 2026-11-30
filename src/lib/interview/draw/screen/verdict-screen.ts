@@ -12,7 +12,7 @@ import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
 import { setStamp, writeMasthead } from "./masthead.js";
-import type { InterviewPage } from "./interview-page.js";
+import type { DrawingSurface } from "./surface/drawing-surface.js";
 import { announce, unwire } from "./paint.js";
 
 /**
@@ -21,7 +21,7 @@ import { announce, unwire } from "./paint.js";
  * answers the reader outright is the whole body: the arrival line stands over
  * a comparison only.
  */
-function lineAboveVerdictHtml(page: InterviewPage, step: InterviewStep, verdict: Verdict): string {
+function lineAboveVerdictHtml(page: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
   const { arrival, resumed } = step.lines;
   if (resumed) return resumedLineHtml(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
@@ -31,7 +31,7 @@ function lineAboveVerdictHtml(page: InterviewPage, step: InterviewStep, verdict:
   return arrivalLineHtml(page.ds, arrival, glossary);
 }
 
-export function renderResults(page: InterviewPage, step: InterviewStep): void {
+export function renderResults(page: DrawingSurface, step: InterviewStep): void {
   const { app, main } = page.els;
   // A verdict that replaces a question is brought to its headline; one drawn
   // over a result the reader is still reading is not moved under them (s20).

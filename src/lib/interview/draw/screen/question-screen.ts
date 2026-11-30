@@ -13,7 +13,7 @@ import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
 import { setStamp, writeMasthead } from "./masthead.js";
-import type { InterviewPage } from "./interview-page.js";
+import type { DrawingSurface } from "./surface/drawing-surface.js";
 import { announce, paint } from "./paint.js";
 
 type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
@@ -22,7 +22,7 @@ type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
  * Hangs a question card's listeners: its answers, "Keep this answer" and
  * "← Back". `chosen` is the answer on file for it, if any.
  */
-function wireQuestion(page: InterviewPage, q: Question, chosen: string | undefined): void {
+function wireQuestion(page: DrawingSurface, q: Question, chosen: string | undefined): void {
   const { main } = page.els;
   const { hands } = page;
   /** The card's one door for a commit, shut for the beat. `recordedAs` is the
@@ -44,7 +44,7 @@ function wireQuestion(page: InterviewPage, q: Question, chosen: string | undefin
 
 /** Meets the reader at the question card just drawn: the scroll the step
  * asks for, the focus, and the beat. */
-function meetQuestion(page: InterviewPage, step: InterviewStep): void {
+function meetQuestion(page: DrawingSurface, step: InterviewStep): void {
   const { main } = page.els;
   const card = main.querySelector<HTMLElement>(".qcard");
   /** The card a gesture drew, as opposed to the one the first paint put in the box. */
@@ -66,7 +66,7 @@ function meetQuestion(page: InterviewPage, step: InterviewStep): void {
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function cardHtml(page: InterviewPage, step: InterviewStep, { q, backTo }: { q: Question; backTo: string | null }): string {
+function cardHtml(page: DrawingSurface, step: InterviewStep, { q, backTo }: { q: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
@@ -83,7 +83,7 @@ function cardHtml(page: InterviewPage, step: InterviewStep, { q, backTo }: { q: 
 /** Draws the question screen a step leads to, then meets the reader there.
  * `backTo` is the question the history says the screen's Back goes to. */
 export function renderQuestion(
-  page: InterviewPage, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
+  page: DrawingSurface, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
 ): void {
   const { app, main } = page.els;
   const { answers } = step.state;

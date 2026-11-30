@@ -10,17 +10,17 @@
  * scroll the browser restores.
  */
 import type { Meeting } from "../../flow/interview-after.js";
-import type { InterviewPage } from "./interview-page.js";
+import type { DrawingSurface } from "./surface/drawing-surface.js";
 
 /** The motion a scroll of ours makes: none for a reader who asked for none. */
-const motionOf = (page: InterviewPage): ScrollBehavior => (page.reducedMotion.matches ? "auto" : "smooth");
+const motionOf = (page: DrawingSurface): ScrollBehavior => (page.reducedMotion.matches ? "auto" : "smooth");
 
 /**
  * s20's reveal: the top of what was drawn comes into view when it is not, and
  * nothing scrolls where it already is, so a desktop reader whose card sits
  * beside the ledger is not jolted for a correction they can already see.
  */
-function reveal(page: InterviewPage, el: Element): void {
+function reveal(page: DrawingSurface, el: Element): void {
   const { top } = el.getBoundingClientRect();
   if (top >= 0 && top < window.innerHeight) return;
   el.scrollIntoView({ block: "start", behavior: motionOf(page) });
@@ -33,7 +33,7 @@ function reveal(page: InterviewPage, el: Element): void {
  * Drawn under the masthead, the next question's options sit below the fold,
  * and `reveal` never fires there: the card's top is on the screen.
  */
-function landUnderHeader(page: InterviewPage, card: Element, head: HTMLElement): void {
+function landUnderHeader(page: DrawingSurface, card: Element, head: HTMLElement): void {
   const { height } = head.getBoundingClientRect();
   const gap = parseFloat(getComputedStyle(head).paddingBottom);
   const top = window.scrollY + card.getBoundingClientRect().top - height - gap;
@@ -46,7 +46,7 @@ function landUnderHeader(page: InterviewPage, card: Element, head: HTMLElement):
  * the reader left that entry at after the render and before the first
  * animation frame, and that is not where the question is.
  */
-export function scrollToQuestion(page: InterviewPage, card: Element, meeting: Meeting): void {
+export function scrollToQuestion(page: DrawingSurface, card: Element, meeting: Meeting): void {
   // The first paint and a browser move onto the first screen keep the
   // browser's own scroll.
   if (meeting === "untouched" || meeting === "browser-restored") return;
@@ -87,7 +87,7 @@ export function focusFirst(card: Element): void {
  * folded inside, and says whether there was one. Instant, not smooth: a
  * reader who arrives mid-scroll on a phone should not watch the page travel.
  */
-function showCameFrom(page: InterviewPage): boolean {
+function showCameFrom(page: DrawingSurface): boolean {
   const card = page.els.main.querySelector<HTMLElement>("[data-came-from]");
   if (!card) return false;
   for (let node: HTMLElement | null = card; node; node = node.parentElement)
@@ -104,7 +104,7 @@ function showCameFrom(page: InterviewPage): boolean {
  * region just read out — out of the tab order and without a second scroll, on
  * every gesture-drawn verdict.
  */
-export function meetVerdict(page: InterviewPage, meeting: Meeting, drawnOver: "question" | "verdict"): void {
+export function meetVerdict(page: DrawingSurface, meeting: Meeting, drawnOver: "question" | "verdict"): void {
   if (showCameFrom(page)) return;
   if (meeting !== "reveal-masthead") return;
   const { masthead, headline } = page.els;

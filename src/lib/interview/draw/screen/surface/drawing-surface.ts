@@ -5,9 +5,9 @@
  * hands a drawn control gives its gesture to.
  */
 import type { Dataset, Question } from "permit-rulebook-data";
-import { WIDE_QUERY } from "../../../first-paint.js";
-import type { Gesture } from "../../flow/interview-after.js";
-import { beatOf, type Beat } from "./beat.js";
+import { WIDE_QUERY } from "../../../../first-paint.js";
+import type { Gesture } from "../../../flow/interview-after.js";
+import { beatOf, type Beat } from "./beat/beat.js";
 
 /** Where a drawn control's gesture goes. */
 export interface GestureHands {
@@ -41,7 +41,7 @@ export interface PageElements {
   stampTime: HTMLElement;
 }
 
-export interface InterviewPage {
+export interface DrawingSurface {
   ds: Dataset;
   questions: Question[];
   els: PageElements;
@@ -78,7 +78,7 @@ function pageElementsOf(): PageElements {
   };
 }
 
-export function interviewPageOf(ds: Dataset, questions: Question[], hands: GestureHands): InterviewPage {
+export function drawingSurfaceOf(ds: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
   const els = pageElementsOf();
   return {
     ds, questions, els, hands,

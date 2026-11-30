@@ -8,7 +8,7 @@ import { takeCoversOff } from "../../first-paint.js";
 import type { InterviewStep } from "../flow/interview-after.js";
 import { foldLedgerByWidth, openFoldsForPrint } from "./screen/ledger.js";
 import { setStamp } from "./screen/masthead.js";
-import { interviewPageOf, type GestureHands } from "./screen/interview-page.js";
+import { drawingSurfaceOf, type GestureHands } from "./screen/surface/drawing-surface.js";
 import { renderQuestion } from "./screen/question-screen.js";
 import { renderResults } from "./screen/verdict-screen.js";
 
@@ -29,7 +29,7 @@ export interface Drawing {
  */
 export function openDrawing(ds: Dataset, questions: Question[], hands: GestureHands): Drawing {
   for (const standIn of document.querySelectorAll(".stand-in")) standIn.remove();
-  const page = interviewPageOf(ds, questions, hands);
+  const page = drawingSurfaceOf(ds, questions, hands);
   setStamp(page, "rules-read");
   page.els.restart.addEventListener("click", (e) => {
     e.preventDefault();
