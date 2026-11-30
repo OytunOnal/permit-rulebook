@@ -9,6 +9,7 @@
  * reader who has touched nothing, and a browser history move keeps the
  * scroll the browser restores.
  */
+import { COUNTRY_SEARCH_IDS } from "../../../country-search/country-search.js";
 import type { Meeting } from "../../flow/interview-after.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 
@@ -74,7 +75,7 @@ export function scrollToQuestion(surface: DrawingSurface, card: Element, meeting
  * for a search — and the card's own heading where there is neither, focused
  * without moving the page a second time. */
 export function focusFirst(card: Element): void {
-  const first = card.querySelector<HTMLElement>(".opt, #cfilter");
+  const first = card.querySelector<HTMLElement>(`.opt, #${COUNTRY_SEARCH_IDS.box}`);
   if (first) { first.focus({ preventScroll: true }); return; }
   const heading = card.querySelector<HTMLElement>(".qlabel");
   if (!heading) return;

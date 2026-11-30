@@ -6,9 +6,11 @@
  */
 import { remainingQuestions, type Question } from "permit-rulebook-data";
 import { arrivalLineHtml } from "../../../arrival-line.js";
-import { countrySearchOf, hasClasses, mountCountrySearch } from "../../../country-search/country-search.js";
+import {
+  COUNTRY_SEARCH_IDS, countrySearchOf, hasClasses, mountCountrySearch,
+} from "../../../country-search/country-search.js";
 import type { Glossary } from "../../../gloss.js";
-import { isLongList, questionCardHtml, questionMastheadOf } from "../../../question.js";
+import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../question.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
@@ -38,8 +40,8 @@ function wireQuestion(surface: DrawingSurface, q: Question, chosen: string | und
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
       btn.addEventListener("click", () => answer(btn.dataset.value!)));
   }
-  main.querySelector<HTMLElement>("#done")?.addEventListener("click", () => hands.makeGesture({ kind: "kept" }));
-  main.querySelector<HTMLElement>("#back")?.addEventListener("click", () => hands.pressBack());
+  main.querySelector<HTMLElement>(`#${EXIT_IDS.keep}`)?.addEventListener("click", () => hands.makeGesture({ kind: "kept" }));
+  main.querySelector<HTMLElement>(`#${EXIT_IDS.back}`)?.addEventListener("click", () => hands.pressBack());
 }
 
 /** Meets the reader at the question card just drawn: the scroll the step
@@ -51,7 +53,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
   const gestureCard = step.meeting === "untouched" ? null : card;
   if (gestureCard) scrollToQuestion(surface, gestureCard, step.meeting);
   // The box a long list is asked through, where the card drew one.
-  const search = main.querySelector<HTMLInputElement>("#cfilter");
+  const search = main.querySelector<HTMLInputElement>(`#${COUNTRY_SEARCH_IDS.box}`);
   if (search) {
     // Every render of a search question puts the caret in it with its text
     // selected, so a correction starts by replacing, not by prepending

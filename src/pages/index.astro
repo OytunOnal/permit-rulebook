@@ -34,6 +34,7 @@ import {
 import { START_OVER, YOU_DECLARED, declarationCount } from "../lib/copy/interview.js";
 import { reckonDatasetFacts } from "../lib/dataset-facts/reckon-dataset-facts.js";
 import { headMeta, renderTrafficCounterTag, watchState } from "../lib/site.js";
+import { INTERVIEW_PAGE_IDS } from "../lib/interview-page-ids.js";
 
 // Boundary validation: an invalid dataset must kill the build, loudly.
 const dataset = assertValidDataset(rawDataset);
@@ -103,8 +104,8 @@ console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundar
       <div>
         <div class="brand">{TAGLINE}</div>
         <Fragment set:html={holdLine} />
-        <h1 id="headline" set:html={intro.headline}></h1>
-        <p class="sub" id="subline"><span class="standing-promise"><span class="sub-fresh">{intro.subline}</span><span class="sub-started">{started.subline}</span></span></p>
+        <h1 id={INTERVIEW_PAGE_IDS.headline} set:html={intro.headline}></h1>
+        <p class="sub" id={INTERVIEW_PAGE_IDS.subline}><span class="standing-promise"><span class="sub-fresh">{intro.subline}</span><span class="sub-started">{started.subline}</span></span></p>
       </div>
       {/* One pair, two states. On the question screens it states the same
           fact the route page states — when the rules were last read — and on
@@ -115,26 +116,26 @@ console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundar
     {/* A verdict's Steps line, under the masthead's rule and before the
         declarations and the notices, so it is on a phone's first screen
         (ruling 24 on #420). Empty on every other screen. */}
-    <div id="steps-line"></div>
+    <div id={INTERVIEW_PAGE_IDS.stepsLine}></div>
 
-    <div id="app" class="cols" data-state="questions">
+    <div id={INTERVIEW_PAGE_IDS.app} class="cols" data-state="questions">
       {/* The question comes first in the document. On a phone the single
           column then opens on the question instead of on the masthead, the
           intro and a growing ledger (product-critique v0.7, F8); on a wide
           screen the grid puts the ledger back on the left. */}
-      <main id="main" set:html={firstScreen + firstStandIns}></main>
+      <main id={INTERVIEW_PAGE_IDS.main} set:html={firstScreen + firstStandIns}></main>
     <!--
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
       in it is not reliably announced, and a second one created inside a card
       dies with that card (Standards and Spec reviews, 2026-09-08).
     -->
-    <p class="visually-hidden" id="cstatus" role="status" aria-live="polite"></p>
-      <details class="decl" id="decl" open>
-        <summary><span class="decl-title">{YOU_DECLARED}</span><span class="decl-count" id="decl-count">{declarationCount(0)}</span><span class="decl-set-aside-folded" id="decl-set-aside-folded"></span></summary>
-        <dl id="decl-list" set:html={firstDeclaration}></dl>
-        <div id="decl-set-aside"></div>
-        <a class="edit" href="#" id="restart" hidden>{START_OVER}</a>
+    <p class="visually-hidden" id={INTERVIEW_PAGE_IDS.status} role="status" aria-live="polite"></p>
+      <details class="decl" id={INTERVIEW_PAGE_IDS.decl} open>
+        <summary><span class="decl-title">{YOU_DECLARED}</span><span class="decl-count" id={INTERVIEW_PAGE_IDS.declCount}>{declarationCount(0)}</span><span class="decl-set-aside-folded" id={INTERVIEW_PAGE_IDS.declSetAsideFolded}></span></summary>
+        <dl id={INTERVIEW_PAGE_IDS.declList} set:html={firstDeclaration}></dl>
+        <div id={INTERVIEW_PAGE_IDS.declSetAside}></div>
+        <a class="edit" href="#" id={INTERVIEW_PAGE_IDS.restart} hidden>{START_OVER}</a>
       </details>
     </div>
 

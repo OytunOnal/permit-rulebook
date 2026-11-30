@@ -6,6 +6,8 @@
  */
 import type { Dataset, Question } from "permit-rulebook-data";
 import { WIDE_QUERY } from "../../../first-paint.js";
+import { STAMP_IDS } from "../../../identity.js";
+import { INTERVIEW_PAGE_IDS } from "../../../interview-page-ids.js";
 import type { Gesture } from "../../flow/interview-after.js";
 
 /** Where a drawn control's gesture goes. */
@@ -105,22 +107,22 @@ const byId = (id: string): HTMLElement => document.getElementById(id)!;
 function pageElementsOf(): PageElements {
   return {
     root: document.documentElement,
-    app: byId("app"),
-    main: byId("main"),
-    decl: byId("decl") as HTMLDetailsElement,
-    declList: byId("decl-list"),
-    declSetAside: byId("decl-set-aside"),
-    declSetAsideFolded: byId("decl-set-aside-folded"),
-    declCount: byId("decl-count"),
-    restart: byId("restart"),
-    headline: byId("headline"),
-    subline: byId("subline"),
-    stepsLine: byId("steps-line"),
+    app: byId(INTERVIEW_PAGE_IDS.app),
+    main: byId(INTERVIEW_PAGE_IDS.main),
+    decl: byId(INTERVIEW_PAGE_IDS.decl) as HTMLDetailsElement,
+    declList: byId(INTERVIEW_PAGE_IDS.declList),
+    declSetAside: byId(INTERVIEW_PAGE_IDS.declSetAside),
+    declSetAsideFolded: byId(INTERVIEW_PAGE_IDS.declSetAsideFolded),
+    declCount: byId(INTERVIEW_PAGE_IDS.declCount),
+    restart: byId(INTERVIEW_PAGE_IDS.restart),
+    headline: byId(INTERVIEW_PAGE_IDS.headline),
+    subline: byId(INTERVIEW_PAGE_IDS.subline),
+    stepsLine: byId(INTERVIEW_PAGE_IDS.stepsLine),
     masthead: document.querySelector<HTMLElement>(".masthead-with-stamps")!,
     head: document.querySelector<HTMLElement>(".site-head"),
-    stampLabel: byId("stamp-label"),
-    stampDate: byId("stamp-date"),
-    stampTime: byId("stamp-time"),
+    stampLabel: byId(STAMP_IDS.label),
+    stampDate: byId(STAMP_IDS.date),
+    stampTime: byId(STAMP_IDS.time),
   };
 }
 

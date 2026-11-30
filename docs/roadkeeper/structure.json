@@ -461,6 +461,7 @@
   "src/lib/interview-history/interview-history.ts": "application",
   "src/lib/interview-history/list/entry-state.ts": "domain",
   "src/lib/interview-history/list/screen-list.ts": "domain",
+  "src/lib/interview-page-ids.ts": "presentation",
   "src/lib/interview/draw/drawing.ts": "presentation",
   "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
@@ -1490,8 +1491,18 @@
   },
   {
    "from": "src/lib/country-search/control/mount.ts",
+   "to": "src/lib/country-search/control/markup.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/country-search/control/mount.ts",
    "to": "src/lib/country-search/control/view.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/country-search/control/mount.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/country-search/control/view.ts",
@@ -1701,6 +1712,16 @@
   {
    "from": "src/lib/feedback-page.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/first-paint.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/first-paint.ts",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -1985,6 +2006,16 @@
   },
   {
    "from": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
   },
@@ -2035,6 +2066,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/meeting.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/meeting.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2042,6 +2078,11 @@
    "from": "src/lib/interview/draw/screen/meeting.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/paint.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
@@ -3326,6 +3367,11 @@
   {
    "from": "src/pages/index.astro",
    "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/index.astro",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -4761,6 +4807,26 @@
   {
    "from": "tests/interview-page-gestures.test.ts",
    "to": "tests/interview-on-site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/question.ts",
    "kind": "dependency"
   },
   {
@@ -8426,6 +8492,31 @@
     "exported": false
    },
    {
+    "name": "BY_ID",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "BY_SELECTOR",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "TYPED_ID",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAME_THE_ID_FROM_ITS_OWNER",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "TYPED_LOOKUPS",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "default",
     "kind": "other",
     "exported": true
@@ -11706,6 +11797,11 @@
   ],
   "src/lib/identity.ts": [
    {
+    "name": "STAMP_IDS",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "seal",
     "kind": "fn",
     "exported": true
@@ -11718,6 +11814,13 @@
    {
     "name": "rulesRead",
     "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/interview-page-ids.ts": [
+   {
+    "name": "INTERVIEW_PAGE_IDS",
+    "kind": "const",
     "exported": true
    }
   ],
@@ -11788,6 +11891,11 @@
     "name": "linesAboveQuestionHtml",
     "kind": "fn",
     "exported": false
+   },
+   {
+    "name": "EXIT_IDS",
+    "kind": "const",
+    "exported": true
    },
    {
     "name": "exitsHtml",
@@ -12644,6 +12752,7 @@
   "src/lib/first-paint.ts",
   "src/lib/gloss.ts",
   "src/lib/identity.ts",
+  "src/lib/interview-page-ids.ts",
   "src/lib/not-found.ts",
   "src/lib/question.ts",
   "src/lib/quote.ts",
@@ -12672,5 +12781,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ecac134e8e97908dc4e64720685a42f73c5c7ce7458ce8d2546d9934445cb43f"
+ "digest": "d8f8c1fbbb3c9d7c579e8830728642ff3b7e08d974b8932546cbf2b10580cffb"
 }
