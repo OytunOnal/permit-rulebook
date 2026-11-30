@@ -15,6 +15,8 @@ import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import {
   builtPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
 } from "./reader-pages.js";
@@ -114,7 +116,10 @@ describe("every question card the interview draws", () => {
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnNotWalked("the built pages", noBuild);
 
-describe.skipIf(noBuild !== null)("every page the build draws", () => {
+// The title these cases have always sat under; both blocks below repeat it, so each case keeps its id.
+const EVERY_PAGE_THE_BUILD_DRAWS = "every page the build draws";
+
+describe.skipIf(noBuild !== null)(EVERY_PAGE_THE_BUILD_DRAWS, () => {
   const pages = () => builtPages();
   const page = (where: string) => pages().find((p) => p.where === where)!;
 
@@ -145,9 +150,12 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
       expect(headingsOf(page(`${path}/index.html`).html).some((h) => h.startsWith(headline)), path).toBe(true);
     }
   });
+});
 
+describe(EVERY_PAGE_THE_BUILD_DRAWS, () => {
   it("describes the home page with the same count", () => {
-    const text = readerTextOf(page("/index.html").html);
+    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const text = readerTextOf(head + body + closing);
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
   });
 });

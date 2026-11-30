@@ -15,6 +15,7 @@ import { glossSection, glossed } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/question.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { watchState } from "../src/lib/site.js";
 import { watchStateAt } from "./watch-state-at.js";
 import { reckonDatasetFacts, routeFactsOf } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -193,7 +194,7 @@ describe("the question counter", () => {
     expect(textOf(html)).toContain("Question 1 of about 24");
     expect(textOf(html)).not.toContain("of up to");
     // The built first paint too.
-    expect(textOf(readFileSync(join(dist, "index.html"), "utf8"))).toContain("of about");
+    expect(textOf(interviewPage(ds, watchStateAt("2026-09-15")).body)).toContain("of about");
   });
 });
 

@@ -7,6 +7,11 @@ import { datasetLd } from "../src/lib/dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
+import { countryPages } from "../src/lib/country-page.js";
+import { dataPage } from "../src/lib/data-page.js";
+import { interviewPage } from "../src/lib/interview-page.js";
+import { routePages } from "../src/lib/route-page/route-page.js";
+import { watchStateAt } from "./watch-state-at.js";
 
 /**
  * The data page tells a dataset index what it is holding.
@@ -23,6 +28,8 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
  */
 const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+// A run frozen for the pages the builders draw, so what they print does not move with the watch.
+const FROZEN = watchStateAt("2026-09-15");
 
 describe("the data page's Dataset block", () => {
   const raw = datasetLd(ds, DATA_PATH);
@@ -97,18 +104,22 @@ describe("the data page's Dataset block", () => {
    * security policy into two.
    */
   it("is in the built page, under the same policy every page ships", () => {
-    const html = readFileSync(root("dist/data/index.html"), "utf8");
+    const html = dataPage(ds, FROZEN).html;
     const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(block, "the data page carries no Dataset block").not.toBeNull();
     JSON.parse(block![1]!);
-    const policyOf = (page: string) =>
-      readFileSync(root(page), "utf8").match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
-    expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
+    const policyOf = (page: string) => page.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    expect(policyOf(html)).toBe(policyOf(interviewPage(ds, FROZEN).head));
   });
 
   it("is on the data page and nowhere else", () => {
-    for (const page of ["dist/index.html", "dist/germany/index.html",
-      "dist/germany/eu-blue-card-general/index.html"])
-      expect(readFileSync(root(page), "utf8"), page).not.toContain("application/ld+json");
+    const home = interviewPage(ds, FROZEN);
+    const pages = {
+      "/": home.head + home.body + home.closing,
+      "/germany": countryPages(ds, FROZEN).find((p) => p.path === "/germany")!.html,
+      "/germany/eu-blue-card-general": routePages(ds, FROZEN).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+    };
+    for (const [page, html] of Object.entries(pages))
+      expect(html, page).not.toContain("application/ld+json");
   });
 });
