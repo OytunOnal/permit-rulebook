@@ -3,6 +3,7 @@
  * The painting primitives: a box is written only where its markup differs,
  * and a screen's listeners are hung once on the nodes that carry them.
  */
+import { INTERVIEW_PAGE_IDS } from "../../../interview-page-ids.js";
 
 /**
  * Empty copies of the boxes, to parse a candidate in. What a fragment
@@ -59,6 +60,6 @@ export function say(el: Node, text: string): void {
  * every screen reader.
  */
 export function announce(text: string): void {
-  const region = document.getElementById("cstatus");
+  const region = document.getElementById(INTERVIEW_PAGE_IDS.status);
   if (region) region.textContent = text;
 }

@@ -1,4 +1,5 @@
 // @level presentation
+import { INTERVIEW_PAGE_IDS } from "../../interview-page-ids.js";
 import type { CountrySearch } from "./controller.js";
 import type { SearchView } from "./view.js";
 
@@ -10,7 +11,7 @@ import type { SearchView } from "./view.js";
 export function mountCountrySearch(root: Element, search: CountrySearch): void {
   const box = root.querySelector<HTMLInputElement>("#cfilter")!;
   const list = root.querySelector<HTMLElement>("#clist")!;
-  const status = root.ownerDocument.getElementById("cstatus");
+  const status = root.ownerDocument.getElementById(INTERVIEW_PAGE_IDS.status);
   const apply = (view: SearchView) => {
     box.setAttribute("aria-expanded", String(view.expanded));
     list.innerHTML = view.listHtml;

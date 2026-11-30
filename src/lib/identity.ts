@@ -17,6 +17,14 @@ import { esc, escAttr } from "./reason.js";
  * still takes its geometry and its letters from here.
  */
 
+/** The ids the interview's live pair carries, which the interview writes into and its first paint covers. */
+export const STAMP_IDS = {
+  pair: "stamp",
+  label: "stamp-label",
+  date: "stamp-date",
+  time: "stamp-time",
+} as const;
+
 /** The seal, before the wordmark or on its own. */
 export function seal(): string {
   return `<span class="seal" title="${escAttr(PRODUCT_NAME)}" aria-hidden="true">${SEAL_LETTERS}</span>`;
@@ -38,10 +46,10 @@ export function stamps(label: string, date: string, o: { live?: boolean } = {}):
   // state as the reader moves, so that one carries the ids the interview
   // writes into, and the box itself must not move between them.
   const inside = o.live
-    ? `<time id="stamp-time" datetime="${escAttr(date)}"><span id="stamp-label">${
-      esc(label)}</span><br><span id="stamp-date">${esc(date)}</span></time>`
+    ? `<time id="${escAttr(STAMP_IDS.time)}" datetime="${escAttr(date)}"><span id="${escAttr(STAMP_IDS.label)}">${
+      esc(label)}</span><br><span id="${escAttr(STAMP_IDS.date)}">${esc(date)}</span></time>`
     : `<time datetime="${escAttr(date)}">${esc(label)}<br>${esc(date)}</time>`;
-  return `<div class="stamps"${o.live ? ' aria-hidden="true" id="stamp"' : ""}>${
+  return `<div class="stamps"${o.live ? ` aria-hidden="true" id="${escAttr(STAMP_IDS.pair)}"` : ""}>${
     mark}<div class="stamp">${inside}</div></div>`;
 }
 
