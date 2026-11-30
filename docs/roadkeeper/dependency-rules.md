@@ -41,8 +41,6 @@
 - `scripts/deploy-finding.mjs` — decides the deploy's finding and words its Kept issue; the words move to `cli-deploy-finding.mjs` in #221 (v1.2.13)
 - `scripts/carry-assets/outcome/outcome-lines.mjs` — decides the carry's outcomes and words its log lines; the words move to a CLI file in #221 (v1.2.13)
 - `scripts/carry-assets/carry.mjs` — runs the carry and words its digest list's log lines; the words move to a CLI file in #221 (v1.2.13)
-- `src/pages/index.astro` — draws the interview page's document and wires its ports; a presentation builder in #395 (v1.2.10)
-
 ## Tests
 <!-- test file patterns: * within a folder, ** across folders -->
 - `tests/**`

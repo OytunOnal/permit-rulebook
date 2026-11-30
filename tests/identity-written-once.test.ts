@@ -92,7 +92,7 @@ describe(ONE_DEFINITION, () => {
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
     const builtCss = builtStylesheetsOfTheInterview();
-    expect(page).toContain('<header class="masthead-with-stamps">');
+    expect(read("src/lib/interview-page.ts")).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
       expect(page.split("import \"../../identity.css\";")[1] + builtCss, property)
@@ -110,7 +110,7 @@ describe(ONE_DEFINITION, () => {
     expect(identity).toContain("margin: 0 auto");
     expect(identity).toContain("margin: 0 0 0 auto");
     // And both mastheads use it, rather than each stating its own.
-    expect(read("src/pages/index.astro")).toContain('<header class="masthead-with-stamps">');
+    expect(read("src/lib/interview-page.ts")).toContain('<header class="masthead-with-stamps">');
     expect(read("src/lib/route-page/route-page.ts")).toContain('<header class="masthead masthead-with-stamps">');
     expect(builtStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
   });
