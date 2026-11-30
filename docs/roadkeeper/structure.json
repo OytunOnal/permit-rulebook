@@ -227,8 +227,7 @@
    ],
    "files": [
     "src/lib/interview/draw/drawing.ts",
-    "src/lib/interview/draw/screen/beat.ts",
-    "src/lib/interview/draw/screen/interview-page.ts",
+    "src/lib/interview/draw/screen/drawing-surface.ts",
     "src/lib/interview/draw/screen/ledger.ts",
     "src/lib/interview/draw/screen/masthead.ts",
     "src/lib/interview/draw/screen/meeting.ts",
@@ -463,8 +462,7 @@
   "src/lib/interview-history/list/entry-state.ts": "domain",
   "src/lib/interview-history/list/screen-list.ts": "domain",
   "src/lib/interview/draw/drawing.ts": "presentation",
-  "src/lib/interview/draw/screen/beat.ts": "presentation",
-  "src/lib/interview/draw/screen/interview-page.ts": "presentation",
+  "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
   "src/lib/interview/draw/screen/masthead.ts": "presentation",
   "src/lib/interview/draw/screen/meeting.ts": "presentation",
@@ -1952,7 +1950,7 @@
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "dependency"
   },
   {
@@ -1981,17 +1979,12 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/interview/draw/screen/interview-page.ts",
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/interview/draw/screen/interview-page.ts",
-   "to": "src/lib/interview/draw/screen/beat.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/interview-page.ts",
+   "from": "src/lib/interview/draw/screen/drawing-surface.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
   },
@@ -2002,7 +1995,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -2027,7 +2020,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -2042,7 +2035,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/meeting.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -2067,7 +2060,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -2112,7 +2105,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
-   "to": "src/lib/interview/draw/screen/interview-page.ts",
+   "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
   {
@@ -12679,5 +12672,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "412b6e482237c7357c4a992339d9aa402ef0dbf664bbe8271f5eabcc45329e4b"
+ "digest": "ecac134e8e97908dc4e64720685a42f73c5c7ce7458ce8d2546d9934445cb43f"
 }

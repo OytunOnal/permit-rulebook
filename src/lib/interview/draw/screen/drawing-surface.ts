@@ -7,7 +7,6 @@
 import type { Dataset, Question } from "permit-rulebook-data";
 import { WIDE_QUERY } from "../../../first-paint.js";
 import type { Gesture } from "../../flow/interview-after.js";
-import { beatOf, type Beat } from "./beat.js";
 
 /** Where a drawn control's gesture goes. */
 export interface GestureHands {
@@ -41,7 +40,24 @@ export interface PageElements {
   stampTime: HTMLElement;
 }
 
-export interface InterviewPage {
+/**
+ * The beat (#86; GLOSSARY: Beat): a question card a gesture draws fades in,
+ * and for the beat nothing on it commits an answer.
+ *
+ * Every question's options sit in the same spot, so a reflex second click or
+ * Enter would land on a question nobody has read. The guard is time, not
+ * motion: it holds the same under reduced motion, where the fade is off. The
+ * card's one door for a commit asks `inside()`, so a click on an option or a
+ * row, Enter on a focused option and the search's Enter are refused alike.
+ */
+interface Beat {
+  /** Starts the beat on the card just drawn. */
+  begin(): void;
+  /** Whether the beat is running. */
+  inside(): boolean;
+}
+
+export interface DrawingSurface {
   ds: Dataset;
   questions: Question[];
   els: PageElements;
@@ -52,6 +68,36 @@ export interface InterviewPage {
   reducedMotion: MediaQueryList;
   beat: Beat;
   hands: GestureHands;
+}
+
+/**
+ * The beat's length, the token `--motion-beat` (`tokens.css` says why either
+ * unit is read). A token that is not a positive duration is logged and runs
+ * no beat, never a beat that refuses every click.
+ */
+function beatMsOf(token: string): number {
+  const duration = /^(\d*\.?\d+)(ms|s)$/.exec(token);
+  const ms = duration ? Number(duration[1]) * (duration[2] === "ms" ? 1 : 1000) : NaN;
+  if (Number.isFinite(ms) && ms > 0) return ms;
+  console.error(`--motion-beat is not a positive duration (${JSON.stringify(token)}): the interview runs without a beat`);
+  return 0;
+}
+
+/** The beat of the cards drawn into `main`. */
+function beatOf(main: HTMLElement): Beat {
+  const ms = beatMsOf(getComputedStyle(document.documentElement).getPropertyValue("--motion-beat").trim());
+  let endsAt = 0;
+  return {
+    inside: () => performance.now() < endsAt,
+    begin: () => {
+      if (ms === 0) return;
+      endsAt = performance.now() + ms;
+      // The fade starts again even where the box kept the nodes it had.
+      delete main.dataset.beat;
+      void main.offsetWidth;
+      main.dataset.beat = "";
+    },
+  };
 }
 
 const byId = (id: string): HTMLElement => document.getElementById(id)!;
@@ -78,7 +124,7 @@ function pageElementsOf(): PageElements {
   };
 }
 
-export function interviewPageOf(ds: Dataset, questions: Question[], hands: GestureHands): InterviewPage {
+export function drawingSurfaceOf(ds: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
   const els = pageElementsOf();
   return {
     ds, questions, els, hands,
