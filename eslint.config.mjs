@@ -223,6 +223,28 @@ const WRITE_THE_IMPORT_PATH_OUT =
 const STRING_PROBE =
   "an in-page probe written as a string: write it as a real function and serialise it into the page, `(${fn})(args)`";
 
+/** A lookup by id: `getElementById`, called on any document. */
+const BY_ID = 'CallExpression[callee.property.name="getElementById"]';
+
+/** A lookup by selector: `querySelector` or `querySelectorAll`, called on any node. */
+const BY_SELECTOR = "CallExpression[callee.property.name=/^querySelector(All)?$/]";
+
+/** An id written into a selector by hand: `#` and the id's first letter. */
+const TYPED_ID = String.raw`/#-?[A-Za-z_]/`;
+
+/** What a refused typed lookup says instead (#498, Q520). */
+const NAME_THE_ID_FROM_ITS_OWNER =
+  "an element looked up by a typed id: name the id from the module that writes it, such as INTERVIEW_PAGE_IDS "
+  + "(src/lib/interview-page-ids.ts) or STAMP_IDS (src/lib/identity.ts)";
+
+/** Each typed lookup refused: an id written as a plain string or template, and a `#…` selector typed into one. */
+const TYPED_LOOKUPS = [
+  `${BY_ID} > Literal`,
+  `${BY_ID} > TemplateLiteral[expressions.length=0]`,
+  `${BY_SELECTOR} > Literal[value=${TYPED_ID}]`,
+  `${BY_SELECTOR} > TemplateLiteral > TemplateElement[value.raw=${TYPED_ID}]`,
+].map((selector) => ({ selector, message: NAME_THE_ID_FROM_ITS_OWNER }));
+
 /** @type {import("eslint").Linter.Config[]} */
 export default [
   { ignores: IGNORED },
@@ -262,6 +284,11 @@ export default [
     files: FILES_NAMED_FOR_THEIR_EXPORT,
     plugins: { names: { rules: { "no-index-file": noIndexFile } } },
     rules: { "names/no-index-file": "error" },
+  },
+  // The code looks an element up by an id its owner exports, never by one typed again (#498, Q520).
+  {
+    files: ["src/**"],
+    rules: { "no-restricted-syntax": ["error", ...TYPED_LOOKUPS] },
   },
   // Tests and scripts reach the record and the question card only through InterviewPage; src/ spells its own markup.
   {

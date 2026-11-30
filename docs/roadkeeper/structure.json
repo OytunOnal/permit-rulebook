@@ -4810,6 +4810,16 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/interview-page-layout.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
@@ -8468,6 +8478,31 @@
    },
    {
     "name": "STRING_PROBE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "BY_ID",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "BY_SELECTOR",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "TYPED_ID",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAME_THE_ID_FROM_ITS_OWNER",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "TYPED_LOOKUPS",
     "kind": "const",
     "exported": false
    },
@@ -12736,5 +12771,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5999ae8d386248b0f85bfe162c2b3f30e4b6b2cb5718156c8a16f0b4def7e03a"
+ "digest": "8c0bcbb6434c86b0294f0a79f5421f6ac9b0bd2a661af8e4bda3524f0fc2f93e"
 }
