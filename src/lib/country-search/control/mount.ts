@@ -1,6 +1,7 @@
 // @level presentation
 import { INTERVIEW_PAGE_IDS } from "../../interview-page-ids.js";
 import type { CountrySearch } from "./controller.js";
+import { COUNTRY_SEARCH_IDS } from "./markup.js";
 import type { SearchView } from "./view.js";
 
 /**
@@ -9,8 +10,8 @@ import type { SearchView } from "./view.js";
  * page's live region. Nothing is decided here.
  */
 export function mountCountrySearch(root: Element, search: CountrySearch): void {
-  const box = root.querySelector<HTMLInputElement>("#cfilter")!;
-  const list = root.querySelector<HTMLElement>("#clist")!;
+  const box = root.querySelector<HTMLInputElement>(`#${COUNTRY_SEARCH_IDS.box}`)!;
+  const list = root.querySelector<HTMLElement>(`#${COUNTRY_SEARCH_IDS.list}`)!;
   const status = root.ownerDocument.getElementById(INTERVIEW_PAGE_IDS.status);
   const apply = (view: SearchView) => {
     box.setAttribute("aria-expanded", String(view.expanded));
