@@ -4811,12 +4811,22 @@
   },
   {
    "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/interview-page-ids-written-once.test.ts",
    "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-ids-written-once.test.ts",
+   "to": "src/lib/question.ts",
    "kind": "dependency"
   },
   {
@@ -12771,5 +12781,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "8c0bcbb6434c86b0294f0a79f5421f6ac9b0bd2a661af8e4bda3524f0fc2f93e"
+ "digest": "d8f8c1fbbb3c9d7c579e8830728642ff3b7e08d974b8932546cbf2b10580cffb"
 }
