@@ -100,6 +100,25 @@ describe("the guard refuses, in a test file and in a script file", () => {
       });
 });
 
+// #487, Q493, Q494, Q500.
+describe("the guard's refusal sends the maintainer to InterviewPage, naming none of its calls", () => {
+  /** The words every refusal of the record or the card ends on, as the maintainer reads them. */
+  const REFUSAL_ENDING = "goes through InterviewPage (scripts/interview-page/interview-page.mjs): its calls are the class's methods there";
+
+  for (const [what, code, message] of [
+    ["the question card's markup", () => `export const card = '#main ${QCARD}';`, `the question card's markup ${REFUSAL_ENDING}`],
+    ["the record's storage key", () => `export const key = "${KEY}";`, `the record's storage key ${REFUSAL_ENDING}`],
+    ["an import of the record", (filePath: string) => writeRecordImport("STORAGE_KEY", filePath), `building and reading the record ${REFUSAL_ENDING}`],
+  ] as const)
+    for (const filePath of [A_TEST, A_SCRIPT])
+      it(`a refused ${what} in ${filePath} ends on the module, with no call after it`, async () => {
+        const messages = await lintForTheGuard(code(filePath), filePath);
+        expect(messages).toHaveLength(1);
+        // An import's refusal opens on ESLint's own words, naming the import, before the guard's.
+        expect(messages[0]!.endsWith(message), messages[0]).toBe(true);
+      });
+});
+
 describe("the guard leaves the interview's own places free", () => {
   for (const [what, code] of REFUSED)
     for (const filePath of [THE_MODULE, THE_MODULES_PROBES, THE_PAGES_CODE, THE_RECORDS_TEST])
