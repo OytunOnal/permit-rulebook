@@ -112,7 +112,7 @@ describe("every question card the interview draws", () => {
   });
 });
 
-describe("every page the build draws", () => {
+describe("every page its builder draws", () => {
   // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
   const pages = drawnPages(watchStateAt("2026-09-15"));
   const page = (where: string) => pages.find((p) => p.where === where)!;

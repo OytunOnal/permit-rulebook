@@ -139,7 +139,7 @@ describe("a citation never restates its number, and the sign carries no explaine
     expect(glossed("§ 18g AufenthG", seen)).toBe("§ 18g AufenthG");
   });
 
-  it("no built page carries the number twice, and none carries the sign's explainer", () => {
+  it("no page carries the number twice, and none carries the sign's explainer", () => {
     const pages = pagesAsText();
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(30);
     for (const { path, text } of pages) {

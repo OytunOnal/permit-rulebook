@@ -97,7 +97,7 @@ describe("nothing reaches an attribute unescaped", () => {
     expect(html).toContain("&quot;");
   });
 
-  it("and no built page carries a broken attribute", () => {
+  it("and no page carries a broken attribute", () => {
     // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
     for (const { where, html } of drawnPages(watchStateAt("2026-09-15"))) {
       // An attribute whose value runs into markup is what an unescaped quote

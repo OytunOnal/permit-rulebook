@@ -60,11 +60,11 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
   });
 });
 
-describe("the built site, as a reader meets it (s17)", () => {
+describe("every page, as a reader meets it (s17)", () => {
   // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
   const pages = drawnPages(watchStateAt("2026-09-15"));
 
-  it("no built page carries \"Code compar\"", () => {
+  it("no page carries \"Code compar\"", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(20);
     const carrying = pages.filter((p) => CODE_AS_SUBJECT.test(readerSees(p.html)) || CODE_AS_SUBJECT.test(p.html));
     expect(carrying.map((p) => p.where)).toEqual([]);

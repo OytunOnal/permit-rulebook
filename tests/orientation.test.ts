@@ -56,7 +56,7 @@ describe("one header, every page", () => {
   // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
   const pages = drawnPages(watchStateAt("2026-09-15"));
 
-  it("every built page carries the header, and it is the same markup on all of them", () => {
+  it("every page carries the header, and it is the same markup on all of them", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     const reference = unmarked(headerIn(frameAlone(ds)));
     for (const page of pages) {

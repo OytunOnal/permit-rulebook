@@ -165,7 +165,7 @@ describe("one footer, every page", () => {
   // On the watch's live state, the one the build draws on: the footer is compared with the frame's own on it.
   const pages = drawnPages(watchState);
 
-  it("every built page carries it, and it is the same block on all of them", () => expectOneFooterOnEveryPage(pages));
+  it("every page carries it, and it is the same block on all of them", () => expectOneFooterOnEveryPage(pages));
 
   it("the two things that may differ, and nothing else", () => expectOnlyTheTwoDifferences(pages));
 

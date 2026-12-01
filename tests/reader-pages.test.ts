@@ -100,7 +100,7 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
   });
 });
 
-describe("every page the build draws", () => {
+describe("every page its builder draws", () => {
   // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
   const pages = drawnPages(watchStateAt("2026-09-15"));
 
