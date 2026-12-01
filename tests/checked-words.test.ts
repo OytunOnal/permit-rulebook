@@ -14,7 +14,7 @@ import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import {
   drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
@@ -113,8 +113,7 @@ describe("every question card the interview draws", () => {
 });
 
 describe("every page its builder draws", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-  const pages = drawnPages(watchStateAt("2026-09-15"));
+  const pages = drawnPages(PINNED_WATCH_STATE);
   const page = (where: string) => pages.find((p) => p.where === where)!;
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
@@ -150,8 +149,7 @@ describe("every page its builder draws", () => {
 
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
     const text = readerTextOf(head + body + closing);
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
   });

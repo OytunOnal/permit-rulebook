@@ -23,7 +23,7 @@ import {
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { marksOn, situationScreen, unscoredOf } from "./situation-marks.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -315,8 +315,7 @@ const marksOf = ({ answers }: ScreenShown) =>
 // The cold HTML is the builder's, so this block needs no browser.
 describe("s19 — the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
     const cold = head + body + closing;
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("Which best describes your situation?");

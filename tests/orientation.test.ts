@@ -13,7 +13,7 @@ import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, absolute, url } from "../src/lib/site.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
 import type { Dataset } from "permit-rulebook-data";
 
@@ -53,8 +53,7 @@ const unmarked = (header: string): string =>
     .replace(/\s+/g, " ").trim();
 
 describe("one header, every page", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-  const pages = drawnPages(watchStateAt("2026-09-15"));
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("every page carries the header, and it is the same markup on all of them", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
@@ -73,8 +72,7 @@ describe("one header, every page", () => {
     for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
       expect(headerOf(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const home = interviewPage(ds, watchStateAt("2026-09-15")).body;
+    const home = interviewPage(ds, PINNED_WATCH_STATE).body;
     expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
       .toEqual([`${url("/")} page`]);
   });
@@ -129,8 +127,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
 }
 
 describe("everything is reachable, and not only from a footer", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-  const pages = drawnPages(watchStateAt("2026-09-15"));
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("every route page is two clicks from the interview", () => expectEveryRouteTwoClicksFromInterview(pages));
 

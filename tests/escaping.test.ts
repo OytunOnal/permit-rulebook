@@ -18,7 +18,7 @@ import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { PERSONA_A, PRIYA } from "./personas.js";
 import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -110,8 +110,7 @@ describe("nothing reaches an attribute unescaped", () => {
   });
 
   it("and no page carries a broken attribute", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-    const pages = drawnPages(watchStateAt("2026-09-15"));
+    const pages = drawnPages(PINNED_WATCH_STATE);
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     expectNoBrokenAttribute(pages);
   });

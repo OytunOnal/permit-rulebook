@@ -8,7 +8,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
@@ -186,8 +186,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
 function expectNewNameOnTheHomePage(): void {
   // What the page's builder actually draws, not which identifier it happens
   // to use: a page could import PRODUCT_NAME and print nothing.
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-  const { head, body, closing } = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
+  const { head, body, closing } = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
   const html = head + body + closing;
   expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toContain(PRODUCT_NAME);
   expect(html).not.toMatch(WORKING_NAME);

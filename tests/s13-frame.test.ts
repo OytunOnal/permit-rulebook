@@ -15,7 +15,7 @@ import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, ds, frRecord, page } from "./s13-feedback-door.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s13 — the feedback door, where the frame and the verdict offer it.
@@ -174,8 +174,7 @@ describe("the results line", () => {
   });
 
   it("is nowhere in the first paint: a cold / is a question, not a result", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const { body } = interviewPage(ds, PINNED_WATCH_STATE);
     const main = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
     expect(main, "the cold first paint offers the feedback line").not.toContain(url(FEEDBACK_PATH));
     expect(main).not.toContain(RESULT_FEEDBACK_ASK);

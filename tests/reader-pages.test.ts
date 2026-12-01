@@ -5,7 +5,7 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { watchState } from "../src/lib/site.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
@@ -117,8 +117,7 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
 });
 
 describe("every page its builder draws", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-  const pages = drawnPages(watchStateAt("2026-09-15"));
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("opens every heading and sentence led by a country's name with a capital", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);

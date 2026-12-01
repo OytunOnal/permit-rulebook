@@ -8,7 +8,7 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { audienceNoticeOf } from "./audience-notice.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -129,8 +129,7 @@ describe("s6 — one date format", () => {
   });
 
   it("the page carries the element the results stamp is printed into", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const { body } = interviewPage(ds, PINNED_WATCH_STATE);
     expect(body).toContain('id="stamp-date"');
   });
 

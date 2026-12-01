@@ -14,7 +14,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { watchState } from "../src/lib/site.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 import { reckonDatasetFacts, routeFactsOf } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { blocksIn, drawnRouteOn, verdictFor } from "./verdict-cards.js";
@@ -186,12 +186,11 @@ describe("the question counter", () => {
     });
     expect(textOf(html)).toContain("Question 1 of about 24");
     expect(textOf(html)).not.toContain("of up to");
-    // The first paint too. Nothing dated is read; the pinned run only keeps a data update from moving it.
-    expect(textOf(interviewPage(ds, watchStateAt("2026-09-15")).body)).toContain("of about");
+    // The first paint too.
+    expect(textOf(interviewPage(ds, PINNED_WATCH_STATE).body)).toContain("of about");
   });
 });
 
-/** Every page's text, each drawn by its builder, for the sweeps above. Nothing
- * dated is read; the pinned run only keeps a data update from moving the pages. */
+/** Every page's text, each drawn by its builder, for the sweeps above. */
 const pagesAsText = (): { path: string; text: string }[] =>
-  drawnPages(watchStateAt("2026-09-15")).map(({ where, html }) => ({ path: where, text: textOf(html) }));
+  drawnPages(PINNED_WATCH_STATE).map(({ where, html }) => ({ path: where, text: textOf(html) }));

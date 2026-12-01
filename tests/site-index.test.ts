@@ -11,7 +11,7 @@ import { countryAddresses, countryLinks, countryPath } from "../src/lib/slug.js"
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 
 /**
@@ -166,8 +166,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
   // reader the day a fifth country lands (Standards review, 2026-09-08).
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-  const built = interviewPage(ds, watchStateAt("2026-09-15")).body;
+  const built = interviewPage(ds, PINNED_WATCH_STATE).body;
   const footer = built.slice(built.lastIndexOf("<footer"), built.lastIndexOf("</footer>"));
   expect(footer.length, "no footer in the built home page").toBeGreaterThan(0);
   for (const link of countryLinks(ds))

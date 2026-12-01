@@ -7,7 +7,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages } from "./reader-pages.js";
 
 /**
@@ -61,8 +61,7 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
 });
 
 describe("every page, as a reader meets it (s17)", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-  const pages = drawnPages(watchStateAt("2026-09-15"));
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("no page carries \"Code compar\"", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(20);
@@ -76,8 +75,7 @@ describe("the home page, as a reader meets it (s17)", () => {
     // Both standing forms are painted by the page's builder and the pre-paint
     // script picks one (s10), so the HTML itself has to say the new sentences:
     // a module that swapped them in afterwards would be the s10 defect again.
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const home = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
+    const home = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
     const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);
     expect(words).toContain(SHORT_SUBLINE);

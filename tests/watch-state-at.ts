@@ -12,3 +12,10 @@ type UnreadEntry = NonNullable<WatchState["unread"]>[number];
  */
 export const watchStateAt = (run: string, unread: UnreadEntry[] = []): WatchState =>
   ({ ...watchState, last_run: run, unread });
+
+/**
+ * The watch's state pinned to one run, for a case that reads nothing dated off
+ * what it draws: the pin only keeps a data update from moving the pages (#496,
+ * Q538).
+ */
+export const PINNED_WATCH_STATE = watchStateAt("2026-09-15");

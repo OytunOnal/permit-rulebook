@@ -8,7 +8,7 @@ import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason, tapPencil } from "./browser-walk.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s31 — the hold state says where it is, and two small things.
@@ -130,8 +130,7 @@ interface Hold {
  * read off the HTML, so emptying it or moving it turns this red.
  */
 describe("the hold line ships in the masthead (s31)", () => {
-  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-  const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+  const { body } = interviewPage(ds, PINNED_WATCH_STATE);
   const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 
   it("is a sentence, the record line's own, under the eyebrow and above the headline", () => {

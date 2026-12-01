@@ -11,7 +11,7 @@ import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -29,8 +29,6 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  */
 const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-// Nothing dated is read off these pages; the pinned run only keeps a data update from moving them.
-const FROZEN = watchStateAt("2026-09-15");
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
@@ -101,7 +99,7 @@ describe("the data page's Dataset block", () => {
   });
 
   it("is in the data page, as JSON", () => {
-    const html = dataPage(ds, FROZEN).html;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
     const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(block, "the data page carries no Dataset block").not.toBeNull();
     JSON.parse(block![1]!);
@@ -123,11 +121,11 @@ describe("the data page's Dataset block", () => {
   });
 
   it("is on the data page and nowhere else", () => {
-    const home = interviewPage(ds, FROZEN);
+    const home = interviewPage(ds, PINNED_WATCH_STATE);
     const pages = {
       "/": home.head + home.body + home.closing,
-      "/germany": countryPages(ds, FROZEN).find((p) => p.path === "/germany")!.html,
-      "/germany/eu-blue-card-general": routePages(ds, FROZEN).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+      "/germany": countryPages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
+      "/germany/eu-blue-card-general": routePages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
     };
     for (const [page, html] of Object.entries(pages))
       expect(html, page).not.toContain("application/ld+json");

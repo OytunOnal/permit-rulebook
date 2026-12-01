@@ -8,7 +8,7 @@ import { replayRecord } from "../src/lib/scope.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s20 — the correction lands on the question and returns to the verdict.
@@ -71,8 +71,7 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("is not in the cold / HTML: nothing is known before paint", () => {
-    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
-    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
     const built = head + body + closing;
     expect(built).not.toContain("Continuing where you left off");
     expect(built).not.toContain('class="resumed"');
