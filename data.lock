@@ -13,5 +13,5 @@
 # that actually deployed.
 #
 # `npm run data:pin` writes the sibling's HEAD into it for a developer.
-sha=cf77042cf1939f66b698354bbecc0c476979463e
+sha=c0d35e67b7007bb43defd71d95507015588aa057
 dataset_version=2026.11.17
