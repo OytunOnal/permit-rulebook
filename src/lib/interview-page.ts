@@ -25,7 +25,7 @@ import {
 } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { esc } from "./reason.js";
+import { esc, escAttr } from "./reason.js";
 import { headMeta, renderTrafficCounterTag, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
@@ -76,7 +76,7 @@ function bodyHtml(dataset: Dataset, frame: InterviewFrame): string {
   // A verdict's Steps line sits under the masthead's rule and before the
   // declarations and the notices, so it is on a phone's first screen (ruling
   // 24 on #420). Empty on every other screen.
-  return `<div class="wrap">${frame.header}${mastheadHtml(frame)}<div id="${INTERVIEW_PAGE_IDS.stepsLine}"></div>${
+  return `<div class="wrap">${frame.header}${mastheadHtml(frame)}<div id="${escAttr(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
     appHtml(dataset)}${frame.footer}</div>`
     + "<!-- The header's menu, from the same source the generated pages inline. -->"
     + `<script>${frame.menuScript}</script>`;
@@ -104,8 +104,8 @@ function mastheadHtml(frame: InterviewFrame): string {
   const intro = questionMastheadOf({ kind: "question", started: false });
   const started = questionMastheadOf({ kind: "question", started: true });
   return `<header class="masthead-with-stamps"><div><div class="brand">${esc(TAGLINE)}</div>${
-    holdLineHtml()}<h1 id="${INTERVIEW_PAGE_IDS.headline}">${intro.headline}</h1><p class="sub" id="${
-    INTERVIEW_PAGE_IDS.subline}"><span class="standing-promise"><span class="sub-fresh">${
+    holdLineHtml()}<h1 id="${escAttr(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
+    escAttr(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
     esc(intro.subline)}</span><span class="sub-started">${esc(started.subline)}</span></span></p></div>${
     frame.stamp}</header>`;
 }
@@ -121,15 +121,15 @@ function mastheadHtml(frame: InterviewFrame): string {
  */
 function appHtml(dataset: Dataset): string {
   const firstQuestions = remainingQuestions(dataset, {});
-  return `<div id="${INTERVIEW_PAGE_IDS.app}" class="cols" data-state="questions"><main id="${
-    INTERVIEW_PAGE_IDS.main}">${firstScreenHtml(dataset, firstQuestions)}</main>`
+  return `<div id="${escAttr(INTERVIEW_PAGE_IDS.app)}" class="cols" data-state="questions"><main id="${
+    escAttr(INTERVIEW_PAGE_IDS.main)}">${firstScreenHtml(dataset, firstQuestions)}</main>`
     + `<!--
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
       in it is not reliably announced, and a second one created inside a card
       dies with that card (Standards and Spec reviews, 2026-09-08).
     -->`
-    + `<p class="visually-hidden" id="${INTERVIEW_PAGE_IDS.status}" role="status" aria-live="polite"></p>${
+    + `<p class="visually-hidden" id="${escAttr(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
       ledgerHtml(dataset, firstQuestions[0])}</div>`;
 }
 
@@ -153,11 +153,12 @@ function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
 function ledgerHtml(dataset: Dataset, first: Question): string {
-  return `<details class="decl" id="${INTERVIEW_PAGE_IDS.decl}" open><summary><span class="decl-title">${
-    esc(YOU_DECLARED)}</span><span class="decl-count" id="${INTERVIEW_PAGE_IDS.declCount}">${
+  return `<details class="decl" id="${escAttr(INTERVIEW_PAGE_IDS.decl)}" open><summary><span class="decl-title">${
+    esc(YOU_DECLARED)}</span><span class="decl-count" id="${escAttr(INTERVIEW_PAGE_IDS.declCount)}">${
     esc(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
-    INTERVIEW_PAGE_IDS.declSetAsideFolded}"></span></summary><dl id="${INTERVIEW_PAGE_IDS.declList}">${
+    escAttr(INTERVIEW_PAGE_IDS.declSetAsideFolded)}"></span></summary><dl id="${
+    escAttr(INTERVIEW_PAGE_IDS.declList)}">${
     declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
-    INTERVIEW_PAGE_IDS.declSetAside}"></div><a class="edit" href="#" id="${
-    INTERVIEW_PAGE_IDS.restart}" hidden>${esc(START_OVER)}</a></details>`;
+    escAttr(INTERVIEW_PAGE_IDS.declSetAside)}"></div><a class="edit" href="#" id="${
+    escAttr(INTERVIEW_PAGE_IDS.restart)}" hidden>${esc(START_OVER)}</a></details>`;
 }
