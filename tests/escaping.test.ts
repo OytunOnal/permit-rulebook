@@ -17,8 +17,9 @@ import {
 import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { PERSONA_A, PRIYA } from "./personas.js";
-import { drawnPages } from "./reader-pages.js";
+import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
 import { watchStateAt } from "./watch-state-at.js";
+import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
  * A value going into an attribute has to be escaped for an attribute.
@@ -35,6 +36,9 @@ import { watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 const src = fileURLToPath(new URL("../src/", import.meta.url));
+/** Why the built pages cannot be read here, or null when they can. */
+const noBuild = whyNoBuild("dist/");
+if (noBuild) warnBuildNotTested("the attributes the build writes", noBuild);
 
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
@@ -54,6 +58,14 @@ const ATTRIBUTE_INTERPOLATION = new RegExp(
 
 /** The two that escape for an attribute. Anything else is a finding. */
 const SAFE_HELPERS = ["escAttr", "escXml"];
+
+/** Checks no attribute on `pages` runs into markup, which is what an unescaped
+ * quote produces: nothing in a value may open a tag. */
+function expectNoBrokenAttribute(pages: ReaderPage[]): void {
+  for (const { where, html } of pages)
+    for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
+      expect(attr[1], `${where}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
+}
 
 describe("nothing reaches an attribute unescaped", () => {
   it("every interpolated attribute value goes through escAttr, in every file that emits markup", () => {
@@ -99,12 +111,14 @@ describe("nothing reaches an attribute unescaped", () => {
 
   it("and no page carries a broken attribute", () => {
     // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-    for (const { where, html } of drawnPages(watchStateAt("2026-09-15"))) {
-      // An attribute whose value runs into markup is what an unescaped quote
-      // produces; nothing in a value may open a tag.
-      for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
-        expect(attr[1], `${where}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
-    }
+    expectNoBrokenAttribute(drawnPages(watchStateAt("2026-09-15")));
+  });
+
+  // The policy, the stylesheet links and the client script's tag are written by the build alone.
+  it.skipIf(noBuild !== null)("and the build writes no broken attribute into a built page", () => {
+    const pages = builtPages();
+    expect(pages.length, "the build wrote too few pages").toBeGreaterThan(25);
+    expectNoBrokenAttribute(pages);
   });
 });
 

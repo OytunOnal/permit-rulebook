@@ -4371,6 +4371,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "implements"
@@ -5433,6 +5438,11 @@
   {
    "from": "tests/reader-pages.test.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.test.ts",
+   "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
@@ -12960,5 +12970,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c240d564d4907794ebb57b1f7fd6a115e3d721e3cf4178de214b4d3ccd5ae454"
+ "digest": "b7e8a5d2491c8cf7e4043878914cabd4b749dc1ae9bf87f7220b6a5a21e730ca"
 }
