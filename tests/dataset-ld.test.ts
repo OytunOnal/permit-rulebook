@@ -31,9 +31,9 @@ const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 // Nothing dated is read off these pages; the pinned run only keeps a data update from moving them.
 const FROZEN = watchStateAt("2026-09-15");
-/** Why the built downloads cannot be read here, or null when they can. */
+/** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the downloads the Dataset block offers", noBuild);
+if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
 
 describe("the data page's Dataset block", () => {
   const raw = datasetLd(ds, DATA_PATH);
@@ -100,20 +100,26 @@ describe("the data page's Dataset block", () => {
     for (const p of places) expect(p["@type"], `${p.name} is typed ${p["@type"]}`).not.toBe("Country");
   });
 
+  it("is in the data page, as JSON", () => {
+    const html = dataPage(ds, FROZEN).html;
+    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(block, "the data page carries no Dataset block").not.toBeNull();
+    JSON.parse(block![1]!);
+  });
+
   /**
    * The block is a data block, not a program: the parser never prepares it and
    * `script-src` never sees it (measured — see `tests/csp.test.ts`). So the
    * policy this page ships is the same policy every other page ships, and that
    * is what is asserted here: structured data did not fork the site's one
-   * security policy into two.
+   * security policy into two. Read off the build, the one place the policy is
+   * written: the suite draws none.
    */
-  it("is in the data page, under the same policy every page ships", () => {
-    const html = dataPage(ds, FROZEN).html;
-    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(block, "the data page carries no Dataset block").not.toBeNull();
-    JSON.parse(block![1]!);
-    const policyOf = (page: string) => page.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
-    expect(policyOf(html)).toBe(policyOf(interviewPage(ds, FROZEN).head));
+  it.skipIf(noBuild !== null)("the built data page ships the same policy as the built home page", () => {
+    const policyOf = (page: string) =>
+      readFileSync(root(page), "utf8").match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
+    expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
   });
 
   it("is on the data page and nowhere else", () => {
