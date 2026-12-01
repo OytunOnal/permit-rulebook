@@ -3,7 +3,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import type { Dataset } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
+import { interviewPage } from "../src/lib/interview-page.js";
+import { watchStateAt } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -81,14 +85,16 @@ describe.skipIf(noBuild !== null)("the built site, as a reader meets it (s17)", 
     const carrying = pages.filter((p) => CODE_AS_SUBJECT.test(readerSees(p.html)) || CODE_AS_SUBJECT.test(p.html));
     expect(carrying.map((p) => p.path)).toEqual([]);
   });
+});
 
+describe("the home page, as a reader meets it (s17)", () => {
   it("the cold / carries the new promise in its first paint — the masthead is server-rendered", () => {
-    // Both standing forms are painted by the build and the pre-paint script
-    // picks one (s10), so the HTML itself has to say the new sentences: a
-    // module that swapped them in afterwards would be the s10 defect again.
-    const home = pages.find((p) => p.path === "/index.html");
-    expect(home, "no /index.html was built").toBeDefined();
-    const words = readerSees(home!.html);
+    // Both standing forms are painted by the page's builder and the pre-paint
+    // script picks one (s10), so the HTML itself has to say the new sentences:
+    // a module that swapped them in afterwards would be the s10 defect again.
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const home = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
+    const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);
     expect(words).toContain(SHORT_SUBLINE);
     expect(words).toContain("Your answers are compared against published rules");

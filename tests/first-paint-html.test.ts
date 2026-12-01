@@ -1,23 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { questionCardHtml, renderStandInsOverQuestionOne } from "../src/lib/question.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
+import { watchStateAt } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
  * The first paint: the page shipped `<main id="main"></main>` empty and a
  * 220 KB module drew the first question into it afterwards; everything below
- * moved down to make room. Now the screen is in the HTML the build writes (s10).
+ * moved down to make room. Now the screen is in the HTML the page's builder
+ * draws (s10).
  */
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the first question in the built HTML", noBuild);
 // The dataset the renderer draws question one from, read as the build reads it.
 const DATASET = rawDataset as unknown as Dataset;
 
@@ -71,15 +68,15 @@ function expectAStandInSentencePerReader(inMain: string): void {
 }
 
 /**
- * The other half of the promise, read off the built page rather than measured:
+ * The other half of the promise, read off the drawn page rather than measured:
  * the screen is there before any script is, and it is the renderer's own
  * output — not a second copy of the markup kept in step by hand.
  */
-describe.skipIf(noBuild !== null)("the first question ships in the HTML (s10)", () => {
+describe("the first question ships in the HTML (s10)", () => {
   const dataset = DATASET;
-  // The suite is collected even when it skips, so the page is read only where it was built.
-  const built = noBuild === null ? readFileSync(join(dist, "index.html"), "utf8") : "";
-  const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(built)?.[1] ?? "";
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+  const { body } = interviewPage(dataset, watchStateAt("2026-09-15"));
+  const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 
   it("is the very markup the renderer draws, drawn by the renderer", () => {
     expectTheRenderersMarkup(dataset, inMain);
@@ -92,8 +89,8 @@ describe.skipIf(noBuild !== null)("the first question ships in the HTML (s10)", 
   it("offers no feedback line: the cold / is a question, and the line is the verdict's (s13)", () => {
     // The line under the verdict — "Something to say about this result?" —
     // appears on a results screen only, never on a question, never before an
-    // answer (`tests/s13-frame.test.ts`). The built first paint is question one
-    // with nothing on the record, so the box the build paints must not link
+    // answer (`tests/s13-frame.test.ts`). The drawn first paint is question one
+    // with nothing on the record, so the box the page paints must not link
     // the page the line leads to.
     expect(inMain, "the cold first paint links /feedback/").not.toContain(url(FEEDBACK_PATH));
     expect(inMain).not.toContain('class="say"');
@@ -101,5 +98,32 @@ describe.skipIf(noBuild !== null)("the first question ships in the HTML (s10)", 
 
   it("carries a sentence for each reader whose screen is not the one it painted", () => {
     expectAStandInSentencePerReader(inMain);
+  });
+});
+
+/** Why the built page cannot be read here, or null when it can. */
+const noBuild = whyNoBuild("dist/index.html");
+if (noBuild) warnBuildNotTested("the builder's parts in the built page", noBuild);
+
+/** The policy's tag, which the frame writes only in a build: under the suite it draws none. */
+const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
+
+/**
+ * What the cases above cannot see: that the build places what the builder
+ * draws. The page is drawn as the build draws it, on the live watch state.
+ * The policy is the one piece the suite cannot draw; the CSP cases read it
+ * off the build.
+ */
+describe.skipIf(noBuild !== null)("the built page is the builder's", () => {
+  it("carries the builder's head, body and closing, each whole", () => {
+    const shipped = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+    expect(shipped, "precondition: the built page carries its policy").toMatch(POLICY_TAG);
+    const built = shipped.replace(POLICY_TAG, "");
+    const { head, body, closing } = interviewPage(DATASET);
+    expect(head, "precondition: the suite draws no policy").not.toMatch(POLICY_TAG);
+    for (const [part, html] of Object.entries({ head, body, closing })) {
+      expect(html.length, `the builder drew no ${part}`).toBeGreaterThan(0);
+      expect(built.includes(html), `the built page does not carry the builder's ${part}`).toBe(true);
+    }
   });
 });

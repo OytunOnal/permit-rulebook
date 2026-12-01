@@ -7,6 +7,12 @@ import { datasetLd } from "../src/lib/dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
+import { countryPages } from "../src/lib/country-page.js";
+import { dataPage } from "../src/lib/data-page.js";
+import { interviewPage } from "../src/lib/interview-page.js";
+import { routePages } from "../src/lib/route-page/route-page.js";
+import { watchStateAt } from "./watch-state-at.js";
+import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
  * The data page tells a dataset index what it is holding.
@@ -23,6 +29,11 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
  */
 const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+// Nothing dated is read off these pages; the pinned run only keeps a data update from moving them.
+const FROZEN = watchStateAt("2026-09-15");
+/** Why the built site cannot be read here, or null when it can. */
+const noBuild = whyNoBuild("dist/");
+if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
 
 describe("the data page's Dataset block", () => {
   const raw = datasetLd(ds, DATA_PATH);
@@ -44,7 +55,7 @@ describe("the data page's Dataset block", () => {
     expect(Array.isArray(ld.distribution)).toBe(true);
   });
 
-  it("promises no download the build does not emit", () => {
+  it.skipIf(noBuild !== null)("promises no download the build does not emit", () => {
     const dist = ld.distribution as { contentUrl: string; encodingFormat: string }[];
     expect(dist.length).toBeGreaterThan(0);
     for (const d of dist) {
@@ -89,26 +100,36 @@ describe("the data page's Dataset block", () => {
     for (const p of places) expect(p["@type"], `${p.name} is typed ${p["@type"]}`).not.toBe("Country");
   });
 
+  it("is in the data page, as JSON", () => {
+    const html = dataPage(ds, FROZEN).html;
+    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(block, "the data page carries no Dataset block").not.toBeNull();
+    JSON.parse(block![1]!);
+  });
+
   /**
    * The block is a data block, not a program: the parser never prepares it and
    * `script-src` never sees it (measured — see `tests/csp.test.ts`). So the
    * policy this page ships is the same policy every other page ships, and that
    * is what is asserted here: structured data did not fork the site's one
-   * security policy into two.
+   * security policy into two. Read off the build, the one place the policy is
+   * written: the suite draws none.
    */
-  it("is in the built page, under the same policy every page ships", () => {
-    const html = readFileSync(root("dist/data/index.html"), "utf8");
-    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(block, "the data page carries no Dataset block").not.toBeNull();
-    JSON.parse(block![1]!);
+  it.skipIf(noBuild !== null)("the built data page ships the same policy as the built home page", () => {
     const policyOf = (page: string) =>
       readFileSync(root(page), "utf8").match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
     expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
   });
 
   it("is on the data page and nowhere else", () => {
-    for (const page of ["dist/index.html", "dist/germany/index.html",
-      "dist/germany/eu-blue-card-general/index.html"])
-      expect(readFileSync(root(page), "utf8"), page).not.toContain("application/ld+json");
+    const home = interviewPage(ds, FROZEN);
+    const pages = {
+      "/": home.head + home.body + home.closing,
+      "/germany": countryPages(ds, FROZEN).find((p) => p.path === "/germany")!.html,
+      "/germany/eu-blue-card-general": routePages(ds, FROZEN).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+    };
+    for (const [page, html] of Object.entries(pages))
+      expect(html, page).not.toContain("application/ld+json");
   });
 });

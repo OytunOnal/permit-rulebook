@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { FOR_KIND, audienceLine } from "../src/lib/copy/route-page.js";
-import { readFileSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { arrivalOf, scopedFirst } from "../src/lib/scope.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { audienceNoticeOf } from "./audience-notice.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
-/** Why the built home page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/index.html");
-if (noBuild) warnBuildNotTested("the results stamp's element on the built page", noBuild);
 
 /**
  * The edge profiles, mandatory.
@@ -131,9 +128,10 @@ describe("s6 — one date format", () => {
     expect(isoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
   });
 
-  it.skipIf(noBuild !== null)("the built page carries the element the results stamp is printed into", () => {
-    const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8").split("\r\n").join("\n");
-    expect(html).toContain('id="stamp-date"');
+  it("the page carries the element the results stamp is printed into", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+    expect(body).toContain('id="stamp-date"');
   });
 
   it("the dataset version prints as a date, and a schema version does not", () => {

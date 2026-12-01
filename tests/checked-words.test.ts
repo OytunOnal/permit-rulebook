@@ -15,6 +15,8 @@ import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import {
   builtPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
 } from "./reader-pages.js";
@@ -145,9 +147,13 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
       expect(headingsOf(page(`${path}/index.html`).html).some((h) => h.startsWith(headline)), path).toBe(true);
     }
   });
+});
 
+describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
-    const text = readerTextOf(page("/index.html").html);
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const text = readerTextOf(head + body + closing);
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
   });
 });

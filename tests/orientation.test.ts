@@ -12,7 +12,9 @@ import { notFoundPage } from "../src/lib/not-found.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, absolute, url } from "../src/lib/site.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
+import { watchStateAt } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import type { Dataset } from "permit-rulebook-data";
 
@@ -87,11 +89,11 @@ describe("one header, every page", () => {
     expect(headerOf(dataPage(ds).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
     for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
       expect(headerOf(html)).not.toContain("aria-current");
-    // The interview as built: its Astro page places the frame's header itself.
-    const home = `${dist}/index.html`;
-    if (existsSync(home))
-      expect([...headerOf(read(home)).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
-        .toEqual([`${url("/")} page`]);
+    // The interview as its builder draws it: it places the frame's header itself.
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const home = interviewPage(ds, watchStateAt("2026-09-15")).body;
+    expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
+      .toEqual([`${url("/")} page`]);
   });
 
   it.skipIf(noBuild !== null)("from every page, the other three countries, the checker and the data page are one link away", () => {

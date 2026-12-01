@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Dataset, type Profile } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
@@ -13,9 +11,10 @@ import {
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { countryQuestion } from "./s21-country-question.js";
+import { watchStateAt } from "./watch-state-at.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 
 const ds = dataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /**
  * s21 — the mark on the country, and on the four-country result: the walk.
@@ -120,14 +119,19 @@ function readLinkGlyphsInPage(): string {
 /** Those marks, read in the page. */
 const LINK_GLYPHS = `(${readLinkGlyphsInPage})()`;
 
-describe.skipIf(skipped !== null)("s21 — in the browser", () => {
+// The cold HTML is the builder's, so this block needs no browser.
+describe("s21 — the cold page", () => {
   it("question 3 is never in the cold HTML; the mark is drawn from the two answers before it", () => {
-    const cold = readFileSync(`${dist}/index.html`, "utf8");
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const cold = head + body + closing;
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("aria-describedby");
     expect(cold).not.toContain(countryQuestion().label);
   });
+});
 
+describe.skipIf(skipped !== null)("s21 — in the browser", () => {
   it("all four → research: France is marked at question 3, announced, with an internal link; the walk ends with the sentence on France's line", async () => {
     expectAllFourResearchWalk(await walkAllFourResearchThroughFrance());
   }, 120_000);

@@ -13,8 +13,9 @@ import { esc, escAttr } from "../src/lib/reason.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, ds, frRecord, page } from "./s13-feedback-door.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
 
 /**
  * s13 — the feedback door, where the frame and the verdict offer it.
@@ -25,10 +26,6 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  * without a browser.
  */
 
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built first paint cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/index.html");
-if (noBuild) warnBuildNotTested("the results line in the built first paint", noBuild);
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const read = (p: string): string => readFileSync(root(p), "utf8").split("\r\n").join("\n");
 
@@ -176,9 +173,10 @@ describe("the results line", () => {
       expect(verdictHtml(verdictFor(record))).toContain(line);
   });
 
-  it.skipIf(noBuild !== null)("is nowhere in the built first paint: a cold / is a question, not a result", () => {
-    const built = readFileSync(`${dist}/index.html`, "utf8");
-    const main = /<main id="main">([\s\S]*?)<\/main>/.exec(built)?.[1] ?? "";
+  it("is nowhere in the first paint: a cold / is a question, not a result", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+    const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+    const main = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
     expect(main, "the cold first paint offers the feedback line").not.toContain(url(FEEDBACK_PATH));
     expect(main).not.toContain(RESULT_FEEDBACK_ASK);
   });

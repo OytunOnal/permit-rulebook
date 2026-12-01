@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { holdLineHtml } from "../src/lib/question.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason, tapPencil } from "./browser-walk.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
 
 /**
  * s31 — the hold state says where it is, and two small things.
@@ -36,9 +35,6 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  */
 const ds = rawDataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the hold line in the built masthead", noBuild);
 
 const { PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 
@@ -130,13 +126,13 @@ interface Hold {
 }
 
 /**
- * The line is in the built page, between the eyebrow and the headline —
+ * The line is in the drawn page, between the eyebrow and the headline —
  * read off the HTML, so emptying it or moving it turns this red.
  */
-describe.skipIf(noBuild !== null)("the hold line ships in the masthead (s31)", () => {
-  // The suite is collected even when it skips, so the page is read only where it was built.
-  const built = noBuild === null ? readFileSync(join(dist, "index.html"), "utf8") : "";
-  const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(built)?.[1] ?? "";
+describe("the hold line ships in the masthead (s31)", () => {
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
+  const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
+  const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 
   it("is a sentence, the record line's own, under the eyebrow and above the headline", () => {
     const said = /<p class="stand-in stand-in-verdict">([^<]*)<\/p>/.exec(masthead)?.[1] ?? "";
