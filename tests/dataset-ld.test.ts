@@ -103,7 +103,7 @@ describe("the data page's Dataset block", () => {
    * is what is asserted here: structured data did not fork the site's one
    * security policy into two.
    */
-  it("is in the built page, under the same policy every page ships", () => {
+  it("is in the data page, under the same policy every page ships", () => {
     const html = dataPage(ds, FROZEN).html;
     const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(block, "the data page carries no Dataset block").not.toBeNull();

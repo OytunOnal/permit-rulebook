@@ -119,11 +119,8 @@ function readLinkGlyphsInPage(): string {
 /** Those marks, read in the page. */
 const LINK_GLYPHS = `(${readLinkGlyphsInPage})()`;
 
-// The title these cases have always sat under; both blocks below repeat it, so each case keeps its
-// id. The cold HTML is the builder's, so the first block needs no browser.
-const IN_THE_BROWSER = "s21 — in the browser";
-
-describe(IN_THE_BROWSER, () => {
+// The cold HTML is the builder's, so this block needs no browser.
+describe("s21 — the cold page", () => {
   it("question 3 is never in the cold HTML; the mark is drawn from the two answers before it", () => {
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const cold = head + body + closing;
@@ -133,7 +130,7 @@ describe(IN_THE_BROWSER, () => {
   });
 });
 
-describe.skipIf(skipped !== null)(IN_THE_BROWSER, () => {
+describe.skipIf(skipped !== null)("s21 — in the browser", () => {
   it("all four → research: France is marked at question 3, announced, with an internal link; the walk ends with the sentence on France's line", async () => {
     expectAllFourResearchWalk(await walkAllFourResearchThroughFrance());
   }, 120_000);

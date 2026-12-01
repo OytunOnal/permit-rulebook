@@ -128,7 +128,7 @@ describe("s6 — one date format", () => {
     expect(isoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
   });
 
-  it("the built page carries the element the results stamp is printed into", () => {
+  it("the page carries the element the results stamp is printed into", () => {
     const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
     expect(body).toContain('id="stamp-date"');
   });

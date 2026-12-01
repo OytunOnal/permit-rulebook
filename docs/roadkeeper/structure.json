@@ -4406,31 +4406,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/first-paint-built-html.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/first-paint-built-html.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/first-paint-built-html.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/first-paint-built-html.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/first-paint-built-html.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/first-paint-head-script.test.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
@@ -4438,6 +4413,31 @@
   {
    "from": "tests/first-paint-head-script.test.ts",
    "to": "src/lib/record.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "src/lib/question.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -12910,5 +12910,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "8600d96b3cc9bd91f8afbd4c5c33c59815d04a409a72a91f18c93356df3c6dfd"
+ "digest": "3fe3fc4f963b6c7c4f3d7e587f26b33b7e9f73acb4c86ca8eced50070793065d"
 }

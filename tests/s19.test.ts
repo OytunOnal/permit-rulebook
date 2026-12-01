@@ -312,11 +312,8 @@ if (skipped)
 const marksOf = ({ answers }: ScreenShown) =>
   answers.flatMap(({ value, mark }) => (mark ? [{ under: value, text: mark.text, href: mark.href }] : []));
 
-// The title these cases have always sat under; both blocks below repeat it, so each case keeps its
-// id. The cold HTML is the builder's, so the first block needs no browser.
-const IN_THE_BROWSER = "s19 — in the browser";
-
-describe(IN_THE_BROWSER, () => {
+// The cold HTML is the builder's, so this block needs no browser.
+describe("s19 — the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const cold = head + body + closing;
@@ -325,7 +322,7 @@ describe(IN_THE_BROWSER, () => {
   });
 });
 
-describe.skipIf(skipped !== null)(IN_THE_BROWSER, () => {
+describe.skipIf(skipped !== null)("s19 — in the browser", () => {
   it("France marks research with the link; Germany, Spain, the Netherlands and all four mark nothing", async () => {
     await expectOnlyFranceMarkedInTheBrowser();
   }, 120_000);

@@ -77,10 +77,7 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
   });
 });
 
-// The title these cases have always sat under; both blocks below repeat it, so each case keeps its id.
-const AS_A_READER_MEETS_IT = "the built site, as a reader meets it (s17)";
-
-describe.skipIf(noBuild !== null)(AS_A_READER_MEETS_IT, () => {
+describe.skipIf(noBuild !== null)("the built site, as a reader meets it (s17)", () => {
   const pages = builtPages();
 
   it("no built page carries \"Code compar\"", () => {
@@ -90,7 +87,7 @@ describe.skipIf(noBuild !== null)(AS_A_READER_MEETS_IT, () => {
   });
 });
 
-describe(AS_A_READER_MEETS_IT, () => {
+describe("the home page, as a reader meets it (s17)", () => {
   it("the cold / carries the new promise in its first paint — the masthead is server-rendered", () => {
     // Both standing forms are painted by the page's builder and the pre-paint
     // script picks one (s10), so the HTML itself has to say the new sentences:

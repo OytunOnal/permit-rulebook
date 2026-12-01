@@ -173,7 +173,7 @@ describe("the results line", () => {
       expect(verdictHtml(verdictFor(record))).toContain(line);
   });
 
-  it("is nowhere in the built first paint: a cold / is a question, not a result", () => {
+  it("is nowhere in the first paint: a cold / is a question, not a result", () => {
     const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
     const main = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
     expect(main, "the cold first paint offers the feedback line").not.toContain(url(FEEDBACK_PATH));

@@ -182,8 +182,8 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");
 }
 
-/** Checks the built home page's title says the product's name and the page carries no working name. */
-function expectNewNameOnTheBuiltHomePage(): void {
+/** Checks the home page's title says the product's name and the page carries no working name. */
+function expectNewNameOnTheHomePage(): void {
   // What the page's builder actually draws, not which identifier it happens
   // to use: a page could import PRODUCT_NAME and print nothing.
   const { head, body, closing } = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
@@ -214,7 +214,7 @@ describe("s6 — the working name is gone from everything a reader can see (ledg
 
   it("and the new name is actually there, in the places decision 1 names", expectNewNameInDecisionOnesPlaces);
 
-  it("and on the built home page, whose title says it", expectNewNameOnTheBuiltHomePage);
+  it("and on the home page, whose title says it", expectNewNameOnTheHomePage);
 
   it("the tagline and the disclaimer have one source, and both READMEs quote it", expectTaglineAndDisclaimerQuotedFromOneSource);
 });

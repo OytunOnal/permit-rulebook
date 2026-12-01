@@ -116,10 +116,7 @@ describe("every question card the interview draws", () => {
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnNotWalked("the built pages", noBuild);
 
-// The title these cases have always sat under; both blocks below repeat it, so each case keeps its id.
-const EVERY_PAGE_THE_BUILD_DRAWS = "every page the build draws";
-
-describe.skipIf(noBuild !== null)(EVERY_PAGE_THE_BUILD_DRAWS, () => {
+describe.skipIf(noBuild !== null)("every page the build draws", () => {
   const pages = () => builtPages();
   const page = (where: string) => pages().find((p) => p.where === where)!;
 
@@ -152,7 +149,7 @@ describe.skipIf(noBuild !== null)(EVERY_PAGE_THE_BUILD_DRAWS, () => {
   });
 });
 
-describe(EVERY_PAGE_THE_BUILD_DRAWS, () => {
+describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const text = readerTextOf(head + body + closing);
