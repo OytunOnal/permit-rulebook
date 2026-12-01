@@ -9,7 +9,7 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { watchState } from "../src/lib/site.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
-  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
+  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, POLICY_TAG, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
   learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, sentencesOf, unknowingWalks,
   walks, type CardLinkOnScreen, type ReaderPage,
 } from "./reader-pages.js";
@@ -89,9 +89,6 @@ describe("the walk's own precondition", () => {
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnNotWalked("the built pages", noBuild);
 
-// The policy tag the build writes into a page; a builder under the suite writes none.
-const SHIPPED_POLICY = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
-
 describe.skipIf(noBuild !== null)("the files the build writes", () => {
   it("draws the home page, each country page, each route page and /data/", () => {
     const where = new Set(builtPages().map((p) => p.where));
@@ -111,7 +108,7 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
     expect(drawn.length, "the builders drew too few pages").toBeGreaterThan(25);
     for (const { where, html } of drawn) {
       const file = where === "/404" ? "/404.html" : `${where}/index.html`;
-      expect(built.get(file)?.replace(SHIPPED_POLICY, ""), file).toBe(html);
+      expect(built.get(file)?.replace(POLICY_TAG, ""), file).toBe(html);
     }
   });
 });

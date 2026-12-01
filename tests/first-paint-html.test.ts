@@ -6,6 +6,7 @@ import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/co
 import { interviewPage } from "../src/lib/interview-page.js";
 import { questionCardHtml, renderStandInsOverQuestionOne } from "../src/lib/question.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
+import { POLICY_TAG } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -103,9 +104,6 @@ describe("the first question ships in the HTML (s10)", () => {
 /** Why the built page cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/index.html");
 if (noBuild) warnBuildNotTested("the builder's parts in the built page", noBuild);
-
-/** The policy's tag, which the frame writes only in a build: under the suite it draws none. */
-const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
 
 /**
  * What the cases above cannot see: that the build places what the builder

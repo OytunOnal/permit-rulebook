@@ -31,6 +31,9 @@ import { whyNoBuild } from "./why-no-build.js";
 const ds = rawDataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
+/** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
+export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
+
 /** One page or screen of the walk, and where it was read. */
 export interface ReaderPage {
   where: string;

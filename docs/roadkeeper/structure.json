@@ -4447,6 +4447,11 @@
   },
   {
    "from": "tests/first-paint-html.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -12965,5 +12970,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5747e3f4724ea6253f8fc1b87b0d080a41f74b3aeb5f31239e7c525d62044362"
+ "digest": "36ee2bed72e46613cc9d489de276648ab58e862f503980b3a2fd751b060dd149"
 }
