@@ -30,11 +30,9 @@ import { headMeta, renderTrafficCounterTag, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
 /**
- * The interview page's document, in the three parts its Astro page places:
- * `head` inside the head, `body` before the client script, `closing` after
- * it. The page keeps the bare skeleton because the build places the
- * stylesheet links in a `<head>` the page itself writes, and a document drawn
- * whole from strings came out with none (#496, Q515).
+ * The interview page's document, in three parts: `head`, everything inside
+ * the head; `body`, the body up to the client script; `closing`, what follows
+ * the client script.
  */
 export interface InterviewDocument {
   head: string;
