@@ -121,10 +121,12 @@ describe("every page its builder draws", () => {
   const pages = drawnPages(watchStateAt("2026-09-15"));
 
   it("opens every heading and sentence led by a country's name with a capital", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     expect(lowerOpened(pages)).toEqual([]);
   });
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     expect(articleDropped(pages)).toEqual([]);
   });
 });

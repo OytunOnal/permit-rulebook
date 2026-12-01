@@ -118,6 +118,7 @@ describe("every page its builder draws", () => {
   const page = (where: string) => pages.find((p) => p.where === where)!;
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     expect(avoidListOffences(pages.filter((p) => p.where !== DATA_PAGE))).toEqual([]);
   });
 
@@ -126,6 +127,7 @@ describe("every page its builder draws", () => {
   });
 
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     expect(answeredLinesOn(pages)).toEqual([]);
     for (const { country, path } of countryAddresses(ds)) {
       const text = readerTextOf(page(path).html);

@@ -111,7 +111,9 @@ describe("nothing reaches an attribute unescaped", () => {
 
   it("and no page carries a broken attribute", () => {
     // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
-    expectNoBrokenAttribute(drawnPages(watchStateAt("2026-09-15")));
+    const pages = drawnPages(watchStateAt("2026-09-15"));
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectNoBrokenAttribute(pages);
   });
 
   // The policy, the stylesheet links and the client script's tag are written by the build alone.
