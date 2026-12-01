@@ -9,8 +9,8 @@ import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
-import { interviewPage } from "../src/lib/interview-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -121,9 +121,8 @@ describe("the data page's Dataset block", () => {
   });
 
   it("is on the data page and nowhere else", () => {
-    const home = interviewPage(ds, PINNED_WATCH_STATE);
     const pages = {
-      "/": home.head + home.body + home.closing,
+      "/": drawnHomeDocument(PINNED_WATCH_STATE),
       "/germany": countryPages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
       "/germany/eu-blue-card-general": routePages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
     };

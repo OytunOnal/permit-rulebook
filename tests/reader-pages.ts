@@ -60,12 +60,17 @@ export function builtPages(): ReaderPage[] {
  * address: the home page (its builder's three parts in order), each country
  * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
 export function drawnPages(state: WatchState): ReaderPage[] {
-  const home = interviewPage(ds, state);
   const pages = [
     ...countryPages(ds, state), ...routePages(ds, state),
     dataPage(ds, state), statusAlias(ds, state), feedbackPage(ds, state), notFoundPage(ds, state),
   ];
-  return [{ where: "/", html: home.head + home.body + home.closing }, ...pages.map(({ path, html }) => ({ where: path, html }))];
+  return [{ where: "/", html: drawnHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
+}
+
+/** The home page's whole document as its builder draws it on `state`: its head, body and closing, in order. */
+export function drawnHomeDocument(state: WatchState): string {
+  const { head, body, closing } = interviewPage(ds, state);
+  return head + body + closing;
 }
 
 /** The destination answer that asks for every country at once. */

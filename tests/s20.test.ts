@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 import { START_OVER, resumedLine } from "../src/lib/copy/interview.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 import { questionCardHtml } from "../src/lib/question.js";
 import { replayRecord } from "../src/lib/scope.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
@@ -71,8 +71,7 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("is not in the cold / HTML: nothing is known before paint", () => {
-    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
-    const built = head + body + closing;
+    const built = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(built).not.toContain("Continuing where you left off");
     expect(built).not.toContain('class="resumed"');
   });

@@ -14,7 +14,7 @@ import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { countryPage } from "../src/lib/country-page.js";
 import { countryAddresses } from "../src/lib/slug.js";
 import { dataPage } from "../src/lib/data-page.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { url } from "../src/lib/site.js";
 import {
@@ -315,8 +315,7 @@ const marksOf = ({ answers }: ScreenShown) =>
 // The cold HTML is the builder's, so this block needs no browser.
 describe("s19 — the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
-    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
-    const cold = head + body + closing;
+    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("Which best describes your situation?");
   });

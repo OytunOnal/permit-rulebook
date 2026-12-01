@@ -7,7 +7,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -186,8 +186,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
 function expectNewNameOnTheHomePage(): void {
   // What the page's builder actually draws, not which identifier it happens
   // to use: a page could import PRODUCT_NAME and print nothing.
-  const { head, body, closing } = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
-  const html = head + body + closing;
+  const html = drawnHomeDocument(PINNED_WATCH_STATE);
   expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toContain(PRODUCT_NAME);
   expect(html).not.toMatch(WORKING_NAME);
 }

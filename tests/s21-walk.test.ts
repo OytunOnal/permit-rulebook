@@ -12,7 +12,7 @@ import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { countryQuestion } from "./s21-country-question.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -122,8 +122,7 @@ const LINK_GLYPHS = `(${readLinkGlyphsInPage})()`;
 // The cold HTML is the builder's, so this block needs no browser.
 describe("s21 — the cold page", () => {
   it("question 3 is never in the cold HTML; the mark is drawn from the two answers before it", () => {
-    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
-    const cold = head + body + closing;
+    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("aria-describedby");
     expect(cold).not.toContain(countryQuestion().label);

@@ -15,9 +15,8 @@ import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { interviewPage } from "../src/lib/interview-page.js";
 import {
-  drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
+  drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
 } from "./reader-pages.js";
 
 /**
@@ -149,8 +148,7 @@ describe("every page its builder draws", () => {
 
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
-    const { head, body, closing } = interviewPage(ds, PINNED_WATCH_STATE);
-    const text = readerTextOf(head + body + closing);
+    const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
   });
 });
