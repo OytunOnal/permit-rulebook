@@ -3,8 +3,13 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
+import { drawnHomeDocument } from "./reader-pages.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+
+const ds = dataset as unknown as Dataset;
 
 /**
  * The identity pair is one drawing, used twice.
@@ -74,7 +79,7 @@ describe(ONE_DEFINITION, () => {
   });
 
   it("the route page inlines that file rather than a copy of it", () => {
-    expect(styleIn(frameAlone(dataset as unknown as Dataset))).toContain(identity);
+    expect(styleIn(frameAlone(ds))).toContain(identity);
   });
 });
 
@@ -92,10 +97,10 @@ describe(ONE_DEFINITION, () => {
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
     const builtCss = builtStylesheetsOfTheInterview();
-    expect(page).toContain('<header class="masthead-with-stamps">');
+    expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
-      expect(page.split("import \"../../identity.css\";")[1] + builtCss, property)
+      expect(drawnHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
         .not.toContain(`.stamp{${property}`);
   });
 
@@ -110,7 +115,7 @@ describe(ONE_DEFINITION, () => {
     expect(identity).toContain("margin: 0 auto");
     expect(identity).toContain("margin: 0 0 0 auto");
     // And both mastheads use it, rather than each stating its own.
-    expect(read("src/pages/index.astro")).toContain('<header class="masthead-with-stamps">');
+    expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(read("src/lib/route-page/route-page.ts")).toContain('<header class="masthead masthead-with-stamps">');
     expect(builtStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
   });
@@ -144,7 +149,6 @@ describe(ONE_DEFINITION, () => {
       ownProperties.set(rule.selector, new Set([...ownProperties.get(rule.selector) ?? [], ...rule.properties]));
     expect(drawingsOf(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
     const pages = builtPages();
-    const ds = dataset as unknown as Dataset;
     const routes = ds.countries.flatMap((country) => country.routes).length;
     expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
     expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")

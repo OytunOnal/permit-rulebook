@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, isScored, phraseAtStartOf, scopeWords, situationsAsked,
@@ -16,6 +14,7 @@ import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { countryPage } from "../src/lib/country-page.js";
 import { countryAddresses } from "../src/lib/slug.js";
 import { dataPage } from "../src/lib/data-page.js";
+import { drawnHomeDocument } from "./reader-pages.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { url } from "../src/lib/site.js";
 import {
@@ -24,10 +23,9 @@ import {
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { marksOn, situationScreen, unscoredOf } from "./situation-marks.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, "\"")
@@ -314,13 +312,16 @@ if (skipped)
 const marksOf = ({ answers }: ScreenShown) =>
   answers.flatMap(({ value, mark }) => (mark ? [{ under: value, text: mark.text, href: mark.href }] : []));
 
-describe.skipIf(skipped !== null)("s19 — in the browser", () => {
+// The cold HTML is the builder's, so this block needs no browser.
+describe("s19 — the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
-    const cold = readFileSync(`${dist}/index.html`, "utf8");
+    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("Which best describes your situation?");
   });
+});
 
+describe.skipIf(skipped !== null)("s19 — in the browser", () => {
   it("France marks research with the link; Germany, Spain, the Netherlands and all four mark nothing", async () => {
     await expectOnlyFranceMarkedInTheBrowser();
   }, 120_000);

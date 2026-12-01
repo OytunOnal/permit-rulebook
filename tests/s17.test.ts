@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import type { Dataset } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { interviewPage } from "../src/lib/interview-page.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { drawnPages } from "./reader-pages.js";
 
 /**
  * s17 — the comparison has no subject called "Code".
@@ -25,24 +29,7 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  */
 
 const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
-const dist = here("../dist");
-/** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the built site, as a reader meets it (s17)", noBuild);
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
-
-function builtPages(): { path: string; html: string }[] {
-  const out: { path: string; html: string }[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const at = join(dir, name);
-      if (statSync(at).isDirectory()) walk(at);
-      else if (name.endsWith(".html")) out.push({ path: at.slice(dist.length).split("\\").join("/"), html: read(at) });
-    }
-  };
-  if (noBuild === null) walk(dist);
-  return out;
-}
 
 /** What a reader would read, with the markup gone and the whitespace folded. */
 const readerSees = (html: string): string =>
@@ -73,22 +60,23 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
   });
 });
 
-describe.skipIf(noBuild !== null)("the built site, as a reader meets it (s17)", () => {
-  const pages = builtPages();
+describe("every page, as a reader meets it (s17)", () => {
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
-  it("no built page carries \"Code compar\"", () => {
-    expect(pages.length, "no pages were built").toBeGreaterThan(20);
+  it("no page carries \"Code compar\"", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(20);
     const carrying = pages.filter((p) => CODE_AS_SUBJECT.test(readerSees(p.html)) || CODE_AS_SUBJECT.test(p.html));
-    expect(carrying.map((p) => p.path)).toEqual([]);
+    expect(carrying.map((p) => p.where)).toEqual([]);
   });
+});
 
+describe("the home page, as a reader meets it (s17)", () => {
   it("the cold / carries the new promise in its first paint — the masthead is server-rendered", () => {
-    // Both standing forms are painted by the build and the pre-paint script
-    // picks one (s10), so the HTML itself has to say the new sentences: a
-    // module that swapped them in afterwards would be the s10 defect again.
-    const home = pages.find((p) => p.path === "/index.html");
-    expect(home, "no /index.html was built").toBeDefined();
-    const words = readerSees(home!.html);
+    // Both standing forms are painted by the page's builder and the pre-paint
+    // script picks one (s10), so the HTML itself has to say the new sentences:
+    // a module that swapped them in afterwards would be the s10 defect again.
+    const home = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
+    const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);
     expect(words).toContain(SHORT_SUBLINE);
     expect(words).toContain("Your answers are compared against published rules");

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { countryPages } from "../src/lib/country-page.js";
@@ -12,8 +11,10 @@ import { notFoundPage } from "../src/lib/not-found.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, absolute, url } from "../src/lib/site.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { drawnPages, type ReaderPage } from "./reader-pages.js";
 import type { Dataset } from "permit-rulebook-data";
 
 /**
@@ -29,24 +30,7 @@ import type { Dataset } from "permit-rulebook-data";
 
 const ds = dataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the header on the built pages", noBuild);
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
-
-/** Every page the build emits, as a name and its HTML. */
-function builtPages(): { path: string; html: string }[] {
-  const out: { path: string; html: string }[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const at = join(dir, name);
-      if (statSync(at).isDirectory()) walk(at);
-      else if (name.endsWith(".html")) out.push({ path: at.slice(dist.length).split("\\").join("/"), html: read(at) });
-    }
-  };
-  if (noBuild === null) walk(dist);
-  return out;
-}
 
 /** The header as it stands in the page, from `<header class="site-head">` to its close. */
 const headerOf = (html: string): string => {
@@ -69,15 +53,15 @@ const unmarked = (header: string): string =>
     .replace(/\s+/g, " ").trim();
 
 describe("one header, every page", () => {
-  const pages = builtPages();
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
-  it.skipIf(noBuild !== null)("every built page carries the header, and it is the same markup on all of them", () => {
-    expect(pages.length, "nothing is built — run npm run build").toBeGreaterThan(25);
+  it("every page carries the header, and it is the same markup on all of them", () => {
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
     const reference = unmarked(headerIn(frameAlone(ds)));
     for (const page of pages) {
       const header = headerOf(page.html);
-      expect(header, `${page.path} has no site header`).not.toBe("");
-      expect(unmarked(header), `${page.path}'s header differs from every other page's`).toBe(reference);
+      expect(header, `${page.where} has no site header`).not.toBe("");
+      expect(unmarked(header), `${page.where}'s header differs from every other page's`).toBe(reference);
     }
   });
 
@@ -87,19 +71,18 @@ describe("one header, every page", () => {
     expect(headerOf(dataPage(ds).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
     for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
       expect(headerOf(html)).not.toContain("aria-current");
-    // The interview as built: its Astro page places the frame's header itself.
-    const home = `${dist}/index.html`;
-    if (existsSync(home))
-      expect([...headerOf(read(home)).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
-        .toEqual([`${url("/")} page`]);
+    // The interview as its builder draws it: it places the frame's header itself.
+    const home = interviewPage(ds, PINNED_WATCH_STATE).body;
+    expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
+      .toEqual([`${url("/")} page`]);
   });
 
-  it.skipIf(noBuild !== null)("from every page, the other three countries, the checker and the data page are one link away", () => {
+  it("from every page, the other three countries, the checker and the data page are one link away", () => {
     const wanted = [...countryLinks(ds).map((l) => url(l.path)), url("/"), url(DATA_PATH)];
     for (const page of pages) {
       const hrefs = new Set([...page.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!));
       for (const want of wanted)
-        expect(hrefs.has(want), `${page.path} cannot reach ${want} without another page`).toBe(true);
+        expect(hrefs.has(want), `${page.where} cannot reach ${want} without another page`).toBe(true);
     }
   });
 });
@@ -128,17 +111,15 @@ function expectOnlyItsOwnCountryMarked() {
 const hrefsOf = (html: string): string[] =>
   [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!).filter((h) => h.startsWith(url("/")));
 
-/** Checks every route page is among the pages two clicks from the built interview. */
-function expectEveryRouteTwoClicksFromInterview(pages: { path: string; html: string }[]) {
-  const home = pages.find((p) => p.path === "/index.html");
-  expect(home, "no home page was built").toBeDefined();
+/** Checks every route page is among the pages two clicks from the interview. */
+function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
+  const home = pages.find((p) => p.where === "/");
+  expect(home, "no home page was drawn").toBeDefined();
   const first = new Set(hrefsOf(home!.html));
   const second = new Set<string>(first);
   for (const href of first) {
-    // Every internal page address ends in a slash now, so the file behind it
-    // is that address plus `index.html`.
-    const page = pages.find((p) => p.path === `${href.replace(/[/]$/, "")}/index.html`
-      || p.path === `${href.replace(/[/]$/, "")}.html`);
+    // A link names a page's address as `url` writes it.
+    const page = pages.find((p) => url(p.where) === href);
     if (page) for (const next of hrefsOf(page.html)) second.add(next);
   }
   for (const route of routePages(ds))
@@ -146,9 +127,9 @@ function expectEveryRouteTwoClicksFromInterview(pages: { path: string; html: str
 }
 
 describe("everything is reachable, and not only from a footer", () => {
-  const pages = builtPages();
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
-  it.skipIf(noBuild !== null)("every route page is two clicks from the interview", () => expectEveryRouteTwoClicksFromInterview(pages));
+  it("every route page is two clicks from the interview", () => expectEveryRouteTwoClicksFromInterview(pages));
 
   it("no page is reachable only from a footer", () => {
     // Every country page, the data page and the feedback page are in the

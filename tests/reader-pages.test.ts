@@ -5,9 +5,11 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { watchState } from "../src/lib/site.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
-  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, authorityLinksOf, builtPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
+  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, POLICY_TAG, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
   learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, sentencesOf, unknowingWalks,
   walks, type CardLinkOnScreen, type ReaderPage,
 } from "./reader-pages.js";
@@ -87,7 +89,7 @@ describe("the walk's own precondition", () => {
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnNotWalked("the built pages", noBuild);
 
-describe.skipIf(noBuild !== null)("every page the build draws", () => {
+describe.skipIf(noBuild !== null)("the files the build writes", () => {
   it("draws the home page, each country page, each route page and /data/", () => {
     const where = new Set(builtPages().map((p) => p.where));
     const expected = [
@@ -98,12 +100,30 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
     for (const path of expected) expect(where, path).toContain(path);
   });
 
+  it("ships each page but the home page as its builder draws it, with the policy the build adds", () => {
+    // Drawn on the watch's live state, the one the build draws on. The home
+    // page's placement is first-paint-html's case; the policy's words are csp's.
+    const built = new Map(builtPages().map((p) => [p.where, p.html]));
+    const drawn = drawnPages(watchState).filter((p) => p.where !== "/");
+    expect(drawn.length, "the builders drew too few pages").toBeGreaterThan(25);
+    for (const { where, html } of drawn) {
+      const file = where === "/404" ? "/404.html" : `${where}/index.html`;
+      expect(built.get(file)?.replace(POLICY_TAG, ""), file).toBe(html);
+    }
+  });
+});
+
+describe("every page its builder draws", () => {
+  const pages = drawnPages(PINNED_WATCH_STATE);
+
   it("opens every heading and sentence led by a country's name with a capital", () => {
-    expect(lowerOpened(builtPages())).toEqual([]);
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expect(lowerOpened(pages)).toEqual([]);
   });
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
-    expect(articleDropped(builtPages())).toEqual([]);
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expect(articleDropped(pages)).toEqual([]);
   });
 });
 

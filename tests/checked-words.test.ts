@@ -10,13 +10,13 @@ import { answersCheckedLine } from "../src/lib/copy/verdict.js";
 import { countryHeadline } from "../src/lib/copy/country-page.js";
 import { dataLedeOpen, dataMetaDescription, datasetDescription } from "../src/lib/copy/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { watchState } from "../src/lib/site.js";
+import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import {
-  builtPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
+  drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
 } from "./reader-pages.js";
 
 /**
@@ -30,8 +30,6 @@ const SCOPE_STATEMENT_AVOID_LIST = ["scored", "this interview", "rule set"] as c
 
 const ds = rawDataset as unknown as Dataset;
 const routes = ds.countries.flatMap((c) => c.routes);
-// /data/ keeps the model's words, so the avoid-list walk leaves this one page out and checks its terms instead.
-const DATA_PAGE = "/data/index.html";
 
 /**
  * Everything on a page a reader can read: its text, the words a screen reader
@@ -111,30 +109,30 @@ describe("every question card the interview draws", () => {
   });
 });
 
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnNotWalked("the built pages", noBuild);
-
-describe.skipIf(noBuild !== null)("every page the build draws", () => {
-  const pages = () => builtPages();
-  const page = (where: string) => pages().find((p) => p.where === where)!;
+describe("every page its builder draws", () => {
+  const pages = drawnPages(PINNED_WATCH_STATE);
+  const page = (where: string) => pages.find((p) => p.where === where)!;
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
-    expect(avoidListOffences(pages().filter((p) => p.where !== DATA_PAGE))).toEqual([]);
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    // /data/ keeps the model's words, so the avoid-list walk leaves this one page out and checks its terms instead.
+    expect(avoidListOffences(pages.filter((p) => p.where !== DATA_PATH))).toEqual([]);
   });
 
   it("/data/ keeps its terms: its lede, its Routes row, its meta description and its JSON-LD", () => {
-    expectDataPageKeepsItsTerms(page(DATA_PAGE).html);
+    expectDataPageKeepsItsTerms(page(DATA_PATH).html);
   });
 
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
-    expect(answeredLinesOn(pages())).toEqual([]);
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expect(answeredLinesOn(pages)).toEqual([]);
     for (const { country, path } of countryAddresses(ds)) {
-      const text = readerTextOf(page(`${path}/index.html`).html);
+      const text = readerTextOf(page(path).html);
       for (const route of country.routes)
         expect(text, `${path}: ${route.id}`).toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
     }
     for (const { route, path } of routeAddresses(ds))
-      expect(readerTextOf(page(`${path}/index.html`).html), path)
+      expect(readerTextOf(page(path).html), path)
         .toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
   });
 
@@ -142,12 +140,14 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
     for (const { country, path } of countryAddresses(ds)) {
       const headline = countryHeadline(
         phraseAtStartOf(country.code), country.routes.length, country.routes.filter(isScored).length);
-      expect(headingsOf(page(`${path}/index.html`).html).some((h) => h.startsWith(headline)), path).toBe(true);
+      expect(headingsOf(page(path).html).some((h) => h.startsWith(headline)), path).toBe(true);
     }
   });
+});
 
+describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
-    const text = readerTextOf(page("/index.html").html);
+    const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
   });
 });

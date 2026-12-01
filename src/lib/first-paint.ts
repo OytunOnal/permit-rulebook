@@ -1,4 +1,6 @@
 // @level presentation
+import { STAMP_IDS } from "./identity.js";
+import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 import { RECORD_MAX_LENGTH, STORAGE_KEY } from "./record.js";
 
 /**
@@ -76,7 +78,7 @@ interface Cover {
  * one's contents in place, so the box keeps its height, and the footer and
  * the ledger's count until the module draws. */
 const HIDDEN_UNDER_A_BOX_STAND_IN = {
-  ".qcard > *": "in place", "footer.site-foot": "no room", "#decl-count": "in place",
+  ".qcard > *": "in place", "footer.site-foot": "no room", [`#${INTERVIEW_PAGE_IDS.declCount}`]: "in place",
 } as const satisfies Record<string, Hiding>;
 
 /**
@@ -122,7 +124,8 @@ export const COVERS = {
   },
   verdict: {
     hides: {
-      "#headline": "no room", "#subline": "no room", "#stamp": "no room", "#app": "no room",
+      [`#${INTERVIEW_PAGE_IDS.headline}`]: "no room", [`#${INTERVIEW_PAGE_IDS.subline}`]: "no room",
+      [`#${STAMP_IDS.pair}`]: "no room", [`#${INTERVIEW_PAGE_IDS.app}`]: "no room",
       "footer.site-foot": "no room", ".masthead-with-stamps": "its rule",
     },
     uncovers: { standIn: "stand-in-verdict", standing: "in the masthead" },
@@ -188,7 +191,7 @@ const coverSelector = (cover: CoverName) => `[data-cover=${JSON.stringify(cover)
 /** The stand-in's own rules, by where it stands. */
 const STAND_IN_RULES: Record<Standing, (cover: CoverName, standIn: string) => string> = {
   "over the box": (cover, standIn) =>
-    `${coverSelector(cover)} #main{position:relative}
+    `${coverSelector(cover)} #${INTERVIEW_PAGE_IDS.main}{position:relative}
 ${coverSelector(cover)} .${standIn}{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
   margin:0;padding:1.6rem 1.8rem;text-align:center;color:var(--color-muted);font-size:.92rem}`,
   "in the masthead": (cover, standIn) => `${coverSelector(cover)} .${standIn}{display:block;margin-top:.5rem}`,
@@ -233,7 +236,7 @@ function coverRules(name: CoverName): string {
  * appears where it stays.
  */
 export const FIRST_PAINT_STYLE = [
-  "#main:not(:has(~ #decl)){display:none}",
+  `#${INTERVIEW_PAGE_IDS.main}:not(:has(~ #${INTERVIEW_PAGE_IDS.decl})){display:none}`,
   ".stand-in{display:none}",
   ...(Object.keys(COVERS) as CoverName[]).map(coverRules),
   ".standing-promise{display:grid}",
@@ -241,8 +244,8 @@ export const FIRST_PAINT_STYLE = [
   ".sub-started{visibility:hidden}",
   `[data-promise="started"] .sub-fresh{visibility:hidden}`,
   `[data-promise="started"] .sub-started{visibility:visible}`,
-  "[data-narrow] #decl[open] > :not(summary){display:none}",
-  "[data-narrow] #decl[open] > summary{margin-bottom:0}",
+  `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > :not(summary){display:none}`,
+  `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > summary{margin-bottom:0}`,
   `@media ${NARROW_MEDIA}{[data-answered] .decl{order:0}}`,
 ].join("\n");
 

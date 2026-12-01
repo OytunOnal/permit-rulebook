@@ -7,7 +7,8 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { drawnHomeDocument } from "./reader-pages.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
@@ -181,15 +182,11 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");
 }
 
-/** Why the built home page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/index.html");
-if (noBuild) warnBuildNotTested("the new name on the built home page", noBuild);
-
-/** Checks the built home page's title says the product's name and the page carries no working name. */
-function expectNewNameOnTheBuiltHomePage(): void {
-  // What the build actually produces, not which identifier the template
-  // happens to use: a page could import PRODUCT_NAME and print nothing.
-  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8").split("\r\n").join("\n");
+/** Checks the home page's title says the product's name and the page carries no working name. */
+function expectNewNameOnTheHomePage(): void {
+  // What the page's builder actually draws, not which identifier it happens
+  // to use: a page could import PRODUCT_NAME and print nothing.
+  const html = drawnHomeDocument(PINNED_WATCH_STATE);
   expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toContain(PRODUCT_NAME);
   expect(html).not.toMatch(WORKING_NAME);
 }
@@ -216,7 +213,7 @@ describe("s6 — the working name is gone from everything a reader can see (ledg
 
   it("and the new name is actually there, in the places decision 1 names", expectNewNameInDecisionOnesPlaces);
 
-  it.skipIf(noBuild !== null)("and on the built home page, whose title says it", expectNewNameOnTheBuiltHomePage);
+  it("and on the home page, whose title says it", expectNewNameOnTheHomePage);
 
   it("the tagline and the disclaimer have one source, and both READMEs quote it", expectTaglineAndDisclaimerQuotedFromOneSource);
 });

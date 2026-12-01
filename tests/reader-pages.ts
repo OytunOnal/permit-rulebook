@@ -4,10 +4,16 @@ import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
-  type Dataset, type Notice, type Profile, type Question,
+  type Dataset, type Notice, type Profile, type Question, type WatchState,
 } from "permit-rulebook-data";
+import { countryPages } from "../src/lib/country-page.js";
+import { dataPage, statusAlias } from "../src/lib/data-page.js";
+import { feedbackPage } from "../src/lib/feedback-page.js";
 import { glossed } from "../src/lib/gloss.js";
+import { interviewPage } from "../src/lib/interview-page.js";
+import { notFoundPage } from "../src/lib/not-found.js";
 import { questionCardHtml } from "../src/lib/question.js";
+import { routePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { CARD_LINK, type CardLink } from "./card-link.js";
@@ -16,13 +22,17 @@ import { whyNoBuild } from "./why-no-build.js";
 /**
  * Every page the build draws from the shipped dataset, as a reader meets it:
  * the walk the decisions of #151 are asserted over (seam 2). The static pages
- * are read from `dist/` as they ship; the question cards are drawn by the one
- * renderer the build and the module share; the results and the arrival line
- * are drawn by the module in a browser over `dist/`.
+ * are drawn by their builders, or read from `dist/` where a case is about what
+ * the build wrote; the question cards are drawn by the one renderer the build
+ * and the module share; the results and the arrival line are drawn by the
+ * module in a browser over `dist/`.
  */
 
 const ds = rawDataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
+
+/** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
+export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
 
 /** One page or screen of the walk, and where it was read. */
 export interface ReaderPage {
@@ -47,6 +57,23 @@ export function builtPages(): ReaderPage[] {
   };
   walk(dist, 0);
   return pages;
+}
+
+/** Every page the site ships, each drawn by its builder on `state`, under its
+ * address: the home page (its builder's three parts in order), each country
+ * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
+export function drawnPages(state: WatchState): ReaderPage[] {
+  const pages = [
+    ...countryPages(ds, state), ...routePages(ds, state),
+    dataPage(ds, state), statusAlias(ds, state), feedbackPage(ds, state), notFoundPage(ds, state),
+  ];
+  return [{ where: "/", html: drawnHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
+}
+
+/** The home page's whole document as its builder draws it on `state`: its head, body and closing, in order. */
+export function drawnHomeDocument(state: WatchState): string {
+  const { head, body, closing } = interviewPage(ds, state);
+  return head + body + closing;
 }
 
 /** The destination answer that asks for every country at once. */

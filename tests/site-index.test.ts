@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
@@ -11,7 +10,9 @@ import { DATA_PATH, FEEDBACK_PATH, SITE_URL, absolute, url } from "../src/lib/si
 import { countryAddresses, countryLinks, countryPath } from "../src/lib/slug.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { skipReason } from "./browser-walk.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { warnBuildNotTested } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 
 /**
  * B2 — every route page was orphaned; the site could not be indexed or browsed.
@@ -37,9 +38,6 @@ const ds = dataset as unknown as Dataset;
 const routes = routePages(ds);
 const countries = countryPages(ds);
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built home page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the built home page's footer", noBuild);
 
 /** Every href a page ships, in the order it ships them. */
 const hrefsOf = (html: string): string[] =>
@@ -163,18 +161,18 @@ function expectEveryRoutePageWithinTwoClicks(): void {
       expect(everyRoute.has(href), `a country page links ${href}, which is not a built route page`).toBe(true);
 }
 
-/** Checks the built home page's footer links every country page, and only country pages the build made. */
+/** Checks the home page's footer links every country page, and only country pages the build made. */
 function expectHomeFooterRendersTheCountryLinks(): void {
-  // Read off what ships, not off how it is written: a page that listed the
-  // four links by hand would pass a source grep and fail a reader the day a
-  // fifth country lands (Standards review, 2026-09-08).
-  const built = readFileSync(`${dist}/index.html`, "utf8");
-  const footer = built.slice(built.lastIndexOf("<footer"), built.lastIndexOf("</footer>"));
-  expect(footer.length, "no footer in the built home page").toBeGreaterThan(0);
+  // Read off what the page's builder draws, not off how it is written: a page
+  // that listed the four links by hand would pass a source grep and fail a
+  // reader the day a fifth country lands (Standards review, 2026-09-08).
+  const home = interviewPage(ds, PINNED_WATCH_STATE).body;
+  const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
+  expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
   for (const link of countryLinks(ds))
     expect(footer, `the footer does not link ${link.path}`).toContain(`href="${url(link.path)}"`);
   // And every country link in it is one the build actually emitted.
-  const built_countries = new Set(countryLinks(ds).map((l) => url(l.path)));
+  const countryPaths = new Set(countryLinks(ds).map((l) => url(l.path)));
   // The footer also carries the data page, the feedback page and the
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
@@ -182,7 +180,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   for (const href of [...footer.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!)) {
     const isOtherOneSegmentPath = /^[/][a-z-]+[/]$/.test(href) && !elsewhere.has(href) && !href.includes("?");
     if (isOtherOneSegmentPath)
-      expect(built_countries.has(href), `the footer links ${href}, which is no country page`).toBe(true);
+      expect(countryPaths.has(href), `the footer links ${href}, which is no country page`).toBe(true);
   }
 }
 
@@ -294,7 +292,7 @@ describe("the site can be crawled and browsed", () => {
     expectEveryRoutePageWithinTwoClicks();
   });
 
-  it.skipIf(noBuild !== null)("the home page's footer is where the first click lives, and it renders the same four links", () => {
+  it("the home page's footer is where the first click lives, and it renders the same four links", () => {
     expectHomeFooterRendersTheCountryLinks();
   });
 
