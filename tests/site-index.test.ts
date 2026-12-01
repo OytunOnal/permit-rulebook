@@ -161,14 +161,14 @@ function expectEveryRoutePageWithinTwoClicks(): void {
       expect(everyRoute.has(href), `a country page links ${href}, which is not a built route page`).toBe(true);
 }
 
-/** Checks the built home page's footer links every country page, and only country pages the build made. */
+/** Checks the home page's footer links every country page, and only country pages the build made. */
 function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
   // reader the day a fifth country lands (Standards review, 2026-09-08).
-  const built = interviewPage(ds, PINNED_WATCH_STATE).body;
-  const footer = built.slice(built.lastIndexOf("<footer"), built.lastIndexOf("</footer>"));
-  expect(footer.length, "no footer in the built home page").toBeGreaterThan(0);
+  const home = interviewPage(ds, PINNED_WATCH_STATE).body;
+  const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
+  expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
   for (const link of countryLinks(ds))
     expect(footer, `the footer does not link ${link.path}`).toContain(`href="${url(link.path)}"`);
   // And every country link in it is one the build actually emitted.

@@ -71,9 +71,9 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("is not in the cold / HTML: nothing is known before paint", () => {
-    const built = drawnHomeDocument(PINNED_WATCH_STATE);
-    expect(built).not.toContain("Continuing where you left off");
-    expect(built).not.toContain('class="resumed"');
+    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
+    expect(cold).not.toContain("Continuing where you left off");
+    expect(cold).not.toContain('class="resumed"');
   });
 });
 
