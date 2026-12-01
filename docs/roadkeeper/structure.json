@@ -12022,32 +12022,32 @@
     "exported": true
    },
    {
-    "name": "headHtml",
+    "name": "drawHead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "bodyHtml",
+    "name": "drawBody",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "mastheadHtml",
+    "name": "drawMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "appHtml",
+    "name": "drawBoxAndLedger",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "firstScreenHtml",
+    "name": "drawFirstScreen",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "ledgerHtml",
+    "name": "drawLedger",
     "kind": "fn",
     "exported": false
    }
@@ -12970,5 +12970,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0cabf98bab15503bc7acc76f8e911af04e4f1eb9eccfa4775b254ae62b26e72e"
+ "digest": "a365ae260204fdca635d2471b44e245dbd7023be3c9d702f7fec33c2aa6da7b0"
 }
