@@ -12,6 +12,7 @@ import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { watchStateAt } from "./watch-state-at.js";
+import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
  * The data page tells a dataset index what it is holding.
@@ -30,6 +31,9 @@ const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 // Nothing dated is read off these pages; the pinned run only keeps a data update from moving them.
 const FROZEN = watchStateAt("2026-09-15");
+/** Why the built downloads cannot be read here, or null when they can. */
+const noBuild = whyNoBuild("dist/");
+if (noBuild) warnBuildNotTested("the downloads the Dataset block offers", noBuild);
 
 describe("the data page's Dataset block", () => {
   const raw = datasetLd(ds, DATA_PATH);
@@ -51,7 +55,7 @@ describe("the data page's Dataset block", () => {
     expect(Array.isArray(ld.distribution)).toBe(true);
   });
 
-  it("promises no download the build does not emit", () => {
+  it.skipIf(noBuild !== null)("promises no download the build does not emit", () => {
     const dist = ld.distribution as { contentUrl: string; encodingFormat: string }[];
     expect(dist.length).toBeGreaterThan(0);
     for (const d of dist) {
