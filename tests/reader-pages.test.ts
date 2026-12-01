@@ -92,7 +92,7 @@ if (noBuild) warnNotWalked("the built pages", noBuild);
 // The policy tag the build writes into a page; a builder under the suite writes none.
 const SHIPPED_POLICY = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
 
-describe.skipIf(noBuild !== null)("every page the build draws", () => {
+describe.skipIf(noBuild !== null)("the files the build writes", () => {
   it("draws the home page, each country page, each route page and /data/", () => {
     const where = new Set(builtPages().map((p) => p.where));
     const expected = [
