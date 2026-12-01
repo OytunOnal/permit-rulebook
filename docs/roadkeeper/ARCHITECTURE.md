@@ -359,16 +359,27 @@ click on the tracker link. Answers never leave the device.
   lede, and on the result card under its door (a closed row: under its
   title), before the quotes, never at a card's foot (#401).
 - **Interview** — questions by information gain, then the verdict; runs
-  entirely in the browser. The page is wiring alone: it builds the browser's
-  history adapter and the record's store and starts the interview, one deep
-  module, `src/lib/interview/`, entered through `start-interview.ts`'s
-  `startInterview` (#309). Every decision a gesture leads to (the screen,
+  entirely in the browser. The page, `index.astro` (`main`), is wiring alone
+  around a bare `<html><head><body>` skeleton, kept there so the build can
+  place its stylesheet links and its client script: it validates the
+  dataset, places the document `interviewPage` draws, and builds the
+  browser's history adapter and the record's store and starts the
+  interview, one deep module, `src/lib/interview/`, entered through
+  `start-interview.ts`'s `startInterview` (#309). The document is drawn in
+  Node by `interviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
+  every other page's is, returning its head, the body up to the client
+  script, and what follows it, so a test draws the page with no build
+  (#496). Each element id the interview reads is written once: the page's
+  in `interview-page-ids.ts`, the stamp's in `identity.ts`, the card's exits
+  in `question.ts`, the passport search's in its own markup; an ESLint rule
+  refuses a lookup by a typed id in `src/`, and a test fails when a
+  stylesheet selects an id no module owns (#496). Every decision a gesture leads to (the screen,
   its lines, how it meets the reader, the beat, the save, the history move)
   comes from one pure step, `interviewAfter`; the drawing only applies it.
   The drawing is a deep module nested in the interview, `draw/`, entered
   through `drawing.ts`'s `openDrawing` (uncover, drawStep); the screens it
-  draws and their parts (page, masthead, ledger, landing, beat, paint) are
-  private under `draw/screen/` (#261).
+  draws and their parts (the drawing surface with its beat, masthead, ledger,
+  landing, paint) are private under `draw/screen/` (#261, #496).
   The browser's history is a deep module of its own behind a port,
   `interview-history`, entered through `interview-history.ts`'s
   `openInterviewHistory` (#309), so Back across two tabs is tested in Node;
