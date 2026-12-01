@@ -172,7 +172,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   for (const link of countryLinks(ds))
     expect(footer, `the footer does not link ${link.path}`).toContain(`href="${url(link.path)}"`);
   // And every country link in it is one the build actually emitted.
-  const built_countries = new Set(countryLinks(ds).map((l) => url(l.path)));
+  const countryPaths = new Set(countryLinks(ds).map((l) => url(l.path)));
   // The footer also carries the data page, the feedback page and the
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
@@ -180,7 +180,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   for (const href of [...footer.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!)) {
     const isOtherOneSegmentPath = /^[/][a-z-]+[/]$/.test(href) && !elsewhere.has(href) && !href.includes("?");
     if (isOtherOneSegmentPath)
-      expect(built_countries.has(href), `the footer links ${href}, which is no country page`).toBe(true);
+      expect(countryPaths.has(href), `the footer links ${href}, which is no country page`).toBe(true);
   }
 }
 
