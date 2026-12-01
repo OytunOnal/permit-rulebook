@@ -4797,12 +4797,27 @@
   },
   {
    "from": "tests/identity-written-once.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
    "to": "tests/built-sheets.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/identity-written-once.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -12970,5 +12985,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c195ae451344c137b6f25087258cc30d90c9d0f7f79224f3a88ce4beb677d44d"
+ "digest": "c2011eca45ab0a74368eb5626f42c406f45ce9d49403e46128a19712b8bbbb79"
 }
