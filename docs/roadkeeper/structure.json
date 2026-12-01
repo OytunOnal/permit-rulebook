@@ -4441,6 +4441,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/first-paint-in-pieces.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -12910,5 +12915,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3fe3fc4f963b6c7c4f3d7e587f26b33b7e9f73acb4c86ca8eced50070793065d"
+ "digest": "db00b7974853b5470e58145bafc1ffe7d0dea47799aac163134321582dc58698"
 }
