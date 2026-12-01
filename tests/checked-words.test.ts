@@ -30,8 +30,6 @@ const SCOPE_STATEMENT_AVOID_LIST = ["scored", "this interview", "rule set"] as c
 
 const ds = rawDataset as unknown as Dataset;
 const routes = ds.countries.flatMap((c) => c.routes);
-// /data/ keeps the model's words, so the avoid-list walk leaves this one page out and checks its terms instead.
-const DATA_PAGE = DATA_PATH;
 
 /**
  * Everything on a page a reader can read: its text, the words a screen reader
@@ -117,11 +115,12 @@ describe("every page its builder draws", () => {
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-    expect(avoidListOffences(pages.filter((p) => p.where !== DATA_PAGE))).toEqual([]);
+    // /data/ keeps the model's words, so the avoid-list walk leaves this one page out and checks its terms instead.
+    expect(avoidListOffences(pages.filter((p) => p.where !== DATA_PATH))).toEqual([]);
   });
 
   it("/data/ keeps its terms: its lede, its Routes row, its meta description and its JSON-LD", () => {
-    expectDataPageKeepsItsTerms(page(DATA_PAGE).html);
+    expectDataPageKeepsItsTerms(page(DATA_PATH).html);
   });
 
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
