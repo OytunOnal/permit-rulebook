@@ -129,6 +129,7 @@ describe("s6 — one date format", () => {
   });
 
   it("the page carries the element the results stamp is printed into", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
     expect(body).toContain('id="stamp-date"');
   });

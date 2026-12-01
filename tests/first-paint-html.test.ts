@@ -74,6 +74,7 @@ function expectAStandInSentencePerReader(inMain: string): void {
  */
 describe("the first question ships in the HTML (s10)", () => {
   const dataset = DATASET;
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
   const { body } = interviewPage(dataset, watchStateAt("2026-09-15"));
   const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 

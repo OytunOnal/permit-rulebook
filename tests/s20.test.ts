@@ -71,6 +71,7 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("is not in the cold / HTML: nothing is known before paint", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const built = head + body + closing;
     expect(built).not.toContain("Continuing where you left off");

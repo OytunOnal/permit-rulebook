@@ -130,6 +130,7 @@ interface Hold {
  * read off the HTML, so emptying it or moving it turns this red.
  */
 describe("the hold line ships in the masthead (s31)", () => {
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
   const { body } = interviewPage(ds, watchStateAt("2026-09-15"));
   const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 

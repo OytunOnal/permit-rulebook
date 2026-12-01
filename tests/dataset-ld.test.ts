@@ -28,7 +28,7 @@ import { watchStateAt } from "./watch-state-at.js";
  */
 const ds = dataset as Dataset;
 const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-// A run frozen for the pages the builders draw, so what they print does not move with the watch.
+// Nothing dated is read off these pages; the pinned run only keeps a data update from moving them.
 const FROZEN = watchStateAt("2026-09-15");
 
 describe("the data page's Dataset block", () => {

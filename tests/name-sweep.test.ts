@@ -186,6 +186,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
 function expectNewNameOnTheHomePage(): void {
   // What the page's builder actually draws, not which identifier it happens
   // to use: a page could import PRODUCT_NAME and print nothing.
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
   const { head, body, closing } = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
   const html = head + body + closing;
   expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toContain(PRODUCT_NAME);

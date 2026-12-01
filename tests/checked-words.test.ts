@@ -151,6 +151,7 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const text = readerTextOf(head + body + closing);
     expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());

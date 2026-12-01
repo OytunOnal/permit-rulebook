@@ -90,6 +90,7 @@ describe("one header, every page", () => {
     for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
       expect(headerOf(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const home = interviewPage(ds, watchStateAt("2026-09-15")).body;
     expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
       .toEqual([`${url("/")} page`]);

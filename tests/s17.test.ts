@@ -92,6 +92,7 @@ describe("the home page, as a reader meets it (s17)", () => {
     // Both standing forms are painted by the page's builder and the pre-paint
     // script picks one (s10), so the HTML itself has to say the new sentences:
     // a module that swapped them in afterwards would be the s10 defect again.
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const home = interviewPage(dataset as unknown as Dataset, watchStateAt("2026-09-15"));
     const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);

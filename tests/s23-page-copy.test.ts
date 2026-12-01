@@ -193,7 +193,7 @@ describe("the question counter", () => {
     });
     expect(textOf(html)).toContain("Question 1 of about 24");
     expect(textOf(html)).not.toContain("of up to");
-    // The first paint too.
+    // The first paint too. Nothing dated is read; the pinned run only keeps a data update from moving it.
     expect(textOf(interviewPage(ds, watchStateAt("2026-09-15")).body)).toContain("of about");
   });
 });

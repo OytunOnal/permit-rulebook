@@ -315,6 +315,7 @@ const marksOf = ({ answers }: ScreenShown) =>
 // The cold HTML is the builder's, so this block needs no browser.
 describe("s19 — the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the page.
     const { head, body, closing } = interviewPage(ds, watchStateAt("2026-09-15"));
     const cold = head + body + closing;
     expect(cold).not.toContain("opt-mark");
