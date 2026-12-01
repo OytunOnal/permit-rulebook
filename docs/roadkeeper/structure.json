@@ -12012,7 +12012,7 @@
   ],
   "src/lib/interview-page.ts": [
    {
-    "name": "InterviewPage",
+    "name": "InterviewDocument",
     "kind": "type",
     "exported": true
    },
@@ -12970,5 +12970,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "49ababa128e42e1553999fab6c1e4dcbf717470b47775da798823eb5a6b26525"
+ "digest": "0cabf98bab15503bc7acc76f8e911af04e4f1eb9eccfa4775b254ae62b26e72e"
 }

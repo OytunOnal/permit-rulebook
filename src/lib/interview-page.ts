@@ -36,7 +36,7 @@ import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
  * stylesheet links in a `<head>` the page itself writes, and a document drawn
  * whole from strings came out with none (#496, Q515).
  */
-export interface InterviewPage {
+export interface InterviewDocument {
   head: string;
   body: string;
   closing: string;
@@ -47,7 +47,7 @@ export interface InterviewPage {
  * the watch's state the page is built on: the live one, which is what the
  * build does, or a frozen copy, so a render is about the run it is handed.
  */
-export function interviewPage(dataset: Dataset, state: WatchState = watchState): InterviewPage {
+export function interviewPage(dataset: Dataset, state: WatchState = watchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(dataset, state);
   const frame = interviewFrameOf(dataset, facts);
