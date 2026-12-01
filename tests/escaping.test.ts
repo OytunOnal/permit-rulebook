@@ -17,6 +17,8 @@ import {
 import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { PERSONA_A, PRIYA } from "./personas.js";
+import { drawnPages } from "./reader-pages.js";
+import { watchStateAt } from "./watch-state-at.js";
 
 /**
  * A value going into an attribute has to be escaped for an attribute.
@@ -33,7 +35,6 @@ import { PERSONA_A, PRIYA } from "./personas.js";
 
 const ds = dataset as unknown as Dataset;
 const src = fileURLToPath(new URL("../src/", import.meta.url));
-const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
@@ -97,22 +98,12 @@ describe("nothing reaches an attribute unescaped", () => {
   });
 
   it("and no built page carries a broken attribute", () => {
-    const pages: string[] = [];
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else if (name.endsWith(".html")) pages.push(path);
-      }
-    };
-    try { walk(dist); } catch { /* no dist yet */ }
-    if (!pages.length) return;
-    for (const path of pages) {
-      const html = read(path);
+    // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
+    for (const { where, html } of drawnPages(watchStateAt("2026-09-15"))) {
       // An attribute whose value runs into markup is what an unescaped quote
       // produces; nothing in a value may open a tag.
       for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
-        expect(attr[1], `${path}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
+        expect(attr[1], `${where}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
     }
   });
 });

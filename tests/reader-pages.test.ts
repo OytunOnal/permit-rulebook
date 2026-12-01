@@ -5,9 +5,10 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { watchStateAt } from "./watch-state-at.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
-  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, authorityLinksOf, builtPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
+  CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
   learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, sentencesOf, unknowingWalks,
   walks, type CardLinkOnScreen, type ReaderPage,
 } from "./reader-pages.js";
@@ -97,13 +98,18 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
     ];
     for (const path of expected) expect(where, path).toContain(path);
   });
+});
+
+describe("every page the build draws", () => {
+  // Nothing dated is read here; the pinned run only keeps a data update from moving the pages.
+  const pages = drawnPages(watchStateAt("2026-09-15"));
 
   it("opens every heading and sentence led by a country's name with a capital", () => {
-    expect(lowerOpened(builtPages())).toEqual([]);
+    expect(lowerOpened(pages)).toEqual([]);
   });
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
-    expect(articleDropped(builtPages())).toEqual([]);
+    expect(articleDropped(pages)).toEqual([]);
   });
 });
 

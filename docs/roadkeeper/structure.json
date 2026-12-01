@@ -4086,11 +4086,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/checked-words.test.ts",
-   "to": "tests/why-no-build.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/chrome-path.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -4366,6 +4361,16 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "implements"
@@ -4557,7 +4562,7 @@
   },
   {
    "from": "tests/footer.test.ts",
-   "to": "tests/why-no-build.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
@@ -5192,12 +5197,12 @@
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "tests/watch-state-at.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "tests/why-no-build.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -5462,6 +5467,11 @@
   },
   {
    "from": "tests/reader-pages.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -5482,12 +5492,42 @@
   },
   {
    "from": "tests/reader-pages.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
    "to": "src/lib/question.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6142,12 +6182,12 @@
   },
   {
    "from": "tests/s17.test.ts",
-   "to": "tests/watch-state-at.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s17.test.ts",
-   "to": "tests/why-no-build.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -6432,6 +6472,11 @@
   },
   {
    "from": "tests/s23-page-copy.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s23-page-copy.test.ts",
    "to": "tests/route-of.ts",
    "kind": "dependency"
   },
@@ -6443,11 +6488,6 @@
   {
    "from": "tests/s23-page-copy.test.ts",
    "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
   {
@@ -12920,5 +12960,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bf0568c2a9e89ac8cc81949d6059455e2958e5e04e18d22119a54878fe85d9a1"
+ "digest": "68cc38ddac05ad4cf2f96375ad1d74046ec03d96ef862556c1c5a7531da816a9"
 }

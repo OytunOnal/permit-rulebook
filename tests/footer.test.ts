@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, copyrightNotice, datasetDay,
@@ -19,8 +16,8 @@ import type { Dataset } from "permit-rulebook-data";
 import { PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
+import { drawnPages, type ReaderPage } from "./reader-pages.js";
 
 /**
  * One footer under every page.
@@ -34,24 +31,6 @@ import { FALLBACK_STACK } from "./fallback-stack.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the footer on the built pages", noBuild);
-const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
-
-function builtPages(): { path: string; html: string }[] {
-  const out: { path: string; html: string }[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const at = join(dir, name);
-      if (statSync(at).isDirectory()) walk(at);
-      else if (name.endsWith(".html")) out.push({ path: at.slice(dist.length).split("\\").join("/"), html: read(at) });
-    }
-  };
-  if (noBuild === null) walk(dist);
-  return out;
-}
 
 const footerOf = (html: string): string => {
   const start = html.indexOf('<footer class="site-foot">');
@@ -100,24 +79,23 @@ const shared = (footer: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Checks every built page carries the site footer, the same block as the frame's own. */
-function expectOneFooterOnEveryPage(pages: { path: string; html: string }[]) {
-  expect(pages.length, "nothing is built — run npm run build").toBeGreaterThan(25);
+/** Checks every page carries the site footer, the same block as the frame's own. */
+function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
+  expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
   const reference = shared(footerIn(frameAlone(ds)));
   for (const page of pages) {
     const footer = footerOf(page.html);
-    expect(footer, `${page.path} has no site footer`).not.toBe("");
-    expect(shared(footer), `${page.path}'s footer differs from every other page's`).toBe(reference);
+    expect(footer, `${page.where} has no site footer`).not.toBe("");
+    expect(shared(footer), `${page.where}'s footer differs from every other page's`).toBe(reference);
   }
 }
 
 /** Checks the footer differs only by the marked country or route and the route's own JSON. */
-function expectOnlyTheTwoDifferences(pages: { path: string; html: string }[]) {
+function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
   // The current country is marked as the header marks it.
-  for (const page of pages.filter((p) => /^\/[a-z-]+\/index\.html$/.test(p.path))) {
+  for (const page of pages.filter((p) => countryLinks(ds).some((l) => p.where === l.path))) {
     const footer = footerOf(page.html);
-    if (!countryLinks(ds).some((l) => page.path === `${l.path}/index.html`)) continue;
-    expect(footer, page.path).toContain('aria-current="page"');
+    expect(footer, page.where).toContain('aria-current="page"');
   }
   for (const route of routePages(ds)) {
     const footer = footerOf(route.html);
@@ -126,12 +104,13 @@ function expectOnlyTheTwoDifferences(pages: { path: string; html: string }[]) {
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
     expect(footer, route.path).toContain(`href="${url(`${route.path}.json`)}"`);
   }
-  for (const page of pages.filter((p) => !/^\/[a-z-]+\/[a-z0-9-]+\/index\.html$/.test(p.path)))
-    expect(footerOf(page.html), `${page.path} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
+  const routePaths = new Set(routePages(ds).map((r) => r.path));
+  for (const page of pages.filter((p) => !routePaths.has(p.where)))
+    expect(footerOf(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
 
-/** Checks every footer link on every built page stays inside the site or goes to an allowed host, and none mails. */
-function expectEveryFooterLinkResolves() {
+/** Checks every footer link on every page stays inside the site or goes to an allowed host, and none mails. */
+function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
     ...countryLinks(ds).map((l) => url(l.path)),
     url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(ds).map((r) => url(`${r.path}.json`)),
@@ -141,24 +120,24 @@ function expectEveryFooterLinkResolves() {
   // outbound links are the repository, the licence and the sponsorship.
   const ALLOWED = [REPO_DATA, SPONSOR_URL,
     "https://github.com/OytunOnal/permit-rulebook-data/blob/master/data/LICENSE"];
-  for (const page of builtPages()) {
+  for (const page of pages) {
     const footer = footerOf(page.html);
     // Nor is the address written out: not one "@" in the footer's text.
-    expect(readerSees(footer).includes("@"), `${page.path}: the footer prints a mail address`).toBe(false);
+    expect(readerSees(footer).includes("@"), `${page.where}: the footer prints a mail address`).toBe(false);
     for (const href of [...footer.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!)) {
       if (href.startsWith("http")) {
-        expect(ALLOWED.some((a) => href.startsWith(a)), `${page.path}: ${href}`).toBe(true);
+        expect(ALLOWED.some((a) => href.startsWith(a)), `${page.where}: ${href}`).toBe(true);
         expect(href.startsWith(TRACKER_URL) || href.startsWith(NEW_NEED_URL),
-          `${page.path}: the tracker is back in the footer`).toBe(false);
+          `${page.where}: the tracker is back in the footer`).toBe(false);
         continue;
       }
       // No mail address in the footer, linked or written: it carried the
       // bare mailto: for a day and the human took it out on the s13 walk.
       // The address lives on /feedback/ only.
-      expect(href.startsWith("mailto:"), `${page.path}: the footer links a mail address`).toBe(false);
+      expect(href.startsWith("mailto:"), `${page.where}: the footer links a mail address`).toBe(false);
       // Internal: either a page we build, or the pre-scoped checker.
       const bare = href.split("?")[0]!;
-      expect(inside.has(href) || inside.has(bare), `${page.path}: ${href} goes nowhere`).toBe(true);
+      expect(inside.has(href) || inside.has(bare), `${page.where}: ${href} goes nowhere`).toBe(true);
     }
   }
 }
@@ -183,21 +162,22 @@ function expectDataLineStatesTheReadSpan() {
 }
 
 describe("one footer, every page", () => {
-  const pages = builtPages();
+  // On the watch's live state, the one the build draws on: the footer is compared with the frame's own on it.
+  const pages = drawnPages(watchState);
 
-  it.skipIf(noBuild !== null)("every built page carries it, and it is the same block on all of them", () => expectOneFooterOnEveryPage(pages));
+  it("every built page carries it, and it is the same block on all of them", () => expectOneFooterOnEveryPage(pages));
 
-  it.skipIf(noBuild !== null)("the two things that may differ, and nothing else", () => expectOnlyTheTwoDifferences(pages));
+  it("the two things that may differ, and nothing else", () => expectOnlyTheTwoDifferences(pages));
 
-  it.skipIf(noBuild !== null)("the disclaimer is said once per page, in the words the copy module holds", () => {
+  it("the disclaimer is said once per page, in the words the copy module holds", () => {
     for (const page of pages) {
       const text = page.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
       const said = text.split(DISCLAIMER).length - 1;
-      expect(said, `${page.path} says the disclaimer ${said} times`).toBe(1);
+      expect(said, `${page.where} says the disclaimer ${said} times`).toBe(1);
     }
   });
 
-  it.skipIf(noBuild !== null)("every link resolves inside the site or names an allowed host — and none is a mail address", expectEveryFooterLinkResolves);
+  it("every link resolves inside the site or names an allowed host — and none is a mail address", () => expectEveryFooterLinkResolves(pages));
 
   it("every outbound link says it leaves, and cannot reach back", () => {
     const footer = footerIn(frameAlone(ds));
@@ -386,10 +366,11 @@ describe("what the site says about the daily check is what the watch recorded", 
     expect(html).toContain("change when a person changes them");
   });
 
-  it.skipIf(noBuild !== null)("the same day, in the footer, on every page", () => {
+  it("the same day, in the footer, on every page", () => {
     const state = today();
-    for (const page of builtPages())
-      expect(readerSees(footerOf(page.html)), `${page.path} on ${state.day}`)
+    // On the watch's live state, the one the build draws on: `today` reads the run off it.
+    for (const page of drawnPages(watchState))
+      expect(readerSees(footerOf(page.html)), `${page.where} on ${state.day}`)
         .toContain(`${READ_DAILY} ${state.parenthesis}`);
   });
 });

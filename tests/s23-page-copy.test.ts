@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   fieldOptions, forEachCriterion,
@@ -23,13 +20,9 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { blocksIn, drawnRouteOn, verdictFor } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { drawnPages } from "./reader-pages.js";
 
 const ds = dataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
-/** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the citations on the built pages", noBuild);
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
@@ -146,9 +139,9 @@ describe("a citation never restates its number, and the sign carries no explaine
     expect(glossed("§ 18g AufenthG", seen)).toBe("§ 18g AufenthG");
   });
 
-  it.skipIf(noBuild !== null)("no built page carries the number twice, and none carries the sign's explainer", () => {
-    const pages = builtPages();
-    expect(pages.length).toBeGreaterThan(30);
+  it("no built page carries the number twice, and none carries the sign's explainer", () => {
+    const pages = pagesAsText();
+    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(30);
     for (const { path, text } of pages) {
       expect(text, path).not.toMatch(/§ ([0-9]+[a-z]?)[,;] sections? \1\b/);
       expect(text, path).not.toMatch(/\(§ [0-9]+[a-z]?, section/);
@@ -170,7 +163,7 @@ describe("a rule with limbs is one sentence", () => {
 describe("the curator's note stays in the data", () => {
   it("no card and no page carries it", () => {
     expect(blocksIn(drawnRouteOn(verdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "srcs")).not.toContain("times out");
-    for (const { path, text } of builtPages()) expect(text, path).not.toContain("times out");
+    for (const { path, text } of pagesAsText()) expect(text, path).not.toContain("times out");
   });
 });
 
@@ -198,17 +191,7 @@ describe("the question counter", () => {
   });
 });
 
-/** Every built page's text, for the sweeps above. */
-function builtPages(): { path: string; text: string }[] {
-  if (noBuild !== null) return [];
-  const out: { path: string; text: string }[] = [];
-  const walk = (dir: string, at: string) => {
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full, `${at}${name}/`);
-      else if (name === "index.html") out.push({ path: at, text: textOf(readFileSync(full, "utf8")) });
-    }
-  };
-  walk(dist, "/");
-  return out;
-}
+/** Every page's text, each drawn by its builder, for the sweeps above. Nothing
+ * dated is read; the pinned run only keeps a data update from moving the pages. */
+const pagesAsText = (): { path: string; text: string }[] =>
+  drawnPages(watchStateAt("2026-09-15")).map(({ where, html }) => ({ path: where, text: textOf(html) }));
