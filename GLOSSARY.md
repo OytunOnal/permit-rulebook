@@ -27,6 +27,17 @@ An official numeric minimum (salary, monthly funds, points), always carried
 with its provenance.
 _Avoid_: limit, cutoff
 
+**Rule card kind** (#394):
+What one criterion's card on a route page is, decided once for the page and
+its stamp alike: **threshold** (it turns on a number), **points** (the points
+table), **for** (the passport the route is for; the only kind that may borrow
+the no-permit-needed notice's words and quote, both together, when it has no
+quote of its own), **not-for** (the passports the authority does not open it
+to), **condition** (any other). The reader sees the same five as the card's
+label: "Threshold", "Points", "Who this is for", "Who this is not for",
+"Condition".
+_Avoid_: audience card, closure (for the kinds)
+
 **Provenance**:
 What every value must carry to exist: official source URL, verbatim quote,
 retrieval date, and an append-only history of prior values. One declared
