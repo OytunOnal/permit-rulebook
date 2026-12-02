@@ -1,10 +1,10 @@
 // @level presentation
 import {
   criterionPhrase, fillRouteSlots, formatEURPer, joinAnd,
-  learnLinkOf, periodOf, referencedFields, shortLabelOf, subjectOf, thresholdsUnder,
-  type Country, type Criterion, type Dataset, type Notice, type Route,
+  learnLinkOf, periodOf, referencedFields, shortLabelOf, subjectOf,
+  type Country, type Criterion, type Dataset, type Route,
 } from "permit-rulebook-data";
-import type { PrintedCard } from "../../dataset-facts/reckon-dataset-facts.js";
+import type { PrintedCard, RuleCardKind } from "../../dataset-facts/reckon-dataset-facts.js";
 import { type Glossary, glossed } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently (2026-09-08).
@@ -41,54 +41,55 @@ export interface RulePage {
  * Neither is ever a field id: the page holds no id-to-label map of its own,
  * which is how "Not met: situation" once shipped on 22 of 23 cards.
  */
-function ruleHeading(dataset: Dataset, c: Criterion): string {
+function ruleHeading(dataset: Dataset, card: PrintedCard): string {
+  const { criterion: c, kind } = card;
   // A rule that turns on a number is named by the fact it measures, whether it
   // states one amount or a choice of them; naming a two-amount rule by its own
   // phrase produced a heading two lines long carrying both figures.
-  const thresholds = thresholdsUnder(c);
-  if (thresholds.length) return capitalise(shortLabelOf(dataset, thresholds[0].field));
+  if (kind.name === "threshold") return capitalise(shortLabelOf(dataset, kind.threshold.field));
   // Named by who it shuts out, said as the answer they gave: "Algeria" is a
   // country and "an Algerian passport" is the thing this rule reads.
-  if (c.op === "not-in") return notOpenTo(criterionPhrase(dataset, c));
+  if (kind.name === "not-for") return notOpenTo(criterionPhrase(dataset, c));
   // A choice of paths is named by its own label: the body lists the paths, and
   // its phrase may be a short_reason written for a verdict line, not a heading.
   if (c.op === "any") return capitalise(c.label);
   return capitalise(criterionPhrase(dataset, c));
 }
 
-function ruleKind(c: Criterion): string {
-  if (thresholdsUnder(c).length) return THRESHOLD_KIND;
-  if (c.op === "points") return POINTS_KIND;
-  // A closure is the opposite claim from the criterion beside it, and the two
-  // sit on the same page: one says who the permit is for, the other who the
-  // authority does not open it to. Reading them under one label would make the
-  // page say the second is a condition the reader could meet (s8).
-  if (c.op === "not-in") return NOT_FOR_KIND;
-  if ("field" in c && c.field === "citizenship") return FOR_KIND;
-  return CONDITION_KIND;
-}
+// Each kind under its own label. A not-for card is the opposite claim from
+// the for card beside it: one says who the permit is for, the other who the
+// authority does not open it to. Reading them under one label would make the
+// page say the second is a condition the reader could meet (s8).
+const KIND_LABELS: Record<RuleCardKind["name"], string> = {
+  threshold: THRESHOLD_KIND, points: POINTS_KIND, for: FOR_KIND, "not-for": NOT_FOR_KIND, condition: CONDITION_KIND,
+};
 
-function rulePlain(dataset: Dataset, c: Criterion, borrowed?: Notice): string {
-  // The dataset's own sentence, and only it. A closure is the one criterion
-  // whose plain line cannot be composed from the answers it names — composing
-  // it produces "This route asks for Algeria" (s8).
-  if (c.op === "not-in") return esc(c.text);
-  if (c.op === "gte") {
-    // The fact the number measures comes from the field, not from a guess at
-    // its id: "The offer must pay at least ..." is true of a salary and false
-    // of the funds a job-search stay asks you to evidence.
-    const period = periodOf(dataset, c.field);
-    return asksAtLeastHtml(esc(formatEURPer(c.threshold.amount, period)), esc(subjectOf(dataset, c.field)));
+function rulePlain(dataset: Dataset, card: PrintedCard): string {
+  const { criterion: c, kind } = card;
+  switch (kind.name) {
+    case "not-for":
+      // The dataset's own sentence, and only it. A not-for card is the one
+      // whose plain line cannot be composed from the answers it names —
+      // composing it produces "This route asks for Algeria" (s8).
+      return esc(kind.text);
+    case "threshold": {
+      // The fact the number measures comes from the field, not from a guess at
+      // its id: "The offer must pay at least ..." is true of a salary and false
+      // of the funds a job-search stay asks you to evidence.
+      const { field, threshold } = kind.threshold;
+      return asksAtLeastHtml(esc(formatEURPer(threshold.amount, periodOf(dataset, field))), esc(subjectOf(dataset, field)));
+    }
+    case "points":
+      return esc(countsPointsLine(kind.required));
+    case "for":
+      // The lede has already said who the page is for, three lines above; saying
+      // it again word for word at the top of the first rule reads as a stutter.
+      // What this card adds is the authority's own answer for everyone else, in
+      // its words, with its quote below: borrowed only with that quote.
+      return kind.borrowed ? esc(kind.borrowed.body) : esc(asksFor(criterionPhrase(dataset, c)));
+    case "condition":
+      return esc(asksFor(criterionPhrase(dataset, c)));
   }
-  if (c.op === "points")
-    return esc(countsPointsLine(c.required.value));
-  if ("field" in c && c.field === "citizenship")
-    // The lede has already said who the page is for, three lines above; saying
-    // it again word for word at the top of the first rule reads as a stutter.
-    // What this card adds is the authority's own answer for everyone else, in
-    // its words, with its quote below: borrowed only with that quote.
-    return borrowed ? esc(borrowed.body) : esc(asksFor(criterionPhrase(dataset, c)));
-  return esc(asksFor(criterionPhrase(dataset, c)));
 }
 
 /**
@@ -96,8 +97,9 @@ function rulePlain(dataset: Dataset, c: Criterion, borrowed?: Notice): string {
  * one line per path, opening on the path's label, so a reader sees which
  * conditions belong together: one line of "and"s and "or"s cannot be grouped.
  */
-function plainHtml(dataset: Dataset, c: Criterion, borrowed?: Notice): string {
-  if (c.op !== "any") return `<p class="plain">${rulePlain(dataset, c, borrowed)}</p>`;
+function plainHtml(dataset: Dataset, card: PrintedCard): string {
+  const c = card.criterion;
+  if (c.op !== "any") return `<p class="plain">${rulePlain(dataset, card)}</p>`;
   const lines = c.paths.map((p) =>
     `<li>${esc(capitalise(p.label))}: ${esc(joinAnd(p.criteria.map((pc) => criterionPhrase(dataset, pc))))}</li>`);
   return `<p class="plain">${esc(c.paths.length > 2 ? ANY_PATH : EITHER_PATH)}</p>
@@ -134,17 +136,17 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): str
  */
 export function ruleCard(page: RulePage, card: PrintedCard): string {
   const { dataset, seen } = page;
-  const { criterion, quotes, borrowed } = card;
-  const thresholds = thresholdsUnder(criterion);
-  const year = thresholds.length ? thresholds[0].threshold.retrieved_at.slice(0, 4) : "";
+  const { kind, quotes } = card;
+  const threshold = kind.name === "threshold" ? kind.threshold : undefined;
+  const year = threshold ? threshold.threshold.retrieved_at.slice(0, 4) : "";
   const asks = asksBlock(dataset, card.unquoted, seen);
   return `
       <article class="rule">
-        <div class="top"><h2>${esc(ruleHeading(dataset, criterion))}</h2><span class="kind">${
-    esc(ruleKind(criterion))}${year ? ` · ${esc(year)}` : ""}</span></div>
-        ${plainHtml(dataset, criterion, borrowed)}${
-    thresholds.length ? `
-      ${railHtml(page, thresholds[0])}` : ""}${asks}${
+        <div class="top"><h2>${esc(ruleHeading(dataset, card))}</h2><span class="kind">${
+    esc(KIND_LABELS[kind.name])}${year ? ` · ${esc(year)}` : ""}</span></div>
+        ${plainHtml(dataset, card)}${
+    threshold ? `
+      ${railHtml(page, threshold)}` : ""}${asks}${
     quotes.map((quote) => `
       ${quoteLineHtml(quote.value, { amount: quote.amount, label: quote.label }, seen)}`).join("")}
       </article>`;

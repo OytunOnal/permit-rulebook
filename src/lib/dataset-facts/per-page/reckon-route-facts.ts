@@ -8,20 +8,35 @@
 import {
   deriveQuestions, forEachCriterion, isLocalization, isScored, noticeSources, provenancedValuesOf, referencedFields,
   routeStatements, statementSources, thresholdsUnder,
-  type Criterion, type Dataset, type Notice, type ProvenanceEntry, type Route, type UnreadSource,
+  type Criterion, type Dataset, type Notice, type ProvenanceEntry, type Route, type ThresholdCriterion,
+  type UnreadSource,
 } from "permit-rulebook-data";
 import { newestDayOf } from "../dataset-wide/read-range.ts";
+
+/**
+ * What one rule card is, decided here once for the page and its stamp alike;
+ * each kind holds only what its card needs.
+ */
+export type RuleCardKind =
+  /** It turns on a number: the first threshold under it, the one the card draws. */
+  | { name: "threshold"; threshold: ThresholdCriterion }
+  /** The points table: the points the route asks for. */
+  | { name: "points"; required: number }
+  /** The passport the route is for, and the notice whose words and quote it borrows when it has no quote of its own. */
+  | { name: "for"; borrowed?: Notice }
+  /** The passports the authority does not open the route to, said in the dataset's own sentence. */
+  | { name: "not-for"; text: string }
+  | { name: "condition" };
 
 /** One rule card a route page prints. */
 export interface PrintedCard {
   /** The rule the card is about. */
   criterion: Criterion;
+  kind: RuleCardKind;
   /** The quotes the card prints, in its order. */
   quotes: ProvenanceEntry[];
   /** The rules on the card with no quote and no figure: what the card says the checker asks instead. */
   unquoted: Criterion[];
-  /** The notice whose words and quote the card borrows: only the card on the passport, and only with no quote of its own. */
-  borrowed?: Notice;
 }
 
 /** Which quotes one route page prints. */
@@ -71,15 +86,21 @@ function valuesUnder(criterion: Criterion): ProvenanceEntry[] {
 }
 
 /**
- * The notice a rule card borrows, words and quote together: the card on the
- * passport the route is for, with no quote of its own, borrows the
- * free-movement notice; a card with its own quote says its own words over it.
+ * What one rule's card is. A rule that turns on a number is a threshold,
+ * whether it states one amount or a choice of them. The card on the passport
+ * the route is for borrows the free-movement notice, words and quote together,
+ * only with no quote of its own; a card with its own quote says its own words
+ * over it. A not-for card names the same field and makes the opposite claim,
+ * so it never borrows.
  */
-function borrowedNoticeOf(criterion: Criterion, ownQuotes: ProvenanceEntry[], notice?: Notice): Notice | undefined {
-  // A closure names the same field and makes the opposite claim, so it is not
-  // the card on the passport and never borrows the free-movement notice.
-  const isOnPassport = "field" in criterion && criterion.field === "citizenship" && criterion.op !== "not-in";
-  return isOnPassport && ownQuotes.length === 0 ? notice : undefined;
+function ruleCardKindOf(criterion: Criterion, ownQuotes: ProvenanceEntry[], notice?: Notice): RuleCardKind {
+  const [threshold] = thresholdsUnder(criterion);
+  if (threshold) return { name: "threshold", threshold };
+  if (criterion.op === "points") return { name: "points", required: criterion.required.value };
+  if (criterion.op === "not-in") return { name: "not-for", text: criterion.text };
+  if ("field" in criterion && criterion.field === "citizenship")
+    return { name: "for", borrowed: ownQuotes.length === 0 ? notice : undefined };
+  return { name: "condition" };
 }
 
 /** A rule with no quote and no figure under it, its paths included. */
@@ -120,17 +141,18 @@ function ruleCriteria(dataset: Dataset, route: Route): Criterion[] {
 }
 
 /**
- * One rule's card: its quotes, and the rules on it that print none. A card
- * with no evidence and no scale is one sentence restating its own heading; it
- * says instead what the interview will ask. A quoted card says it for the
- * unquoted rules inside its paths.
+ * One rule's card: its kind, its quotes, and the rules on it that print none.
+ * A card with no evidence and no scale is one sentence restating its own
+ * heading; it says instead what the interview will ask. A quoted card says it
+ * for the unquoted rules inside its paths.
  */
 function printedCard(criterion: Criterion, notice?: Notice): PrintedCard {
   const ownQuotes = valuesUnder(criterion);
-  const borrowed = borrowedNoticeOf(criterion, ownQuotes, notice);
+  const kind = ruleCardKindOf(criterion, ownQuotes, notice);
+  const borrowed = kind.name === "for" ? kind.borrowed : undefined;
   const quotes = borrowed ? [...ownQuotes, { value: borrowed.source }] : ownQuotes;
-  const isBare = quotes.length === 0 && thresholdsUnder(criterion).length === 0;
-  return { criterion, quotes, unquoted: isBare ? [criterion] : unquotedInPaths(criterion), borrowed };
+  const isBare = quotes.length === 0 && kind.name !== "threshold";
+  return { criterion, kind, quotes, unquoted: isBare ? [criterion] : unquotedInPaths(criterion) };
 }
 
 /**
@@ -162,15 +184,15 @@ function printedNotices(dataset: Dataset, route: Route): Notice[] {
  * Irish reader landing on a German page is told, rather than walked through
  * seven rules and handed a refusal (`tests/s6-edges.test.ts`).
  */
-function audienceNoticeOf(dataset: Dataset): Notice | undefined {
+function noPermitNeededNoticeOf(dataset: Dataset): Notice | undefined {
   return (dataset.notices ?? []).find((n) => n.kind === "no-permit-needed");
 }
 
 /** Which quotes `route`'s page prints, rule by rule. */
 function printedQuotesOf(dataset: Dataset, route: Route): PrintedQuotes {
-  const audienceNotice = audienceNoticeOf(dataset);
+  const noPermitNeeded = noPermitNeededNoticeOf(dataset);
   return {
-    cards: ruleCriteria(dataset, route).map((c) => printedCard(c, audienceNotice)),
+    cards: ruleCriteria(dataset, route).map((c) => printedCard(c, noPermitNeeded)),
     notices: printedNotices(dataset, route),
   };
 }
