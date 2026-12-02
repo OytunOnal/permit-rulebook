@@ -265,20 +265,10 @@ function headlineOf(answeredDataset: AnsweredDataset, compared: Compared): Headl
   return { kind: "open", routes: whole.met.length, countries, nearest };
 }
 
-/**
- * The Steps line's counts and whether the Choice line is drawn, from each
- * country's holding in screen order. The Steps line counts each country
- * offering a step, unless the headline already names one (ruling 9 on #362);
- * the Choice line is drawn where more than one route is open, in one country
- * or across several (ruling 8 on #362, ruling 26 on #420).
- */
-function firstScreenLinesOf(headline: HeadlineLayout, holdings: CountryHolding[]): Pick<ComparedLayout, "stepsLine" | "drawsChoiceLine"> {
-  const stepsLine = headline.kind === "steps"
-    ? []
-    : holdings.filter((h) => h.steps > 0);
-  const open = holdings.reduce((sum, h) => sum + h.open, 0);
-  return { stepsLine, drawsChoiceLine: open > 1 };
-}
+/** Whether the Choice line is drawn over this many open routes: where more
+ * than one is open, in one country or across several (ruling 8 on #362,
+ * ruling 26 on #420). Each layout kind decides its own Steps line. */
+const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 
 /** Single destination: the flat layout, no country chrome. */
 function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithStandings): ComparedLayout {
@@ -290,7 +280,8 @@ function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: Compared
   const headline = headlineOf(answeredDataset, compared);
   return {
     kind: "one-country", country: code, strip: stripOf(compared), headline, groups, standings: compared.standings,
-    ...firstScreenLinesOf(headline, [{ country: code, steps: steps.length, open: compared.whole.met.length }]),
+    stepsOnLine: headline.kind === "steps" || !steps.length ? null : steps.length,
+    drawsChoiceLine: drawsChoiceLineOver(compared.whole.met.length),
   };
 }
 
@@ -371,11 +362,12 @@ function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: Com
   const headline = headlineOf(answeredDataset, compared);
   const lead = namedCountryOf(answeredDataset.answers);
   const sections = namedFirst(visible, lead).map((country) => countrySection(answeredDataset, compared, { country, lead }));
-  const holdings = sections.map((s) => ({ country: s.country, steps: s.tally.steps, open: s.tally.open }));
+  const holdings: CountryHolding[] = sections.map((s) => ({ country: s.country, steps: s.tally.steps, open: s.tally.open }));
   return {
     kind: "countries", strip: stripOf(compared), headline,
     lead: visible.find((country) => leads(country, lead))?.code ?? null, sections, standings: compared.standings,
-    ...firstScreenLinesOf(headline, holdings),
+    stepsLineHoldings: headline.kind === "steps" ? [] : holdings.filter((h) => h.steps > 0),
+    drawsChoiceLine: drawsChoiceLineOver(holdings.reduce((sum, h) => sum + h.open, 0)),
   };
 }
 

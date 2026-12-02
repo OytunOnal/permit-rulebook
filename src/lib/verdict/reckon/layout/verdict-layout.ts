@@ -230,12 +230,9 @@ export interface CountryHolding {
   open: number;
 }
 
-/** What stands on the first screen beside the headline, on either layout. */
+/** What stands on the first screen beside the headline, on either layout;
+ * each layout kind carries its own Steps line. */
 interface FirstScreenLines {
-  /** The Steps line's countries, in screen order: each country whose steps
-   * group offers a Leverage step; none where no country does, or the headline
-   * already names a step (ruling 9 on #362). */
-  stepsLine: CountryHolding[];
   /** Whether the Choice line is drawn: where more than one route is open,
    * anywhere on screen (ruling 8 on #362, ruling 26 on #420). */
   drawsChoiceLine: boolean;
@@ -248,6 +245,10 @@ export type ComparedLayout = FirstScreenLines & (
   | {
     kind: "one-country"; country: string; strip: Strip; headline: HeadlineLayout; groups: VerdictGroup[];
     standings: RouteStandings;
+    /** The count of Leverage steps the Steps line names, its link going to
+     * `country`'s steps; null where none is drawn: no step, or the headline
+     * already names one (ruling 9 on #362). */
+    stepsOnLine: number | null;
   }
   | {
     kind: "countries"; strip: Strip; headline: HeadlineLayout;
@@ -257,6 +258,10 @@ export type ComparedLayout = FirstScreenLines & (
     lead: string | null;
     sections: CountrySection[];
     standings: RouteStandings;
+    /** The Steps line's countries, in screen order: one holding per country
+     * whose steps group offers a Leverage step; none where no country does,
+     * or the headline already names a step (ruling 9 on #362). */
+    stepsLineHoldings: CountryHolding[];
   });
 
 /** The screen's body as data: the notice screen, or a comparison's. */
