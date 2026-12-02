@@ -8283,6 +8283,11 @@
     "exported": true
    },
    {
+    "name": "UNLISTED_KINDS",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "description",
     "kind": "fn",
     "exported": false
@@ -12990,5 +12995,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6f44eeb48aca0584de8a949f75b778ce9b8774c5bdb4b85dcde0bc6278299c03"
+ "digest": "4e66973fbf2d274cc92a957109a3faa59330361c23f89ac81852e24a0bec5a80"
 }

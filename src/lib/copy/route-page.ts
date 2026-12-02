@@ -185,7 +185,7 @@ export const GENERATED_FROM_DATASET = // the data section's line, before the reu
 export const notOpenTo = (phrase: string): string => `Not open to ${phrase}`;
 export const THRESHOLD_KIND = "Threshold"; // a rule on a number
 export const POINTS_KIND = "Points"; // a rule on the points table
-export const NOT_FOR_KIND = "Who this is not for"; // a closure
+export const NOT_FOR_KIND = "Who this is not for"; // a not-for card
 export const FOR_KIND = "Who this is for"; // a rule on the passport
 export const CONDITION_KIND = "Condition"; // any other rule
 export const asksAtLeastHtml = (amountHtml: string, subjectHtml: string): string =>
