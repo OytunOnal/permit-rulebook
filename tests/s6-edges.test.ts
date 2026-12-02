@@ -8,7 +8,7 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { audienceNoticeOf } from "./audience-notice.js";
+import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
@@ -25,7 +25,7 @@ const ds = dataset as unknown as Dataset;
 function expectAudienceSaidBeforeTheFirstRule(): void {
   const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
   const page = routePage(ds, address);
-  const notice = audienceNoticeOf(ds);
+  const notice = noPermitNeededNoticeOf(ds);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
   expect(page.html.indexOf(audienceLine("Germany")))
@@ -89,7 +89,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     if (!passport || salary?.op !== "gte") throw new Error("the German Blue Card no longer carries a card about the passport and a salary");
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
-    const notice = audienceNoticeOf(bent);
+    const notice = noPermitNeededNoticeOf(bent);
     const page = routePage(bent, address);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));

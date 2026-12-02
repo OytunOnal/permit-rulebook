@@ -6,7 +6,7 @@ import type { Dataset, Notice } from "permit-rulebook-data";
  * a copy. Throws where the dataset carries none, so no case reads a missing
  * notice as a quiet pass.
  */
-export function audienceNoticeOf(dataset: Dataset): Notice {
+export function noPermitNeededNoticeOf(dataset: Dataset): Notice {
   const notice = (dataset.notices ?? []).find((n) => n.kind === "no-permit-needed");
   if (!notice) throw new Error("the dataset carries no no-permit-needed notice");
   return notice;
