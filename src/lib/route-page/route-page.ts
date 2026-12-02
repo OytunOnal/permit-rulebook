@@ -1,7 +1,7 @@
 // @level presentation
 import {
-  scopeLine, phraseOf, possessiveAtStartOf, criterionPhrase, formatEURPer, forEachCriterion,
-  isScored, joinAnd, periodOf, shortLabelOf,
+  scopeLine, phraseOf, possessiveAtStartOf, criterionPhrase, formatEURPer,
+  isScored, joinAnd, periodOf, shortLabelOf, thresholdsUnder,
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
@@ -15,7 +15,7 @@ import {
   FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
 } from "../site.js";
 import {
-  reckonDatasetFacts, routeFactsOf, type PrintedQuotes, type RouteFacts,
+  reckonDatasetFacts, routeFactsOf, type PrintedQuotes, type RouteFacts, type RuleCardKind,
 } from "../dataset-facts/reckon-dataset-facts.js";
 import {
   ROUTE_PAGE_ADDENDUM,
@@ -90,6 +90,12 @@ export interface RoutePage {
   json: Record<string, unknown>;
 }
 
+// The kinds a description never lists by their phrase: a threshold's figure is
+// already said, the page's lede already says who the route is for, and a
+// not-for card listed beside the conditions would read as one the reader could
+// meet.
+const UNLISTED_KINDS: ReadonlySet<RuleCardKind["name"]> = new Set(["threshold", "for", "not-for"]);
+
 function description(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes): string {
   const { country, route } = address;
   // A route the checker does not ask about has no criteria to describe, and
@@ -97,17 +103,13 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
   // route's name and an empty list. What a search result should promise is
   // what the page actually is (s9).
   if (!isScored(route)) return notAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
-  const bits: string[] = [];
-  forEachCriterion(route.criteria, (c) => {
-    if (c.op === "gte")
-      bits.push(thresholdInDescription(formatEURPer(c.threshold.amount, periodOf(dataset, c.field)),
-        shortLabelOf(dataset, c.field).toLowerCase()));
-  });
-  for (const { criterion: c } of printed.cards) {
+  const bits = route.criteria.flatMap(thresholdsUnder).map((t) =>
+    thresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
+      shortLabelOf(dataset, t.field).toLowerCase()));
+  for (const { criterion, kind } of printed.cards) {
     if (bits.length >= 3) break;
-    const isThresholdOrCitizenship = c.op === "gte" || ("field" in c && c.field === "citizenship");
-    if (isThresholdOrCitizenship) continue;
-    bits.push(criterionPhrase(dataset, c));
+    if (UNLISTED_KINDS.has(kind.name)) continue;
+    bits.push(criterionPhrase(dataset, criterion));
   }
   return askedRouteDescription(possessiveAtStartOf(country.code), route.name, joinAnd(bits));
 }
@@ -140,7 +142,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
   const seen: Glossary = new Set();
-  const page: RulePage = { dataset, country, route, seen, notice: routeFacts.printed.audienceNotice };
+  const page: RulePage = { dataset, country, route, seen };
   const content = `${mastheadHtml(page, read)}
 
   <div class="page">

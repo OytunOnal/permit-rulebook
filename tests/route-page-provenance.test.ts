@@ -12,7 +12,7 @@ import { routeAddresses, routePath } from "../src/lib/slug.js";
 // one: the results card puts the same words round the same sentence.
 import { separatorNote } from "../src/lib/quote.js";
 import { textOf } from "./text-of.js";
-import { audienceNoticeOf } from "./audience-notice.js";
+import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
@@ -153,7 +153,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         address.route.summary ?? "", address.route.scope.reason,
         ...routeStatements(address.route).flatMap((st) => [st.text, st.source?.quote ?? ""]),
         ...(address.route.readings ?? []).map((r) => r.text),
-        audienceNoticeOf(ds).body, audienceNoticeOf(ds).source.quote,
+        noPermitNeededNoticeOf(ds).body, noPermitNeededNoticeOf(ds).source.quote,
       ].join(" ");
       for (const amount of printed) {
         if (prose.includes(amount)) continue;
@@ -179,7 +179,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // with no reader shows both, so it holds both.
       for (const st of routeStatements(address.route))
         for (const value of statementSources(st)) held.add(esc(value.quote));
-      held.add(esc(audienceNoticeOf(ds).source.quote));
+      held.add(esc(noPermitNeededNoticeOf(ds).source.quote));
       // And every side of a notice the dataset says is about THIS route: the
       // Algerian talent question stands on two authorities disagreeing and on
       // the page that says what the reader gets instead, and all three are

@@ -16,7 +16,7 @@ import { DATA_PATH, FEEDBACK_PATH, watchState } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { textOf } from "./text-of.js";
 import { footerIn } from "./frame-alone.js";
-import { audienceNoticeOf } from "./audience-notice.js";
+import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
@@ -80,7 +80,7 @@ const DATES_WHAT_IT_PRINTS = "a route page dates what it prints";
 // German Blue Card's IT path was read (#134), past the 2026-09-30 used before.
 const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(ds);
-const audience = audienceNoticeOf(bent);
+const audience = noPermitNeededNoticeOf(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
 const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: routePage(bent, a) }));
 

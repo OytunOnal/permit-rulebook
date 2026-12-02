@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
-import { scopeLine, isScored, type Dataset } from "permit-rulebook-data";
+import {
+  criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion, type Dataset,
+} from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { audienceSentence } from "../src/lib/route-lines.js";
 import { esc } from "../src/lib/reason.js";
@@ -158,6 +160,39 @@ describe(ONE_PAGE_PER_ROUTE, () => {
           : ROUTE_PAGE_ADDENDUM,
       );
     }
+  });
+});
+
+describe(ONE_PAGE_PER_ROUTE, () => {
+  /**
+   * What a search result says about a route page: its figures, then what else
+   * the route asks. Who the route is or is not for, and a rule that turns on a
+   * number, are never listed by their phrase: the figures already say the
+   * numbers, and a not-for card listed there would read as a condition to meet.
+   * France's intra-corporate transfer page carries the not-for card that would
+   * become a third item on a slip.
+   */
+  it("a page's description names its figures, and none of its for, not-for or threshold cards by their phrase", () => {
+    const isUnlisted = (c: Criterion): boolean =>
+      thresholdsUnder(c).length > 0 || ("field" in c && c.field === "citizenship");
+    let figures = 0;
+    const unlisted: string[] = [];
+    for (const address of routeAddresses(ds)) {
+      const page = routePage(ds, address);
+      for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
+        const { threshold, field } = thresholdCriterion;
+        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));
+        figures += 1;
+      }
+      for (const unlistedCriterion of address.route.criteria.filter(isUnlisted)) {
+        const phrase = criterionPhrase(ds, unlistedCriterion).toLowerCase();
+        expect(page.description.toLowerCase(), `${page.path}: "${phrase}"`).not.toContain(phrase);
+        unlisted.push(`${page.path} ${unlistedCriterion.op}`);
+      }
+    }
+    // The scan found its subject: figures on the pages, and the not-for card it is meant to catch.
+    expect(figures).toBeGreaterThan(0);
+    expect(unlisted).toContain("/france/ict-seconded-employee not-in");
   });
 });
 
