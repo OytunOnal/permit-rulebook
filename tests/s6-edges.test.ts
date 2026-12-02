@@ -83,7 +83,8 @@ describe("a route page's card about the passport with a quote of its own", () =>
     const dayAfterNewest = new Date(`${readDays.at(-1)}T00:00:00Z`);
     dayAfterNewest.setUTCDate(dayAfterNewest.getUTCDate() + 1);
     const ownDay = dayAfterNewest.toISOString().slice(0, 10);
-    const address = routeAddresses(bent).find((a) => a.route.id === "de-blue-card-general")!;
+    const address = routeAddresses(bent).find((a) => a.route.id === "de-blue-card-general");
+    if (!address) throw new Error("the dataset no longer carries the German Blue Card's page");
     const passport = address.route.criteria.find((c) => "field" in c && c.field === "citizenship" && c.op !== "not-in");
     const salary = address.route.criteria.find((c) => c.op === "gte");
     if (!passport || salary?.op !== "gte") throw new Error("the German Blue Card no longer carries a card about the passport and a salary");

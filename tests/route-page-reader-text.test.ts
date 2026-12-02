@@ -179,14 +179,15 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const unlisted: string[] = [];
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
-      for (const t of address.route.criteria.flatMap(thresholdsUnder)) {
-        expect(page.description, page.path).toContain(formatEURPer(t.threshold.amount, periodOf(ds, t.field)));
+      for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
+        const { threshold, field } = thresholdCriterion;
+        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));
         figures += 1;
       }
-      for (const c of address.route.criteria.filter(isUnlisted)) {
-        const phrase = criterionPhrase(ds, c).toLowerCase();
+      for (const unlistedCriterion of address.route.criteria.filter(isUnlisted)) {
+        const phrase = criterionPhrase(ds, unlistedCriterion).toLowerCase();
         expect(page.description.toLowerCase(), `${page.path}: "${phrase}"`).not.toContain(phrase);
-        unlisted.push(`${page.path} ${c.op}`);
+        unlisted.push(`${page.path} ${unlistedCriterion.op}`);
       }
     }
     // The scan found its subject: figures on the pages, and the not-for card it is meant to catch.

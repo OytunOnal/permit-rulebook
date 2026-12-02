@@ -91,8 +91,9 @@ export interface RoutePage {
 }
 
 // The kinds a description never lists by their phrase: a threshold's figure is
-// already said, and a not-for card listed beside the conditions would read as
-// one the reader could meet.
+// already said, the page's lede already says who the route is for, and a
+// not-for card listed beside the conditions would read as one the reader could
+// meet.
 const UNLISTED_KINDS: ReadonlySet<RuleCardKind["name"]> = new Set(["threshold", "for", "not-for"]);
 
 function description(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes): string {

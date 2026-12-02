@@ -19,19 +19,21 @@ import { newestDayOf } from "../dataset-wide/read-range.ts";
  */
 export type RuleCardKind =
   /** It turns on a number: the first threshold under it, the one the card draws. */
-  | { name: "threshold"; threshold: ThresholdCriterion }
+  | { name: "threshold"; thresholdCriterion: ThresholdCriterion }
   /** The points table: the points the route asks for. */
   | { name: "points"; required: number }
   /** The passport the route is for, and the notice whose words and quote it borrows when it has no quote of its own. */
   | { name: "for"; borrowed?: Notice }
   /** The passports the authority does not open the route to, said in the dataset's own sentence. */
   | { name: "not-for"; text: string }
+  /** Any other rule: what the route asks for, said in the engine's phrase. */
   | { name: "condition" };
 
 /** One rule card a route page prints. */
 export interface PrintedCard {
   /** The rule the card is about. */
   criterion: Criterion;
+  /** What the card is, and what it holds to draw it. */
   kind: RuleCardKind;
   /** The quotes the card prints, in its order. */
   quotes: ProvenanceEntry[];
@@ -88,14 +90,14 @@ function valuesUnder(criterion: Criterion): ProvenanceEntry[] {
 /**
  * What one rule's card is. A rule that turns on a number is a threshold,
  * whether it states one amount or a choice of them. The card on the passport
- * the route is for borrows the free-movement notice, words and quote together,
+ * the route is for borrows the no-permit-needed notice, words and quote together,
  * only with no quote of its own; a card with its own quote says its own words
  * over it. A not-for card names the same field and makes the opposite claim,
  * so it never borrows.
  */
 function ruleCardKindOf(criterion: Criterion, ownQuotes: ProvenanceEntry[], notice?: Notice): RuleCardKind {
-  const [threshold] = thresholdsUnder(criterion);
-  if (threshold) return { name: "threshold", threshold };
+  const [thresholdCriterion] = thresholdsUnder(criterion);
+  if (thresholdCriterion) return { name: "threshold", thresholdCriterion };
   if (criterion.op === "points") return { name: "points", required: criterion.required.value };
   if (criterion.op === "not-in") return { name: "not-for", text: criterion.text };
   if ("field" in criterion && criterion.field === "citizenship")
@@ -190,9 +192,9 @@ function noPermitNeededNoticeOf(dataset: Dataset): Notice | undefined {
 
 /** Which quotes `route`'s page prints, rule by rule. */
 function printedQuotesOf(dataset: Dataset, route: Route): PrintedQuotes {
-  const noPermitNeeded = noPermitNeededNoticeOf(dataset);
+  const noPermitNeededNotice = noPermitNeededNoticeOf(dataset);
   return {
-    cards: ruleCriteria(dataset, route).map((c) => printedCard(c, noPermitNeeded)),
+    cards: ruleCriteria(dataset, route).map((c) => printedCard(c, noPermitNeededNotice)),
     notices: printedNotices(dataset, route),
   };
 }
