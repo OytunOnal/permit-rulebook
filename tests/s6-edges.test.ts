@@ -74,16 +74,21 @@ describe("s6 step 10 — the Irish reader on a German page", () => {
  */
 describe("a route page's card about the passport with a quote of its own", () => {
   it("prints its own quote under its own line, never the notice's words or quote, and the stamp counts it", () => {
-    // Newer than every read the dataset carries, so only this quote can put it on the stamp.
-    const OWN_DAY = "2026-11-30";
     const OWN_QUOTE = "This permit is open to nationals of third countries.";
     const bent = structuredClone(ds);
+    // The day after every read the copy carries, so only this quote can put it
+    // on the stamp, whatever day the watch reads the dataset next.
+    const readDays = [...JSON.stringify(bent).matchAll(/"retrieved_at":"(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]!).sort();
+    expect(readDays.length, "the copy carries no read day").toBeGreaterThan(0);
+    const dayAfterNewest = new Date(`${readDays.at(-1)}T00:00:00Z`);
+    dayAfterNewest.setUTCDate(dayAfterNewest.getUTCDate() + 1);
+    const ownDay = dayAfterNewest.toISOString().slice(0, 10);
     const address = routeAddresses(bent).find((a) => a.route.id === "de-blue-card-general")!;
     const passport = address.route.criteria.find((c) => "field" in c && c.field === "citizenship" && c.op !== "not-in");
     const salary = address.route.criteria.find((c) => c.op === "gte");
     if (!passport || salary?.op !== "gte") throw new Error("the German Blue Card no longer carries a card about the passport and a salary");
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
-    passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: OWN_DAY };
+    passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
     const notice = audienceNoticeOf(bent);
     const page = routePage(bent, address);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
@@ -93,7 +98,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     expect(card).toContain(esc(asksFor(criterionPhrase(bent, passport))));
     expect(card).not.toContain(esc(notice.body));
     expect(card).not.toContain(esc(notice.source.quote));
-    expect(page.readDate).toBe(OWN_DAY);
+    expect(page.readDate).toBe(ownDay);
   });
 });
 
