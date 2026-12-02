@@ -20,6 +20,8 @@ export interface PrintedCard {
   quotes: ProvenanceEntry[];
   /** The rules on the card with no quote and no figure: what the card says the checker asks instead. */
   unquoted: Criterion[];
+  /** The notice whose words and quote the card borrows: only the card on the passport, and only with no quote of its own. */
+  borrowed?: Notice;
 }
 
 /** Which quotes one route page prints. */
@@ -28,8 +30,6 @@ export interface PrintedQuotes {
   cards: PrintedCard[];
   /** The notices it prints. */
   notices: Notice[];
-  /** The notice that says who the page is not for, whose words and quote the audience card may borrow. */
-  audienceNotice?: Notice;
 }
 
 /** What one route page prints, and the facts reckoned on it. */
@@ -70,15 +70,16 @@ function valuesUnder(criterion: Criterion): ProvenanceEntry[] {
   });
 }
 
-/** The quotes one rule card prints. */
-function cardQuotes(criterion: Criterion, notice?: Notice): ProvenanceEntry[] {
-  const quotes = valuesUnder(criterion);
+/**
+ * The notice a rule card borrows, words and quote together: the card on the
+ * passport the route is for, with no quote of its own, borrows the
+ * free-movement notice; a card with its own quote says its own words over it.
+ */
+function borrowedNoticeOf(criterion: Criterion, ownQuotes: ProvenanceEntry[], notice?: Notice): Notice | undefined {
   // A closure names the same field and makes the opposite claim, so it is not
-  // the audience card and never borrows the free-movement notice's words.
-  const isAudience = "field" in criterion && criterion.field === "citizenship" && criterion.op !== "not-in";
-  const isUnquotedAudience = isAudience && quotes.length === 0;
-  if (isUnquotedAudience && notice) quotes.push({ value: notice.source });
-  return quotes;
+  // the card on the passport and never borrows the free-movement notice.
+  const isOnPassport = "field" in criterion && criterion.field === "citizenship" && criterion.op !== "not-in";
+  return isOnPassport && ownQuotes.length === 0 ? notice : undefined;
 }
 
 /** A rule with no quote and no figure under it, its paths included. */
@@ -125,9 +126,11 @@ function ruleCriteria(dataset: Dataset, route: Route): Criterion[] {
  * unquoted rules inside its paths.
  */
 function printedCard(criterion: Criterion, notice?: Notice): PrintedCard {
-  const quotes = cardQuotes(criterion, notice);
+  const ownQuotes = valuesUnder(criterion);
+  const borrowed = borrowedNoticeOf(criterion, ownQuotes, notice);
+  const quotes = borrowed ? [...ownQuotes, { value: borrowed.source }] : ownQuotes;
   const isBare = quotes.length === 0 && thresholdsUnder(criterion).length === 0;
-  return { criterion, quotes, unquoted: isBare ? [criterion] : unquotedInPaths(criterion) };
+  return { criterion, quotes, unquoted: isBare ? [criterion] : unquotedInPaths(criterion), borrowed };
 }
 
 /**
@@ -169,7 +172,6 @@ function printedQuotesOf(dataset: Dataset, route: Route): PrintedQuotes {
   return {
     cards: ruleCriteria(dataset, route).map((c) => printedCard(c, audienceNotice)),
     notices: printedNotices(dataset, route),
-    audienceNotice,
   };
 }
 

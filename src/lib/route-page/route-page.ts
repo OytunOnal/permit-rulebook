@@ -140,7 +140,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
   const seen: Glossary = new Set();
-  const page: RulePage = { dataset, country, route, seen, notice: routeFacts.printed.audienceNotice };
+  const page: RulePage = { dataset, country, route, seen };
   const content = `${mastheadHtml(page, read)}
 
   <div class="page">

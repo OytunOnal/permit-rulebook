@@ -20,15 +20,14 @@ import { railHtml } from "./rail.js";
 
 /**
  * What every rule card on one route page shares: the dataset, the country and
- * route the page is about, the page's memory of what it has already explained,
- * and the free-movement notice whose words the audience card borrows.
+ * route the page is about, and the page's memory of what it has already
+ * explained.
  */
 export interface RulePage {
   dataset: Dataset;
   country: Country;
   route: Route;
   seen: Glossary;
-  notice?: Notice;
 }
 
 // ---------------------------------------------------------------------------
@@ -69,7 +68,7 @@ function ruleKind(c: Criterion): string {
   return CONDITION_KIND;
 }
 
-function rulePlain(dataset: Dataset, c: Criterion, notice?: Notice): string {
+function rulePlain(dataset: Dataset, c: Criterion, borrowed?: Notice): string {
   // The dataset's own sentence, and only it. A closure is the one criterion
   // whose plain line cannot be composed from the answers it names — composing
   // it produces "This route asks for Algeria" (s8).
@@ -87,8 +86,8 @@ function rulePlain(dataset: Dataset, c: Criterion, notice?: Notice): string {
     // The lede has already said who the page is for, three lines above; saying
     // it again word for word at the top of the first rule reads as a stutter.
     // What this card adds is the authority's own answer for everyone else, in
-    // its words, with its quote below.
-    return notice ? esc(notice.body) : esc(asksFor(criterionPhrase(dataset, c)));
+    // its words, with its quote below: borrowed only with that quote.
+    return borrowed ? esc(borrowed.body) : esc(asksFor(criterionPhrase(dataset, c)));
   return esc(asksFor(criterionPhrase(dataset, c)));
 }
 
@@ -97,8 +96,8 @@ function rulePlain(dataset: Dataset, c: Criterion, notice?: Notice): string {
  * one line per path, opening on the path's label, so a reader sees which
  * conditions belong together: one line of "and"s and "or"s cannot be grouped.
  */
-function plainHtml(dataset: Dataset, c: Criterion, notice?: Notice): string {
-  if (c.op !== "any") return `<p class="plain">${rulePlain(dataset, c, notice)}</p>`;
+function plainHtml(dataset: Dataset, c: Criterion, borrowed?: Notice): string {
+  if (c.op !== "any") return `<p class="plain">${rulePlain(dataset, c, borrowed)}</p>`;
   const lines = c.paths.map((p) =>
     `<li>${esc(capitalise(p.label))}: ${esc(joinAnd(p.criteria.map((pc) => criterionPhrase(dataset, pc))))}</li>`);
   return `<p class="plain">${esc(c.paths.length > 2 ? ANY_PATH : EITHER_PATH)}</p>
@@ -134,8 +133,8 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): str
  * on it that print none, for which it says what the interview will ask.
  */
 export function ruleCard(page: RulePage, card: PrintedCard): string {
-  const { dataset, seen, notice } = page;
-  const { criterion, quotes } = card;
+  const { dataset, seen } = page;
+  const { criterion, quotes, borrowed } = card;
   const thresholds = thresholdsUnder(criterion);
   const year = thresholds.length ? thresholds[0].threshold.retrieved_at.slice(0, 4) : "";
   const asks = asksBlock(dataset, card.unquoted, seen);
@@ -143,7 +142,7 @@ export function ruleCard(page: RulePage, card: PrintedCard): string {
       <article class="rule">
         <div class="top"><h2>${esc(ruleHeading(dataset, criterion))}</h2><span class="kind">${
     esc(ruleKind(criterion))}${year ? ` · ${esc(year)}` : ""}</span></div>
-        ${plainHtml(dataset, criterion, notice)}${
+        ${plainHtml(dataset, criterion, borrowed)}${
     thresholds.length ? `
       ${railHtml(page, thresholds[0])}` : ""}${asks}${
     quotes.map((quote) => `

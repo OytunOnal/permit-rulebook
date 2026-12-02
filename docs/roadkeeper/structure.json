@@ -7052,6 +7052,11 @@
   },
   {
    "from": "tests/s6-edges.test.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s6-edges.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
@@ -12985,5 +12990,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bbbddde143347a7424f05bfb94a7b10de06dcf67f6b6a26525f12ec0cfc1bb06"
+ "digest": "faf1443a2fb8c7ccf46e3feb4bfa6d23c97d0ba2e0a4a8ae26cc0cb7fa230cb5"
 }
