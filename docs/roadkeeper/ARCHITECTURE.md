@@ -333,9 +333,11 @@ click on the tracker link. Answers never leave the device.
   print), the newest value changed (values only), the counts dataset-wide and
   per country, the watch run (its last run, the sources it could not read),
   and each country's and route's stamp. For each route it holds what its page
-  prints, card by card: the quotes, the unquoted rules, the notices and the
-  audience notice, and the run's unread sources among them, so a route page
-  and its stamp read one answer. Every page takes its facts from one call; no
+  prints, card by card: each card's **rule card kind** (threshold, points,
+  for, not-for, condition; the for card alone carries the no-permit-needed
+  notice it borrows, words and quote together, when it has no quote of its
+  own), the quotes, the unquoted rules, the notices, and the run's unread
+  sources among them, so a route page and its stamp read one answer (#505). Every page takes its facts from one call; no
   page imports another page, and what two pages share sits in no page
   (`route-lines.ts`, `slug.ts`).
 - **Route page** — rules in interview order, the rail with its label list,
@@ -350,7 +352,9 @@ click on the tracker link. Answers never leave the device.
   `route-page.ts`, composes the masthead, the rules and the aside, and its
   blocks (the rule card with its asks box, the rail, the stated blocks, the
   notices, the route figure) are private behind it; they draw the cards
-  their route's dataset facts hand them. Every quote line, here and on the
+  their route's dataset facts hand them. The rule card and the page's
+  description read each card's kind and never decide it; only a choice of
+  paths is read off the rule itself, for its layout (#505). Every quote line, here and on the
   results screen, is drawn by one function, `quoteLineHtml` in `quote.ts`:
   the quote, its host, its citation, its read day and its own source link
   (#382). The link to the route's Authority's route page ("This route on
