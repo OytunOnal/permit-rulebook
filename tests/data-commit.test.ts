@@ -6,7 +6,7 @@ import { CHOOSE_COMMIT_REFUSALS, lockedShaOf } from "../scripts/data-lock/data-l
 import { READ_BUILT_COMMIT_REFUSALS, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, runStepCommand, stepKeyOf } from "./step-run.js";
+import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, commitInThrowaway, inThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
 import {
   checkoutRefOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepScriptOf, stepsOf,
@@ -226,9 +226,9 @@ function runBuiltStep(
   writeFileSync(join(dataFolder, "data", "dataset.json"), JSON.stringify(dataset));
   commitInThrowaway(dataFolder, "--allow-empty", "-m", "the data");
   const step = builtStep();
-  const siteFolder = join(workspace, stepKeyOf(step, 8, "working-directory"));
+  const siteFolder = join(workspace, workflowStepValueOf(step, 8, "working-directory"));
   mkdirSync(siteFolder, { recursive: true });
-  const dataDir = stepKeyOf(step, 10, "DATA_DIR").replace("${{ needs.data-commit.outputs.dir }}", "permit-rulebook-data");
+  const dataDir = workflowStepValueOf(step, 10, "DATA_DIR").replace("${{ needs.data-commit.outputs.dir }}", "permit-rulebook-data");
   const run = runStepCommand(step, siteFolder, { DATA_DIR: dataDir, ...env });
   return { ...run, commit: runGit(dataFolder, "rev-parse", "HEAD") };
 }

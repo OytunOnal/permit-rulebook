@@ -39,5 +39,5 @@ export function runStepCommand(step: string, folder: string, env: Record<string,
 }
 
 /** A key's value on its own line in a step's text, at `indent` spaces, trimmed; "" when it has none. */
-export const stepKeyOf = (step: string, indent: number, key: string): string =>
+export const workflowStepValueOf = (step: string, indent: number, key: string): string =>
   new RegExp(`^ {${indent}}${key}:\\s*(.+)$`, "m").exec(step)?.[1]?.trim() ?? "";

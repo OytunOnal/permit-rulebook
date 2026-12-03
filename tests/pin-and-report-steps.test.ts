@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { lockedShaOf, parseLock, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
 import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, runStepCommand, stepKeyOf } from "./step-run.js";
+import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
 import { jobOf, pagesYaml as pages, readText, stepsOf } from "./workflow-text.js";
 
@@ -44,7 +44,7 @@ type LockStepRun = StepRun & { lockAfter: string };
 
 /** The step `step` run in a site of `folder` holding `lock`, in the step's own working folder, under `env`. */
 function runLockStep(step: string, folder: string, { lock, env }: { lock: string; env: Record<string, string> }): LockStepRun {
-  const site = join(folder, stepKeyOf(step, 8, "working-directory") || "site");
+  const site = join(folder, workflowStepValueOf(step, 8, "working-directory") || "site");
   mkdirSync(site, { recursive: true });
   writeFileSync(join(site, "data.lock"), lock);
   const run = runStepCommand(step, site, env);
