@@ -30,9 +30,9 @@ function writtenStateKeyOf(dataset: Dataset, answers: Profile): WrittenStateKey 
 
 /** The money criterion a route short on money is measured against; a route
  * short on money against no threshold throws. */
-function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, route: RouteResult): ThresholdCriterion {
-  const measured = measuredCriterionOf(answeredDataset.ds, route, answeredDataset.answers);
-  if (!measured) throw new Error(`${route.route.id} is short on money against no threshold`);
+function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): ThresholdCriterion {
+  const measured = measuredCriterionOf(answeredDataset.ds, routeResult, answeredDataset.answers);
+  if (!measured) throw new Error(`${routeResult.route.id} is short on money against no threshold`);
   return measured;
 }
 
@@ -42,17 +42,17 @@ function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, route: Rou
  * points short over the points required; short on both, the larger. A band
  * open at the bottom is measured from nothing, so its gap is the whole amount.
  */
-function shareStillMissingOf(answeredDataset: AnsweredDataset, route: RouteResult): number {
+function shareStillMissingOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): number {
   const shares: number[] = [];
-  if (route.gap_max !== undefined) {
-    const measured = measuredCriterionOrThrowOf(answeredDataset, route);
-    shares.push(route.gap_max / measured.threshold.amount);
+  if (routeResult.gap_max !== undefined) {
+    const measured = measuredCriterionOrThrowOf(answeredDataset, routeResult);
+    shares.push(routeResult.gap_max / measured.threshold.amount);
   }
-  if (route.gap_points !== undefined) {
-    if (!route.points) throw new Error(`${route.route.id} is short on points with no points required`);
-    shares.push(route.gap_points / route.points.required);
+  if (routeResult.gap_points !== undefined) {
+    if (!routeResult.points) throw new Error(`${routeResult.route.id} is short on points with no points required`);
+    shares.push(routeResult.gap_points / routeResult.points.required);
   }
-  if (!shares.length) throw new Error(`${route.route.id} is within reach with no gap`);
+  if (!shares.length) throw new Error(`${routeResult.route.id} is within reach with no gap`);
   return Math.max(...shares);
 }
 
@@ -64,9 +64,9 @@ const TIMES_A_YEAR = { year: 1, month: 12 } as const;
  * and a yearly line compare: its money threshold. A route short on points
  * alone asks no amount, and ranks after one that does.
  */
-function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, route: RouteResult): number {
-  if (route.gap_max === undefined) return Infinity;
-  const measured = measuredCriterionOrThrowOf(answeredDataset, route);
+function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): number {
+  if (routeResult.gap_max === undefined) return Infinity;
+  const measured = measuredCriterionOrThrowOf(answeredDataset, routeResult);
   const period = periodOf(answeredDataset.ds, measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
@@ -78,9 +78,9 @@ function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, route: RouteResul
 function nearestRouteWithinReach(answeredDataset: AnsweredDataset, near: RouteResult[]): string | null {
   const order = answeredDataset.ds.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
-    .map((route) => ({
-      id: route.route.id, share: shareStillMissingOf(answeredDataset, route),
-      amount: yearlyAmountAskedOf(answeredDataset, route), at: order.indexOf(route.route.id),
+    .map((routeResult) => ({
+      id: routeResult.route.id, share: shareStillMissingOf(answeredDataset, routeResult),
+      amount: yearlyAmountAskedOf(answeredDataset, routeResult), at: order.indexOf(routeResult.route.id),
     }))
     .sort((a, b) => a.share - b.share || a.amount - b.amount || a.at - b.at);
   return ranked[0]?.id ?? null;
@@ -114,6 +114,6 @@ export function headlineOf(answeredDataset: AnsweredDataset, compared: Compared)
   const unsettled = whole.unsettled.length;
   if (!whole.met.length && unsettled) return { kind: "unsettled", routes: unsettled, nearest };
   if (compared.zeroOpen) return stepsOrNothingOpenHeadlineOf(compared);
-  const countries = new Set(whole.met.map((route) => route.country)).size;
+  const countries = new Set(whole.met.map((routeResult) => routeResult.country)).size;
   return { kind: "open", routes: whole.met.length, countries, nearest };
 }
