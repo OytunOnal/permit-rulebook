@@ -33,6 +33,7 @@
 - Dependencies point inward: a file depends on its own level or an inner one. A file of mixed levels counts as its outermost.
 - Two levels on the same ring never depend on each other.
 - A file names one level; a deep module may hold several.
+- A deep module's one entry is the one source file at its root; everything else sits in folders under it (such as `lib/`), which are not modules unless declared.
 - Code and tests reach a deep module only through its entry; what is inside it, inner modules too, is private.
 - Deep modules nested in one parent, and top deep modules, never depend on each other in a cycle.
 - An exception never hides a cycle.
