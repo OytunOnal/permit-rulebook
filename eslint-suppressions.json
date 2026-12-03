@@ -158,42 +158,47 @@
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/figure-gaps.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/verdict/reckon/layout/in-view.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "src/lib/verdict/reckon/layout/layout.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/money-shortfall.ts": {
+  "src/lib/verdict/reckon/layout/lib/headline.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/not-yet-group.ts": {
+  "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/route-standing.ts": {
+  "src/lib/verdict/reckon/layout/lib/route-standing.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/steps.ts": {
+  "src/lib/verdict/reckon/lib/figure-gaps.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
   },
-  "src/lib/verdict/reckon/layout/verdict-layout.ts": {
+  "src/lib/verdict/reckon/lib/in-view.ts": {
+    "roadkeeper/inner-levels-pure": {
+      "count": 1
+    }
+  },
+  "src/lib/verdict/reckon/lib/money-shortfall.ts": {
+    "roadkeeper/inner-levels-pure": {
+      "count": 1
+    }
+  },
+  "src/lib/verdict/reckon/lib/steps.ts": {
+    "roadkeeper/inner-levels-pure": {
+      "count": 1
+    }
+  },
+  "src/lib/verdict/reckon/lib/verdict-layout.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }

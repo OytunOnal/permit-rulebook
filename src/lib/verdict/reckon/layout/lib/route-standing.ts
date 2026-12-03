@@ -2,12 +2,12 @@
 import {
   decidingCriteria, liveUnknowns, type Band, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { figureGapsOf } from "./figure-gaps.js";
-import type { ResultsInView } from "./in-view.js";
-import { bandOf, measuredCriterionOf, moneyShortfallOf, type MoneyShortfall } from "./money-shortfall.js";
+import { figureGapsOf } from "../../lib/figure-gaps.js";
+import type { ResultsInView } from "../../lib/in-view.js";
+import { bandOf, measuredCriterionOf, moneyShortfallOf, type MoneyShortfall } from "../../lib/money-shortfall.js";
 import type {
   AnsweredDataset, BandAgainstThreshold, MeasuredOn, RouteStanding, RouteStandings, ThresholdAsked,
-} from "./verdict-layout.js";
+} from "../../lib/verdict-layout.js";
 
 /**
  * The thresholds this route actually asks of this reader — the amounts on the

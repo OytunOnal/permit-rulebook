@@ -2,8 +2,8 @@
 import {
   fieldOptions, isPlacedElsewhere, isStepGated, type Criterion, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
-import { routeIdsOf } from "./in-view.js";
-import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "./verdict-layout.js";
+import { routeIdsOf } from "../../lib/in-view.js";
+import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
 /** The answers a criterion asks for, where it asks for named ones. */
 function wantedValues(c: Criterion): string[] {
