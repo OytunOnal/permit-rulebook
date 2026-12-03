@@ -143,7 +143,7 @@ function stripOf(compared: ComparedWithStandings): Strip {
 
 /** Whether the Choice line is drawn over this many open routes: where more
  * than one is open, in one country or across several (ruling 8 on #362,
- * ruling 26 on #420). Each layout kind decides its own Steps line. */
+ * ruling 26 on #420). */
 const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 
 /** Whether the headline already names a step, so no Steps line is drawn (ruling 9 on #362). */
@@ -159,7 +159,7 @@ function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: Compared
   const headline = headlineOf(answeredDataset, compared);
   return {
     kind: "one-country", country: code, strip: stripOf(compared), headline, groups, standings: compared.standings,
-    stepsOnLine: headlineNamesAStep(headline) || !steps.length ? null : steps.length,
+    stepsOnLine: (headlineNamesAStep(headline) || !steps.length) ? null : steps.length,
     drawsChoiceLine: drawsChoiceLineOver(compared.whole.met.length),
   };
 }
