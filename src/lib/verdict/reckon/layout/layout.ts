@@ -3,17 +3,17 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Country, type Dataset, type Profile, type RouteResult,
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD, notScoredFor, type NotScoredMark } from "../../../situations.js";
-import { EVERY_COUNTRY_ANSWER, groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "./in-view.js";
-import { measuredCriterionOf } from "./money-shortfall.js";
-import { notYetGroupOf } from "./not-yet-group.js";
-import { reckonRouteStandings } from "./route-standing.js";
+import { EVERY_COUNTRY_ANSWER, groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "../lib/in-view.js";
+import { measuredCriterionOf } from "../lib/money-shortfall.js";
+import { notYetGroupOf } from "./lib/not-yet-group.js";
+import { reckonRouteStandings } from "./lib/route-standing.js";
 import {
   countRoutesOpenedByArrangedAnswers, isExploring, nearestStep, reckonRouteWithStepTaken, titlesABoundedGap, type Step,
-} from "./steps.js";
+} from "../lib/steps.js";
 import type {
   AnsweredDataset, ArrangedLine, ComparedLayout, CountryHolding, CountrySection, HeadlineLayout, JobOfferLine, RouteGroupKind,
   RouteStandings, StepPlace, Strip, Tally, VerdictGroup, WrittenStateKey,
-} from "./verdict-layout.js";
+} from "../lib/verdict-layout.js";
 
 /**
  * The results screen's layout, reckoned once (#314): which group each route

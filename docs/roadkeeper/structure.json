@@ -304,15 +304,26 @@
     }
    ],
    "files": [
-    "src/lib/verdict/reckon/layout/figure-gaps.ts",
-    "src/lib/verdict/reckon/layout/in-view.ts",
-    "src/lib/verdict/reckon/layout/layout.ts",
-    "src/lib/verdict/reckon/layout/money-shortfall.ts",
-    "src/lib/verdict/reckon/layout/not-yet-group.ts",
-    "src/lib/verdict/reckon/layout/route-standing.ts",
-    "src/lib/verdict/reckon/layout/steps.ts",
-    "src/lib/verdict/reckon/layout/verdict-layout.ts",
+    "src/lib/verdict/reckon/lib/figure-gaps.ts",
+    "src/lib/verdict/reckon/lib/in-view.ts",
+    "src/lib/verdict/reckon/lib/money-shortfall.ts",
+    "src/lib/verdict/reckon/lib/steps.ts",
+    "src/lib/verdict/reckon/lib/verdict-layout.ts",
     "src/lib/verdict/reckon/reckon-verdict.ts"
+   ]
+  },
+  {
+   "path": "src/lib/verdict/reckon/layout",
+   "entries": [
+    {
+     "file": "src/lib/verdict/reckon/layout/layout.ts",
+     "level": "application"
+    }
+   ],
+   "files": [
+    "src/lib/verdict/reckon/layout/layout.ts",
+    "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+    "src/lib/verdict/reckon/layout/lib/route-standing.ts"
    ]
   }
  ],
@@ -510,14 +521,14 @@
   "src/lib/verdict/compose/steps-line.ts": "presentation",
   "src/lib/verdict/compose/types.ts": "presentation",
   "src/lib/verdict/compose/unscored.ts": "presentation",
-  "src/lib/verdict/reckon/layout/figure-gaps.ts": "application",
-  "src/lib/verdict/reckon/layout/in-view.ts": "application",
   "src/lib/verdict/reckon/layout/layout.ts": "application",
-  "src/lib/verdict/reckon/layout/money-shortfall.ts": "application",
-  "src/lib/verdict/reckon/layout/not-yet-group.ts": "application",
-  "src/lib/verdict/reckon/layout/route-standing.ts": "application",
-  "src/lib/verdict/reckon/layout/steps.ts": "application",
-  "src/lib/verdict/reckon/layout/verdict-layout.ts": "application",
+  "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": "application",
+  "src/lib/verdict/reckon/layout/lib/route-standing.ts": "application",
+  "src/lib/verdict/reckon/lib/figure-gaps.ts": "application",
+  "src/lib/verdict/reckon/lib/in-view.ts": "application",
+  "src/lib/verdict/reckon/lib/money-shortfall.ts": "application",
+  "src/lib/verdict/reckon/lib/steps.ts": "application",
+  "src/lib/verdict/reckon/lib/verdict-layout.ts": "application",
   "src/lib/verdict/reckon/reckon-verdict.ts": "application",
   "src/lib/verdict/verdict.ts": "presentation",
   "src/pages/404.astro": "presentation",
@@ -3111,133 +3122,118 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/figure-gaps.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/reckon/layout/in-view.ts",
-   "to": "src/lib/scope.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/reckon/layout/in-view.ts",
-   "to": "src/lib/verdict/reckon/layout/steps.ts",
-   "kind": "type-only"
-  },
-  {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
    "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
+   "to": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
+   "to": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/layout.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/layout.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "inheritance"
   },
   {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/not-yet-group.ts",
+   "to": "src/lib/verdict/reckon/lib/steps.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/route-standing.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/steps.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/reckon/layout/layout.ts",
-   "to": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/not-yet-group.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/not-yet-group.ts",
-   "to": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/route-standing.ts",
-   "to": "src/lib/verdict/reckon/layout/figure-gaps.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "to": "src/lib/verdict/reckon/lib/figure-gaps.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/route-standing.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/route-standing.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/route-standing.ts",
-   "to": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "from": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/steps.ts",
-   "to": "src/lib/verdict/reckon/layout/figure-gaps.ts",
+   "from": "src/lib/verdict/reckon/lib/figure-gaps.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/steps.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
+   "from": "src/lib/verdict/reckon/lib/in-view.ts",
+   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/steps.ts",
-   "to": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "from": "src/lib/verdict/reckon/lib/in-view.ts",
+   "to": "src/lib/verdict/reckon/lib/steps.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/figure-gaps.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "to": "src/lib/situations.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/verdict-layout.ts",
-   "to": "src/lib/verdict/reckon/layout/figure-gaps.ts",
+   "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "to": "src/lib/verdict/reckon/lib/figure-gaps.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/reckon/layout/verdict-layout.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/figure-gaps.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/in-view.ts",
+   "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "type-only"
   },
   {
@@ -3247,22 +3243,37 @@
   },
   {
    "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/money-shortfall.ts",
+   "to": "src/lib/verdict/reckon/lib/figure-gaps.ts",
    "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "to": "src/lib/verdict/reckon/layout/verdict-layout.ts",
+   "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "to": "src/lib/verdict/reckon/lib/steps.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "to": "src/lib/verdict/reckon/lib/steps.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
   },
   {
@@ -8504,6 +8515,178 @@
     "exported": true
    }
   ],
+  "src/lib/verdict/reckon/layout/layout.ts": [
+   {
+    "name": "countryMarkOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "namedCountryOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "writtenStateKeyOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "stepKeyOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "indexStepsByKey",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "Section",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "routeGroup",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawsSeekHint",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "stepsGroup",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "standingAbove",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "groupsOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "linesIn",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "SectionStepRoutes",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "stepPlacesOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "ComparedWithStandings",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "openUnknownsIn",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "stripOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "shareStillMissingOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "TIMES_A_YEAR",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "yearlyAmountAskedOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "nearestRouteWithinReach",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "stepsOrNothingOpenHeadlineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "headlineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawsChoiceLineOver",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "headlineNamesAStep",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "oneCountryLayoutOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "leads",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "namedFirst",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "SectionPlace",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "countDistinctRoutesOpenedByArrangedAnswers",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "holdsSomethingToActOn",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "countrySection",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "countrySectionsLayoutOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "layoutOf",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "astro.config.mjs": [
    {
     "name": "SITE_URL",
@@ -12995,5 +13178,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "57e4bde63d3614f4af3efbbc4f0be67cda804f05b52681a5cd0d23ca86ed96cf"
+ "digest": "e1d9ec8b3549f0d1dd5ce670532ab58c0f4331099088f2505847c1210096ebc2"
 }

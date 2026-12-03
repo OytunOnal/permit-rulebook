@@ -9,20 +9,20 @@
  * reckon again (ruling 8 on #322).
  */
 import { unlocks, type Dataset, type Notice, type Profile } from "permit-rulebook-data";
-import { groupedRoutesOf, resultsInViewOf, type ResultsInView } from "./layout/in-view.js";
+import { groupedRoutesOf, resultsInViewOf, type ResultsInView } from "./lib/in-view.js";
 import { indexStepsByKey, layoutOf } from "./layout/layout.js";
-import { arrangeSteps, arrangedRowsOf, routesAJobOfferFreesFor, type Step } from "./layout/steps.js";
-import type { ComparedLayout } from "./layout/verdict-layout.js";
+import { arrangeSteps, arrangedRowsOf, routesAJobOfferFreesFor, type Step } from "./lib/steps.js";
+import type { ComparedLayout } from "./lib/verdict-layout.js";
 
-export type { ResultsInView } from "./layout/in-view.js";
+export type { ResultsInView } from "./lib/in-view.js";
 export type {
   AnswerRef, ArrangedLine, BandAgainstThreshold, ComparedLayout, CountryHolding, CountrySection, Explore, Fold, HeadlineLayout,
   JobOfferLine, MeasuredOn, RouteGroupKind, RouteStanding, RouteStandings, RouteWithStepTaken, StepPlace, Strip, Tally,
   ThresholdAsked, VerdictGroup, VerdictLayout, WrittenStateKey,
-} from "./layout/verdict-layout.js";
-export type { MoneyShortfall } from "./layout/money-shortfall.js";
-export type { FigureGap } from "./layout/figure-gaps.js";
-export type { Step } from "./layout/steps.js";
+} from "./lib/verdict-layout.js";
+export type { MoneyShortfall } from "./lib/money-shortfall.js";
+export type { FigureGap } from "./lib/figure-gaps.js";
+export type { Step } from "./lib/steps.js";
 
 /** The screen no route can produce: a notice answers instead of the routes,
  * with the notices that answer outright first and every other after. */
