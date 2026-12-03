@@ -408,9 +408,16 @@ click on the tracker link. Answers never leave the device.
   section's groups in order, each fold's rows, which country sections open
   (any holding something the reader can act on), the strip's and each tally's
   numbers with each country's mark, the lead country (the one named at
-  question 3, on the four-country result; #420), the Steps line's counts per
-  country and whether the Choice line is drawn, and the headline's kind,
-  its nearest route and the written state's key. Beside the groups, each
+  question 3, on the four-country result; #420), the Steps line, typed by the
+  layout's kind (one country: a count of steps or none, linked to that
+  country; four countries: a count per country; #511), whether the Choice
+  line is drawn, and the headline's kind, its nearest route and the written
+  state's key. The layout is a deep module nested in the reckoning,
+  `reckon/layout` (#511), entered through `layout.ts`; the headline's
+  reckoning, the route standings and the not-yet group are its own files under
+  its `lib/`. What the reckoning's entry and the layout both read (results in
+  view, the steps and their keys, money shortfalls, figure gaps, the layout's
+  types) sits in the reckoning's own `lib/`, which is no module. Beside the groups, each
   route's **route standing**, by its id: its money shortfall, what it is
   measured on (the deciding criterion, the reader's band, and where the band
   stands against each amount the rail draws), its figure gaps, its live
