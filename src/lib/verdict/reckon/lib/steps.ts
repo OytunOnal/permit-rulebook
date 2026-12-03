@@ -225,3 +225,23 @@ export function isExploring(ds: Dataset, answers: Profile): boolean {
  * explorer only: an offer-holder is never told to get what they have. */
 export const routesAJobOfferFreesFor = (ds: Dataset, answers: Profile): RoutesFreedByAJobOffer[] =>
   isExploring(ds, answers) ? routesAJobOfferFrees(ds, answers) : [];
+
+/** A step's key among the screen's steps: the answer its row is for, and
+ * the answer it is qualified by, where it is. */
+export function stepKeyOf(step: Step): string {
+  const { unlock } = step;
+  const own = `${unlock.field}=${unlock.option.value}`;
+  return unlock.qualifier ? `${own}+${unlock.qualifier.field}=${unlock.qualifier.option.value}` : own;
+}
+
+/** The screen's steps by the key each step's places name it by; two steps
+ * under one key are refused, since a place could name only one of them. */
+export function indexStepsByKey(steps: Step[]): Record<string, Step> {
+  const byKey: Record<string, Step> = {};
+  for (const step of steps) {
+    const key = stepKeyOf(step);
+    if (Object.hasOwn(byKey, key)) throw new Error(`two steps are keyed ${key}`);
+    byKey[key] = step;
+  }
+  return byKey;
+}

@@ -10,8 +10,8 @@
  */
 import { unlocks, type Dataset, type Notice, type Profile } from "permit-rulebook-data";
 import { groupedRoutesOf, resultsInViewOf, type ResultsInView } from "./lib/in-view.js";
-import { indexStepsByKey, layoutOf } from "./layout/layout.js";
-import { arrangeSteps, arrangedRowsOf, routesAJobOfferFreesFor, type Step } from "./lib/steps.js";
+import { layoutOf } from "./layout/layout.js";
+import { arrangeSteps, arrangedRowsOf, indexStepsByKey, routesAJobOfferFreesFor, type Step } from "./lib/steps.js";
 import type { ComparedLayout } from "./lib/verdict-layout.js";
 
 export type { ResultsInView } from "./lib/in-view.js";
