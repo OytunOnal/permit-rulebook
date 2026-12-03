@@ -270,6 +270,9 @@ function headlineOf(answeredDataset: AnsweredDataset, compared: Compared): Headl
  * ruling 26 on #420). Each layout kind decides its own Steps line. */
 const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 
+/** Whether the headline already names a step, so no Steps line is drawn (ruling 9 on #362). */
+const headlineNamesAStep = (headline: HeadlineLayout): boolean => headline.kind === "steps";
+
 /** Single destination: the flat layout, no country chrome. */
 function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithStandings): ComparedLayout {
   const code = compared.inView.visible[0]!.code;
@@ -280,7 +283,7 @@ function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: Compared
   const headline = headlineOf(answeredDataset, compared);
   return {
     kind: "one-country", country: code, strip: stripOf(compared), headline, groups, standings: compared.standings,
-    stepsOnLine: headline.kind === "steps" || !steps.length ? null : steps.length,
+    stepsOnLine: headlineNamesAStep(headline) || !steps.length ? null : steps.length,
     drawsChoiceLine: drawsChoiceLineOver(compared.whole.met.length),
   };
 }
@@ -366,7 +369,7 @@ function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: Com
   return {
     kind: "countries", strip: stripOf(compared), headline,
     lead: visible.find((country) => leads(country, lead))?.code ?? null, sections, standings: compared.standings,
-    stepsLineHoldings: headline.kind === "steps" ? [] : holdings.filter((h) => h.steps > 0),
+    stepsLineHoldings: headlineNamesAStep(headline) ? [] : holdings.filter((h) => h.steps > 0),
     drawsChoiceLine: drawsChoiceLineOver(holdings.reduce((sum, h) => sum + h.open, 0)),
   };
 }
