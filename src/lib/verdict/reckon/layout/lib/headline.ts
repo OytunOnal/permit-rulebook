@@ -1,6 +1,6 @@
 // @level application
 import {
-  DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Dataset, type Profile, type RouteResult,
+  DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD, notScoredFor } from "../../../../situations.js";
 import { EVERY_COUNTRY_ANSWER, type Compared } from "../../lib/in-view.js";
@@ -16,7 +16,7 @@ export const namedCountryOf = (answers: Profile): string | undefined =>
 
 /** The written state's key for these answers, or none: reckoned once, onto
  * the written-state headline, which the written state's words read. */
-function writtenStateKeyOf(ds: Dataset, answers: Profile): WrittenStateKey | null {
+function writtenStateKeyOf(dataset: Dataset, answers: Profile): WrittenStateKey | null {
   const destination = answers[DESTINATION_FIELD];
   const situation = answers[SITUATION_FIELD];
   if (destination === undefined || situation === undefined) return null;
@@ -24,8 +24,16 @@ function writtenStateKeyOf(ds: Dataset, answers: Profile): WrittenStateKey | nul
   // destination itself everywhere else.
   const named = namedCountryOf(answers);
   const key = named ?? destination;
-  const mark = notScoredFor(ds, key, situation);
+  const mark = notScoredFor(dataset, key, situation);
   return mark ? { key, named, mark, situation } : null;
+}
+
+/** The money criterion a route short on money is measured against; a route
+ * short on money against no threshold throws. */
+function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, route: RouteResult): ThresholdCriterion {
+  const measured = measuredCriterionOf(answeredDataset.ds, route, answeredDataset.answers);
+  if (!measured) throw new Error(`${route.route.id} is short on money against no threshold`);
+  return measured;
 }
 
 /**
@@ -34,18 +42,17 @@ function writtenStateKeyOf(ds: Dataset, answers: Profile): WrittenStateKey | nul
  * points short over the points required; short on both, the larger. A band
  * open at the bottom is measured from nothing, so its gap is the whole amount.
  */
-function shareStillMissingOf(answeredDataset: AnsweredDataset, r: RouteResult): number {
+function shareStillMissingOf(answeredDataset: AnsweredDataset, route: RouteResult): number {
   const shares: number[] = [];
-  if (r.gap_max !== undefined) {
-    const measured = measuredCriterionOf(answeredDataset.ds, r, answeredDataset.answers);
-    if (!measured) throw new Error(`${r.route.id} is short on money against no threshold`);
-    shares.push(r.gap_max / measured.threshold.amount);
+  if (route.gap_max !== undefined) {
+    const measured = measuredCriterionOrThrowOf(answeredDataset, route);
+    shares.push(route.gap_max / measured.threshold.amount);
   }
-  if (r.gap_points !== undefined) {
-    if (!r.points) throw new Error(`${r.route.id} is short on points with no points required`);
-    shares.push(r.gap_points / r.points.required);
+  if (route.gap_points !== undefined) {
+    if (!route.points) throw new Error(`${route.route.id} is short on points with no points required`);
+    shares.push(route.gap_points / route.points.required);
   }
-  if (!shares.length) throw new Error(`${r.route.id} is within reach with no gap`);
+  if (!shares.length) throw new Error(`${route.route.id} is within reach with no gap`);
   return Math.max(...shares);
 }
 
@@ -57,10 +64,9 @@ const TIMES_A_YEAR = { year: 1, month: 12 } as const;
  * and a yearly line compare: its money threshold. A route short on points
  * alone asks no amount, and ranks after one that does.
  */
-function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, r: RouteResult): number {
-  if (r.gap_max === undefined) return Infinity;
-  const measured = measuredCriterionOf(answeredDataset.ds, r, answeredDataset.answers);
-  if (!measured) throw new Error(`${r.route.id} is short on money against no threshold`);
+function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, route: RouteResult): number {
+  if (route.gap_max === undefined) return Infinity;
+  const measured = measuredCriterionOrThrowOf(answeredDataset, route);
   const period = periodOf(answeredDataset.ds, measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
@@ -72,9 +78,9 @@ function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, r: RouteResult): 
 function nearestRouteWithinReach(answeredDataset: AnsweredDataset, near: RouteResult[]): string | null {
   const order = answeredDataset.ds.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
-    .map((r) => ({
-      id: r.route.id, share: shareStillMissingOf(answeredDataset, r), amount: yearlyAmountAskedOf(answeredDataset, r),
-      at: order.indexOf(r.route.id),
+    .map((route) => ({
+      id: route.route.id, share: shareStillMissingOf(answeredDataset, route),
+      amount: yearlyAmountAskedOf(answeredDataset, route), at: order.indexOf(route.route.id),
     }))
     .sort((a, b) => a.share - b.share || a.amount - b.amount || a.at - b.at);
   return ranked[0]?.id ?? null;
@@ -108,6 +114,6 @@ export function headlineOf(answeredDataset: AnsweredDataset, compared: Compared)
   const unsettled = whole.unsettled.length;
   if (!whole.met.length && unsettled) return { kind: "unsettled", routes: unsettled, nearest };
   if (compared.zeroOpen) return stepsOrNothingOpenHeadlineOf(compared);
-  const countries = new Set(whole.met.map((r) => r.country)).size;
+  const countries = new Set(whole.met.map((route) => route.country)).size;
   return { kind: "open", routes: whole.met.length, countries, nearest };
 }
