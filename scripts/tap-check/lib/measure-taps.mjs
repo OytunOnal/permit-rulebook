@@ -11,8 +11,9 @@
  *   npm run build && npm run measure:taps
  *
  * `measureTaps` hands over each screen as it is measured and returns them all,
- * and prints nothing: the report's lines and exit code are
- * `tap-report.mjs`'s, and `main-measure-taps.mjs` runs the two.
+ * and judges and prints nothing: what fails a screen is `problems.mjs`'s,
+ * the report's lines and exit code are `tap-report.mjs`'s, and
+ * `main-measure-taps.mjs` runs them.
  *
  * The server and Chrome come from `browser.mjs`, and `owned.mjs` closes what
  * they open however the process leaves, so a throw halfway through leaves no
@@ -22,8 +23,8 @@
  * from a record: the results screen exists only once drawn, and it carries the
  * most controls in the product.
  *
- * On each screen it also reads where the Strip wraps, and reports a Strip
- * line that starts with a separator dot. It counts each control a seed can
+ * On each screen it also reads where the Strip wraps, and each Strip line
+ * that starts with a separator dot. It counts each control a seed can
  * require (`required-controls.mjs`), and a result seeded to draw one fails
  * without it.
  *

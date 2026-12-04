@@ -2,6 +2,21 @@
 import {
   DUTCH_OFFER_ON_FOUR, FRENCH_OFFER_NO_STEPS, FRENCH_OFFER_TWO_STEPS, GERMAN_OFFER_ON_FOUR, GERMAN_OFFER_ON_ONE,
 } from "../../seeded-results.mjs";
+import { REQUIRED_CONTROLS } from "./required-controls.mjs";
+
+/**
+ * Throws, naming the seed and the control, when a seed requires a control
+ * `REQUIRED_CONTROLS` does not name: its count would read as no problem, and
+ * the screen would measure as clean.
+ */
+function assertEveryRequiredControlKnown(seeds) {
+  const knownControls = new Set(REQUIRED_CONTROLS.map(({ name }) => name));
+  for (const [seedName, , requiredControls = []] of seeds) {
+    const unknownControl = requiredControls.find((control) => !knownControls.has(control));
+    if (unknownControl !== undefined)
+      throw new Error(`seed "${seedName}" requires "${unknownControl}", a control REQUIRED_CONTROLS does not name`);
+  }
+}
 
 /**
  * Screens the page draws rather than the build emits, each with the record
@@ -9,7 +24,8 @@ import {
  * reader actually taps is measured. Each record answers every question the
  * interview asks on the way, so the page reloads onto the result. A third
  * entry names the controls of `REQUIRED_CONTROLS` the result draws, so they
- * are among the controls measured: one drawn without them fails.
+ * are among the controls measured: one drawn without them fails. A control
+ * the table does not name stops the run as the table loads.
  */
 export const SEEDS = [
   ["/ (results, one country)", GERMAN_OFFER_ON_ONE],
@@ -26,3 +42,4 @@ export const SEEDS = [
   // talent card's Learn link, which wraps here.
   ["/ (results, France, a Learn link)", FRENCH_OFFER_NO_STEPS],
 ];
+assertEveryRequiredControlKnown(SEEDS);
