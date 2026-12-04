@@ -1366,6 +1366,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/tap-check/lib/seeds.mjs",
+   "to": "scripts/tap-check/lib/required-controls.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/tap-check/lib/tap-report.mjs",
    "to": "scripts/tap-check/lib/problems.mjs",
    "kind": "dependency"
@@ -13069,5 +13074,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "90fe9b6ff650d307612409bfe3b4ff2cc24cd0515be2c7e1626632d39e7a0af8"
+ "digest": "cba24c19d2f0581c038ef9b5f67cccc9912dfbe0e433bd0346792925176b9611"
 }
