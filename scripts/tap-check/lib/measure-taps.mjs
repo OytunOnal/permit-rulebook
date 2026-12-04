@@ -49,101 +49,16 @@ import { PHONE, walkSite } from "../../browser/browser.mjs";
 // screen the reader never sees.
 import { InterviewPage } from "../../interview-page/interview-page.mjs";
 import { readInPage } from "../../read-in-page.mjs";
-import {
-  DUTCH_OFFER_ON_FOUR, FRENCH_OFFER_NO_STEPS, FRENCH_OFFER_TWO_STEPS, GERMAN_OFFER_ON_FOUR, GERMAN_OFFER_ON_ONE,
-} from "../../seeded-results.mjs";
 import { REQUIRED_CONTROLS } from "./required-controls.mjs";
+import {
+  countRequiredControlsInPage, measureControlsInPage, measureStripLinesInPage, measureWidthsInPage, readResultBodyInPage, readTextInPage,
+} from "./tap-probes.mjs";
+import { SEEDS } from "./seeds.mjs";
 
 const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
 /** The token's own value, asserted against the stylesheet the page ships. */
 const TAP_MIN = 44;
-
-// The six functions below run in the page, not here: `readInPage` carries their
-// source text into it, so each reads nothing from this module but its arguments.
-
-/** An element's words on one line, cut to `cap` characters (all of them without one). */
-function readTextInPage(el, cap) {
-  return (el.textContent || el.tagName).trim().replace(/\s+/g, " ").slice(0, cap);
-}
-
-/** The width the page laid out at, the width it scrolls to, and the tap token as the stylesheet declares it. */
-function measureWidthsInPage() {
-  return {
-    innerWidth: window.innerWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-    tapMin: getComputedStyle(document.documentElement).getPropertyValue("--tap-min").trim(),
-  };
-}
-
-/** How many controls the screen shows, and each one shorter than `floor` as "<height>px \u00b7 <words>", named
- * by `readText`. */
-function measureControlsInPage(floor, readText) {
-  const bad = [];
-  let controls = 0;
-  for (const el of document.querySelectorAll("a, button, summary, input, select, [role='button'], [role='option']")) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) continue;
-    controls++;
-    // Half a pixel of slack: a box laid at fractional pixels a hair under the floor reaches it on screen.
-    // 34 characters name the control on its failure line; the rest of a long label adds nothing.
-    if (r.height + 0.5 < floor) bad.push(Math.round(r.height) + "px \u00b7 " + readText(el, 34));
-  }
-  return { controls, bad };
-}
-
-/**
- * How many lines each Strip on screen takes, and each line that opens on a
- * separator. The Strip wraps between its parts. A part that starts a line
- * below the first, its left edge at the Strip's own, must not have a
- * separator drawn in front of it: a line that opens on a dot reads as a stray
- * mark. A part is named by `readText`.
- */
-function measureStripLinesInPage(readText) {
-  const stripLineCounts = [];
-  const stripLinesStartingWithADot = [];
-  for (const strip of document.querySelectorAll(".strip")) {
-    const stripBox = strip.getBoundingClientRect();
-    if (stripBox.width === 0 && stripBox.height === 0) continue;
-    const parts = [...strip.children].map((part) => ({ part, box: part.getBoundingClientRect() }));
-    if (parts.length === 0) continue;
-    const firstLineTop = Math.min(...parts.map(({ box }) => box.top));
-    let lineCount = 1;
-    for (const { part, box } of parts) {
-      // 1 px either way: boxes laid at fractional pixels round apart by up to
-      // one, which is neither a different edge nor a different line.
-      const isLineStart = Math.abs(box.left - stripBox.left) <= 1 && box.top > firstLineTop + 1;
-      if (!isLineStart) continue;
-      lineCount++;
-      const beforeContent = getComputedStyle(part, "::before").content;
-      const drawsSeparatorInFront = beforeContent !== "none" && beforeContent !== "normal" && beforeContent !== '""';
-      // 34 characters, as for a control: enough to name the part on its failure line.
-      if (drawsSeparatorInFront) stripLinesStartingWithADot.push(beforeContent + " " + readText(part, 34));
-    }
-    stripLineCounts.push(lineCount);
-  }
-  return { stripLineCounts, stripLinesStartingWithADot };
-}
-
-/** How many of each control a seed can require are on screen, by its name,
- * from `selectorsByName`; each a control the floor above already measures. */
-function countRequiredControlsInPage(selectorsByName) {
-  const counts = {};
-  for (const [name, selector] of Object.entries(selectorsByName)) counts[name] = document.querySelectorAll(selector).length;
-  return { requiredControlCounts: counts };
-}
-
-/**
- * Whether the screen draws a notice, and whether it draws the feedback line.
- * A result a notice answers outright draws its notices and no body under
- * them; every result that compares routes ends its body on the feedback line.
- */
-function readResultBodyInPage() {
-  return {
-    drawsNotice: document.querySelector("#main article.notice") !== null,
-    drawsFeedbackLine: document.querySelector("#main p.say") !== null,
-  };
-}
 
 /** The selector of each control a seed can require, by its name, as `countRequiredControlsInPage` is handed them. */
 const REQUIRED_SELECTORS = Object.fromEntries(REQUIRED_CONTROLS.map((c) => [c.name, c.selector]));
@@ -159,30 +74,6 @@ function listBuiltPages(dir) {
   })(dir);
   return pages.sort();
 }
-
-/**
- * Screens the page draws rather than the build emits, each with the record
- * that produces it. A record is written, the page is reloaded, and what the
- * reader actually taps is measured. Each record answers every question the
- * interview asks on the way, so the page reloads onto the result. A third
- * entry names the controls of `REQUIRED_CONTROLS` the result draws, so they
- * are among the controls measured: one drawn without them fails.
- */
-const DRAWN = [
-  ["/ (results, one country)", GERMAN_OFFER_ON_ONE],
-  ["/ (results, all four countries)", GERMAN_OFFER_ON_FOUR, ["Steps line", "More quotes control"]],
-  // Short Tallies draw one-line country headers here, and a job offer in the
-  // Netherlands gathers Germany's routes into a Fold, so the floor is measured
-  // on one-line country headers and on a Fold's header; its Steps line links
-  // to two countries' steps.
-  ["/ (results, all four countries, job offer in the Netherlands)", DUTCH_OFFER_ON_FOUR, ["Steps line", "More quotes control"]],
-  // The Algerian notice's Learn link, a foot link longer than a phone's line,
-  // wraps here; its Steps line is a one-country result's single link.
-  ["/ (results, France, Algerian passport)", FRENCH_OFFER_TWO_STEPS, ["Steps line", "More quotes control"]],
-  // A reader who does not know whether the employer is innovative meets the
-  // talent card's Learn link, which wraps here.
-  ["/ (results, France, a Learn link)", FRENCH_OFFER_NO_STEPS],
-];
 
 /**
  * The open page's measure, once it is at rest: the probes' fields, the
@@ -228,7 +119,7 @@ const listBuiltScreens = ({ page, url }) => listBuiltPages(dist).map((file) => {
 });
 
 /** Each drawn screen: its name, its kind, the controls it is seeded to draw, how the interview on the walk's `site` opens it, its record seeded, and how what it shows of the interview is read. */
-const drawnScreens = (site) => DRAWN.map(([name, answers, requiredControls = []]) => {
+const drawnScreens = (site) => SEEDS.map(([name, answers, requiredControls = []]) => {
   const interview = new InterviewPage(site);
   return {
     name,

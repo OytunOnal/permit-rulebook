@@ -145,6 +145,8 @@
    "files": [
     "scripts/tap-check/lib/measure-taps.mjs",
     "scripts/tap-check/lib/required-controls.mjs",
+    "scripts/tap-check/lib/seeds.mjs",
+    "scripts/tap-check/lib/tap-probes.mjs",
     "scripts/tap-check/lib/tap-report.mjs",
     "scripts/tap-check/tap-check.mjs"
    ]
@@ -443,6 +445,8 @@
   "scripts/smoke.mjs": "infrastructure",
   "scripts/tap-check/lib/measure-taps.mjs": "infrastructure",
   "scripts/tap-check/lib/required-controls.mjs": "domain",
+  "scripts/tap-check/lib/seeds.mjs": "domain",
+  "scripts/tap-check/lib/tap-probes.mjs": "infrastructure",
   "scripts/tap-check/lib/tap-report.mjs": "presentation",
   "scripts/tap-check/tap-check.mjs": "main",
   "src/lib/arrival-line.ts": "presentation",
@@ -1341,12 +1345,22 @@
   },
   {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
-   "to": "scripts/seeded-results.mjs",
+   "to": "scripts/tap-check/lib/required-controls.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
-   "to": "scripts/tap-check/lib/required-controls.mjs",
+   "to": "scripts/tap-check/lib/seeds.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/tap-check/lib/tap-probes.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/seeds.mjs",
+   "to": "scripts/seeded-results.mjs",
    "kind": "dependency"
   },
   {
@@ -13038,5 +13052,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "826611969f6f733a13e957d035ac5b876e8bf698c5544acb64162233169c2124"
+ "digest": "12de203f59e2e5b1054bbcf571509c2c3bb64732257674a424c4494c3633dbaa"
 }
