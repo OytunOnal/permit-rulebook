@@ -843,6 +843,14 @@ its assets, writes the carried ones into it, and writes the digest list beside
 its page.
 _Avoid_: output folder, dist (as a word in prose)
 
+**Tap check**:
+The deploy's check that every screen a reader can reach, built or drawn from a
+seeded reader's answers, works on a phone: each control at least the tap floor
+tall, nothing scrolling sideways, no Strip line opening on a dot, and every
+control the screen is seeded to draw present. A screen that fails one has a
+**problem**.
+_Avoid_: finding (a run's word for its kept issue), tap test
+
 **Generation** (of assets):
 The set of content-hashed `/_astro/` files one deploy publishes. A deploy
 carries exactly one previous generation forward.
