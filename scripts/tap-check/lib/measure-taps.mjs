@@ -12,7 +12,7 @@
  *
  * `measureTaps` hands over each screen as it is measured and returns them all,
  * and prints nothing: the report's lines and exit code are
- * `cli-measure-taps.mjs`'s, and `main-measure-taps.mjs` runs the two.
+ * `tap-report.mjs`'s, and `main-measure-taps.mjs` runs the two.
  *
  * The server and Chrome come from `browser.mjs`, and `owned.mjs` closes what
  * they open however the process leaves, so a throw halfway through leaves no
@@ -43,18 +43,18 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PHONE, walkSite } from "./browser/browser.mjs";
+import { PHONE, walkSite } from "../../browser/browser.mjs";
 // The interview's own door, not a copy of its record: a seed written by hand
 // goes stale the day the format moves, and this script would then measure a
 // screen the reader never sees.
-import { InterviewPage } from "./interview-page/interview-page.mjs";
-import { readInPage } from "./read-in-page.mjs";
+import { InterviewPage } from "../../interview-page/interview-page.mjs";
+import { readInPage } from "../../read-in-page.mjs";
 import {
   DUTCH_OFFER_ON_FOUR, FRENCH_OFFER_NO_STEPS, FRENCH_OFFER_TWO_STEPS, GERMAN_OFFER_ON_FOUR, GERMAN_OFFER_ON_ONE,
-} from "./seeded-results.mjs";
+} from "../../seeded-results.mjs";
 import { REQUIRED_CONTROLS } from "./required-controls.mjs";
 
-const dist = join(fileURLToPath(new URL("..", import.meta.url)), "dist");
+const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
 /** The token's own value, asserted against the stylesheet the page ships. */
 const TAP_MIN = 44;
