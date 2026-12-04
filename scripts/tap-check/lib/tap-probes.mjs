@@ -18,10 +18,10 @@ export function measureWidthsInPage() {
   };
 }
 
-/** How many controls the screen shows, and each one shorter than `floor` as "<height>px \u00b7 <words>", named
- * by `readText`. */
+/** How many controls the screen shows, and each one shorter than `floor`: its height in whole px and its words,
+ * read by `readText`. */
 export function measureControlsInPage(floor, readText) {
-  const bad = [];
+  const controlsUnderFloor = [];
   let controls = 0;
   for (const el of document.querySelectorAll("a, button, summary, input, select, [role='button'], [role='option']")) {
     const r = el.getBoundingClientRect();
@@ -29,9 +29,9 @@ export function measureControlsInPage(floor, readText) {
     controls++;
     // Half a pixel of slack: a box laid at fractional pixels a hair under the floor reaches it on screen.
     // 34 characters name the control on its failure line; the rest of a long label adds nothing.
-    if (r.height + 0.5 < floor) bad.push(Math.round(r.height) + "px \u00b7 " + readText(el, 34));
+    if (r.height + 0.5 < floor) controlsUnderFloor.push({ heightPx: Math.round(r.height), words: readText(el, 34) });
   }
-  return { controls, bad };
+  return { controls, controlsUnderFloor };
 }
 
 /**
@@ -39,7 +39,8 @@ export function measureControlsInPage(floor, readText) {
  * separator. The Strip wraps between its parts. A part that starts a line
  * below the first, its left edge at the Strip's own, must not have a
  * separator drawn in front of it: a line that opens on a dot reads as a stray
- * mark. A part is named by `readText`.
+ * mark. Each such line is its separator and its part's words, read by
+ * `readText`.
  */
 export function measureStripLinesInPage(readText) {
   const stripLineCounts = [];
@@ -60,7 +61,7 @@ export function measureStripLinesInPage(readText) {
       const beforeContent = getComputedStyle(part, "::before").content;
       const drawsSeparatorInFront = beforeContent !== "none" && beforeContent !== "normal" && beforeContent !== '""';
       // 34 characters, as for a control: enough to name the part on its failure line.
-      if (drawsSeparatorInFront) stripLinesStartingWithADot.push(beforeContent + " " + readText(part, 34));
+      if (drawsSeparatorInFront) stripLinesStartingWithADot.push({ separator: beforeContent, words: readText(part, 34) });
     }
     stripLineCounts.push(lineCount);
   }
