@@ -135,6 +135,23 @@
    ]
   },
   {
+   "path": "scripts/tap-check",
+   "entries": [
+    {
+     "file": "scripts/tap-check/tap-check.mjs",
+     "level": "main"
+    }
+   ],
+   "files": [
+    "scripts/tap-check/lib/measure-taps.mjs",
+    "scripts/tap-check/lib/required-controls.mjs",
+    "scripts/tap-check/lib/seeds.mjs",
+    "scripts/tap-check/lib/tap-probes.mjs",
+    "scripts/tap-check/lib/tap-report.mjs",
+    "scripts/tap-check/tap-check.mjs"
+   ]
+  },
+  {
    "path": "src/lib/country-search",
    "entries": [
     {
@@ -371,7 +388,6 @@
   "scripts/child-env.mjs": "infrastructure",
   "scripts/cli-check-base.mjs": "presentation",
   "scripts/cli-deploy-finding.mjs": "presentation",
-  "scripts/cli-measure-taps.mjs": "presentation",
   "scripts/cli-refresh-traffic-counter-copy.mjs": "presentation",
   "scripts/cli-render-assets.mjs": "presentation",
   "scripts/cli-shot.mjs": "presentation",
@@ -417,18 +433,22 @@
   "scripts/main-render-assets.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
-  "scripts/measure-taps.mjs": "infrastructure",
   "scripts/print-report.mjs": "presentation",
   "scripts/read-in-page.mjs": "infrastructure",
   "scripts/refresh-traffic-counter-copy.mjs": "infrastructure",
   "scripts/render-assets.mjs": "infrastructure",
-  "scripts/required-controls.mjs": "domain",
   "scripts/run-git.mjs": "infrastructure",
   "scripts/seeded-results.mjs": "domain",
   "scripts/shot.mjs": "infrastructure",
   "scripts/site-base.mjs": "infrastructure",
   "scripts/smoke-reasons.mjs": "domain",
   "scripts/smoke.mjs": "infrastructure",
+  "scripts/tap-check/lib/measure-taps.mjs": "infrastructure",
+  "scripts/tap-check/lib/required-controls.mjs": "domain",
+  "scripts/tap-check/lib/seeds.mjs": "domain",
+  "scripts/tap-check/lib/tap-probes.mjs": "infrastructure",
+  "scripts/tap-check/lib/tap-report.mjs": "presentation",
+  "scripts/tap-check/tap-check.mjs": "main",
   "src/lib/arrival-line.ts": "presentation",
   "src/lib/breakpoint-widths.ts": "presentation",
   "src/lib/browser-history.ts": "infrastructure",
@@ -844,11 +864,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/cli-measure-taps.mjs",
-   "to": "scripts/required-controls.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/cli-render-assets.mjs",
    "to": "scripts/find-option-value.mjs",
    "kind": "dependency"
@@ -1160,17 +1175,12 @@
   },
   {
    "from": "scripts/main-measure-taps.mjs",
-   "to": "scripts/cli-measure-taps.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/main-measure-taps.mjs",
-   "to": "scripts/measure-taps.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/main-measure-taps.mjs",
    "to": "scripts/print-report.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-measure-taps.mjs",
+   "to": "scripts/tap-check/tap-check.mjs",
    "kind": "dependency"
   },
   {
@@ -1254,31 +1264,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/measure-taps.mjs",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/measure-taps.mjs",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/measure-taps.mjs",
-   "to": "scripts/read-in-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/measure-taps.mjs",
-   "to": "scripts/required-controls.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/measure-taps.mjs",
-   "to": "scripts/seeded-results.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/refresh-traffic-counter-copy.mjs",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -1341,6 +1326,56 @@
   {
    "from": "scripts/smoke.mjs",
    "to": "scripts/smoke-reasons.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/read-in-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/tap-check/lib/required-controls.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/tap-check/lib/seeds.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/tap-check/lib/tap-probes.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/seeds.mjs",
+   "to": "scripts/seeded-results.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/tap-report.mjs",
+   "to": "scripts/tap-check/lib/required-controls.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/tap-check.mjs",
+   "to": "scripts/tap-check/lib/measure-taps.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/tap-check.mjs",
+   "to": "scripts/tap-check/lib/tap-report.mjs",
    "kind": "dependency"
   },
   {
@@ -8143,6 +8178,7 @@
     "exported": true
    }
   ],
+  "scripts/tap-check/tap-check.mjs": [],
   "src/lib/country-search/country-search.ts": [],
   "src/lib/dataset-facts/reckon-dataset-facts.ts": [
    {
@@ -9171,48 +9207,6 @@
    }
   ],
   "scripts/cli-deploy-finding.mjs": [],
-  "scripts/cli-measure-taps.mjs": [
-   {
-    "name": "isDrawnShortOfResult",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "isComparisonWithoutStrip",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "missingRequiredControlsOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "hasProblem",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "stripNoteOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "requiredControlsNoteOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "screenLinesOf",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "tapReportOf",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
     "name": "reportTheRefresh",
@@ -9547,93 +9541,6 @@
     "exported": false
    }
   ],
-  "scripts/measure-taps.mjs": [
-   {
-    "name": "dist",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "TAP_MIN",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "readTextInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "measureWidthsInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "measureControlsInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "measureStripLinesInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "countRequiredControlsInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "readResultBodyInPage",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "REQUIRED_SELECTORS",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "listBuiltPages",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "DRAWN",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "measureAtRest",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "readDrawnScreen",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "listBuiltScreens",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawnScreens",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "measureEach",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "measureTaps",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "scripts/print-report.mjs": [
    {
     "name": "printReport",
@@ -9769,13 +9676,6 @@
    {
     "name": "checkAssets",
     "kind": "fn",
-    "exported": true
-   }
-  ],
-  "scripts/required-controls.mjs": [
-   {
-    "name": "REQUIRED_CONTROLS",
-    "kind": "const",
     "exported": true
    }
   ],
@@ -13074,7 +12974,6 @@
   "scripts/child-env.mjs",
   "scripts/cli-check-base.mjs",
   "scripts/cli-deploy-finding.mjs",
-  "scripts/cli-measure-taps.mjs",
   "scripts/cli-refresh-traffic-counter-copy.mjs",
   "scripts/cli-render-assets.mjs",
   "scripts/cli-shot.mjs",
@@ -13092,12 +12991,10 @@
   "scripts/main-render-assets.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
-  "scripts/measure-taps.mjs",
   "scripts/print-report.mjs",
   "scripts/read-in-page.mjs",
   "scripts/refresh-traffic-counter-copy.mjs",
   "scripts/render-assets.mjs",
-  "scripts/required-controls.mjs",
   "scripts/run-git.mjs",
   "scripts/seeded-results.mjs",
   "scripts/shot.mjs",
@@ -13155,5 +13052,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4c30c5b15259871253c9699c8c9d59670b00dfb44e1b78cd5b499e983fa5e0c1"
+ "digest": "12de203f59e2e5b1054bbcf571509c2c3bb64732257674a424c4494c3633dbaa"
 }
