@@ -9,6 +9,7 @@
 - `scripts/data-lock`
 - `scripts/data-lock-run`
 - `scripts/interview-page`
+- `scripts/tap-check`
 - `src/lib/country-search`
 - `src/lib/dataset-facts`
 - `src/lib/frame`
