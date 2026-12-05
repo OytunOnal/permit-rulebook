@@ -36,7 +36,7 @@ describe("a measured screen's problems", () => {
 
   it("a result seeded to draw the Steps line, drawing none, is missing that control", () => {
     const screen = { ...CLEAN_RESULT, requiredControlCounts: { "Steps line": 0, "More quotes control": 1 } };
-    expect(problemsOf(screen)).toEqual([{ kind: "missing-control", control: "Steps line" }]);
+    expect(problemsOf(screen)).toEqual([{ kind: "missing-control", controlName: "Steps line" }]);
   });
 
   it("a clean screen has none", () => {
@@ -46,8 +46,8 @@ describe("a measured screen's problems", () => {
 
 describe("the tap report's exit code", () => {
   it("is 1 when a screen has a problem and 0 when every screen is clean", () => {
-    const underFloor = { ...CLEAN_RESULT, controlsUnderFloor: [{ heightPx: 38, words: "Start over" }] };
-    expect(tapReportOf({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, underFloor] }).exitCode).toBe(1);
+    const screenWithControlUnderFloor = { ...CLEAN_RESULT, controlsUnderFloor: [{ heightPx: 38, words: "Start over" }] };
+    expect(tapReportOf({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, screenWithControlUnderFloor] }).exitCode).toBe(1);
     expect(tapReportOf({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, CLEAN_RESULT] }).exitCode).toBe(0);
   });
 });

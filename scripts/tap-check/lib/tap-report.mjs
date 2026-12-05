@@ -26,7 +26,7 @@ function problemLineOf(problem) {
     case "strip-line-opens-on-dot": return `     Strip line starts with a dot: ${problem.separator} ${problem.words}`;
     case "short-of-result": return `     not a result: stops at ${problem.questionAskedIfAny ?? "a screen with no question card"}`;
     case "comparison-without-strip": return "     no Strip on a result that compares routes";
-    case "missing-control": return `     no ${problem.control} on a result seeded to draw one`;
+    case "missing-control": return `     no ${problem.controlName} on a result seeded to draw one`;
     default: throw new Error(`a tap check problem of no known kind: ${problem.kind}`);
   }
 }

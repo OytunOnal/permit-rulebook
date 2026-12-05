@@ -31,6 +31,6 @@ export function problemsOf(screen) {
     ...screen.stripLinesStartingWithADot.map(({ separator, words }) => ({ kind: "strip-line-opens-on-dot", separator, words })),
     ...(isDrawnShortOfResult(screen) ? [{ kind: "short-of-result", questionAskedIfAny: screen.questionAskedIfAny }] : []),
     ...(isComparisonWithoutStrip(screen) ? [{ kind: "comparison-without-strip" }] : []),
-    ...missingRequiredControlsOf(screen).map((control) => ({ kind: "missing-control", control })),
+    ...missingRequiredControlsOf(screen).map((controlName) => ({ kind: "missing-control", controlName })),
   ];
 }

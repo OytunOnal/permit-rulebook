@@ -10,11 +10,11 @@ import { REQUIRED_CONTROLS } from "./required-controls.mjs";
  * the screen would measure as clean.
  */
 function assertEveryRequiredControlKnown(seeds) {
-  const knownControls = new Set(REQUIRED_CONTROLS.map(({ name }) => name));
+  const knownControlNames = new Set(REQUIRED_CONTROLS.map(({ name }) => name));
   for (const [seedName, , requiredControls = []] of seeds) {
-    const unknownControl = requiredControls.find((control) => !knownControls.has(control));
-    if (unknownControl !== undefined)
-      throw new Error(`seed "${seedName}" requires "${unknownControl}", a control REQUIRED_CONTROLS does not name`);
+    const unknownControlName = requiredControls.find((controlName) => !knownControlNames.has(controlName));
+    if (unknownControlName !== undefined)
+      throw new Error(`seed "${seedName}" requires "${unknownControlName}", a control REQUIRED_CONTROLS does not name`);
   }
 }
 
