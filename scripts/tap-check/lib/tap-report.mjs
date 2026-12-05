@@ -27,7 +27,7 @@ function problemLineOf(problem) {
     case "short-of-result": return `     not a result: stops at ${problem.questionAskedIfAny ?? "a screen with no question card"}`;
     case "comparison-without-strip": return "     no Strip on a result that compares routes";
     case "missing-control": return `     no ${problem.controlName} on a result seeded to draw one`;
-    default: throw new Error(`a tap check problem of no known kind: ${problem.kind}`);
+    default: throw new Error(`add a line for the problem kind "${problem.kind}" to screenLinesOf in scripts/tap-check/lib/tap-report.mjs: it has none`);
   }
 }
 

@@ -14,7 +14,7 @@ function assertEveryRequiredControlKnown(seeds) {
   for (const [seedName, , requiredControls = []] of seeds) {
     const unknownControlName = requiredControls.find((controlName) => !knownControlNames.has(controlName));
     if (unknownControlName !== undefined)
-      throw new Error(`seed "${seedName}" requires "${unknownControlName}", a control REQUIRED_CONTROLS does not name`);
+      throw new Error(`name the control "${unknownControlName}" in scripts/tap-check/lib/required-controls.mjs, or correct seed "${seedName}" in scripts/tap-check/lib/seeds.mjs: it requires a control the table does not name`);
   }
 }
 
