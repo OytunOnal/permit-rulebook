@@ -194,13 +194,8 @@ click on the tracker link. Answers never leave the device.
   lock, the newest, or the dispatch's) and hands one 40-hex sha to the jobs
   after it; beside each other, `data-check` runs the data package's whole
   check at it, and `build` builds it, then the site: build, tests with a real
-  browser over `dist/`, the lint, asset truth, base-path check, tap targets
-  at 390 px (every built page and every seeded result, each seed proven to
-  reach the result screen, no Strip line starting with a dot, and each
-  control a seed requires drawn, the Steps line's links and the More quotes
-  control, from one table, `scripts/required-controls.mjs`, the seeds one
-  module, `scripts/seeded-results.mjs`, that the tests import too; #414,
-  #420), the
+  browser over `dist/`, the lint, asset truth, base-path check, the tap
+  check at 390 px, then the
   carry; `deploy` waits on both. Every pull request runs the
   same checks on its own head, on the push's paths, in a concurrency group
   of its own, and shows them on its page; it never deploys, pins, announces
@@ -318,6 +313,18 @@ click on the tracker link. Answers never leave the device.
   first green closes it, through the data package's kept-issue CLI built from
   the commit `data.lock` names (#117). Both workflows run on a named image,
   `ubuntu-26.04`, never `-latest` (#24).
+- **The tap check** — one module, `scripts/tap-check`, entered through
+  `tap-check.mjs`, its other files in `lib/`; `npm run measure:taps`
+  (`scripts/main-measure-taps.mjs`) runs it. It measures every built page and
+  every drawn screen of its seed table, each row a screen's name, its
+  reader's answers (from `scripts/seeded-results.mjs`, which the verdict's
+  tests import too) and the controls it must draw, from the required-controls
+  table. `problemsOf` returns a measured screen's problems as data, of six
+  kinds (a control under the tap floor, a sideways scroll, a Strip line
+  opening on a dot, a drawn screen short of its result, a comparison with no
+  Strip, a required control missing), which `tests/tap-check.test.ts` reads;
+  the report only words them. A seed requiring a control the table does not
+  name stops the run as the table loads (#517).
 - **Pages** — GitHub Pages at the custom domain, HTTPS enforced; static files
   only; the accepted cost is no response headers of our own.
 
