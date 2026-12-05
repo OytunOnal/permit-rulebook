@@ -120,7 +120,7 @@ const listBuiltScreens = ({ page, url }) => listBuiltPages(dist).map((file) => {
 });
 
 /** Each drawn screen: its name, its kind, the controls it is seeded to draw, how the interview on the walk's `site` opens it, its record seeded, and how what it shows of the interview is read. */
-const drawnScreens = (site) => SEEDS.map(([name, answers, requiredControls = []]) => {
+const drawnScreens = (site) => SEEDS.map(({ name, answers, requiredControls }) => {
   const interview = new InterviewPage(site);
   return {
     name,
