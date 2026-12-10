@@ -11,25 +11,18 @@ import { at, siteBase } from "../../site-base.mjs";
  * `astro dev`, owned by this process and proved before it is used.
  *
  * The smoke test needs it because the production build is not where a
- * module-graph failure shows. On 2026-09-07 a module in the data package
- * imported the filesystem at its top level; the interview died on import and
- * rendered no question — but only under `astro dev`, which serves the module
- * graph unbundled. Rollup drops the same module from the production bundle as
- * unused, so `dist/` looked healthy while the site a developer opens was dead.
+ * module-graph failure shows: `astro dev` serves the module graph unbundled,
+ * so a module that dies on import breaks the site a developer opens, while
+ * Rollup may drop the same module from `dist/` as unused.
  *
- * Two things this file will not do again.
+ * `astro dev` runs as a foreground child of this process, with `--ignore-lock`
+ * and `ASTRO_DEV_BACKGROUND=0`, on a port the OS has just named free, so no
+ * background daemon or lock file stands between: the child dies with the
+ * process that started it.
  *
- * It will not hand the work to Astro 7's background daemon. The first cut ran
- * `npx astro dev`, which registers a managed background server; one of those
- * outlived its run, resolved a root that was not the site, and answered 404 to
- * every path while `astro dev status` called it healthy. `--ignore-lock` keeps
- * us out of that lock file entirely, the child is a foreground process this
- * harness spawns and kills, and the port is one the OS just told us is free.
- *
- * And it will not reuse a listener it did not start. The second cut trusted
- * Astro's "already running at <url>" claim, which comes from a state file
- * rather than from the port, and walked a stranger's process (coordinator,
- * 2026-09-07). There is no reuse path any more: we start our own or we fail.
+ * A listener this process did not start is never reused. Astro's "already
+ * running at <url>" comes from a state file, not from the port, so the only
+ * path is to start our own or fail.
  */
 
 // The site's root, three folders up from here: the dev server runs from it, never from the caller's cwd.
@@ -111,8 +104,7 @@ function spawnAstroDev(port) {
     [ASTRO_BIN, "dev", "--port", String(port), "--host", "127.0.0.1", "--ignore-lock"],
     {
       // The site root, explicitly. A dev server started with the wrong root
-      // answers 404 to every path while its own manager calls it healthy, which
-      // is what the leaked daemon turned out to be.
+      // answers 404 to every path while its own manager calls it healthy.
       cwd: SITE_ROOT,
       stdio: ["ignore", "pipe", "pipe"],
       // Astro 7 detects an agent environment and silently daemonises `astro
@@ -171,9 +163,8 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
   if (!existsSync(ASTRO_BIN)) throw new Error(`astro is not installed at ${ASTRO_BIN}`);
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
-  // The dev server serves ONLY under its base. Probing the bare origin gets a
-  // 404 for ever, which is exactly how CI waited ninety seconds for a dev
-  // server that had been up the whole time (2026-09-08).
+  // The dev server serves ONLY under its base, so the readiness probe asks
+  // under the base: the bare origin answers 404 however long it is up.
   const base = siteBase();
   const home = at(origin, base, "/");
   const dev = spawnAstroDev(port);
