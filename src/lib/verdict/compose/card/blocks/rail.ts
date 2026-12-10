@@ -25,9 +25,9 @@ interface RailScale {
 
 /**
  * The bar's scale: the route's amounts and the band's edges where it has both.
- * An open end is drawn at the rail's edge, never at an invented amount — one
- * was 80% of the lowest amount or 130% of the highest, and where the band's
- * real edge lay past it the bar had negative width and drew nothing. The
+ * An open end is drawn at the rail's edge, never at an invented amount: where
+ * the band's real edge lay past one, the bar would have negative width and
+ * draw nothing. The
  * band's left edge and a tick at the same amount are the same string, or a
  * reader sees the band miss the line it starts on.
  */
@@ -57,13 +57,10 @@ function answerMarkHtml(band: Band, scale: RailScale): string {
  * The salary rail: this route's own amounts, the reader's band, and a line of
  * words for each — nothing drawn that is not named.
  *
- * Three things it will not do again, all seen on one NL ICT card. It will not
- * draw a mark it does not label: five of six ticks said what they were only in
- * a `title` nobody hovers. It will not measure the bar and the band on two
- * roundings: the band began five pixels left of the tick it starts on, so the
- * picture disagreed with itself. And it will not position labels absolutely:
- * they wrapped into a three-line stack at the right edge, which is the same
- * collision the route page's rail was rebuilt to end (critique B1).
+ * Every mark it draws is labelled in its rows, never only in a `title` nobody
+ * hovers. The bar and the band share one scale and one rounding, so the band
+ * begins on the tick it starts at. Labels are rows under the bar, never
+ * positioned absolutely, where they wrap into a stack at the right edge.
  *
  * It draws what the route standing says it is measured on: the reader's band
  * there, and each threshold the route asks with where the band stands against
@@ -76,12 +73,9 @@ export function railHtml(ds: Dataset, measuredOn: MeasuredOn | null): string {
   const amounts = thresholds.map((t) => t.criterion.threshold.amount);
   const scale = railScale(amounts, band);
 
-  // `rail-tick`, not `tick`: the results screen already used `.tick` for the
-  // chosen-answer checkmark, whose `margin-left:.35rem` was silently shifting
-  // every line on this bar six pixels right of the amount it marks. That is the
-  // "the band does not meet the lines" the walk reported — a class collision,
-  // not a rounding error, and the same shape as the `.country` one this
-  // codebase has met before (human walk, 2026-09-08).
+  // `rail-tick`, not `tick`: the results screen uses `.tick` for the
+  // chosen-answer checkmark, whose `margin-left:.35rem` would shift every line
+  // on this bar right of the amount it marks.
   const ticks = amounts
     .map((a) => `<span class="rail-tick" style="left:${scale.at(a)}"></span>`)
     .join("");

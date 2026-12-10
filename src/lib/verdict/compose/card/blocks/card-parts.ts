@@ -64,11 +64,8 @@ export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
   gaps.map((gap) => printedFigureGapOf(screen.ds, gap));
 
 /**
- * The points tally, on every card that scores one (s23, F4).
- *
- * The open Opportunity Card printed "6 points — 6 needed · English +1 …" and
- * the not-yet one printed nothing: the reader nearest to a verdict could not
- * see how near (v1.1 gate critique, F4). The engine attaches the tally to a
+ * The points tally, on every card that scores one, the not-yet card's too:
+ * the reader nearest to a verdict sees how near. The engine attaches the tally to a
  * not-yet result as readily as to a met one — the points path stays open
  * while its unknowns are — so the line is a function of the result, rendered
  * here once, and the two cards cannot differ on it.
