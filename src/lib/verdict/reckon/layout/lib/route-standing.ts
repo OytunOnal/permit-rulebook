@@ -25,9 +25,8 @@ function decideThresholdCriteria(routeResult: RouteResult, measured: ThresholdCr
     .flatMap((cr) => (cr.criterion.op === "gte" ? [cr.criterion] : []))
     .filter((c) => c.field === measured.field);
   const all = decided.length ? decided : [measured];
-  const seen = new Set<number>();
   return all
-    .filter((c) => (seen.has(c.threshold.amount) ? false : seen.add(c.threshold.amount)))
+    .filter((c, i) => all.findIndex((o) => o.threshold.amount === c.threshold.amount) === i)
     .sort((a, b) => a.threshold.amount - b.threshold.amount);
 }
 
