@@ -1,5 +1,27 @@
 // @level domain presentation
 import { boundedList, oneLine } from "../../log-wording.mjs";
+import { LIVE_PAGE_REASONS } from "../live-deploy/live-page.mjs";
+
+/** Each of the live page's reasons as a sentence, made from the values its problem carries. */
+const LIVE_PAGE_SENTENCES = new Map([
+  [LIVE_PAGE_REASONS.pageUnanswered, ({ pageUrl, why }) => `the live page ${pageUrl}: ${why}`],
+  [LIVE_PAGE_REASONS.pageNotOk, ({ pageUrl, status }) => `the live page ${pageUrl}: answered ${status}`],
+  [LIVE_PAGE_REASONS.pageBodyUnread, ({ pageUrl, why }) => `the live page ${pageUrl}: its body ${why}`],
+  [LIVE_PAGE_REASONS.referenceDeclined, ({ ref, why }) => `${ref}: it ${why}`],
+  [LIVE_PAGE_REASONS.referencesPastCeiling, ({ count }) => `the ${count} further reference(s) this page named: each refused unread`],
+]);
+
+/**
+ * One problem of the record as the words after "could not carry". The live
+ * page's are reason codes, worded here; the other phases still hand over
+ * their sentences. A reason with no words here is named rather than thrown
+ * on, because this step may not fail the deploy.
+ */
+function sentenceOfProblem(problem) {
+  if (typeof problem === "string") return problem;
+  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason);
+  return sentence ? sentence(problem) : `anything: the reason "${problem.reason}" has no words in outcome-lines.mjs`;
+}
 
 /**
  * What the step says about one run, each line through `oneLine`: what it
@@ -30,7 +52,7 @@ export function logLinesOf(record, { dryRun }) {
   for (const { name, bytes, sha256 } of record.carried) {
     lines.push(oneLine(`${dryRun ? "would carry" : "carried"} ${name}  ${bytes} bytes  sha256:${sha256}`));
   }
-  for (const problem of record.problems) lines.push(oneLine(`could not carry ${problem}`));
+  for (const problem of record.problems) lines.push(oneLine(`could not carry ${sentenceOfProblem(problem)}`));
   // Where the page came from, and only ever the parse: `where` is `from` — set
   // the moment `new URL` succeeds — whenever there is one, so this names a host
   // exactly when a request was built for one. With no parse there is no
@@ -49,7 +71,7 @@ function verdictLinesOf(record) {
   if (!record.looked) {
     return [oneLine(
       "::warning::could not read the live page, so this deploy does not know whether a reader holding it"
-      + ` still finds its assets: ${record.problems.at(-1) ?? "no reason was given"}`,
+      + ` still finds its assets: ${record.problems.length ? sentenceOfProblem(record.problems.at(-1)) : "no reason was given"}`,
     )];
   }
   const lines = [];

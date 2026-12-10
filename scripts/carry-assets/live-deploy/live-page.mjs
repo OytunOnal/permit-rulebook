@@ -3,10 +3,28 @@ import { readAssetNames } from "../generation/asset-names.mjs";
 import { MAX_ASSETS, MAX_PAGE_BYTES } from "./ceilings.mjs";
 
 /**
+ * Every reason this phase leaves something behind with, declared once: it
+ * judges with them and `outcome/outcome-lines.mjs` words them. A problem is
+ * `{ reason, ...the values its words need }`, the values named beside each.
+ */
+export const LIVE_PAGE_REASONS = Object.freeze({
+  /** `{ pageUrl, why }`, the page asked for and why there was no answer. */
+  pageUnanswered: "page-unanswered",
+  /** `{ pageUrl, status }`, the page asked for and the status it answered. */
+  pageNotOk: "page-not-ok",
+  /** `{ pageUrl, why }`, the page asked for and why its body could not be read. */
+  pageBodyUnread: "page-body-unread",
+  /** `{ ref, why }`, a reference `readAssetNames` declined and its reason. */
+  referenceDeclined: "reference-declined",
+  /** `{ count }`, how many declined references were past the ceiling. */
+  referencesPastCeiling: "references-past-ceiling",
+});
+
+/**
  * The phase that reads the live page at `pageUrl`: the names it references
  * that are this deploy's assets, which of them this build already has and
  * which it needs, every reference it declined, and whether it got as far as
- * looking.
+ * looking. Its `problems` are `LIVE_PAGE_REASONS`' problems.
  *
  * The reasons differ reference by reference, so the declined ones stay lines
  * rather than a folded list — but there is the same bottom to how many a page
@@ -22,16 +40,16 @@ import { MAX_ASSETS, MAX_PAGE_BYTES } from "./ceilings.mjs";
 export async function assetNamesOfLivePage(pageUrl, run) {
   const unread = { names: [], from: pageUrl, unserved: [], alreadyBuilt: [], needed: [], looked: false };
   const page = await run.answerWithinBudget(pageUrl, MAX_PAGE_BYTES);
-  if (!page.ok) return { ...unread, problems: [`the live page ${pageUrl}: ${page.why}`] };
-  if (page.status !== 200) return { ...unread, problems: [`the live page ${pageUrl}: answered ${page.status}`] };
+  if (!page.ok) return { ...unread, problems: [{ reason: LIVE_PAGE_REASONS.pageUnanswered, pageUrl, why: page.why }] };
+  if (page.status !== 200) return { ...unread, problems: [{ reason: LIVE_PAGE_REASONS.pageNotOk, pageUrl, status: page.status }] };
   const html = await page.readBody();
-  if (!html.ok) return { ...unread, problems: [`the live page ${pageUrl}: its body ${html.why}`] };
+  if (!html.ok) return { ...unread, problems: [{ reason: LIVE_PAGE_REASONS.pageBodyUnread, pageUrl, why: html.why }] };
 
   const references = readAssetNames(html.bytes.toString("utf8"), pageUrl);
   const declined = [...references.refused, ...references.unserved];
-  const problems = declined.slice(0, MAX_ASSETS).map(({ ref, why }) => `${ref}: it ${why}`);
+  const problems = declined.slice(0, MAX_ASSETS).map(({ ref, why }) => ({ reason: LIVE_PAGE_REASONS.referenceDeclined, ref, why }));
   if (declined.length > MAX_ASSETS)
-    problems.push(`the ${declined.length - MAX_ASSETS} further reference(s) this page named: each refused unread`);
+    problems.push({ reason: LIVE_PAGE_REASONS.referencesPastCeiling, count: declined.length - MAX_ASSETS });
 
   const alreadyBuilt = [];
   const needed = [];

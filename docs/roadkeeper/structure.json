@@ -869,6 +869,11 @@
   },
   {
    "from": "scripts/carry-assets/outcome/outcome-lines.mjs",
+   "to": "scripts/carry-assets/live-deploy/live-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/outcome/outcome-lines.mjs",
    "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
@@ -13116,5 +13121,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2fc3a83e2805eb18cd79e1f06e89636e832a3c4e3b6cd98c8a79503bd5161aff"
+ "digest": "d55e8580004948a12d4e5473a5ff7bc49db7b0e409248159eef2d60f1d817910"
 }
