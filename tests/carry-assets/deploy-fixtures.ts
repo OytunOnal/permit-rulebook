@@ -14,8 +14,11 @@ import type { Answer } from "./live-site-in-memory.js";
 
 /** A stylesheet with a multi-byte character and a CRLF: nothing may normalise it. */
 export const CSS = Buffer.from("/* ü */\r\n.a{color:red}\n", "utf8");
+/** A script with a multi-byte character: a second asset whose bytes differ from the stylesheet's. */
 export const JS = Buffer.from("export const n = 1; // é\n", "utf8");
+/** The stylesheet's name as Astro writes one: a stem, an eight-character hash and the extension. */
 export const CSS_NAME = "index.AAAAAAAA.css";
+/** The script's name, the same shape with another hash. */
 export const JS_NAME = "index.BBBBBBBB.js";
 
 export const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
@@ -27,6 +30,7 @@ export const sha256 = (bytes: Buffer): string => createHash("sha256").update(byt
  * it, so a change to its shape has to go red here and be made deliberately.
  */
 export const DIGESTS = "asset-digests.txt";
+/** The list's first line, naming its format and version; spelled out for the same reason as `DIGESTS`. */
 export const HEADER = "permit-rulebook asset digests v1";
 export const digestListBytesOf = (assets: Record<string, Buffer>): Buffer => Buffer.from(
   [HEADER, ...Object.entries(assets).map(([name, bytes]) => `${sha256(bytes)}  ${name}`), ""].join("\n"),
