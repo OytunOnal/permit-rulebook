@@ -108,6 +108,7 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
+    "scripts/data-lock-run/options/lock-and-clone-options.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -447,6 +448,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
+  "scripts/data-lock-run/options/lock-and-clone-options.mjs": "presentation",
   "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
@@ -936,13 +938,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/check/cli-data-check.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/check/run-check.mjs",
+   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/check/run-check.mjs",
-   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1021,6 +1023,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
+   "to": "scripts/find-option-value.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
@@ -1036,8 +1043,8 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin/cli-data-pin.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/pin/run-pin.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1881,6 +1888,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/feedback-page.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/first-paint.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
@@ -1953,6 +1965,11 @@
   {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/site-footer.ts",
+   "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
@@ -2868,6 +2885,11 @@
   {
    "from": "src/lib/site.ts",
    "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
+   "to": "src/lib/social-card.ts",
    "kind": "dependency"
   },
   {
@@ -8949,6 +8971,11 @@
     "exported": true
    },
    {
+    "name": "record",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "write",
     "kind": "fn",
     "exported": false
@@ -11244,7 +11271,7 @@
     "exported": true
    },
    {
-    "name": "keepToResultLine",
+    "name": "KEEP_TO_RESULT_LINE",
     "kind": "const",
     "exported": true
    },
@@ -12439,6 +12466,11 @@
     "exported": true
    },
    {
+    "name": "bodyQuery",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "feedbackGmail",
     "kind": "fn",
     "exported": true
@@ -12451,11 +12483,6 @@
    {
     "name": "COPY_ICON",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "out",
-    "kind": "fn",
     "exported": false
    },
    {
@@ -12476,9 +12503,9 @@
     "exported": true
    },
    {
-    "name": "NARROW_MEDIA",
+    "name": "NARROW_QUERY",
     "kind": "const",
-    "exported": false
+    "exported": true
    },
    {
     "name": "Hiding",
@@ -13139,6 +13166,16 @@
     "exported": true
    },
    {
+    "name": "SOCIAL_CARD_WIDTH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "SOCIAL_CARD_HEIGHT",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "socialCardHtml",
     "kind": "fn",
     "exported": true
@@ -13157,6 +13194,11 @@
    },
    {
     "name": "tapInline",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "outboundLinkHtml",
     "kind": "fn",
     "exported": true
    }
@@ -13395,5 +13437,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "cbd76262897466aff9b1f04f6b91f2b66ca8b369e8e1303f89be74e89036b0ab"
+ "digest": "feba756601e9ad0f262194477d3c3cd39a4751af63b68e75b3b45d8edeb03449"
 }
