@@ -5900,6 +5900,26 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/[country]/[route].json.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/countries.json.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/dataset.json.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/layout-shifts.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -13361,5 +13381,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c38dad3aff94ffa765dfe17676909c0c9fba7c4fb7c8217978cd0325ef1cd0cf"
+ "digest": "10aa87db83dfb12c79f33d69673147297bdadaad4e8f538ee468007d0faaea6f"
 }
