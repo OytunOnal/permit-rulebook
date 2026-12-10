@@ -6482,6 +6482,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/no-index-file.test.ts",
+   "to": "tests/code-to-lint.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-sideways-scroll.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
@@ -13823,5 +13828,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e1574c188d21b404117009955419ea9dbecdf3a61977da0ba5e6723a215e96a6"
+ "digest": "af9452d25df6f1a2bd3b49f959c84ad1843c54b197727d6a61f700084d422923"
 }
