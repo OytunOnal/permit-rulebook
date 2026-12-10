@@ -15,7 +15,7 @@
  * the report's lines and exit code are `tap-report.mjs`'s, and
  * `main-measure-taps.mjs` runs them.
  *
- * The server and Chrome come from `browser.mjs`, and `owned.mjs` closes what
+ * The server and Chrome come from `browser.mjs`, and `close-on-exit.mjs` closes what
  * they open however the process leaves, so a throw halfway through leaves no
  * listener, Chrome or held port behind for the next run.
  *

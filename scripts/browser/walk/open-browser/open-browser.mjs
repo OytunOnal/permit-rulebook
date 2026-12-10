@@ -1,7 +1,7 @@
 // @level infrastructure
 import { closeChrome, launchChrome, readCpuSlowdown, sweepStaleProfiles } from "../../chrome/chrome-launch.mjs";
 import { DevToolsConnection } from "../../connection/devtools-connection.mjs";
-import { owned } from "../../exit-register/owned.mjs";
+import { owned } from "../../exit-register/close-on-exit.mjs";
 import { answerRequestsOfWhatThePageOpens, openTab } from "../../tab/open-tab.mjs";
 import { readTrafficCounterAnswers } from "../traffic-counter/traffic-counter.mjs";
 import { WalkLog } from "../walk-log/walk-log.mjs";
