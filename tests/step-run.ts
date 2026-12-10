@@ -32,6 +32,9 @@ export function expectRefusedStep<Reasons extends Readonly<Record<string, string
   if (refused !== undefined) expect(printed, "the refusal prints the value it refused").not.toContain(refused);
 }
 
+/** The `::error::` annotation lines among what a step's run printed. */
+export const annotationsOf = (printed: string): string[] => printed.split(LF).filter((line) => line.startsWith("::error::"));
+
 /** The lines a step's run wrote to the outputs file at `outputFile`. */
 const outputLinesOf = (outputFile: string): string[] => readFileSync(outputFile, "utf8").split(LF).filter((line) => line !== "");
 
