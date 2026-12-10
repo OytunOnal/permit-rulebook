@@ -83,18 +83,20 @@ export function focusFirst(card: Element): void {
   heading.focus({ preventScroll: true });
 }
 
+/** The card the reader came from, marked when the verdict was drawn; null when they came from none. */
+function cameFromCardIn(main: HTMLElement): HTMLElement | null {
+  return main.querySelector<HTMLElement>("[data-came-from]");
+}
+
 /**
- * Brings the card the reader came from into view, opening whatever it is
- * folded inside, and says whether there was one. Instant, not smooth: a
- * reader who arrives mid-scroll on a phone should not watch the page travel.
+ * Brings a card into view, opening whatever it is folded inside. Instant, not
+ * smooth: a reader who arrives mid-scroll on a phone should not watch the
+ * page travel.
  */
-function showCameFrom(surface: DrawingSurface): boolean {
-  const card = surface.elements.main.querySelector<HTMLElement>("[data-came-from]");
-  if (!card) return false;
+function showCard(card: HTMLElement): void {
   for (let node: HTMLElement | null = card; node; node = node.parentElement)
     if (node instanceof HTMLDetailsElement) node.open = true;
   card.scrollIntoView({ block: "start" });
-  return true;
 }
 
 /**
@@ -106,7 +108,11 @@ function showCameFrom(surface: DrawingSurface): boolean {
  * every gesture-drawn verdict.
  */
 export function meetVerdict(surface: DrawingSurface, meeting: Meeting, drawnOver: "question" | "verdict"): void {
-  if (showCameFrom(surface)) return;
+  const cameFrom = cameFromCardIn(surface.elements.main);
+  if (cameFrom) {
+    showCard(cameFrom);
+    return;
+  }
   if (meeting !== "reveal-masthead") return;
   const { masthead, headline } = surface.elements;
   if (drawnOver === "question") reveal(surface, masthead);

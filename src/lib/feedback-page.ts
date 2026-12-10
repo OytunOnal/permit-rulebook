@@ -119,7 +119,7 @@ export function feedbackPage(dataset: Dataset, state: WatchState = watchState): 
 
   <main class="fb">
     <div class="doors">
-      ${FEEDBACK_DOORS.map(doorHtml).join(String.fromCharCode(10))}
+      ${FEEDBACK_DOORS.map(doorHtml).join("\n")}
     </div>
     <p class="addr"><button type="button" class="addr-copy tap-min" data-copy aria-controls="feedback-address" data-done="${
     escapeAttribute(COPIED)}" aria-label="${escapeAttribute(COPY_ADDRESS_LABEL)}"><span class="address" id="feedback-address">${
