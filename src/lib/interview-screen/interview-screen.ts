@@ -8,21 +8,21 @@ import {
   READ_IT_HERE, RETURNING_LINE, SHORT_SUBLINE, askedForFirstCount, askedForNextCount, askedForRouteHtml, backToLine,
   justRecordedLineHtml, keepNextLine, keepToResultLine, notCheckedLine, notCheckedQuotedLine, questionCounter,
   resumedLine, setAsideLead, setAsideLineHtml,
-} from "./copy/interview.js";
-import { countryOf } from "./countries.js";
-import { COVERS } from "./first-paint.js";
-import { type Glossary, glossSection, glossed } from "./gloss.js";
-import { esc, escAttr, sentenceWithLinkHtml } from "./reason.js";
-import { glossedLearnLinkText } from "./quote.js";
-import { countrySearchHtml } from "./country-search/country-search.js";
-import type { Masthead, Screen } from "./screen.js";
-import { url } from "./site.js";
-import { routePath } from "./slug.js";
+} from "../copy/interview.js";
+import { countryOf } from "../countries.js";
+import { COVERS } from "../first-paint.js";
+import { type Glossary, glossSection, glossed } from "../gloss.js";
+import { esc, escAttr, sentenceWithLinkHtml } from "../reason.js";
+import { glossedLearnLinkText } from "../quote.js";
+import { countrySearchHtml } from "../country-search/country-search.js";
+import type { Masthead, Screen } from "../screen.js";
+import { url } from "../site.js";
+import { routePath } from "../slug.js";
 // Which situation answers a country's scored routes take, and the quoted
 // route that would have asked otherwise — derived, never typed (s19); keyed
 // by the situation under a declared country, or by the country under a
 // declared situation (s21).
-import { type NotScoredMark, markUnder } from "./situations.js";
+import { type NotScoredMark, markUnder } from "../situations.js";
 
 /**
  * The interview's question screen, rendered — the one copy of that markup.

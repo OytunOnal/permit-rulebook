@@ -5,7 +5,7 @@ import {
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { esc } from "../src/lib/reason.js";
-import { notScoredMarkHtml } from "../src/lib/question.js";
+import { notScoredMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { notScoredFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../src/lib/copy/interview.js";

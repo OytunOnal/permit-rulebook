@@ -236,6 +236,18 @@
    ]
   },
   {
+   "path": "src/lib/interview-screen",
+   "entries": [
+    {
+     "file": "src/lib/interview-screen/interview-screen.ts",
+     "level": "presentation"
+    }
+   ],
+   "files": [
+    "src/lib/interview-screen/interview-screen.ts"
+   ]
+  },
+  {
    "path": "src/lib/interview/draw",
    "entries": [
     {
@@ -497,6 +509,7 @@
   "src/lib/interview-history/list/screen-list.ts": "domain",
   "src/lib/interview-page-ids.ts": "presentation",
   "src/lib/interview-page.ts": "presentation",
+  "src/lib/interview-screen/interview-screen.ts": "presentation",
   "src/lib/interview/draw/drawing.ts": "presentation",
   "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
@@ -508,7 +521,6 @@
   "src/lib/interview/flow/interview-after.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
   "src/lib/not-found.ts": "presentation",
-  "src/lib/question.ts": "presentation",
   "src/lib/quote.ts": "presentation",
   "src/lib/reason.ts": "presentation",
   "src/lib/record.ts": "application",
@@ -2062,7 +2074,7 @@
   },
   {
    "from": "src/lib/interview-page.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -2073,6 +2085,61 @@
   {
    "from": "src/lib/interview-page.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/slug.ts",
    "kind": "dependency"
   },
   {
@@ -2137,6 +2204,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/ledger.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2149,11 +2221,6 @@
    "from": "src/lib/interview/draw/screen/ledger.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
@@ -2212,6 +2279,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2239,11 +2311,6 @@
    "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/question-screen.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -2257,6 +2324,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2284,11 +2356,6 @@
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -2377,61 +2444,6 @@
   },
   {
    "from": "src/lib/not-found.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/country-search/country-search.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/quote.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/reason.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/screen.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
    "to": "src/lib/slug.ts",
    "kind": "dependency"
   },
@@ -4197,7 +4209,7 @@
   },
   {
    "from": "tests/consolidated-text.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4412,7 +4424,7 @@
   },
   {
    "from": "tests/escaping.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4532,7 +4544,7 @@
   },
   {
    "from": "tests/first-paint-html.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4752,7 +4764,7 @@
   },
   {
    "from": "tests/gloss.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -5007,7 +5019,7 @@
   },
   {
    "from": "tests/interview-page-ids-written-once.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -5062,7 +5074,7 @@
   },
   {
    "from": "tests/listbox.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -5637,12 +5649,12 @@
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/not-found.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
@@ -5937,7 +5949,7 @@
   },
   {
    "from": "tests/route-slot.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6342,7 +6354,7 @@
   },
   {
    "from": "tests/s19.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6417,7 +6429,7 @@
   },
   {
    "from": "tests/s20.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6502,7 +6514,7 @@
   },
   {
    "from": "tests/s21.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6567,7 +6579,7 @@
   },
   {
    "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6672,7 +6684,7 @@
   },
   {
    "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6862,7 +6874,7 @@
   },
   {
    "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6907,12 +6919,12 @@
   },
   {
    "from": "tests/s27.test.ts",
-   "to": "src/lib/not-found.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s27.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
@@ -6962,7 +6974,7 @@
   },
   {
    "from": "tests/s28.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -7052,7 +7064,7 @@
   },
   {
    "from": "tests/s31.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -7312,12 +7324,12 @@
   },
   {
    "from": "tests/screen.test.ts",
-   "to": "src/lib/interview/start-interview.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/screen.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview/start-interview.ts",
    "kind": "dependency"
   },
   {
@@ -7407,7 +7419,7 @@
   },
   {
    "from": "tests/shorthand.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -7487,7 +7499,7 @@
   },
   {
    "from": "tests/situation-marks.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -8358,6 +8370,118 @@
     "name": "showBrowserMove",
     "kind": "fn",
     "exported": false
+   }
+  ],
+  "src/lib/interview-screen/interview-screen.ts": [
+   {
+    "name": "questionMastheadOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "LONG_LIST_ABOVE",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "isLongList",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "QuestionScreen",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "QuestionExits",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "NAMED_UP_TO",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "askedForLineHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "namedRoutesHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "countedRoutesHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "resumedLineHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "linesAboveQuestionHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "EXIT_IDS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "exitsHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "learnLineHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "questionCardHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "optionsHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "notScoredMarkHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "InterviewProgress",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "declarationHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "setAsideHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "renderStandInsOverQuestionOne",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "holdLineHtml",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "src/lib/interview/draw/drawing.ts": [
@@ -12176,118 +12300,6 @@
     "exported": true
    }
   ],
-  "src/lib/question.ts": [
-   {
-    "name": "questionMastheadOf",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "LONG_LIST_ABOVE",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "isLongList",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "QuestionScreen",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "QuestionExits",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "NAMED_UP_TO",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "askedForLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "namedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "countedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "resumedLineHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "linesAboveQuestionHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "EXIT_IDS",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "exitsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "learnLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "questionCardHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "optionsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "notScoredMarkHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "InterviewProgress",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "declarationHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "setAsideHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "renderStandInsOverQuestionOne",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "holdLineHtml",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "src/lib/quote.ts": [
    {
     "name": "QuoteFrame",
@@ -13057,7 +13069,6 @@
   "src/lib/interview-page-ids.ts",
   "src/lib/interview-page.ts",
   "src/lib/not-found.ts",
-  "src/lib/question.ts",
   "src/lib/quote.ts",
   "src/lib/reason.ts",
   "src/lib/record.ts",
@@ -13084,5 +13095,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1f51d0021cf9570f8237f351df5bed7a26be0d6100d4083e35f5513764eae407"
+ "digest": "f9cb611322e1a2512af851142585d7683cdffd6a2c99d38bbb0e4ddd281454eb"
 }

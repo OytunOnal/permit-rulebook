@@ -16,6 +16,7 @@
 - `src/lib/interview`
 - `src/lib/interview/draw`
 - `src/lib/interview-history`
+- `src/lib/interview-screen`
 - `src/lib/route-page`
 - `src/lib/verdict`
 - `src/lib/verdict/compose/card`

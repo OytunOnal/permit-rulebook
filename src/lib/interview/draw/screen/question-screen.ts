@@ -10,7 +10,7 @@ import {
   COUNTRY_SEARCH_IDS, countrySearchOf, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
 import type { Glossary } from "../../../gloss.js";
-import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../question.js";
+import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";

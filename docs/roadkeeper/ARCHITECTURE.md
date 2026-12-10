@@ -382,7 +382,7 @@ click on the tracker link. Answers never leave the device.
   script, and what follows it, so a test draws the page with no build
   (#496). Each element id the interview reads is written once: the page's
   in `interview-page-ids.ts`, the stamp's in `identity.ts`, the card's exits
-  in `question.ts`, the passport search's in its own markup; an ESLint rule
+  in `interview-screen.ts`, the passport search's in its own markup; an ESLint rule
   refuses a lookup by a typed id in `src/`, and a test fails when a
   stylesheet selects an id no module owns (#496). Every decision a gesture leads to (the screen,
   its lines, how it meets the reader, the beat, the save, the history move)
