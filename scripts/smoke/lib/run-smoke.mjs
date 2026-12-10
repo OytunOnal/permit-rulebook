@@ -19,11 +19,11 @@
  *
  *   npm run build && npm run smoke
  *
- * `smoke` walks the surfaces it is given and returns what each page load
- * showed, its failures as reasons `smoke-reasons.mjs` declares, and prints
- * nothing; with no build to walk it throws a `SmokeRefusal`. The report's
- * words, lines and exit code are `cli-smoke.mjs`'s, and `main-smoke.mjs`
- * runs the two.
+ * `smokeAgainst` walks the surfaces it is given and returns what each page
+ * load showed, its failures as reasons `smoke-reasons.mjs` declares, and
+ * prints nothing; with no build to walk it throws a `SmokeRefusal`. The
+ * report's words, lines and exit code are `cli-smoke.mjs`'s; the module's
+ * entry, `../smoke.mjs`, offers both, and `scripts/main-smoke.mjs` runs them.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";

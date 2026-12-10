@@ -1,8 +1,8 @@
 // @level main
 /**
- * `npm run smoke`: reads the surfaces from the arguments with `cli-smoke.mjs`,
- * walks them with `smoke.mjs`, prints the report `cli-smoke.mjs` makes of the
- * page loads, or of smoke's `SmokeRefusal` to walk, and exits with its code.
+ * `npm run smoke`: through the smoke check, `smoke/smoke.mjs`, reads the
+ * surfaces from the arguments, walks them, prints the report it makes of the
+ * page loads, or of its `SmokeRefusal` to walk, and exits with its code.
  * Any other error is thrown on, its stack kept.
  */
 import { printReport } from "./print-report.mjs";
