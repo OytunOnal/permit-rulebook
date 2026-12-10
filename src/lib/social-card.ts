@@ -71,7 +71,17 @@ export function socialCardFacts(
 }
 
 /**
- * The card as a page, at 1200 × 630, drawn in the token palette.
+ * The card's width in pixels: 1200 by 630 is the size a link preview draws
+ * large. The page below is laid out at it and the link-preview tags in
+ * `site.ts` state it, so it is written here, in the module the render script
+ * can read, and nowhere else.
+ */
+export const SOCIAL_CARD_WIDTH = 1200;
+/** The card's height in pixels, for the reason `SOCIAL_CARD_WIDTH` gives. */
+export const SOCIAL_CARD_HEIGHT = 630;
+
+/**
+ * The card as a page, at `SOCIAL_CARD_WIDTH` × `SOCIAL_CARD_HEIGHT`, drawn in the token palette.
  *
  * `tokens` is `tokens.css` itself, so every colour and face on the card is the
  * one the site uses. One deliberate departure from the identity mock: the
@@ -84,7 +94,7 @@ export function socialCardHtml(facts: SocialCardFacts, tokens: string): string {
 ${tokens}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-.og { width: 1200px; height: 630px; background: var(--color-bg); color: var(--color-ink);
+.og { width: ${SOCIAL_CARD_WIDTH}px; height: ${SOCIAL_CARD_HEIGHT}px; background: var(--color-bg); color: var(--color-ink);
       padding: 68px 80px; display: flex; flex-direction: column; justify-content: space-between;
       font: 30px/1.6 var(--font-sans); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex: 1; }
