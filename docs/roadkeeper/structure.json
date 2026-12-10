@@ -9814,7 +9814,12 @@
     "exported": false
    },
    {
-    "name": "destinationFor",
+    "name": "findRouteById",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "destinationAnswerOf",
     "kind": "fn",
     "exported": false
    },
@@ -9825,11 +9830,6 @@
    },
    {
     "name": "countryArrivalFrom",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "destinationForCountry",
     "kind": "fn",
     "exported": false
    },
@@ -12950,5 +12950,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0fc300ef02c723e70a5b3dc48492e287aa10a5a7a3ff4ce971e594536105b7da"
+ "digest": "40cb98a55b3fbbdf970b00d2f4b52297ebdf7b35c9ca757342803ed93b4e0f2d"
 }

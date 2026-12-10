@@ -1,5 +1,5 @@
 // @level application
-import { isScored, remainingQuestions } from "permit-rulebook-data";
+import { DESTINATION_FIELD, isScored, remainingQuestions } from "permit-rulebook-data";
 import type { Country, Dataset, Profile, Route } from "permit-rulebook-data";
 
 /**
@@ -33,15 +33,23 @@ interface RouteArrival {
  */
 function arrivalFrom(dataset: Dataset, search: string): RouteArrival | null {
   const id = new URLSearchParams(search).get("route");
-  if (!id) return null;
+  const found = id ? findRouteById(dataset, id) : null;
+  return found && isScored(found.route) ? found : null;
+}
+
+/** The route the dataset has by this id, with the country it stands in, scored or not; null when none has it. */
+function findRouteById(dataset: Dataset, id: string): RouteArrival | null {
   for (const country of dataset.countries)
     for (const route of country.routes)
-      if (route.id === id) return isScored(route) ? { route, country } : null;
+      if (route.id === id) return { route, country };
   return null;
 }
 
 /**
- * The destination this arrival puts on the record, or nothing.
+ * The destination an arrival puts on the record: the country's code as the
+ * destination question's answer, the same for a route arrival and a country
+ * arrival, since the country the reader pressed is the country they are asking
+ * about.
  *
  * An arrival that names a country IS a declaration: the reader is standing on
  * that country's page and pressed its own button. The old rule — a link is
@@ -51,8 +59,8 @@ function arrivalFrom(dataset: Dataset, search: string): RouteArrival | null {
  * not louder than the question the reader is asking now; it is moved, and
  * the screen says so.
  */
-function destinationFor(arrival: RouteArrival | null): string | null {
-  return arrival ? arrival.country.code.toLowerCase() : null;
+function destinationAnswerOf(country: Country): string {
+  return country.code.toLowerCase();
 }
 
 /**
@@ -83,24 +91,12 @@ function countryArrivalFrom(dataset: Dataset, search: string): Country | null {
     return dataset.countries.find((c) => c.code.toLowerCase() === code.toLowerCase()) ?? null;
   // A route this product does not score still stands in a country, and the
   // reader pressed the button on its page. `arrivalFrom` refuses it — rightly,
-  // because there is no verdict for it to sort first — and without this branch the
-  // refusal would throw the country away with it, sending a reader who came
+  // because there is no verdict for it to sort first — and without this branch
+  // the refusal would throw the country away with it, sending a reader who came
   // from a French permit's page to an interview about nowhere.
   const id = params.get("route");
-  if (!id) return null;
-  for (const country of dataset.countries)
-    for (const route of country.routes)
-      if (route.id === id && !isScored(route)) return country;
-  return null;
-}
-
-/**
- * The destination a country arrival puts on the record, or nothing. Same rule
- * as a route arrival: the country the reader pressed is the country they are
- * asking about.
- */
-function destinationForCountry(country: Country | null): string | null {
-  return country ? country.code.toLowerCase() : null;
+  const found = id ? findRouteById(dataset, id) : null;
+  return found && !isScored(found.route) ? found.country : null;
 }
 
 /**
@@ -157,7 +153,7 @@ function arrivalPlan(
   dataset: Dataset, record: RecordOnArrival, destination: string,
 ): { answers: Profile; order: string[]; kept: string[]; asks: number; changed: boolean } {
   const { answers, order } = record;
-  const changed = answers["destination"] !== destination;
+  const changed = answers[DESTINATION_FIELD] !== destination;
   // An arrival that changes nothing changes nothing: a reader already here
   // keeps the record exactly as they left it, replay included (Spec review,
   // 2026-09-08 — and a plan that tidied a record nobody asked to tidy would
@@ -165,20 +161,20 @@ function arrivalPlan(
   if (!changed)
     return {
       answers, order: [...order], changed,
-      kept: order.filter((f) => f !== "destination" && answers[f] !== undefined),
+      kept: order.filter((f) => f !== DESTINATION_FIELD && answers[f] !== undefined),
       asks: remainingQuestions(dataset, answers).length,
     };
   // The money ladder is one pooled list for all four countries, so every
   // amount means what it meant: only the destination changes here, and the
   // replay below decides what the new country still asks about.
-  const moved: Profile = { ...answers, destination };
-  const inOrder = order.includes("destination") ? [...order] : ["destination", ...order];
+  const moved: Profile = { ...answers, [DESTINATION_FIELD]: destination };
+  const inOrder = order.includes(DESTINATION_FIELD) ? [...order] : [DESTINATION_FIELD, ...order];
   const replayed = replayRecord(dataset, moved, inOrder);
   return {
     ...replayed,
     // The destination is the thing that just changed; the sentence names it in
     // its own clause rather than listing it as an answer that survived.
-    kept: replayed.order.filter((f) => f !== "destination"),
+    kept: replayed.order.filter((f) => f !== DESTINATION_FIELD),
     asks: remainingQuestions(dataset, replayed.answers).length,
     changed,
   };
@@ -223,17 +219,16 @@ export function arrivalOf(dataset: Dataset, search: string, record: RecordOnArri
   const cameFrom = arrivalFrom(dataset, search);
   const arrivalRouteId = cameFrom ? cameFrom.route.id : null;
   const country = cameFrom ? cameFrom.country : countryArrivalFrom(dataset, search);
-  const destination = cameFrom ? destinationFor(cameFrom) : destinationForCountry(country);
   const untouched = { answers: record.answers, order: [...record.order] };
-  if (destination === null || !country) return { record: untouched, arrivalRouteId, line: null };
-  const plan = arrivalPlan(dataset, record, destination);
+  if (!country) return { record: untouched, arrivalRouteId, line: null };
+  const plan = arrivalPlan(dataset, record, destinationAnswerOf(country));
   // Nothing moved: the reader is already here, and a line saying so is a line
   // about nothing.
   if (!plan.changed) return { record: untouched, arrivalRouteId, line: null };
   const line: ArrivalFacts = {
     route: cameFrom ? cameFrom.route : null,
     country: country.code,
-    movedFromAnotherCountry: record.answers["destination"] !== undefined,
+    movedFromAnotherCountry: record.answers[DESTINATION_FIELD] !== undefined,
     kept: plan.kept,
     asks: plan.asks,
   };
