@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
@@ -10,15 +9,16 @@ import { sitemapEntries, sitemapXml } from "../src/lib/sitemap.js";
 import { absolute } from "../src/lib/site.js";
 import { jobOf, pagesYaml as pages, readText } from "./workflow-text.js";
 import { posixShellPath } from "./posix-shell.js";
+import { inThrowawayFolder } from "./throwaway-folder.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
- * s24 — the deploy tells Bing what changed (IndexNow).
+ * The deploy tells Bing what changed (IndexNow).
  *
  * Bing reads the sitemap on its own clock; the site rebuilds daily and takes
  * several slices a week. IndexNow is the protocol Bing accepts for "these
  * addresses changed": a public key file at the root and one POST after each
- * deploy. No account, no secret — so the whole slice is a committed file, one
+ * deploy. No account, no secret — so the whole of it is a committed file, one
  * job in the Pages workflow, and the record of what is sent and to whom.
  *
  * Every case here reads what ships: the file in `public/`, the workflow text,
@@ -37,7 +37,7 @@ const ds = dataset as unknown as Dataset;
 const KEY_FILE = /^([0-9a-f]{32})\.txt$/;
 const keyFiles = readdirSync(publicDir).filter((f) => KEY_FILE.test(f));
 
-describe("a key file at the root (point 1)", () => {
+describe("a key file at the root", () => {
   it("exactly one public/<32 lowercase hex>.txt", () => {
     expect(keyFiles, "no IndexNow key file in public/ — generate one: 32 lowercase hex").toHaveLength(1);
   });
@@ -59,7 +59,7 @@ describe("a key file at the root (point 1)", () => {
   });
 });
 
-describe("one job after a green deploy (points 2 and 3)", () => {
+describe("one job after a green deploy", () => {
   const job = jobOf(pages, "indexnow");
 
   it("runs after both the build and the deploy, and never fails the run", () => {
@@ -145,21 +145,22 @@ function expectAnnouncesTheSitemapsAddresses(job: string): void {
  * against the list the site builds it from, in a POSIX shell.
  */
 describe.skipIf(!posixShellPath)("the workflow's own extraction reads every <loc> and nothing else", () => {
-  it("grep | sed over the built sitemap yields exactly the sitemap's addresses", () => {
+  it("grep | sed over the built sitemap yields exactly the sitemap's addresses", async () => {
     const line = pages.split("\n").find((l) => l.includes("grep -o '<loc>"));
     expect(line, "the build job does not extract <loc> from the sitemap").toBeDefined();
     // The expression up to the JSON step, which needs jq and is not what is
     // under test here: the shell half is where a quote goes wrong.
     const expression = line!.trim().replace(/^\w+=\$\(/, "").split("| jq")[0]!.replace("dist/sitemap.xml", "sitemap.xml");
-    const dir = mkdtempSync(join(tmpdir(), "s24-"));
-    writeFileSync(join(dir, "sitemap.xml"), sitemapXml(ds));
-    const out = execFileSync(posixShellPath!,["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
-    expect(out).toEqual(sitemapEntries(ds).map((e) => absolute(e.path)));
-    expect(out.length).toBeGreaterThan(20);
+    await inThrowawayFolder((dir) => {
+      writeFileSync(join(dir, "sitemap.xml"), sitemapXml(ds));
+      const out = execFileSync(posixShellPath!, ["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
+      expect(out).toEqual(sitemapEntries(ds).map((e) => absolute(e.path)));
+      expect(out.length).toBeGreaterThan(20);
+    });
   });
 });
 
-describe("recorded where a reader can see it (point 4)", () => {
+describe("recorded where a reader can see it", () => {
   it("README says what is sent and to whom", () => {
     const readme = readText(join(root, "README.md"));
     expect(readme).toContain("IndexNow");
