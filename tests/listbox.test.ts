@@ -30,7 +30,7 @@ const highlightedIn = (view: SearchView): string | undefined =>
 
 /** Type a needle, then press these keys. Returns what was committed and on
  * which key, if anything, and the view standing when it was. */
-function drive(query: string, keys: string[]) {
+function typeThenPress(query: string, keys: string[]) {
   const { search, commits, press } = searchKeepingCommits();
   let view = search.typeQuery(query);
   for (const key of keys) {
@@ -53,7 +53,7 @@ function expectCommitEqualsHighlightOverRandomNeedles() {
       sequence.push(keys[Math.floor(rand() * keys.length)]);
     sequence.push("Enter");
 
-    const { commit, committedOn, view, commits } = drive(query, sequence);
+    const { commit, committedOn, view, commits } = typeThenPress(query, sequence);
     const said = `"${query}" + ${sequence.join(",")}`;
     expect(commit?.value, said).toBe(highlightedIn(view));
     expect(commit, said).toBeDefined(); // a typed needle always has a highlight
@@ -101,19 +101,19 @@ describe("invariant: the committed country equals the highlighted option", () =>
   it("↓ once from a fresh needle commits the SECOND row, not the first", () => {
     // "niger" + ↓ + Enter records the second row, which is what a person who
     // pressed ↓ once is looking at.
-    const { commit } = drive("niger", ["ArrowDown", "Enter"]);
+    const { commit } = typeThenPress("niger", ["ArrowDown", "Enter"]);
     expect(matchOptions(countries, "niger").slice(0, 2).map((o) => o.value)).toEqual(["NE", "NG"]);
     expect(commit!.value).toBe("NG");
   });
 
   it("Enter with no arrow key takes the exact match", () => {
-    expect(drive("niger", ["Enter"]).commit!.value).toBe("NE");
-    expect(drive("sudan", ["Enter"]).commit!.value).toBe("SD");
-    expect(drive("sudan", ["ArrowDown", "Enter"]).commit!.value).toBe("SS");
+    expect(typeThenPress("niger", ["Enter"]).commit!.value).toBe("NE");
+    expect(typeThenPress("sudan", ["Enter"]).commit!.value).toBe("SD");
+    expect(typeThenPress("sudan", ["ArrowDown", "Enter"]).commit!.value).toBe("SS");
   });
 
   it("Escape closes the list and commits nothing", () => {
-    const { commit, view } = drive("germany", ["Escape", "Enter"]);
+    const { commit, view } = typeThenPress("germany", ["Escape", "Enter"]);
     expect(commit).toBeUndefined();
     expect(view.expanded).toBe(false);
     expect(highlightedIn(view)).toBeUndefined();
