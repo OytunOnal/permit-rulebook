@@ -4558,11 +4558,6 @@
   },
   {
    "from": "tests/carry-assets/carry-never-fails-and-names-the-outcome.test.ts",
-   "to": "scripts/sha256-digest.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/carry-assets/carry-never-fails-and-names-the-outcome.test.ts",
    "to": "tests/carry-assets/build-directory-in-memory.ts",
    "kind": "dependency"
   },
@@ -13868,5 +13863,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7565dadaca2400df3fe6c6f13ab1471426d9500e7dd0b111c2dd19c1f5463887"
+ "digest": "5ff666cda5c31201452ae93eac0263ba86acc2fe2e55df4ecf9de5f2c015a5db"
 }
