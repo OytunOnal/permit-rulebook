@@ -15,9 +15,9 @@ function wantedValues(criterion: Criterion): string[] {
 
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
-function pathAnswersAskedBy(ds: Dataset, criterion: Criterion): AnswerRef[] {
-  if (!("field" in criterion) || fieldOf(ds, criterion.field)?.kind !== "path") return [];
-  const options = fieldOptions(ds, criterion.field);
+function pathAnswersAskedBy(dataset: Dataset, criterion: Criterion): AnswerRef[] {
+  if (!("field" in criterion) || fieldOf(dataset, criterion.field)?.kind !== "path") return [];
+  const options = fieldOptions(dataset, criterion.field);
   return wantedValues(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
     return option && !option.is_fallback ? [{ field: criterion.field, value }] : [];
@@ -28,10 +28,10 @@ function pathAnswersAskedBy(ds: Dataset, criterion: Criterion): AnswerRef[] {
  * included, each once, in the order the rows first ask them: a fixed list of
  * every path answer would tell a reader who declared a transfer that they
  * need one. */
-function pathAnswersNamedFor(ds: Dataset, rows: RouteResult[]): AnswerRef[] {
+function pathAnswersNamedFor(dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
-    for (const answer of pathAnswersAskedBy(ds, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
+    for (const answer of pathAnswersAskedBy(dataset, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
   return [...asked.values()];
 }
 
@@ -60,13 +60,13 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
   const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];
   for (const routeResult of rows) {
     if (isPlacedElsewhere(routeResult, answeredDataset.answers)) elsewhere.push(routeResult);
-    else if (isStepGated(answeredDataset.ds, routeResult, answeredDataset.answers)) gated.push(routeResult);
+    else if (isStepGated(answeredDataset.dataset, routeResult, answeredDataset.answers)) gated.push(routeResult);
     else individual.push(routeResult);
   }
   const items: (string | Fold)[] = routeIdsOf(individual);
   if (gated.length < 3) items.push(...routeIdsOf(gated));
   else {
-    const pathAnswers = pathAnswersNamedFor(answeredDataset.ds, gated);
+    const pathAnswers = pathAnswersNamedFor(answeredDataset.dataset, gated);
     // Open when it is the only thing on screen: collapsed, it would fold away
     // every quote and read date the product exists to show.
     const alone = individual.length === 0 && elsewhere.length === 0 && standingAbove === 0;

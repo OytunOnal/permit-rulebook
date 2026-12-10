@@ -8,8 +8,8 @@ export const phraseOfAnswer = (option: FieldOption): string => option.short ?? o
 
 /** An answer the layout names by its field and value, as a sentence reads
  * it; one the dataset does not offer is refused. */
-export function phraseOfAnswerRef(ds: Dataset, ref: AnswerRef): string {
-  const option = fieldOptions(ds, ref.field).find((o) => o.value === ref.value);
+export function phraseOfAnswerRef(dataset: Dataset, ref: AnswerRef): string {
+  const option = fieldOptions(dataset, ref.field).find((o) => o.value === ref.value);
   if (!option) throw new Error(`${ref.field} offers no answer ${ref.value}`);
   return phraseOfAnswer(option);
 }

@@ -17,14 +17,13 @@ const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
- * s23 — the copy pass (v1.1 gate critique, F1, F3, F4, P1–P6), on the result
- * screen: the job-search sentence, the unlock steps, the Opportunity Card's
- * tally, the Anabin link and Priya's result. The pages' half is
- * `page-copy.test.ts`.
+ * The result screen's copy: the job-search sentence, the unlock steps, the
+ * Opportunity Card's tally, the Anabin link and Priya's result. The pages'
+ * half is `page-copy.test.ts`.
  *
- * Every case reads a rendered string, because every finding was one: a
- * sentence that contradicted the reader, named what they could not see,
- * repeated itself, or spoke the model's language.
+ * Every case reads a rendered string: the copy is right only as the reader
+ * sees it, never contradicting them, naming what they cannot see, repeating
+ * itself, or speaking the model's language.
  */
 
 const fieldKind = (id: string) => ds.fields.find((f) => f.id === id)?.kind;
@@ -56,20 +55,19 @@ function nearestNamed(answers: Profile): string | undefined {
 describe("the job-search sentence reaches only a reader without an offer", () => {
   const seekOpen = (answers: Profile) =>
     evaluate(ds, answers).some((r) => r.route.kind === "seek" && r.status !== "hold");
+  /** Priya, with the two unknowns answered her way: she opens the Opportunity Card. */
+  const EXPLORER: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "recognized", occupation_shortage: "yes" };
 
   it("an explorer with an open job-search permit is told it is exactly for this", () => {
-    // Priya, with the two unknowns answered her way, opens the Opportunity Card.
-    const explorer: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "recognized", occupation_shortage: "yes" };
-    expect(seekOpen(explorer), "the profile no longer opens a job-search route").toBe(true);
-    const html = hintsIn(verdictFor(explorer));
+    expect(seekOpen(EXPLORER), "the profile no longer opens a job-search route").toBe(true);
+    const html = hintsIn(verdictFor(EXPLORER));
     expect(html).toContain(SEEK_HINT);
     expect(SEEK_HINT).toContain("job-search permit above");
   });
 
   it("an offer-holder, a transferee and a researcher never see it — whatever their cards say", () => {
-    const explorer: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "recognized", occupation_shortage: "yes" };
     for (const situation of fieldOptions(ds, SITUATION_FIELD).filter((o) => !o.is_fallback && !o.is_unknown)) {
-      const declared = { ...explorer, [SITUATION_FIELD]: situation.value };
+      const declared = { ...EXPLORER, [SITUATION_FIELD]: situation.value };
       expect(hintsIn(verdictFor(declared)), situation.value).toBe("");
     }
     // Derived from the option the dataset marks as the fallback, not from a typed "none".
@@ -77,16 +75,15 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
   });
 
   it("and not without a step to take, nor without an open job-search permit", () => {
-    const explorer: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "recognized", occupation_shortage: "yes" };
     // The sentence stands under a section's steps, so a section that offers
     // none carries none, and only the section that holds the open job-search
     // permit carries it.
-    const { layout } = verdictFor(explorer);
+    const { layout } = verdictFor(EXPLORER);
     if (layout.kind !== "countries") throw new Error("the explorer of all four drew no country sections");
     for (const section of layout.sections) {
       const steps = section.groups.find((g) => g.kind === "steps");
       const hint = steps?.kind === "steps" && steps.hint;
-      const seeks = evaluate(ds, explorer).some((r) => r.route.kind === "seek" && r.status !== "hold"
+      const seeks = evaluate(ds, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"
         && r.country === section.country);
       if (!steps || !seeks) expect(hint, section.country).toBe(false);
     }
@@ -132,7 +129,7 @@ describe("the unlock steps are ordered by what the reader can do", () => {
 function expectPathStepsAfterImprovableOnes(): void {
   // Deniz as a transferee: a job offer is a path step he can take, and it
   // ranks after the improvable ones (recognition, language) — the key is
-  // the field's own kind. An arranged answer is no step at all (#175).
+  // the field's own kind. An arranged answer is no step at all.
   const transferee: Profile = { ...DENIZ, situation: "ict" };
   const steps = stepsOffered(transferee);
   expect(steps.length).toBeGreaterThan(2);
@@ -148,8 +145,8 @@ function expectPathStepsAfterImprovableOnes(): void {
 /** Checks a reader whom only arranged answers would open more for, or nothing would, is offered no step. */
 function expectNoStepWhereOnlyArrangedAnswersOpenMore(): void {
   // Deniz with everything else answered his way: a transfer and a hosting
-  // agreement are all that would open more, and neither is his to take
-  // (#175): they are said apart, never as steps.
+  // agreement are all that would open more, and neither is his to take:
+  // they are said apart, never as steps.
   const settled: Profile = {
     ...DENIZ, recognition_de: "recognized", experience_5y: "2plus", experience_7y: "5plus", german: "b2plus",
     salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
@@ -240,7 +237,7 @@ describe("the not-yet Opportunity Card prints its tally, and the CEFR rungs are 
       expect(s.title).not.toContain("or above");
     // English and the experience ladders fold nowhere on these answers:
     // Priya's English is at the top rung, and no answer makes two experience
-    // rungs open the same routes (s25 holds the rows form).
+    // rungs open the same routes (experience-questions.test.ts holds the rows form).
   });
 
   it("the unlock list collapses A2 / B1 / B2 into 'German at A2 … or above'", () => {
@@ -255,7 +252,7 @@ describe("the not-yet Opportunity Card prints its tally, and the CEFR rungs are 
 describe("the Anabin link carries no stray full stop", () => {
   it("the learn box ends on the link: nothing after it can wrap alone", () => {
     // Deniz works in IT with three years in the last seven, so the shortage
-    // Blue Card's IT path (#134) meets the card without recognition and no
+    // Blue Card's IT path meets the card without recognition and no
     // box is left open on it. Out of IT, the degree path's open recognition
     // is the box this case reads.
     const outOfIt: Profile = { ...DENIZ, occupation_it: "no" };
@@ -264,8 +261,7 @@ describe("the Anabin link carries no stray full stop", () => {
     expect(html).toMatch(/<\/a><\/div>$/);
     expect(textOf(html)).not.toMatch(/↗ ?\.$/);
     expect(textOf(html)).not.toMatch(/\.$/);
-    // A route with nothing left open has no live unknown, so no box links one
-    // (#376, ruling 7 on #322).
+    // A route with nothing left open has no live unknown, so no box links one.
     expect(standingOn(verdictFor(DENIZ), "de-experienced-worker").liveUnknowns).toEqual([]);
   });
 });
@@ -281,7 +277,7 @@ describe("the result screen, decided by the verdict", () => {
     expect(steps[0]).not.toMatch(/transfer|hosting agreement/);
     expect(steps.filter((s) => s.includes("German at"))).toHaveLength(1);
     expect(steps.find((s) => s.includes("German at"))).toMatch(/A2 .*or above/);
-    // An arranged answer is never a step card (#175).
+    // An arranged answer is never a step card.
     expect(steps.filter((s) => /transfer|hosting agreement/.test(s))).toEqual([]);
     expect(verdict.action.masthead.subline).not.toMatch(/Nearest: an intra-corporate transfer|Nearest: a research hosting agreement/);
     // No offer, no open job-search permit: no hint either way.
@@ -292,7 +288,7 @@ describe("the result screen, decided by the verdict", () => {
 /** And the screen itself: Priya's result, as the browser paints it. */
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! s23's screen was not walked: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! the result copy's screen was not walked: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 describe.skipIf(skipped !== null)("the result screen, as drawn", () => {
   it("Priya's not-yet Opportunity Card shows its tally; her steps start with one she can take; the German rungs are one", async () => {

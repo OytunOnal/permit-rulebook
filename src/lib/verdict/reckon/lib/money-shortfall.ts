@@ -3,8 +3,8 @@ import {
   deriveBands, gapCriterionOf, type Band, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
 
-export const bandOf = (ds: Dataset, field: string, answers: Profile) =>
-  deriveBands(ds, field).find((b) => b.id === answers[field]);
+export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
+  deriveBands(dataset, field).find((b) => b.id === answers[field]);
 
 /**
  * The gte CRITERION this result was measured against — the glossary fixes both
@@ -17,8 +17,8 @@ export const bandOf = (ds: Dataset, field: string, answers: Profile) =>
  * reader with a good salary and too little in the bank told her salary is
  * short.
  */
-export const measuredCriterionOf = (ds: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
-  gapCriterionOf(ds, routeResult, answers) as ThresholdCriterion | undefined;
+export const measuredCriterionOf = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
+  gapCriterionOf(dataset, routeResult, answers) as ThresholdCriterion | undefined;
 
 /**
  * What a route within reach on money is short of, decided once and in no
@@ -43,17 +43,17 @@ export interface MoneyGap {
 /** A gap on money decided on the reader's band: from a band open at the
  * bottom, the line the criterion asks, with the band; otherwise the bounded
  * gap. The one place a money gap is decided. */
-export function decideMoneyShortfall(ds: Dataset, { criterion, gap }: MoneyGap, answers: Profile): MoneyShortfall {
+export function decideMoneyShortfall(dataset: Dataset, { criterion, gap }: MoneyGap, answers: Profile): MoneyShortfall {
   const { field } = criterion;
-  const band = bandOf(ds, field, answers);
+  const band = bandOf(dataset, field, answers);
   if (band && band.min === undefined) return { kind: "open-below", field, line: criterion.threshold.amount, band };
   return { kind: "bounded", field, gap };
 }
 
 /** The money shortfall of a result on the answers it was evaluated on, or
  * undefined where it has no money gap. */
-export function moneyShortfallOf(ds: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
-  const measured = measuredCriterionOf(ds, routeResult, answers);
+export function moneyShortfallOf(dataset: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
+  const measured = measuredCriterionOf(dataset, routeResult, answers);
   if (!routeResult.gap_max || !measured) return undefined;
-  return decideMoneyShortfall(ds, { criterion: measured, gap: routeResult.gap_max }, answers);
+  return decideMoneyShortfall(dataset, { criterion: measured, gap: routeResult.gap_max }, answers);
 }

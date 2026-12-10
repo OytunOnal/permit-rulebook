@@ -49,17 +49,17 @@ const decideThresholdsAsked = (routeResult: RouteResult, criterion: ThresholdCri
 /** What a route is measured on, on the answers given, or null where no
  * amount decides it. */
 function decideMeasuredOn(answeredDataset: AnsweredDataset, routeResult: RouteResult): MeasuredOn | null {
-  const { ds, answers } = answeredDataset;
-  const criterion = measuredCriterionOf(ds, routeResult, answers);
+  const { dataset, answers } = answeredDataset;
+  const criterion = measuredCriterionOf(dataset, routeResult, answers);
   if (!criterion) return null;
-  const band = bandOf(ds, criterion.field, answers) ?? null;
+  const band = bandOf(dataset, criterion.field, answers) ?? null;
   return { criterion, band, thresholds: decideThresholdsAsked(routeResult, criterion, band) };
 }
 
 /** What a route is short of on money, or null: only a route within reach is
  * short of anything. */
 const decideShortfallWithinReach = (answeredDataset: AnsweredDataset, routeResult: RouteResult): MoneyShortfall | null =>
-  routeResult.status === "near" ? moneyShortfallOf(answeredDataset.ds, routeResult, answeredDataset.answers) ?? null : null;
+  routeResult.status === "near" ? moneyShortfallOf(answeredDataset.dataset, routeResult, answeredDataset.answers) ?? null : null;
 
 /** One route's standing on the answers given (#372, ruling 4 on #322); its
  * row opens on a live unknown, or where it is the route the reader came from
@@ -69,7 +69,7 @@ function reckonRouteStanding(answeredDataset: AnsweredDataset, routeResult: Rout
   return {
     shortfall: decideShortfallWithinReach(answeredDataset, routeResult),
     measuredOn: decideMeasuredOn(answeredDataset, routeResult),
-    figureGaps: figureGapsOf(answeredDataset.ds, routeResult, answeredDataset.answers),
+    figureGaps: figureGapsOf(answeredDataset.dataset, routeResult, answeredDataset.answers),
     liveUnknowns: live,
     rowOpens: live.length > 0 || routeResult.route.id === cameFrom,
   };

@@ -195,22 +195,7 @@
       "count": 1
     }
   },
-  "tests/carry-assets/asset-names.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "tests/carry-assets/build-directory-on-disk.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/carry-assets/carry-carries-only-attested-bytes.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "tests/carry-assets/carry-fetches-from-our-origin-only.test.ts": {
     "max-lines-per-function": {
       "count": 1
     }

@@ -2,7 +2,7 @@
 import {
   DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { SITUATION_COUNTRY_FIELD, notScoredFor } from "../../../../situations.js";
+import { SITUATION_COUNTRY_FIELD, writtenStateMarkFor } from "../../../../situations.js";
 import { EVERY_COUNTRY_ANSWER, type Compared } from "../../lib/in-view.js";
 import { measuredCriterionOf } from "../../lib/money-shortfall.js";
 import { nearestStep, stepKeyOf } from "../../lib/steps.js";
@@ -24,14 +24,14 @@ function writtenStateKeyOf(dataset: Dataset, answers: Profile): WrittenStateKey 
   // destination itself everywhere else.
   const named = namedCountryOf(answers);
   const key = named ?? destination;
-  const mark = notScoredFor(dataset, key, situation);
+  const mark = writtenStateMarkFor(dataset, key, situation);
   return mark ? { key, named, mark, situation } : null;
 }
 
 /** The money criterion a route short on money is measured against; a route
  * short on money against no threshold throws. */
 function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): ThresholdCriterion {
-  const measured = measuredCriterionOf(answeredDataset.ds, routeResult, answeredDataset.answers);
+  const measured = measuredCriterionOf(answeredDataset.dataset, routeResult, answeredDataset.answers);
   if (!measured) throw new Error(`${routeResult.route.id} is short on money against no threshold`);
   return measured;
 }
@@ -67,7 +67,7 @@ const TIMES_A_YEAR = { year: 1, month: 12 } as const;
 function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): number {
   if (routeResult.gap_max === undefined) return Infinity;
   const measured = measuredCriterionOrThrowOf(answeredDataset, routeResult);
-  const period = periodOf(answeredDataset.ds, measured.field);
+  const period = periodOf(answeredDataset.dataset, measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
 }
@@ -76,7 +76,7 @@ function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, routeResult: Rout
  * missing (ruling 11 on #187); on a tie, the smaller amount, then the
  * dataset's order (ruling 29 on #310); none where no route is within reach. */
 function nearestRouteWithinReach(answeredDataset: AnsweredDataset, near: RouteResult[]): string | null {
-  const order = answeredDataset.ds.countries.flatMap((country) => country.routes.map((route) => route.id));
+  const order = answeredDataset.dataset.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
     .map((routeResult) => ({
       id: routeResult.route.id, share: shareStillMissingOf(answeredDataset, routeResult),
@@ -108,7 +108,7 @@ function stepsOrNothingOpenHeadlineOf(compared: Compared): HeadlineLayout {
  */
 export function headlineOf(answeredDataset: AnsweredDataset, compared: Compared): HeadlineLayout {
   const { whole } = compared;
-  const writtenStateKey = compared.zeroOpen ? writtenStateKeyOf(answeredDataset.ds, answeredDataset.answers) : null;
+  const writtenStateKey = compared.zeroOpen ? writtenStateKeyOf(answeredDataset.dataset, answeredDataset.answers) : null;
   if (writtenStateKey) return { kind: "written-state", writtenStateKey };
   const nearest = nearestRouteWithinReach(answeredDataset, whole.near);
   const unsettled = whole.unsettled.length;

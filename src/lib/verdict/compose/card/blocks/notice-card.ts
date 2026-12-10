@@ -17,7 +17,7 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
  * A notice with no such page has no foot link: its first quote line already
  * links its leading source (#401, ruling 4).
  */
-export function noticeHtml(notice: Notice, seen: Glossary = new Set()): string {
+export function noticeHtml(notice: Notice, seen: Glossary): string {
   const title = escapeHtml(glossed(notice.title, seen));
   const body = escapeHtml(glossed(notice.body, seen));
   const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");

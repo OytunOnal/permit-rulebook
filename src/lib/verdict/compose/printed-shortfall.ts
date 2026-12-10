@@ -9,21 +9,21 @@ import type { FigureGap, MoneyShortfall } from "../reckon/reckon-verdict.js";
  * exact amount, cents only where it has them, with the period of the field it
  * is measured on. Never rounded — a gap rounded down would understate "up to".
  */
-export const amountAsPrinted = (ds: Dataset, field: string, amount: number): string =>
-  formatEURPer(amount, periodOf(ds, field));
+export const amountAsPrinted = (dataset: Dataset, field: string, amount: number): string =>
+  formatEURPer(amount, periodOf(dataset, field));
 
 /** The decided shortfall with its amounts printed, for the copy to say: the
  * one place a shortfall's amount is formatted. */
-export function printedShortfallOf(ds: Dataset, shortfall: MoneyShortfall): PrintedShortfall {
+export function printedShortfallOf(dataset: Dataset, shortfall: MoneyShortfall): PrintedShortfall {
   if (shortfall.kind === "open-below")
-    return { kind: "open-below", line: amountAsPrinted(ds, shortfall.field, shortfall.line), band: shortfall.band.label };
-  return { kind: "bounded", gap: amountAsPrinted(ds, shortfall.field, shortfall.gap) };
+    return { kind: "open-below", line: amountAsPrinted(dataset, shortfall.field, shortfall.line), band: shortfall.band.label };
+  return { kind: "bounded", gap: amountAsPrinted(dataset, shortfall.field, shortfall.gap) };
 }
 
 /** A figure a route is short on, printed: an amount's decided shortfall, with
  * the field by its short label; points as they are. */
-export function printedFigureGapOf(ds: Dataset, gap: FigureGap): PrintedFigureGap {
+export function printedFigureGapOf(dataset: Dataset, gap: FigureGap): PrintedFigureGap {
   if (gap.kind === "points") return gap;
   const { shortfall } = gap;
-  return { kind: "money", shortfall: printedShortfallOf(ds, shortfall), field: shortLabelOf(ds, shortfall.field).toLowerCase() };
+  return { kind: "money", shortfall: printedShortfallOf(dataset, shortfall), field: shortLabelOf(dataset, shortfall.field).toLowerCase() };
 }
