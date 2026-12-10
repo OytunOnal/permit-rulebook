@@ -84,7 +84,7 @@ function* generatedCards(seed: number, runs: number, answerProb = 0.7) {
   }
 }
 
-describe("s5e — nothing reaches the screen in quotation marks without provenance beside it", () => {
+describe("nothing reaches the screen in quotation marks without provenance beside it", () => {
   it("holds over generated profiles, on the rendered card and not on the schema", () => {
     // Every run of words the card puts between quotation marks has to BE
     // something: a sentence the source is shown to have written, or a sentence
@@ -119,7 +119,7 @@ describe("s5e — nothing reaches the screen in quotation marks without provenan
 
 const withReadings = () => routes().filter((r) => routeReadings(r).length > 0);
 
-describe("s5e — what is ours says so, in words a stranger understands", () => {
+describe("what is ours says so, in words a stranger understands", () => {
   it("some routes carry our own reading, and it renders under its own heading", () => {
     expect(withReadings().length).toBeGreaterThan(0);
     const html = readingOf(blankCard(withReadings()[0].id));
@@ -159,7 +159,7 @@ describe("s5e — what is ours says so, in words a stranger understands", () => 
   });
 });
 
-describe("s5e — what is ours says so, in words a stranger understands", () => {
+describe("what is ours reaches the page as text, on every card layout", () => {
   it("dataset prose reaches the page as text, never as markup", () => {
     const route: Route = {
       ...routeOf(ds, "de-blue-card-general"),
@@ -208,7 +208,7 @@ const scoredCardsOf = (answers: Profile) => {
   return groupsIn(verdict).filter((g) => g.kind !== "closed").flatMap((g) => drawnRoutesIn(verdict, g));
 };
 
-describe("s5e — the card's source list grew without burying the verdict", () => {
+describe("the card's source list grew without burying the verdict", () => {
   it("no card shows an empty source block", () => {
     for (const destination of ["de", "fr", "es", "nl", "all"])
       for (const card of scoredCardsOf(weak(destination))) {
@@ -281,7 +281,7 @@ describe("s5e — the card's source list grew without burying the verdict", () =
   });
 });
 
-describe("s5e — the card's source list grew without burying the verdict", () => {
+describe("each source line holds what it says it holds", () => {
   it("the \"no numeric value\" honesty line still appears where it did", () => {
     // Routes that decide nothing on a number. Their conditions now carry
     // quotes, so the list is no longer empty — but silence about the absence
