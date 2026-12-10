@@ -34,10 +34,10 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
 export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
   const { ds, answers, glossary } = screen;
   const { result: routeResult, routeStanding } = route;
-  const short = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(ds, routeResult, answers)}`;
+  const rowReasonHtml = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(ds, routeResult, answers)}`;
   return `
         <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
-          <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
+          <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${rowReasonHtml}</span></summary>
           <div class="hold-body">
             ${cameFromNote(screen, routeResult)}
             ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossed(routeResult.route.summary, glossary))}</p>` : ""}

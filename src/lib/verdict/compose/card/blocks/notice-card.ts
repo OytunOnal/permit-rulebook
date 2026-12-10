@@ -21,7 +21,7 @@ export function noticeHtml(notice: Notice, seen: Glossary = new Set()): string {
   const title = escapeHtml(glossed(notice.title, seen));
   const body = escapeHtml(glossed(notice.body, seen));
   const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
-  const next = notice.learn
+  const learnLinkHtml = notice.learn
     ? `<a class="next" href="${escapeAttribute(notice.learn.url)}" target="_blank" rel="noopener">${
       escapeHtml(glossedLearnLinkText(notice.learn, seen))}</a>`
     : "";
@@ -31,7 +31,7 @@ export function noticeHtml(notice: Notice, seen: Glossary = new Set()): string {
           <p class="why">${body}</p>
           <div class="foot">
             <div class="srcs">${sources}</div>
-            ${next}
+            ${learnLinkHtml}
           </div>
         </article>`;
 }
