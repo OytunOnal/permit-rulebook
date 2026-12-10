@@ -37,7 +37,7 @@ export async function flowRunInProcess(
 ): Promise<CarryRun> {
   try {
     const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor, now: fixedClock, dryRun });
-    return { status: 0, out: carryLogLinesOf(result).map((line: string) => `${line}\n`).join("") };
+    return { status: 0, out: carryLogLinesOf(result, { dryRun }).map((line: string) => `${line}\n`).join("") };
   } catch (e) {
     return { status: 1, out: String(e) };
   }

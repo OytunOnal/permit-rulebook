@@ -77,5 +77,5 @@ const result = await carryAssets({
   now: Date.now,
   dryRun,
 });
-for (const line of carryLogLinesOf(result)) console.log(line);
+for (const line of carryLogLinesOf(result, { dryRun })) console.log(line);
 process.exit(0);

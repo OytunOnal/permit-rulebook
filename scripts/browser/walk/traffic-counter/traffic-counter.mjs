@@ -1,14 +1,12 @@
 // @level infrastructure
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+// The addresses every page loads the counter from and reports to, the very ones the walk answers.
+import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../../../src/lib/traffic-counter.ts";
+
+export { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT };
 
 /** @typedef {import("../../tab/open-tab.mjs").AnsweredRequests} AnsweredRequests */
-
-/** The counter's script, as every page loads it: `TRAFFIC_COUNTER_SCRIPT` in `src/lib/site.ts`, which a script cannot import; a test holds the two equal. */
-export const TRAFFIC_COUNTER_SCRIPT = "https://static.cloudflareinsights.com/beacon.min.js";
-
-/** Where the counter sends its reports: `TRAFFIC_COUNTER_REPORTS` in `src/lib/site.ts`; a test holds the two equal. */
-export const TRAFFIC_COUNTER_REPORTS = "https://cloudflareinsights.com/cdn-cgi/rum";
 
 /** The committed copy of Cloudflare's script; `README.md` beside it says where it came from and when. */
 export const TRAFFIC_COUNTER_COPY = fileURLToPath(new URL("../../../../tests/traffic-counter/beacon.min.js", import.meta.url));

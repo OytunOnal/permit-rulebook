@@ -73,14 +73,14 @@
  *
  * Each guard carries its own reason beside itself, where a reader can see the
  * line as well as the claim. When this step ends quiet and when it says the
- * window may be open is written where the verdict is computed, in
- * `outcome/outcome-lines.mjs`.
+ * window may be open is written where the outcome is decided, in
+ * `outcome/outcome.mjs`.
  */
 import { DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
-import { logLinesOf } from "./outcome/outcome-lines.mjs";
+import { outcomeOf } from "./outcome/outcome.mjs";
 import { sentenceOfError } from "../log-wording.mjs";
 
 // The digest list's name, which the step's words say.
@@ -174,11 +174,12 @@ function publishDigestList(buildDirectory, { dryRun }) {
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened: the run's record, what became of
- * the digest list in `digestList`, and in `outcomeLines` what the step says
- * about the record, each one line. It throws nothing: everything it could not
- * do comes back in `problems`, including being called without the things it
- * cannot work without.
+ * requests by `now`. Returns what happened, as data: the run's record, in
+ * `outcome` which of the three outcomes it was (`outcome/outcome.mjs`), and
+ * in `digestList` what became of this build's digest list. What the step says
+ * about it is `scripts/cli-carry-assets.mjs`'s. It throws nothing: everything
+ * it could not do comes back in `problems`, including being called without
+ * the things it cannot work without.
  *
  * @param {{
  *   origin?: string,
@@ -199,12 +200,12 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  return { ...record, digestList, outcomeLines: logLinesOf(record, { dryRun }) };
+  return { ...record, outcome: outcomeOf(record), digestList };
 }
 
 /**
  * What one run did: which names it carried and from where, which it left
- * behind and why. Every field `logLinesOf` reads to tell the three outcomes
+ * behind and why. Every field `outcomeOf` reads to tell the three outcomes
  * apart comes from here. It runs in phases — parse the address, read the live
  * page, read its digest list, carry each asset — and each returns what it
  * found, which this merges in the order the phases ran, so the lines come out
@@ -269,7 +270,7 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
 }
 
 /**
- * The record `logLinesOf` reads, from what the phases that ran found: a phase
+ * The record `outcomeOf` and the step's words read, from what the phases that ran found: a phase
  * that never ran found nothing, and `where` is the page read whenever there
  * is one.
  */
@@ -291,7 +292,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * named for what it is (the entry's "Where the address comes from").
  *
  * NEVER PRINT A VALUE THAT DID NOT PARSE — the rule the two refusals here and
- * the counted line `logLinesOf` prints all follow.
+ * the counted line `scripts/cli-carry-assets.mjs` prints all follow.
  *
  * Which population, because the carry prints two and the rules differ. THIS
  * one is the ENVIRONMENT's: `CARRY_ORIGIN`, one value, and carrying a
@@ -302,7 +303,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * `readAssetNames` and the carry loop print unparsed all the time and must:
  * they are how a deploy's log says which reference it refused and why, there
  * may be four hundred of them, and nobody's secret is in them. Their rule is
- * `scripts/log-wording.mjs`'s — bounded by `short`, flattened by `oneLine` —
+ * `scripts/log-wording.mjs`'s — bounded by `shortenForLog`, flattened by `oneLine` —
  * and `could not carry http://[/_astro/x.css: it is not a URL` obeys it
  * rather than breaking this one.
  *

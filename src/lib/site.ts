@@ -4,8 +4,9 @@ import type { WatchState } from "permit-rulebook-data";
 // repository, not about the dataset, and it is the only date on this site that
 // moves without a person (devils-advocate, 2026-09-08).
 import watchStateJson from "permit-rulebook-data/watch/state.json";
-import { escAttr } from "./reason.js";
+import { escapeAttribute } from "./escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
+import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "./traffic-counter.js";
 /**
  * Where this build believes it lives, and where the data behind it lives.
  *
@@ -140,24 +141,6 @@ export const NEW_NEED_URL = `${REPO_DATA}/issues/new?template=new-need.yml`;
 export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
 
 /**
- * The traffic counter's site id.
- *
- * Cloudflare Web Analytics is cookieless and stores nothing about a visitor: it
- * records the page view, the address, the referrer and the country, and nothing
- * a reader answered here — the interview never sends an answer anywhere, and
- * this does not change that (human decision, 2026-09-08). The token is a public
- * site id that identifies the site to Cloudflare, not a secret: it ships inside
- * the page, as Cloudflare's own snippet does.
- */
-export const TRAFFIC_COUNTER_TOKEN = "50d203a6cbed4e3a84ba3629843d6ac9";
-
-/** Where the beacon comes from, named once so a test can allow exactly it. */
-export const TRAFFIC_COUNTER_SCRIPT = "https://static.cloudflareinsights.com/beacon.min.js";
-
-/** Where the beacon reports to — the one other address this site talks to. */
-export const TRAFFIC_COUNTER_REPORTS = "https://cloudflareinsights.com/cdn-cgi/rum";
-
-/**
  * The counter, exactly as Cloudflare issued it. One source, every page: a page
  * that quietly stopped counting would be a number nobody could trust.
  *
@@ -175,8 +158,8 @@ export const TRAFFIC_COUNTER_REPORTS = "https://cloudflareinsights.com/cdn-cgi/r
  * traffic counter may never be in front of the product.
  */
 export const renderTrafficCounterTag = (): string =>
-  `<script type="module" src="${escAttr(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escAttr(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
+  `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
+    escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
 
 /** The dataset licence, linked rather than stated as unlinked text (the mock's
  * P4: a door with no handle). */
@@ -210,20 +193,20 @@ export function headMeta(o: {
 }): string {
   const preview = o.preview ?? `${TAGLINE} ${o.description}`;
   return [
-    `<meta name="description" content="${escAttr(o.description)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:site_name" content="${escAttr(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escAttr(o.title)}">`,
-    `<meta property="og:description" content="${escAttr(preview)}">`,
-    `<meta property="og:type" content="${escAttr(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="description" content="${escapeAttribute(o.description)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
+    `<meta property="og:title" content="${escapeAttribute(o.title)}">`,
+    `<meta property="og:description" content="${escapeAttribute(preview)}">`,
+    `<meta property="og:type" content="${escapeAttribute(o.kind ?? "website")}">`,
+    `<meta property="og:url" content="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(o.title)}">`,
-    `<meta name="twitter:description" content="${escAttr(preview)}">`,
-    `<meta name="twitter:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="twitter:title" content="${escapeAttribute(o.title)}">`,
+    `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
+    `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
   ].join(String.fromCharCode(10));
 }
 

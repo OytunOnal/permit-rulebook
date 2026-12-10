@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { FIRST_PAINT_SCRIPT } from "../../first-paint.js";
 import { MENU_SCRIPT } from "../body/menu-script.js";
 import { COPY_SCRIPT } from "../../clipboard.js";
-import { escAttr } from "../../reason.js";
-import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../site.js";
+import { escapeAttribute } from "../../escape-html.js";
+import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../traffic-counter.js";
 
 /**
  * The content-security policy every page carries, as a meta element.
@@ -62,5 +62,5 @@ export function contentSecurityPolicy(inlineScripts: string[] = INLINE_SCRIPTS):
     // Nothing on this site submits anything anywhere.
     "form-action 'none'",
   ].join("; ");
-  return `<meta http-equiv="Content-Security-Policy" content="${escAttr(policy)}">`;
+  return `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">`;
 }

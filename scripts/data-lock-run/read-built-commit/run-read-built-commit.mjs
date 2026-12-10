@@ -11,11 +11,15 @@ import { cloneHeadAndVersionOf, CLONE_HEAD_REFUSAL, isDatasetVersion, LockRefusa
 import { RUN_REFUSAL_CONTEXTS } from "../refusal/run-refusals.mjs";
 import { readBuiltCommitOptionsOf, readBuiltCommitReportOf } from "./cli-read-built-commit.mjs";
 
-/** Why the build's read is refused; a reason names the rule, never a value, which is the data's or the step's text. */
+/**
+ * Why the build's read is refused, each a code: no `DATA_DIR` folder, a HEAD
+ * not 40 hex, no YYYY.MM.DD dataset version in the data. A reason names the
+ * rule, never a value, which is the data's or the step's text.
+ */
 export const READ_BUILT_COMMIT_REFUSALS = Object.freeze({
-  dataDir: "DATA_DIR names no folder, so the data clone the build checked out cannot be read",
+  dataDir: "no-data-dir",
   head: CLONE_HEAD_REFUSAL,
-  datasetVersion: "the data names no YYYY.MM.DD dataset version",
+  datasetVersion: "data-names-no-dataset-version",
 });
 
 /** The data clone's commit and dataset version, read on the process's environment, as its report; it takes no arguments. */

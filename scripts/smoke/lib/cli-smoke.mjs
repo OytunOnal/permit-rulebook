@@ -1,11 +1,11 @@
 // @level presentation
 /**
  * The smoke command's arguments and report: `--dev` or `--dist` as the
- * surfaces `smoke` in `smoke.mjs` walks, and the page loads it returns as
+ * surfaces `smokeAgainst` in `run-smoke.mjs` walks, and the page loads it returns as
  * lines and an exit code, or its refusal to walk as one error line. Every
  * word of the report is here: each page's name and each reason's sentence,
  * from the names `smoke-reasons.mjs` declares.
- * It reads, runs and prints nothing; `main-smoke.mjs` prints what it returns.
+ * It reads, runs and prints nothing; `scripts/main-smoke.mjs` prints what it returns.
  */
 import { PAGE_LOAD_KINDS, SMOKE_REASONS } from "./smoke-reasons.mjs";
 

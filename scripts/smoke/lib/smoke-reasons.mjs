@@ -1,7 +1,7 @@
 // @level domain
 /**
  * The names smoke's report is made of, declared once: every reason a page
- * load fails with or smoke refuses to walk with, and every kind of page load. `smoke.mjs` judges with them
+ * load fails with or smoke refuses to walk with, and every kind of page load. `run-smoke.mjs` judges with them
  * and `cli-smoke.mjs` words them; neither imports the other.
  *
  * A failure is `{ reason, ...the values its words need }`; the values a
