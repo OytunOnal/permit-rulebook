@@ -50,6 +50,7 @@ export function readCpuSlowdown() {
 /**
  * Launches headless Chrome on a fresh profile and returns it once it reports
  * its DevTools endpoint: the process, its profile folder, and the endpoint.
+ * A Chrome that reports none is closed, its profile with it, before the throw.
  *
  * Scrollbars are hidden unless the caller asks for them: a measurement of
  * the page's shape wants the layout, not the platform's chrome around it.
@@ -63,8 +64,13 @@ export async function launchChrome({ scrollbars }) {
     "--headless=new", "--disable-gpu", ...(scrollbars ? [] : ["--hide-scrollbars"]), "--no-first-run",
     "--remote-debugging-port=0", `--user-data-dir=${userDataDir}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
-  const devToolsUrl = await readDevToolsUrl(browser);
-  return { browser, userDataDir, devToolsUrl };
+  try {
+    const devToolsUrl = await readDevToolsUrl(browser);
+    return { browser, userDataDir, devToolsUrl };
+  } catch (error) {
+    closeChrome({ browser, userDataDir });
+    throw error;
+  }
 }
 
 /** The DevTools endpoint Chrome prints on its error stream once it listens. */
