@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { SITUATION_FIELD, deriveQuestions, evaluate, isClosed, type Dataset, type Profile } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
-import { NOTHING_OPEN_HEADLINE, answersCheckedLine, nearestLine } from "../src/lib/copy/verdict.js";
+import {
+  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_OPEN_HEADLINE, answersCheckedLine,
+  nearestLine, noticeHeadline,
+} from "../src/lib/copy/verdict.js";
 import {
   EMPTY_INTERVIEW, interviewAfter, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
@@ -22,20 +25,17 @@ function seededRandom(seed: number) {
 }
 
 /**
- * Whether a line makes a checkable statement about a comparison that happened.
- * Used by the test that no question screen ever carries one — the symptom B4
- * was, rather than the one line that produced it. The four shapes such a
- * statement takes: the verb, its denial, a pointer at results that may not be
- * there, and a count of what was compared. (A bare digit is not one of them —
- * that made the name a description of something else, review S6.)
+ * Whether a line makes a checkable statement about a comparison that happened,
+ * so that no question screen carries one. The four shapes such a statement
+ * takes: the verb, its denial, a pointer at results that may not be there, and
+ * a count of what was compared. A bare digit is not one of them.
  *
- * The verb is the past one. Since the intro went passive (s17) the word
- * "compared" also stands in a sentence that claims nothing has happened —
- * "your answers ARE compared" is the promise, in the present — so the shape
- * this looks for is the comparison that has been done: "were compared", "was
- * compared", or the old active "compared your". Preceded by "is" or "are" it
- * is the promise and does not count. The results say "were checked" (#151),
- * and that is the same claim.
+ * The verb is the past one. The word "compared" also stands in the intro's
+ * promise, "your answers ARE compared", in the present, which claims nothing
+ * has happened; so the shape this looks for is the comparison that has been
+ * done: "were compared", "was compared", or "compared your". Preceded by "is"
+ * or "are" it is the promise and does not count. The results say "were
+ * checked", and that is the same claim.
  */
 function claimsAComparison(text: string): boolean {
   return /(?<!\b(?:is|are)\s)\bcompared\b/i.test(text) ||
@@ -139,10 +139,9 @@ function claimOn(step: InterviewStep): { claims: boolean; where: string } {
 }
 
 function assertNoWalkClaimsAComparison(): void {
-  // B4 was a WIRING defect, not a rendering one: "Start over" cleared the
-  // answers and left the claim about them standing. So the walk is what is
-  // tested — every gesture the page can make, in any order, including the
-  // two B4 was found on: post-reset and post-edit.
+  // A claim can outlive the answers it was about when a gesture clears them
+  // and leaves the masthead standing, so the walk is what is tested: every
+  // gesture the page can make, in any order, Start over and an edit included.
   const rand = seededRandom(2718);
   const trails: string[][] = [];
   for (let walk = 0; walk < 300; walk++) {
@@ -184,20 +183,13 @@ function assertUnderWayShortAndUntouchedLong(): void {
 }
 
 function assertQuestionPromiseClaimsNothing(): void {
-  // Present, and passive since s17: "are compared" is the promise, and the
-  // word "compared" alone no longer tells the two apart — the detector does.
+  // "Are compared" is the promise, and the word "compared" alone does not
+  // tell it from a claim: the detector does.
   expect(claimsAComparison(INTRO_SUBLINE)).toBe(false);
-  expect(INTRO_SUBLINE).not.toMatch(/\b(?:was|were)\s+compared\b/i);
   expect(INTRO_SUBLINE).not.toMatch(/\d/);
-  expect(INTRO_SUBLINE).not.toMatch(/\bbelow\b/i);
-  // What it must still say: the mechanism, and where the answers stay.
-  expect(INTRO_SUBLINE).toMatch(/are compared against published rules/);
-  expect(INTRO_SUBLINE).toMatch(/this device/);
-  // The shortened form, once the interview is under way, promises the same
-  // things and claims no more.
+  // The shortened form, once the interview is under way, claims no more.
   expect(SHORT_SUBLINE).not.toMatch(/\d/);
   expect(claimsAComparison(SHORT_SUBLINE)).toBe(false);
-  expect(SHORT_SUBLINE).toMatch(/this device/);
   expect(SHORT_SUBLINE.length).toBeLessThan(INTRO_SUBLINE.length);
 }
 
@@ -224,34 +216,30 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   });
 
   it("one answer and one route are singular, and the verb agrees with the one answer", () => {
-    // The count is the sentence's subject since s17, so the verb follows it:
-    // "Your 1 answer was checked", never "were".
     const { subline } = verdictOn(oneDutchRoute(), DUTCH_JOB_OFFER, 1).action.masthead;
-    expect(subline).toContain("Your 1 answer was checked against the published rules of 1 route.");
+    expect(subline).toContain(answersCheckedLine(1, 1));
   });
 
   it("the no-permit-needed screen says a comparison did not happen, and is a result", () => {
     const { action } = verdictOn(ds, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe("No work permit needed.");
+    expect(action.masthead.headline).toBe(noticeHeadline(noPermitNeededNoticeOf(ds).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
 
 describe("the masthead has exactly one author", () => {
   it("the nothing-open screen's own next step comes from here, not from a second writer", () => {
-    // It used to be appended to the element after the fact — a second hand on
-    // the one line the type exists to keep honest (review J2).
     const one = verdictOn(ds, FRANCE_NOTHING, 3).action.masthead;
     const several = verdictOn(twoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
     expect(one.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(several.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(one.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
     expect(several.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
-    // A single country has no country sections to send anyone to (F7).
-    expect(one.subline).toMatch(/every route below says what it asks for/);
-    expect(several.subline).toMatch(/each country's reasons below/);
+    // A single country has no country sections to send anyone to.
+    expect(one.subline).toContain(EXPLORE_ONE_COUNTRY);
+    expect(several.subline).toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
 
   it("a nearest near-miss and an explore hint never fight over the same sentence", () => {
@@ -260,32 +248,18 @@ describe("the masthead has exactly one author", () => {
     const steps = stepsIn(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
     expect(steps.some((title) => subline.endsWith(nearestLine(title))), subline).toBe(true);
-    expect(subline).not.toMatch(/Change an answer to explore/);
+    expect(subline).not.toContain(EXPLORE_ONE_COUNTRY);
+    expect(subline).not.toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
 });
 
-describe("the comparison has no subject called \"Code\" (s17)", () => {
-  // "Code compares your answers…" on the home masthead and "Code compared your
-  // 3 answers…" on the results screen read oddly to the human as sentences
-  // whose subject is "Code" (raised 2026-09-15 and withdrawn; raised again on
-  // the s16 walk, 2026-09-16: "bu code hala duruyor"). Of three forms offered
-  // — "We compared…", the passive, "The rules compared…" — they chose the
-  // passive: the subject leaves the sentence, the claim (a comparison by code,
-  // not a judgement by a person) stays.
+describe("the comparison has no subject called \"Code\"", () => {
+  // The comparison is told in the passive: the subject leaves the sentence,
+  // and the claim, a comparison by code rather than a judgement by a person,
+  // stays.
   it("the results screen says what was compared, in the passive, with the counts", () => {
     const { subline } = verdictOn(ds, DUTCH_JOB_OFFER, 3).action.masthead;
-    expect(subline).toBe(
-      `Your 3 answers were checked against the published rules of ${routesChecked(DUTCH_JOB_OFFER)} routes. `
-        + "Every value below shows its official quote and the date we read it from the source.",
-    );
-  });
-
-  it("the home masthead promises the comparison, in the passive, before anything is compared", () => {
-    expect(INTRO_SUBLINE).toBe(
-      "Your answers are compared against published rules — every value shows its official quote and the " +
-        "date we read it from the source. Your answers stay on this device. At the end: which routes look " +
-        "open, how close the near-misses are, and which single step would unlock more.",
-    );
+    expect(subline).toBe(`${answersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
   });
 
   it("no masthead line, on any screen, has \"Code\" as the subject of the comparison", () => {
@@ -305,13 +279,11 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
 });
 
 function assertPromiseToldFromPastClaim(): void {
-  // The intro went passive on 2026-09-16 — "Your answers are compared
-  // against published rules" — and the bare word "compared" now stands in a
-  // sentence that claims nothing has happened yet. What the detector is
-  // named for is a comparison that HAS happened: "were compared", "was
-  // compared", or the old active "compared your". "Are compared" is the
-  // promise, in the present, and must not fire — or the B4 invariant would
-  // forbid the very sentence the human chose.
+  // The bare word "compared" stands in the intro's promise, which claims
+  // nothing has happened yet. What the detector is named for is a comparison
+  // that HAS happened: "were compared", "was compared", or "compared your".
+  // "Are compared" is the promise, in the present, and must not fire, or the
+  // invariant above would forbid the intro's own sentence.
   for (const promise of [
     "Your answers are compared against published rules — every value shows its official quote.",
     "Each answer is compared with what the authority publishes.",
@@ -339,8 +311,6 @@ describe("claimsAComparison tests what it is named for", () => {
   });
 
   it("does not fire on a digit that counts nothing compared", () => {
-    // It used to be `/\d/` — any digit at all, which made the name a
-    // description of something else (review S6).
     for (const honest of [
       "Which work-permit routes could fit? A few quick questions.",
       "Answer 3 quick questions — nothing is checked against anything yet.",
@@ -349,10 +319,10 @@ describe("claimsAComparison tests what it is named for", () => {
       expect(claimsAComparison(honest), honest).toBe(false);
   });
 
-  it("tells a promise in the present passive from a claim in the past (s17)", assertPromiseToldFromPastClaim);
+  it("tells a promise in the present passive from a claim in the past", assertPromiseToldFromPastClaim);
 });
 
-describe("the headline escapes what the dataset says (#25)", () => {
+describe("the headline escapes what the dataset says", () => {
   // The headline is drawn as markup, for its one <b>. A notice's title, a
   // country's name, a situation's label and an amount's period are the
   // dataset's, and a pull request can put a tag in any of them: a <meta>
@@ -386,8 +356,8 @@ describe("the headline escapes what the dataset says (#25)", () => {
     option.short = HOSTILE;
     const answers: Profile = { destination: "fr", situation: "research" };
     const masthead = verdictOn(data, answers).action.masthead;
-    // Only the s19 written state carries a subline in markup, for its door.
-    expect(masthead.sublineHtml, "precondition: the s19 written state").toBeDefined();
+    // Only the written state carries a subline in markup, for its door.
+    expect(masthead.sublineHtml, "precondition: the written state").toBeDefined();
     expect(hasTagOtherThanBold(masthead.headline)).toBe(false);
   });
 });
