@@ -540,6 +540,7 @@
   "src/lib/slug.ts": "presentation",
   "src/lib/social-card.ts": "presentation",
   "src/lib/tap.ts": "presentation",
+  "src/lib/traffic-counter.ts": "domain",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/path-line.ts": "presentation",
@@ -726,6 +727,11 @@
   {
    "from": "scripts/browser/walk/open-browser/open-browser.mjs",
    "to": "scripts/browser/walk/walk-log/walk-log.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/browser/walk/traffic-counter/traffic-counter.mjs",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -1985,7 +1991,7 @@
   },
   {
    "from": "src/lib/frame/head/csp.ts",
-   "to": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -2706,6 +2712,11 @@
   {
    "from": "src/lib/site.ts",
    "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -4270,7 +4281,7 @@
   },
   {
    "from": "tests/csp.test.ts",
-   "to": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -7940,6 +7951,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "src/lib/traffic-counter.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -9516,7 +9532,12 @@
     "exported": true
    },
    {
-    "name": "short",
+    "name": "MAX_LOGGED_LENGTH",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "shortenForLog",
     "kind": "fn",
     "exported": true
    },
@@ -12672,21 +12693,6 @@
     "exported": true
    },
    {
-    "name": "TRAFFIC_COUNTER_TOKEN",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "TRAFFIC_COUNTER_SCRIPT",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "TRAFFIC_COUNTER_REPORTS",
-    "kind": "const",
-    "exported": true
-   },
-   {
     "name": "renderTrafficCounterTag",
     "kind": "fn",
     "exported": true
@@ -12889,6 +12895,23 @@
    {
     "name": "tapInline",
     "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/traffic-counter.ts": [
+   {
+    "name": "TRAFFIC_COUNTER_TOKEN",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "TRAFFIC_COUNTER_SCRIPT",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "TRAFFIC_COUNTER_REPORTS",
+    "kind": "const",
     "exported": true
    }
   ],
@@ -13095,6 +13118,7 @@
   "src/lib/slug.ts",
   "src/lib/social-card.ts",
   "src/lib/tap.ts",
+  "src/lib/traffic-counter.ts",
   "src/pages/404.astro",
   "src/pages/[country]/[route].astro",
   "src/pages/[country]/[route].json.ts",
@@ -13109,5 +13133,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "9ca452e2f341817b8a98f54be305f3f9737a4e4dd2e3f894597abe5a06551f72"
+ "digest": "ecfda7554929d24e5c7a5573f3a92125104269d19a2562d5a311b71fa5b40ca6"
 }

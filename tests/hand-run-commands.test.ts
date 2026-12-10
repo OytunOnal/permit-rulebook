@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromePath } from "../scripts/browser/browser.mjs";
 import { dataClonePath, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
-import { SUBCOMMAND_NAMES } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { reasonWordsOf, SUBCOMMAND_NAMES } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } from "./throwaway-folder.js";
@@ -131,7 +131,7 @@ describe("npm run data:pin", () => {
       writeFileSync(lock, lockText);
       const run = await nodeRun([...scriptArgumentsOf("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
       expect(run.status, run.out).not.toBe(0);
-      expect(run.out, "the refusal does not say why").toContain(PIN_REFUSALS.datasetVersion);
+      expect(run.out, "the refusal does not say why").toContain(reasonWordsOf(PIN_REFUSALS.datasetVersion));
       expect(run.out, "the refusal prints the value it refused").not.toContain(malformed);
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
     }));

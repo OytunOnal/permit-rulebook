@@ -75,7 +75,7 @@ describe("the carrier cannot fail the deploy", () => {
     // string, not the page's, bounded by nothing but Node's header limit and
     // reachable up to twenty times in one run. `oneLine` means it cannot forge
     // a workflow command, so the whole of the cost would be a deploy log
-    // nobody can read — which is exactly what `short` exists to stop.
+    // nobody can read — which is exactly what `shortenForLog` exists to stop.
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     // The body is the real one, so the refusal turns on the type alone.
     answers[`/_astro/${CSS_NAME}`] = { type: `x-${"a".repeat(6000)}`, body: CSS };
