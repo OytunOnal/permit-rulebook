@@ -32,14 +32,14 @@
       "count": 2
     }
   },
-  "scripts/dev-server.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "scripts/render-assets.mjs": {
     "roadkeeper/constant-reason": {
       "count": 3
+    }
+  },
+  "scripts/smoke/lib/dev-server.mjs": {
+    "roadkeeper/constant-reason": {
+      "count": 2
     }
   },
   "src/lib/copy/country-page.ts": {

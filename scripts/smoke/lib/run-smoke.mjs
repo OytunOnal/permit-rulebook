@@ -28,14 +28,14 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PHONE, walkSite } from "./browser/browser.mjs";
+import { PHONE, walkSite } from "../../browser/browser.mjs";
 import { startDev } from "./dev-server.mjs";
-import { InterviewPage } from "./interview-page/interview-page.mjs";
-import { readInPage } from "./read-in-page.mjs";
-import { siteBase } from "./site-base.mjs";
+import { InterviewPage } from "../../interview-page/interview-page.mjs";
+import { readInPage } from "../../read-in-page.mjs";
+import { siteBase } from "../../site-base.mjs";
 import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./smoke-reasons.mjs";
 
-const dist = join(fileURLToPath(new URL("..", import.meta.url)), "dist");
+const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
 // The four functions below run in the page, not here: `readInPage` carries
 // their source text into it, so each reads nothing from this module.

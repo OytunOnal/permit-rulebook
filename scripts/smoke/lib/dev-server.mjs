@@ -4,8 +4,8 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { childEnv } from "./child-env.mjs";
-import { at, siteBase } from "./site-base.mjs";
+import { childEnv } from "../../child-env.mjs";
+import { at, siteBase } from "../../site-base.mjs";
 
 /**
  * `astro dev`, owned by this process and proved before it is used.
@@ -32,7 +32,7 @@ import { at, siteBase } from "./site-base.mjs";
  * 2026-09-07). There is no reuse path any more: we start our own or we fail.
  */
 
-const SITE_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SITE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const ASTRO_BIN = join(SITE_ROOT, "node_modules", "astro", "bin", "astro.mjs");
 
 /** A port nothing is listening on, chosen by the OS. */
