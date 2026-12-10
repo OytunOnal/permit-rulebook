@@ -4418,6 +4418,11 @@
   },
   {
    "from": "tests/card.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
    "to": "tests/route-of.ts",
    "kind": "dependency"
   },
@@ -13768,5 +13773,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ace152e210587df3ad39d6ec792cf46d7e73ba02c5d20651362dc19e7ea20dcc"
+ "digest": "182f5c370b6954ce69966ab7afcf00427a795df4367fcf521aea359a4842392c"
 }
