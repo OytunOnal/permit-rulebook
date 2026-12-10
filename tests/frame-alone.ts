@@ -49,7 +49,7 @@ export const styleIn = (html: string): string => partOf(html, "<style>", "</styl
  * once: the frame's sheet and each of the three pages' own rules, for a case
  * about what those pages draw between them.
  */
-export function stringPagesSheet(dataset: Dataset): string {
+export function collectPagesRules(dataset: Dataset): string {
   const pages = [routePage(dataset, routeAddresses(dataset)[0]!), countryPages(dataset)[0]!, dataPage(dataset)];
   return [...new Set(pages.flatMap((page) => styleIn(page.html).split("\n")))].join("\n");
 }
