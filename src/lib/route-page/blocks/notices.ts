@@ -2,7 +2,7 @@
 import { noticeSources, type Notice } from "permit-rulebook-data";
 import { type Glossary, glossed } from "../../gloss.js";
 import { glossedLearnLinkText, linkLabelOf, quoteLineHtml } from "../../quote.js";
-import { esc, escAttr } from "../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
 
 /**
@@ -21,12 +21,12 @@ export function noticeSection(notice: Notice, seen: Glossary): string {
   // the page explains a token on its first use.
   const nextLabel = (): string => (notice.learn ? glossedLearnLinkText(notice.learn, seen) : linkLabelOf(nextUrl));
   return `
-  <section class="notice-block ${escAttr(notice.kind)}" aria-labelledby="notice-${escAttr(notice.id)}">
-    <h2 id="notice-${escAttr(notice.id)}">${esc(glossed(notice.title, seen))}</h2>
-    <p class="plain">${esc(glossed(notice.body, seen))}</p>${
+  <section class="notice-block ${escapeAttribute(notice.kind)}" aria-labelledby="notice-${escapeAttribute(notice.id)}">
+    <h2 id="notice-${escapeAttribute(notice.id)}">${escapeHtml(glossed(notice.title, seen))}</h2>
+    <p class="plain">${escapeHtml(glossed(notice.body, seen))}</p>${
     noticeSources(notice).map((value) => `
       ${quoteLineHtml(value, {}, seen)}`).join("")}
-    <p class="notice-next"><a ${tapInline()} href="${escAttr(nextUrl)}" target="_blank" rel="noopener">${
-    esc(nextLabel())} &#8599;</a></p>
+    <p class="notice-next"><a ${tapInline()} href="${escapeAttribute(nextUrl)}" target="_blank" rel="noopener">${
+    escapeHtml(nextLabel())} &#8599;</a></p>
   </section>`;
 }

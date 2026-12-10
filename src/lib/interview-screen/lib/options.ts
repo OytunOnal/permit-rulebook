@@ -3,7 +3,7 @@ import { optionMeans, type Question } from "permit-rulebook-data";
 import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../../copy/interview.js";
 import { countrySearchHtml } from "../../country-search/country-search.js";
 import { type Glossary, glossed } from "../../gloss.js";
-import { esc, escAttr, sentenceWithLinkHtml } from "../../reason.js";
+import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
 // Which situation answers a country's scored routes take, and the quoted
@@ -46,11 +46,11 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
               // described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it (re-score polish).
               const mark = markUnder(dataset, { field: question.field, value: option.value }, answers);
-              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escAttr(option.value)}"${
-                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escAttr(option.value)}"` : ""}><span class="opt-label">${esc(option.label)}${
+              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(option.value)}"${
+                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
-                means ? `<small class="opt-means">${esc(glossed(means, glossary))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escAttr(option.value)}" data-for="${escAttr(option.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
+                means ? `<small class="opt-means">${escapeHtml(glossed(means, glossary))}</small>` : ""}</button>${
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
@@ -58,7 +58,7 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
 export function notScoredMarkHtml(mark: NotScoredMark): string {
-  if (!mark.quoted) return esc(notCheckedLine(mark.country));
+  if (!mark.quoted) return escapeHtml(notCheckedLine(mark.country));
   const { country, route } = mark.quoted;
   return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
 }

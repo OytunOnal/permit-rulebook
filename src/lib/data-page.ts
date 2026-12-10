@@ -3,7 +3,7 @@ import {
   phraseOf, countryVocabulary, unreadClause,
   type Country, type Dataset, type WatchState,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import {
   CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,
@@ -74,12 +74,12 @@ function dataMastheadHtml(context: DataPageContext): string {
   const { facts: { counts, readRange } } = context;
   return `<div class="masthead-with-stamps">
     <div>
-      <h1>${esc(DATA_HEADLINE)} <em>${esc(TAGLINE)}</em></h1>
-      <p class="lede">${esc(dataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
+      <h1>${escapeHtml(DATA_HEADLINE)} <em>${escapeHtml(TAGLINE)}</em></h1>
+      <p class="lede">${escapeHtml(dataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
     // The last words are the door, in the page's inline link style: the lede
     // is prose, so `tap` and not the button's `tap-min` (human's walk of the
     // s16 preview, 2026-09-16).
-    dataLedeClose(`<a class="tap" href="${escAttr(url(FEEDBACK_PATH))}">${esc(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
+    dataLedeClose(`<a class="tap" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
     </div>
     ${rulesRead(readRange.newest)}
   </div>`;
@@ -87,7 +87,7 @@ function dataMastheadHtml(context: DataPageContext): string {
 
 /** One fact that is a day: its term, and the day marked up as a date. */
 const dayFactHtml = (term: string, day: string): string =>
-  `<div><dt>${esc(term)}</dt><dd><time datetime="${escAttr(day)}">${esc(day)}</time></dd></div>`;
+  `<div><dt>${escapeHtml(term)}</dt><dd><time datetime="${escapeAttribute(day)}">${escapeHtml(day)}</time></dd></div>`;
 
 /**
  * The dataset's dates: its version, its schema, the newest value changed, and
@@ -110,7 +110,7 @@ function datesFactsHtml(dataset: Dataset, facts: DatasetFacts): string {
   const { newestValueChanged: changed, watchRun: { lastRun } } = facts;
   return `<dl class="facts facts-dates">
         ${dayFactHtml(DATASET_VERSION, datasetDay(dataset.dataset_version))}
-        <div><dt>${esc(SCHEMA_VERSION)}</dt><dd>${esc(dataset.schema_version)}</dd></div>
+        <div><dt>${escapeHtml(SCHEMA_VERSION)}</dt><dd>${escapeHtml(dataset.schema_version)}</dd></div>
         ${dayFactHtml(NEWEST_VALUE_CHANGED, changed)}${
     // The run, stated as its own fact beside the one it is not — and taken
     // from the same `lastRun` the sentence below prints, so no render can show
@@ -127,14 +127,14 @@ function holdsSectionHtml(context: DataPageContext): string {
   const { dataset, facts } = context;
   const { counts } = facts;
   return `<section class="answer" aria-labelledby="holds-h">
-      <h2 class="label" id="holds-h">${esc(HOLDS_HEADING)}</h2>
+      <h2 class="label" id="holds-h">${escapeHtml(HOLDS_HEADING)}</h2>
       ${datesFactsHtml(dataset, facts)}
       <dl class="facts facts-counts">
-        <div><dt>${esc(QUOTED_VALUES)}</dt><dd>${esc(quotedValuesCount(counts.quotedValues))}</dd></div>
-        <div><dt>${esc(SENTENCES_OF_OURS)}</dt><dd>${counts.prose.ours}, ${esc(PROSE_OURS_TAIL)}</dd></div>
+        <div><dt>${escapeHtml(QUOTED_VALUES)}</dt><dd>${escapeHtml(quotedValuesCount(counts.quotedValues))}</dd></div>
+        <div><dt>${escapeHtml(SENTENCES_OF_OURS)}</dt><dd>${counts.prose.ours}, ${escapeHtml(PROSE_OURS_TAIL)}</dd></div>
       </dl>
       <dl class="facts facts-wide">
-        <div><dt>${esc(ROUTES_TERM)}</dt><dd>${esc(routesCount(counts.scored, counts.quotedOnly, counts.countries))}</dd></div>
+        <div><dt>${escapeHtml(ROUTES_TERM)}</dt><dd>${escapeHtml(routesCount(counts.scored, counts.quotedOnly, counts.countries))}</dd></div>
       </dl>
     </section>`;
 }
@@ -143,17 +143,17 @@ function holdsSectionHtml(context: DataPageContext): string {
 function dailyCheckHtml(run: WatchRun): string {
   const { lastRun } = run;
   const clause = unreadClause(run.unread);
-  return `${esc(DAILY_CHECK_CLAIM)}${
-    lastRun ? ` — ${esc(LAST_RUN)} <b><time datetime="${escAttr(lastRun)}">${esc(lastRun)}</time></b>` : ""
+  return `${escapeHtml(DAILY_CHECK_CLAIM)}${
+    lastRun ? ` — ${escapeHtml(LAST_RUN)} <b><time datetime="${escapeAttribute(lastRun)}">${escapeHtml(lastRun)}</time></b>` : ""
   }.${
     // The exception, on the day there is one and on no other. The claim was
     // true of 42 sources and false of two for five days in September, and the
     // two backed values on live pages (s11). The date it names is the
     // sources', so it is marked up like every other date on the site — which
     // is why the clause hands it over apart from its words.
-    clause ? ` ${esc(clause.before)}<b><time datetime="${escAttr(clause.since)}">${
-      esc(clause.since)}</time></b>${esc(clause.after)}` : ""
-  } ${esc(FRESHNESS_HUMAN_HAND)}`;
+    clause ? ` ${escapeHtml(clause.before)}<b><time datetime="${escapeAttribute(clause.since)}">${
+      escapeHtml(clause.since)}</time></b>${escapeHtml(clause.after)}` : ""
+  } ${escapeHtml(FRESHNESS_HUMAN_HAND)}`;
 }
 
 /** What checks the dataset: the four gates, the counter, the translation policy and the daily check. */
@@ -161,17 +161,17 @@ function checksSectionHtml(context: DataPageContext): string {
   const { facts } = context;
   const { prose } = facts.counts;
   return `<section class="rules" aria-labelledby="checks-h">
-      <h2 class="label" id="checks-h">${esc(CHECKS_HEADING)}</h2>
-      <p>${esc(GATES_LEAD)}</p>
+      <h2 class="label" id="checks-h">${escapeHtml(CHECKS_HEADING)}</h2>
+      <p>${escapeHtml(GATES_LEAD)}</p>
       <ul class="checks">
-        <li><b>${esc(SCHEMA_VALIDATION)}</b> — ${esc(SCHEMA_VALIDATION_LINE)}</li>
-        <li><b>${esc(QUOTE_FIDELITY)}</b> — ${esc(QUOTE_FIDELITY_LINE)}</li>
-        <li><b>${esc(WATCH_COVERAGE)}</b> — ${esc(WATCH_COVERAGE_LINE)}</li>
-        <li><b>${esc(PROSE_PROVENANCE)}</b> — ${
-    esc(proseProvenanceLine(proseProvenanceCounts(prose.with_provenance, prose.ours, prose.declared_unsourced)))}</li>
+        <li><b>${escapeHtml(SCHEMA_VALIDATION)}</b> — ${escapeHtml(SCHEMA_VALIDATION_LINE)}</li>
+        <li><b>${escapeHtml(QUOTE_FIDELITY)}</b> — ${escapeHtml(QUOTE_FIDELITY_LINE)}</li>
+        <li><b>${escapeHtml(WATCH_COVERAGE)}</b> — ${escapeHtml(WATCH_COVERAGE_LINE)}</li>
+        <li><b>${escapeHtml(PROSE_PROVENANCE)}</b> — ${
+    escapeHtml(proseProvenanceLine(proseProvenanceCounts(prose.with_provenance, prose.ours, prose.declared_unsourced)))}</li>
       </ul>
-      <p class="lede">${esc(TRAFFIC_COUNTER_NOTE)}</p>
-      <p class="lede">${esc(TRANSLATION_POLICY)}</p>
+      <p class="lede">${escapeHtml(TRAFFIC_COUNTER_NOTE)}</p>
+      <p class="lede">${escapeHtml(TRANSLATION_POLICY)}</p>
       <p class="lede">${dailyCheckHtml(facts.watchRun)}</p>
     </section>`;
 }
@@ -179,10 +179,10 @@ function checksSectionHtml(context: DataPageContext): string {
 /** One country's routes, each as its own JSON with its route page's stamp. */
 function countryJsonLinksHtml(facts: DatasetFacts, country: Country): string {
   return `
-      <nav class="jsonlinks" aria-label="${escAttr(countryAsJsonLabel(phraseOf(country.code)))}">
-        <b class="label">${esc(phraseOf(country.code))}</b>${country.routes.map((route) => `
-        <a class="tap-min" href="${escAttr(url(routeJsonPath(country, route)))}">${esc(route.name)}<small>${
-    esc(readOn(routeFactsOf(facts, route).stamp))}</small></a>`).join("")}
+      <nav class="jsonlinks" aria-label="${escapeAttribute(countryAsJsonLabel(phraseOf(country.code)))}">
+        <b class="label">${escapeHtml(phraseOf(country.code))}</b>${country.routes.map((route) => `
+        <a class="tap-min" href="${escapeAttribute(url(routeJsonPath(country, route)))}">${escapeHtml(route.name)}<small>${
+    escapeHtml(readOn(routeFactsOf(facts, route).stamp))}</small></a>`).join("")}
       </nav>`;
 }
 
@@ -190,14 +190,14 @@ function countryJsonLinksHtml(facts: DatasetFacts, country: Country): string {
 function takeSectionHtml(context: DataPageContext): string {
   const { dataset, facts } = context;
   return `<section class="data" aria-labelledby="take-h">
-      <h2 class="label" id="take-h">${esc(TAKE_HEADING)}</h2>
-      <nav aria-label="${escAttr(DOWNLOADS_LABEL)}">
-        <a class="tap-min" href="${escAttr(url(DATASET_JSON_PATH))}">${esc(WHOLE_DATASET_AS_JSON)}</a>
-        <a class="tap-min" href="${escAttr(url(COUNTRIES_JSON_PATH))}">${esc(COUNTRIES_JSON_LINK)}</a>
-        <a class="tap-min" href="${escAttr(REPO_DATA)}" target="_blank" rel="noopener">${esc(DATASET_ON_GITHUB)}</a>
-        <a class="tap-min" href="${escAttr(url(FEEDBACK_PATH))}">${esc(WRONG_DOOR_LABEL)}</a>
+      <h2 class="label" id="take-h">${escapeHtml(TAKE_HEADING)}</h2>
+      <nav aria-label="${escapeAttribute(DOWNLOADS_LABEL)}">
+        <a class="tap-min" href="${escapeAttribute(url(DATASET_JSON_PATH))}">${escapeHtml(WHOLE_DATASET_AS_JSON)}</a>
+        <a class="tap-min" href="${escapeAttribute(url(COUNTRIES_JSON_PATH))}">${escapeHtml(COUNTRIES_JSON_LINK)}</a>
+        <a class="tap-min" href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
+        <a class="tap-min" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
       </nav>
-      <p class="lede">${esc(reuseUnder(DATA_LICENCE_FULL))} ${esc(SERVED_ON_ITS_OWN)}</p>
+      <p class="lede">${escapeHtml(reuseUnder(DATA_LICENCE_FULL))} ${escapeHtml(SERVED_ON_ITS_OWN)}</p>
       ${dataset.countries.map((country) => countryJsonLinksHtml(facts, country)).join("")}
     </section>`;
 }
@@ -252,14 +252,14 @@ export function statusAlias(dataset: Dataset, state: WatchState = watchState): D
   const title = STATUS_ALIAS_TITLE;
   const content = `<header class="masthead masthead-with-stamps">
     <div>
-      <h1>${movedHeadingHtml(`<a class="tap" href="${escAttr(target)}">${esc(THE_DATA)}</a>`)} <em>${esc(TAGLINE)}</em></h1>
-      <p class="lede">${esc(STATUS_ALIAS_LEDE)}</p>
+      <h1>${movedHeadingHtml(`<a class="tap" href="${escapeAttribute(target)}">${escapeHtml(THE_DATA)}</a>`)} <em>${escapeHtml(TAGLINE)}</em></h1>
+      <p class="lede">${escapeHtml(STATUS_ALIAS_LEDE)}</p>
     </div>
     ${rulesRead(facts.readRange.newest)}
   </header>`;
   const headTags = [
-    `<meta http-equiv="refresh" content="0; url=${escAttr(target)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(DATA_PATH))}">`,
+    `<meta http-equiv="refresh" content="0; url=${escapeAttribute(target)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(DATA_PATH))}">`,
     '<meta name="robots" content="noindex, follow">',
   ];
   return {

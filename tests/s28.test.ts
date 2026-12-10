@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
 import { glossed } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { learnLinkTextOf } from "../src/lib/quote.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
@@ -100,9 +100,9 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
     branches.add(spent ? "spent" : "fresh");
     if (spent) {
       // A screen whose citation line already named the act prints the label as written.
-      expect(link.text, route).toBe(esc(learnLinkTextOf(door)));
+      expect(link.text, route).toBe(escapeHtml(learnLinkTextOf(door)));
     } else {
-      expect(link.text, route).toBe(esc(firstUseLink(door)));
+      expect(link.text, route).toBe(escapeHtml(firstUseLink(door)));
       expect(html, route).toContain(ACT_EXPANSION);
     }
   }
@@ -124,7 +124,7 @@ describe("2 — link text is glossed on the screen's memory (#151, ruling 8)", (
     expect(line, "no help line under the shortage question").not.toBeNull();
     const [link, ...rest] = anchorsOf(line![1]);
     expect(rest).toEqual([]);
-    expect(link.text).toBe(esc(firstUseLink(seen.fields.find((f) => f.id === SHORTAGE)!.learn!)));
+    expect(link.text).toBe(escapeHtml(firstUseLink(seen.fields.find((f) => f.id === SHORTAGE)!.learn!)));
   });
 });
 
@@ -139,7 +139,7 @@ function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: s
   const qline = /<p class="qlearn">([\s\S]*?)<\/p>/.exec(qhtml)![1];
   // Each surface is a screen of its own, and nothing before the door on
   // any of them uses its shorthand: each prints the label's first use.
-  expect(anchorsOf(qline)).toEqual([{ href: escAttr(door.url), text: esc(firstUseLink(door)) }]);
+  expect(anchorsOf(qline)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
 
   // A route page draws the block only under a rule with no quote to show,
   // so a door reaches this surface only where its rule is unquoted: the
@@ -147,19 +147,19 @@ function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: s
   // 2026-09-17). Where it is drawn, it agrees — label and href both. A
   // block is found by the question it lists, never by the href it is
   // then held to.
-  const asked = `<li>${esc(ds.fields.find((f) => f.id === door.field)!.label)}</li>`;
+  const asked = `<li>${escapeHtml(ds.fields.find((f) => f.id === door.field)!.label)}</li>`;
   for (const b of asks.filter((b) => b.html.includes(asked))) {
     // The route page draws its own external mark after the label.
     const links = anchorsOf(b.html).map((a) => ({ href: a.href, text: a.text.replace(/\s*&#8599;$/, "") }));
-    expect(links.filter((a) => a.text === esc(firstUseLink(door)) || a.href === escAttr(door.url)), b.path)
-      .toEqual([{ href: escAttr(door.url), text: esc(firstUseLink(door)) }]);
+    expect(links.filter((a) => a.text === escapeHtml(firstUseLink(door)) || a.href === escapeAttribute(door.url)), b.path)
+      .toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
   }
 }
 
 /** Checks the shortage door's href is in the asks block of the shortage Blue Card's page and no other. */
 function expectOnlyTheShortageBlueCardPageAsksTheShortageDoor(asks: { path: string; html: string }[]): void {
   const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
-  const on = asks.filter((b) => b.html.includes(`href="${escAttr(door.url)}"`)).map((b) => b.path);
+  const on = asks.filter((b) => b.html.includes(`href="${escapeAttribute(door.url)}"`)).map((b) => b.path);
   expect(on).toEqual(["/germany/eu-blue-card-shortage-occupation"]);
 }
 
@@ -169,7 +169,7 @@ function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: 
   expect(result.status, `${route} is not on hold`).toBe("hold");
   const door = ds.fields.find((f) => f.id === field)!.learn!;
   const box = blocksIn(drawnRouteOn(verdictFor(profile), route), "learn");
-  expect(anchorsOf(box)).toEqual([{ href: escAttr(door.url), text: esc(firstUseLink(door)) }]);
+  expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
 }
 
 describe("3 — the three surfaces agree", () => {
@@ -239,7 +239,7 @@ describe("4 — the walk's result, from the verdict", () => {
     expect(live.map((c) => c.route)).toEqual(["de-blue-card-shortage"]);
     expect(standingOn(verdict, "de-blue-card-shortage").rowOpens).toBe(true);
     const box = blocksIn(drawnRouteOn(verdict, "de-blue-card-shortage"), "learn");
-    expect(anchorsOf(box)).toEqual([{ href: escAttr(door.url), text: esc(firstUseLink(door)) }]);
+    expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
     expect(plainTextOf(box)).not.toContain(ACT_EXPANSION);
   });
 });

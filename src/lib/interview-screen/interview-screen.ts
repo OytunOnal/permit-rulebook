@@ -8,7 +8,7 @@ import {
 } from "../copy/interview.js";
 import { COVERS } from "../first-paint.js";
 import { type Glossary, glossed } from "../gloss.js";
-import { esc, escAttr } from "../reason.js";
+import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import { glossedLearnLinkText } from "../quote.js";
 import type { Masthead, Screen } from "../screen.js";
 import { askedForLineHtml } from "./lib/asked-for.js";
@@ -44,7 +44,7 @@ export const questionMastheadOf = (screen: Extract<Screen, { kind: "question" }>
 
 /** The resumed line's sentence, for the first screen of a return onto a kept
  * record of `kept` answers: over the question, or over the verdict's body. */
-export const resumedLineHtml = (kept: number): string => `<p class="resumed">${esc(resumedLine(kept))}</p>`;
+export const resumedLineHtml = (kept: number): string => `<p class="resumed">${escapeHtml(resumedLine(kept))}</p>`;
 
 /** The lines above the question: the resumed line, the arrival line, what
  * the country picker just recorded, and where the interview stands. */
@@ -54,9 +54,9 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
   return `${screen.resumed ? resumedLineHtml(screen.resumed) : ""}
           ${screen.arrival ?? ""}
           ${justRecorded ? `<p class="recorded" role="status">${
-            justRecordedLineHtml(esc(shortLabelOf(dataset, justRecorded.field)), esc(justRecorded.label))}</p>` : ""}
+            justRecordedLineHtml(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
           <div class="qmeta" role="status" aria-live="polite">${
-            esc(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
+            escapeHtml(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
           }</div>`;
 }
 
@@ -73,8 +73,8 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
 function learnLineHtml(dataset: Dataset, field: string, glossary: Glossary): string {
   const learn = learnLinkOf(dataset, field);
   return learn
-    ? `<p class="qlearn">${esc(NOT_SURE)} <a href="${escAttr(learn.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(learn, glossary))}</a></p>`
+    ? `<p class="qlearn">${escapeHtml(NOT_SURE)} <a href="${escapeAttribute(learn.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(learn, glossary))}</a></p>`
     : "";
 }
 
@@ -86,12 +86,12 @@ export function questionCardHtml(screen: QuestionScreen): string {
   return `
         <section class="qcard">
           ${linesAboveQuestionHtml(screen)}
-          <h2 class="qlabel">${esc(glossed(question.label, glossary))}</h2>
+          <h2 class="qlabel">${escapeHtml(glossed(question.label, glossary))}</h2>
           ${askedForLineHtml({ ...screen, glossary })}
           ${learnLineHtml(dataset, question.field, glossary)}
           ${optionsHtml({ ...screen, glossary })}
           ${exitsHtml(screen)}
-          <noscript><p class="nojs">${esc(NO_SCRIPT_LINE)}</p></noscript>
+          <noscript><p class="nojs">${escapeHtml(NO_SCRIPT_LINE)}</p></noscript>
         </section>`;
 }
 
@@ -129,8 +129,8 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
   return fields.map((field) => {
     const option = offered.get(field)?.find((o) => o.value === answers[field]);
     return option
-      ? `<div class="done" data-field="${escAttr(field)}" role="button" tabindex="0" title="${escAttr(CHANGE_THIS_ANSWER)}"><dt>${esc(shortLabelOf(dataset, field))}</dt><dd>${esc(option.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
-      : `<div><dt>${esc(shortLabelOf(dataset, field))}</dt><dd class="pending">—</dd></div>`;
+      ? `<div class="done" data-field="${escapeAttribute(field)}" role="button" tabindex="0" title="${escapeAttribute(CHANGE_THIS_ANSWER)}"><dt>${escapeHtml(shortLabelOf(dataset, field))}</dt><dd>${escapeHtml(option.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
+      : `<div><dt>${escapeHtml(shortLabelOf(dataset, field))}</dt><dd class="pending">—</dd></div>`;
   }).join("");
 }
 
@@ -143,8 +143,8 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
  */
 export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): string {
   if (!setAside.length) return "";
-  const names = setAside.map((field) => `<b data-set-aside="${escAttr(field)}">${esc(shortLabelOf(dataset, field))}</b>`);
-  return `<span class="set-aside">${setAsideLineHtml(esc(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
+  const names = setAside.map((field) => `<b data-set-aside="${escapeAttribute(field)}">${escapeHtml(shortLabelOf(dataset, field))}</b>`);
+  return `<span class="set-aside">${setAsideLineHtml(escapeHtml(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
 }
 
 /**
@@ -163,8 +163,8 @@ export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): str
  * question one and the line that says why they cannot answer it.
  */
 export const renderStandInsOverQuestionOne = (): string =>
-  `<p class="stand-in ${escAttr(COVERS.record.uncovers.standIn)}">${esc(RETURNING_LINE)}</p>`
-  + `<p class="stand-in ${escAttr(COVERS.link.uncovers.standIn)}">${esc(LINK_ARRIVAL_LINE)}</p>`;
+  `<p class="stand-in ${escapeAttribute(COVERS.record.uncovers.standIn)}">${escapeHtml(RETURNING_LINE)}</p>`
+  + `<p class="stand-in ${escapeAttribute(COVERS.link.uncovers.standIn)}">${escapeHtml(LINK_ARRIVAL_LINE)}</p>`;
 
 /**
  * The same sentence for the reader owed a verdict, in the masthead rather
@@ -180,4 +180,4 @@ export const renderStandInsOverQuestionOne = (): string =>
  * sentence cannot drift from itself.
  */
 export const holdLineHtml = (): string =>
-  `<p class="stand-in ${escAttr(COVERS.verdict.uncovers.standIn)}">${esc(RETURNING_LINE)}</p>`;
+  `<p class="stand-in ${escapeAttribute(COVERS.verdict.uncovers.standIn)}">${escapeHtml(RETURNING_LINE)}</p>`;

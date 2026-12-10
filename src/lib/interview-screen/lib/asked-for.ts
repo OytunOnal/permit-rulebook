@@ -3,7 +3,7 @@ import { phraseOf, joinAnd, reckonAskingRoutes, type Dataset, type OpenRoute, ty
 import { ASKED_FOR, ASKED_FOR_COUNTS_JOIN, askedForFirstCount, askedForNextCount, askedForRouteHtml } from "../../copy/interview.js";
 import { countryOf } from "../../countries.js";
 import { type Glossary, glossSection } from "../../gloss.js";
-import { esc, escAttr } from "../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { QuestionScreen } from "./question-screen.js";
 
 /** Up to this many routes the asked-for line names; above it, it counts. */
@@ -27,15 +27,15 @@ export function askedForLineHtml({ dataset, answers, question, glossary }: Quest
   const body = askedFor.length <= NAMED_UP_TO
     ? namedRoutesHtml(dataset, askedFor, glossary ?? new Set())
     : countedRoutesHtml(askedFor);
-  return `<p class="asked-for" data-asked-for>${esc(ASKED_FOR)} ${body}</p>`;
+  return `<p class="asked-for" data-asked-for>${escapeHtml(ASKED_FOR)} ${body}</p>`;
 }
 
 /** Each route by its card's name, through the screen's "§" expansion, and
  * its country's name; each name carries its route's mark. */
 function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
   return joinAnd(routes.map(({ route, country }) => askedForRouteHtml(
-    `<span data-route="${escAttr(route.id)}" data-country="${escAttr(country)}">${esc(glossSection(route.name, glossary))}</span>`,
-    esc(countryOf(dataset, country).name),
+    `<span data-route="${escapeAttribute(route.id)}" data-country="${escapeAttribute(country)}">${escapeHtml(glossSection(route.name, glossary))}</span>`,
+    escapeHtml(countryOf(dataset, country).name),
   )));
 }
 
@@ -47,6 +47,6 @@ function countedRoutesHtml(routes: OpenRoute[]): string {
   return [...perCountry].map(([country, count], i) => {
     const place = phraseOf(country);
     const words = i === 0 ? askedForFirstCount(count, place) : askedForNextCount(count, place);
-    return `<span data-country="${escAttr(country)}" data-routes="${escAttr(String(count))}">${esc(words)}</span>`;
+    return `<span data-country="${escapeAttribute(country)}" data-routes="${escapeAttribute(String(count))}">${escapeHtml(words)}</span>`;
   }).join(ASKED_FOR_COUNTS_JOIN);
 }
