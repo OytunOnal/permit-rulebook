@@ -206,14 +206,9 @@ export const ARRIVALS = [
     // left to ask restores straight to the verdict, and 23 route cards go into
     // the box one question was painted in.
     //
-    // The profile is s20's finished persona — an offer in Germany, a Turkish
-    // passport, every question the interview asks today answered — and the
-    // row asserts below that it LANDS on a verdict. The seed this row carried
-    // until s22 used `education`, `age` and `salary_eur_year: "60000"`, field
-    // names the product no longer writes, so the record replayed as a half
-    // record and the gate measured a question screen while believing it
-    // measured a verdict: the re-score found CLS 0.65 here where this file
-    // said 0 (v1.1 gate critique, N2).
+    // The profile is a finished persona — an offer in Germany, a Turkish
+    // passport, every question the interview asks today answered: a record the
+    // product writes today, asserted to land on a verdict.
     name: "/ with a finished record",
     path: "/",
     shape: "verdict",
