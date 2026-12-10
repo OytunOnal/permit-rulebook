@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lockedShaOf, parseLock, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
-import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
@@ -63,12 +63,12 @@ const runReadLockedCommit = (folder: string, lock: string, env: Record<string, s
 const jsonLinesOf = (printed: string): Record<string, string>[] =>
   printed.split(LF).map((line) => line.trim()).filter((line) => line.startsWith("{")).map((line) => JSON.parse(line) as Record<string, string>);
 
-/** A refusal asserted: exit 1, no output line, the lock as it was, `reason` said, and the refused value never printed. */
+/** A refusal asserted: exit 1, no output line, the lock as it was, the words of `reason`, a reason code, said, and the refused value never printed. */
 function expectRefused(run: LockStepRun, { lock, reason, refused }: { lock: string; reason: string; refused?: string }): void {
   expect(run.exitCode, run.printed).toBe(1);
   expect(run.outputLines).toEqual([]);
   expect(run.lockAfter, "the lock was written").toBe(lock);
-  expect(run.printed, "the refusal does not say why").toContain(reason);
+  expect(run.printed, "the refusal does not say why").toContain(reasonWordsOf(reason));
   if (refused !== undefined) expect(run.printed, "the refusal prints the value it refused").not.toContain(refused);
 }
 
@@ -119,7 +119,7 @@ describe("pin-built writes nothing it has not checked", () => {
       expectRefused(run, { lock: lockText, reason: PIN_BUILT_REFUSALS.datasetVersion });
       const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(PIN_BUILT_REFUSALS.datasetVersion);
+      expect(annotations[0]).toContain(reasonWordsOf(PIN_BUILT_REFUSALS.datasetVersion));
     });
   });
 });
@@ -166,7 +166,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
       expectRefused(run, { lock, reason: READ_LOCKED_COMMIT_REFUSALS.lock, refused: cutSha });
       const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(READ_LOCKED_COMMIT_REFUSALS.lock);
+      expect(annotations[0]).toContain(reasonWordsOf(READ_LOCKED_COMMIT_REFUSALS.lock));
     });
   });
 });

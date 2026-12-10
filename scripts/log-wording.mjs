@@ -17,16 +17,23 @@
 export const boundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
 
 /**
- * As much of a string the carry did not write as a log line can afford. A page
- * may name a reference of any length at all, and an origin may answer with a
- * `content-type` of any length; printed whole, either writes the deploy's log
- * for it. 40 is the only bound in use: every call site takes the default — a
+ * The most of a string the carry did not write that one log line prints. A
+ * page may name a reference of any length at all, and an origin may answer
+ * with a `content-type` of any length; printed whole, either writes the
+ * deploy's log for it. 40 keeps a reference, the host one names, the path one
+ * resolves to or a `content-type` recognisable while the line around it still
+ * reads as one line.
+ */
+const MAX_LOGGED_LENGTH = 40;
+
+/**
+ * As much of a string the carry did not write as a log line can afford: a
  * reference, the host one names, the path one resolves to, a `content-type`
  * the origin chose. The live address is not among them; it is the other
  * population, and its rule is all or nothing — printed whole once it has
  * parsed, or not printed at all (`pageUrlOf`, in `carry-assets/carry.mjs`).
  */
-export const short = (text, max = 40) => (text.length > max ? `${text.slice(0, max)}…` : text);
+export const shortenForLog = (text) => (text.length > MAX_LOGGED_LENGTH ? `${text.slice(0, MAX_LOGGED_LENGTH)}…` : text);
 
 /**
  * One line, whatever it is handed. In Actions a line beginning `::` is a
