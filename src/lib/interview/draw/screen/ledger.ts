@@ -24,7 +24,7 @@ function wireRows(surface: DrawingSurface): void {
  * the table (`currentField`, null on the verdict), so a field never asked
  * never appears.
  */
-export function renderDeclaration(surface: DrawingSurface, step: InterviewStep, currentField: string | null): void {
+export function drawLedger(surface: DrawingSurface, step: InterviewStep, currentField: string | null): void {
   const { answers, asked } = step.state;
   const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = surface.els;
   // "Start over" is the ledger's control. The resumed line borrows it for one
