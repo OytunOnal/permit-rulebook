@@ -53,16 +53,26 @@ interface RailPage {
   route: Route;
 }
 
+/** The rail starts this far below its lowest amount, so the lowest tick stands off the rail's left end. */
+const RAIL_FLOOR_FACTOR = 0.9;
+/** The rail ends this far above its highest amount, so the highest tick stands off the rail's right end. */
+const RAIL_CEILING_FACTOR = 1.08;
+/** The leftmost a tick is drawn, in percent of the rail, so no tick sits on the rail's left end. */
+const TICK_MIN_PERCENT = 1;
+/** The rightmost a tick is drawn, in percent of the rail: a tick left-anchored at 100 would fall past its right end. */
+const TICK_MAX_PERCENT = 99;
+
 export function railHtml(page: RailPage, own: ThresholdCriterion): string {
   const { dataset, country, route } = page;
   const rows = railRows(country, route, own);
   if (rows.length < 2) return "";
-  const lo = Math.min(...rows.map((r) => r.amount)) * 0.9;
-  const hi = Math.max(...rows.map((r) => r.amount)) * 1.08;
-  const pct = (v: number) => Math.max(1, Math.min(99, ((v - lo) / (hi - lo)) * 100));
+  const floor = Math.min(...rows.map((r) => r.amount)) * RAIL_FLOOR_FACTOR;
+  const ceiling = Math.max(...rows.map((r) => r.amount)) * RAIL_CEILING_FACTOR;
+  const percentAlong = (amount: number) =>
+    Math.max(TICK_MIN_PERCENT, Math.min(TICK_MAX_PERCENT, ((amount - floor) / (ceiling - floor)) * 100));
   const period = periodOf(dataset, own.field);
   return `<div class="rail" aria-hidden="true">${
-    rows.map((r) => `<span class="tick" style="left:${pct(r.amount).toFixed(1)}%"></span>`).join("")
+    rows.map((r) => `<span class="tick" style="left:${percentAlong(r.amount).toFixed(1)}%"></span>`).join("")
   }</div>
       <ul class="rail-list" aria-label="${escapeAttribute(RAIL_LABEL)}">${
     rows.map((r) => `<li><span>${r.own ? "<strong>" : ""}${escapeHtml(formatEURPer(r.amount, period))}${
