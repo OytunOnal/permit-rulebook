@@ -21,26 +21,15 @@
  * changed, the real check lives here, where it is honest — and CI runs it.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { childEnv } from "./child-env.mjs";
+import { listFilesUnder } from "./list-files-under.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const BASE = "/sub";
 const SITE = `https://example.org${BASE}/`;
-
-const listEmittedFiles = (dir) => {
-  const out = [];
-  (function walk(here) {
-    for (const entry of readdirSync(here)) {
-      const full = join(here, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else out.push(full);
-    }
-  })(dir);
-  return out;
-};
 
 const nameOf = (dist, file) => relative(dist, file).split(sep).join("/");
 /** Reads `file` and returns each match of `pattern` in it that `isProblem` flags, said as a problem. */
@@ -110,7 +99,7 @@ function readMissingMetaProblems(dist) {
 
 /** What the build in `dist` holds: its pages and endpoints counted, and each problem found in it. */
 function scanBuild(dist) {
-  const files = listEmittedFiles(dist);
+  const files = listFilesUnder(dist);
   const html = files.filter((f) => f.endsWith(".html"));
   const json = files.filter((f) => f.endsWith(".json"));
   const problems = [
