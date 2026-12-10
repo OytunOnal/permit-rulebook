@@ -4664,6 +4664,46 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "tests/s21-country-question.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "tests/situation-marks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/csp.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -7121,41 +7161,6 @@
   {
    "from": "tests/s21-walk.test.ts",
    "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "tests/s21-country-question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21.test.ts",
-   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13212,5 +13217,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1d27f36e57a28539c515f3837be32183598c795e33f409ab8a6e325ae4d1c98b"
+ "digest": "d9978dbb30a00d1581e4f36e627de4d5942f4a844ccc84d9ddce938c32c5f013"
 }
