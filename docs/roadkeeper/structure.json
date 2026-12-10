@@ -5009,6 +5009,56 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/s27-slips.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fold.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -7346,56 +7396,6 @@
   {
    "from": "tests/s27-slips.ts",
    "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/s27-slips.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13152,5 +13152,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bdf7ba5458564daf6a1ce5984e97cc2daf739b0c99c393f3c2746f6f85cf7b8a"
+ "digest": "57d67dc8607016293bf689295695fff2b1eb5e1fb368915753f3a08c1f49d1da"
 }
