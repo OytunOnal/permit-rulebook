@@ -3,7 +3,10 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { questionCardHtml, setAsideHtml } from "../src/lib/question.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { countryPages } from "../src/lib/country-page.js";
+import { dataPage } from "../src/lib/data-page.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -268,5 +271,54 @@ describe("nothing from the dataset reaches the social card's markup (#25)", () =
     }), "");
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");
+  });
+});
+
+/** A quotation mark inside a word: left raw in an attribute, it closes the attribute and stays in the tag. */
+const QUOTE_MARK = 'Q"MARK';
+/** The dataset's keys whose strings a page can put in an attribute: names, labels, quotes and addresses. */
+const ATTRIBUTE_SOURCES = new Set(["name", "label", "short_label", "subject", "quote", "source_url", "info_url", "url"]);
+
+/** The dataset with QUOTE_MARK after every string held under one of ATTRIBUTE_SOURCES' keys. */
+function wreckedWithQuotes(): Dataset {
+  const wrecked = structuredClone(ds);
+  const markStrings = (node: unknown): void => {
+    if (node === null || typeof node !== "object") return;
+    const holder = node as Record<string, unknown>;
+    for (const [key, value] of Object.entries(holder)) {
+      if (typeof value === "string" && ATTRIBUTE_SOURCES.has(key)) holder[key] = `${value}${QUOTE_MARK}`;
+      else markStrings(value);
+    }
+  };
+  markStrings(wrecked);
+  return wrecked;
+}
+
+/** Every page and screen drawn from `seen`: the home page, each country and route page, the data page, every
+ * question card on the German job offer's walk, and the explorer's and the Berlin offer's verdicts. */
+function screensDrawnOn(seen: Dataset): ReaderPage[] {
+  const { head, body, closing } = interviewPage(seen, PINNED_WATCH_STATE);
+  const pages = [
+    ...countryPages(seen, PINNED_WATCH_STATE), ...routePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
+  ];
+  const cards = deriveQuestions(seen).map((question) => questionCardHtml({
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: new Set(),
+  }));
+  return [
+    { where: "/", html: head + body + closing },
+    ...pages.map(({ path, html }) => ({ where: path, html })),
+    { where: "question cards", html: cards.join("") },
+    { where: "verdicts", html: paintedOf(seen, EXPLORER) + paintedOf(seen, BERLIN_JOB_OFFER) },
+  ];
+}
+
+describe("a quotation mark in the dataset closes no attribute on any screen drawn from it", () => {
+  it("every tag carrying the mark carries it escaped", () => {
+    const screens = screensDrawnOn(wreckedWithQuotes());
+    expect(screens.map((s) => s.html).join(""), "precondition: the mark reaches an attribute")
+      .toContain(escapeAttribute(QUOTE_MARK));
+    const broken = screens.flatMap(({ where, html }) => [...html.matchAll(/<[a-zA-Z][^>]*>/g)]
+      .filter((tag) => tag[0].includes(QUOTE_MARK)).map((tag) => `${where}: ${tag[0].slice(0, 160)}`));
+    expect(broken).toEqual([]);
   });
 });
