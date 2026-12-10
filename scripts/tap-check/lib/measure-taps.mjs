@@ -42,7 +42,7 @@
  * `npm run smoke` is the check for that.
  */
 import { existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { relative } from "node:path";
 import { PHONE, walkSite } from "../../browser/browser.mjs";
 import { listFilesUnder } from "../../list-files-under.mjs";
 // The interview's own door, not a copy of its record: a seed written by hand

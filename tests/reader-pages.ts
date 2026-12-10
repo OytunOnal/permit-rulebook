@@ -42,7 +42,7 @@ export interface ReaderPage {
   html: string;
 }
 
-/** Every HTML page the build wrote: the home page, each country page, each route page, `/data/` and the rest. Throws where there is no build. */
+/** Every HTML page the build wrote (home, country, route, `/data/` and the rest), its line ends read as LF. Throws where there is no build. */
 export function builtPages(): ReaderPage[] {
   const noBuild = whyNoBuild("dist/");
   if (noBuild !== null) throw new Error(noBuild);
@@ -53,7 +53,7 @@ export function builtPages(): ReaderPage[] {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path, depth + 1);
       else if (name.endsWith(".html"))
-        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readFileSync(path, "utf8") });
+        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readFileSync(path, "utf8").split("\r\n").join("\n") });
     }
   };
   walk(dist, 0);
