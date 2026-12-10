@@ -12169,7 +12169,7 @@
     "exported": true
    },
    {
-    "name": "writeJobOfferLine",
+    "name": "jobOfferLineWords",
     "kind": "fn",
     "exported": true
    },
@@ -13356,5 +13356,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "04182d3ef7a27a6c320ae5132cec3120c4e06f8432e766fdbde7525f99d22c89"
+ "digest": "dcc4afa079f7d0aeebccfca1a193028de74f3169c94a285abef6d772d28b3386"
 }

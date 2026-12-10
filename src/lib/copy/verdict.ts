@@ -369,7 +369,7 @@ export const CHOICE_LINE = "More than one route is open on your answers. Which t
 /** The job offer line: what a job offer would have checked in one country for an
  * explorer — a check, never a verdict, so never "met" or "short". The
  * offer, the country and the fields' subjects are the dataset's words. */
-export const writeJobOfferLine = (line: { jobOffer: string; country: string; routes: number; fields: string[] }): string =>
+export const jobOfferLineWords =(line: { jobOffer: string; country: string; routes: number; fields: string[] }): string =>
   `With ${line.jobOffer} in ${line.country}: ${line.routes} more route${line.routes === 1 ? "" : "s"} would be checked`
   + `${line.fields.length ? ` — on ${joinAnd(line.fields)}` : ""}.`;
 
