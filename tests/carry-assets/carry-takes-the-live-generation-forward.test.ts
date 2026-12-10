@@ -69,7 +69,9 @@ describe("the carrier takes the live generation forward", () => {
       expect(run.out).toContain(sha256(CSS));
     } finally { live.close(); }
   });
+});
 
+describe("the carrier takes the live generation forward", () => {
   it("carries nothing and says so when the live host answers 404", async () => {
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/_astro/${CSS_NAME}`] = { status: 404, type: "text/html; charset=utf-8", body: Buffer.from("gone") };
@@ -100,7 +102,9 @@ describe("the carrier takes the live generation forward", () => {
       expect(run.out).toContain("text/html");
     } finally { live.close(); }
   });
+});
 
+describe("the carrier takes the live generation forward", () => {
   it("exits 0 when the live origin answers nothing at all", async () => {
     // The deploy must survive a host that is down, a DNS failure, a timeout.
     // No open site answers at this address, which is the same shape.
@@ -126,7 +130,9 @@ describe("the carrier takes the live generation forward", () => {
       expect(out.assetNames()).toEqual([CSS_NAME]);
     } finally { live.close(); }
   });
+});
 
+describe("the carrier takes the live generation forward", () => {
   it("writes nothing under --dry-run, and still names what it would carry", async () => {
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
     const out = openBuildDirectoryInMemory({ [JS_NAME]: JS });
@@ -154,7 +160,9 @@ describe("the carrier takes the live generation forward", () => {
       expect(out.assetNames()).toEqual([]);
     } finally { live.close(); }
   });
+});
 
+describe("the carrier takes the live generation forward", () => {
   it("refuses an origin that is not a web address, and still publishes this build's digest list", async () => {
     // The two values that would disarm the whole mechanism while the deploy
     // stayed green, if either reached argv: `--dry-run`, and `--dist=<somewhere
@@ -191,7 +199,9 @@ describe("the carrier takes the live generation forward", () => {
       expect(live.asked).toEqual([]);
     } finally { live.close(); }
   });
+});
 
+describe("the carrier takes the live generation forward", () => {
   it("writes nothing anywhere when there is no build directory to write into", async () => {
     // With `--dist ""` the digest list's name would resolve against the
     // PROCESS's own directory, and a success line would name a file in a
