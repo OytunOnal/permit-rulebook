@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
 import { FakeTab, stepOf } from "./fake-tab.js";
+import { QUESTIONS } from "./interview-tab.js";
 
 /**
  * The phone's back gesture, on the human's walk of 2026-09-08.
@@ -22,8 +23,6 @@ import { FakeTab, stepOf } from "./fake-tab.js";
  * memory; the walks in a real browser are `back-on-a-restored-record.test.ts`'.
  */
 
-/** The questions, in the order a walk answers them. */
-const QUESTIONS = ["destination", "citizenship", "situation", "qualification", "occupation_it", "salary"];
 /** A stored record of three answers, which opens on the fourth question. */
 const ASKED = QUESTIONS.slice(0, 3);
 

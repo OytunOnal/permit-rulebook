@@ -5882,6 +5882,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/history.test.ts",
+   "to": "tests/interview-tab.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/hold-state.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -13768,5 +13773,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "49e4f37556948c1b4ea827ce5f59a0e30800ca2203c1729649fb384e2185365b"
+ "digest": "e6f514979cb3c8952003f8ba4f1dc694d73857b64e56a3143ee490b66263e385"
 }
