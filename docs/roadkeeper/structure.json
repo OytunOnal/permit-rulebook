@@ -9965,7 +9965,7 @@
    {
     "name": "bodyWithin",
     "kind": "fn",
-    "exported": true
+    "exported": false
    }
   ],
   "scripts/log-wording.mjs": [
@@ -13390,5 +13390,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "fd511981c9e2fa07f3b585f15bb74bd13ea9929e70e107f72f3e11741a579081"
 }

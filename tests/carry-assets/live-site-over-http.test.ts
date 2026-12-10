@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { bodyWithin, fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
+import { fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
 import { entryRunAsChildProcess } from "./carry-runs.js";
 import {
   CSS, CSS_NAME, astroFilesIn, distHolding, expectRefusedOver, liveDeployAnswers, sha256, sweepTemporary,
@@ -19,9 +19,9 @@ import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
  * Most cases drive the real entry as a child process (`entryRunAsChildProcess`)
  * against a local stand-in for the live origin (`stand-in-origin.ts`) — the
  * deploy's own command, with the reader it passes — so the exit code is an
- * assertion. The one that reads a body in several chunks calls the reader the
- * entry passes, in this process, on a timeout of its own; the one that hands
- * `bodyWithin` string chunks calls it directly. The
+ * assertion. The one that reads a body in several chunks, and the ones that
+ * hold a body to its encoding, its declared length and the ceiling, call the
+ * reader the entry passes, in this process, on a timeout of their own. The
  * bounds an answer over HTTP is held to — the one origin, the ceiling, the
  * budget — are `live-site-over-http-bounds.test.ts`'s. What the carry decides
  * about each answer is the flow's, in the `carry-*.test.ts` files, against an
@@ -166,6 +166,46 @@ async function expectChunksReassembled(): Promise<void> {
   } finally { live.close(); }
 }
 
+/**
+ * The body of the one answer a stand-in origin gives, read through the reader
+ * the entry passes, under `byteCeiling`, on a timeout the case sets.
+ */
+async function bodyServedAs(answer: HttpAnswer, byteCeiling: number): Promise<{ ok: boolean; why?: string }> {
+  const live = await serveStandInOrigin({ "/body.css": answer });
+  try {
+    const read = await fetchLiveAnswerOverHttp(`${live.url}/body.css`, { byteCeiling, timeoutMs: 30_000 });
+    if (!read.ok) throw new Error(`no answer: ${read.why}`);
+    return await read.readBody();
+  } finally { live.close(); }
+}
+
+/** An answer that declares an encoding is refused by the reader, on that encoding. */
+async function expectReaderRefusesEncoding(): Promise<void> {
+  const body = await bodyServedAs({ type: "text/css", body: CSS, gzip: true }, 4 * 1024 * 1024);
+  expect(body).toEqual({ ok: false, why: "arrived gzip-encoded, which is not the bytes the page asks for" });
+}
+
+/** A declared length over the ceiling is refused before a byte is read. */
+async function expectReaderRefusesDeclaredOverCeiling(): Promise<void> {
+  const raw = { headers: ["content-type: text/css", "content-length: 5000"], body: Buffer.alloc(5_000, 0x61) };
+  const body = await bodyServedAs({ raw }, 1_000);
+  expect(body).toEqual({ ok: false, why: "declares 5000 bytes, over the 1000-byte ceiling" });
+}
+
+/** With no declared length, the bytes counted are held to the ceiling. */
+async function expectReaderRefusesCountedOverCeiling(): Promise<void> {
+  const raw = { headers: ["content-type: text/css"], body: Buffer.alloc(5_000, 0x61) };
+  const body = await bodyServedAs({ raw }, 1_000);
+  expect(body).toEqual({ ok: false, why: "is over the 1000-byte ceiling" });
+}
+
+/** A body that ends short of the length it declared is refused, not handed back short. */
+async function expectReaderRefusesBodyShortOfDeclared(): Promise<void> {
+  const raw = { headers: ["content-type: text/css", "content-length: 6000"], body: Buffer.alloc(5_000, 0x61) };
+  const body = await bodyServedAs({ raw }, 4 * 1024 * 1024);
+  expect(body.ok, JSON.stringify(body)).toBe(false);
+}
+
 /** Gzip bytes under an `identity` header are refused by their digest. */
 async function expectGzipCallingItselfIdentityRefused(): Promise<void> {
   // The header says what the origin chose to say; the bytes are gzip. Nothing
@@ -195,32 +235,10 @@ describe("the live site's answers, read over HTTP", () => {
   it("refuses a body the digest list does not describe, when nothing declares a length", expectUndescribedBodyRefused);
   it("refuses a body whose declared length lies low", expectLowDeclaredLengthRefused);
   it("puts a body that arrives in several chunks back together byte for byte", expectChunksReassembled);
-
-  it("counts the bytes it concatenates, not the characters the chunk was written as", async () => {
-    // The same `total`, and the other way it can be wrong: a string chunk
-    // counted in characters is short of the bytes it becomes, so a
-    // two-character `üü` would count 2, concatenate 4, and come back half the
-    // value with `ok: true`.
-    //
-    // Not reachable over HTTP: undici yields `Uint8Array`, where the two
-    // counts agree. So this case is about what the export promises its caller,
-    // which only the export reaches.
-    const whole = Buffer.from("üü", "utf8");
-    const body = await bodyWithin(
-      { headers: { get: () => null }, body: (async function* stream() { yield "ü"; yield "ü"; })() },
-      4 * 1024 * 1024,
-    );
-    expect(body.ok, JSON.stringify(body)).toBe(true);
-    expect(body.bytes!.equals(whole), "the value came back short of the bytes it was made of").toBe(true);
-    // And the ceiling is that same count, so a miscount would let a body walk
-    // past it as well: six characters of twelve bytes under an eight-byte
-    // ceiling.
-    const over = await bodyWithin(
-      { headers: { get: () => null }, body: (async function* stream() { yield "ü".repeat(6); })() },
-      8,
-    );
-    expect(over.ok, "twelve bytes came back ok under an eight-byte ceiling").toBe(false);
-  });
-
+  it("the reader refuses a body that declares an encoding, unread", expectReaderRefusesEncoding);
+  it("the reader refuses a declared length over the ceiling", expectReaderRefusesDeclaredOverCeiling);
+  it("the reader refuses a body counted past the ceiling when nothing declares a length",
+    expectReaderRefusesCountedOverCeiling);
+  it("the reader refuses a body that ends short of the length it declared", expectReaderRefusesBodyShortOfDeclared);
   it("refuses gzip bytes that call themselves identity", expectGzipCallingItselfIdentityRefused);
 });

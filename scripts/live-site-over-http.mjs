@@ -65,19 +65,8 @@ export async function fetchLiveAnswerOverHttp(url, { byteCeiling, timeoutMs }) {
  * comparison, and the day undici's behaviour changes it is the line that
  * notices. Nothing here decides that a body is the right file — only its
  * digest does.
- *
- * Exported for a test. This function's correctness is the carry's own threat:
- * it is handed a length it counted itself and calls
- * `Buffer.concat(chunks, total)` with it, where too small truncates the file
- * and too large pads it with zeroes, either way a file of the wrong bytes on
- * disk under a name the deploy swears by. Proving the reassembly through a
- * socket needs a body in more than one chunk and a client waiting idle on a
- * server on the test worker's own event loop, which a loaded runner can push
- * past the timeout; handing the chunks over directly has no clock in it. And
- * a string chunk, whose characters and bytes count differently, reaches this
- * only through the export.
  */
-export async function bodyWithin(response, limit) {
+async function bodyWithin(response, limit) {
   const encoding = (response.headers.get("content-encoding") ?? "").trim().toLowerCase();
   if (encoding && encoding !== "identity") return { ok: false, why: `arrived ${encoding}-encoded, which is not the bytes the page asks for` };
 
