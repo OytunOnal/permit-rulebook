@@ -8,7 +8,7 @@ import {
   NOT_FOUND_COUNTRIES_HEADING, NOT_FOUND_HEADLINE, NOT_FOUND_LEDE, NOT_FOUND_START, NOT_FOUND_START_NOTE, NOT_FOUND_TITLE,
 } from "./copy/not-found.js";
 import { CHECK_YOUR_OWN_SITUATION, TAGLINE } from "./copy/frame.js";
-import { url, watchState } from "./site.js";
+import { NOT_FOUND_PATH, url, watchState } from "./site.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "./identity.js";
 
@@ -80,5 +80,5 @@ export function notFoundPage(dataset: Dataset, state: WatchState = watchState): 
   const html = framedPageHtml(dataset, {
     title, headTags: ['<meta name="robots" content="noindex">'], facts, content,
   });
-  return { path: "/404", title, html };
+  return { path: NOT_FOUND_PATH, title, html };
 }

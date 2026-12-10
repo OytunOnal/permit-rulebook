@@ -2904,6 +2904,11 @@
   },
   {
    "from": "src/lib/sitemap.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/sitemap.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
@@ -12933,6 +12938,16 @@
     "exported": true
    },
    {
+    "name": "STATUS_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOT_FOUND_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "FEEDBACK_PATH",
     "kind": "const",
     "exported": true
@@ -13016,11 +13031,6 @@
    },
    {
     "name": "sitemapEntries",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "escXml",
     "kind": "fn",
     "exported": true
    },
@@ -13432,5 +13442,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b90230bbad40cca1ede4bfe3db8b3e2569edcac75e0f0b8409790df7c656d9b6"
+ "digest": "4ecf8176be1b5131557ad7359516808c8aaf2733826b4fc477bcaab8edf86e13"
 }
