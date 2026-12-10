@@ -6,7 +6,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
 
 /**
- * s37 — Back on a restored record, and the Back gesture, in a real browser:
+ * Back on a restored record, and the Back gesture, in a real browser:
  * what a browser alone does. Its real Back and Forward and the moves they
  * hand the page, a reload that keeps the entries and their states, a Back
  * that leaves the site, two real tabs on one stored record, a phone's width,
@@ -128,7 +128,7 @@ type Walker = ReturnType<typeof walker>;
 const WIDE: Screen = { viewport: { width: 1100, height: 900 }, mobile: false };
 
 /** `walk` in a fresh browser of `size` over the built site; the cases assert the tabs' errors themselves. */
-function walkInBrowser<T>(size: Screen, walk: (w: Walker, site: PageOnSite) => Promise<T>): Promise<T> {
+function walkInBrowser<T>(size: Screen, walk: (tab: Walker, site: PageOnSite) => Promise<T>): Promise<T> {
   return withSite((site: PageOnSite) => walk(walker(site.page, site.url), site), size);
 }
 
@@ -188,9 +188,9 @@ describe.skipIf(skipped !== null)("Back on a restored record", () => {
 
 /** Checks the browser's Back from an outside entrance's screen leaves to the page before. */
 async function expectBrowserBackLeavesTheOutsideEntrance(): Promise<void> {
-  const seen = await walkInBrowser(WIDE, async (w) => {
-    const entrance = await w.openFromOutside();
-    return { entrance, back: await w.actAcross(BROWSER_BACK) };
+  const seen = await walkInBrowser(WIDE, async (tab) => {
+    const entrance = await tab.openFromOutside();
+    return { entrance, back: await tab.actAcross(BROWSER_BACK) };
   });
   expect(seen.entrance.question).toBe(asks("qualification"));
   expect(seen.back.path, "the browser's Back was held on the site").toBe("/data/");
@@ -198,10 +198,10 @@ async function expectBrowserBackLeavesTheOutsideEntrance(): Promise<void> {
 
 /** Checks three screen Backs on a phone from an outside entrance are each a question back, on the site. */
 async function expectScreenBacksOnAPhoneStayOnTheSite(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
-    const entrance = await w.openFromOutside();
+  const seen = await walkInBrowser(PHONE, async (tab) => {
+    const entrance = await tab.openFromOutside();
     const backs: Where[] = [];
-    for (let i = 0; i < 3; i++) backs.push(await w.act(SCREEN_BACK));
+    for (let i = 0; i < 3; i++) backs.push(await tab.act(SCREEN_BACK));
     return { entrance, backs };
   });
   expect(seen.entrance.question, "the record did not restore to the fourth question").toBe(asks("qualification"));
@@ -214,15 +214,15 @@ async function expectScreenBacksOnAPhoneStayOnTheSite(): Promise<void> {
 
 /** Checks tab A reloads onto the record tab B grew, and its screen's Back steps back in place. */
 async function expectTabAReloadsOntoTabBsRecord(): Promise<void> {
-  const seen = await walkInBrowser(WIDE, async (a, { page, url }) => {
-    const entrance = await a.openFromOutside();
-    const tabB = await page.openTab();
-    await tabB.front();
-    const b = walker(tabB, url);
-    const inB = [await b.openOnto("/"), await b.answer(), await b.answer()];
+  const seen = await walkInBrowser(WIDE, async (tabA, { page, url }) => {
+    const entrance = await tabA.openFromOutside();
+    const pageB = await page.openTab();
+    await pageB.front();
+    const tabB = walker(pageB, url);
+    const inB = [await tabB.openOnto("/"), await tabB.answer(), await tabB.answer()];
     await page.front();
-    const reloaded = await a.actAcross(RELOAD);
-    const back = await a.act(SCREEN_BACK);
+    const reloaded = await tabA.actAcross(RELOAD);
+    const back = await tabA.act(SCREEN_BACK);
     return { entrance, inB, reloaded, back };
   });
   expect(seen.inB[0]!.question, "tab B did not open on the stored record").toBe(seen.entrance.question);
@@ -234,11 +234,11 @@ async function expectTabAReloadsOntoTabBsRecord(): Promise<void> {
 
 /** Checks three live answers, a reload, then the screen's Back and the browser's step 3 → 2 → 1. */
 async function expectReloadThenStepsBackOneByOne(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
-    const live = await w.live(3);
-    const reloaded = await w.actAcross(RELOAD);
-    const screenBack = await w.act(SCREEN_BACK);
-    const browserBack = await w.act(BROWSER_BACK);
+  const seen = await walkInBrowser(PHONE, async (tab) => {
+    const live = await tab.live(3);
+    const reloaded = await tab.actAcross(RELOAD);
+    const screenBack = await tab.act(SCREEN_BACK);
+    const browserBack = await tab.act(BROWSER_BACK);
     return { live, reloaded, screenBack, browserBack };
   });
   const questions = seen.live.map((s) => s.question);
@@ -251,10 +251,10 @@ async function expectReloadThenStepsBackOneByOne(): Promise<void> {
 
 /** Checks, two answers in, the screen's Back and the browser's land on the same question. */
 async function expectBothBacksAgreeMidInterview(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
+  const seen = await walkInBrowser(PHONE, async (tab) => {
     const walk = async (goBack: Gesture) => {
-      const live = await w.live(2);
-      return { live, back: await w.act(goBack) };
+      const live = await tab.live(2);
+      return { live, back: await tab.act(goBack) };
     };
     return { screen: await walk(SCREEN_BACK), browser: await walk(BROWSER_BACK) };
   });
@@ -267,10 +267,10 @@ async function expectBothBacksAgreeMidInterview(): Promise<void> {
 
 /** Checks the browser's Back, the screen's, then the browser's, five answers in, each step one question back. */
 async function expectMixedBacksEachAQuestionBack(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
-    const live = await w.live(5);
+  const seen = await walkInBrowser(PHONE, async (tab) => {
+    const live = await tab.live(5);
     const backs: Where[] = [];
-    for (const gesture of [BROWSER_BACK, SCREEN_BACK, BROWSER_BACK]) backs.push(await w.act(gesture));
+    for (const gesture of [BROWSER_BACK, SCREEN_BACK, BROWSER_BACK]) backs.push(await tab.act(gesture));
     return { live, backs };
   });
   const questions = seen.live.map((s) => s.question);
@@ -309,11 +309,11 @@ describe.skipIf(skipped !== null)("back and forward walk the questions", () => {
 
 /** Checks four answers add one entry each, two browser Backs step one question each, and Forward undoes the last. */
 async function expectBackTwiceForwardOnceLandOnTheirQuestions(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
-    const asked = await w.live(4);
-    const back1 = await w.act(BROWSER_BACK);
-    const back2 = await w.act(BROWSER_BACK);
-    return { asked, back1, back2, forward: await w.act(BROWSER_FORWARD) };
+  const seen = await walkInBrowser(PHONE, async (tab) => {
+    const asked = await tab.live(4);
+    const back1 = await tab.act(BROWSER_BACK);
+    const back2 = await tab.act(BROWSER_BACK);
+    return { asked, back1, back2, forward: await tab.act(BROWSER_FORWARD) };
   });
   const [first, ...answered] = seen.asked;
   // One entry per answer: the counter and the browser agree, which is the
@@ -336,13 +336,13 @@ async function expectBackTwiceForwardOnceLandOnTheirQuestions(): Promise<void> {
 
 /** Checks, after a mid-interview reload, both Backs land on the same previous question and Forward returns. */
 async function expectBothBacksAgreeAfterAReload(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
+  const seen = await walkInBrowser(PHONE, async (tab) => {
     const walk = async (goBack: Gesture) => {
-      const live = await w.live(4);
-      const reloaded = await w.actAcross(RELOAD);
-      const back = await w.act(goBack);
+      const live = await tab.live(4);
+      const reloaded = await tab.actAcross(RELOAD);
+      const back = await tab.act(goBack);
       const questions = live.map((s) => s.question);
-      return { questions, before: live.at(-1)!, reloaded, back, forward: await w.act(BROWSER_FORWARD) };
+      return { questions, before: live.at(-1)!, reloaded, back, forward: await tab.act(BROWSER_FORWARD) };
     };
     return { browser: await walk(BROWSER_BACK), screen: await walk(SCREEN_BACK) };
   });
