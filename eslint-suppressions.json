@@ -203,11 +203,6 @@
       "count": 1
     }
   },
-  "tests/carry-assets/asset-names.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/carry-assets/build-directory-on-disk.test.ts": {
     "max-lines-per-function": {
       "count": 1

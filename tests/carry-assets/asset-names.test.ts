@@ -68,7 +68,9 @@ describe("which references in a live page are this deploy's assets", () => {
     expect(record.problems).toEqual([]);
     expect(record.unserved).toEqual([]);
   });
+});
 
+describe("which references in a live page are this deploy's assets", () => {
   it("hands back each declined reference with its reason code and the whole values its line names", async () => {
     // The words for each code are the log's; what comes back here is the
     // decision alone, unbounded, so the bound is applied where it is printed.
@@ -89,7 +91,9 @@ describe("which references in a live page are this deploy's assets", () => {
     ]);
     expect(record.unserved).toEqual(unserved);
   });
+});
 
+describe("which references in a live page are this deploy's assets", () => {
   it("reads a quoted `/_astro/` path wherever the page holds it, not only in an attribute", async () => {
     // The boundary as the code draws it. The pattern is a quoted string with
     // no whitespace in it and `/_astro/` inside; it knows nothing about
@@ -114,7 +118,9 @@ describe("which references in a live page are this deploy's assets", () => {
     expect(record.declined).toEqual([]);
     expect(record.problems).toEqual([]);
   });
+});
 
+describe("which references in a live page are this deploy's assets", () => {
   it("reads a page at its ceiling in time that grows with the page, not with its square", async () => {
     // Reading the names out of a page runs after the body is in hand, and the
     // run's budget sizes only request timeouts, so nothing can interrupt it:
