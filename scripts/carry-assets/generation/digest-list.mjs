@@ -28,7 +28,6 @@
  * the two requests. Each ends in one file not carried, rather than a wrong
  * file published under a name the deploy swears by.
  */
-import { createHash } from "node:crypto";
 import { NAME_PATTERN, PLAIN_NAME } from "./asset-names.mjs";
 
 /**
@@ -41,25 +40,24 @@ import { NAME_PATTERN, PLAIN_NAME } from "./asset-names.mjs";
  * refuses to take at face value.
  */
 export const DIGESTS_NAME = "asset-digests.txt";
-const DIGESTS_HEADER = "permit-rulebook asset digests v1";
+// The fixed first line, so an error page, a proxy's notice or a cut transfer is never read as a list.
+export const DIGESTS_HEADER = "permit-rulebook asset digests v1";
 
 /** One line of the list: a sha256, two spaces, a name — `sha256sum`'s shape. */
 const DIGESTS_LINE = new RegExp(`^([0-9a-f]{64}) {2}(${NAME_PATTERN})$`);
 
-/** The sha256 of some bytes, as the digest list spells it. */
-export const digestOf = (bytes) => createHash("sha256").update(bytes).digest("hex");
-
 /**
  * The digest list of some files, given as `{ name, bytes }` with unique
- * names: its text, and how many names it holds. Sorted by name, so the same
- * build always writes the same list.
+ * names, each hashed by `digestOf`, the sha256 of some bytes as lowercase hex
+ * (the command's port): its text, and how many names it holds. Sorted by
+ * name, so the same build always writes the same list.
  *
  * A name this file's own reader would refuse is left out rather than written:
  * one unparseable line would cost the next deploy the whole list. It is left
  * out before its `bytes` are read, so a file the list will never name cannot
  * fail the list either.
  */
-export function digestListOf(files) {
+export function digestListOf(files, digestOf) {
   const listed = files.filter(({ name }) => PLAIN_NAME.test(name)).sort(byName);
   const lines = [DIGESTS_HEADER, ...listed.map(({ name, bytes }) => `${digestOf(bytes)}  ${name}`)];
   return { text: `${lines.join("\n")}\n`, count: listed.length };
@@ -76,16 +74,22 @@ const byName = (a, b) => (a.name < b.name ? -1 : Number(a.name > b.name));
  * skipped, so a transfer cut mid-line refuses the run instead of shrinking it.
  * A cut that lands exactly on a line boundary parses — and is caught one step
  * later, by a page that names something the list no longer does.
+ *
+ * A list it refuses comes back as why, in `refused`, with what that reason
+ * needs: `no-header`, the first line is not `DIGESTS_HEADER`; `not-a-digest-line`,
+ * with the `line` number (from 1) that is not a sha256 and a name;
+ * `named-twice`, with the `name` the list names twice. Wording them is the
+ * reader's.
  */
 export function readAssetDigests(text) {
   const lines = text.split("\n");
   if (lines.at(-1) === "") lines.pop();
-  if (lines[0] !== DIGESTS_HEADER) return { ok: false, why: `does not begin "${DIGESTS_HEADER}"` };
+  if (lines[0] !== DIGESTS_HEADER) return { ok: false, refused: "no-header" };
   const digests = new Map();
   for (let i = 1; i < lines.length; i += 1) {
     const line = DIGESTS_LINE.exec(lines[i]);
-    if (!line) return { ok: false, why: `line ${i + 1} is not a sha256 and a name` };
-    if (digests.has(line[2])) return { ok: false, why: `names ${line[2]} twice` };
+    if (!line) return { ok: false, refused: "not-a-digest-line", line: i + 1 };
+    if (digests.has(line[2])) return { ok: false, refused: "named-twice", name: line[2] };
     digests.set(line[2], line[1]);
   }
   return { ok: true, digests };

@@ -489,6 +489,7 @@
   "scripts/render-assets.mjs": "infrastructure",
   "scripts/run-git.mjs": "infrastructure",
   "scripts/seeded-results.mjs": "domain",
+  "scripts/sha256-digest.mjs": "infrastructure",
   "scripts/shot.mjs": "infrastructure",
   "scripts/site-base.mjs": "infrastructure",
   "scripts/smoke/lib/cli-smoke.mjs": "presentation",
@@ -834,6 +835,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/carry-assets.mjs",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -871,11 +877,6 @@
   {
    "from": "scripts/carry-assets/generation/digest-list.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/live-deploy/attested-assets.mjs",
-   "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
   {
@@ -4220,6 +4221,11 @@
   },
   {
    "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
    "to": "tests/carry-assets/build-directory-in-memory.ts",
    "kind": "dependency"
   },
@@ -4251,6 +4257,11 @@
   {
    "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -4306,6 +4317,11 @@
   {
    "from": "tests/carry-assets/carry-never-fails-and-names-the-outcome.test.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-never-fails-and-names-the-outcome.test.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -4345,12 +4361,22 @@
   },
   {
    "from": "tests/carry-assets/carry-runs.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-runs.ts",
    "to": "tests/carry-assets/live-site-in-memory.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/carry-assets/carry-step.test.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -4420,6 +4446,11 @@
   },
   {
    "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
    "to": "tests/carry-assets/build-directory-in-memory.ts",
    "kind": "dependency"
   },
@@ -4451,6 +4482,11 @@
   {
    "from": "tests/carry-assets/live-site-over-http-bounds.test.ts",
    "to": "scripts/live-site-over-http.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/live-site-over-http-bounds.test.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -8572,6 +8608,11 @@
     "exported": false
    },
    {
+    "name": "unreadableListWords",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "liveDigestsProblemsOf",
     "kind": "fn",
     "exported": false
@@ -10176,6 +10217,13 @@
    {
     "name": "FRENCH_OFFER_NO_STEPS",
     "kind": "const",
+    "exported": true
+   }
+  ],
+  "scripts/sha256-digest.mjs": [
+   {
+    "name": "sha256HexOf",
+    "kind": "fn",
     "exported": true
    }
   ],
@@ -13234,6 +13282,7 @@
   "scripts/render-assets.mjs",
   "scripts/run-git.mjs",
   "scripts/seeded-results.mjs",
+  "scripts/sha256-digest.mjs",
   "scripts/shot.mjs",
   "scripts/site-base.mjs",
   "src/lib/arrival-line.ts",
@@ -13287,5 +13336,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "92b8045d564a9cd55877186bb97f95dcf76626985229fb292cef47a8802fac85"
+ "digest": "db4ad2f7245b99f2e532cdcd0f7ed5ee7a5e65969a8d97f46482b1a759654896"
 }
