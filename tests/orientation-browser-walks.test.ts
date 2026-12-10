@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PHONE } from "../scripts/browser/browser.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
 
 /**
@@ -11,9 +12,6 @@ import { withSite, skipReason } from "./browser-walk.js";
  * to France at all (site map, 2026-09-08).
  */
 
-/** And the folded state, measured rather than read off a media query. */
-const { PHONE } = await import("../scripts/browser/browser.mjs");
-
 const skipped = skipReason();
 if (skipped)
   process.stderr.write([
@@ -22,7 +20,7 @@ if (skipped)
     "     Run: npm run build && npm test",
     "",
     "",
-  ].join(String.fromCharCode(10)));
+  ].join("\n"));
 
 /** The menu's state as a step reads it; `onButton` only where the read asked for the focus. */
 type MenuState = { expanded: string; menuShown: boolean; navShown: boolean; focused: string; columns: string; onButton?: boolean };
@@ -152,6 +150,7 @@ async function expectEscapeAndTapOutsideClose() {
   expect(seen.afterOutside.navShown).toBe(false);
 }
 
+/** And the folded state, measured rather than read off a media query. */
 describe.skipIf(skipped !== null)("the nav folds where it says it does", () => {
   for (const [width, folded] of [[960, false], [959, true]] as const)
     it(`at ${width} px the nav is ${folded ? "folded behind Menu" : "an open row"}`, () => expectNavFoldedAt(width, folded), 180000);
