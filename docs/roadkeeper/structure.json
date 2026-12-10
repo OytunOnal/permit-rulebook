@@ -5628,6 +5628,11 @@
   },
   {
    "from": "tests/fold.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/fold.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
@@ -5863,11 +5868,6 @@
   },
   {
    "from": "tests/header.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/header.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -6054,6 +6054,11 @@
   {
    "from": "tests/interview-on-site.ts",
    "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-on-site.ts",
+   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -6568,6 +6573,11 @@
   },
   {
    "from": "tests/orientation.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/orientation.test.ts",
    "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
@@ -7064,6 +7074,11 @@
   {
    "from": "tests/reader-pages.ts",
    "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -13783,5 +13798,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6d9382a1419cd89ef6ea1aea556577d6b49507656a7f4fc206ce99bd00d6fe1f"
+ "digest": "fec801268566b6f78146a5809c404fb9919bc99d69b06ed406b7ef1f6fb47279"
 }

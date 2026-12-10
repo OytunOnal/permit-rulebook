@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { countryPage, countryPages } from "../src/lib/country-page.js";
@@ -9,7 +8,7 @@ import { builtPaths, indexedPaths, robotsTxt, sitemapXml } from "../src/lib/site
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, absolute, url } from "../src/lib/site.js";
 import { countryAddresses, countryLinks, countryPath } from "../src/lib/slug.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
-import { skipReason } from "./browser-walk.js";
+import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -33,7 +32,6 @@ import TOKENS from "../tokens.css?raw";
 const ds = dataset as unknown as Dataset;
 const routes = routePages(ds);
 const countries = countryPages(ds);
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
 const VERDICT_WORDS = [
