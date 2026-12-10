@@ -19,7 +19,7 @@ import { FakeTab, stepOf } from "./fake-browser-history.js";
  * place and the browser's leaves (s37).
  *
  * Every case runs through the history's entry against a tab's history in
- * memory; the walks in a real browser are `s37.test.ts`'.
+ * memory; the walks in a real browser are `back-on-a-restored-record.test.ts`'.
  */
 
 /** The questions, in the order a walk answers them. */
