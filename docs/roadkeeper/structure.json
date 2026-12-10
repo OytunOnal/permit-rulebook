@@ -325,10 +325,10 @@
    ],
    "files": [
     "src/lib/verdict/compose/answer-phrase.ts",
+    "src/lib/verdict/compose/body-html.ts",
     "src/lib/verdict/compose/drawn-cards.ts",
     "src/lib/verdict/compose/find-route-standing.ts",
     "src/lib/verdict/compose/headline.ts",
-    "src/lib/verdict/compose/html.ts",
     "src/lib/verdict/compose/masthead.ts",
     "src/lib/verdict/compose/not-yet.ts",
     "src/lib/verdict/compose/printed-shortfall.ts",
@@ -585,6 +585,7 @@
   "src/lib/tap.ts": "presentation",
   "src/lib/traffic-counter.ts": "domain",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
+  "src/lib/verdict/compose/body-html.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-parts.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/full-card.ts": "presentation",
@@ -600,7 +601,6 @@
   "src/lib/verdict/compose/drawn-cards.ts": "presentation",
   "src/lib/verdict/compose/find-route-standing.ts": "presentation",
   "src/lib/verdict/compose/headline.ts": "presentation",
-  "src/lib/verdict/compose/html.ts": "presentation",
   "src/lib/verdict/compose/masthead.ts": "presentation",
   "src/lib/verdict/compose/not-yet.ts": "presentation",
   "src/lib/verdict/compose/printed-shortfall.ts": "presentation",
@@ -2899,6 +2899,71 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/answer-phrase.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/card/cards.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/drawn-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/not-yet.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/steps-line.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/unscored.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3299,71 +3364,6 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/answer-phrase.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/card/cards.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/drawn-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/not-yet.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/steps-line.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/unscored.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "kind": "type-only"
-  },
-  {
    "from": "src/lib/verdict/compose/masthead.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3690,6 +3690,11 @@
   },
   {
    "from": "src/lib/verdict/verdict.ts",
+   "to": "src/lib/verdict/compose/body-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/verdict.ts",
    "to": "src/lib/verdict/compose/card/cards.ts",
    "kind": "dependency"
   },
@@ -3706,11 +3711,6 @@
   {
    "from": "src/lib/verdict/verdict.ts",
    "to": "src/lib/verdict/compose/headline.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/verdict.ts",
-   "to": "src/lib/verdict/compose/html.ts",
    "kind": "dependency"
   },
   {
@@ -13252,5 +13252,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bf08f2a4970560b581850d85cd536032bb55fac1382ff4f2e7dadf5b2099ee6c"
+ "digest": "9e6932eb3ae72fd6c2daf524a8908ebff45f806b5ae84c3964bffc09b0aad8c0"
 }

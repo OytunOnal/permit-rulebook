@@ -19,7 +19,7 @@ import {
   reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
 } from "./reckon/reckon-verdict.js";
 import { comparedHeadlineOf } from "./compose/headline.js";
-import { bodyHtml } from "./compose/html.js";
+import { bodyHtml } from "./compose/body-html.js";
 import { comparedMastheadOf, noticeMastheadOf } from "./compose/masthead.js";
 import { stepsLineHtml } from "./compose/steps-line.js";
 import type { InterviewSoFar, Verdict } from "./compose/types.js";
