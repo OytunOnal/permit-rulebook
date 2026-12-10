@@ -80,7 +80,7 @@ export const ANSWER_SOURCED = "From the authority's own page, with the sentence 
 
 /** A points route's headline figure, and what stands beside it. */
 export const pointsFigure = (points: number): string => `${points} points`;
-export const POINTS_FIGURE_LABEL = "— from the official table";
+export const POINTS_FIGURE_LABEL = "— from the official table"; // beside the points figure: where the number comes from
 
 /**
  * The panel of a route that asks for no number. The absence is the answer to
@@ -88,7 +88,7 @@ export const POINTS_FIGURE_LABEL = "— from the official table";
  * the conditions rather than to a quote.
  */
 export const NO_FIGURE = "No salary or points threshold";
-export const NO_FIGURE_LABEL = "— what this route asks for is in the conditions below";
+export const NO_FIGURE_LABEL = "— what this route asks for is in the conditions below"; // beside NO_FIGURE: where to look instead
 
 /**
  * What the site says about the daily check — the claim, and the qualification a
@@ -130,19 +130,13 @@ export const dailyCheck = (unread: number): string =>
 export const freshnessNote = (unread: number): string =>
   `Rules change; the date beside each quote is the day we last read it, and ${dailyCheck(unread)}.`;
 
-// The section sign carries no explainer. It read "§ = section" once per page
-// beside the first citation (s23, P1 — before that "(§ 20a, section 20a)", a
-// stutter), until the human's walk of s32 (2026-09-18): the sign is read as a
-// reader reads it. `gloss.ts` still names the act a citation cites, on first
-// use, in the citation's own bracket.
-
 /**
  * The lead-in to a criterion's paths on a route page, each path on a line of
  * its own under its label. "Either" is said of two; three or more paths take
  * "any one".
  */
 export const EITHER_PATH = "Either path meets it:";
-export const ANY_PATH = "Any one of these paths meets it:";
+export const ANY_PATH = "Any one of these paths meets it:"; // three or more paths
 
 /**
  * The masthead's lede after the route's summary: what every figure on the
