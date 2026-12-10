@@ -84,7 +84,13 @@ function readDataPageInPage() {
   };
 }
 
-/** What each page must be true of. Every assertion is something a reader sees. */
+/**
+ * What each page must be true of. Every assertion is something a reader sees;
+ * the frame's words it looks for are `frameWords`, as the copy module spells
+ * them, handed in by the module's entry.
+ *
+ * @typedef {{ rulesRead: string, checkYours: string, theData: string }} FrameWords
+ */
 export const CHECKS = [
   {
     path: "/",
@@ -95,7 +101,7 @@ export const CHECKS = [
       const options = answers.length + (search === null ? 0 : 1);
       return { question, options, ...await readInPage(site.page, readFirstScreenInPage) };
     },
-    expect(v) {
+    expect(v, { rulesRead }) {
       const failures = [];
       if (!v.question) failures.push({ reason: SMOKE_REASONS.noQuestion });
       if (v.options < 1) failures.push({ reason: SMOKE_REASONS.noAnswers });
@@ -103,7 +109,7 @@ export const CHECKS = [
       // The pair is on the first screen too, and on the questions it states the
       // date the rules were last read (human, 2026-09-08). It was hidden until a
       // record existed, which left this masthead lopsided.
-      if (!/^Rules read [0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.stamp))
+      if (!v.stamp.startsWith(`${rulesRead} `) || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.stamp.slice(rulesRead.length + 1)))
         failures.push({ reason: SMOKE_REASONS.stampNotRulesReadDate, stamp: v.stamp });
       return failures;
     },
@@ -126,11 +132,11 @@ export const CHECKS = [
   {
     path: "/germany/",
     read: ({ page }) => readInPage(page, readCountryPageInPage),
-    expect(v) {
+    expect(v, { checkYours, theData }) {
       const failures = [];
       // The header is the site's own orientation: four countries, the checker
       // and the data page, on every page (site map, 2026-09-08).
-      for (const label of ["Germany", "France", "Spain", "Netherlands", "Check yours", "The data"])
+      for (const label of ["Germany", "France", "Spain", "Netherlands", checkYours, theData])
         if (!v.nav.includes(label)) failures.push({ reason: SMOKE_REASONS.headerLacks, label });
       if (v.here !== "Germany") failures.push({ reason: SMOKE_REASONS.headerMarksAnotherCountry, here: v.here });
       if (v.cards < 8) failures.push({ reason: SMOKE_REASONS.tooFewRouteCards, cards: v.cards });
@@ -142,14 +148,14 @@ export const CHECKS = [
   {
     path: "/data/",
     read: ({ page }) => readInPage(page, readDataPageInPage),
-    expect(v) {
+    expect(v, { theData }) {
       const failures = [];
-      if (!v.heading.startsWith("The data")) failures.push({ reason: SMOKE_REASONS.headingNotTheData, heading: v.heading });
+      if (!v.heading.startsWith(theData)) failures.push({ reason: SMOKE_REASONS.headingNotTheData, heading: v.heading });
       if (v.facts < 5) failures.push({ reason: SMOKE_REASONS.tooFewFacts, facts: v.facts });
       if (!v.downloads.some((h) => h.endsWith("/dataset.json")))
         failures.push({ reason: SMOKE_REASONS.datasetNotOffered });
       // The header marks this page's own word, and nothing else (#303).
-      if (v.marked.join() !== "The data") failures.push({ reason: SMOKE_REASONS.headerMarksAnotherPage, marked: v.marked });
+      if (v.marked.join() !== theData) failures.push({ reason: SMOKE_REASONS.headerMarksAnotherPage, marked: v.marked });
       return failures;
     },
   },
@@ -177,24 +183,32 @@ export const CHECKS = [
 /** Makes the failure of `message`, an error the page threw or logged. */
 const makeThrownFailure = (message) => ({ reason: SMOKE_REASONS.pageThrew, message });
 
-/** What `check` read on the page the walk's `site` shows, or why the page could not be read. */
-async function probeRead(site, check) {
+/**
+ * What `check` read on the page the walk's `site` shows and how it failed
+ * against `frameWords`, or why the page could not be read.
+ */
+async function probeRead(site, check, frameWords) {
+  let value;
   try {
-    return { value: await check.read(site), unreadable: [] };
+    value = await check.read(site);
   } catch (e) {
-    return { value: {}, unreadable: [{ reason: SMOKE_REASONS.pageUnreadable, message: e.message }] };
+    return { value: {}, failures: [{ reason: SMOKE_REASONS.pageUnreadable, message: e.message }] };
   }
+  return { value, failures: check.expect(value, frameWords) };
 }
 
-/** Each check's address and what it read there, opened on the walk's page in the order of `CHECKS`. */
-async function probeEveryCheck(site) {
+/**
+ * Each check's address, what it read there and how it failed against
+ * `frameWords`, opened on the walk's page in the order of `CHECKS`.
+ */
+async function probeEveryCheck(site, frameWords) {
   const { page, url } = site;
   const reads = [];
   for (const check of CHECKS) {
     const address = new URL(url(check.path)).href;
     await page.goto(address);
     await page.waitUntilAtRest();
-    reads.push({ check, address, ...await probeRead(site, check) });
+    reads.push({ check, address, ...await probeRead(site, check, frameWords) });
   }
   return reads;
 }
@@ -206,11 +220,11 @@ function messagesByAddress(errors) {
   return byAddress;
 }
 
-/** Makes the page load of a check on `surface`, judged on what its probe read and on `thrown`, its page's errors. */
-function makeCheckLoad({ check, value, unreadable }, surface, thrown) {
+/** Makes the page load of a check on `surface`, from what its probe read and found failing and from `thrown`, its page's errors. */
+function makeCheckLoad({ check, value, failures }, surface, thrown) {
   return {
     surface, path: check.path, kind: PAGE_LOAD_KINDS.check, value, thrown,
-    failures: [...unreadable, ...(unreadable.length ? [] : check.expect(value)), ...thrown.map(makeThrownFailure)],
+    failures: [...failures, ...thrown.map(makeThrownFailure)],
   };
 }
 
@@ -233,7 +247,8 @@ function makePastTheCapLoad(leftOut, surface) {
 }
 
 /**
- * Every check on `site`, named `surface` in its results. Each page's errors
+ * Every check on `site`, named `surface` in its results and judged against
+ * `frameWords`. Each page's errors
  * are the walk's at its address; errors at an address no check opened (a
  * redirect, the blank tab before the first page) are a page load of their
  * own, so none is dropped and no check is blamed for one; so are the errors
@@ -241,9 +256,9 @@ function makePastTheCapLoad(leftOut, surface) {
  *
  * @returns {Promise<PageLoad[]>}
  */
-async function walk(site, surface) {
+async function walk(site, surface, frameWords) {
   const { returned: reads, errors, errorsLeftOut } =
-    await walkSite({ site, screen: PHONE, errorsExpected: true }, probeEveryCheck);
+    await walkSite({ site, screen: PHONE, errorsExpected: true }, (walked) => probeEveryCheck(walked, frameWords));
   const thrownAt = messagesByAddress(errors);
   const opened = new Set(reads.map((read) => read.address));
   const unplaced = [...thrownAt].filter(([address]) => !opened.has(address));
@@ -263,15 +278,21 @@ async function walk(site, surface) {
  * surface is a local developer check (human ruling, 2026-09-08). */
 export const DEFAULT_SURFACES = process.env.CI ? ["dist"] : ["dev", "dist"];
 
-export async function smoke({ buildDirectory = dist, surfaces = DEFAULT_SURFACES } = {}) {
+/**
+ * Smoke's walk, judged against `frameWords`, the frame's words as the copy
+ * module spells them; the module's entry hands them in as `smoke`.
+ *
+ * @param {FrameWords} frameWords
+ */
+export async function smokeAgainst(frameWords, { buildDirectory = dist, surfaces = DEFAULT_SURFACES } = {}) {
   const results = [];
   if (surfaces.includes("dev")) {
     const dev = await startDev();
-    try { results.push(...await walk({ address: dev.url("/") }, "dev")); } finally { dev.close(); }
+    try { results.push(...await walk({ address: dev.url("/") }, "dev", frameWords)); } finally { dev.close(); }
   }
   if (surfaces.includes("dist")) {
     if (!existsSync(buildDirectory)) throw new SmokeRefusal(SMOKE_REASONS.noBuild, { buildDirectory });
-    results.push(...await walk({ folder: buildDirectory }, "dist"));
+    results.push(...await walk({ folder: buildDirectory }, "dist", frameWords));
   }
   return results;
 }

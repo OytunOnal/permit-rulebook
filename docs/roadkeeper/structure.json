@@ -1358,6 +1358,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/smoke/smoke.mjs",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -8212,7 +8217,18 @@
     "exported": true
    }
   ],
-  "scripts/smoke/smoke.mjs": [],
+  "scripts/smoke/smoke.mjs": [
+   {
+    "name": "FRAME_WORDS",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "smoke",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "scripts/tap-check/tap-check.mjs": [],
   "src/lib/country-search/country-search.ts": [],
   "src/lib/dataset-facts/reckon-dataset-facts.ts": [
@@ -12880,5 +12896,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "dc4c458646981df08ed42231cc6b6102511b138a2f4ca7f910a6f5ae352ff144"
+ "digest": "87ab428dec86cefae661059276de66892f884ea447d07bbeb7ecc2db007b0eef"
 }
