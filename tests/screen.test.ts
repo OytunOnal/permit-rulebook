@@ -12,7 +12,7 @@ import { verdictOf, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
-import { lcg } from "./seeded-random.js";
+import { seededRandom } from "./seeded-random.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -139,7 +139,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
     // answers and left the claim about them standing. So the walk is what is
     // tested — every gesture the page can make, in any order, including the
     // two B4 was found on: post-reset and post-edit.
-    const rand = lcg(2718);
+    const rand = seededRandom(2718);
     const trails: string[][] = [];
     for (let walk = 0; walk < 300; walk++) {
       let step = openOnto({});
