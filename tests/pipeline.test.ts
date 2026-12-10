@@ -130,8 +130,7 @@ function expectLockFollowsWhatWasDeployed(): void {
   // data-commit's choice of the data commit reads the attempt; what it
   // makes of it is the run module's, run by `tests/data-commit.test.ts`.
   expect(pages).toContain("RUN_ATTEMPT: ${{ github.run_attempt }}");
-  const job = (name: string) => pages.slice(pages.indexOf(`${LF}  ${name}:`));
-  const pin = job("pin").slice(0, job("pin").indexOf(`${LF}  deploy:`));
+  const pin = jobOf(pages, "pin");
   expect(pin, "no job writes the lock back").not.toBe("");
   expect(jobConditionOf(pin)).toBe(
     "(github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && needs.build.outputs.built != needs.data-commit.outputs.locked",
@@ -139,7 +138,8 @@ function expectLockFollowsWhatWasDeployed(): void {
   // It is the only job with a write token, and the build has none.
   expect(pin).toContain("permissions:");
   expect(pin).toContain("contents: write");
-  const build = job("build").slice(0, job("build").indexOf(`${LF}  pin:`));
+  const build = jobOf(pages, "build");
+  expect(build, "pages.yml has no build job").not.toBe("");
   expect(build, "the build job can write to the repository").not.toMatch(/contents: write/);
 }
 
