@@ -324,10 +324,10 @@
    ],
    "files": [
     "src/lib/verdict/compose/answer-phrase.ts",
+    "src/lib/verdict/compose/body-html.ts",
     "src/lib/verdict/compose/drawn-cards.ts",
     "src/lib/verdict/compose/find-route-standing.ts",
     "src/lib/verdict/compose/headline.ts",
-    "src/lib/verdict/compose/html.ts",
     "src/lib/verdict/compose/masthead.ts",
     "src/lib/verdict/compose/not-yet.ts",
     "src/lib/verdict/compose/printed-shortfall.ts",
@@ -591,6 +591,7 @@
   "src/lib/traffic-counter.ts": "domain",
   "src/lib/valid-dataset.ts": "presentation",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
+  "src/lib/verdict/compose/body-html.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-parts.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/full-card.ts": "presentation",
@@ -606,7 +607,6 @@
   "src/lib/verdict/compose/drawn-cards.ts": "presentation",
   "src/lib/verdict/compose/find-route-standing.ts": "presentation",
   "src/lib/verdict/compose/headline.ts": "presentation",
-  "src/lib/verdict/compose/html.ts": "presentation",
   "src/lib/verdict/compose/masthead.ts": "presentation",
   "src/lib/verdict/compose/not-yet.ts": "presentation",
   "src/lib/verdict/compose/printed-shortfall.ts": "presentation",
@@ -3002,6 +3002,76 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/answer-phrase.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/card/cards.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/drawn-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/not-yet.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/steps-line.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/compose/written-state.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3407,76 +3477,6 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/answer-phrase.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/card/cards.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/drawn-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/not-yet.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/steps-line.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/written-state.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/lib/field-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "kind": "type-only"
-  },
-  {
    "from": "src/lib/verdict/compose/masthead.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3823,6 +3823,11 @@
   },
   {
    "from": "src/lib/verdict/verdict.ts",
+   "to": "src/lib/verdict/compose/body-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/verdict.ts",
    "to": "src/lib/verdict/compose/card/cards.ts",
    "kind": "dependency"
   },
@@ -3839,11 +3844,6 @@
   {
    "from": "src/lib/verdict/verdict.ts",
    "to": "src/lib/verdict/compose/headline.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/verdict.ts",
-   "to": "src/lib/verdict/compose/html.ts",
    "kind": "dependency"
   },
   {
@@ -5148,6 +5148,11 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -5707,6 +5712,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/footer.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/frame-alone.ts",
    "to": "src/lib/country-page.ts",
    "kind": "dependency"
@@ -5887,6 +5897,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/history.test.ts",
+   "to": "tests/interview-tab.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/hold-state.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -5949,6 +5964,11 @@
   {
    "from": "tests/identity-on-both-screens.test.ts",
    "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-on-both-screens.test.ts",
+   "to": "src/lib/identity.ts",
    "kind": "dependency"
   },
   {
@@ -6113,6 +6133,11 @@
   },
   {
    "from": "tests/interview-page-gestures.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-gestures.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -6149,6 +6174,11 @@
   {
    "from": "tests/interview-page-layout.test.ts",
    "to": "tests/interview-on-site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -6349,6 +6379,11 @@
   {
    "from": "tests/money-rows.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/money-rows.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -7452,51 +7487,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "tests/frame-alone.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s11.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s13-feedback-door.ts",
    "to": "src/lib/feedback-page.ts",
    "kind": "dependency"
@@ -7639,6 +7629,11 @@
   {
    "from": "tests/s17.test.ts",
    "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s17.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8472,6 +8467,56 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/verdict-cards.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
@@ -8859,6 +8904,11 @@
   {
    "from": "tests/wrong-value-door.test.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -13793,5 +13843,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "895e5202c22e35f864aaf7f8c072794fe87256dd3b5e0556c32550960dbe78b4"
+ "digest": "1ff8f4503f71f97329bdbb47424bc42743cf21c9939c5e837803c6dbff51cca2"
 }

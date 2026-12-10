@@ -9,6 +9,7 @@ import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages } from "./reader-pages.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * s17 — the comparison has no subject called "Code".
@@ -30,10 +31,6 @@ import { drawnPages } from "./reader-pages.js";
 
 const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
-
-/** What a reader would read, with the markup gone and the whitespace folded. */
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** The subject this slice removes, in either tense. */
 const CODE_AS_SUBJECT = /\bCode compar/;

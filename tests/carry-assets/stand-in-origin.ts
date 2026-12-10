@@ -70,18 +70,21 @@ function answerGzipped(res: ServerResponse, answer: HttpAnswer, body: Buffer): v
   res.end(gzipSync(body));
 }
 
-/** Sends `answer`, or a 404 when the case gave none for the path. */
+/**
+ * Sends `answer`, or a 404 when the case gave none for the path. Sends nothing
+ * when the client has already gone — a client that gave up on a slow answer
+ * is the point of the `delayMs` cases.
+ */
 function send(res: ServerResponse, answer: HttpAnswer | undefined): void {
-  try {
-    if (!answer) { res.writeHead(404, { "content-type": "text/html" }); res.end("not found"); return; }
-    if (answer.redirectTo) { res.writeHead(302, { location: answer.redirectTo }); res.end(); return; }
-    const body = answer.body ?? Buffer.alloc(0);
-    if (answer.raw) { answerFramedByHand(res, answer.raw, answer.status); return; }
-    if (answer.dropAfter !== undefined) { answerStoppingHalfway(res, answer, body); return; }
-    if (answer.gzip) { answerGzipped(res, answer, body); return; }
-    res.writeHead(answer.status ?? 200, { "content-type": answer.type ?? "application/octet-stream" });
-    res.end(body);
-  } catch { /* the client gave up first; that is the case's point */ }
+  if (res.destroyed || res.socket?.destroyed) return;
+  if (!answer) { res.writeHead(404, { "content-type": "text/html" }); res.end("not found"); return; }
+  if (answer.redirectTo) { res.writeHead(302, { location: answer.redirectTo }); res.end(); return; }
+  const body = answer.body ?? Buffer.alloc(0);
+  if (answer.raw) { answerFramedByHand(res, answer.raw, answer.status); return; }
+  if (answer.dropAfter !== undefined) { answerStoppingHalfway(res, answer, body); return; }
+  if (answer.gzip) { answerGzipped(res, answer, body); return; }
+  res.writeHead(answer.status ?? 200, { "content-type": answer.type ?? "application/octet-stream" });
+  res.end(body);
 }
 
 /**

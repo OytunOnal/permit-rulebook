@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { FIRST_ANSWER, catchMessage, firstQuestion, withInterview } from "./interview-on-site.js";
+import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 
 /**
  * `InterviewPage` on the built site (#475, seam 1): a record seeded, the
@@ -54,7 +55,8 @@ const readVerdictAnswered = () => withInterview(async (interview, page) => {
   await interview.seed({ destination: "fr" });
   await interview.open();
   await interview.answer("situation", "research");
-  return { screen: await interview.readScreen(), headline: (await page.evaluate('document.getElementById("headline").textContent')).trim() };
+  const headline = await page.evaluate(`document.getElementById(${JSON.stringify(INTERVIEW_PAGE_IDS.headline)}).textContent`);
+  return { screen: await interview.readScreen(), headline: headline.trim() };
 });
 
 describe.skipIf(skipped !== null)("readScreen() reads what the live region announces", () => {

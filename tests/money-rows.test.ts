@@ -3,6 +3,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
+import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 import {
   answer, middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
 } from "./browser-walk.js";
@@ -70,11 +71,11 @@ async function walkToUnknown(site: PageOnSite, reader: Profile, target: string):
   return [...asked, target];
 }
 
-/** In the page: the declared panel's row found by `short`, the short label
+/** In the page: the declared panel's row, in the list `listId` names, found by `short`, the short label
  * the dataset gives its field, scrolled to the screen's middle, and what state
  * it is drawn in, as JSON; null where there is none. */
-function readRow(short: string): string {
-  const row = [...document.querySelectorAll<HTMLElement>("#decl-list > div")]
+function readRow(listId: string, short: string): string {
+  const row = [...document.querySelectorAll<HTMLElement>(`#${listId} > div`)]
     .find((r) => (r.querySelector("dt")?.textContent || "").trim() === short);
   if (!row) return JSON.stringify(null);
   row.scrollIntoView({ block: "center" });
@@ -90,7 +91,9 @@ interface Row { field: string | null; editable: boolean; pencil: boolean; unansw
 
 /** The declared panel's row for a field, and what state it is drawn in. */
 const rowOf = async (page: BrowserPage, field: string): Promise<Row | null> =>
-  JSON.parse(await page.evaluate(`(${readRow})(${JSON.stringify(shortLabelOf(ds, field))})`)) as Row | null;
+  JSON.parse(await page.evaluate(
+    `(${readRow})(${JSON.stringify(INTERVIEW_PAGE_IDS.ledgerList)}, ${JSON.stringify(shortLabelOf(ds, field))})`,
+  )) as Row | null;
 
 /** The precondition, then the state: the row is in the panel, answered, with
  * its pencil, and it is the row the page wires as an edit point. */
@@ -141,7 +144,7 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
         if (!before?.pencil || before.field === null) return { before, reopened: "", chosen: "", recorded: "", after: null };
         const interview = new InterviewPage(site);
         const next = await interview.readScreen();
-        await page.tapOn(`#decl-list > div[data-field="${before.field}"]`);
+        await page.tapOn(`#${INTERVIEW_PAGE_IDS.ledgerList} > div[data-field="${before.field}"]`);
         const reopened = await questionAfter(site, next);
         const { chosen } = await interview.readScreen();
         await interview.answer(field, band);

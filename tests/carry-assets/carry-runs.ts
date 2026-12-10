@@ -49,8 +49,8 @@ export async function flowRunInProcess(
   try {
     const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf, dryRun });
     return { status: 0, out: carryLogLinesOf(result, { dryRun }).map((line: string) => `${line}\n`).join(""), result };
-  } catch (e) {
-    return { status: 1, out: String(e), result: undefined };
+  } catch (error) {
+    return { status: 1, out: String(error), result: undefined };
   }
 }
 
