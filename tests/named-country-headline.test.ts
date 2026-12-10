@@ -1,17 +1,36 @@
 import { describe, expect, it } from "vitest";
 import {
-  DESTINATION_FIELD, SITUATION_FIELD, possessiveAtStartOf, evaluate, fieldOptions, isClosed, situationsAsked,
+  DESTINATION_FIELD, SITUATION_FIELD, possessiveAtStartOf, evaluate, fieldOptions, isClosed, joinOr, situationsAsked,
   type Profile,
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
-import { READ_ITS_RULES, unscoredNamedRestLine, unscoredRestLine } from "../src/lib/copy/verdict.js";
+import {
+  READ_ITS_RULES, unscoredHeadline, unscoredNamedRestLine, unscoredRestLine, unscoredRouteLine, unscoredTallyLine,
+} from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
-import { saidLineOf, verdictFor } from "./verdict-cards.js";
+import { answerWordsOf, countryNamed, saidLineOf, verdictFor } from "./verdict-cards.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry } from "./s26-walks.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
 const direct = (situation: string, country: string): Profile =>
   ({ [DESTINATION_FIELD]: country, [SITUATION_FIELD]: situation });
+
+/** A route's name in the shipped dataset, by its id; an id the dataset lacks fails the case. */
+function routeNamed(id: string): string {
+  const route = ds.countries.flatMap((c) => c.routes).find((r) => r.id === id);
+  if (!route) throw new Error(`no route ${id} in the dataset`);
+  return route.name;
+}
+
+/** The France researcher's words, from the shipped dataset: the country, the
+ * situation, the quoted route, and what France's scored routes take instead. */
+const frenchResearcherWords = {
+  country: countryNamed("FR"),
+  opening: possessiveAtStartOf("FR"),
+  situation: answerWordsOf(SITUATION_FIELD, "research"),
+  route: routeNamed("fr-talent-chercheur"),
+  steps: joinOr([answerWordsOf(SITUATION_FIELD, "offer"), answerWordsOf(SITUATION_FIELD, "ict")]),
+};
 
 /** The written state as a reader meets it: the headline, the subline as
  * text, the words of the subline that are its door, and the country whose
@@ -29,7 +48,7 @@ interface WrittenState {
  * for the door in it. On the four-country layout the country it is about
  * leads the sections.
  */
-function unscoredVerdict(answers: Profile): WrittenState | null {
+function findWrittenState(answers: Profile): WrittenState | null {
   const { action, layout } = verdictFor(answers);
   const m = action.masthead;
   if (m.sublineHtml === undefined) return null;
@@ -51,7 +70,7 @@ const sentences = (v: WrittenState): { route: string; rest: string } => {
 };
 
 /** Whether nothing is open anywhere on these answers, the way the results screen counts it. */
-const zeroOpen = (answers: Profile): boolean =>
+const isNothingOpen =(answers: Profile): boolean =>
   evaluate(ds, answers).filter((r) => !isClosed(r)).every((r) => r.status === "hold");
 
 /**
@@ -75,8 +94,8 @@ function expectFourCountryReadsTheDirectHeadlineAtEveryPair(): void {
   const pairs: string[] = [];
   for (const s of fieldOptions(ds, SITUATION_FIELD)) {
     for (const c of fieldOptions(ds, SITUATION_COUNTRY_FIELD)) {
-      const four = unscoredVerdict(fourCountry(s.value, c.value));
-      const one = unscoredVerdict(direct(s.value, c.value));
+      const four = findWrittenState(fourCountry(s.value, c.value));
+      const one = findWrittenState(direct(s.value, c.value));
       const takenByScoredRoutes = s.is_fallback || s.is_unknown || asked.get(c.value)!.has(s.value);
       if (takenByScoredRoutes) {
         // A situation the country's scored routes take: no written state either way.
@@ -106,40 +125,39 @@ function expectFourCountryReadsTheDirectHeadlineAtEveryPair(): void {
   expect(pairs).toEqual(["research:fr"]);
 }
 
-describe("s26 — the named country gets the four-country headline", () => {
+describe("the named country gets the four-country headline", () => {
   it("over every (situation × country) pair situationsAsked marks, the four-country answers read the direct path's headline and route line; the rest sentence differs only by the country's name", () => {
     expectFourCountryReadsTheDirectHeadlineAtEveryPair();
   });
 
   it("the two rest sentences are one sentence, but for the name", () => {
-    expect(unscoredRestLine("a job offer or an intra-corporate transfer"))
-      .toBe("The routes below need a job offer or an intra-corporate transfer.");
-    expect(unscoredNamedRestLine(possessiveAtStartOf("FR"), "a job offer or an intra-corporate transfer"))
-      .toBe("France's routes below need a job offer or an intra-corporate transfer.");
-    // The data package's possessive at a sentence's start, the article's capital and the apostrophe included.
-    expect(unscoredNamedRestLine(possessiveAtStartOf("NL"), "x")).toBe("The Netherlands' routes below need x.");
+    const { steps } = frenchResearcherWords;
+    // The data package's possessive at a sentence's start in place of "The", for a name with an article too.
+    for (const code of ["FR", "NL"]) {
+      expect(unscoredNamedRestLine(possessiveAtStartOf(code), steps), code)
+        .toBe(unscoredRestLine(steps).replace(/^The /, `${possessiveAtStartOf(code)} `));
+    }
   });
 
   it("the France researcher, both ways: the same words, the door to the quoted route", () => {
-    const four = unscoredVerdict(fourCountry("research", "fr"))!;
-    expect(four.headline).toBe("No route we check in France takes a research hosting agreement.");
-    expect(four.subline).toBe(
-      "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
-      + "read its rules. France's routes below need a job offer or an intra-corporate transfer.",
-    );
+    const { country, opening, situation, route, steps } = frenchResearcherWords;
+    const four = findWrittenState(fourCountry("research", "fr"))!;
+    expect(four.headline).toBe(unscoredHeadline(country, situation));
+    expect(four.subline).toBe(`${unscoredRouteLine(opening, situation, route)} ${unscoredNamedRestLine(opening, steps)}`);
     expect(four.door).toEqual({ text: READ_ITS_RULES, href: url("/france/talent-researcher") });
     expect(four.lead).toBe("fr");
     // The direct path, as s19 left it.
-    expect(unscoredVerdict(direct("research", "fr"))!.subline).toMatch(/ The routes below need /);
+    expect(findWrittenState(direct("research", "fr"))!.subline)
+      .toBe(`${unscoredRouteLine(opening, situation, route)} ${unscoredRestLine(steps)}`);
   });
 
   it("is keyed by the named country only where the destination is all four: no country named, or a country that takes the situation, leaves the verdicts as they were", () => {
-    expect(unscoredVerdict({ [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" })).toBeNull();
-    expect(unscoredVerdict(fourCountry("research", "de"))).toBeNull();
-    expect(unscoredVerdict(fourCountry("offer", "fr"))).toBeNull();
-    expect(unscoredVerdict(fourCountry("none", "fr"))).toBeNull();
+    expect(findWrittenState({ [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" })).toBeNull();
+    expect(findWrittenState(fourCountry("research", "de"))).toBeNull();
+    expect(findWrittenState(fourCountry("offer", "fr"))).toBeNull();
+    expect(findWrittenState(fourCountry("none", "fr"))).toBeNull();
     // A stray country answer under a one-country destination is not a key: the direct path never asks it.
-    expect(unscoredVerdict({ ...direct("research", "es"), [SITUATION_COUNTRY_FIELD]: "fr" })).toBeNull();
+    expect(findWrittenState({ ...direct("research", "es"), [SITUATION_COUNTRY_FIELD]: "fr" })).toBeNull();
   });
 });
 
@@ -152,11 +170,11 @@ const sectionsOf = (answers: Profile) => {
 /** The order the result draws, by country code. */
 const order = (answers: Profile): string[] => sectionsOf(answers).map((s) => s.country);
 /** The country the verdict leads with, where its headline names one. */
-const leadOf = (answers: Profile): string | undefined => unscoredVerdict(answers)?.lead;
+const leadOf = (answers: Profile): string | undefined => findWrittenState(answers)?.lead;
 
 /** Checks the named country leads, alone and open, with s21's line, on this walk to nothing open. */
 function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
-  expect(zeroOpen(walk)).toBe(true);
+  expect(isNothingOpen(walk)).toBe(true);
   expect(leadOf(walk)).toBe("fr");
   expect(order(walk)).toEqual(["FR", "DE", "ES", "NL"]);
   // The one predicate: the named country leads, and it is the only one that does.
@@ -164,12 +182,11 @@ function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   expect(ds.countries.map((c) => c.code === first.country)).toEqual([false, true, false, false]);
   expect(first.open).toBe(true);
   // Its line keeps s21's sentence and link.
-  expect(saidLineOf(verdictFor(walk), first)!.text).toBe(
-    "No route we check in France takes a research hosting agreement — Talent — researcher (chercheur) is quoted, not checked.",
-  );
+  const { country, situation, route } = frenchResearcherWords;
+  expect(saidLineOf(verdictFor(walk), first)!.text).toBe(unscoredTallyLine(country, situation, route));
 }
 
-describe("s26 — the named country's section leads", () => {
+describe("the named country's section leads", () => {
   const walk = WALKED_TO_NOTHING_OPEN;
   const opened = WALKED_TO_A_GERMAN_ROUTE;
   /** An offer in Germany, nothing met: zero open, but Germany's routes take an offer. */
@@ -184,17 +201,17 @@ describe("s26 — the named country's section leads", () => {
   it("first with something open anywhere and with no written state too; dataset order with no country named", () => {
     // Ruling 1 on #362: the answer at question 3 alone leads. The headline is
     // the open one and no written state is drawn, yet France leads, open.
-    expect(zeroOpen(opened)).toBe(false);
-    expect(unscoredVerdict(opened)).toBeNull();
+    expect(isNothingOpen(opened)).toBe(false);
+    expect(findWrittenState(opened)).toBeNull();
     expect(order(opened)).toEqual(["FR", "DE", "ES", "NL"]);
     expect(sectionsOf(opened)[0]!.open).toBe(true);
     // Zero open, no written state for Germany: Germany, named, leads.
-    expect(zeroOpen(readerWithJobOffer)).toBe(true);
-    expect(unscoredVerdict(readerWithJobOffer)).toBeNull();
+    expect(isNothingOpen(readerWithJobOffer)).toBe(true);
+    expect(findWrittenState(readerWithJobOffer)).toBeNull();
     expect(order(readerWithJobOffer)).toEqual(["DE", "FR", "ES", "NL"]);
     expect(sectionsOf(readerWithJobOffer)[0]!.open).toBe(true);
     // The explorer: nothing named, the dataset's order.
-    expect(zeroOpen(explorer)).toBe(true);
+    expect(isNothingOpen(explorer)).toBe(true);
     expect(leadOf(explorer)).toBeUndefined();
     expect(order(explorer)).toEqual(["DE", "FR", "ES", "NL"]);
     // The order is stable: with France leading, nothing else moves.

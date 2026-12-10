@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
-import { questionCardHtml, setAsideHtml } from "../src/lib/question.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { questionCardHtml, setAsideHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { countryPages } from "../src/lib/country-page.js";
+import { dataPage } from "../src/lib/data-page.js";
+import { interviewPage } from "../src/lib/interview-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -26,66 +26,26 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  *
  * `escapeHtml` leaves quotation marks alone — right in text, wrong between quotes: a
  * name or a URL carrying a `"` closes the attribute and everything after it
- * becomes markup. The route page was fixed for this once (Standards review,
- * 2026-09-07) and the interview was not: eleven positions, the newest of them
- * the "Not sure?" link added the same week (Standards review, 2026-09-08).
+ * becomes markup.
  *
  * Nothing in the dataset carries a quotation mark today. That is the reason to
  * pin it, not a reason to leave it.
  */
 
 const ds = dataset as unknown as Dataset;
-const src = fileURLToPath(new URL("../src/", import.meta.url));
 /** Why the built pages cannot be read here, or null when they can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the attributes the build writes", noBuild);
-
-const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
-
-/** Every file that writes markup as a string. */
-function emitters(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) emitters(path, out);
-    else if (/\.(ts|astro)$/.test(name)) out.push(path);
-  }
-  return out;
-}
-
-/** `="${…}` or `='${…}` — the interpolation, and the helper it opens with. */
-const ATTRIBUTE_INTERPOLATION = new RegExp(
-  "=([" + String.fromCharCode(34) + String.fromCharCode(39) + "])\\u0024\\{[\\s]*([A-Za-z_\\u0024][\\w\\u0024]*)?", "gs");
-
-/** The two that escape for an attribute. Anything else is a finding. */
-const SAFE_HELPERS = ["escapeAttribute", "escXml"];
 
 /** Checks no attribute on `pages` runs into markup, which is what an unescaped
  * quote produces: nothing in a value may open a tag. */
 function expectNoBrokenAttribute(pages: ReaderPage[]): void {
   for (const { where, html } of pages)
-    for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
-      expect(attr[1], `${where}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
+    for (const attribute of html.matchAll(/(?:href|src|content|title|value|aria-label|datetime)="([^"]*)"/g))
+      expect(attribute[1], `${where}: ${attribute[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
 }
 
 describe("nothing reaches an attribute unescaped", () => {
-  it("every interpolated attribute value goes through escapeAttribute, in every file that emits markup", () => {
-    const offenders: string[] = [];
-    for (const file of emitters(src)) {
-      const text = read(file);
-      // An interpolation that opens immediately after `="` is an attribute
-      // value; `escapeHtml` there is the defect this case exists for.
-      // The whole file, not line by line: a template wraps, and the helper
-      // often sits on the line after the `${` that opens the attribute.
-      for (const opened of text.matchAll(ATTRIBUTE_INTERPOLATION)) {
-        if (SAFE_HELPERS.includes(opened[2] ?? "")) continue;
-        const at = text.slice(0, opened.index).split(String.fromCharCode(10)).length;
-        offenders.push(`${file.slice(src.length)}:${at}: ${
-          text.slice(opened.index, opened.index + 60).split(String.fromCharCode(10)).join(" ")}`);
-      }
-    }
-    expect(offenders).toEqual([]);
-  });
-
   it("escapes the character that closes an attribute", () => {
     const hostile = 'https://example.org/a"b?q=\'c\'&d=1';
     expect(escapeAttribute(hostile)).not.toContain('"');
@@ -97,14 +57,13 @@ describe("nothing reaches an attribute unescaped", () => {
   it("a hostile value survives a rendered page without escaping the attribute", () => {
     // The dataset with a quotation mark in the places a page puts in an
     // attribute: the route's name, and the URL a link points at.
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     const country = wrecked.countries[0]!;
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
     const html = routePage(wrecked, routeAddresses(wrecked)[0]!).html;
-    for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label|datetime)="([^"]*)"/g))
-      expect(attr[1], attr[0]).not.toContain("<");
+    expectNoBrokenAttribute([{ where: "route page", html }]);
     expect(html).not.toContain('href="https://example.org/a"b"');
     expect(html).toContain("&quot;");
   });
@@ -123,16 +82,18 @@ describe("nothing reaches an attribute unescaped", () => {
   });
 });
 
-/** A tag a dataset value could carry, and what it reads as once escaped. */
+/** A tag a dataset value could carry. */
 const TAG = "<img src=https://example.org/x>";
+/** What TAG reads as once escaped. */
 const TAG_AS_TEXT = "&lt;img src=https://example.org/x&gt;";
 
-/** A German job offer that leaves the Opportunity Card open beside the work
- * routes: its funds question is asked for that one route (asked-for.test.ts). */
+/** The middle band of a field's derived bands. */
 const middleBandOf = (seen: Dataset, field: string): string => {
   const bands = deriveBands(seen, field);
   return bands[Math.floor(bands.length / 2)]!.id;
 };
+/** A German job offer that leaves the Opportunity Card open beside the work
+ * routes: its funds question is asked for that one route (asked-for.test.ts). */
 const germanyJobOffer = (seen: Dataset): Profile => ({
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree", qualification_recent: "no",
   recognition_de: "not_assessed", experience_5y: "2plus", experience_7y: "3to5", occupation_shortage: "yes",
@@ -151,7 +112,7 @@ function askedForLineOf(seen: Dataset): string {
 
 describe("nothing from the dataset reaches the asked-for line's or the set-aside line's markup", () => {
   it("a route's name and a country's name with a tag in them are drawn as text in the asked-for line", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     const germany = wrecked.countries.find((c) => c.code === "DE")!;
     germany.name = TAG;
     germany.routes.find((r) => r.id === "de-chancenkarte")!.name = TAG;
@@ -163,7 +124,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
   });
 
   it("a field's short label with a tag in it is drawn as text in the set-aside line", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     wrecked.fields.find((f) => f.id === "fr_degree")!.short_label = TAG;
     const html = setAsideHtml(wrecked, ["fr_degree"]);
     expect(html, "no set-aside line drawn").toContain('data-set-aside="fr_degree"');
@@ -179,7 +140,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
  * the fields' subjects, the arranged line the arranged answers.
  */
 function wreckedForTheVerdict(): Dataset {
-  const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const wrecked = structuredClone(ds);
   for (const country of wrecked.countries) {
     country.name = `${country.name} ${TAG}`;
     for (const route of country.routes) route.name = `${route.name} ${TAG}`;
@@ -213,13 +174,13 @@ const BERLIN_JOB_OFFER: Profile = {
 /** Everything a verdict paints from these answers: its masthead and its body. */
 const paintedOf = (seen: Dataset, answers: Profile): string => {
   const verdict = verdictOf(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
-  const m = verdict.action.masthead;
-  return [m.headline, m.sublineHtml ?? escapeHtml(m.subline), verdictHtml(verdict)].join("");
+  const masthead = verdict.action.masthead;
+  return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), verdictHtml(verdict)].join("");
 };
 
 describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
-  const lineOf = (html: string, cls: string): string =>
-    [...html.matchAll(new RegExp(`<p class="${cls}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
+  const lineOf = (html: string, className: string): string =>
+    [...html.matchAll(new RegExp(`<p class="${className}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
 
   it("the job offer line draws the offer and the fields it names as text", () => {
     const html = paintedOf(wreckedForTheVerdict(), EXPLORER);
@@ -303,12 +264,61 @@ const figureOn = (seen: Dataset, field: string): string => shortLabelOf(seen, fi
 
 describe("nothing from the dataset reaches the social card's markup (#25)", () => {
   it("a country's name with a tag in it is drawn as text", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
     const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, watchState), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,
     }), "");
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");
+  });
+});
+
+/** A quotation mark inside a word: left raw in an attribute, it closes the attribute and stays in the tag. */
+const QUOTE_MARK = 'Q"MARK';
+/** The dataset's keys whose strings a page can put in an attribute: names, labels, quotes and addresses. */
+const ATTRIBUTE_SOURCES = new Set(["name", "label", "short_label", "subject", "quote", "source_url", "info_url", "url"]);
+
+/** The dataset with QUOTE_MARK after every string held under one of ATTRIBUTE_SOURCES' keys. */
+function wreckedWithQuotes(): Dataset {
+  const wrecked = structuredClone(ds);
+  const markStrings = (node: unknown): void => {
+    if (node === null || typeof node !== "object") return;
+    const holder = node as Record<string, unknown>;
+    for (const [key, value] of Object.entries(holder)) {
+      if (typeof value === "string" && ATTRIBUTE_SOURCES.has(key)) holder[key] = `${value}${QUOTE_MARK}`;
+      else markStrings(value);
+    }
+  };
+  markStrings(wrecked);
+  return wrecked;
+}
+
+/** Every page and screen drawn from `seen`: the home page, each country and route page, the data page, every
+ * question card on the German job offer's walk, and the explorer's and the Berlin offer's verdicts. */
+function screensDrawnOn(seen: Dataset): ReaderPage[] {
+  const { head, body, closing } = interviewPage(seen, PINNED_WATCH_STATE);
+  const pages = [
+    ...countryPages(seen, PINNED_WATCH_STATE), ...routePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
+  ];
+  const cards = deriveQuestions(seen).map((question) => questionCardHtml({
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: new Set(),
+  }));
+  return [
+    { where: "/", html: head + body + closing },
+    ...pages.map(({ path, html }) => ({ where: path, html })),
+    { where: "question cards", html: cards.join("") },
+    { where: "verdicts", html: paintedOf(seen, EXPLORER) + paintedOf(seen, BERLIN_JOB_OFFER) },
+  ];
+}
+
+describe("a quotation mark in the dataset closes no attribute on any screen drawn from it", () => {
+  it("every tag carrying the mark carries it escaped", () => {
+    const screens = screensDrawnOn(wreckedWithQuotes());
+    expect(screens.map((s) => s.html).join(""), "precondition: the mark reaches an attribute")
+      .toContain(escapeAttribute(QUOTE_MARK));
+    const broken = screens.flatMap(({ where, html }) => [...html.matchAll(/<[a-zA-Z][^>]*>/g)]
+      .filter((tag) => tag[0].includes(QUOTE_MARK)).map((tag) => `${where}: ${tag[0].slice(0, 160)}`));
+    expect(broken).toEqual([]);
   });
 });

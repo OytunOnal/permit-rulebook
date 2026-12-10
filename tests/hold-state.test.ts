@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { holdLineHtml } from "../src/lib/question.js";
+import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -129,7 +129,7 @@ interface Hold {
  * The line is in the drawn page, between the eyebrow and the headline —
  * read off the HTML, so emptying it or moving it turns this red.
  */
-describe("the hold line ships in the masthead (s31)", () => {
+describe("the hold line ships in the masthead", () => {
   const { body } = interviewPage(ds, PINNED_WATCH_STATE);
   const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 
@@ -264,7 +264,7 @@ const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_yea
 
 describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
   for (const [name, viewport, mobile] of [
-    ["390x1400, the tall phone s20 measured", { width: 390, height: 1400 }, true],
+    ["390x1400, the tall phone",{ width: 390, height: 1400 }, true],
     ["1240x900, where the ledger is a sidebar", { width: 1240, height: 900 }, false],
   ] as const)
     it(`at ${name}: after a correction the headline holds the focus — the element the live region says`, async () => {
