@@ -43,8 +43,8 @@ describe("the carrier cannot fail the deploy", () => {
     // reference with whitespace in it never becomes a name — so it is the
     // printing that holds rather than the trust: whatever this step is
     // handed, it says on one line.
-    const out = openBuildDirectoryInMemory();
-    const run = await flowRunInProcess("http://host.invalid/\r\n::error::title=pwn::injected", out);
+    const build = openBuildDirectoryInMemory();
+    const run = await flowRunInProcess("http://host.invalid/\r\n::error::title=pwn::injected", build);
     expect(run.status, run.out).toBe(0);
     const commands = run.out.split("\n").filter((line) => line.startsWith("::"));
     // The step's own annotation is a workflow command and is allowed to be
@@ -59,9 +59,9 @@ describe("the carrier cannot fail the deploy", () => {
     // references. A log nobody can read is the same as no log.
     const long = `https://evil.example/_astro/${"a".repeat(400)}.js`;
     const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf([long]) } });
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, "a refused reference cost a request").toEqual(["/"]);
       const longest = Math.max(...run.out.trim().split("\n").map((line) => line.length));
@@ -81,11 +81,11 @@ describe("the carrier cannot fail the deploy", () => {
     // The body is the real one, so the refusal turns on the type alone.
     answers[`/_astro/${CSS_NAME}`] = { type: `x-${"a".repeat(6000)}`, body: CSS };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       const longest = Math.max(...run.out.trim().split("\n").map((line) => line.length));
       expect(longest, run.out).toBeLessThan(200);
       // Still reported, and still recognisable as the type it refused.
@@ -98,15 +98,15 @@ describe("the carrier cannot fail the deploy", () => {
     // A build whose `_astro/` cannot be listed or written into, the way a
     // `dist/` holding `_astro` as a FILE refuses. That the disk adapter leaves
     // such a path as it was is `build-directory-on-disk.test.ts`'s.
-    const out = openBuildDirectoryInMemory({}, { refusing: ["builtAssets", "writeCarriedAsset", "writeDigestList"] });
+    const build = openBuildDirectoryInMemory({}, { refusing: ["builtAssets", "writeCarriedAsset", "writeDigestList"] });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // And it left nothing behind in the build it could not fill — not even
       // the digest list, which it could not honestly write either: the assets
       // it would describe are behind the same unreadable path.
-      expect(out.assetNames()).toEqual([]);
-      expect([...out.besidePage.keys()]).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
+      expect([...build.besidePage.keys()]).toEqual([]);
       expect(run.out).toContain(DIGESTS);
       expect(run.out).toContain(CSS_NAME);
     } finally { live.close(); }
@@ -117,13 +117,13 @@ describe("the carrier cannot fail the deploy", () => {
     // the page's own: a page is an index.html, today 11,569 bytes, and 512 KB
     // is not an asset's 4 MB.
     const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: Buffer.from(pageOfSize(1024 * 1024), "utf8") } });
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // Read and refused: the list was never even asked for.
       expect(live.asked).toEqual(["/"]);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
     } finally { live.close(); }
   });
 
@@ -141,13 +141,13 @@ describe("the carrier cannot fail the deploy", () => {
 
   it("asks for twenty assets at most, however many the page names", async () => {
     const live = liveSiteInMemory(liveDeployAnswers(many));
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // The page, the list, then twenty assets, and not a request more.
       expect(live.asked).toHaveLength(22);
-      expect(out.assetNames()).toHaveLength(20);
+      expect(build.assetNames()).toHaveLength(20);
     } finally { live.close(); }
   });
 
@@ -155,12 +155,12 @@ describe("the carrier cannot fail the deploy", () => {
     const answers = liveDeployAnswers(many);
     for (const name of manyNames) delete answers[`/_astro/${name}`];
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked).toHaveLength(22);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       // One line per request it spent, one for the rest, one summary — not one
       // line per reference a stranger's page happened to name.
       const lines = run.out.trim().split("\n");
@@ -203,9 +203,9 @@ describe("the step says which of the three things happened", () => {
 
   it("is quiet only when this build already has everything the live page names", async () => {
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // It read the page and found nothing to do: one request, no annotation.
       expect(live.asked).toEqual(["/"]);
@@ -229,8 +229,8 @@ describe("the step says which of the three things happened", () => {
         ["a page over the 512 KB ceiling", flood.url],
       ];
       for (const [label, value] of cases) {
-        const out = openBuildDirectoryInMemory();
-        const run = await flowRunInProcess(value, out);
+        const build = openBuildDirectoryInMemory();
+        const run = await flowRunInProcess(value, build);
         expect(run.status, `${label}: ${run.out}`).toBe(0);
         expect(annotationsOf(run.out), `${label} ended as quiet as a healthy deploy: ${run.out}`).not.toBe("");
         // And it says which of the three it is: it could not look, so it does
@@ -256,11 +256,11 @@ describe("the step says which of the three things happened", () => {
     const answers = liveDeployAnswers({ [stale]: CSS, [shared]: JS });
     answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [shared]: JS }) };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([shared]);
+      expect(build.assetNames()).toEqual([shared]);
       expect(annotationsOf(run.out), run.out).toContain(stale);
       // The one it did carry is not what the reader is missing, so it is not
       // in the line that names what the reader is missing.
@@ -280,13 +280,13 @@ describe("the step says which of the three things happened", () => {
       body: pageOf([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]),
     };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(run.out, "a healthy deploy was called a disagreement between two generations")
         .not.toContain("different deploys");
-      expect(out.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
+      expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
       // It still says what it could not carry, and still says it plainly: the
       // reader's page asks for a name nothing here can account for.
       expect(annotationsOf(run.out), run.out).toContain("pwn.css");
@@ -301,9 +301,9 @@ describe("the step says which of the three things happened", () => {
     const live = liveSiteInMemory({
       "/": { type: "text/html; charset=utf-8", body: Buffer.from("<!DOCTYPE html><html><body>back soon</body></html>", "utf8") },
     });
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, run.out).toEqual(["/"]);
       expect(annotationsOf(run.out), `a page with nothing in it ended as quiet as a healthy deploy: ${run.out}`).not.toBe("");
@@ -322,15 +322,15 @@ describe("the step says which of the three things happened", () => {
     // This build already has every name the live page references, so there is
     // nothing to carry, nothing missing and nothing else for the step to say.
     // Writing the list is refused, so the publish is the one thing that fails.
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS }, { refusing: ["writeDigestList"] });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS }, { refusing: ["writeDigestList"] });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, "the run had nothing to carry, which is what hid this").toEqual(["/"]);
       expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
       // The flow hands the failure back as data, the error the build threw,
       // and the words are the step's.
-      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+      const result = await carryAssets({ origin: live.url, buildDirectory: build, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       expect(result.digestList).toEqual({ status: "failed", error: expect.any(Error) });
       expect(annotationsOf(run.out), run.out).toContain("ENOTDIR");
     } finally { live.close(); }
