@@ -31,7 +31,7 @@ import {
 } from "../copy/frame.js";
 import { WRONG_DOOR_LABEL } from "../copy/feedback.js";
 import {
-  countryCheckPath, countryPath, routeAddresses, routeJsonPath, routePath, type RouteAddress,
+  countryCheckPath, countryPath, routeAddresses, routeCheckPath, routeJsonPath, routePath, type RouteAddress,
 } from "../slug.js";
 import { audienceSentence, gist } from "../route-lines.js";
 import { authorityRoutePageLinkHtml } from "../quote.js";
@@ -216,7 +216,7 @@ ${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.m
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${tapMin("btn")} href="${escapeAttribute(`${url("/")}?route=${route.id}`)}">${escapeHtml(checkYoursFor(country.name, route.name))}</a>
+    <a ${tapMin("btn")} href="${escapeAttribute(url(routeCheckPath(route)))}">${escapeHtml(checkYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">

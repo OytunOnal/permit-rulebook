@@ -7,6 +7,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
+import { counted } from "./counted.ts";
 
 export const PRODUCT_NAME = "Permit Rulebook";
 
@@ -59,13 +60,6 @@ export const RECORD_GENERATED = "Record generated";
 export const DISCLAIMER =
   `${PRODUCT_NAME} makes no immigration decision and no authority is bound by these results — ` +
   "it compares published values with what you declare, nothing more.";
-
-/**
- * A count and its noun, the one way a count is said: "1 answer", "4 answers".
- * The plural is the singular with an "s" unless the noun takes another.
- */
-export const counted = (count: number, singular: string, plural = `${singular}s`): string =>
-  `${count} ${count === 1 ? singular : plural}`;
 
 /** The footer, which has room for the count and no more — a label, so figures. */
 export const unreadLabel = (unread: number): string =>

@@ -8,8 +8,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
-
-import { counted } from "./frame.js";
+import { counted } from "./counted.js";
 
 /**
  * The arrival line's sentences (`lib/arrival-line.ts`): a reader sent from a country's
