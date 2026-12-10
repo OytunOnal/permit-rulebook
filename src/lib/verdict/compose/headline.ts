@@ -9,7 +9,7 @@ import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
 import { printedShortfallOf } from "./printed-shortfall.js";
-import { unscoredVerdict } from "./unscored.js";
+import { unscoredVerdict } from "./written-state.js";
 
 /**
  * How near the nearest route within reach is, or nothing: "up to" its gap on

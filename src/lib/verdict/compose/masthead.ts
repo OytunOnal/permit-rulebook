@@ -5,7 +5,7 @@ import {
 } from "../../copy/verdict.js";
 import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
-import type { UnscoredVerdict } from "./unscored.js";
+import type { UnscoredVerdict } from "./written-state.js";
 import type { Explore } from "../reckon/reckon-verdict.js";
 
 /** What the masthead says of a comparison: the verdict in words, the words

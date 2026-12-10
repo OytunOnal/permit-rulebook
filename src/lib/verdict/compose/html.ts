@@ -17,7 +17,7 @@ import type { VerdictScreen } from "./card/cards.js";
 import { drawnRoutesHtml, drawnStepCard, type DrawnCards } from "./drawn-cards.js";
 import { notYetItemsHtml } from "./not-yet.js";
 import { stepsAnchorOf } from "./steps-line.js";
-import { unscoredTally } from "./unscored.js";
+import { unscoredTally } from "./written-state.js";
 import type {
   ArrangedLine, ComparedLayout, CountrySection, JobOfferLine, Strip, Tally, VerdictGroup, VerdictLayout,
 } from "../reckon/reckon-verdict.js";
