@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
-import { backToLine, keepNextLine, keepToResultLine } from "../src/lib/copy/interview.js";
+import { KEEP_TO_RESULT_LINE, backToLine, keepNextLine } from "../src/lib/copy/interview.js";
 import {
   EMPTY_INTERVIEW, interviewAfter, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
   type KeptRecord,
@@ -213,7 +213,7 @@ const fieldNamedBy = (line: (label: string) => string, words: string | null): st
   ds.fields.find((f) => line(shortLabelOf(ds, f.id)) === words)?.id ?? null;
 /** Where Keep's words say it goes: a question, or the result. */
 const keepNames = (words: string | null): string | null =>
-  (words === keepToResultLine ? RESULT : fieldNamedBy(keepNextLine, words));
+  (words === KEEP_TO_RESULT_LINE ? RESULT : fieldNamedBy(keepNextLine, words));
 
 /** The screen the interview shows: a question's field, or the result. */
 async function screenOf(page: BrowserPage): Promise<string> {
