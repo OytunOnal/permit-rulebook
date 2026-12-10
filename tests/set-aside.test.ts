@@ -155,12 +155,12 @@ const DESKTOP = { viewport: { width: 1240, height: 900 }, mobile: false };
  * folded, and each set-aside mark that shows, and whether it shows inside that
  * row's box, as JSON. */
 function readSummary(): string {
-  const decl = document.getElementById("decl") as HTMLDetailsElement;
-  const row = decl.querySelector(":scope > summary")!.getBoundingClientRect();
+  const declaredPanel = document.getElementById("decl") as HTMLDetailsElement;
+  const row = declaredPanel.querySelector(":scope > summary")!.getBoundingClientRect();
   const isInside = (r: DOMRect) => r.top >= row.top && r.bottom <= row.bottom && r.left >= row.left && r.right <= row.right;
   return JSON.stringify({
-    collapsed: !decl.open,
-    shown: [...decl.querySelectorAll<HTMLElement>("[data-set-aside]")]
+    collapsed: !declaredPanel.open,
+    shown: [...declaredPanel.querySelectorAll<HTMLElement>("[data-set-aside]")]
       // A folded panel keeps its rows' boxes; the platform's own check knows
       // they are not rendered.
       .filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
@@ -246,11 +246,11 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
       const nextRow = JSON.parse(await page.evaluate(SUMMARY)) as Summary;
       const after = await tapAnswerAndRead(site, "qualification_recent", "yes");
       const afterRow = JSON.parse(await page.evaluate(SUMMARY)) as Summary;
-      const cls = await shiftScoreSince(page);
-      return { verdict, editing, next, nextRow, after, afterRow, cls };
+      const shiftScore = await shiftScoreSince(page);
+      return { verdict, editing, next, nextRow, after, afterRow, shiftScore };
     }, PHONE) as {
       verdict: Seen; editing: Seen; next: Seen; nextRow: Summary; after: Seen; afterRow: Summary;
-      cls: number;
+      shiftScore: number;
     };
     expect(seen.verdict.state, "the France record did not restore to its verdict").toBe("results");
     expect(seen.editing.field, "the pencil did not reopen the destination").toBe("destination");
@@ -261,6 +261,6 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
     expect(seen.after.state, "the answer did not lead to the verdict").toBe("results");
     expect(seen.afterRow.collapsed, "the panel is open, not folded to its summary row").toBe(true);
     expect(seen.afterRow.shown).toEqual([]);
-    expect(seen.cls, "the summary row's line shifted the page").toBe(0);
+    expect(seen.shiftScore,"the summary row's line shifted the page").toBe(0);
   }, 180_000);
 });
