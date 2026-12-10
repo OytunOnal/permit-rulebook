@@ -238,10 +238,10 @@ const FIRST_INPUTS_REPORTED = 'performance.getEntriesByType("first-input").lengt
 
 /** In the page: a link over the whole viewport, so a click anywhere loads `/data/`. */
 function placeALinkOverThePageInPage(): string {
-  const a = document.createElement("a");
-  a.href = "/data/";
-  a.style.cssText = "position:fixed;inset:0;display:block;z-index:9";
-  document.body.append(a);
+  const link = document.createElement("a");
+  link.href = "/data/";
+  link.style.cssText = "position:fixed;inset:0;display:block;z-index:9";
+  document.body.append(link);
   return "placed";
 }
 /** A link over the whole viewport: the expression a case evaluates. */
