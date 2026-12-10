@@ -28,10 +28,10 @@ function declaredCode(answers: Profile): string | undefined {
   return value && value !== "all" ? value.toUpperCase() : undefined;
 }
 
-/** The text of each element of `cls` in the markup. */
-function textsOfClass(html: string, cls: string): string[] {
-  return [...html.matchAll(new RegExp(`<(\\w+) class="${cls}"[^>]*>([\\s\\S]*?)</\\1>`, "g"))]
-    .map((m) => plainTextOf(m[2]!));
+/** The text of each element of `className` in the markup. */
+function textsOfClass(html: string, className: string): string[] {
+  return [...html.matchAll(new RegExp(`<(\\w+) class="${className}"[^>]*>([\\s\\S]*?)</\\1>`, "g"))]
+    .map((match) => plainTextOf(match[2]!));
 }
 
 /** What each of the situation question's options means, per card drawn. */
@@ -42,11 +42,11 @@ const situationMeans = questionCards()
 describe("the situation question's options", () => {
   it("on the all-four path name no place, and never 'there'", () => {
     const placeless = situationMeans.filter((c) => c.code === undefined);
-    const lines = placeless.flatMap((c) => c.means.map((m) => ({ where: c.where, m })));
+    const lines = placeless.flatMap((c) => c.means.map((line) => ({ where: c.where, line })));
     expect(lines.length, "the all-four path draws no option that says what it means").toBeGreaterThan(0);
-    for (const { where, m } of lines) {
-      expect(m, where).not.toMatch(THERE);
-      for (const { phrase } of PHRASES) expect(m, where).not.toContain(` ${phrase}`);
+    for (const { where, line } of lines) {
+      expect(line, where).not.toMatch(THERE);
+      for (const { phrase } of PHRASES) expect(line, where).not.toContain(` ${phrase}`);
     }
   });
 
@@ -55,9 +55,9 @@ describe("the situation question's options", () => {
     expect(placed.length, "no one-country path reaches the situation question").toBeGreaterThan(0);
     for (const { where, code, means } of placed) {
       expect(means.length, where).toBeGreaterThan(0);
-      for (const m of means) {
-        expect(m, where).toContain(`in ${phraseOf(code!)}`);
-        expect(m, where).not.toMatch(THERE);
+      for (const line of means) {
+        expect(line, where).toContain(`in ${phraseOf(code!)}`);
+        expect(line, where).not.toMatch(THERE);
       }
     }
   });
@@ -65,9 +65,9 @@ describe("the situation question's options", () => {
 
 /** Each unlock card's heading and the sentence under it, where it has one. */
 function unlockCardsOf(html: string): { head: string; means: string }[] {
-  return [...html.matchAll(/<article class="unlock">([\s\S]*?)<\/article>/g)].flatMap((m) => {
-    const head = plainTextOf(/<h3>([\s\S]*?)<\/h3>/.exec(m[1]!)?.[1] ?? "");
-    const means = textsOfClass(m[1]!, "unlock-means")[0];
+  return [...html.matchAll(/<article class="unlock">([\s\S]*?)<\/article>/g)].flatMap((match) => {
+    const head = plainTextOf(/<h3>([\s\S]*?)<\/h3>/.exec(match[1]!)?.[1] ?? "");
+    const means = textsOfClass(match[1]!, "unlock-means")[0];
     return means ? [{ head, means }] : [];
   });
 }

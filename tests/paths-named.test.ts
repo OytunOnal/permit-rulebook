@@ -31,13 +31,13 @@ const unescaped = (html: string): string =>
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
 
 /** A criterion that names a figure is headed by the fact it measures. */
-function statesFigure(c: Criterion): boolean {
+function statesFigure(criterion: Criterion): boolean {
   let found = false;
-  const look = (x: Criterion) => {
-    if (x.op === "gte" || x.op === "points") found = true;
-    if (x.op === "any") for (const p of x.paths) p.criteria.forEach(look);
+  const look = (part: Criterion) => {
+    if (part.op === "gte" || part.op === "points") found = true;
+    if (part.op === "any") for (const path of part.paths) path.criteria.forEach(look);
   };
-  look(c);
+  look(criterion);
   return found;
 }
 
@@ -66,10 +66,10 @@ describe(ON_ITS_ROUTE_PAGE, () => {
   it("every such card is headed by the criterion's label, capitalised, where it names no figure", () => {
     let seen = 0;
     for (const { route } of routeAddresses(ds))
-      for (const c of criteriaWithPathsOf(route).filter((x) => !statesFigure(x))) {
+      for (const criterion of criteriaWithPathsOf(route).filter((x) => !statesFigure(x))) {
         seen++;
         const headings = ruleCards(pageOf(route.id)).map((card) => card.heading);
-        expect(headings, `${route.id}: ${c.label}`).toContain(capitalised(c.label));
+        expect(headings, `${route.id}: ${criterion.label}`).toContain(capitalised(criterion.label));
       }
     expect(seen, "precondition: some page draws a criterion with paths").toBeGreaterThan(0);
   });
@@ -86,7 +86,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
     expect(lines).toHaveLength(choice!.paths.length);
     choice!.paths.forEach((path, i) => {
       expect(lines[i]!.startsWith(`${capitalised(path.label)}: `), lines[i]).toBe(true);
-      for (const pc of path.criteria) expect(lines[i]).toContain(criterionPhrase(ds, pc));
+      for (const pathCriterion of path.criteria) expect(lines[i]).toContain(criterionPhrase(ds, pathCriterion));
     });
   });
 });
@@ -95,12 +95,12 @@ describe(ON_ITS_ROUTE_PAGE, () => {
   it("a criterion with more than two paths is not introduced as 'either'", () => {
     let seen = 0;
     for (const { route } of routeAddresses(ds))
-      for (const c of criteriaWithPathsOf(route).filter((x) => x.paths.length > 2)) {
+      for (const criterion of criteriaWithPathsOf(route).filter((x) => x.paths.length > 2)) {
         seen++;
-        const card = ruleCards(pageOf(route.id)).find((x) => x.html.includes('<ul class="paths">') &&
-          c.paths.every((p) => x.html.includes(`<li>${capitalised(p.label)}: `)));
-        expect(card, `${route.id}: ${c.label}`).toBeDefined();
-        expect(card!.html, `${route.id}: ${c.label}`).toContain(`<p class="plain">${ANY_PATH}</p>`);
+        const card = ruleCards(pageOf(route.id)).find((ruleCard) => ruleCard.html.includes('<ul class="paths">') &&
+          criterion.paths.every((p) => ruleCard.html.includes(`<li>${capitalised(p.label)}: `)));
+        expect(card, `${route.id}: ${criterion.label}`).toBeDefined();
+        expect(card!.html, `${route.id}: ${criterion.label}`).toContain(`<p class="plain">${ANY_PATH}</p>`);
       }
     expect(seen, "precondition: some page draws a criterion with three paths").toBeGreaterThan(0);
   });
