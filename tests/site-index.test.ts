@@ -15,23 +15,13 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 
 /**
- * B2 — every route page was orphaned; the site could not be indexed or browsed.
- *
- * The isolated product critique of 2026-09-08 fetched the live host and found
- * `/sitemap.xml` 404, `/robots.txt` 404 and `/germany/` 404, and inventoried
- * every control on the home page: the masthead link, five country buttons that
- * start the interview, the declaration panel and three GitHub links. Not one
- * route page was linked from anywhere a crawler or a stranger could start. The
- * twenty-three best-built pages in the product were reachable only from each
- * other's "ALSO IN <COUNTRY>" list, or from a URL you already held.
- *
- * The four things that fix it are pinned here, one case each: the sitemap, the
- * crawl directive, the browse path (home footer -> country page -> route page),
- * and the promise that the new screen makes no verdict about anyone.
+ * The site can be indexed and browsed: the sitemap, the crawl directive, the
+ * browse path (home footer -> country page -> route page), and a country page
+ * that makes no verdict about anyone.
  *
  * The reach case builds its graph from what the pages emit rather than from a
- * list written in this file: a hand-written list of twenty-three paths passes
- * the day a page stops being linked.
+ * list written in this file: a hand-written list of paths passes the day a
+ * page stops being linked.
  */
 
 const ds = dataset as unknown as Dataset;
@@ -62,14 +52,13 @@ const controlsOf = (html: string): string[][] =>
 /** Checks the sitemap's locations are exactly the indexed pages, once each, absolute, with the 404 left out. */
 function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): void {
   // Everything a crawler is invited to, derived: the interview, the data
-  // page, one page per country, one page per route. The 404 and `/status`
-  // — the data page's old address — are built and deliberately unlisted:
-  // a sitemap is an invitation, and neither is a place to arrive at.
+  // page, the feedback page, one page per country, one page per route. The
+  // 404 and `/status`, which redirects to the data page, are built and
+  // deliberately unlisted: a sitemap is an invitation, and neither is a place
+  // to arrive at.
   const expected = [
     absolute("/"),
     absolute(DATA_PATH),
-    // The feedback door's page, reachable from the header on every page and
-    // offered to a crawler like the others (s13).
     absolute(FEEDBACK_PATH),
     ...ds.countries.map((c) => absolute(countryPath(c))),
     ...routes.map((p) => absolute(p.path)),
@@ -77,8 +66,8 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   expect(locs.length).toBe(expected.length);
   expect(new Set(locs).size, "a page is listed twice").toBe(locs.length);
   expect(new Set(locs)).toEqual(new Set(expected));
-  // 25 pages before this slice, 29 after the four country pages, one more
-  // with /feedback/ (s13).
+  // The three single pages (interview, data, feedback), then one per country
+  // and one per route.
   expect(locs.length).toBe(3 + ds.countries.length + routes.length);
 
   // Absolute, every one of them, and under this build's own origin.
@@ -109,8 +98,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
 /**
  * The sitemap is generated from the dataset, so a route added tomorrow is in
  * it tomorrow. What it must never be is a list somebody keeps in step by
- * hand: `/sitemap.xml` returning 404 was the visible half of B2, and a
- * sitemap that names twenty-two of twenty-three pages is the invisible half.
+ * hand: a sitemap that names all but one page hides that page from a crawler.
  */
 function expectSitemapNamesEveryBuiltPage(): void {
   const xml = sitemapXml(ds);
@@ -120,9 +108,9 @@ function expectSitemapNamesEveryBuiltPage(): void {
 }
 
 /**
- * `/robots.txt` 404'd on the live host. A missing file is not a refusal, but
- * it is also not an invitation, and it is the only place a sitemap can be
- * announced to a crawler that was not handed the URL.
+ * A missing `/robots.txt` is not a refusal, but it is also not an invitation,
+ * and it is the only place a sitemap can be announced to a crawler that was
+ * not handed the URL.
  */
 function expectRobotsInvitesEveryCrawler(): void {
   const robots = robotsTxt().split("\r\n").join("\n");
@@ -156,7 +144,7 @@ function expectEveryRoutePageWithinTwoClicks(): void {
   }
 
   const orphans = routes.map((p) => url(p.path)).filter((href) => !reached.has(href));
-  expect(orphans, "route pages no country page links — orphaned, as in B2").toEqual([]);
+  expect(orphans, "route pages no country page links — orphaned").toEqual([]);
   // And said the other way: a country page never points at a route page that
   // is not built.
   const everyRoute = new Set(routes.map((p) => url(p.path)));
@@ -169,7 +157,7 @@ function expectEveryRoutePageWithinTwoClicks(): void {
 function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
-  // reader the day a fifth country lands (Standards review, 2026-09-08).
+  // reader the day a fifth country lands.
   const home = interviewPage(ds, PINNED_WATCH_STATE).body;
   const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
   expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
@@ -197,9 +185,8 @@ function expectRouteCrumbsLinkTheirCountry(): void {
 }
 
 /**
- * The country page is a new screen, and the one thing a new screen must not
- * quietly acquire is the results screen's vocabulary. It lists rules; it has
- * no answers behind it, so it has nothing to rule with.
+ * A country page must not acquire the results screen's vocabulary. It lists
+ * rules; it has no answers behind it, so it has nothing to rule with.
  */
 function expectCountryPagesNeverRule(): void {
   const forbidden = [
@@ -232,9 +219,8 @@ function expectCountryPagesHoldTheirParts(): void {
     // and nobody else's.
     for (const route of country.routes) {
       // The name as it is known, whole. One of them may carry the page's
-      // first-use gloss of "§" — a country page is a landing page like any
-      // other (Spec review, 2026-09-08) — and a gloss is appended after the
-      // citation, never cut into it.
+      // first-use gloss of the act its citation names, and a gloss is
+      // appended after the citation, never cut into it.
       expect(text, `${page.path}: ${route.id}`).toContain(
         route.name.includes("(§") ? route.name.slice(0, route.name.lastIndexOf(")")) : route.name,
       );
@@ -244,9 +230,8 @@ function expectCountryPagesHoldTheirParts(): void {
     }
     const linked = hrefsOf(page.html).filter((h) => /^[/][a-z-]+[/][a-z0-9-]+[/]$/.test(h));
     expect(new Set(linked).size, page.path).toBe(country.routes.length);
-    // The crumbs, the heading and the way into the interview.
-    // No crumb row any more: the shared header's marked country says where
-    // you are (human, revision 3 of the nav mock, 2026-09-08).
+    // No crumb row: the shared header's marked country says where you are.
+    // Then the way into the interview.
     expect(page.html, page.path).not.toContain('class="crumbs');
     expect(page.html, page.path).toContain('aria-current="page"');
     expect(page.html, page.path).toContain(`href="${url("/")}"`);
@@ -277,7 +262,7 @@ function expectEveryCountryPathIsTheHelpers(): void {
   for (const page of countries)
     for (const href of hrefsOf(page.html)) {
       // Neither an outbound address nor a mail address is a path the helper
-      // writes: the footer's mailto: is the one constant in `site.ts` (s13).
+      // writes: the footer's mailto: is the one constant in `site.ts`.
       if (/^(https?:|mailto:)/.test(href)) continue;
       expect(href, `${page.path}: ${href}`).toBe(url(href));
     }
@@ -322,10 +307,9 @@ describe("the site can be crawled and browsed", () => {
 });
 
 /**
- * A country page is where a stranger arrives from a search result, and it
- * explained the section sign on first use here too (Spec review, 2026-09-08)
- * — until s32's amendment 6 (the human's walk, 2026-09-18): the sign is read
- * as a reader reads it, and the route names stand as written.
+ * A country page is where a stranger arrives from a search result. The section
+ * sign is read as a reader reads it, and the route names stand as written:
+ * only the acts a citation names are explained.
  */
 describe("a country page prints the section sign bare", () => {
   it("carries the German route names with their citations and no explainer", () => {
@@ -339,10 +323,9 @@ describe("a country page prints the section sign bare", () => {
 });
 
 /**
- * Every sitemap URL used to answer 301 to its own slash form, while the
- * canonical and the og:url named the slash-less one — a crawler was being
- * pointed at a redirect, and a link preview at a different address from the
- * sitemap (devils-advocate, 2026-09-08). One address per page now.
+ * One address per page: a sitemap URL that answers with a redirect points a
+ * crawler at a hop, and a canonical or og:url that differs from it points a
+ * link preview at a different address from the sitemap.
  */
 const { serve } = await import("../scripts/browser/browser.mjs");
 
