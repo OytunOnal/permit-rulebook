@@ -175,8 +175,8 @@ describe("the carrier cannot fail the deploy", () => {
  * the only place a reader's broken page is ever going to be predicted: the
  * quiet outcome has to be rare and true, and both loud ones have to be loud.
  * When the step ends quiet and when it raises the annotation is one rule,
- * written where the verdict is computed, in
- * `scripts/carry-assets/outcome/outcome-lines.mjs`;
+ * written where the outcome is decided, in
+ * `scripts/carry-assets/outcome/outcome.mjs`;
  * these cases measure the flow against it.
  */
 describe("the step says which of the three things happened", () => {
