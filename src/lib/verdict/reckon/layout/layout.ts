@@ -2,7 +2,7 @@
 import {
   SITUATION_FIELD, type Country, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
-import { notScoredFor, type NotScoredMark } from "../../../situations.js";
+import { writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
 import { groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "../lib/in-view.js";
 import { headlineOf, namedCountryOf } from "./lib/headline.js";
 import { notYetGroupOf } from "./lib/not-yet-group.js";
@@ -24,8 +24,8 @@ import type {
 
 /** The s19 mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
-const countryMarkOf = (ds: Dataset, country: Country, situation: string | undefined): NotScoredMark | null =>
-  situation === undefined ? null : notScoredFor(ds, country.code.toLowerCase(), situation);
+const countryMarkOf = (dataset: Dataset, country: Country, situation: string | undefined): WrittenStateMark | null =>
+  situation === undefined ? null : writtenStateMarkFor(dataset, country.code.toLowerCase(), situation);
 
 /** What one section holds: the whole screen on the one-country layout, one
  * country's on the other. `results` are the routes the job-search sentence
@@ -45,7 +45,7 @@ const routeGroup = (kind: RouteGroupKind, rows: RouteResult[]): VerdictGroup | n
 /** The job-search sentence stands under the steps for the reader it is true
  * of (s23, F1a): an explorer with an open job-search permit above. */
 const drawsSeekHint = (answeredDataset: AnsweredDataset, results: RouteResult[]): boolean =>
-  isExploring(answeredDataset.ds, answeredDataset.answers) && results.some((r) => r.route.kind === "seek" && r.status !== "hold");
+  isExploring(answeredDataset.dataset, answeredDataset.answers) && results.some((r) => r.route.kind === "seek" && r.status !== "hold");
 
 /** The steps block: the job offer line first, then the steps; it stands, with
  * its heading, wherever either is there (#175). */
@@ -224,7 +224,7 @@ function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWith
     openUnknowns: openUnknownsIn(compared.standings, countryResults), closed: grouped.closed.length, steps: steps.length,
     checkedWithJobOffer: section.jobOfferLine?.routes ?? 0,
     openedByArrangedAnswers: countDistinctRoutesOpenedByArrangedAnswers(compared, code),
-    mark: countryMarkOf(answeredDataset.ds, country, answeredDataset.answers[SITUATION_FIELD]),
+    mark: countryMarkOf(answeredDataset.dataset, country, answeredDataset.answers[SITUATION_FIELD]),
   };
   const open = holdsSomethingToActOn(section, tally) || leads(country, lead);
   return { country: code, open, tally, groups: groupsOf(answeredDataset, section) };

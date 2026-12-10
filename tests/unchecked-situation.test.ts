@@ -5,8 +5,8 @@ import {
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { notScoredMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { notScoredFor } from "../src/lib/situations.js";
+import { writtenStateMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { writtenStateMarkFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { countryHeadline } from "../src/lib/copy/country-page.js";
@@ -48,7 +48,7 @@ const precondFor = (answers: Profile, route: string): string =>
  */
 describe("the interview knows which situations a destination's scored routes ask", () => {
   it("derives the France mark from the dataset, and links the quoted route that would have asked", () => {
-    const mark = notScoredFor(ds, "fr", "research");
+    const mark = writtenStateMarkFor(ds, "fr", "research");
     expect(mark).not.toBeNull();
     expect(mark!.country).toBe("France");
     expect(mark!.quoted?.route.name).toBe("Talent — researcher (chercheur)"); // ruling 19: the route, not its address
@@ -74,7 +74,7 @@ describe("the interview knows which situations a destination's scored routes ask
 
   it("the plain line, where no quoted route carries the situation", () => {
     expect(notCheckedLine("France")).toBe("Not checked for France yet.");
-    expect(notScoredMarkHtml({ country: "France" })).toBe("Not checked for France yet.");
+    expect(writtenStateMarkHtml({ country: "France" })).toBe("Not checked for France yet.");
     expect(notCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
       .toBe("Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.");
   });
@@ -91,16 +91,16 @@ function expectOnlyUnaskedSituationsMarked(): void {
   expect(asked.get("es")!.has("none")).toBe(false);
   for (const destination of ["de", "fr", "es", "nl", "all"])
     for (const o of fieldOptions(ds, SITUATION_FIELD)) {
-      const mark = notScoredFor(ds, destination, o.value);
+      const mark = writtenStateMarkFor(ds, destination, o.value);
       if (o.is_fallback || asked.get(destination)!.has(o.value)) expect(mark, `${destination}:${o.value}`).toBeNull();
       else expect(mark, `${destination}:${o.value}`).not.toBeNull();
     }
   // Which leaves exactly one marked answer in the whole dataset today.
   const marked = ["de", "fr", "es", "nl", "all"].flatMap((d) =>
-    fieldOptions(ds, SITUATION_FIELD).filter((o) => notScoredFor(ds, d, o.value)).map((o) => `${d}:${o.value}`));
+    fieldOptions(ds, SITUATION_FIELD).filter((o) => writtenStateMarkFor(ds, d, o.value)).map((o) => `${d}:${o.value}`));
   expect(marked).toEqual(["fr:research"]);
   // And no mark before the destination is known.
-  expect(notScoredFor(ds, undefined, "research")).toBeNull();
+  expect(writtenStateMarkFor(ds, undefined, "research")).toBeNull();
 }
 
 /** Checks France's question 2 marks research alone, with its link, after a still-selectable button. */
@@ -123,12 +123,12 @@ function expectFranceResearchMarkedAfterItsButton(): void {
 function expectMarkEscapesTheNamesItPrints(): void {
   // Ruling 19: the mark carries a route and its country, and the address is
   // built from them. France's quoted route, renamed, its address a query.
-  const { country, route } = notScoredFor(ds, "fr", "research")!.quoted!;
+  const { country, route } = writtenStateMarkFor(ds, "fr", "research")!.quoted!;
   const quoted = {
     country: { ...country, name: "A" },
     route: { ...route, name: "<x>", slug: "b?c=d&e" },
   };
-  const html = notScoredMarkHtml({ country: "A & B", quoted });
+  const html = writtenStateMarkHtml({ country: "A & B", quoted });
   expect(html).toContain("A &amp; B");
   expect(html).toContain("&lt;x&gt;");
   // Through `url`, like every internal link: the page's slash, then the query.

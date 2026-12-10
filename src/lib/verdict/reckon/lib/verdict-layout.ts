@@ -1,6 +1,6 @@
 // @level application
 import type { Band, Dataset, Profile, ThresholdCriterion } from "permit-rulebook-data";
-import type { NotScoredMark } from "../../../situations.js";
+import type { WrittenStateMark } from "../../../situations.js";
 import type { FigureGap } from "./figure-gaps.js";
 import type { MoneyShortfall } from "./money-shortfall.js";
 
@@ -16,7 +16,7 @@ import type { MoneyShortfall } from "./money-shortfall.js";
 
 /** The dataset and the answers given to it: what the layout is reckoned on. */
 export interface AnsweredDataset {
-  ds: Dataset;
+  dataset: Dataset;
   answers: Profile;
 }
 
@@ -127,7 +127,7 @@ export interface Tally extends Strip {
   /** The s19 mark for the declared situation, where the country's scored
    * routes do not take it, which its line words; null where they do, or no
    * situation is declared (ruling 3 on #322). */
-  mark: NotScoredMark | null;
+  mark: WrittenStateMark | null;
 }
 
 /** One country's section on the several-country layout, by the country's code. */
@@ -147,7 +147,7 @@ export type Explore = "one-country" | "several-countries";
 export interface WrittenStateKey {
   key: string;
   named: string | undefined;
-  mark: NotScoredMark;
+  mark: WrittenStateMark;
   situation: string;
 }
 

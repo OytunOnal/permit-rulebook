@@ -62,11 +62,11 @@ function gatherMeasuredGaps(results: CriterionResult[]): MeasuredGap[] {
 
 /** A measured gap decided on the answers: a money gap's shortfall decided on
  * the reader's band; points as they are. */
-const decideFigureGap = (ds: Dataset, gap: MeasuredGap, answers: Profile): FigureGap =>
-  (gap.kind === "points" ? gap : { kind: "money", shortfall: decideMoneyShortfall(ds, gap, answers) });
+const decideFigureGap = (dataset: Dataset, gap: MeasuredGap, answers: Profile): FigureGap =>
+  (gap.kind === "points" ? gap : { kind: "money", shortfall: decideMoneyShortfall(dataset, gap, answers) });
 
 /** The figures a result is short on, on the answers it was evaluated on, each
  * money gap's shortfall decided; in the dataset's order; none where it misses
  * by nothing an amount or points can close. */
-export const figureGapsOf = (ds: Dataset, routeResult: RouteResult, answers: Profile): FigureGap[] =>
-  gatherMeasuredGaps(routeResult.criteria).map((gap) => decideFigureGap(ds, gap, answers));
+export const figureGapsOf = (dataset: Dataset, routeResult: RouteResult, answers: Profile): FigureGap[] =>
+  gatherMeasuredGaps(routeResult.criteria).map((gap) => decideFigureGap(dataset, gap, answers));

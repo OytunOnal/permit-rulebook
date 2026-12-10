@@ -59,7 +59,7 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
  * dataset's.
  */
 function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
-  const clash = contradictionsIn(screen.ds, screen.answers)
+  const clash = contradictionsIn(screen.dataset, screen.answers)
     .map((c) => `<p class="clash" role="status">${escapeHtml(c.say)}</p>`).join("");
   return clash + inView.notices.map((n) => noticeHtml(n, screen.glossary)).join("");
 }
@@ -84,7 +84,7 @@ function comparedVerdictOf(screen: VerdictScreen, compared: ReckonedComparison, 
 
 /** The verdict on these answers: the reckoning's, drawn. */
 export function verdictOf(dataset: Dataset, answers: Profile, interview: InterviewSoFar): Verdict {
-  const screen: VerdictScreen = { ds: dataset, answers, glossary: new Set(), cameFrom: interview.cameFrom };
+  const screen: VerdictScreen = { dataset, answers, glossary: new Set(), cameFrom: interview.cameFrom };
   const reckoned = reckonVerdict(dataset, answers, interview.cameFrom);
   return reckoned.kind === "answered-outright"
     ? answeredOutright(screen, reckoned)

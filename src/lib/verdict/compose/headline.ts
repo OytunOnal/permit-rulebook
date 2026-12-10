@@ -9,7 +9,7 @@ import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
 import { printedShortfallOf } from "./printed-shortfall.js";
-import { unscoredVerdict } from "./unscored.js";
+import { writtenStateOf } from "./written-state.js";
 
 /**
  * How near the nearest route within reach is, or nothing: "up to" its gap on
@@ -24,7 +24,7 @@ function nearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: 
   if (!named) return "";
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
-  if (money) return shortfallHeadline(printedShortfallOf(screen.ds, money), country);
+  if (money) return shortfallHeadline(printedShortfallOf(screen.dataset, money), country);
   if (named.gap_points) return pointsAwayLine(named.gap_points, country);
   return "";
 }
@@ -37,8 +37,8 @@ function withNearNote(headline: string, note: string): Headline {
 
 /** The written state's words, for the key the layout's headline carries. */
 function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
-  const unscored = unscoredVerdict(screen.ds, writtenStateKey);
-  return { headline: unscored.headline, unscored };
+  const writtenState = writtenStateOf(screen.dataset, writtenStateKey);
+  return { headline: writtenState.headline, writtenState };
 }
 
 /**

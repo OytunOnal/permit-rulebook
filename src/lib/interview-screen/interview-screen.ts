@@ -13,10 +13,10 @@ import { glossedLearnLinkText } from "../quote.js";
 import type { Masthead, Screen } from "../screen.js";
 import { askedForLineHtml } from "./lib/asked-for.js";
 import { EXIT_IDS, exitsHtml } from "./lib/exits.js";
-import { isLongList, notScoredMarkHtml, optionsHtml } from "./lib/options.js";
+import { isLongList, writtenStateMarkHtml, optionsHtml } from "./lib/options.js";
 import type { QuestionExits, QuestionScreen } from "./lib/question-screen.js";
 
-export { EXIT_IDS, isLongList, notScoredMarkHtml, type QuestionExits, type QuestionScreen };
+export { EXIT_IDS, isLongList, writtenStateMarkHtml, type QuestionExits, type QuestionScreen };
 
 /**
  * The interview's question screen, rendered — the one copy of that markup.
