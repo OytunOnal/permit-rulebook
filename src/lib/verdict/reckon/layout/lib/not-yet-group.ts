@@ -6,20 +6,20 @@ import { routeIdsOf } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
 /** The answers a criterion asks for, where it asks for named ones. */
-function wantedValues(c: Criterion): string[] {
-  if (c.op === "eq") return [c.value];
-  if (c.op === "in") return c.values;
+function wantedValues(criterion: Criterion): string[] {
+  if (criterion.op === "eq") return [criterion.value];
+  if (criterion.op === "in") return criterion.values;
   return [];
 }
 
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
-function pathAnswersAskedBy(ds: Dataset, c: Criterion): AnswerRef[] {
-  if (!("field" in c) || ds.fields.find((f) => f.id === c.field)?.kind !== "path") return [];
-  const options = fieldOptions(ds, c.field);
-  return wantedValues(c).flatMap((v) => {
-    const option = options.find((o) => o.value === v);
-    return option && !option.is_fallback ? [{ field: c.field, value: v }] : [];
+function pathAnswersAskedBy(ds: Dataset, criterion: Criterion): AnswerRef[] {
+  if (!("field" in criterion) || ds.fields.find((f) => f.id === criterion.field)?.kind !== "path") return [];
+  const options = fieldOptions(ds, criterion.field);
+  return wantedValues(criterion).flatMap((value) => {
+    const option = options.find((o) => o.value === value);
+    return option && !option.is_fallback ? [{ field: criterion.field, value }] : [];
   });
 }
 
@@ -57,10 +57,10 @@ function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
 export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResult[], standingAbove: number): VerdictGroup | null {
   if (!rows.length) return null;
   const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];
-  for (const r of rows) {
-    if (isPlacedElsewhere(r, answeredDataset.answers)) elsewhere.push(r);
-    else if (isStepGated(answeredDataset.ds, r, answeredDataset.answers)) gated.push(r);
-    else individual.push(r);
+  for (const routeResult of rows) {
+    if (isPlacedElsewhere(routeResult, answeredDataset.answers)) elsewhere.push(routeResult);
+    else if (isStepGated(answeredDataset.ds, routeResult, answeredDataset.answers)) gated.push(routeResult);
+    else individual.push(routeResult);
   }
   const items: (string | Fold)[] = routeIdsOf(individual);
   if (gated.length < 3) items.push(...routeIdsOf(gated));

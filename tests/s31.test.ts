@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { holdLineHtml } from "../src/lib/question.js";
+import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

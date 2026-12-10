@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions, situationsAsked, type Country, type Dataset,
 } from "permit-rulebook-data";
-import { notScoredMarkHtml, questionCardHtml } from "../src/lib/question.js";
+import { notScoredMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { SITUATION_COUNTRY_FIELD, markUnder, notScoredFor } from "../src/lib/situations.js";
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { unscoredHeadline, unscoredTallyLine } from "../src/lib/copy/verdict.js";
