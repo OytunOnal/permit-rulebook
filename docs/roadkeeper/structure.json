@@ -7865,6 +7865,11 @@
   },
   {
    "from": "tests/smoke.test.ts",
+   "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/smoke.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "a8fb441e35e9ab5312cebf8c5de2bb8eb45557351929618646b18dcdb46b6303"
 }
