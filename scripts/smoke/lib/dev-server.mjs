@@ -63,7 +63,7 @@ async function isAnswering(address) {
  * Why `body` is not this project's country list, or null when it is: JSON
  * whose `countries` is an array, as `src/pages/countries.json.ts` builds it.
  */
-function notOurCountryList(body) {
+function whyNotOurCountryList(body) {
   let list;
   try {
     list = JSON.parse(body);
@@ -85,13 +85,13 @@ function notOurCountryList(body) {
  *
  * Returns the reason it is not usable, or null when it is.
  */
-export async function notOurDevServer(origin) {
+export async function whyNotOurDevServer(origin) {
   // Everything is asked for under the served root, base included.
   const root = origin.endsWith("/") ? origin : origin + "/";
   try {
     const countries = await fetch(`${root}countries.json`, { signal: AbortSignal.timeout(5000) });
     if (!countries.ok) return `${root}countries.json answered ${countries.status} — it serves nothing of this project`;
-    const notOurs = notOurCountryList(await countries.text());
+    const notOurs = whyNotOurCountryList(await countries.text());
     if (notOurs) return `${root}countries.json answered ${notOurs}`;
     const client = await fetch(`${root}@vite/client`, { signal: AbortSignal.timeout(5000) });
     if (!client.ok) return `${root}@vite/client answered ${client.status} — not a dev server`;
@@ -155,7 +155,7 @@ async function waitUntilAnswering(dev, home, timeoutMs) {
 
 /** Throws, with `dev`'s output, unless `home` is this project's dev server. */
 async function assertServingThisProject(dev, home) {
-  const wrong = await notOurDevServer(home);
+  const wrong = await whyNotOurDevServer(home);
   if (wrong)
     throw new Error(
       `the dev server this harness started is not serving the site: ${wrong}\n` +
