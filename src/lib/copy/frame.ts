@@ -60,9 +60,16 @@ export const DISCLAIMER =
   `${PRODUCT_NAME} makes no immigration decision and no authority is bound by these results — ` +
   "it compares published values with what you declare, nothing more.";
 
+/**
+ * A count and its noun, the one way a count is said: "1 answer", "4 answers".
+ * The plural is the singular with an "s" unless the noun takes another.
+ */
+export const counted = (count: number, singular: string, plural = `${singular}s`): string =>
+  `${count} ${count === 1 ? singular : plural}`;
+
 /** The footer, which has room for the count and no more — a label, so figures. */
 export const unreadLabel = (unread: number): string =>
-  unread === 0 ? "" : `${unread} source${unread === 1 ? "" : "s"} unread`;
+  unread === 0 ? "" : `${counted(unread, "source")} unread`;
 
 /** The two words the identity is set in, wherever the seal is drawn. */
 export const SEAL_LETTERS = "PR";
