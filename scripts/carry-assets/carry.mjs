@@ -1,4 +1,4 @@
-// @level application presentation
+// @level application
 /**
  * Carry the live site's assets forward, so a cached page still finds them.
  *
@@ -76,17 +76,15 @@
  * window may be open is written where the outcome is decided, in
  * `outcome/outcome.mjs`.
  */
-import { readAssetNames } from "./generation/asset-names.mjs";
-import { DIGESTS_NAME, digestListOf, readAssetDigests } from "./generation/digest-list.mjs";
+import { DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
 import { outcomeOf } from "./outcome/outcome.mjs";
-import { logLinesOf } from "../cli-carry-assets.mjs";
-import { boundedList, oneLine, sentenceOfError, wordForCount } from "../log-wording.mjs";
+import { boundedList, sentenceOfError, wordForCount } from "../log-wording.mjs";
 
-// The generation's readers, which their own tests reach through this entry.
-export { readAssetNames, digestListOf, readAssetDigests };
+// The digest list's name, which the step's words say.
+export { DIGESTS_NAME };
 
 /**
  * The live site's answer for one URL, as `liveAnswerFor` hands it over: its
@@ -122,16 +120,26 @@ export { readAssetNames, digestListOf, readAssetDigests };
  */
 export const ORIGIN_VAR = "CARRY_ORIGIN";
 
-/**
- * A slow host must not hold a deploy open. Ten seconds per request is long
- * enough for a cold CDN edge, and sixty for the whole run is the ceiling on
- * how long a silent origin can cost this build. They are deliberately not
- * multiplied out — twenty requests at ten seconds each would be two hundred —
- * so on a slow origin it is the budget and not the asset ceiling that ends the
- * run, early, and saying which names it did not reach.
+/*
+ * A slow host must not hold a deploy open. The two bounds below are
+ * deliberately not multiplied out — twenty requests at ten seconds each would
+ * be two hundred — so on a slow origin it is the budget and not the asset
+ * ceiling that ends the run, early, and saying which names it did not reach.
  */
+/** Ten seconds per request: long enough for a cold CDN edge. */
 const TIMEOUT_MS = 10_000;
+/** Sixty seconds for the whole run: the ceiling on how long a silent origin can cost this build. */
 const BUDGET_MS = 60_000;
+
+/**
+ * What became of this build's digest list: nothing attempted without a build
+ * (the carry refuses the same absence by name, and that is the whole of what
+ * happened), nothing written on a dry run, published with the count of names
+ * it holds, or not published, with the error the build directory threw.
+ *
+ * @typedef {{ status: "no build" } | { status: "dry run" } | { status: "published", count: number }
+ *   | { status: "failed", error: unknown }} DigestListPublish
+ */
 
 /**
  * Publish what this build built, so the deploy after this one can check the
@@ -146,48 +154,32 @@ const BUDGET_MS = 60_000;
  * It writes through `buildDirectory`, whose bytes are read only when the list
  * asks for them, which is only for a name it will hold.
  *
- * @param {BuildDirectory} buildDirectory
+ * @param {BuildDirectory | undefined} buildDirectory
+ * @param {{ dryRun: boolean }} options
+ * @returns {DigestListPublish}
  */
-export function writeAssetDigests(buildDirectory) {
+function publishDigestList(buildDirectory, { dryRun }) {
+  if (!buildDirectory) return { status: "no build" };
+  if (dryRun) return { status: "dry run" };
   try {
     const list = digestListOf(buildDirectory.builtAssets());
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
-    return { ok: true, count: list.count };
-  } catch (e) {
-    return { ok: false, why: sentenceOfError(e) };
+    return { status: "published", count: list.count };
+  } catch (error) {
+    return { status: "failed", error };
   }
-}
-
-/**
- * The lines that say whether this build's digest list was published.
- *
- * There is nothing to say when there is no build: the carry refuses the same
- * absence by name and its line is the whole of what happened. A directory
- * that is real and cannot be written into is a different thing, and keeps the
- * publish's own failure line.
- */
-function digestListLines(buildDirectory, { dryRun }) {
-  if (!buildDirectory) return [];
-  if (dryRun) return [`would publish ${DIGESTS_NAME} for the next deploy`];
-  const published = writeAssetDigests(buildDirectory);
-  if (published.ok) return [`published ${DIGESTS_NAME}: ${published.count} asset(s) this build made, for the next deploy to check against`];
-  // An annotation, because a plain line here is invisible: on a deploy whose
-  // page names are all already built, this run has nothing missing and nothing
-  // to say, so a failed publish reads exactly like a healthy deploy — while
-  // the NEXT deploy is guaranteed to carry nothing, which is the window this
-  // step exists to close.
-  return [oneLine(`::warning::could not publish ${DIGESTS_NAME} — ${published.why}; the next deploy has nothing to check a carried byte against, so it will carry nothing and the window is open on it`)];
 }
 
 /**
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, in `outcome` which of the three
- * outcomes it was (`outcome/outcome.mjs`), and in `logLines` what the step
- * says about it, each one line. It throws nothing: everything it could not do
- * comes back in `problems`, including being called without the things it
- * cannot work without.
+ * requests by `now`. Returns what happened, as data: the run's record, in
+ * `outcome` which of the three outcomes it was (`outcome/outcome.mjs`), and
+ * in `digestList` what became of this build's digest list. What the step says
+ * about it is `scripts/cli-carry-assets.mjs`'s. It throws nothing: everything
+ * it could not do comes back in `problems`, including being called without
+ * the things it cannot work without.
  *
  * @param {{
  *   origin?: string,
@@ -195,22 +187,20 @@ function digestListLines(buildDirectory, { dryRun }) {
  *   liveAnswerFor?: LiveAnswerFor,
  *   now?: () => number,
  *   dryRun?: boolean,
- *   budgetMs?: number,
  * }} [options]
  */
-export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false, budgetMs = BUDGET_MS } = {}) {
-  const digestListLogLines = digestListLines(buildDirectory, { dryRun });
+export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false } = {}) {
+  const digestList = publishDigestList(buildDirectory, { dryRun });
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
   let record = carryRecordOf({ problems: [], where: "nowhere — the line above says what stopped this run" });
   try {
-    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs });
+    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun });
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  const outcome = outcomeOf(record);
-  return { ...record, outcome, logLines: [...digestListLogLines, ...logLinesOf(record, outcome, { dryRun })] };
+  return { ...record, outcome: outcomeOf(record), digestList };
 }
 
 /**
@@ -243,13 +233,13 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  *
  * `from` is the page this run actually read, once there is one: what was
  * parsed, not what was handed in. `where` is what the counted line names where
- * a page would be, when there is no page. `pageUrlOf` decides it AT THE BAIL
- * that ends the run, because that is the only place that knows which bail it
- * was: three phrases reach the counted line with no page read, and only two of
- * them are about the origin. Nothing of an unparsed value ever enters it.
+ * a page would be, when there is no page. It is decided AT THE BAIL that ends
+ * the run, because that is the only place that knows which bail it was: three
+ * phrases reach the counted line with no page read, the two `pageUrlOf` chooses
+ * about the origin and the one below about the build. Nothing of an unparsed value ever enters it.
  */
-async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs }) {
-  const deadline = now() + budgetMs;
+async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun }) {
+  const deadline = now() + BUDGET_MS;
   /**
    * The live answer for `url`, with the request's timeout cut to what is left
    * of the run's budget — and no request at all once the budget is spent.
@@ -260,10 +250,17 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
     return liveAnswerFor(url, { byteCeiling, timeoutMs });
   };
   // What every phase in `live-deploy/` is handed.
-  const run = { buildDirectory, now, dryRun, budgetMs, deadline, answerWithinBudget };
+  const run = { buildDirectory, now, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
 
-  const address = pageUrlOf(origin, buildDirectory);
+  const address = pageUrlOf(origin);
   if (!address.pageUrl) return carryRecordOf(address);
+  // A build to fill, checked before a request is spent on a page whose assets
+  // there is nowhere to put. The one bail that is not about the origin, so the
+  // counted line says so rather than naming a variable nothing was wrong with.
+  if (!buildDirectory) {
+    const where = "nowhere — no build directory was given, so no page was asked for";
+    return carryRecordOf({ problems: ["anything: no build directory was given"], where });
+  }
   const page = await assetNamesOfLivePage(address.pageUrl, run);
   if (page.needed.length === 0) return carryRecordOf(page);
   const list = await readLiveDigestsMatchingPage(page, run);
@@ -306,7 +303,7 @@ function liveDigestsProblemsOf({ refusal, unlisted }) {
 }
 
 /**
- * The record `outcomeOf` and `logLinesOf` read, from what the phases that ran found: a phase
+ * The record `outcomeOf` and the step's words read, from what the phases that ran found: a phase
  * that never ran found nothing, and `where` is the page read whenever there
  * is one.
  */
@@ -317,10 +314,9 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
 /**
  * The address to read the live page from, parsed, in `pageUrl` — or "" there,
  * with `problems` saying why there is none and `where` the phrase the counted
- * line names in its place. The origin has to be given, has to be an address rather than
- * something that merely arrived in the variable that holds one, and needs a
- * build to fill, checked before a request is spent on a build there is
- * nowhere to put.
+ * line names in its place. The origin has to be given, and has to be an
+ * address rather than something that merely arrived in the variable that
+ * holds one.
  *
  * No origin is the whole of what "no origin" means: there is no built-in
  * address to fall back to, so a build somewhere else never quietly carries
@@ -329,7 +325,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * named for what it is (the entry's "Where the address comes from").
  *
  * NEVER PRINT A VALUE THAT DID NOT PARSE — the rule the two refusals here and
- * the counted line `logLinesOf` prints all follow.
+ * the counted line `scripts/cli-carry-assets.mjs` prints all follow.
  *
  * Which population, because the carry prints two and the rules differ. THIS
  * one is the ENVIRONMENT's: `CARRY_ORIGIN`, one value, and carrying a
@@ -357,7 +353,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * it: whitespace, a line break and a fragment all end here rather than in a
  * request or in a log line.
  */
-function pageUrlOf(origin, buildDirectory) {
+function pageUrlOf(origin) {
   // The two parse failures say nothing of the value, so they share one phrase.
   const unparsed = `a ${ORIGIN_VAR} no page could be read from`;
   if (typeof origin !== "string" || origin.trim() === "")
@@ -366,12 +362,6 @@ function pageUrlOf(origin, buildDirectory) {
   if (!/^https?:\/\//i.test(given)) {
     const problem = `anything: ${ORIGIN_VAR} is not an absolute http(s) address, so it is not somewhere to read a page from`;
     return { pageUrl: "", problems: [problem], where: unparsed };
-  }
-  if (!buildDirectory) {
-    // The one bail here that is not about the origin, and the counted line
-    // says so rather than naming a variable nothing was wrong with.
-    const where = "nowhere — no build directory was given, so no page was asked for";
-    return { pageUrl: "", problems: ["anything: no build directory was given"], where };
   }
   let home;
   try { home = new URL(given); } catch {
