@@ -336,4 +336,21 @@ describe("the step says which of the three things happened", () => {
       expect(annotationsOf(unseen.out), unseen.out).not.toBe("");
     } finally { bad.close(); idle.close(); }
   });
+
+  it("returns the outcome as data, apart from the words that say it", async () => {
+    // The same three runs, read from the record rather than the log: a
+    // rewording of a warning changes none of this.
+    const refusing = liveDeployAnswers({ [CSS_NAME]: CSS });
+    refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
+    const bad = liveSiteInMemory(refusing);
+    const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const runOn = (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
+      carryAssets({ origin, buildDirectory, liveAnswerFor, now: fixedClock });
+    try {
+      expect((await runOn(bad.url)).outcome)
+        .toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
+      expect((await runOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).outcome).toEqual({ kind: "nothing to do" });
+      expect((await runOn("http://127.0.0.1:1")).outcome.kind).toBe("could not look");
+    } finally { bad.close(); idle.close(); }
+  });
 });

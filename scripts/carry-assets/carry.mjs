@@ -183,7 +183,8 @@ function digestListLines(buildDirectory, { dryRun }) {
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, and in `logLines` what the step
+ * requests by `now`. Returns what happened, in `outcome` which of the three
+ * outcomes it was (`outcome/outcome.mjs`), and in `logLines` what the step
  * says about it, each one line. It throws nothing: everything it could not do
  * comes back in `problems`, including being called without the things it
  * cannot work without.
@@ -208,7 +209,8 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  return { ...record, logLines: [...digestListLogLines, ...logLinesOf(record, outcomeOf(record), { dryRun })] };
+  const outcome = outcomeOf(record);
+  return { ...record, outcome, logLines: [...digestListLogLines, ...logLinesOf(record, outcome, { dryRun })] };
 }
 
 /**
