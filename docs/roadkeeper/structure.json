@@ -10772,6 +10772,26 @@
     "exported": true
    },
    {
+    "name": "RouteCounts",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "RouteCountsWords",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "scoredAndQuotedOnlyClause",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "SCORED_AGAINST_YOUR_ANSWERS",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "DATA_LEDE_OPEN",
     "kind": "const",
     "exported": true
@@ -13591,5 +13611,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4e3ca17fc0a21656a71bbcb6a767dcabae9d03af4442f438d58fca81aec60bc9"
+ "digest": "c220cfcc26886796fc40316902034f43fc99aa7a2439964bf62df1c9ea84208b"
 }

@@ -46,7 +46,7 @@ export const TRANSLATION_POLICY =
  * has it rather than asking the state again.
  */
 export const NEWEST_VALUE_CHANGED = "Newest value changed";
-export const LAST_CHECKED = "Last checked";
+export const LAST_CHECKED = "Last checked"; // the day every source was last checked, the second of the two dates
 
 /**
  * The `/data/` counts row for our own sentences, after the number: what the
@@ -56,6 +56,32 @@ export const LAST_CHECKED = "Last checked";
  * (light critique of s12, 2026-09-16; s16).
  */
 export const PROSE_OURS_TAIL = "written by us and marked as ours";
+
+/** The three counts every `/data/` sentence about the routes gives. */
+type RouteCounts = Pick<DatasetCounts, "scored" | "quotedOnly" | "countries">;
+
+/** The words around the route counts that `scoredAndQuotedOnlyClause` leaves to each sentence. */
+interface RouteCountsWords {
+  /** What follows the scored count, up to the quoted-only count. */
+  readonly scoredAs: string;
+  /** Whether the quoted-only count is said as "more", after a sentence that has just named routes. */
+  readonly more: boolean;
+  /** The countries' preposition. */
+  readonly within: "across" | "in";
+}
+
+/**
+ * The route counts as every `/data/` sentence giving them says them: the
+ * scored, then those quoted and dated but not scored, then the countries.
+ * Each sentence keeps its own words around the counts (`RouteCountsWords`).
+ */
+const scoredAndQuotedOnlyClause = (
+  { scored, quotedOnly, countries }: RouteCounts, { scoredAs, more, within }: RouteCountsWords,
+): string =>
+  `${scored} ${scoredAs} ${quotedOnly}${more ? " more" : ""} quoted and dated but not scored, ${within} ${countries} countries`;
+
+/** The scored count's words in the lede and the meta description, which speak to the reader. */
+const SCORED_AGAINST_YOUR_ANSWERS = "routes scored against your answers and";
 
 /**
  * `/data/`'s masthead lede. The opening is one sentence whose numbers are the
@@ -71,10 +97,11 @@ export const PROSE_OURS_TAIL = "written by us and marked as ours";
  */
 export const DATA_LEDE_OPEN = "Everything this site shows is one open dataset:";
 export const dataLedeOpen = (scored: number, quotedOnly: number, countries: number): string =>
-  `${DATA_LEDE_OPEN} ${scored} routes scored against your answers and ${
-    quotedOnly} more quoted and dated but not scored, across ${countries} countries, every threshold and condition `
+  `${DATA_LEDE_OPEN} ${scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
+    scoredAs: SCORED_AGAINST_YOUR_ANSWERS, more: true, within: "across",
+  })}, every threshold and condition `
   + "carrying the authority's own sentence, the page it came from and the day we read it.";
-export const DATA_LEDE_CLOSE_TAIL = "tell us";
+export const DATA_LEDE_CLOSE_TAIL = "tell us"; // the lede's last two words, the door's link text
 export const dataLedeClose = (door: string): string => `Take it, check it, and if something is wrong, ${door}.`;
 
 /**
@@ -126,8 +153,9 @@ export const datasetDescription = ({ total, scored, quotedOnly, countries }: Dat
  * link, so the tail is plainer rather than renamed.
  */
 export const dataMetaDescription = (scored: number, quotedOnly: number, countries: number): string =>
-  `What ${PRODUCT_NAME} holds today: ${scored} routes scored against your answers and ${
-    quotedOnly} quoted and dated but not scored, across ${countries} countries, every value carrying its source `
+  `What ${PRODUCT_NAME} holds today: ${scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
+    scoredAs: SCORED_AGAINST_YOUR_ANSWERS, more: false, within: "across",
+  })}, every value carrying its source `
   + "and the day it was read — with the downloads and the checks.";
 
 /**
@@ -156,7 +184,7 @@ export const quotedValuesCount = (count: number): string => `${count} with a sou
 export const SENTENCES_OF_OURS = "Sentences of ours"; // the counts list's second term
 export const ROUTES_TERM = "Routes"; // the wide list's one term
 export const routesCount = (scored: number, quotedOnly: number, countries: number): string =>
-  `${scored} scored, ${quotedOnly} quoted and dated but not scored, in ${countries} countries`;
+  scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, { scoredAs: "scored,", more: false, within: "in" });
 
 /** What checks the dataset: the section's heading, the four gates, each by its name and what it holds, and the counter. */
 export const CHECKS_HEADING = "What checks it"; // the second section's heading
