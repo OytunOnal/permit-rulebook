@@ -101,13 +101,13 @@ export async function readMeasured(page: BrowserPage): Promise<Measured> {
 }
 
 /** A distance in pixels with its sign, as a failure message prints it. */
-const signed = (px: number) => `${px >= 0 ? "+" : ""}${px}px`;
+const formatSignedPixels = (px: number) => `${px >= 0 ? "+" : ""}${px}px`;
 /** What was read, for a failure that names what moved and why. */
-export const detail = (m: Measured) =>
+export const describeMeasured = (m: Measured) =>
   `${m.shifts.map((s) => `[${s.value} ${s.sources
-    .map((source) => `${source.node} x${signed(source.dx)} y${signed(source.dy)}`).join(", ")}]`)
+    .map((source) => `${source.node} x${formatSignedPixels(source.dx)} y${formatSignedPixels(source.dy)}`).join(", ")}]`)
     .join(" ") || "(no shift)"}`
-  + ` · footer ${m.footMoved === null ? "had no room at first paint" : signed(m.footMoved)}`
+  + ` · footer ${m.footMoved === null ? "had no room at first paint" : formatSignedPixels(m.footMoved)}`
   + ` · subline ${m.subline}px · ledger ${m.ledgerOpen ? "open" : "closed"}`;
 
 /**
@@ -130,7 +130,7 @@ export async function readAtFirstPaint(page: BrowserPage): Promise<AtFirstPaint>
 }
 
 /** What is on the screen at the first paint, its question aside: the expression the read evaluates. */
-export const AT_FIRST_PAINT = `(${readBuiltPaint})()`;
+const AT_FIRST_PAINT =`(${readBuiltPaint})()`;
 
 /** In the page: what is on the screen at the first paint, its question aside, as JSON, with the box's node and the
  * footer's top left on the window for the read once the module has drawn. */
@@ -141,16 +141,16 @@ function readBuiltPaint(): string {
   const footBox = foot.getClientRects().length > 0;
   marks.__foot = footBox ? foot.getBoundingClientRect().top : null;
   // Null, not false, for an element the page does not draw: the read says so as it always has.
-  const shown = (el: Element | null) => el && getComputedStyle(el).visibility === "visible"
+  const isShown = (el: Element | null) => el && getComputedStyle(el).visibility === "visible"
     && getComputedStyle(el).display !== "none" && !!(el as HTMLElement).offsetParent;
   return JSON.stringify({
     held: !!marks.__built,
     cover: document.documentElement.dataset.cover ?? "",
     box: Math.round(document.getElementById("main")!.getBoundingClientRect().height),
-    standIn: [...document.querySelectorAll(".stand-in")].filter(shown).map((el) => el.textContent),
+    standIn: [...document.querySelectorAll(".stand-in")].filter(isShown).map((el) => el.textContent),
     footBox,
     count: document.getElementById("decl-count")?.textContent ?? "",
-    countShown: shown(document.getElementById("decl-count")),
+    countShown: isShown(document.getElementById("decl-count")),
   });
 }
 

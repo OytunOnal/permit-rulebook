@@ -8,7 +8,7 @@ import { walkSite, type BrowserPage, type PageOnSite } from "../scripts/browser/
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { ABOVE_THE_BOX } from "./layout-shifts.js";
 import {
-  ARRIVALS, HELD_MODULE, LANDS_ON, VIEWPORTS, detail, readAtFirstPaint, readMeasured, skipped,
+  ARRIVALS, HELD_MODULE, LANDS_ON, VIEWPORTS, describeMeasured, readAtFirstPaint, readMeasured, skipped,
   type AtFirstPaint, type Measured,
 } from "./first-paint-measure.js";
 
@@ -123,7 +123,7 @@ function expectNothingMoves(screen: Screen, arrival: Arrival): void {
   // Exactly zero, not a budget under Google's "good": every arrival
   // the field sends can paint where it stays (#66).
   const measured = measuredAt(screen, arrival);
-  expect(measured.cls, `CLS ${measured.cls} — ${detail(measured)}`).toBe(0);
+  expect(measured.cls, `CLS ${measured.cls} — ${describeMeasured(measured)}`).toBe(0);
 }
 
 /** Checks the box carried the reader's own cover and line, and question one only for a fresh visit. */
@@ -177,7 +177,7 @@ function expectNothingAboveTheBoxMoves(screen: Screen, arrival: Arrival): void {
   // paints, so this is asserted as zero, not as a budget.
   const measured = measuredAt(screen, arrival);
   const moved = measured.shifts.flatMap((s) => s.sources).filter((x) => x.inRegion).map((x) => x.node);
-  expect(moved, `${moved.join(", ")} moved — ${detail(measured)}`).toEqual([]);
+  expect(moved, `${moved.join(", ")} moved — ${describeMeasured(measured)}`).toEqual([]);
 }
 
 /** Checks the footer took room at first paint only for a fresh visit, and always once the module drew. */
@@ -210,7 +210,7 @@ function expectColdPaintsOnce(screen: Screen): void {
   // for the module to change — any shift here is a second render of the
   // same screen, and that is the defect, smaller.
   const measured = coldAt(screen);
-  expect(measured.cls, `CLS ${measured.cls} — ${detail(measured)}`).toBe(0);
+  expect(measured.cls, `CLS ${measured.cls} — ${describeMeasured(measured)}`).toBe(0);
 }
 
 /** Checks every reader owed a question met the fresh visit's box to the pixel, and the reader owed a verdict none. */
@@ -240,7 +240,7 @@ function expectColdFooterStill(screen: Screen): void {
   // see a footer that is below the fold and the reader with a taller
   // phone can.
   const measured = coldAt(screen);
-  expect(measured.footMoved, `the footer moved — ${detail(measured)}`).toBe(0);
+  expect(measured.footMoved, `the footer moved — ${describeMeasured(measured)}`).toBe(0);
 }
 
 /** Checks the cold / still shows the very node the build painted. */
@@ -250,7 +250,7 @@ function expectColdKeepsTheBuiltNode(screen: Screen): void {
   // the skip in `paint` and restore `main.innerHTML =` and this is the
   // case that goes red.
   const measured = coldAt(screen);
-  expect(measured.sameCard, `the module replaced the screen the build drew — ${detail(measured)}`).toBe(true);
+  expect(measured.sameCard, `the module replaced the screen the build drew — ${describeMeasured(measured)}`).toBe(true);
 }
 
 /** Checks the cold / ledger is open on a wide screen and folded on a narrow one. */
