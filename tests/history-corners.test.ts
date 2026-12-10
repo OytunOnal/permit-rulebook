@@ -5,8 +5,8 @@ import { InterviewTab, QUESTIONS, type Store, type Where } from "./interview-tab
  * s37 — Back on a restored record, in Node: the corners where the browser's
  * history and the page's list part. A second tab, an outside entrance and an
  * entry another tab's record no longer matches are walked against a tab's
- * history in memory, through the history's entry; `s37.test.ts` keeps what a
- * browser alone does.
+ * history in memory, through the history's entry;
+ * `back-on-a-restored-record.test.ts` keeps what a browser alone does.
  *
  * A tab visits `/data/`, the record holds three answers, the reader opens `/`:
  * the interview restores to the fourth question and shows "← Back". The page
