@@ -100,7 +100,7 @@ export function pathLinesHtml(screen: CardScreen, routeResult: RouteResult, fram
   const seen = screen.glossary;
   return decidedNamedPathsOf(routeResult.criteria).map((decided) => {
     const others = decided.others.flatMap((path) => otherPathSentences(screen, path.subject, path.results));
-    const said = [pathTakenLine(frame, decided.taken), ...others].join(" ");
-    return `<div class="path">${escapeHtml(glossed(said, seen))}</div>`;
+    const pathLine = [pathTakenLine(frame, decided.taken), ...others].join(" ");
+    return `<div class="path">${escapeHtml(glossed(pathLine, seen))}</div>`;
   }).join("");
 }

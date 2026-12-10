@@ -42,7 +42,7 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  */
 export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
   const { dataset, answers, glossary: seen } = screen;
-  const statements = binding(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
+  const statements = statementsBindingReader(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
   // The ones the interview asked, by the field it asked them on, in the order
   // the statements name those fields.
   const asked = new Map<string, RouteStatement[]>();
@@ -52,11 +52,11 @@ export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: Re
     if (field === null) { unasked.push(s); continue; }
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
-  return proseBlock({
+  return statementBlockHtml({
     className: "precond", heading: NOT_CHECKED_HEADING,
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
     join: " · ",
-  }) + [...asked].map(([field, ss]) => proseBlock({
+  }) + [...asked].map(([field, ss]) => statementBlockHtml({
     className: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
     join: " · ",
@@ -102,14 +102,14 @@ function isDeclared(dataset: Dataset, field: string, value: string | undefined):
  * A condition the authority itself sets aside for the passport they named is
  * not one of the conditions stated to them — the product asked which passport
  * a reader would apply with and then listed the recognised-sponsor rule to a
- * Turkish reader the IND exempts from it (human walk on the live site, s7).
+ * Turkish reader the IND's carve-out releases from it (human walk on the live site, s7).
  * Every block below reads this rather than the raw array, so a carve-out
  * cannot be honoured on one heading and forgotten on the next.
  */
 // No default for `answers`: a call site that forgets the reader would render
 // every condition to everyone, which is the defect s7 exists to end
 // (Standards review, 2026-09-10). A page with no reader passes {} and says so.
-const binding = (route: Route, answers: Profile): RouteStatement[] =>
+const statementsBindingReader = (route: Route, answers: Profile): RouteStatement[] =>
   routeStatements(route).filter((s) => bindsReader(s, answers));
 
 /**
@@ -124,11 +124,11 @@ const binding = (route: Route, answers: Profile): RouteStatement[] =>
  */
 export function carveOutHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
-  return proseBlock({
+  return statementBlockHtml({
     className: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
     items: routeStatements(route).flatMap((s) => {
-      const except = carveOutFor(s, answers);
-      return except ? [escapeHtml(glossed(except.text, seen))] : [];
+      const carveOut = carveOutFor(s, answers);
+      return carveOut ? [escapeHtml(glossed(carveOut.text, seen))] : [];
     }),
     join: " · ",
   });
@@ -140,7 +140,7 @@ export function carveOutHtml(screen: CardScreen, route: Route): string {
  *
  * It lives here rather than in the template for the reason the blocks above
  * do: the count is the reader's, and a line that still counted a condition
- * this reader is exempt from would be counting a sentence the card no longer
+ * a carve-out releases this reader from would be counting a sentence the card no longer
  * shows (s7). `href` comes from the caller, which builds the route's address
  * for the site's base.
  */
@@ -153,9 +153,9 @@ export function scopedHtml(route: Route, answers: Profile, href: string): string
     escapeAttribute(href)}">${escapeHtml(ROUTE_DOOR)}</a></div>`;
 }
 
-/** A prose block's class, heading and items, and the separator its items are
+/** A statement block's class, heading and items, and the separator its items are
  * joined by: a space unless it names its own. */
-interface ProseBlock {
+interface StatementBlock {
   className: string;
   heading: string;
   items: string[];
@@ -163,14 +163,14 @@ interface ProseBlock {
 }
 
 /**
- * One block of dataset prose under one heading. The three blocks below were
+ * One block of route statements under one heading. The three blocks below were
  * three structural copies of the same six lines, differing only in which
  * sentences they select, what class they carry and what the heading claims
  * about who said them (review 2026-09-07) — and the heading is the only part
  * that matters, because it is the part that tells the reader whose words these
  * are. Parameterising it puts those three claims side by side in one place.
  */
-function proseBlock(block: ProseBlock): string {
+function statementBlockHtml(block: StatementBlock): string {
   const { className, heading, items, join = " " } = block;
   if (!items.length) return "";
   return `<div class="${escapeAttribute(className)}"><b>${heading}</b> ${items.join(join)}</div>`;
@@ -187,9 +187,9 @@ function proseBlock(block: ProseBlock): string {
  */
 function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
-  return proseBlock({
+  return statementBlockHtml({
     className: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
-    items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossed(s.text, seen))),
+    items: statementsBindingReader(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossed(s.text, seen))),
   });
 }
 
@@ -210,9 +210,9 @@ function unsourcedSaid(s: RouteStatement): string {
  */
 function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
-  return proseBlock({
+  return statementBlockHtml({
     className: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
-    items: binding(route, answers)
+    items: statementsBindingReader(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
       .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
   });
@@ -242,7 +242,7 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
  * keep in step across two repositories (review 2026-09-07).
  */
 export function readingHtml(route: Route, seen: Glossary): string {
-  return proseBlock({
+  return statementBlockHtml({
     className: "caveat ours", heading: OUR_READING_HEADING,
     items: routeReadings(route).map((r) => escapeHtml(glossed(r.text, seen))),
   });
