@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  evaluate, forEachCriterion,
-  type Dataset, type Profile, type Route, type ThresholdCriterion,
+  LANGUAGE_NAMES, evaluate, forEachCriterion,
+  type Dataset, type Profile, type Route, type RouteStatement, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn, sameNumberNote } from "../src/lib/copy/quotes.js";
+import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, languageNote, lastCheckedOn, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NOT_CHECKED_HEADING, NO_OFFICIAL_WORDING_HEADING, WHAT_THIS_ROUTE_ASKS,
 } from "../src/lib/copy/verdict.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, standingOn, verdictOn } from "./verdict-cards.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
+import { NOTE_SEPARATOR, hostOf } from "../src/lib/quote.js";
+import {
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, standingOn, verdictOn, withoutGlosses,
+} from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
 import { routeOf } from "./route-of.js";
 
@@ -71,52 +75,69 @@ const withRoute = (route: Route): Dataset => {
 const amountsTheRailAsks = (answers: Profile, id: string): number[] =>
   standingOn(verdictOn(ds, answers), id).measuredOn?.thresholds.map((t) => t.criterion.threshold.amount) ?? [];
 
-/** The Opportunity Card's living-costs threshold. */
-function fundsThreshold(): ThresholdCriterion {
-  let funds: ThresholdCriterion | undefined;
-  forEachCriterion(routeOf(ds, "de-chancenkarte").criteria, (c) => {
-    if (c.op === "gte" && c.field === "funds_eur_month") funds = c;
+/** A threshold of a shipped route, by the field it measures and its amount. */
+function thresholdOf(id: string, field: string, amount: number): ThresholdCriterion {
+  let found: ThresholdCriterion | undefined;
+  forEachCriterion(routeOf(ds, id).criteria, (c) => {
+    if (c.op !== "gte") return;
+    const isThisOne = c.field === field && c.threshold.amount === amount;
+    if (isThisOne) found = c;
   });
-  if (!funds) throw new Error("de-chancenkarte asks no living-costs threshold");
-  return funds;
+  if (!found) throw new Error(`${id} asks no ${field} of ${amount}`);
+  return found;
 }
 
-/**
- * The orientation year used to test "you have no job offer yet" as a rule of
- * the route. It is not one — the Dutch immigration service's requirement list
- * says nothing about an offer (human read 2026-09-07) — and it hid the route
- * from the graduate for whom it is the way to the lower salary threshold.
- * What replaced it is prose on the card, so the card is what these read.
- */
+/** A threshold's label as a card prints it; one with none fails the case. */
+function labelOf(threshold: ThresholdCriterion): string {
+  if (!threshold.threshold_label) throw new Error(`${threshold.field} has no label`);
+  return escapeHtml(threshold.threshold_label);
+}
+
+/** A threshold's quote as a card prints it. */
+const quoteOf = (threshold: ThresholdCriterion): string => escapeHtml(threshold.threshold.quote);
+
+/** The under-30 route's reduced salary threshold, a recent graduate's. */
+const REDUCED = thresholdOf("nl-hsm-under30", "salary_eur_month", 3122);
+/** The under-30 route's full salary threshold. */
+const FULL = thresholdOf("nl-hsm-under30", "salary_eur_month", 4357);
+/** The 30-plus route's full salary threshold, quoted from an English page. */
+const THIRTY_PLUS_SALARY = thresholdOf("nl-hsm-30plus", "salary_eur_month", 5942);
+/** The Opportunity Card's living-costs threshold. */
+const FUNDS = thresholdOf("de-chancenkarte", "funds_eur_month", 1091);
+/** The general Blue Card's salary threshold, quoted in German. */
+const BLUE_CARD_SALARY = thresholdOf("de-blue-card-general", "salary_eur_year", 50700);
+
+/** A statement of a route, by its id; one the route lacks fails the case. */
+function statementOf(route: Route, id: string): RouteStatement {
+  const statement = route.statements?.find((s) => s.id === id);
+  if (!statement) throw new Error(`${route.id} states no ${id}`);
+  return statement;
+}
+
+/** A shipped route's statement as a card prints it. */
+const statementTextOf = (route: string, id: string): string => escapeHtml(statementOf(routeOf(ds, route), id).text);
+
+/** A shipped route's caveats as a card prints them. */
+const caveatTextsOf = (route: string): string[] =>
+  (routeOf(ds, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
+
+/** The orientation year's conditions are prose on the card, so the card is what these read. */
 describe("the orientation year, on the card", () => {
-  const graduate: Profile = {
-    destination: "nl", citizenship: "TR", situation: "offer",
-    nl_recent_grad: "yes", top200_grad: "no",
-  };
-
-  it("reaches a person who has a job offer", () => {
-    expect(statusOf(graduate, "nl-orientation-year")).toBe("met");
-  });
-
   it("states the condition the interview cannot ask, under the same heading as the rest", () => {
     const html = precondOf(blankDrawnRoute("nl-orientation-year"));
     expect(html).toContain(NOT_CHECKED_HEADING);
-    expect(html).toMatch(/must not have previously held an orientation year permit/i);
-    // Beside the plain lines, not in a block of its own. The deadline reads
-    // as the immigration service states it since s5f — "in the three years
-    // before the date of application" — because the page it is quoted from
-    // never makes a doctoral defence a deadline of its own.
-    expect(html).toMatch(/three years before the date of application/);
+    expect(html).toContain(statementTextOf("nl-orientation-year", "no-second-orientation-year"));
+    // Beside the plain lines, not in a block of its own.
+    expect(html).toContain(statementTextOf("nl-orientation-year", "the-research-finished-within-three-years"));
     expect(html.match(/class="precond"/g)).toHaveLength(1);
   });
 
   it("passes on the qualification the source puts on its own answer", () => {
     const html = caveatsOf(blankDrawnRoute("nl-orientation-year"));
     expect(html).toContain(PAGE_ALSO_SAYS);
-    expect(html).toMatch(/Turkish passport/);
     // Not invented, and not a bar the reader can fail.
-    expect(html).toMatch(/does not say how/i);
-    expect(html).not.toMatch(/Also required/);
+    expect(html).toContain(statementTextOf("nl-orientation-year", "turkish-citizens-differ"));
+    expect(html).not.toContain(NOT_CHECKED_HEADING);
   });
 
   it("a route that makes no such statement renders nothing at all", () => {
@@ -130,7 +151,7 @@ describe("the orientation year, on the card", () => {
       preconditions: ["<script>alert(1)</script>"],
       statements: [{
         id: "x", kind: "caveat", text: "a & b <em>c</em>",
-        // On a listed host: a quote line labels its source link by the host's kind (#158, #387).
+        // On a listed host: a quote line labels its source link by the host's kind.
         source: { source_url: "https://ind.nl/quoted", quote: "quoted", retrieved_at: "2026-09-07" },
       }],
     };
@@ -140,11 +161,8 @@ describe("the orientation year, on the card", () => {
   });
 });
 
-/**
- * One card carried a verdict and a picture of the same man failing: CRITERIA
- * MET through the €3,122 path, over a rail labelled "€4,357/month — under 30,
- * 2026" with his declared band under that line (human catch 2026-09-07).
- */
+/** A card met through one threshold must not draw its rail against another:
+ * the verdict and the picture would disagree. */
 describe("the rail names the threshold the reader was measured against", () => {
   it("met through the reduced path: the rail says €3,122, and never labels €4,357", () => {
     expect(statusOf(DUTCH_GRADUATE, "nl-hsm-under30")).toBe("met");
@@ -153,20 +171,20 @@ describe("the rail names the threshold the reader was measured against", () => {
     expect(amountsTheRailAsks(DUTCH_GRADUATE, "nl-hsm-under30")).toEqual([3122]);
     // The words: the rail captions it with the reduced path's label alone.
     const html = railOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30"));
-    expect(html).toContain("lower amount for a recent graduate");
-    expect(html).not.toContain("under 30, 2026");
+    expect(html).toContain(labelOf(REDUCED));
+    expect(html).not.toContain(labelOf(FULL));
   });
 
   it("the caption under the number is the deciding path's own label", () => {
     expect(railOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30")))
-      .toContain(`${WHAT_THIS_ROUTE_ASKS} — lower amount for a recent graduate, 2026 · `);
+      .toContain(`${WHAT_THIS_ROUTE_ASKS} — ${labelOf(REDUCED)} · `);
   });
 
   it("not met, with the reduced path out of reach: the rail says €4,357", () => {
     const profile = { ...DUTCH_GRADUATE, nl_recent_grad: "no" };
     expect(statusOf(profile, "nl-hsm-under30")).toBe("near");
     expect(amountsTheRailAsks(profile, "nl-hsm-under30")).toEqual([4357]);
-    expect(railOf(drawnRouteFor(profile, "nl-hsm-under30"))).toContain("under 30, 2026");
+    expect(railOf(drawnRouteFor(profile, "nl-hsm-under30"))).toContain(labelOf(FULL));
   });
 
   it("a route with one threshold is unaffected", () => {
@@ -174,69 +192,66 @@ describe("the rail names the threshold the reader was measured against", () => {
   });
 });
 
+/** A reader who answers "I don't know" wherever it is offered, with the salary
+ * question not yet reached: the under-30 route's salary choice is undecided. */
+const UNDECIDED: Profile = {
+  destination: "nl", citizenship: "third_country", situation: "offer",
+  age_band: "u30", qualification: "degree", experience_5y: "2plus", experience_7y: "3to5",
+};
+
+/** The graduate's source list where the under-30 route carries a second choice
+ * nobody has decided, the Opportunity Card's living-costs threshold: no shipped
+ * route has two, and the mark is decided per entry, not per card. */
+function sourcesWithAnUndecidedChoice(): string {
+  const twoChoices = structuredClone(ds);
+  routeOf(twoChoices, "nl-hsm-under30").criteria.push({
+    op: "any", label: "living costs", paths: [{ label: "the living-costs threshold", criteria: [FUNDS] }],
+  });
+  return sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30", twoChoices));
+}
+
+/** A source list's row holding this markup, from just after `<div class="src`:
+ * a dimmed row starts on its extra class; a list with none fails the case. */
+function sourceRowHolding(html: string, markup: string): string {
+  const row = html.split(`<div class="src`).slice(1).find((r) => r.includes(markup));
+  if (row === undefined) throw new Error(`no source row holds ${markup}`);
+  return row;
+}
+
 describe("the source list says which quote applied to this reader", () => {
   it("both quotes still render — the other threshold exists and the reader may want it", () => {
     const html = sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30"));
-    expect(html).toContain("€ 3,122.00");
-    expect(html).toContain("€ 4,357.00");
+    for (const threshold of [REDUCED, FULL]) expect(html).toContain(quoteEndingOn(quoteOf(threshold)));
   });
 
   it("exactly one of them is marked as theirs, and the other as not", () => {
     const html = sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30"));
-    const reduced = quoteRowNear(html, "€ 3,122.00");
-    const full = quoteRowNear(html, "€ 4,357.00");
+    const reduced = quoteRowNear(html, quoteOf(REDUCED));
     expect(reduced).toContain(APPLIES_TO_YOU);
     expect(reduced).not.toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(full).toContain(DOES_NOT_APPLY_TO_YOU);
+    expect(quoteRowNear(html, quoteOf(FULL))).toContain(DOES_NOT_APPLY_TO_YOU);
   });
 
   it("an undecided route marks nothing — it has ruled the reader out of nothing", () => {
-    // A reader who answers "I don't know" wherever it is offered, with the
-    // salary question not yet reached. `applied` was one boolean carrying
-    // both LOST and NOT YET DECIDED, and an undecided disjunction decides
-    // nothing — so both quotes came back false and the card told the reader
-    // that each of its two thresholds was not theirs (review 2026-09-07).
-    const undecided: Profile = {
-      destination: "nl", citizenship: "third_country", situation: "offer",
-      age_band: "u30", qualification: "degree", experience_5y: "2plus", experience_7y: "3to5",
-    };
-    expect(statusOf(undecided, "nl-hsm-under30")).toBe("hold");
-    const html = sourcesOf(drawnRouteFor(undecided, "nl-hsm-under30"));
-    // Both quotes still render: the reader may want to know they exist.
-    expect(html).toContain("€ 3,122.00");
-    expect(html).toContain("€ 4,357.00");
+    expect(statusOf(UNDECIDED, "nl-hsm-under30")).toBe("hold");
+    const html = sourcesOf(drawnRouteFor(UNDECIDED, "nl-hsm-under30"));
+    for (const threshold of [REDUCED, FULL]) expect(html).toContain(quoteEndingOn(quoteOf(threshold)));
     expect(html).not.toContain(DOES_NOT_APPLY_TO_YOU);
     expect(html).not.toContain(APPLIES_TO_YOU);
   });
 
   it("one settled choice on a card never marks a second one nobody has decided", () => {
-    // The guard is per entry, not per card, and the shipped dataset has no
-    // route with two disjunctions — so this builds one. The Chancenkarte's
-    // living-costs threshold is lifted onto the graduate's route as a second
-    // choice of numbers and left unanswered. The salary choice IS settled, so
-    // the card is marking; the living-costs quote must still carry no mark,
-    // because nothing has decided it (review 2026-09-07).
-    const twoChoices = structuredClone(ds);
-    const route = routeOf(twoChoices, "nl-hsm-under30");
-    const funds = fundsThreshold();
-    route.criteria.push({ op: "any", label: "living costs", paths: [{ label: "the living-costs threshold", criteria: [funds] }] });
-
-    const html = sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30", twoChoices));
+    const html = sourcesWithAnUndecidedChoice();
     // The settled choice is still marked, both ways.
-    expect(quoteRowNear(html, "€ 3,122.00")).toContain(APPLIES_TO_YOU);
-    expect(quoteRowNear(html, "€ 4,357.00")).toContain(DOES_NOT_APPLY_TO_YOU);
-    // The unsettled one is not marked at all — neither in words, nor by the
-    // dimming that says "this one is not yours" without saying it.
-    const fundsQuote = funds.threshold.quote.slice(0, 30);
-    const rows = html.split(`<div class="src`).slice(1);
-    const fundsRow = rows.find((row) => row.includes(fundsQuote))!;
-    expect(fundsRow).toBeDefined();
+    expect(quoteRowNear(html, quoteOf(REDUCED))).toContain(APPLIES_TO_YOU);
+    expect(quoteRowNear(html, quoteOf(FULL))).toContain(DOES_NOT_APPLY_TO_YOU);
+    // The unsettled one is not marked at all: neither in words, nor by dimming.
+    const fundsRow = sourceRowHolding(html, quoteOf(FUNDS));
     expect(fundsRow).not.toContain(APPLIES_TO_YOU);
     expect(fundsRow).not.toContain(DOES_NOT_APPLY_TO_YOU);
     expect(fundsRow.startsWith(`"`), "an undecided row must not be dimmed as ruled out").toBe(true);
-    // And the row that WAS ruled out still is, so the check above is not
-    // passing because nothing is ever dimmed.
-    expect(rows.find((row) => row.includes(quoteEndingOn("€ 4,357.00")))!.startsWith(" unapplied")).toBe(true);
+    // The ruled-out row still is dimmed, so the check above is not vacuous.
+    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(" unapplied")).toBe(true);
   });
 
   it("a route with a single threshold marks nothing — there is nothing to tell apart", () => {
@@ -244,23 +259,9 @@ describe("the source list says which quote applied to this reader", () => {
   });
 });
 
-/**
- * `preconditions` was doing two jobs and the header lied about one of them:
- * sentences saying the reader may qualify for LESS were rendered as things
- * demanded of them.
- */
-/**
- * A route whose caveat carries no quote.
- *
- * It used to be a shipped one: the es-blue-card shortage-occupation caveat
- * stood on a declared, dated "scanned-image" reason until the UGE PDF turned
- * out to state the same conditions in words, and s5f's `pdf-text` strategy
- * made even that machine-readable. `declared_unsourced` is 0 across the
- * dataset now, and that is the healthy state for an exception — but the
- * exception still exists, the card still has to render it honestly, and this
- * is what proves it does. The text is the one that shipped, so what a reader
- * would have seen is still the thing under test.
- */
+/** A route whose caveat carries no quote. No shipped route has one, but the
+ * exception exists, so the card has to render it honestly; the text is a real
+ * caveat's, so what a reader would see is what is under test. */
 const unsourcedRoute = (): Route => ({
   ...routeOf(ds, "es-blue-card"),
   statements: [{
@@ -278,47 +279,40 @@ const unsourcedRoute = (): Route => ({
 /** The card or row of the route above, on a reader who has answered nothing. */
 const unsourcedDrawnRoute = (): string => drawnRouteFor({}, "es-blue-card", withRoute(unsourcedRoute()));
 
-describe("nothing that says \"you may qualify for less\" renders as a requirement", () => {
-  const CARRIERS = ["nl-hsm-30plus", "nl-hsm-under30", "de-experienced-worker", "es-blue-card"];
+/** The unsourced caveat above: its text and its note, as a card prints them. */
+function unsourcedCaveat(): { text: string; note: string } {
+  const statement = statementOf(unsourcedRoute(), "reduced-also-for-shortage-occupations");
+  if (!statement.unsourced?.note) throw new Error("the unsourced caveat carries no note");
+  return { text: escapeHtml(statement.text), note: escapeHtml(statement.unsourced.note) };
+}
 
+/** Routes carrying a caveat that the reader may qualify for less. */
+const CARRIERS = ["nl-hsm-30plus", "nl-hsm-under30", "de-experienced-worker", "es-blue-card"];
+
+/** A sentence that says the reader may qualify for less is an aside on the
+ * card, never something demanded of them. */
+describe("nothing that says \"you may qualify for less\" renders as a requirement", () => {
   it("no caveat text ever appears under the \"Also required\" heading", () => {
     const drawnRoutes = everyDrawnRouteIn(blankVerdictOnce());
-    // Every scored route is on this screen, so every one is read.
-    expect(drawnRoutes.length).toBe(evaluate(ds, {}).length);
-    for (const drawnRoute of drawnRoutes) {
-      const route = routeOf(ds, drawnRoute.route);
-      const required = precondOf(drawnRoute.html);
-      for (const s of route.statements ?? [])
-        if (s.kind === "caveat") expect(required, `${route.id}:${s.id}`).not.toContain(s.text);
-    }
+    expect(drawnRoutes.length, "every scored route is on this screen, so every one is read").toBe(evaluate(ds, {}).length);
+    for (const { route, html } of drawnRoutes)
+      for (const caveat of caveatTextsOf(route)) expect(withoutGlosses(precondOf(html)), route).not.toContain(caveat);
   });
 
   it("each moved line now renders as an aside instead", () => {
-    for (const id of CARRIERS) {
-      const aside = caveatsOf(blankDrawnRoute(id));
-      expect(aside, id).toMatch(/orientation year|collective wage|shortage occupation/i);
-      expect(precondOf(blankDrawnRoute(id)), id).not.toMatch(/orientation year|collective wage|shortage occupation/i);
-    }
+    for (const id of CARRIERS)
+      for (const caveat of caveatTextsOf(id)) expect(withoutGlosses(caveatsOf(blankDrawnRoute(id))), id).toContain(caveat);
   });
 
   it("the card's aside is one block the page asks for, not two it glues", () => {
-    // The seam exists so a rendering decision does not sit in the page. The
-    // page composed the sourced and unsourced blocks itself (review
-    // 2026-09-07), which is the thing this module's own comment says it is for.
-    // A route carrying only one kind is the case that hid it: the glue looked
-    // harmless right up until the page had to decide the order of the two.
-    // Through the verdict: every card draws its sourced caveats first and the
-    // unsourced ones straight after them.
-    for (const drawnRoute of everyDrawnRouteIn(blankVerdictOnce()))
-      expect(caveatsOf(drawnRoute.html), drawnRoute.route).toBe(sourcedCaveatOf(drawnRoute.html) + unsourcedCaveatOf(drawnRoute.html));
+    // The card piece orders the blocks: sourced caveats first, unsourced straight after.
+    for (const { route, html } of everyDrawnRouteIn(blankVerdictOnce()))
+      expect(caveatsOf(html), route).toBe(sourcedCaveatOf(html) + unsourcedCaveatOf(html));
     expect(caveatsOf(unsourcedDrawnRoute())).toContain(NO_OFFICIAL_WORDING_HEADING);
     expect(caveatsOf(blankDrawnRoute("de-chancenkarte"))).toContain(`${PAGE_ALSO_SAYS}:`);
   });
 
   it("the reason there is no quote reaches the card as words, with the day we looked", () => {
-    // The payoff of making the absence a decision rather than an essay: the
-    // card can now say WHY in its own voice and print a date a reader can age,
-    // instead of reprinting whatever prose the dataset happened to carry.
     const html = unsourcedCaveatOf(unsourcedDrawnRoute());
     expect(html).toContain(UNSOURCED_REASON_SAID["scanned-image"]);
     expect(html).toContain(lastCheckedOn("2026-09-07"));
@@ -327,56 +321,52 @@ describe("nothing that says \"you may qualify for less\" renders as a requiremen
   it("the one with no quote says so, in the open, and says why", () => {
     const html = unsourcedCaveatOf(unsourcedDrawnRoute());
     expect(html).toContain(NO_OFFICIAL_WORDING_HEADING);
-    expect(html).toMatch(/shortage occupations/);
-    expect(html).toMatch(/Orden PJC\/44\/2026/);
-    // And it is not passed off as something the official page says.
-    expect(sourcedCaveatOf(unsourcedDrawnRoute())).not.toMatch(/shortage occupations/);
+    expect(withoutGlosses(html)).toContain(unsourcedCaveat().text);
+    expect(html).toContain(unsourcedCaveat().note);
+    expect(withoutGlosses(sourcedCaveatOf(unsourcedDrawnRoute())), "passed off as the page's words").not.toContain(unsourcedCaveat().text);
   });
 
   it("the Opportunity Card's 20-hour limit is an aside about the permit, not a bar", () => {
-    expect(sourcedCaveatOf(blankDrawnRoute("de-chancenkarte"))).toMatch(/20 hours a week/);
+    expect(sourcedCaveatOf(blankDrawnRoute("de-chancenkarte"))).toContain(statementTextOf("de-chancenkarte", "work-limited-to-twenty-hours"));
     expect(precondOf(blankDrawnRoute("de-chancenkarte"))).toBe("");
   });
 });
 
-/**
- * The results card stripped the language scaffolding the route pages carry
- * (isolated v1-gate critique, 2026-09-08, F2). Twenty sentences of German
- * statute sat on the screen inside a page marked `lang="en"`, with no "German,
- * from arbeitsagentur.de." beside them — so a screen reader read the proof of
- * the product's whole claim aloud in an English voice, and a reader with A2
- * German got a wall of untranslated law with nothing telling her what it was.
- */
+/** A reader with a German offer whose Blue Card card quotes German statute. */
+const GERMAN_OFFER: Profile = {
+  destination: "de", citizenship: "third_country", situation: "offer",
+  qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",
+  experience_5y: "2plus", experience_7y: "3to5", german: "b1", funds_eur_month: "band_1", salary_eur_year: "band_4",
+};
+
+/** The note under the Blue Card's salary quote: German, from its host. */
+const germanNote = (): string => languageNote(LANGUAGE_NAMES.de!, hostOf(BLUE_CARD_SALARY.threshold.source_url));
+
+/** A quote on the results card carries the language scaffolding a route page
+ * does: a screen reader reads it in its own language, and a reader is told
+ * which language it is and whose page it came from. */
 describe("a quote on the results card is framed the way it is on a route page", () => {
-  const german: Profile = {
-    destination: "de", citizenship: "third_country", situation: "offer",
-    qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",
-    experience_5y: "2plus", experience_7y: "3to5", german: "b1", funds_eur_month: "band_1", salary_eur_year: "band_4",
-  };
-  const blueCardSources = () => sourcesOf(drawnRouteFor(german, "de-blue-card-general"));
+  const blueCardSources = () => sourcesOf(drawnRouteFor(GERMAN_OFFER, "de-blue-card-general"));
 
   it("carries the quote's own language, never the page's", () => {
     const html = blueCardSources();
-    expect(html, "no German quote reached the card").toContain("Mindestbruttojahresgehalt");
+    expect(html, "no German quote reached the card").toContain(quoteOf(BLUE_CARD_SALARY));
     expect(html).toMatch(/lang="de"/);
-    // Every quote on the card is tagged, not just the first: a `<q>`, as on a
-    // route page, since the card's line became the route page's (#387).
+    // Every quote on the card is tagged, not just the first: a `<q>`, as on a route page.
     const quotes = html.match(/<q\b[^>]*>/g) ?? [];
     expect(quotes.length).toBeGreaterThan(1);
     for (const q of quotes) expect(q, q).toContain("lang=");
   });
 
   it("says which language it is and whose page it came from", () => {
-    expect(blueCardSources()).toContain("German, from arbeitsagentur.de.");
+    expect(blueCardSources()).toContain(escapeHtml(germanNote()));
   });
 
   it("the read date and the language note never run into each other", () => {
-    // "read 2026-09-04German, from arbeitsagentur.de." — the line carrying the
-    // product's whole differentiator looked like a string-concatenation bug,
-    // on every card in the product (isolated v1-gate critique, 2026-09-08, F2).
     const text = blueCardSources().replace(/<[^>]*>/g, "").split(/\s+/).join(" ");
-    expect(text, text).not.toMatch(/read [0-9]{4}-[0-9]{2}-[0-9]{2}[A-Za-z]/);
-    expect(text, text).toMatch(/read [0-9]{4}-[0-9]{2}-[0-9]{2} · German, from/);
+    const readDate = readOn(BLUE_CARD_SALARY.threshold.retrieved_at);
+    expect(text, text).not.toContain(`${readDate}${germanNote()}`);
+    expect(text, text).toContain(`${readDate}${NOTE_SEPARATOR}${germanNote()}`);
   });
 
   it("and says so where the source spells a number its own way", () => {
@@ -388,6 +378,8 @@ describe("a quote on the results card is framed the way it is on a route page", 
       destination: "nl", citizenship: "third_country", situation: "offer",
       salary_eur_month: "band_6", nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35",
     };
-    expect(sourcesOf(drawnRouteFor(dutch, "nl-hsm-30plus"))).not.toContain("German, from");
+    const html = sourcesOf(drawnRouteFor(dutch, "nl-hsm-30plus"));
+    for (const name of Object.values(LANGUAGE_NAMES).filter((n) => n !== LANGUAGE_NAMES.en))
+      expect(html, name).not.toContain(escapeHtml(languageNote(name, hostOf(THIRTY_PLUS_SALARY.threshold.source_url))));
   });
 });

@@ -4185,6 +4185,16 @@
   },
   {
    "from": "tests/card.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
    "to": "tests/personas.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13092,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ee2a244e2f5932b42e5528c5e556277889d7dce1bb1345e58bcbc9d5044a8c58"
+ "digest": "201d7e99be2f2ccefff8cd740f3b10b89d7d23035c7945106da3fa32efa4e34f"
 }
