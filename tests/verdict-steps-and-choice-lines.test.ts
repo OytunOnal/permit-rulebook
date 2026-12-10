@@ -9,7 +9,7 @@ import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import {
-  DUTCH_OFFER_ON_FOUR, FRENCH_OFFER_NO_STEPS, FRENCH_OFFER_TWO_STEPS, GERMAN_OFFER_ON_FOUR,
+  DUTCH_JOB_OFFER_ON_FOUR, FRENCH_JOB_OFFER_NO_STEPS, FRENCH_JOB_OFFER_TWO_STEPS, GERMAN_JOB_OFFER_ON_FOUR,
 } from "../scripts/seeded-results.mjs";
 import { DENIZ, PERSONA_A, PRIYA_EXPLORING_ALL } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
@@ -72,7 +72,7 @@ const choiceLinesIn = (verdict: Verdict): string[] =>
 
 describe("the Steps line under the headline", () => {
   it("the four-country result with steps in two countries counts each, in screen order, each a link to its section's steps", () => {
-    const verdict = verdictFor(DUTCH_OFFER_ON_FOUR);
+    const verdict = verdictFor(DUTCH_JOB_OFFER_ON_FOUR);
     const line = stepsLineOf(verdict);
     expect(line).not.toBeNull();
     const counts = [stepsCountIn(1, phraseOf("NL")), stepsCountIn(1, phraseOf("DE"))];
@@ -84,7 +84,7 @@ describe("the Steps line under the headline", () => {
   });
 
   it("the line stands in the masthead, never in the body, so a Notice above the body cannot push it down", () => {
-    for (const reader of [DUTCH_OFFER_ON_FOUR, PERSONA_A]) {
+    for (const reader of [DUTCH_JOB_OFFER_ON_FOUR, PERSONA_A]) {
       const verdict = verdictFor(reader);
       expect(stepsLineOf(verdict)).not.toBeNull();
       expect(stepsLinesIn(verdict.body)).toEqual([]);
@@ -99,7 +99,7 @@ describe("the Steps line under the headline", () => {
     const links = linksOn(line!);
     expect(links.map((l) => l.text)).toEqual([stepsThatWouldUnlockMore(2)]);
     expect(headingLandedOn(verdict.body, links[0]!.href)).toBe(`${STEPS_HEADING} — ${STEPS_HEADING_TAIL}`);
-    expect(plainTextOf(stepsLineOf(verdictFor(FRENCH_OFFER_TWO_STEPS))!)).toBe(stepsThatWouldUnlockMore(2));
+    expect(plainTextOf(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_TWO_STEPS))!)).toBe(stepsThatWouldUnlockMore(2));
   });
 });
 
@@ -110,8 +110,8 @@ describe("where no Steps line is drawn", () => {
   });
 
   it("a result with no steps draws none", () => {
-    expect(stepsIn(verdictFor(FRENCH_OFFER_NO_STEPS)), "precondition: the result offers no step").toEqual([]);
-    expect(stepsLineOf(verdictFor(FRENCH_OFFER_NO_STEPS))).toBeNull();
+    expect(stepsIn(verdictFor(FRENCH_JOB_OFFER_NO_STEPS)), "precondition: the result offers no step").toEqual([]);
+    expect(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_NO_STEPS))).toBeNull();
   });
 });
 
@@ -132,7 +132,7 @@ describe("the Choice line", () => {
   });
 
   it("a four-country result with two routes open draws it once, under the Strip, above the country sections", () => {
-    for (const reader of [GERMAN_OFFER_ON_FOUR, FRENCH_OFFER_OPEN_IN_TWO]) {
+    for (const reader of [GERMAN_JOB_OFFER_ON_FOUR, FRENCH_OFFER_OPEN_IN_TWO]) {
       const { body } = verdictFor(reader);
       expect(choiceLinesIn(verdictFor(reader))).toEqual([CHOICE_LINE]);
       const at = body.indexOf(`<p class="choice-line">`);
@@ -174,11 +174,11 @@ describe.skipIf(skipped !== null)("the Steps line on a phone", () => {
     const seen = await withSite(async (site) => {
       const { page } = site;
       const interview = new InterviewPage(site);
-      await interview.seed(DUTCH_OFFER_ON_FOUR);
+      await interview.seed(DUTCH_JOB_OFFER_ON_FOUR);
       await interview.open();
       return {
         places: JSON.parse(await page.evaluate(`(${readPlacesInPage})()`)),
-        painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(DUTCH_OFFER_ON_FOUR)))),
+        painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(DUTCH_JOB_OFFER_ON_FOUR)))),
       };
     }, PHONE) as { places: Record<"masthead" | "stepsLine" | "declared" | "notice", { top: number; bottom: number }>;
       painted: typeof PAINTED_AS_COMPOSED; };

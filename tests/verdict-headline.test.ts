@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, phraseOf, type Criterion, type Dataset, type Profile, type Route } from "permit-rulebook-data";
 import { shortByUpToLine, unsettledHeadline } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
-import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
+import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { groupsIn, layoutPinOf, verdictFor, verdictOn } from "./verdict-cards.js";
@@ -102,8 +102,8 @@ describe("the headline's nearest gap says its country on the four-country result
   });
 
   it("the critique's reader with a job offer in the Netherlands: the note names the nearest route's country", () => {
-    expect(headlineRouteOf(DUTCH_OFFER_ON_FOUR)).toBe("nl-hsm-30plus");
-    expect(stressedNoteOf(verdictFor(DUTCH_OFFER_ON_FOUR))).toBe(shortByUpToLine("€1,188/month", phraseOf("NL")));
+    expect(headlineRouteOf(DUTCH_JOB_OFFER_ON_FOUR)).toBe("nl-hsm-30plus");
+    expect(stressedNoteOf(verdictFor(DUTCH_JOB_OFFER_ON_FOUR))).toBe(shortByUpToLine("€1,188/month", phraseOf("NL")));
   });
 
   it("a one-country result names no country", () => {

@@ -4,7 +4,7 @@ import { unlockTitleOf, unlocks, type Dataset, type Profile } from "permit-ruleb
 import {
   moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, orAbove, upToTitle,
 } from "../src/lib/copy/verdict.js";
-import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
+import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
@@ -347,8 +347,8 @@ function sectionNamesWithFirstOpen(answers: Profile): string[] {
 // is open elsewhere; the others keep the dataset's order.
 describe("on the four-country result, the country named at question 3 leads, open", () => {
   it("a job offer in the Netherlands: the Netherlands first and open, then Germany, France, Spain", () => {
-    expect(sectionNamesWithFirstOpen(DUTCH_OFFER_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
-    expect(leadIn(DUTCH_OFFER_ON_FOUR)).toBe("Netherlands");
+    expect(sectionNamesWithFirstOpen(DUTCH_JOB_OFFER_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
+    expect(leadIn(DUTCH_JOB_OFFER_ON_FOUR)).toBe("Netherlands");
   });
 
   it("a transfer to Spain: Spain first and open, then Germany, France, the Netherlands", () => {

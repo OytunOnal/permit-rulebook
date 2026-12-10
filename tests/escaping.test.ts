@@ -16,7 +16,7 @@ import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
-import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
+import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
 import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
@@ -217,7 +217,7 @@ function withTaggedNetherlands<T>(draw: () => T): T {
 
 describe("nothing from the country list reaches the first screen's country phrases unescaped", () => {
   const verdictOfDutchOffer = () =>
-    verdictOf(ds, DUTCH_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_OFFER_ON_FOUR).length });
+    verdictOf(ds, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
 
   it("the Steps line draws a country's phrase as text", () => {
     const stepsLine = withTaggedNetherlands(() => verdictOfDutchOffer().action.masthead.stepsLineHtml ?? "");
