@@ -7922,6 +7922,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "tests/layout-shifts.ts",
    "kind": "dependency"
   },
@@ -13074,5 +13079,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1d16bf40a9267a8374b97bd3ebefef08385e2c126091ed34c66314f4b7a6cb37"
+ "digest": "7bb4da24934107fc1fe5049c73a872853fd1e0b42d21b9848981c66efd6dfaa9"
 }

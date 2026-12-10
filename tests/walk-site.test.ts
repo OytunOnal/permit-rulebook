@@ -3,8 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite } from "../scripts/browser/browser.mjs";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import type { Dataset } from "permit-rulebook-data";
 import * as site from "../src/lib/site.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
+import { interviewFrameAlone } from "./frame-alone.js";
 import { MOVES_EARLY_AND_ON_A_TAP, tapAndWaitUntilAtRest, waitUntilItsEarlyMoveIsReported } from "./layout-shifts.js";
 
 /**
@@ -128,7 +131,8 @@ const PAGES = {
 for (let i = 0; i < ${ERRORS_LOGGED}; i++) console.error("logged error " + i);
 window.__logged = true;
 </script></body></html>`,
-  "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${site.renderTrafficCounterTag()}</body></html>`,
+  "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${
+    interviewFrameAlone(dataset as unknown as Dataset).closing}</body></html>`,
   "aborts.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>aborts its requests</p><script>
 (${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(site.TRAFFIC_COUNTER_REPORTS)});
 </script></body></html>`,
