@@ -4445,12 +4445,22 @@
   },
   {
    "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/copy/quotes.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/carve-out-on-the-card.test.ts",
    "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
@@ -13102,5 +13112,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "dbf2f58527b5343e23cb7a6bf804fbb2201538dafad58bcc93a986d174f1096f"
+ "digest": "abcd369763349717d47fd1792ab840d40fa6b637c92cff8e2e115953bcedb3b0"
 }
