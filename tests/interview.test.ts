@@ -9,8 +9,10 @@ const ds = dataset as unknown as Dataset;
 
 /** The interview's first question, the same for every reader with nothing on the record. */
 const FIRST_FIELD = "destination";
+/** A first visit: nothing kept on the device. */
 const NO_RECORD: KeptRecord = { answers: {}, history: [] };
-const NO_LINES = { arrival: null, resumed: null, setAside: [], justRecorded: null };
+/** A screen that says nothing about the return, an arrival, set-aside answers or the answer just recorded. */
+const NO_LINES ={ arrival: null, resumed: null, setAside: [], justRecorded: null };
 /** Germany, an offer, an Indian passport: the next question is the qualification. */
 const GERMAN_THREE: KeptRecord = {
   answers: { destination: "de", situation: "offer", citizenship: "IN" }, history: ["destination", "situation", "citizenship"],
