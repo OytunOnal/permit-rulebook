@@ -210,11 +210,6 @@
       "count": 1
     }
   },
-  "tests/carry-assets/live-site-over-http.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/deploy-finding.test.ts": {
     "roadkeeper/constant-reason": {
       "count": 2
