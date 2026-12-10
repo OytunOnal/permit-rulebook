@@ -42,6 +42,26 @@ describe("which references in a live page are this deploy's assets", () => {
     expect(unserved).toEqual([]);
   });
 
+  it("hands back each declined reference with its reason code and the whole values its line names", () => {
+    // The words for each code are the log's; what comes back here is the
+    // decision alone, unbounded, so the bound is applied where it is printed.
+    const longName = `${"a".repeat(129)}.css`;
+    const foreign = `https://evil.example/_astro/${"b".repeat(40)}.js`;
+    const { refused, unserved } = readAssetNames(
+      pageOf(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/old.css"]).toString("utf8"),
+      "https://example.test/sub/",
+    );
+    expect(refused).toEqual([
+      { reason: "not-a-url", ref: "http://[/_astro/x.css" },
+      { reason: "foreign-origin", ref: foreign, origin: "https://evil.example" },
+    ]);
+    expect(unserved).toEqual([
+      { reason: "name-too-long", ref: `/_astro/${longName}`, name: longName },
+      { reason: "not-plain-name", ref: "/_astro/a%20b.css" },
+      { reason: "off-path", ref: "/_astro/old.css", path: "/_astro/old.css", target: "/sub/_astro/old.css" },
+    ]);
+  });
+
   it("reads a quoted `/_astro/` path wherever the page holds it, not only in an attribute", () => {
     // The boundary as the code draws it. The pattern is a quoted string with
     // no whitespace in it and `/_astro/` inside; it knows nothing about

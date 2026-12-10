@@ -1,5 +1,6 @@
 // @level domain presentation
 import { boundedList, oneLine } from "../../log-wording.mjs";
+import { declinedLineOf, shownReferenceOf } from "./declined-lines.mjs";
 
 /**
  * What the step says about one run, each line through `oneLine`: what it
@@ -30,6 +31,7 @@ export function logLinesOf(record, { dryRun }) {
   for (const { name, bytes, sha256 } of record.carried) {
     lines.push(oneLine(`${dryRun ? "would carry" : "carried"} ${name}  ${bytes} bytes  sha256:${sha256}`));
   }
+  for (const declined of record.declined) lines.push(oneLine(`could not carry ${declinedLineOf(declined)}`));
   for (const problem of record.problems) lines.push(oneLine(`could not carry ${problem}`));
   // Where the page came from, and only ever the parse: `where` is `from` — set
   // the moment `new URL` succeeds — whenever there is one, so this names a host
@@ -39,7 +41,7 @@ export function logLinesOf(record, { dryRun }) {
   lines.push(oneLine(
     `${record.carried.length} asset(s) ${dryRun ? "would be carried" : "carried"} `
     + `from ${record.where}, `
-    + `${record.alreadyBuilt.length} already in this build, ${record.problems.length} left behind`,
+    + `${record.alreadyBuilt.length} already in this build, ${record.declined.length + record.problems.length} left behind`,
   ));
   return [...lines, ...verdictLinesOf(record)];
 }
@@ -54,7 +56,7 @@ function verdictLinesOf(record) {
   }
   const lines = [];
   const missing = record.needed.filter((name) => !record.carried.some((asset) => asset.name === name));
-  const unserved = record.unserved.map(({ ref }) => ref);
+  const unserved = record.unserved.map(shownReferenceOf);
   // A page whose every reference is unserved raises the first of these AND the
   // third, and that is the intended reading of two true things rather than one
   // predicate being loose. Counting `unserved` in with `alreadyBuilt` and

@@ -70,6 +70,7 @@
     "scripts/carry-assets/live-deploy/ceilings.mjs",
     "scripts/carry-assets/live-deploy/live-digests.mjs",
     "scripts/carry-assets/live-deploy/live-page.mjs",
+    "scripts/carry-assets/outcome/declined-lines.mjs",
     "scripts/carry-assets/outcome/outcome-lines.mjs"
    ]
   },
@@ -395,6 +396,7 @@
   "scripts/carry-assets/live-deploy/ceilings.mjs": "domain",
   "scripts/carry-assets/live-deploy/live-digests.mjs": "application",
   "scripts/carry-assets/live-deploy/live-page.mjs": "application",
+  "scripts/carry-assets/outcome/declined-lines.mjs": "presentation",
   "scripts/carry-assets/outcome/outcome-lines.mjs": "domain presentation",
   "scripts/check-base.mjs": "infrastructure",
   "scripts/child-env.mjs": "infrastructure",
@@ -812,11 +814,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/generation/asset-names.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/generation/digest-list.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -859,6 +856,21 @@
   {
    "from": "scripts/carry-assets/live-deploy/live-page.mjs",
    "to": "scripts/carry-assets/live-deploy/ceilings.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/outcome/declined-lines.mjs",
+   "to": "scripts/carry-assets/generation/asset-names.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/outcome/declined-lines.mjs",
+   "to": "scripts/log-wording.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/outcome/outcome-lines.mjs",
+   "to": "scripts/carry-assets/outcome/declined-lines.mjs",
    "kind": "dependency"
   },
   {
@@ -13097,5 +13109,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a78cb3e6da572dec2c9e74bf44b6f2b6f1cf322c3cdc8ef54e9ac738922c41b7"
+ "digest": "9ca452e2f341817b8a98f54be305f3f9737a4e4dd2e3f894597abe5a06551f72"
 }

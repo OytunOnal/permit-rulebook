@@ -230,9 +230,11 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  *
  * `unserved` is one of the ways the third happens and not an outcome of its
  * own: references under our own origin that resolve somewhere this deploy
- * does not publish, exactly as `readAssetNames` hands them back (`{ ref, why
- * }`), which are neither carried nor missing from this build but are still a
- * 404 the reader will hit. `alreadyBuilt` and `needed` between them hold every
+ * does not publish, exactly as `readAssetNames` hands them back (`{ reason,
+ * ref, ... }`), which are neither carried nor missing from this build but are
+ * still a 404 the reader will hit. `declined` is every reference the page
+ * named that is not this deploy's, refused and unserved alike, up to the
+ * asset ceiling, each a line the log words before the problems. `alreadyBuilt` and `needed` between them hold every
  * name the page references that IS one of this deploy's assets, so both being
  * empty is a live page that references none of them — the third outcome
  * again, with the missing thing being the page's own evidence rather than a
@@ -274,8 +276,8 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
  * that never ran found nothing, and `where` is the page read whenever there
  * is one.
  */
-function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", where = from }) {
-  return { carried, problems, alreadyBuilt, needed, unserved, looked, from, where };
+function carryRecordOf({ carried = [], declined = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", where = from }) {
+  return { carried, declined, problems, alreadyBuilt, needed, unserved, looked, from, where };
 }
 
 /**
@@ -301,7 +303,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * whole once it has parsed (`new URL` has dropped the credentials by then),
  * and not printed at all until it has. The other population is the LIVE
  * PAGE's references and the origin's own header strings, which
- * `readAssetNames` and the carry loop print unparsed all the time and must:
+ * `outcome/declined-lines.mjs` and the carry loop print unparsed all the time and must:
  * they are how a deploy's log says which reference it refused and why, there
  * may be four hundred of them, and nobody's secret is in them. Their rule is
  * `scripts/log-wording.mjs`'s — bounded by `short`, flattened by `oneLine` —
