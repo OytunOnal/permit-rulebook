@@ -83,10 +83,8 @@ export interface UnscoredVerdict {
  * On the four-country path the destination answer is "all", under which
  * nothing is marked — but the reader who answered it was asked which country
  * their agreement is in, and that answer is a one-country destination answer
- * (s21). It is the key there (s26): the same researcher read s19's written
- * state on the France path and "Nothing open" on this one, the sentence that
- * explained it third in France's line, under Germany's. One function, one
- * copy — the direct path and the four-country path read the same headline
+ * (s21). It is the key there (s26), so the reader gets s19's written state on
+ * both paths. One function, one copy — the direct path and the four-country path read the same headline
  * for the same answers, and only the rest sentence names the country, since
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.

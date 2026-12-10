@@ -38,9 +38,8 @@ export type {
 
 /**
  * The screen no route can produce: this passport needs no permit at all, and
- * the notice IS the result (critique #1). Only a notice that answers instead
- * of the routes takes the screen; any other notice still stands on it, after
- * (review).
+ * the notice IS the result. Only a notice that answers instead of the routes
+ * takes the screen; any other notice still stands on it, after.
  */
 function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen): Verdict {
   const { outright, others } = reckoned;

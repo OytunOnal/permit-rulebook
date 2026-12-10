@@ -38,9 +38,8 @@ const HEAD: Record<"open" | "unsettled" | "within-reach" | "not-yet" | "closed",
   "closed": { title: CLOSED_HEADING, cls: "closed" },
 };
 
-/** A group under its heading. A heading, not a styled div: a reader using
- * headings to move could find no section while the results had none above
- * H3 (critique F16). */
+/** A group under its heading. A heading, not a styled div, so a reader moving
+ * by headings finds each group. */
 const headedGroupHtml = (head: { title: string; cls: string }, inner: string, count: number): string =>
   `<h2 class="ghead ${head.cls}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
 
