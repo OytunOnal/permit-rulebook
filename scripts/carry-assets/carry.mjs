@@ -77,7 +77,7 @@
  * `outcome/outcome.mjs`.
  */
 import { DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
-import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
+import { ATTESTED_REASONS, carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { LIVE_PAGE_REASONS, assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
@@ -85,9 +85,9 @@ import { outcomeOf } from "./outcome/outcome.mjs";
 import { boundedList, sentenceOfError, wordForCount } from "../log-wording.mjs";
 
 // The digest list's name, why a page's reference is declined with the longest
-// name taken, and why the live page left something behind, which the step's
-// words say.
-export { DIGESTS_NAME, DECLINED, MAX_NAME, LIVE_PAGE_REASONS };
+// name taken, and why the live page and the carry left something behind, which
+// the step's words say.
+export { DIGESTS_NAME, DECLINED, MAX_NAME, LIVE_PAGE_REASONS, ATTESTED_REASONS };
 
 /**
  * The live site's answer for one URL, as `liveAnswerFor` hands it over: its

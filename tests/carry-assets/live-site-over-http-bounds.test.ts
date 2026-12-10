@@ -159,9 +159,9 @@ describe("the live site's answers, read over HTTP", () => {
       const took = Date.now() - began;
       expect(result.carried).toEqual([]);
       expect(build.assetNames()).toEqual([]);
-      // A line NAMING what it could not carry, so a lone unrelated problem
+      // A problem NAMING what it could not carry, so a lone unrelated problem
       // cannot satisfy it.
-      expect(result.problems).toEqual([expect.stringContaining(CSS_NAME)]);
+      expect(result.problems).toEqual([expect.objectContaining({ name: CSS_NAME })]);
       // It gave up on its own clock rather than the host's.
       expect(took, `the run took ${took} ms`).toBeLessThan(4_000);
     } finally { live.close(); }
