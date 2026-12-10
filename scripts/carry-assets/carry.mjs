@@ -76,16 +76,12 @@
  * window may be open is written where the verdict is computed, in
  * `outcome/outcome-lines.mjs`.
  */
-import { readAssetNames } from "./generation/asset-names.mjs";
-import { DIGESTS_NAME, digestListOf, readAssetDigests } from "./generation/digest-list.mjs";
+import { DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
 import { logLinesOf } from "./outcome/outcome-lines.mjs";
 import { oneLine, sentenceOfError } from "../log-wording.mjs";
-
-// The generation's readers, which their own tests reach through this entry.
-export { readAssetNames, digestListOf, readAssetDigests };
 
 /**
  * The live site's answer for one URL, as `liveAnswerFor` hands it over: its
@@ -121,15 +117,15 @@ export { readAssetNames, digestListOf, readAssetDigests };
  */
 export const ORIGIN_VAR = "CARRY_ORIGIN";
 
-/**
- * A slow host must not hold a deploy open. Ten seconds per request is long
- * enough for a cold CDN edge, and sixty for the whole run is the ceiling on
- * how long a silent origin can cost this build. They are deliberately not
- * multiplied out — twenty requests at ten seconds each would be two hundred —
- * so on a slow origin it is the budget and not the asset ceiling that ends the
- * run, early, and saying which names it did not reach.
+/*
+ * A slow host must not hold a deploy open. The two bounds below are
+ * deliberately not multiplied out — twenty requests at ten seconds each would
+ * be two hundred — so on a slow origin it is the budget and not the asset
+ * ceiling that ends the run, early, and saying which names it did not reach.
  */
+/** Ten seconds per request: long enough for a cold CDN edge. */
 const TIMEOUT_MS = 10_000;
+/** Sixty seconds for the whole run: the ceiling on how long a silent origin can cost this build. */
 const BUDGET_MS = 60_000;
 
 /**
@@ -147,7 +143,7 @@ const BUDGET_MS = 60_000;
  *
  * @param {BuildDirectory} buildDirectory
  */
-export function writeAssetDigests(buildDirectory) {
+function writeAssetDigests(buildDirectory) {
   try {
     const list = digestListOf(buildDirectory.builtAssets());
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
@@ -193,17 +189,16 @@ function digestListLines(buildDirectory, { dryRun }) {
  *   liveAnswerFor?: LiveAnswerFor,
  *   now?: () => number,
  *   dryRun?: boolean,
- *   budgetMs?: number,
  * }} [options]
  */
-export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false, budgetMs = BUDGET_MS } = {}) {
+export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false } = {}) {
   const digestListLogLines = digestListLines(buildDirectory, { dryRun });
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
   let record = carryRecordOf({ problems: [], where: "nowhere — the line above says what stopped this run" });
   try {
-    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs });
+    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun });
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
@@ -245,8 +240,8 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  * was: three phrases reach the counted line with no page read, and only two of
  * them are about the origin. Nothing of an unparsed value ever enters it.
  */
-async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs }) {
-  const deadline = now() + budgetMs;
+async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun }) {
+  const deadline = now() + BUDGET_MS;
   /**
    * The live answer for `url`, with the request's timeout cut to what is left
    * of the run's budget — and no request at all once the budget is spent.
@@ -257,7 +252,7 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
     return liveAnswerFor(url, { byteCeiling, timeoutMs });
   };
   // What every phase in `live-deploy/` is handed.
-  const run = { buildDirectory, now, dryRun, budgetMs, deadline, answerWithinBudget };
+  const run = { buildDirectory, now, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
 
   const address = pageUrlOf(origin, buildDirectory);
   if (!address.pageUrl) return carryRecordOf(address);

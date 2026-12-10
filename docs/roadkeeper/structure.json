@@ -767,11 +767,6 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/carry-assets/generation/asset-names.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
@@ -3872,6 +3867,16 @@
   },
   {
    "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
    "to": "tests/carry-assets/live-page.ts",
    "kind": "dependency"
   },
@@ -3992,6 +3997,16 @@
   },
   {
    "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
    "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
@@ -4047,7 +4062,22 @@
   },
   {
    "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
    "to": "tests/carry-assets/deploy-fixtures.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/live-site-in-memory.ts",
    "kind": "dependency"
   },
   {
@@ -8056,7 +8086,7 @@
    {
     "name": "writeAssetDigests",
     "kind": "fn",
-    "exported": true
+    "exported": false
    },
    {
     "name": "digestListLines",
@@ -13074,5 +13104,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "29220a873ec2848c35044fdf5d06f4f936e0ac56245a29c1b8481137f8110363"
+ "digest": "38313960acbf9db76a5f609fb38d60fae14f50c08978c9603ba99cac8881d628"
 }
