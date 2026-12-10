@@ -30,13 +30,13 @@ describe("the carrier carries only what our own previous build attested to", () 
     // Even when the live site has no deploy at all: the list is for the next
     // deploy, whatever this one finds.
     const live = liveSiteInMemory({});
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {
-      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      const result = await carryAssets({ origin: live.url, buildDirectory: build, liveAnswerFor, now: fixedClock });
       // The publish comes back as data, the count of names the list holds.
       expect(result.digestList).toEqual({ status: "published", count: 2 });
     } finally { live.close(); }
-    expect(out.besidePage.get(DIGESTS)).toBe(
+    expect(build.besidePage.get(DIGESTS)).toBe(
       `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`,
     );
   });
@@ -46,13 +46,13 @@ describe("the carrier carries only what our own previous build attested to", () 
     // carried file lands in `_astro/` — and it is published whether or not
     // anything is carried, because the next deploy's whole check is this file.
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
-    const out = openBuildDirectoryInMemory({ [JS_NAME]: JS });
+    const build = openBuildDirectoryInMemory({ [JS_NAME]: JS });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
+      expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
       // This build's own asset, and not the one it carried a moment later.
-      expect(out.besidePage.get(DIGESTS)).toBe(`${HEADER}\n${sha256(JS)}  ${JS_NAME}\n`);
+      expect(build.besidePage.get(DIGESTS)).toBe(`${HEADER}\n${sha256(JS)}  ${JS_NAME}\n`);
     } finally { live.close(); }
   });
 
@@ -62,11 +62,11 @@ describe("the carrier carries only what our own previous build attested to", () 
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     delete answers[`/${DIGESTS}`];
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       // It asked for the list and stopped there: not one asset was fetched.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
       // On the list's own 404, and not on the clock: a list request that times
@@ -81,11 +81,11 @@ describe("the carrier carries only what our own previous build attested to", () 
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [CSS_NAME]: CSS }).subarray(0, HEADER.length + 20) };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
       // On the cut line, and not on the clock. See `expectRefusedOver`.
       expectRefusedOver(run.out, "is not a sha256 and a name", "reading the list far enough to fail on a line");
@@ -101,11 +101,11 @@ describe("the carrier carries only what our own previous build attested to", () 
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ "index.ZZZZZZZZ.css": CSS }) };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
       // On the two generations disagreeing, and not on the clock. See
       // `expectRefusedOver`.
@@ -127,11 +127,11 @@ describe("the carrier carries only what our own previous build attested to", () 
       body: pageOf([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]),
     };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
+      expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
       // `pwn.css` cost no request: it is named in a line, not fetched.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`]);
       expect(run.out).toContain("pwn.css");
@@ -155,11 +155,11 @@ describe("the carrier carries only what our own previous build attested to", () 
       body: Buffer.from(`${HEADER}\n${sha256(CSS)}  ..\n${sha256(CSS)}  ${CSS_NAME}\n`, "utf8"),
     };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       // The list failed to parse, so not one asset was asked for.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
       // On the line the list's own reader refused, and not on the clock. See
@@ -183,13 +183,13 @@ describe("the carrier carries only what our own previous build attested to", () 
     answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [CSS_NAME]: empty }) };
     answers[`/_astro/${CSS_NAME}`] = { type: "text/css", body: empty };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // It went all the way to the asset and came back with nothing written.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // For being empty, which is the whole of this case — the digest agrees
       // here, so emptiness is the only verdict left that is about the body.

@@ -33,13 +33,13 @@ describe("the live site's answers, read over HTTP", () => {
     // that would answer, and measures that not a packet reached it.
     const live = await serveStandInOrigin(liveDeployAnswers({ [CSS_NAME]: CSS }));
     const decoy = await serveStandInOrigin(liveDeployAnswers({ "index.DECOYAAA.css": CSS }));
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out, "--origin", decoy.url]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist, "--origin", decoy.url]);
       expect(run.status, run.out).toBe(0);
       expect(decoy.asked, "the command line moved the origin").toEqual([]);
       expect(live.asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
-      expect(astroFilesIn(out)).toEqual([CSS_NAME]);
+      expect(astroFilesIn(dist)).toEqual([CSS_NAME]);
     } finally { live.close(); decoy.close(); }
   });
 
@@ -52,12 +52,12 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [moved]: CSS });
     answers[`/_astro/${moved}`] = { redirectTo: `${elsewhere.url}/pwn.css` };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
       expect(elsewhere.asked, "the carrier followed the redirect off the host").toEqual([]);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(moved);
       // On the redirect, and not on the clock: a starved origin can leave all
       // three assertions above holding while the step never saw a `location:`
@@ -73,12 +73,12 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: CSS, dropAfter: 4 };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
       // Not a truncated stylesheet on disk: nothing at all.
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // The mark is `<name>: its body`, and every word of it is this step's
       // own: that prefix is written where an answer's headers were read, a
@@ -115,11 +115,11 @@ describe("the live site's answers, read over HTTP", () => {
     const big = Buffer.alloc(5 * 1024 * 1024, 0x61);
     const answers = liveDeployAnswers({ [CSS_NAME]: big });
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // This is the largest drain here — measured, 4 MB of the 5 reach the
       // child before the ceiling trips — and it is safe because the client
@@ -143,7 +143,7 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: CSS, delayMs: 5_000 };
     const live = await serveStandInOrigin(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
       const began = Date.now();
       // The real clock, as the entry passes it, so the budget is measured
@@ -154,11 +154,11 @@ describe("the live site's answers, read over HTTP", () => {
       let reads = 0;
       const lateClock = (): number => Date.now() + (reads++ === 0 ? 0 : 59_500);
       const result = await carryAssets({
-        origin: live.url, buildDirectory: out, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock,
+        origin: live.url, buildDirectory: build, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock,
       });
       const took = Date.now() - began;
       expect(result.carried).toEqual([]);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       // A line NAMING what it could not carry, so a lone unrelated problem
       // cannot satisfy it.
       expect(result.problems).toEqual([expect.stringContaining(CSS_NAME)]);

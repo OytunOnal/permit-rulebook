@@ -61,13 +61,13 @@ describe("the carrier fetches from our origin and nowhere else", () => {
         `https://${new URL(live.url).host}/_astro/scheme.FFFFFFFF.js`,
       ];
       answers["/"] = { type: "text/html; charset=utf-8", body: pageOf([...foreign, `/_astro/${mine}`]) };
-      const out = openBuildDirectoryInMemory();
-      const run = await flowRunInProcess(live.url, out);
+      const build = openBuildDirectoryInMemory();
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // Ours, and only ours. Nothing was asked of this host on behalf of the
       // three foreign references either.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${mine}`]);
-      expect(out.assetNames()).toEqual([mine]);
+      expect(build.assetNames()).toEqual([mine]);
       // Each of the three is reported, and each is reported as much of itself
       // as a log line can afford: a page chooses how long its references are,
       // so a refusal prints a bounded head of one rather than the whole of it.
@@ -86,9 +86,9 @@ describe("the carrier fetches from our origin and nowhere else", () => {
     const answers = liveDeployAnswers({ [real]: CSS });
     answers["/"] = { type: "text/html; charset=utf-8", body: pageOf([`/_astro/../${real}`]) };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory({ [real]: CSS });
+    const build = openBuildDirectoryInMemory({ [real]: CSS });
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // Never fetched, and never counted as built: the page, and nothing else.
       expect(live.asked, run.out).toEqual(["/"]);
@@ -115,12 +115,12 @@ describe("the carrier fetches from our origin and nowhere else", () => {
       body: pageOf([`${base}/_astro/${CSS_NAME}`, `/_astro/${stale}`]),
     };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(`${live.url}${base}/`, out);
+      const run = await flowRunInProcess(`${live.url}${base}/`, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, run.out).not.toContain(`${base}/_astro/${stale}`);
-      expect(out.assetNames(), run.out).toEqual([CSS_NAME]);
+      expect(build.assetNames(), run.out).toEqual([CSS_NAME]);
       expect(annotationsOf(run.out), run.out).toContain(stale);
     } finally { live.close(); }
   });
@@ -143,9 +143,9 @@ describe("the carrier fetches from our origin and nowhere else", () => {
       const live = liveSiteInMemory(answers);
       // This build already has the healthy one, so nothing else can raise an
       // annotation: no name is missing and the page does reference one of ours.
-      const out = openBuildDirectoryInMemory({ [mine]: CSS });
+      const build = openBuildDirectoryInMemory({ [mine]: CSS });
       try {
-        const run = await flowRunInProcess(live.url, out);
+        const run = await flowRunInProcess(live.url, build);
         expect(run.status, `${label}: ${run.out}`).toBe(0);
         // Not fetched, either: a URL this deploy does not publish is named, not
         // asked for.
@@ -162,7 +162,7 @@ describe("the carrier fetches from our origin and nowhere else", () => {
     // may carry `?`, `#`, `/`, a space or an `@`, and a value carrying one of
     // the first four also fails `new URL`. So the shapes are the case.
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
       for (const [label, password] of PASSWORDS) {
         const run = await flowRunInProcess(`http://reader:${password}@${new URL(live.url).host}/`, openBuildDirectoryInMemory());
@@ -171,10 +171,10 @@ describe("the carrier fetches from our origin and nowhere else", () => {
       }
       // Dropped, not the address with them: what is left is still the page this
       // step was pointed at, and it is read.
-      const plain = await flowRunInProcess(`http://reader:${SECRET}@${new URL(live.url).host}/`, out);
+      const plain = await flowRunInProcess(`http://reader:${SECRET}@${new URL(live.url).host}/`, build);
       expect(plain.status, plain.out).toBe(0);
       expect(plain.out, "the repository variable's secret reached the deploy log").not.toContain(SECRET);
-      expect(out.assetNames(), plain.out).toEqual([CSS_NAME]);
+      expect(build.assetNames(), plain.out).toEqual([CSS_NAME]);
       // And on the paths that refuse the value before any parse has had a
       // chance to clean it. What holds there is not printing a value that did
       // not parse.
@@ -247,12 +247,12 @@ describe("the carrier fetches from our origin and nowhere else", () => {
     // `CARRY_ORIGIN` with a space at each end is the address without them,
     // not `…/%20%20/`, which would answer 404 with no explanation in it.
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(`  ${live.url}/  `, out);
+      const run = await flowRunInProcess(`  ${live.url}/  `, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, run.out).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
-      expect(out.assetNames()).toEqual([CSS_NAME]);
+      expect(build.assetNames()).toEqual([CSS_NAME]);
     } finally { live.close(); }
   });
 
@@ -267,12 +267,12 @@ describe("the carrier fetches from our origin and nowhere else", () => {
         body: pageOf(Array.from({ length: 400 }, (_, i) => `https://evil.example/_astro/pwn.${i}.js`)),
       },
     });
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked).toEqual(["/"]);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       const lines = run.out.trim().split("\n");
       expect(lines.length, run.out).toBeLessThanOrEqual(25);
     } finally { live.close(); }
@@ -283,13 +283,13 @@ describe("the carrier fetches from our origin and nowhere else", () => {
     // could kill the deploy with an attribute.
     const long = `${"a".repeat(300)}.css`;
     const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageNaming(long) } });
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // Refused before the request: the page was read and nothing else was.
       expect(live.asked).toEqual(["/"]);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
     } finally { live.close(); }
   });
 });
