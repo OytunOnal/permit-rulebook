@@ -91,10 +91,10 @@ const NOTICE_READERS: Profile[] = [ALGERIAN, { ...ALGERIAN, citizenship: "eu_eea
 
 /** The article a verdict draws a notice with, found by its kind; a kind drawn
  * other than once on the screen fails the case. */
-function noticeArticleOf(html: string, n: Notice): string {
+function noticeArticleOf(html: string, notice: Notice): string {
   const articles = (html.match(/<article class="notice[\s\S]*?<\/article>/g) ?? [])
-    .filter((a) => a.startsWith(`<article class="notice ${escapeAttribute(n.kind)}">`));
-  if (articles.length !== 1) throw new Error(`${n.id}: ${articles.length} notices of its kind on the screen`);
+    .filter((a) => a.startsWith(`<article class="notice ${escapeAttribute(notice.kind)}">`));
+  if (articles.length !== 1) throw new Error(`${notice.id}: ${articles.length} notices of its kind on the screen`);
   return articles[0]!;
 }
 
@@ -109,10 +109,10 @@ function footLinksOf(article: string): { href: string; text: string }[] {
 }
 
 /** Every notice the notice readers are shown, each with the article it is drawn in. */
-const drawnNotices = (): { n: Notice; article: string }[] =>
+const drawnNotices = (): { notice: Notice; article: string }[] =>
   NOTICE_READERS.flatMap((answers) => {
     const html = verdictFor(answers).notices;
-    return notices(ds, answers).map((n) => ({ n, article: noticeArticleOf(html, n) }));
+    return notices(ds, answers).map((notice) => ({ notice, article: noticeArticleOf(html, notice) }));
   });
 
 describe(LINKED, () => {
@@ -120,10 +120,10 @@ describe(LINKED, () => {
     const offenders: string[] = [];
     let lines = 0;
     const drawn = drawnNotices();
-    expect(new Set(drawn.map(({ n }) => n.id)).size, "precondition: the readers draw every notice").toBe(ds.notices!.length);
-    for (const { n, article } of drawn) {
+    expect(new Set(drawn.map(({ notice }) => notice.id)).size, "precondition: the readers draw every notice").toBe(ds.notices!.length);
+    for (const { notice, article } of drawn) {
       lines += quoteLinesIn(article).length;
-      offenders.push(...linesWithoutTheirSource(article, noticeSources(n), `notice ${n.id}`));
+      offenders.push(...linesWithoutTheirSource(article, noticeSources(notice), `notice ${notice.id}`));
     }
     expect(lines, "precondition: the notices print quotes").toBeGreaterThan(3);
     expect(offenders).toEqual([]);
@@ -143,18 +143,18 @@ const NOTICE_FOOT = "a notice's foot links only to the page it sends the reader 
 
 describe(NOTICE_FOOT, () => {
   it("a notice with no page of its own to send the reader to carries no foot link", () => {
-    const withoutPage = drawnNotices().filter(({ n }) => !n.learn);
+    const withoutPage = drawnNotices().filter(({ notice }) => !notice.learn);
     expect(withoutPage.length, "precondition: the readers draw a notice with no page of its own").toBeGreaterThan(0);
-    const offenders = withoutPage.flatMap(({ n, article }) => footLinksOf(article).map((l) => `${n.id}: ${l.href}`));
+    const offenders = withoutPage.flatMap(({ notice, article }) => footLinksOf(article).map((l) => `${notice.id}: ${l.href}`));
     expect(offenders).toEqual([]);
   });
 
   it("a notice with a page of its own keeps its one foot link to that page, in the page's own words", () => {
-    const withPage = drawnNotices().filter(({ n }) => n.learn);
+    const withPage = drawnNotices().filter(({ notice }) => notice.learn);
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
-    for (const { n, article } of withPage)
-      expect(footLinksOf(article), n.id).toEqual([
-        { href: escapeAttribute(n.learn!.url), text: escapeHtml(glossedLearnLinkText(n.learn!, new Set())) },
+    for (const { notice, article } of withPage)
+      expect(footLinksOf(article), notice.id).toEqual([
+        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(glossedLearnLinkText(notice.learn!, new Set())) },
       ]);
   });
 });
@@ -246,7 +246,7 @@ describe(KEPT, () => {
 
 describe(KEPT, () => {
   it("a long quote under a notice is trimmed, its whole text on the line's title", () => {
-    const quoted = notices(ds, ALGERIAN).flatMap((n) => noticeSources(n));
+    const quoted = notices(ds, ALGERIAN).flatMap((notice) => noticeSources(notice));
     const long = quoted.filter((q) => q.quote.length > 200);
     expect(long.length, "precondition: the Algerian notices quote a long passage").toBeGreaterThan(0);
     const html = verdictFor(ALGERIAN).notices;
