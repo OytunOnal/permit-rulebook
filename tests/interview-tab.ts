@@ -94,7 +94,7 @@ export class InterviewTab {
     return this.page?.hasBack ?? false;
   }
 
-  at(): Where {
+  readWhere(): Where {
     const { path, length } = this.tab;
     return { path, question: this.page?.shown ?? null, step: stepOf(this.tab), length };
   }
@@ -103,7 +103,7 @@ export class InterviewTab {
   open(): Where {
     this.tab.open("/");
     this.page = new Page(this.store, this.tab);
-    return this.at();
+    return this.readWhere();
   }
 
   /** `/` opened from `/data/` onto a record of the first `answers` questions. */
@@ -114,7 +114,7 @@ export class InterviewTab {
   }
 
   /** A fresh record, opened from `/data/`, and `n` questions answered in the tab. */
-  live(n: number): Where[] {
+  openFreshAndAnswer(n: number): Where[] {
     const seen = [this.openFromOutside(0)];
     for (let i = 0; i < n; i++) seen.push(this.answer());
     return seen;
@@ -123,37 +123,37 @@ export class InterviewTab {
   reload(): Where {
     this.tab.reload();
     this.page = new Page(this.store, this.tab);
-    return this.at();
+    return this.readWhere();
   }
 
   answer(): Where {
     this.page!.answer();
-    return this.at();
+    return this.readWhere();
   }
 
   screenBack(): Where {
     this.page!.screenBack();
-    return this.at();
+    return this.readWhere();
   }
 
   restart(): Where {
     this.page!.restart();
-    return this.at();
+    return this.readWhere();
   }
 
   browserBack(): Where {
-    return this.moved(() => this.tab.back());
+    return this.moveAndReadWhere(() => this.tab.back());
   }
 
   browserForward(): Where {
-    return this.moved(() => this.tab.forward());
+    return this.moveAndReadWhere(() => this.tab.forward());
   }
 
   /** A move that loads another document runs the page afresh on `/` and leaves it anywhere else. */
-  private moved(move: () => void): Where {
+  private moveAndReadWhere(move: () => void): Where {
     const group = this.tab.group;
     move();
     if (this.tab.group !== group) this.page = this.tab.path === "/" ? new Page(this.store, this.tab) : null;
-    return this.at();
+    return this.readWhere();
   }
 }

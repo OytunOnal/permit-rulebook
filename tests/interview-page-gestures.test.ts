@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PHONE } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { BEFORE_PASSPORT, FIRST_ANSWER, catchMessage, firstQuestion, withInterview } from "./interview-on-site.js";
+import { EXIT_IDS } from "../src/lib/interview-screen/interview-screen.js";
 
 /**
  * `InterviewPage` on the built site (#485): the gestures a reader makes on the
@@ -14,9 +15,9 @@ if (skipped) warnNotWalked("THE QUESTION CARD'S GESTURES THROUGH INTERVIEWPAGE",
 // Long enough that the wait's first read of the page comes before the tap; the wait itself is on the page's own change.
 const LATER_MS = 300;
 
-/** In the page: taps the card's Back `laterMs` from now, and returns at once. */
-function tapBackLaterInPage(laterMs: number): number {
-  setTimeout(() => document.getElementById("back")!.click(), laterMs);
+/** In the page: taps the card's Back, the element `backId` names, `laterMs` from now, and returns at once. */
+function tapBackLaterInPage(laterMs: number, backId: string): number {
+  setTimeout(() => document.getElementById(backId)!.click(), laterMs);
   return 0;
 }
 
@@ -27,7 +28,7 @@ const readScreenBackDraws = () => withInterview(async (interview, page) => {
   const from = await interview.readScreen();
   // The card's Back, tapped by the page itself a while after the call returns: a screen that moves after the wait
   // has begun, so a wait that read the screen once and returned would hand back the one it left.
-  await page.evaluate(`(${tapBackLaterInPage})(${LATER_MS})`);
+  await page.evaluate(`(${tapBackLaterInPage})(${LATER_MS}, ${JSON.stringify(EXIT_IDS.back)})`);
   const drawn = await interview.waitUntilScreenChanges(from);
   await page.waitUntilAtRest();
   return { from, drawn, atRest: await interview.readScreen() };
@@ -88,9 +89,9 @@ describe.skipIf(skipped !== null)("answer(field, value, { by: \"hand\" }) and se
   }, 120000);
 });
 
-/** In the page, as a reader's read would be: the sum of `a` and `b`. */
-function addInPage(a: number, b: number): number {
-  return a + b;
+/** In the page, as a reader's read would be: the sum of `first` and `second`. */
+function addInPage(first: number, second: number): number {
+  return first + second;
 }
 
 /** Answers whatever is offered first on a button card and on the search, reading the record after each. */
