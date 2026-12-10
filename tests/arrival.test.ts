@@ -14,6 +14,7 @@ import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
 import type { Dataset, Profile } from "permit-rulebook-data";
 import { plainTextOf } from "./reader-pages.js";
 import { everyDrawnRouteIn, verdictOn } from "./verdict-cards.js";
+import { routeOf } from "./route-of.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
@@ -98,7 +99,7 @@ describe("a route arrival, from the verdict", () => {
     const marked = everyDrawnRouteIn(verdict).filter((c) => c.html.includes("data-came-from="));
     expect(marked.map((c) => c.route), "no card is marked as the one the reader came from").toEqual(["de-researcher"]);
     expect(marked[0]!.html).toContain(`data-came-from="de-researcher"`);
-    expect(plainTextOf(marked[0]!.html)).toContain("Researcher");
+    expect(plainTextOf(marked[0]!.html)).toContain(routeOf(ds, "de-researcher").name);
     expect(marked[0]!.html).toContain(CAME_FROM_LINE);
   });
 });
@@ -157,8 +158,8 @@ async function expectFranceCheckYoursShowsFrance() {
 
   expect(seen.url).toBe("?country=fr");
   // Not one German verdict on a screen the reader asked about France.
-  expect(seen.countries.filter((c) => /German/i.test(c)), seen.countries.join(" | ")).toEqual([]);
-  expect(seen.recorded.join(" "), seen.text).toContain("France");
+  expect(seen.countries.filter((c) => c.includes(phraseOf("DE"))), seen.countries.join(" | ")).toEqual([]);
+  expect(seen.recorded.join(" "), seen.text).toContain(phraseOf("FR"));
 }
 
 /** Checks a route arrival lands on that route's card: marked, unfolded and in view. */
