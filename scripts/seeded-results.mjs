@@ -7,8 +7,8 @@
 
 /** @typedef {import("permit-rulebook-data").Profile} Profile */
 
-/** A German offer, a degree whose recognition the reader does not know: one
- * country. @type {Profile} */
+/** A German job offer, a degree whose recognition the reader does not know:
+ * one country. @type {Profile} */
 export const GERMAN_JOB_OFFER_ON_ONE = {
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree",
   recognition_de: "unknown", occupation_shortage: "unknown", experience_5y: "lt2", experience_7y: "3to5",
@@ -16,8 +16,8 @@ export const GERMAN_JOB_OFFER_ON_ONE = {
   funds_eur_month: "band_1", salary_eur_year: "unknown", occupation_it: "no",
 };
 
-/** Germany with an offer and a recognised degree on the shortage list, all
- * four countries asked, the offer in Germany: two routes open there.
+/** Germany with a job offer and a recognised degree on the shortage list,
+ * all four countries asked, the job offer in Germany: two routes open there.
  * @type {Profile} */
 export const GERMAN_JOB_OFFER_ON_FOUR = {
   destination: "all", citizenship: "TR", situation: "offer", qualification: "degree",
@@ -36,15 +36,15 @@ export const DUTCH_JOB_OFFER_ON_FOUR = {
   german: "a1", funds_eur_month: "unknown",
 };
 
-/** A French offer from an innovative employer, no qualification, an
+/** A French job offer from an innovative employer, no qualification, an
  * Algerian passport: one country, two steps. @type {Profile} */
 export const FRENCH_JOB_OFFER_TWO_STEPS = {
   destination: "fr", situation: "offer", qualification: "none", fr_innovative_employer: "yes", citizenship: "DZ",
   experience_7y: "lt3", salary_eur_year: "band_0",
 };
 
-/** A French offer from an employer the reader does not know is innovative:
- * nothing open, and no step. @type {Profile} */
+/** A French job offer from an employer the reader does not know is
+ * innovative: nothing open, and no step. @type {Profile} */
 export const FRENCH_JOB_OFFER_NO_STEPS = {
   destination: "fr", situation: "offer", qualification: "none", fr_innovative_employer: "unknown", citizenship: "IN",
   experience_7y: "lt3", salary_eur_year: "unknown",
