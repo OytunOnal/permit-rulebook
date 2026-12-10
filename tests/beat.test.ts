@@ -66,18 +66,6 @@ async function pressFirstOption(page: BrowserPage): Promise<void> {
   await page.clickAt(at.x, at.y);
 }
 
-/** In the page: the centre of the first element `selector` finds, in viewport pixels, as JSON. */
-function readCentreOf(selector: string): string {
-  const r = document.querySelector(selector)!.getBoundingClientRect();
-  return JSON.stringify({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) });
-}
-
-/** Clicks the centre of the first element a selector finds, as the platform's own click. */
-async function clickOn(page: BrowserPage, selector: string): Promise<void> {
-  const at = JSON.parse(await page.evaluate(`(${readCentreOf})(${JSON.stringify(selector)})`)) as Point;
-  await page.clickAt(at.x, at.y);
-}
-
 /** On the page's clock, the span of the clocked gestures and the beat the page declares. */
 interface SpanAndBeat { spanMs: number; beatMs: number }
 
@@ -216,13 +204,13 @@ describe.skipIf(skipped !== null)("a question card a gesture draws takes no clic
 
   it("← Back draws its card with a beat", async () => {
     expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
-      walkUp: answerTwoQuestions, gesture: (page) => clickOn(page, "#back"),
+      walkUp: answerTwoQuestions, gesture: (page) => page.tapOn("#back"),
     }), DESK));
   }, 120000);
 
   it("✎, a correction, draws its card with a beat", async () => {
     expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
-      walkUp: answerTwoQuestions, gesture: (page) => clickOn(page, "[data-field]"),
+      walkUp: answerTwoQuestions, gesture: (page) => page.tapOn("[data-field]"),
     }), DESK));
   }, 120000);
 
@@ -297,7 +285,7 @@ async function expectEnterInTheSearchHeldByTheBeat(): Promise<void> {
       await page.waitUntilAtRest();
       return { search: now, past: await readWhereTheReaderIs(page) };
     },
-    gesture: (page) => clickOn(page, "#back"),
+    gesture: (page) => page.tapOn("#back"),
     press: (page) => page.pressEnter(),
   }), DESK);
   expect(seen.walked.search.search, "the walk never reached the search").toBe(true);
@@ -313,10 +301,10 @@ async function expectKeepThisAnswerDrawnWithABeat(): Promise<void> {
   expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
     walkUp: async (page) => {
       await answerTwoQuestions(page);
-      await clickOn(page, "[data-field]");
+      await page.tapOn("[data-field]");
       await page.waitUntilAtRest();
     },
-    gesture: (page) => clickOn(page, "#done"),
+    gesture: (page) => page.tapOn("#done"),
   }), DESK));
 }
 
@@ -329,7 +317,7 @@ async function expectStartOverDrawnWithNoBeat(): Promise<void> {
     // The resumed line carries "Start over" while a question is on the table.
     await page.goto(site.url("/"));
     const resumed = await new InterviewPage({ page }).readScreen();
-    await clickOn(page, "#restart");
+    await page.tapOn("#restart");
     const drawn = await drawnAfter(page, resumed);
     await pressFirstOption(page);
     await page.waitUntilAtRest();
