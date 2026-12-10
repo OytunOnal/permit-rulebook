@@ -110,9 +110,6 @@
   "src/lib/situations.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
-    },
-    "roadkeeper/named-condition": {
-      "count": 1
     }
   },
   "src/lib/verdict/reckon/layout/layout.ts": {

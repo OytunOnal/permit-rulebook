@@ -1,6 +1,7 @@
 // @level application
 import { DESTINATION_FIELD, isScored, remainingQuestions } from "permit-rulebook-data";
 import type { Country, Dataset, Profile, Route } from "permit-rulebook-data";
+import { findCountryByAnswer } from "./countries.js";
 
 /**
  * Arriving at the interview from a route page.
@@ -88,7 +89,7 @@ function countryArrivalFrom(dataset: Dataset, search: string): Country | null {
   const params = new URLSearchParams(search);
   const code = params.get("country");
   if (code)
-    return dataset.countries.find((c) => c.code.toLowerCase() === code.toLowerCase()) ?? null;
+    return findCountryByAnswer(dataset, code.toLowerCase()) ?? null;
   // A route this product does not score still stands in a country, and the
   // reader pressed the button on its page. `arrivalFrom` refuses it — rightly,
   // because there is no verdict for it to sort first — and without this branch

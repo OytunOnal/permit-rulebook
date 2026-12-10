@@ -11,3 +11,12 @@ export function countryOf(dataset: Dataset, code: string): Country {
   if (!country) throw new Error(`no country ${JSON.stringify(code)} in the dataset`);
   return country;
 }
+
+/**
+ * The dataset's country for a destination answer, the country's code in lower
+ * case; undefined for an answer no one country gives, such as "all", since an
+ * answer is the reader's and not every answer is a country.
+ */
+export function findCountryByAnswer(dataset: Dataset, answer: string): Country | undefined {
+  return dataset.countries.find((c) => c.code.toLowerCase() === answer);
+}

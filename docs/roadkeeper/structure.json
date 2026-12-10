@@ -1520,6 +1520,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/arrival.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/breakpoint-widths.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
@@ -2917,6 +2922,11 @@
   {
    "from": "src/lib/sitemap.ts",
    "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/situations.ts",
+   "to": "src/lib/countries.ts",
    "kind": "dependency"
   },
   {
@@ -12328,6 +12338,11 @@
     "name": "countryOf",
     "kind": "fn",
     "exported": true
+   },
+   {
+    "name": "findCountryByAnswer",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "src/lib/country-page.ts": [
@@ -13123,11 +13138,6 @@
     "exported": true
    },
    {
-    "name": "countryOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "writtenStateMarkFor",
     "kind": "fn",
     "exported": true
@@ -13515,5 +13525,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e0c9c048c6c86d8bacf0c5f99e844416d38ae03872d3389eed009e7b73603180"
+ "digest": "353af38694d8c7a48fb87fc21053eeb916384a42b0b15bf8e76aa043d45a3b89"
 }
