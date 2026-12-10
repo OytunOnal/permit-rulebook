@@ -11226,7 +11226,7 @@
     "exported": true
    },
    {
-    "name": "keepToResultLine",
+    "name": "KEEP_TO_RESULT_LINE",
     "kind": "const",
     "exported": true
    },
@@ -13371,5 +13371,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2c4e90fda07606b29381fbd0866453c78971ebcb6dcd1a52a2272d954f6a5b1e"
+ "digest": "98e7b3ee968739f667fac638b5008e5436c35116be7c163a15455c09a2aff235"
 }

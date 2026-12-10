@@ -134,7 +134,7 @@ export const EDIT_LINE = "Your answer — pick another to change it; answers you
  */
 export const backToLine = (label: string): string => `← Back to ${label}`;
 export const keepNextLine = (label: string): string => `Keep this answer — next: ${label}`;
-export const keepToResultLine = "Keep this answer — see your result";
+export const KEEP_TO_RESULT_LINE = "Keep this answer — see your result"; // Keep on the last question: the result is next
 
 /**
  * What opens the set-aside line: the answers a change left without a route
