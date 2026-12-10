@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { sameNumberNote } from "../src/lib/copy/quotes.js";
+import { languageNote, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
-  routeStatements, statementSources, type Dataset, type Notice, type Route,
+  LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
+  routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
-import { separatorNote } from "../src/lib/quote.js";
+import { NOTE_SEPARATOR, separatorNote } from "../src/lib/quote.js";
 import { textOf } from "./text-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
@@ -27,6 +27,9 @@ import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 const ds = dataset as unknown as Dataset;
 const pages = routePages(ds);
 
+/** A criterion that holds a threshold: the salary floor a route sets. */
+type GteCriterion = Extract<Criterion, { op: "gte" }>;
+
 /** The notices the dataset says are about `route`. */
 const noticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
 
@@ -35,9 +38,8 @@ const ONE_PAGE_PER_ROUTE = "s6 — one page per route, generated from the datase
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("renders a page for every route, at an address a person can read", () => {
-    // 28 since s9: the 23 the product scores, plus the five it quotes, dates
-    // and does not score; 29 since s19, when France's researcher card joined
-    // the quoted ones. Every one of them is a page like any other.
+    // 29: the 23 routes the product scores, plus the 6 it quotes, dates and
+    // does not score. Every one of them is a page like any other.
     expect(pages.length).toBe(29);
     expect(routeAddresses(ds).length).toBe(29);
     const germany = ds.countries.find((c) => c.code === "DE")!;
@@ -68,8 +70,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
           expect(text, `${route.id}: read date missing`).toContain(entry.value.retrieved_at);
           checked++;
           // `continue`, not `return`: this is a callback, and returning from it
-          // abandoned every later value of the same criterion — a points
-          // criterion's table quote was never checked (Standards review).
+          // would abandon every later value of the same criterion, such as a
+          // points criterion's table quote.
           if (entry.amount === undefined) continue;
           const field = "field" in c ? c.field : "";
           const period = ds.fields.find((f) => f.id === field)?.period;
@@ -91,8 +93,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const moved = copyOfDataset();
     const germany = moved.countries.find((c) => c.code === "DE")!;
     const route = germany.routes.find((r) => r.id === "de-blue-card-general")!;
-    const salary = route.criteria.find((c) => c.op === "gte")!;
-    if (salary.op !== "gte") throw new Error("unreachable");
+    const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
     const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
     const text = textOf(routePage(moved, address).html);
@@ -108,9 +109,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // And the frame says which language, in the reader's words.
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain("German, from arbeitsagentur.de.");
+    const salary = routeOf(ds, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
+    const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
+    expect(textOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(textOf(de.html)).toMatch(/read [0-9]{4}-[0-9]{2}-[0-9]{2} · German, from/);
+    expect(textOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
@@ -127,10 +130,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 /**
  * INVARIANT 1, the other direction — nothing on a page is a number or a
  * sentence somebody typed. `toContain` only proves the dataset reached the
- * page; this proves nothing else did (Standards review, 2026-09-07).
+ * page; this proves nothing else did.
  */
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
+    let amountsRead = 0;
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
       const body = page.html.slice(page.html.indexOf("</style>"));
@@ -161,8 +165,9 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         expect(allowed, `${page.path} prints ${amount}, which the dataset does not hold for it`)
           .toContain(amount.replace(/\/(year|month)$/, ""));
       }
-      expect(printed.size, page.path).toBeGreaterThanOrEqual(0);
+      amountsRead += printed.size;
     }
+    expect(amountsRead, "precondition: the scan reads an amount on some page").toBeGreaterThan(0);
   });
 });
 
