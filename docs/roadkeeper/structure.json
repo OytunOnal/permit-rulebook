@@ -59,7 +59,7 @@
    "entries": [
     {
      "file": "scripts/carry-assets/carry.mjs",
-     "level": "application presentation"
+     "level": "application"
     }
    ],
    "files": [
@@ -405,7 +405,7 @@
   "scripts/browser/walk/walk-site.mjs": "infrastructure",
   "scripts/build-directory-on-disk.mjs": "infrastructure",
   "scripts/carry-assets.mjs": "main",
-  "scripts/carry-assets/carry.mjs": "application presentation",
+  "scripts/carry-assets/carry.mjs": "application",
   "scripts/carry-assets/generation/asset-names.mjs": "domain",
   "scripts/carry-assets/generation/digest-list.mjs": "domain",
   "scripts/carry-assets/live-deploy/attested-assets.mjs": "application",
@@ -13019,5 +13019,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "690ce5c072897df2060fa32c8cd4b693a8d536a9d41dd851fe2c771dfc95201b"
+ "digest": "fef5deea1d8a37eb8c64649b53cc4ef82980cda1a63a1576b3a461d0852f68be"
 }

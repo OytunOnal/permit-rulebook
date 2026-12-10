@@ -1,4 +1,4 @@
-// @level application presentation
+// @level application
 /**
  * Carry the live site's assets forward, so a cached page still finds them.
  *
