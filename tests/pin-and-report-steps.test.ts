@@ -7,7 +7,8 @@ import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
-import { pagesYaml as pages, readText, stepWithId } from "./workflow-text.js";
+import { readText } from "./read-text.js";
+import { pagesYaml as pages, stepWithId } from "./workflow-text.js";
 
 /**
  * The deploy's write of the lock and the report's read of it, each the run

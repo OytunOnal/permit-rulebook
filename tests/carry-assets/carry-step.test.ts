@@ -8,7 +8,8 @@ import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { whyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
-import { pagesYaml, readText } from "../workflow-text.js";
+import { readText } from "../read-text.js";
+import { pagesYaml } from "../workflow-text.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 

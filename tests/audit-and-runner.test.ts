@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basename } from "node:path";
-import { jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, workflowPaths } from "./workflow-text.js";
+import { readText } from "./read-text.js";
+import { jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
 /**
  * The toolchain the deploy runs on (#24).

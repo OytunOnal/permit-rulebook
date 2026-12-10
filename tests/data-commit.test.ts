@@ -8,8 +8,9 @@ import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, commitInThrowaway, inThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
+import { readText } from "./read-text.js";
 import {
-  checkoutRefOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepScriptOf, stepsOf,
+  checkoutRefOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, stepScriptOf, stepsOf,
 } from "./workflow-text.js";
 
 /**

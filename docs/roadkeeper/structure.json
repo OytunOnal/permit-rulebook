@@ -4010,6 +4010,11 @@
   },
   {
    "from": "tests/audit-and-runner.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/audit-and-runner.test.ts",
    "to": "tests/workflow-text.ts",
    "kind": "dependency"
   },
@@ -4165,12 +4170,12 @@
   },
   {
    "from": "tests/broken-lock.ts",
-   "to": "tests/throwaway-folder.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/broken-lock.ts",
-   "to": "tests/workflow-text.ts",
+   "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
   {
@@ -4446,6 +4451,11 @@
   {
    "from": "tests/carry-assets/carry-step.test.ts",
    "to": "tests/carry-assets/carry-runs.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -4901,6 +4911,11 @@
   {
    "from": "tests/data-commit.test.ts",
    "to": "tests/broken-lock.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-commit.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -5810,6 +5825,11 @@
   },
   {
    "from": "tests/indexnow.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
    "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
@@ -6490,6 +6510,11 @@
   },
   {
    "from": "tests/pin-and-report-steps.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/pin-and-report-steps.test.ts",
    "to": "tests/step-run.ts",
    "kind": "dependency"
   },
@@ -6506,6 +6531,11 @@
   {
    "from": "tests/pipeline.test.ts",
    "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/pipeline.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -6542,6 +6572,11 @@
    "from": "tests/printed-address.ts",
    "to": "tests/screenshot-ink.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/pull-request-check.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/pull-request-check.test.ts",
@@ -6826,6 +6861,11 @@
   {
    "from": "tests/reason.test.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/rebuild-trigger.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -8516,6 +8556,11 @@
   {
    "from": "tests/wire.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/workflow-text.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -13456,5 +13501,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d9dded508e83ae4abed604fc12c0c2f9895f0c74152d9743a0c5e1553c6fc5e7"
+ "digest": "69868d1c2dd43d1176ddef1d3fa760f3a1c359e3f3aed2d8cf2d8dbe92bda7af"
 }

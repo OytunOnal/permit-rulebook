@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pagesYaml as pages, readText, workflowPaths } from "./workflow-text.js";
+import { readText } from "./read-text.js";
+import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
 /**
  * The published card said "checked daily" and nothing made that true.
