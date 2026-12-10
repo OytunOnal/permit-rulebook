@@ -6,6 +6,7 @@ import {
 } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, STATUS_LABEL, askedHeading } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
+import { PHONE } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   PAINTED_AS_COMPOSED, drawnRouteOn, everyDrawnRouteIn, paintedAsComposedScript, placed, verdictOn, withoutGlosses,
@@ -59,7 +60,7 @@ const TRANSFEREE_DE: Profile = { destination: "de", situation: "ict", citizenshi
 const TRANSFEREE_FR: Profile = { destination: "fr", situation: "ict", citizenship: "TR" };
 
 /**
- * s32 — a statement names the question that asks it.
+ * A statement names the question that asks it.
  *
  * s19 read "asked" off a shared sentence: a precondition whose quote a
  * criterion of the same route quoted verbatim was rendered as answered. Three
@@ -69,7 +70,7 @@ const TRANSFEREE_FR: Profile = { destination: "fr", situation: "ict", citizenshi
  * asks. The dataset now types the decision on the statement (`field`), and
  * the card reads that and nothing else.
  */
-describe("s32 — the card reads the statement's field, not its sentence", () => {
+describe("the card reads the statement's field, not its sentence", () => {
   it("de-researcher: the hosting agreement moves into the asked block, beside the research answer", () => {
     expectResearcherHostingAgreementAsked();
   });
@@ -173,7 +174,7 @@ function expectOnlyTheElevenDrawAskedBlocks(): void {
  * answered, so the record restores straight to the verdict (s22). */
 const transferee: Profile = { ...TRANSFEREE_DE, qualification: "none" };
 
-describe("s32 — the transferee's ICT card, from the verdict", () => {
+describe("the transferee's ICT card, from the verdict", () => {
   it("a transferee in Germany reads the tenure under not checked here on the ICT card, the card met", () => {
     const verdict = verdictOn(ds, transferee);
     const ict = placed(verdict, "de-ict-card");
@@ -193,13 +194,11 @@ describe("s32 — the transferee's ICT card, from the verdict", () => {
  * tenure under "not checked here", and nothing on the card called answered —
  * the card the case above reads, as the phone paints it.
  */
-const { PHONE } = await import("../scripts/browser/browser.mjs");
-
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! THE S32 WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! THE TRANSFEREE'S ICT CARD WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
-describe.skipIf(skipped !== null)("s32 — in the browser", () => {
+describe.skipIf(skipped !== null)("the transferee's ICT card, in the browser", () => {
   it("a transferee in Germany reads the tenure under not checked here on the ICT card at 390×844", async () => {
     const seen = await withSite(async (site) => {
       const { page } = site;
