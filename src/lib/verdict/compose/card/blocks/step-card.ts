@@ -37,7 +37,7 @@ function unlockedRouteHtml(screen: VerdictScreen, routeResult: RouteResult, with
  * bounded gap (ruling 1 on #187, leftover 2), "… or above" where higher rungs
  * folded into it. */
 export function composeStepTitle(screen: VerdictScreen, { step, place }: StepWithPlace): string {
-  const row = unlockTitleOf(screen.ds, step.unlock, screen.answers);
+  const row = unlockTitleOf(screen.dataset, step.unlock, screen.answers);
   const title = place.titleIsBoundedGap ? upToTitle(row) : row;
   return step.folded.length ? orAbove(title) : title;
 }
@@ -45,7 +45,7 @@ export function composeStepTitle(screen: VerdictScreen, { step, place }: StepWit
 /** A step, and the routes it opens on this section. */
 export function stepCardHtml(screen: VerdictScreen, placed: StepWithPlace, routes: RouteResult[]): string {
   const { step, place } = placed;
-  const means = unlockMeansOf(screen.ds, step.unlock, screen.answers);
+  const means = unlockMeansOf(screen.dataset, step.unlock, screen.answers);
   return `
         <article class="unlock">
           <h3>${withStepHtml(escapeHtml(composeStepTitle(screen, placed)))}</h3>

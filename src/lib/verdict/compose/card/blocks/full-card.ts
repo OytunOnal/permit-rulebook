@@ -39,8 +39,8 @@ export interface CardLook {
 function gapNoteHtml(screen: VerdictScreen, routeStanding: RouteStanding): string {
   const money = routeStanding.shortfall;
   if (!money) return "";
-  const field = shortLabelOf(screen.ds, money.field).toLowerCase();
-  const { lead, rest } = shortfallNote(printedShortfallOf(screen.ds, money), field);
+  const field = shortLabelOf(screen.dataset, money.field).toLowerCase();
+  const { lead, rest } = shortfallNote(printedShortfallOf(screen.dataset, money), field);
   const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
   return `<div class="gapnote"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
@@ -56,7 +56,7 @@ function pointsNoteHtml(routeResult: RouteResult): string {
 function shortOnBadge(screen: VerdictScreen, { result: routeResult, routeStanding }: ResultWithRouteStanding): string {
   const gaps = routeStanding.figureGaps;
   if (!gaps.length) throw new Error(`${routeResult.route.id} is within reach and its standing carries no figure gap`);
-  const amounts = gaps.flatMap((g) => (g.kind === "money" ? [shortLabelOf(screen.ds, g.shortfall.field).toLowerCase()] : []));
+  const amounts = gaps.flatMap((g) => (g.kind === "money" ? [shortLabelOf(screen.dataset, g.shortfall.field).toLowerCase()] : []));
   const points = gaps.some((g) => g.kind === "points") ? [POINTS_FIGURE] : [];
   return shortOn([...new Set(amounts), ...points]);
 }
@@ -86,9 +86,9 @@ function badgeFrameOf(screen: VerdictScreen, route: ResultWithRouteStanding, loo
  * (ruling 9 on #187).
  */
 function leadLineHtml(screen: VerdictScreen, { result: routeResult, routeStanding }: ResultWithRouteStanding): string {
-  const { ds, answers } = screen;
+  const { dataset, answers } = screen;
   const shortOnMeasuredMoneyAlone = routeResult.gap_points === undefined && routeStanding.measuredOn !== null;
-  if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(ds, routeResult, answers);
+  if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(dataset, routeResult, answers);
   return escapeHtml(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
 }
 
@@ -100,13 +100,13 @@ function leadLineHtml(screen: VerdictScreen, { result: routeResult, routeStandin
  * it did not take is dropped, from its count and its quotes too (ruling 5).
  */
 export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStanding, look: CardLook): string {
-  const { ds } = screen;
+  const { dataset } = screen;
   const { result: routeResult, routeStanding } = route;
   const badge = badgeFrameOf(screen, route, look);
   const notTaken = pathsNotTakenOf(routeResult);
   return `
         <article class="route"${cameFromMark(screen, routeResult)}>
-          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(ds, routeResult.country).name)}</span>` : ""}
+          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(dataset, routeResult.country).name)}</span>` : ""}
             <span class="st ${badge.cls}">${escapeHtml(badge.words)}</span>
           </div>
           <h3>${escapeHtml(routeName(screen, routeResult))}</h3>
@@ -119,8 +119,8 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
           ${carveOutHtml(screen, routeResult.route)}
           ${caveatHtml(screen, routeResult.route)}
           ${readingHtml(routeResult.route, screen.glossary)}
-          ${pointsLineHtml(ds, routeResult)}
-          ${routeResult.status !== "hold" ? railHtml(ds, routeStanding.measuredOn) : ""}
+          ${pointsLineHtml(dataset, routeResult)}
+          ${routeResult.status !== "hold" ? railHtml(dataset, routeStanding.measuredOn) : ""}
           ${gapNoteHtml(screen, routeStanding)}
           ${pointsNoteHtml(routeResult)}
           ${learnBoxHtml(screen, routeStanding)}

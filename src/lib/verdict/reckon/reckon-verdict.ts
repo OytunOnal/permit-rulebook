@@ -64,7 +64,7 @@ export function reckonVerdict(dataset: Dataset, answers: Profile, cameFrom: stri
     return { kind: "answered-outright", outright, others: inView.notices.filter((n) => !outright.includes(n)) };
   const rows = unlocks(dataset, answers);
   const steps = arrangeSteps(dataset, rows);
-  const layout = layoutOf({ ds: dataset, answers }, {
+  const layout = layoutOf({ dataset, answers }, {
     inView, whole, zeroOpen, steps, arranged: arrangedRowsOf(rows), freed: routesAJobOfferFreesFor(dataset, answers),
   });
   return { kind: "compare", inView, steps: indexStepsByKey(steps), layout };

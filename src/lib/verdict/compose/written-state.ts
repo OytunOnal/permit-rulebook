@@ -46,8 +46,8 @@ export interface WrittenStateTally {
   html: string;
 }
 
-export function writtenStateTally(ds: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
-  const phrase = phraseOfAnswerRef(ds, { field: SITUATION_FIELD, value: situation });
+export function writtenStateTally(dataset: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
+  const phrase = phraseOfAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
   const text = writtenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
   const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
@@ -86,13 +86,13 @@ export interface WrittenState {
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.
  */
-export function writtenStateOf(ds: Dataset, keyed: WrittenStateKey): WrittenState {
+export function writtenStateOf(dataset: Dataset, keyed: WrittenStateKey): WrittenState {
   const { key, named, mark, situation } = keyed;
-  const asked = situationsAsked(ds).get(key) ?? new Set<string>();
-  const steps = joinOr(fieldOptions(ds, SITUATION_FIELD)
+  const asked = situationsAsked(dataset).get(key) ?? new Set<string>();
+  const steps = joinOr(fieldOptions(dataset, SITUATION_FIELD)
     .filter((o) => asked.has(o.value) && !o.is_fallback && !o.is_unknown)
     .map(phraseOfAnswer));
-  const phrase = phraseOfAnswerRef(ds, { field: SITUATION_FIELD, value: situation });
+  const phrase = phraseOfAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
   const opening = possessiveAtStartOf(key.toUpperCase());
   const rest = named ? writtenStateNamedRestLine(opening, steps) : writtenStateRestLine(steps);
   return {
