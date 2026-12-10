@@ -307,11 +307,6 @@
       "count": 1
     }
   },
-  "tests/s16.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/s5e.test.ts": {
     "max-lines-per-function": {
       "count": 2
