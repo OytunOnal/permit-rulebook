@@ -9481,7 +9481,12 @@
     "exported": true
    },
    {
-    "name": "short",
+    "name": "MAX_LOGGED_LENGTH",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "shortenForLog",
     "kind": "fn",
     "exported": true
    },
@@ -13074,5 +13079,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "29220a873ec2848c35044fdf5d06f4f936e0ac56245a29c1b8481137f8110363"
+ "digest": "b92e1b5aaaac5975acc02c9ffa1f33887e83623710ee3dfd1011f745a694ce43"
 }

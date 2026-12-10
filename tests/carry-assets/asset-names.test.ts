@@ -34,7 +34,7 @@ describe("which references in a live page are this deploy's assets", () => {
     // the case that says `unserved` stays empty for them.
     //
     // These three are short enough to come back whole, and that is deliberate:
-    // the bound on a printed reference is `short`'s and is spelled there, once.
+    // the bound on a printed reference is `shortenForLog`'s and is spelled there, once.
     // Where it is MEASURED is on the running step, in
     // `carry-never-fails-and-names-the-outcome.test.ts`, against a
     // 430-character reference that takes the same refusal branch as these.
