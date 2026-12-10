@@ -567,6 +567,7 @@
   "src/lib/interview/draw/screen/verdict-screen.ts": "presentation",
   "src/lib/interview/flow/interview-after.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
+  "src/lib/json-response.ts": "presentation",
   "src/lib/not-found.ts": "presentation",
   "src/lib/quote.ts": "presentation",
   "src/lib/record.ts": "application",
@@ -3761,6 +3762,11 @@
   },
   {
    "from": "src/pages/[country]/[route].json.ts",
+   "to": "src/lib/json-response.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/[country]/[route].json.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
@@ -3785,8 +3791,18 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/countries.json.ts",
+   "to": "src/lib/json-response.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/data.astro",
    "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/dataset.json.ts",
+   "to": "src/lib/json-response.ts",
    "kind": "dependency"
   },
   {
@@ -12661,6 +12677,13 @@
     "exported": false
    }
   ],
+  "src/lib/json-response.ts": [
+   {
+    "name": "jsonResponse",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/not-found.ts": [
    {
     "name": "NotFoundPage",
@@ -13355,6 +13378,7 @@
   "src/lib/identity.ts",
   "src/lib/interview-page-ids.ts",
   "src/lib/interview-page.ts",
+  "src/lib/json-response.ts",
   "src/lib/not-found.ts",
   "src/lib/quote.ts",
   "src/lib/record.ts",
@@ -13381,5 +13405,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "10aa87db83dfb12c79f33d69673147297bdadaad4e8f538ee468007d0faaea6f"
+ "digest": "d1b8ea5fbeb992ca397eab0258ed84290ec2d9743d70f7a6471710ffc760ee79"
 }

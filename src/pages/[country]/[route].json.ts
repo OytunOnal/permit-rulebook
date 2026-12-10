@@ -4,6 +4,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
 import { routeAddresses } from "../../lib/slug.js";
 import { routePage } from "../../lib/route-page/route-page.js";
+import { jsonResponse } from "../../lib/json-response.js";
 
 /**
  * The data door, one route wide.
@@ -22,7 +23,4 @@ export async function getStaticPaths() {
   }));
 }
 
-export const GET: APIRoute = ({ props }) =>
-  new Response(`${JSON.stringify(props.json, null, 2)}\n`, {
-    headers: { "content-type": "application/json; charset=utf-8" },
-  });
+export const GET: APIRoute = ({ props }) => jsonResponse(props.json);
