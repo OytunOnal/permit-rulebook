@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { readText } from "./read-text.js";
 
 /**
  * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
@@ -77,9 +78,8 @@ const inRepo = (repo: string): string[] =>
     cwd: repo, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
   }).split("\n").map((l) => l.trim()).filter(Boolean);
 
-/** CRLF is not content: the file is matched the way a person reads it. */
-const read = (repo: string, file: string): string =>
-  readFileSync(`${repo}/${file}`, "utf8").split("\r\n").join("\n");
+/** A file of `repo`'s, matched the way a person reads it. */
+const read = (repo: string, file: string): string => readText(`${repo}/${file}`);
 
 /** A sentence wrapped across two lines of prose is still the sentence. */
 const flowed = (repo: string, file: string): string => read(repo, file).replace(/\s+/g, " ");

@@ -4363,6 +4363,11 @@
   },
   {
    "from": "tests/built-sheets.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/built-sheets.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -5390,6 +5395,11 @@
    "from": "tests/fake-tab.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/favicon.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
@@ -6443,6 +6453,11 @@
   },
   {
    "from": "tests/name-sweep.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/name-sweep.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -6548,6 +6563,11 @@
   },
   {
    "from": "tests/not-found.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/not-found.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -6614,6 +6634,11 @@
   {
    "from": "tests/orientation.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/orientation.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -7352,6 +7377,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/route-page-frame.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-page-provenance.test.ts",
    "to": "src/lib/copy/quotes.ts",
    "kind": "dependency"
@@ -7629,6 +7659,11 @@
   {
    "from": "tests/s17.test.ts",
    "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s17.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -13848,5 +13883,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "162a42975b8451342e80b58d9bc9203e50cacc51b020a3b2d8df986ab2706eed"
+ "digest": "aac36e812fa2c3f69e4225233823668e4364daa64ca95291e5de80491c2ca2cb"
 }

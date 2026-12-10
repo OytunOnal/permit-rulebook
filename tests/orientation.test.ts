@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { countryPages } from "../src/lib/country-page.js";
 import { countryLinks } from "../src/lib/slug.js";
@@ -15,6 +15,7 @@ import { dist } from "./browser-walk.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { readText } from "./read-text.js";
 import type { Dataset } from "permit-rulebook-data";
 
 /**
@@ -29,7 +30,6 @@ import type { Dataset } from "permit-rulebook-data";
  */
 
 const ds = dataset as unknown as Dataset;
-const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /** The header as it stands in the page, from `<header class="site-head">` to its close. */
 const headerOf = (html: string): string => {
@@ -157,7 +157,7 @@ describe("everything is reachable, and not only from a footer", () => {
     expect(alias.html).toContain(`href="${url(DATA_PATH)}"`);
     expect(alias.html).toContain('rel="canonical"');
     const built = `${dist}/status/index.html`;
-    if (existsSync(built)) expect(read(built)).toContain(url(DATA_PATH));
+    if (existsSync(built)) expect(readText(built)).toContain(url(DATA_PATH));
   });
 });
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
@@ -10,6 +9,7 @@ import { countryLinks } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { readText } from "./read-text.js";
 
 /**
  * B4 — a wrong URL landed the visitor on GitHub's own error page.
@@ -107,7 +107,7 @@ describe("a wrong URL lands on a page of this product's own", () => {
   });
 
   it.skipIf(missing !== null)("and the build emits that page as 404.html, which is the file GitHub serves", () => {
-    const html = readFileSync(built, "utf8").split("\r\n").join("\n");
+    const html = readText(built);
     expect(html).toContain('<header class="masthead masthead-with-stamps">');
     expect(html).toContain('<div class="stamps">');
     expect(html).toContain(NOT_FOUND_HEADLINE);
