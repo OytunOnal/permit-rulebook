@@ -1,7 +1,6 @@
-import { fileURLToPath } from "node:url";
 import type { BrowserPage, LayoutShifts } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked } from "./browser-walk.js";
+import { dist, skipReason, warnNotWalked } from "./browser-walk.js";
 
 /**
  * What the first-paint suites share: the built site with its module held back,
@@ -10,7 +9,6 @@ import { skipReason, warnNotWalked } from "./browser-walk.js";
  * `first-paint-in-pieces.test.ts` both take of the page. Below them, the
  * arrivals the first of those walks and what it reads at the first paint.
  */
-export const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Why the browser suites do not walk here, or null when they do. */
 export const skipped = skipReason();

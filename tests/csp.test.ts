@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
+import { dist } from "./browser-walk.js";
 import { interviewFrameAlone } from "./frame-alone.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
@@ -29,7 +29,6 @@ const MENU_SCRIPT = interviewFrameAlone(dataset as unknown as Dataset).menuScrip
 const sha256 = (source: string): string =>
   `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
 
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 /** Why the built pages cannot be read here, or null when they can. */
 const noBuild = whyNoBuild("dist/");
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");

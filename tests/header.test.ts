@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
-import { withSite, skipReason } from "./browser-walk.js";
+import { dist, withSite, skipReason } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import type { Screen } from "../scripts/browser/browser.mjs";
 
@@ -8,8 +7,6 @@ import type { Screen } from "../scripts/browser/browser.mjs";
  * The site's header is one object, drawn by identity.css on every page, and
  * it holds on a machine with none of our fonts.
  */
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /**
  * The interview painted the shared header a second way: three page-local rules

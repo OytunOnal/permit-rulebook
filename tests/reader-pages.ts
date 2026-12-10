@@ -1,6 +1,5 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
@@ -16,6 +15,7 @@ import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.j
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { dist } from "./browser-walk.js";
 import { CARD_LINK, type CardLink } from "./card-link.js";
 import { whyNoBuild } from "./why-no-build.js";
 
@@ -29,7 +29,6 @@ import { whyNoBuild } from "./why-no-build.js";
  */
 
 const ds = rawDataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
 export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;

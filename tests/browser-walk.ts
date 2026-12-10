@@ -14,7 +14,7 @@ import { whyNoBuild } from "./why-no-build.js";
 const ds = rawDataset as unknown as Dataset;
 
 /** The built site the walks are served from. */
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
+export const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Why Chrome cannot open a page here, or null when it can. */
 export function whyNoChrome(): string | null {

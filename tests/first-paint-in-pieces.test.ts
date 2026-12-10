@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { walkSite } from "../scripts/browser/browser.mjs";
 import { ABOVE_THE_BOX, shiftsBeforeAndAfterATap } from "./layout-shifts.js";
-import { openAtRest } from "./browser-walk.js";
-import { HELD_MODULE, VIEWPORTS, detail, dist, readMeasured, skipped } from "./first-paint-measure.js";
+import { dist, openAtRest } from "./browser-walk.js";
+import { HELD_MODULE, VIEWPORTS, detail, readMeasured, skipped } from "./first-paint-measure.js";
 
 /**
  * The first paint, measured the way the field measures it: the HTML on screen
