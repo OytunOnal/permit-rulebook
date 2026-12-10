@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
+import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
@@ -94,7 +95,7 @@ describe("a wrong URL lands on a page of this product's own", () => {
   it("says in one sentence that the page does not exist", () => {
     const text = page.html.replace(/<style>[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(text).toContain("This page does not exist.");
+    expect(text).toContain(NOT_FOUND_HEADLINE);
     expect(page.title).toContain(PRODUCT_NAME);
     // A crawler is told not to index it, and it is not in the sitemap either
     // (`tests/site-index.test.ts`).
@@ -109,7 +110,7 @@ describe("a wrong URL lands on a page of this product's own", () => {
     const html = readFileSync(built, "utf8").split("\r\n").join("\n");
     expect(html).toContain('<header class="masthead masthead-with-stamps">');
     expect(html).toContain('<div class="stamps">');
-    expect(html).toContain("This page does not exist.");
+    expect(html).toContain(NOT_FOUND_HEADLINE);
     expect(html).toContain(`href="${url("/")}"`);
     for (const link of countryLinks(ds))
       expect(html, `the built error page does not link ${link.path}`)

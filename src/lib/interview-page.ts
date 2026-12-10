@@ -8,7 +8,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // (product-critique v0.7, B4).
 import {
   declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, renderStandInsOverQuestionOne,
-} from "./question.js";
+} from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
 // chosen from them (s10, 2026-09-15).

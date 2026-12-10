@@ -20,8 +20,8 @@ import type {
  * (human walk, 2026-09-08). Neighbouring amounts are context, and the route
  * page's own rail is where context belongs.
  */
-function decideThresholdCriteria(r: RouteResult, measured: ThresholdCriterion): ThresholdCriterion[] {
-  const decided = decidingCriteria(r.criteria)
+function decideThresholdCriteria(routeResult: RouteResult, measured: ThresholdCriterion): ThresholdCriterion[] {
+  const decided = decidingCriteria(routeResult.criteria)
     .flatMap((cr) => (cr.criterion.op === "gte" ? [cr.criterion] : []))
     .filter((c) => c.field === measured.field);
   const all = decided.length ? decided : [measured];
@@ -41,38 +41,38 @@ function decideBandAgainstThreshold(band: Band, amount: number): BandAgainstThre
 
 /** Each threshold the rail draws for this route against the reader's band;
  * none where the reader gave no answer on the field. */
-const decideThresholdsAsked = (r: RouteResult, criterion: ThresholdCriterion, band: Band | null): ThresholdAsked[] =>
+const decideThresholdsAsked = (routeResult: RouteResult, criterion: ThresholdCriterion, band: Band | null): ThresholdAsked[] =>
   (band
-    ? decideThresholdCriteria(r, criterion)
+    ? decideThresholdCriteria(routeResult, criterion)
       .map((c) => ({ criterion: c, bandStands: decideBandAgainstThreshold(band, c.threshold.amount) }))
     : []);
 
 /** What a route is measured on, on the answers given, or null where no
  * amount decides it. */
-function decideMeasuredOn(answeredDataset: AnsweredDataset, r: RouteResult): MeasuredOn | null {
+function decideMeasuredOn(answeredDataset: AnsweredDataset, routeResult: RouteResult): MeasuredOn | null {
   const { ds, answers } = answeredDataset;
-  const criterion = measuredCriterionOf(ds, r, answers);
+  const criterion = measuredCriterionOf(ds, routeResult, answers);
   if (!criterion) return null;
   const band = bandOf(ds, criterion.field, answers) ?? null;
-  return { criterion, band, thresholds: decideThresholdsAsked(r, criterion, band) };
+  return { criterion, band, thresholds: decideThresholdsAsked(routeResult, criterion, band) };
 }
 
 /** What a route is short of on money, or null: only a route within reach is
  * short of anything. */
-const decideShortfallWithinReach = (answeredDataset: AnsweredDataset, r: RouteResult): MoneyShortfall | null =>
-  r.status === "near" ? moneyShortfallOf(answeredDataset.ds, r, answeredDataset.answers) ?? null : null;
+const decideShortfallWithinReach = (answeredDataset: AnsweredDataset, routeResult: RouteResult): MoneyShortfall | null =>
+  routeResult.status === "near" ? moneyShortfallOf(answeredDataset.ds, routeResult, answeredDataset.answers) ?? null : null;
 
 /** One route's standing on the answers given (#372, ruling 4 on #322); its
  * row opens on a live unknown, or where it is the route the reader came from
  * (`cameFrom`, by id, or none). */
-function reckonRouteStanding(answeredDataset: AnsweredDataset, r: RouteResult, cameFrom: string | null): RouteStanding {
-  const live = liveUnknowns(r, answeredDataset.answers);
+function reckonRouteStanding(answeredDataset: AnsweredDataset, routeResult: RouteResult, cameFrom: string | null): RouteStanding {
+  const live = liveUnknowns(routeResult, answeredDataset.answers);
   return {
-    shortfall: decideShortfallWithinReach(answeredDataset, r),
-    measuredOn: decideMeasuredOn(answeredDataset, r),
-    figureGaps: figureGapsOf(answeredDataset.ds, r, answeredDataset.answers),
+    shortfall: decideShortfallWithinReach(answeredDataset, routeResult),
+    measuredOn: decideMeasuredOn(answeredDataset, routeResult),
+    figureGaps: figureGapsOf(answeredDataset.ds, routeResult, answeredDataset.answers),
     liveUnknowns: live,
-    rowOpens: live.length > 0 || r.route.id === cameFrom,
+    rowOpens: live.length > 0 || routeResult.route.id === cameFrom,
   };
 }
 
@@ -82,5 +82,5 @@ function reckonRouteStanding(answeredDataset: AnsweredDataset, r: RouteResult, c
  * unknowns and whether its row opens. */
 export function reckonRouteStandings(answeredDataset: AnsweredDataset, inView: ResultsInView): RouteStandings {
   const routes = [...inView.results, ...inView.closed];
-  return Object.fromEntries(routes.map((r) => [r.route.id, reckonRouteStanding(answeredDataset, r, inView.cameFrom)]));
+  return Object.fromEntries(routes.map((routeResult) => [routeResult.route.id, reckonRouteStanding(answeredDataset, routeResult, inView.cameFrom)]));
 }

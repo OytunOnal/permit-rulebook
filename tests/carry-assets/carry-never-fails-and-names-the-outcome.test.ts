@@ -175,8 +175,8 @@ describe("the carrier cannot fail the deploy", () => {
  * the only place a reader's broken page is ever going to be predicted: the
  * quiet outcome has to be rare and true, and both loud ones have to be loud.
  * When the step ends quiet and when it raises the annotation is one rule,
- * written where the verdict is computed, in
- * `scripts/carry-assets/outcome/outcome-lines.mjs`;
+ * written where the outcome is decided, in
+ * `scripts/carry-assets/outcome/outcome.mjs`;
  * these cases measure the flow against it.
  */
 describe("the step says which of the three things happened", () => {
@@ -327,6 +327,11 @@ describe("the step says which of the three things happened", () => {
       expect(run.status, run.out).toBe(0);
       expect(live.asked, "the run had nothing to carry, which is what hid this").toEqual(["/"]);
       expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
+      // The flow hands the failure back as data, the error the build threw,
+      // and the words are the step's.
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      expect(result.digestList).toEqual({ status: "failed", error: expect.any(Error) });
+      expect(annotationsOf(run.out), run.out).toContain("ENOTDIR");
     } finally { live.close(); }
   });
 
@@ -354,6 +359,23 @@ describe("the step says which of the three things happened", () => {
       expect(annotationsOf(alarm.out), alarm.out).toContain(CSS_NAME);
       expect(annotationsOf(quiet.out), quiet.out).toBe("");
       expect(annotationsOf(unseen.out), unseen.out).not.toBe("");
+    } finally { bad.close(); idle.close(); }
+  });
+
+  it("returns the outcome as data, apart from the words that say it", async () => {
+    // The same three runs, read from the record rather than the log: a
+    // rewording of a warning changes none of this.
+    const refusing = liveDeployAnswers({ [CSS_NAME]: CSS });
+    refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
+    const bad = liveSiteInMemory(refusing);
+    const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const runOn = (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
+      carryAssets({ origin, buildDirectory, liveAnswerFor, now: fixedClock });
+    try {
+      expect((await runOn(bad.url)).outcome)
+        .toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
+      expect((await runOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).outcome).toEqual({ kind: "nothing to do" });
+      expect((await runOn("http://127.0.0.1:1")).outcome.kind).toBe("could not look");
     } finally { bad.close(); idle.close(); }
   });
 });

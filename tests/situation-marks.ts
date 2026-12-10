@@ -1,6 +1,6 @@
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { SITUATION_FIELD, remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
-import { questionCardHtml } from "../src/lib/question.js";
+import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { verdictFor } from "./verdict-cards.js";
 
 /**

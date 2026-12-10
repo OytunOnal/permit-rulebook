@@ -4,16 +4,6 @@
       "count": 1
     }
   },
-  "scripts/carry-assets/carry.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
-  "scripts/carry-assets/generation/asset-names.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "scripts/carry-assets/generation/digest-list.mjs": {
     "roadkeeper/constant-reason": {
       "count": 1
@@ -28,11 +18,6 @@
     }
   },
   "scripts/check-base.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
-  "scripts/dev-server.mjs": {
     "roadkeeper/constant-reason": {
       "count": 2
     }
@@ -281,14 +266,6 @@
   "tests/deploy-finding.test.ts": {
     "roadkeeper/constant-reason": {
       "count": 2
-    }
-  },
-  "tests/escaping.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "roadkeeper/constant-reason": {
-      "count": 1
     }
   },
   "tests/history-corners.test.ts": {

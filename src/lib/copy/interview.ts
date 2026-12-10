@@ -2,7 +2,7 @@
 /**
  * The question screens' words: the masthead before anything is compared,
  * the arrival line, the question card and its search, and what stands in the
- * box until the module draws (`lib/question.ts`, `lib/arrival-line.ts`,
+ * box until the module draws (`lib/interview-screen/`, `lib/arrival-line.ts`,
  * `lib/country-search/`, `lib/situations.ts`).
  *
  * Every word a reader reads lives in this folder, one file per screen or
@@ -228,7 +228,7 @@ export const PASSPORT_CLASSES_HINT = `Every non-EU passport is checked against t
 export const NOTE_APPLIES_HINT = "a note applies to this passport";
 
 /**
- * The question screens' masthead (`lib/question.ts`): the standing tagline and
+ * The question screens' masthead (`lib/interview-screen/`): the standing tagline and
  * the promise, before anything has been compared. Present tense throughout,
  * and in the passive (human, 2026-09-16): the claim — a comparison by code,
  * not a judgement by a person — without "Code" as a sentence's subject.

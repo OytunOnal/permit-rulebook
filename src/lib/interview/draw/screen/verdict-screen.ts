@@ -6,7 +6,7 @@
  */
 import { arrivalLineHtml } from "../../../arrival-line.js";
 import type { Glossary } from "../../../gloss.js";
-import { resumedLineHtml } from "../../../question.js";
+import { resumedLineHtml } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";

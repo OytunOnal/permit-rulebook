@@ -9,7 +9,7 @@ import {
 import { restore, serialize } from "../src/lib/record.js";
 import { orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
 import { resumedLine } from "../src/lib/copy/interview.js";
-import { declarationHtml, questionCardHtml } from "../src/lib/question.js";
+import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/scope.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
@@ -37,6 +37,11 @@ const tallyFor = (profile: Profile): string =>
   blocksIn(drawnRouteOn(verdictFor(profile), "de-chancenkarte"), "ptsline met", "ptsline short");
 /** The titles of the steps the verdict for these answers offers. */
 const stepTitles = (data: Dataset, answers: Profile): string[] => stepsIn(verdictOn(data, answers)).map((s) => s.title);
+/** The short label the dataset gives this field. */
+const shortLabelOfField = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
+/** The label the dataset gives this answer to this field. */
+const optionLabelOf = (field: string, value: string): string =>
+  fieldOptions(ds, field).find((o) => o.value === value)!.label;
 
 describe("no literal of the old ladder survives in the site", () => {
   const files: string[] = [];
@@ -109,8 +114,8 @@ describe("the two questions are asked from the dataset, in order, after recognit
   it("the declared rows carry the short labels and the chosen labels", () => {
     const answers = withExperience("2plus", "3to5");
     const html = declarationHtml(ds, { answers, asked: [FIVE, SEVEN], currentField: null });
-    expect(textOf(html)).toContain("Experience (last 5 years) 2 years or more");
-    expect(textOf(html)).toContain("Experience (last 7 years) 3 to under 5 years");
+    expect(textOf(html)).toContain(`${shortLabelOfField(FIVE)} ${optionLabelOf(FIVE, "2plus")}`);
+    expect(textOf(html)).toContain(`${shortLabelOfField(SEVEN)} ${optionLabelOf(SEVEN, "3to5")}`);
   });
 });
 
@@ -236,8 +241,8 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     expect(resultOf(profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(5, 6));
-    expect(line).toContain("Experience (last 5 years) +2");
-    expect(line).not.toContain("last 7 years");
+    expect(line).toContain(`${shortLabelOfField(FIVE)} +2`);
+    expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
 
   it("under 2 years / 3 to under 5: experienced worker not yet, no experience in the tally", () => {
@@ -245,7 +250,8 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     expect(resultOf(profile, "de-experienced-worker").status).toBe("hold");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(3, 6));
-    expect(line).not.toContain("Experience");
+    expect(line).not.toContain(shortLabelOfField(FIVE));
+    expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
 
   it("2 years or more / 5 years or more: +3 for the seven-year row, never 2 + 3", () => {
@@ -253,8 +259,8 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     expect(resultOf(profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(6, 6));
-    expect(line).toContain("Experience (last 7 years) +3");
-    expect(line).not.toContain("last 5 years");
+    expect(line).toContain(`${shortLabelOfField(SEVEN)} +3`);
+    expect(line).not.toContain(shortLabelOfField(FIVE));
   });
 });
 
@@ -277,7 +283,7 @@ describe("a record from before this slice loses its experience answers", () => {
     const kept = restore(serialize(old, Object.keys(old)), known);
     const replayed = replayRecord(ds, kept.answers, kept.history);
     expect(replayed.order).toHaveLength(5);
-    expect(resumedLine(replayed.order.length)).toBe("Continuing where you left off — 5 answers kept.");
+    expect(resumedLine(replayed.order.length)).toBe(resumedLine(5));
     // Both are asked again. Germany asks `occupation_it` before them since the
     // shortage Blue Card's IT path reads it (#134): once it is answered, the
     // five-year question is next.

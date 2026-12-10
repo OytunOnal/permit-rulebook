@@ -21,7 +21,7 @@ const dist = fileURLToPath(new URL("../dist", import.meta.url));
  * A researcher with a French hosting agreement named France at question 3:
  * the product knows which country their agreement is in, and the headline is
  * that country's. This file holds the results the walks end on, read from the
- * verdict, and the walks in the browser; `s26-headline.test.ts` holds the
+ * verdict, and the walks in the browser; `named-country-headline.test.ts` holds the
  * headline and the order of the sections.
  */
 

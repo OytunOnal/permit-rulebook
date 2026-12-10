@@ -214,7 +214,7 @@ export function dataPage(dataset: Dataset, state: WatchState = watchState): Data
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
   const title = DATA_PAGE_TITLE;
-  const desc = dataMetaDescription(counts.scored, counts.quotedOnly, counts.countries);
+  const metaDescription = dataMetaDescription(counts.scored, counts.quotedOnly, counts.countries);
   // The one page that IS the dataset says so in the vocabulary a dataset
   // index reads. It is a data block, not a program — but the policy names it
   // anyway, so nothing in this site's head is unaccounted for.
@@ -229,11 +229,11 @@ export function dataPage(dataset: Dataset, state: WatchState = watchState): Data
     ${takeSectionHtml(context)}
   </main>`;
   const html = framedPageHtml(dataset, {
-    title, meta: { description: desc, path: DATA_PATH, kind: "website" },
+    title, meta: { description: metaDescription, path: DATA_PATH, kind: "website" },
     headTags: [`<script type="application/ld+json">${ld}</script>`], css: DATA_PAGE_RULES,
     place: { here: DATA_PATH }, facts, content,
   });
-  return { path: DATA_PATH, title, description: desc, html };
+  return { path: DATA_PATH, title, description: metaDescription, html };
 }
 
 /**
