@@ -1881,6 +1881,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/feedback-page.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/first-paint.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
@@ -1953,6 +1958,11 @@
   {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/site-footer.ts",
+   "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
@@ -12434,6 +12444,11 @@
     "exported": true
    },
    {
+    "name": "bodyQuery",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "feedbackGmail",
     "kind": "fn",
     "exported": true
@@ -12446,11 +12461,6 @@
    {
     "name": "COPY_ICON",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "out",
-    "kind": "fn",
     "exported": false
    },
    {
@@ -13154,6 +13164,11 @@
     "name": "tapInline",
     "kind": "fn",
     "exported": true
+   },
+   {
+    "name": "outboundLinkHtml",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "src/lib/traffic-counter.ts": [
@@ -13390,5 +13405,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "cfac7ff0bc001a2b73d1f7ede2e7eec533b83c8b8c0b860ee59389245412d40b"
 }
