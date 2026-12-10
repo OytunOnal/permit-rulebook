@@ -20,8 +20,7 @@ export interface Headline {
 }
 
 /** The only two ways the nothing-open screen can offer a way forward, written
- * as part of the one subline: appending a sentence to the element afterwards
- * made a second author of the one line the masthead keeps honest (review J2). */
+ * as part of the one subline, so the masthead stays its only author. */
 const EXPLORE_SENTENCE: Record<Explore, string> = {
   "one-country": EXPLORE_ONE_COUNTRY,
   "several-countries": EXPLORE_SEVERAL_COUNTRIES,
@@ -33,8 +32,8 @@ const headlineHtml = ({ headline, emphasis }: Headline): string =>
 /**
  * The sentence is written once, in words; the emphasis is markup laid over
  * it, so the announced line is the sentence itself rather than a strip of its
- * own HTML (Standards review, 2026-09-08). A verdict arriving with no live
- * region told a screen-reader user nothing happened (critique F16).
+ * own HTML. The live region announces it, so a screen-reader user hears the
+ * verdict arrive.
  */
 const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `${headline} ${emphasis}` : headline);
 
