@@ -1,15 +1,29 @@
 // @level domain
 /**
- * Which references in a live page are this deploy's assets.
+ * Which references in a live page are this deploy's assets. What the log says
+ * about each one that is not is `scripts/cli-carry-assets.mjs`'s.
  */
-import { shortenForLog } from "../../log-wording.mjs";
 
 /**
  * The longest name taken. A name becomes a file under `dist/_astro/`, and one
  * longer than the filesystem accepts would make that write throw; 128 is far
  * above any name Astro emits, and it bounds the pattern below as well.
  */
-const MAX_NAME = 128;
+export const MAX_NAME = 128;
+
+/**
+ * Why a reference is not one of this deploy's assets, declared once for the
+ * carry: each declined reference comes back as `{ reason, ref }` with the
+ * values its reason names beside them, whole — bounding them is the log's.
+ * The first two are `refused`, the other three `unserved`.
+ */
+export const DECLINED = Object.freeze({
+  notAUrl: "not-a-url",
+  foreignOrigin: "foreign-origin",  // with `origin`, the one the reference names
+  nameTooLong: "name-too-long",  // with `name`, the file name it asks for
+  notPlainName: "not-plain-name",
+  offPath: "off-path",  // with `path`, where it resolves, and `target`, this deploy's path for its name
+});
 
 /**
  * The only shape of name that may become a path under `dist/_astro/`, be
@@ -28,7 +42,9 @@ const MAX_NAME = 128;
  * there, which satisfies it; so would a `/`, a quote or a space.
  */
 const NAME_CHARS = "A-Za-z0-9._-";
+// The rule as the string both readers splice in, so the page and the list hold one spelling of it.
 export const NAME_PATTERN = `(?!\\.\\.?(?![${NAME_CHARS}]))[${NAME_CHARS}]{1,${MAX_NAME}}`;
+// The rule alone, anchored, for a name already cut out of its reference.
 export const PLAIN_NAME = new RegExp(`^${NAME_PATTERN}$`);
 
 /**
@@ -127,10 +143,8 @@ export function readAssetNames(html, pageUrl) {
 
 /**
  * What one reference is: `{ name }` when it is one of this deploy's assets,
- * or `{ refused }` or `{ unserved }`, each a `{ ref, why }`, when it is not.
- *
- * Every refusal reports a BOUNDED piece of the reference, not the reference:
- * a page names strings of its own choosing, and a log line is the deploy's.
+ * or `{ refused }` or `{ unserved }`, each a `{ reason, ref, ... }` of
+ * `DECLINED`, when it is not.
  *
  * The name has to be the whole of what the reference asks for. A reference
  * that climbs out of `_astro/` (`/_astro/../real.css` resolves to
@@ -140,25 +154,25 @@ export function readAssetNames(html, pageUrl) {
  *
  * Compared on the PATH: a static host resolves a path to a file, and a query
  * or a fragment on the reference is the reader's business and not the file's.
- * Both paths go in the line, because on a subpath origin the reference and
- * where it resolved are the same string, and "it resolves to itself, which is
- * not ours" tells a reader nothing — the path this deploy would have had for
- * that name is the whole of the difference.
+ * Both paths come back, because on a subpath origin the reference and where
+ * it resolved are the same string, and "it resolves to itself, which is not
+ * ours" tells a reader nothing — the path this deploy would have had for that
+ * name is the whole of the difference.
  */
 function verdictOnReference(ref, pageUrl, ours) {
   let url;
-  try { url = new URL(ref, pageUrl); } catch { return { refused: { ref: shortenForLog(ref), why: "is not a URL" } }; }
-  if (url.origin !== ours) return { refused: { ref: shortenForLog(ref), why: `names ${shortenForLog(url.origin)}, which is not this site` } };
+  try { url = new URL(ref, pageUrl); } catch { return { refused: { reason: DECLINED.notAUrl, ref } }; }
+  if (url.origin !== ours) return { refused: { reason: DECLINED.foreignOrigin, ref, origin: url.origin } };
   // Past this line every reference is one our own host will be asked for, so
   // every way of failing from here on is a 404 the reader will hit and goes
   // to `unserved` rather than to `refused`.
   const name = url.pathname.split("/").pop() ?? "";
-  if (name.length > MAX_NAME) return { unserved: { ref: shortenForLog(name), why: `is longer than ${MAX_NAME} characters, so this deploy publishes nothing under it` } };
+  if (name.length > MAX_NAME) return { unserved: { reason: DECLINED.nameTooLong, ref, name } };
   // Only a plain file name may become a path under `dist/_astro/` — the one
   // rule, which `.` and `..` fail inside the pattern rather than beside it.
-  if (!PLAIN_NAME.test(name)) return { unserved: { ref: shortenForLog(ref), why: "is not a plain file name, so this deploy publishes nothing under it" } };
+  if (!PLAIN_NAME.test(name)) return { unserved: { reason: DECLINED.notPlainName, ref } };
   const target = new URL(`_astro/${name}`, pageUrl);
   if (url.pathname !== target.pathname)
-    return { unserved: { ref: shortenForLog(ref), why: `resolves to ${shortenForLog(url.pathname)}, not to this deploy's ${shortenForLog(target.pathname)}` } };
+    return { unserved: { reason: DECLINED.offPath, ref, path: url.pathname, target: target.pathname } };
   return { name };
 }
