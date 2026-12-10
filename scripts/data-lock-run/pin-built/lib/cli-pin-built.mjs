@@ -8,7 +8,7 @@
  *
  *   BUILT, VERSION  the step's env: the build job's `built` and `version` outputs
  */
-import { stepReportOf } from "../step-report/step-report.mjs";
+import { stepReportOf } from "../../step-report/step-report.mjs";
 
 /** The built commit and dataset version the step's environment `env` names, each "" when the workflow passes none. */
 export function pinBuiltOptionsOf(env) {

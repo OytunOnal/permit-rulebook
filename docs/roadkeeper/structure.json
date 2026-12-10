@@ -108,8 +108,6 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
-    "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
-    "scripts/data-lock-run/pin-built/run-pin-built.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -119,6 +117,19 @@
     "scripts/data-lock-run/refusal/cli-refusal.mjs",
     "scripts/data-lock-run/refusal/run-refusals.mjs",
     "scripts/data-lock-run/step-report/step-report.mjs"
+   ]
+  },
+  {
+   "path": "scripts/data-lock-run/pin-built",
+   "entries": [
+    {
+     "file": "scripts/data-lock-run/pin-built/run-pin-built.mjs",
+     "level": "main"
+    }
+   ],
+   "files": [
+    "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
+    "scripts/data-lock-run/pin-built/run-pin-built.mjs"
    ]
   },
   {
@@ -399,7 +410,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
-  "scripts/data-lock-run/pin-built/cli-pin-built.mjs": "presentation",
+  "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
   "scripts/data-lock-run/pin/run-pin.mjs": "main",
@@ -968,13 +979,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
+   "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/pin-built/run-pin-built.mjs",
-   "to": "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
+   "to": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "kind": "dependency"
   },
   {
@@ -8185,6 +8196,18 @@
     "exported": false
    }
   ],
+  "scripts/data-lock-run/pin-built/run-pin-built.mjs": [
+   {
+    "name": "PIN_BUILT_REFUSALS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "runPinBuilt",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "scripts/interview-page/interview-page.mjs": [
    {
     "name": "OUTSIDE_THE_INTERVIEW",
@@ -13081,5 +13104,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "751ce653063a847b31b335abca55ac41f607a974677317c0816b1e222716af9d"
+ "digest": "2aa7e59c9d0edbb338dd68ffd7d5eae402508b3186749ebfca23bb0a24dfced8"
 }
