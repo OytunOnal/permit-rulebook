@@ -112,7 +112,10 @@ describe("a reloaded page rebuilds the entries the browser kept", () => {
   });
 });
 
-describe("one history entry per question", () => {
+// The title these cases sit under; every block below repeats it, so each case keeps its id.
+const ONE_ENTRY_PER_QUESTION = "one history entry per question";
+
+describe(ONE_ENTRY_PER_QUESTION, () => {
   it("advancing pushes, everything else replaces where it stands", () => {
     const tab = freshTab();
     // The first screen replaces the page's own entry: pushing there would trap
@@ -144,7 +147,9 @@ describe("one history entry per question", () => {
     tab.forward();
     expect(shown.slice(6)).toEqual([null]);
   });
+});
 
+describe(ONE_ENTRY_PER_QUESTION, () => {
   it("answering after going back drops what was ahead", () => {
     const { tab, history } = walkLive(["destination", "situation", "citizenship"]);
     const shown = shownOnMoves(history);
@@ -166,9 +171,12 @@ const NOT_A_COUNT: unknown[] = ["5", {}, -1, -Infinity, 1e308, Infinity, NaN, 2.
  * record left them on, with the page's list rebuilt behind it, while the
  * browser holds one entry of this interview: the screen it opened on. The
  * screen's Back hands the browser only steps it holds, so it never leaves the
- * site.
+ * site. The title these cases sit under; every block below repeats it, so
+ * each case keeps its id.
  */
-describe("the screen's Back asks the browser only for entries it holds", () => {
+const BACK_ASKS_FOR_HELD = "the screen's Back asks the browser only for entries it holds";
+
+describe(BACK_ASKS_FOR_HELD, () => {
   it("an outside entrance onto a stored record holds nothing behind the screen it opened on", () => {
     const { tab, history } = openOnEntry(null);
     expect(stepOf(tab)).toBe(3);
@@ -186,7 +194,9 @@ describe("the screen's Back asks the browser only for entries it holds", () => {
     expect(reloadOnto(entrance.tab, ASKED, "qualification").back({ asked: ASKED, editing: null }))
       .toEqual({ kind: "in-place", field: "situation" });
   });
+});
 
+describe(BACK_ASKS_FOR_HELD, () => {
   /**
    * Another tab shares the record and not the history: it grows the record,
    * or starts over and answers again, and this tab's entries stay as they were
@@ -223,7 +233,9 @@ describe("the screen's Back asks the browser only for entries it holds", () => {
   it("a record restarted to the same length reads as unchanged, and every step behind is one the list has", () => {
     expect(holdsBehind({ step: 4, held: 2 }, 4)).toBe(true);
   });
+});
 
+describe(BACK_ASKS_FOR_HELD, () => {
   /**
    * A browser move reads the entry it lands on against the step it lands at:
    * the entry's step clamped to the list. An entry the list still has is
@@ -261,7 +273,9 @@ describe("the screen's Back asks the browser only for entries it holds", () => {
     expect(holdsBehind({ step: 3 }, 3)).toBe(false);
     expect(popOnto({ step: 3 }, 4)).toEqual({ shown: ["qualification"], held: false });
   });
+});
 
+describe(BACK_ASKS_FOR_HELD, () => {
   it("an answer after an outside entrance is held, and the screen it opened on is still the edge", () => {
     const { tab, history } = openOnEntry(null);
     const asked = [...ASKED, "qualification"];
@@ -298,7 +312,9 @@ describe("the screen's Back asks the browser only for entries it holds", () => {
     expect(tab.state()).toEqual({ step: 1, held: 1 });
     expect(history.back({ asked: ["destination"], editing: null })).toEqual({ kind: "browser" });
   });
+});
 
+describe(BACK_ASKS_FOR_HELD, () => {
   /** The label on "← Back" and the move it makes cannot disagree. */
   it("the screen's Back names the question it goes to, past the first held step and on it", () => {
     const { history } = openOnEntry(null);
@@ -317,9 +333,12 @@ describe("the screen's Back asks the browser only for entries it holds", () => {
 
 /**
  * The entry's state has one owner: the history writes it on every push and
- * replace, and reads it on opening and on every browser move.
+ * replace, and reads it on opening and on every browser move. The title these
+ * cases sit under; every block below repeats it, so each case keeps its id.
  */
-describe("what an entry carries is written and read in one place", () => {
+const ONE_PLACE = "what an entry carries is written and read in one place";
+
+describe(ONE_PLACE, () => {
   it("a state the page wrote reads back as the step it names and where the held steps begin", () => {
     const { tab } = walkLive(["destination", "citizenship", "situation"]);
     const written = tab.state();
@@ -345,7 +364,9 @@ describe("what an entry carries is written and read in one place", () => {
     const live = walkLive(QUESTIONS.slice(0, 4));
     expect(reloadOnto(live.tab, grown, "salary").back({ asked: grown, editing: null })).toEqual(inPlace);
   });
+});
 
+describe(ONE_PLACE, () => {
   it("a state nothing of ours wrote names no step and holds nothing", () => {
     for (const state of [null, undefined, "2", 2, { step: "2" }, { step: -1 }, { step: NaN }, { step: 1.5 }]) {
       expect(holdsBehind(state, 3), JSON.stringify(state)).toBe(false);
