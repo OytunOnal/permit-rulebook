@@ -175,14 +175,6 @@
       "count": 1
     }
   },
-  "tests/s5e.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
   "tests/s8.test.ts": {
     "max-lines-per-function": {
       "count": 3
