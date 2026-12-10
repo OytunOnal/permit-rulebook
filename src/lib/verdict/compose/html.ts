@@ -13,10 +13,10 @@ import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
 import type { NotScoredMark } from "../../situations.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
+import type { VerdictScreen } from "./card/cards.js";
 import { drawnRoutesHtml, drawnStepCard, type DrawnCards } from "./drawn-cards.js";
 import { notYetItemsHtml } from "./not-yet.js";
 import { stepsAnchorOf } from "./steps-line.js";
-import type { VerdictScreen } from "./types.js";
 import { unscoredTally } from "./unscored.js";
 import type {
   ArrangedLine, ComparedLayout, CountrySection, JobOfferLine, Strip, Tally, VerdictGroup, VerdictLayout,
@@ -113,13 +113,13 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
 const groupsHtml = (drawing: BodyDrawing, groups: VerdictGroup[], additions: SectionAdditions): string =>
   groups.map((g) => groupHtml(drawing, g, additions)).join("");
 
-function stripHtml(s: Strip): string {
-  const hold = s.openUnknowns ? notYetWithUnknowns(s.notYet, s.openUnknowns) : notYetCount(s.notYet);
+function stripHtml(strip: Strip): string {
+  const hold = strip.openUnknowns ? notYetWithUnknowns(strip.notYet, strip.openUnknowns) : notYetCount(strip.notYet);
   return `<div class="strip" aria-label="${escapeAttribute(SUMMARY_LABEL)}">
-          <span class="s-met">${escapeHtml(openCount(s.open))}</span>
-          <span class="s-near">${escapeHtml(shortOnAFigureCount(s.withinReach))}</span>
-          ${s.unsettled ? `<span class="s-unsettled">${escapeHtml(unsettledCount(s.unsettled))}</span>` : ""}
-          ${s.closed ? `<span class="s-closed">${escapeHtml(notOpenToPassportCount(s.closed))}</span>` : ""}
+          <span class="s-met">${escapeHtml(openCount(strip.open))}</span>
+          <span class="s-near">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
+          ${strip.unsettled ? `<span class="s-unsettled">${escapeHtml(unsettledCount(strip.unsettled))}</span>` : ""}
+          ${strip.closed ? `<span class="s-closed">${escapeHtml(notOpenToPassportCount(strip.closed))}</span>` : ""}
           <span class="s-hold">${escapeHtml(hold)}</span>
         </div>`;
 }

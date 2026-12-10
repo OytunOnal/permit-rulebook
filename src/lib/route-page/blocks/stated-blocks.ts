@@ -49,10 +49,10 @@ export function statedBlocks(route: Route, seen: Glossary): string {
   ];
   const caveats = routeStatements(route).filter((s) => s.kind === "caveat");
   const readings = routeReadings(route);
-  const block = (cls: string, heading: string, items: string[]): string =>
+  const block = (className: string, heading: string, items: string[]): string =>
     items.length
       ? `
-      <div class="${escapeAttribute(cls)}"><b>${escapeHtml(heading)}</b><ul>${
+      <div class="${escapeAttribute(className)}"><b>${escapeHtml(heading)}</b><ul>${
         items.map((t) => `<li>${t}</li>`).join("")}</ul></div>`
       : "";
   return [
