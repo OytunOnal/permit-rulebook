@@ -244,7 +244,11 @@
     }
    ],
    "files": [
-    "src/lib/interview-screen/interview-screen.ts"
+    "src/lib/interview-screen/interview-screen.ts",
+    "src/lib/interview-screen/lib/asked-for.ts",
+    "src/lib/interview-screen/lib/exits.ts",
+    "src/lib/interview-screen/lib/options.ts",
+    "src/lib/interview-screen/lib/question-screen.ts"
    ]
   },
   {
@@ -510,6 +514,10 @@
   "src/lib/interview-page-ids.ts": "presentation",
   "src/lib/interview-page.ts": "presentation",
   "src/lib/interview-screen/interview-screen.ts": "presentation",
+  "src/lib/interview-screen/lib/asked-for.ts": "presentation",
+  "src/lib/interview-screen/lib/exits.ts": "presentation",
+  "src/lib/interview-screen/lib/options.ts": "presentation",
+  "src/lib/interview-screen/lib/question-screen.ts": "presentation",
   "src/lib/interview/draw/drawing.ts": "presentation",
   "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
@@ -2094,16 +2102,6 @@
   },
   {
    "from": "src/lib/interview-screen/interview-screen.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-screen/interview-screen.ts",
-   "to": "src/lib/country-search/country-search.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-screen/interview-screen.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
   },
@@ -2111,6 +2109,26 @@
    "from": "src/lib/interview-screen/interview-screen.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/asked-for.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/exits.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/options.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview-screen/interview-screen.ts",
@@ -2128,19 +2146,89 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/interview-screen/interview-screen.ts",
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/interview-screen/interview-screen.ts",
+   "from": "src/lib/interview-screen/lib/options.ts",
    "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/interview-screen/interview-screen.ts",
+   "from": "src/lib/interview-screen/lib/options.ts",
    "to": "src/lib/slug.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/question-screen.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
@@ -8379,46 +8467,6 @@
     "exported": true
    },
    {
-    "name": "LONG_LIST_ABOVE",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "isLongList",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "QuestionScreen",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "QuestionExits",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "NAMED_UP_TO",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "askedForLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "namedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "countedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "resumedLineHtml",
     "kind": "fn",
     "exported": true
@@ -8429,32 +8477,12 @@
     "exported": false
    },
    {
-    "name": "EXIT_IDS",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "exitsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "learnLineHtml",
     "kind": "fn",
     "exported": false
    },
    {
     "name": "questionCardHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "optionsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "notScoredMarkHtml",
     "kind": "fn",
     "exported": true
    },
@@ -13095,5 +13123,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "f9cb611322e1a2512af851142585d7683cdffd6a2c99d38bbb0e4ddd281454eb"
+ "digest": "6c014d5fa2b6bc8d726f6485682c680ed8b47d665ca806f8e7a3dcaee9cd39c5"
 }

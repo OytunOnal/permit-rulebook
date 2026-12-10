@@ -1,28 +1,22 @@
 // @level presentation
 import {
-  phraseOf, deriveQuestions, joinAnd, learnLinkOf, optionMeans, reckonAskingRoutes, shortLabelOf,
-  type Dataset, type OpenRoute, type Profile, type Question,
+  deriveQuestions, joinAnd, learnLinkOf, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
 import {
-  ASKED_FOR, ASKED_FOR_COUNTS_JOIN, CHANGE_THIS_ANSWER, EDIT_LINE, INTRO_HEADLINE, NOT_SURE, INTRO_SUBLINE, LINK_ARRIVAL_LINE, NO_SCRIPT_LINE,
-  READ_IT_HERE, RETURNING_LINE, SHORT_SUBLINE, askedForFirstCount, askedForNextCount, askedForRouteHtml, backToLine,
-  justRecordedLineHtml, keepNextLine, keepToResultLine, notCheckedLine, notCheckedQuotedLine, questionCounter,
-  resumedLine, setAsideLead, setAsideLineHtml,
+  CHANGE_THIS_ANSWER, EDIT_LINE, INTRO_HEADLINE, NOT_SURE, INTRO_SUBLINE, LINK_ARRIVAL_LINE, NO_SCRIPT_LINE,
+  RETURNING_LINE, SHORT_SUBLINE, justRecordedLineHtml, questionCounter, resumedLine, setAsideLead, setAsideLineHtml,
 } from "../copy/interview.js";
-import { countryOf } from "../countries.js";
 import { COVERS } from "../first-paint.js";
-import { type Glossary, glossSection, glossed } from "../gloss.js";
-import { esc, escAttr, sentenceWithLinkHtml } from "../reason.js";
+import { type Glossary, glossed } from "../gloss.js";
+import { esc, escAttr } from "../reason.js";
 import { glossedLearnLinkText } from "../quote.js";
-import { countrySearchHtml } from "../country-search/country-search.js";
 import type { Masthead, Screen } from "../screen.js";
-import { url } from "../site.js";
-import { routePath } from "../slug.js";
-// Which situation answers a country's scored routes take, and the quoted
-// route that would have asked otherwise — derived, never typed (s19); keyed
-// by the situation under a declared country, or by the country under a
-// declared situation (s21).
-import { type NotScoredMark, markUnder } from "../situations.js";
+import { askedForLineHtml } from "./lib/asked-for.js";
+import { EXIT_IDS, exitsHtml } from "./lib/exits.js";
+import { isLongList, notScoredMarkHtml, optionsHtml } from "./lib/options.js";
+import type { QuestionExits, QuestionScreen } from "./lib/question-screen.js";
+
+export { EXIT_IDS, isLongList, notScoredMarkHtml, type QuestionExits, type QuestionScreen };
 
 /**
  * The interview's question screen, rendered — the one copy of that markup.
@@ -48,99 +42,6 @@ import { type NotScoredMark, markUnder } from "../situations.js";
 export const questionMastheadOf = (screen: Extract<Screen, { kind: "question" }>): Masthead =>
   ({ headline: INTRO_HEADLINE, subline: screen.started ? SHORT_SUBLINE : INTRO_SUBLINE });
 
-/** s5c: above a dozen options the question becomes a filter over a list
- * instead of a wall of buttons; at or below a dozen, nothing changes. */
-export const LONG_LIST_ABOVE = 12;
-
-/** Whether this question is asked as a search rather than as buttons. */
-export const isLongList = (question: Question): boolean => question.options.length > LONG_LIST_ABOVE;
-
-/** Everything the question screen is a function of. */
-export interface QuestionScreen {
-  dataset: Dataset;
-  /** The question on the table. */
-  question: Question;
-  /** Every answer on the record. */
-  answers: Profile;
-  /** Answered fields, in the order they were asked. */
-  asked: string[];
-  /** The answered field being reconsidered, from the ledger or from Back. */
-  editing: string | null;
-  /** How many questions this interview can still ask, this one included. */
-  total: number;
-  /** What the arrival said, already markup; nothing when nobody arrived. */
-  arrival?: string;
-  /** What the country picker just committed, said in words on the next screen. */
-  justRecorded?: { field: string; label: string } | null;
-  /** How many answers a returning reader's first paint brought back, when the
-   * screen is the one they resume on; absent on every other screen (s20). The
-   * line it draws is the sentence alone — the interview moves the ledger's "Start over"
-   * in after it, so the control is the ledger's and there is never a second. */
-  resumed?: number;
-  /** Where the card's exits go; absent where it has neither, as on the
-   * build's first paint, where nothing is behind and nothing is being edited. */
-  exits?: QuestionExits;
-  /** The screen's memory of what it has already explained; the card's words
-   * and the asked-for line's route names spend from it like every route name
-   * on the page. Absent on the build's first paint, where the card starts
-   * one of its own. */
-  glossary?: Glossary;
-}
-
-/** Where the question card's two exits go (#56, ruling 6). */
-export interface QuestionExits {
-  /** The question "← Back" goes to; null where none is behind, and no Back is drawn. */
-  backTo: string | null;
-  /** Where "Keep this answer" lands: a question, or the verdict; null off an
-   * edit screen, and no Keep is drawn. */
-  keepTo: { kind: "question"; field: string } | { kind: "verdict" } | null;
-}
-
-/** Up to this many routes the asked-for line names; above it, it counts. */
-const NAMED_UP_TO = 2;
-
-/**
- * The asked-for line (#139; GLOSSARY.md): the routes the question is asked
- * for, drawn when they are fewer than the open routes.
- *
- * Both lists are the engine's own asking reckoning, so the line can never
- * name a route that does not read the answer; this only compares them and
- * draws names or counts. The question is reckoned without its own answer, so
- * a question reopened with the pencil names what it would be asked for had
- * it not been answered (spec #133, decision 7).
- */
-function askedForLineHtml({ dataset, answers, question, glossary }: QuestionScreen): string {
-  const unanswered: Profile = { ...answers };
-  delete unanswered[question.field];
-  const { asked_for: askedFor, open } = reckonAskingRoutes(dataset, unanswered, question.field);
-  if (askedFor.length === 0 || askedFor.length === open.length) return "";
-  const body = askedFor.length <= NAMED_UP_TO
-    ? namedRoutesHtml(dataset, askedFor, glossary ?? new Set())
-    : countedRoutesHtml(askedFor);
-  return `<p class="asked-for" data-asked-for>${esc(ASKED_FOR)} ${body}</p>`;
-}
-
-/** Each route by its card's name, through the screen's "§" expansion, and
- * its country's name; each name carries its route's mark. */
-function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
-  return joinAnd(routes.map(({ route, country }) => askedForRouteHtml(
-    `<span data-route="${escAttr(route.id)}" data-country="${escAttr(country)}">${esc(glossSection(route.name, glossary))}</span>`,
-    esc(countryOf(dataset, country).name),
-  )));
-}
-
-/** How many routes per country, in the dataset's order of countries; each
- * count carries its country's mark. */
-function countedRoutesHtml(routes: OpenRoute[]): string {
-  const perCountry = new Map<string, number>();
-  for (const { country } of routes) perCountry.set(country, (perCountry.get(country) ?? 0) + 1);
-  return [...perCountry].map(([country, count], i) => {
-    const place = phraseOf(country);
-    const words = i === 0 ? askedForFirstCount(count, place) : askedForNextCount(count, place);
-    return `<span data-country="${escAttr(country)}" data-routes="${escAttr(String(count))}">${esc(words)}</span>`;
-  }).join(ASKED_FOR_COUNTS_JOIN);
-}
-
 /** The resumed line's sentence, for the first screen of a return onto a kept
  * record of `kept` answers: over the question, or over the verdict's body. */
 export const resumedLineHtml = (kept: number): string => `<p class="resumed">${esc(resumedLine(kept))}</p>`;
@@ -157,20 +58,6 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
           <div class="qmeta" role="status" aria-live="polite">${
             esc(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
           }</div>`;
-}
-
-/** The ids of the card's two exits, which the interview hangs their gestures on. */
-export const EXIT_IDS = { back: "back", keep: "done" } as const;
-
-/** The two exits, each saying where it goes by the question's short label:
- * Back, where there is a question behind, and Keep, on an edit. */
-function exitsHtml({ dataset, exits }: QuestionScreen): string {
-  const backTo = exits?.backTo ?? null;
-  const keepTo = exits?.keepTo ?? null;
-  const keepLine = keepTo?.kind === "question" ? keepNextLine(shortLabelOf(dataset, keepTo.field)) : keepToResultLine;
-  return `${backTo === null ? "" : `<button class="back" id="${escAttr(EXIT_IDS.back)}">${
-    esc(backToLine(shortLabelOf(dataset, backTo)))}</button>`}
-          ${keepTo === null ? "" : `<button class="back" id="${escAttr(EXIT_IDS.keep)}">${esc(keepLine)}</button>`}`;
 }
 
 /**
@@ -206,49 +93,6 @@ export function questionCardHtml(screen: QuestionScreen): string {
           ${exitsHtml(screen)}
           <noscript><p class="nojs">${esc(NO_SCRIPT_LINE)}</p></noscript>
         </section>`;
-}
-
-/** The answers: a search over a long list, or a button each. */
-function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
-  const { dataset, question, answers, glossary } = screen;
-  if (isLongList(question)) {
-    return countrySearchHtml(question, question.options.find((option) => option.value === answers[question.field]));
-  }
-  return `<div class="opts">
-            ${question.options.map((option) => {
-              const chosen = answers[question.field] === option.value;
-              // A reader whose employer was moving them to a branch abroad read
-              // "a job offer there" as their situation and took a route as open
-              // that is not (human walk, 2026-09-08). Where an answer says what
-              // it means, it says it here — under the answer, not in a hint at
-              // the foot of the question nobody reads before choosing.
-              const means = optionMeans(option, dataset, answers);
-              // A situation no scored route in the declared country takes
-              // says so under the answer, before it is picked: the reader who
-              // took it read "Nothing open" for a route that was merely absent
-              // (v1.1 gate critique B1, s19) — and, on the four-country path,
-              // under the country whose scored routes do not take the declared
-              // situation (N1, s21). It follows the button rather than sitting
-              // inside it — the last words are a link to the quoted route's
-              // page, and a link inside a button is not one. The button is
-              // described by it, so a reader who Tabs to the answer hears the
-              // mark too, not only the one who sees it (re-score polish).
-              const mark = markUnder(dataset, { field: question.field, value: option.value }, answers);
-              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escAttr(option.value)}"${
-                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escAttr(option.value)}"` : ""}><span class="opt-label">${esc(option.label)}${
-                chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
-                means ? `<small class="opt-means">${esc(glossed(means, glossary))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escAttr(option.value)}" data-for="${escAttr(option.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
-            }).join("")}
-          </div>`;
-}
-
-/** The mark as the question screen draws it: the copy's line, with the door
- * on the last three words where there is a page to open. */
-export function notScoredMarkHtml(mark: NotScoredMark): string {
-  if (!mark.quoted) return esc(notCheckedLine(mark.country));
-  const { country, route } = mark.quoted;
-  return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
 }
 
 /** Where the interview stands: the answers, the fields in the order they were
