@@ -81,7 +81,10 @@ import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
 import { logLinesOf } from "./outcome/outcome-lines.mjs";
-import { oneLine, sentenceOfError } from "../log-wording.mjs";
+import { sentenceOfError } from "../log-wording.mjs";
+
+// The digest list's name, which the step's words say.
+export { DIGESTS_NAME };
 
 /**
  * The live site's answer for one URL, as `liveAnswerFor` hands it over: its
@@ -129,6 +132,16 @@ const TIMEOUT_MS = 10_000;
 const BUDGET_MS = 60_000;
 
 /**
+ * What became of this build's digest list: nothing attempted without a build
+ * (the carry refuses the same absence by name, and that is the whole of what
+ * happened), nothing written on a dry run, published with the count of names
+ * it holds, or not published, with the error the build directory threw.
+ *
+ * @typedef {{ status: "no build" } | { status: "dry run" } | { status: "published", count: number }
+ *   | { status: "failed", error: unknown }} DigestListPublish
+ */
+
+/**
  * Publish what this build built, so the deploy after this one can check the
  * bytes it fetches against something we made rather than against the origin's
  * own headers.
@@ -141,46 +154,30 @@ const BUDGET_MS = 60_000;
  * It writes through `buildDirectory`, whose bytes are read only when the list
  * asks for them, which is only for a name it will hold.
  *
- * @param {BuildDirectory} buildDirectory
+ * @param {BuildDirectory | undefined} buildDirectory
+ * @param {{ dryRun: boolean }} options
+ * @returns {DigestListPublish}
  */
-function writeAssetDigests(buildDirectory) {
+function publishDigestList(buildDirectory, { dryRun }) {
+  if (!buildDirectory) return { status: "no build" };
+  if (dryRun) return { status: "dry run" };
   try {
     const list = digestListOf(buildDirectory.builtAssets());
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
-    return { ok: true, count: list.count };
-  } catch (e) {
-    return { ok: false, why: sentenceOfError(e) };
+    return { status: "published", count: list.count };
+  } catch (error) {
+    return { status: "failed", error };
   }
-}
-
-/**
- * The lines that say whether this build's digest list was published.
- *
- * There is nothing to say when there is no build: the carry refuses the same
- * absence by name and its line is the whole of what happened. A directory
- * that is real and cannot be written into is a different thing, and keeps the
- * publish's own failure line.
- */
-function digestListLines(buildDirectory, { dryRun }) {
-  if (!buildDirectory) return [];
-  if (dryRun) return [`would publish ${DIGESTS_NAME} for the next deploy`];
-  const published = writeAssetDigests(buildDirectory);
-  if (published.ok) return [`published ${DIGESTS_NAME}: ${published.count} asset(s) this build made, for the next deploy to check against`];
-  // An annotation, because a plain line here is invisible: on a deploy whose
-  // page names are all already built, this run has nothing missing and nothing
-  // to say, so a failed publish reads exactly like a healthy deploy — while
-  // the NEXT deploy is guaranteed to carry nothing, which is the window this
-  // step exists to close.
-  return [oneLine(`::warning::could not publish ${DIGESTS_NAME} — ${published.why}; the next deploy has nothing to check a carried byte against, so it will carry nothing and the window is open on it`)];
 }
 
 /**
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, and in `logLines` what the step
- * says about it, each one line. It throws nothing: everything it could not do
- * comes back in `problems`, including being called without the things it
+ * requests by `now`. Returns what happened: the run's record, what became of
+ * the digest list in `digestList`, and in `outcomeLines` what the step says
+ * about the record, each one line. It throws nothing: everything it could not
+ * do comes back in `problems`, including being called without the things it
  * cannot work without.
  *
  * @param {{
@@ -192,7 +189,7 @@ function digestListLines(buildDirectory, { dryRun }) {
  * }} [options]
  */
 export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false } = {}) {
-  const digestListLogLines = digestListLines(buildDirectory, { dryRun });
+  const digestList = publishDigestList(buildDirectory, { dryRun });
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
@@ -202,7 +199,7 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  return { ...record, logLines: [...digestListLogLines, ...logLinesOf(record, { dryRun })] };
+  return { ...record, digestList, outcomeLines: logLinesOf(record, { dryRun }) };
 }
 
 /**

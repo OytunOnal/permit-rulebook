@@ -387,6 +387,7 @@
   "scripts/carry-assets/outcome/outcome-lines.mjs": "domain presentation",
   "scripts/check-base.mjs": "infrastructure",
   "scripts/child-env.mjs": "infrastructure",
+  "scripts/cli-carry-assets.mjs": "presentation",
   "scripts/cli-check-base.mjs": "presentation",
   "scripts/cli-deploy-finding.mjs": "presentation",
   "scripts/cli-refresh-traffic-counter-copy.mjs": "presentation",
@@ -757,12 +758,12 @@
   },
   {
    "from": "scripts/carry-assets.mjs",
-   "to": "scripts/live-site-over-http.mjs",
+   "to": "scripts/cli-carry-assets.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/carry-assets.mjs",
-   "to": "scripts/log-wording.mjs",
+   "to": "scripts/live-site-over-http.mjs",
    "kind": "dependency"
   },
   {
@@ -853,6 +854,16 @@
   {
    "from": "scripts/check-base.mjs",
    "to": "scripts/child-env.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/cli-carry-assets.mjs",
+   "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/cli-carry-assets.mjs",
+   "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
   {
@@ -3983,6 +3994,11 @@
   {
    "from": "tests/carry-assets/carry-runs.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-runs.ts",
+   "to": "scripts/cli-carry-assets.mjs",
    "kind": "dependency"
   },
   {
@@ -8084,12 +8100,7 @@
     "exported": false
    },
    {
-    "name": "writeAssetDigests",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "digestListLines",
+    "name": "publishDigestList",
     "kind": "fn",
     "exported": false
    },
@@ -9167,7 +9178,7 @@
     "exported": false
    },
    {
-    "name": "logLines",
+    "name": "result",
     "kind": "const",
     "exported": false
    }
@@ -9242,6 +9253,23 @@
   "scripts/child-env.mjs": [
    {
     "name": "childEnv",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "scripts/cli-carry-assets.mjs": [
+   {
+    "name": "carryLogLinesOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "digestListLinesOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "giveUpLineOf",
     "kind": "fn",
     "exported": true
    }
@@ -13024,6 +13052,7 @@
   "scripts/carry-assets.mjs",
   "scripts/check-base.mjs",
   "scripts/child-env.mjs",
+  "scripts/cli-carry-assets.mjs",
   "scripts/cli-check-base.mjs",
   "scripts/cli-deploy-finding.mjs",
   "scripts/cli-refresh-traffic-counter-copy.mjs",
@@ -13104,5 +13133,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4995820e46a6ce3df114fb22fa6fe97fcc8b91e23ae634ae9b8f9713e5d25e45"
+ "digest": "a03cbc8cdc312c2e4ec5e2a41ad41033929870b48da330343371aaa23fcd6ba3"
 }

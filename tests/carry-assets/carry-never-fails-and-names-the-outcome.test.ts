@@ -307,6 +307,11 @@ describe("the step says which of the three things happened", () => {
       expect(run.status, run.out).toBe(0);
       expect(live.asked, "the run had nothing to carry, which is what hid this").toEqual(["/"]);
       expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
+      // The flow hands the failure back as data, the error the build threw,
+      // and the words are the step's.
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      expect(result.digestList).toEqual({ status: "failed", error: expect.any(Error) });
+      expect(annotationsOf(run.out), run.out).toContain("ENOTDIR");
     } finally { live.close(); }
   });
 

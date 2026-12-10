@@ -32,8 +32,9 @@ describe("the carrier carries only what our own previous build attested to", () 
     const live = liveSiteInMemory({});
     const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {
-      const run = await flowRunInProcess(live.url, out);
-      expect(run.status, run.out).toBe(0);
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      // The publish comes back as data, the count of names the list holds.
+      expect(result.digestList).toEqual({ status: "published", count: 2 });
     } finally { live.close(); }
     expect(out.besidePage.get(DIGESTS)).toBe(
       `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`,
