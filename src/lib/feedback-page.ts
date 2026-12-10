@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
@@ -71,13 +71,13 @@ export const feedbackGmail = (door: FeedbackDoor): string =>
  * the site and says so the way every outbound link here does.
  */
 const doorHtml = (door: FeedbackDoor): string => `<div class="door">
-        <h3>${esc(door.heading)}</h3>
-        <p>${esc(door.line)}</p>
-        <a class="act out tap-min" href="${escAttr(feedbackGmail(door))}" target="_blank" rel="noopener">${
-    esc(door.button)}</a>
-        <p class="own">${esc(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escAttr(feedbackMailto(door))}">${
-    esc(FEEDBACK_OWN_APP)}</a></p>
-        <span class="tmpl">${esc(feedbackTemplateLine(door))}</span>
+        <h3>${escapeHtml(door.heading)}</h3>
+        <p>${escapeHtml(door.line)}</p>
+        <a class="act out tap-min" href="${escapeAttribute(feedbackGmail(door))}" target="_blank" rel="noopener">${
+    escapeHtml(door.button)}</a>
+        <p class="own">${escapeHtml(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escapeAttribute(feedbackMailto(door))}">${
+    escapeHtml(FEEDBACK_OWN_APP)}</a></p>
+        <span class="tmpl">${escapeHtml(feedbackTemplateLine(door))}</span>
       </div>`;
 
 /**
@@ -91,7 +91,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
 
 /** A link that leaves the site, the way every other one on it does. */
 const out = (href: string, label: string): string =>
-  `<a class="out tap-min" href="${escAttr(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  `<a class="out tap-min" href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 
 /**
  * The page itself — the one page on the site that IS the door.
@@ -110,9 +110,9 @@ export function feedbackPage(dataset: Dataset, state: WatchState): FeedbackPage 
   const desc = FEEDBACK_META_DESCRIPTION;
   const content = `<div class="masthead-with-stamps">
     <div>
-      <p class="label">${esc(FEEDBACK_EYEBROW)}</p>
-      <h1>${esc(FEEDBACK)}</h1>
-      <p class="lede">${esc(FEEDBACK_LEDE)}</p>
+      <p class="label">${escapeHtml(FEEDBACK_EYEBROW)}</p>
+      <h1>${escapeHtml(FEEDBACK)}</h1>
+      <p class="lede">${escapeHtml(FEEDBACK_LEDE)}</p>
     </div>
     ${rulesRead(facts.readRange.newest)}
   </div>
@@ -122,12 +122,12 @@ export function feedbackPage(dataset: Dataset, state: WatchState): FeedbackPage 
       ${FEEDBACK_DOORS.map(doorHtml).join(String.fromCharCode(10))}
     </div>
     <p class="addr"><button type="button" class="addr-copy tap-min" data-copy aria-controls="feedback-address" data-done="${
-    escAttr(COPIED)}" aria-label="${escAttr(COPY_ADDRESS_LABEL)}"><span class="address" id="feedback-address">${
-    esc(FEEDBACK_ADDRESS)}</span>${COPY_ICON}</button><span class="done" aria-live="polite"></span></p>
-    <p class="note">${esc(FEEDBACK_NOTE)}</p>
+    escapeAttribute(COPIED)}" aria-label="${escapeAttribute(COPY_ADDRESS_LABEL)}"><span class="address" id="feedback-address">${
+    escapeHtml(FEEDBACK_ADDRESS)}</span>${COPY_ICON}</button><span class="done" aria-live="polite"></span></p>
+    <p class="note">${escapeHtml(FEEDBACK_NOTE)}</p>
     <section class="gh" aria-labelledby="gh-h">
-      <h2 id="gh-h">${esc(FEEDBACK_GITHUB_HEADING)}</h2>
-      <p>${esc(FEEDBACK_GITHUB_LINE)}</p>
+      <h2 id="gh-h">${escapeHtml(FEEDBACK_GITHUB_HEADING)}</h2>
+      <p>${escapeHtml(FEEDBACK_GITHUB_LINE)}</p>
       ${out(TRACKER_URL, TRACKER_WRONG_VALUE)}
       ${out(NEW_NEED_URL, TRACKER_NEW_NEED)}
     </section>

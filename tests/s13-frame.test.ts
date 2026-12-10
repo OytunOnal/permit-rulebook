@@ -9,7 +9,7 @@ import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
@@ -168,7 +168,7 @@ describe("the results line", () => {
     // there, on both layouts, with the one link and nothing else. Where the
     // line sits, and what it says, the browser cases (s13-feedback-walk) read
     // off the screen.
-    const line = resultFeedbackLine(`<a href="${escAttr(url(FEEDBACK_PATH))}">${esc(FEEDBACK)}</a>`);
+    const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
       expect(verdictHtml(verdictFor(record))).toContain(line);
   });
@@ -193,7 +193,7 @@ describe("the results line, from the verdict", () => {
       // full stop included: the question and the one word that answers it,
       // the word a link to the page.
       const body = verdictHtml(verdict);
-      const link = `<a href="${escAttr(url(FEEDBACK_PATH))}">${esc(FEEDBACK)}</a>`;
+      const link = `<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`;
       expect(body.trimEnd().endsWith(`<p class="say">${resultFeedbackLine(link)}</p>`), "the line is not the last thing in the results body")
         .toBe(true);
       expect(resultFeedbackLine(FEEDBACK)).toBe(`${RESULT_FEEDBACK_ASK} ${FEEDBACK}.`);

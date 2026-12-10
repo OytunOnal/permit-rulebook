@@ -42,6 +42,11 @@ describe("the lock's one sha is read, checked", () => {
   ])("refused from a lock with %s", (_what, text) => {
     expect(() => lockedShaOf(text)).toThrow(CHOOSE_COMMIT_REFUSALS.lock);
   });
+
+  // The rules name what they refuse; the sentence and the command that remedies it are the run module's CLI's.
+  it("refused by codes alone, the act's and the rule's, never the words or the remedy a person reads", () => {
+    expect(() => lockedShaOf("")).toThrow(/^[a-z]+(-[a-z0-9]+)*: [a-z]+(-[a-z0-9]+)*$/);
+  });
 });
 
 describe("a dataset version is checked for its shape", () => {

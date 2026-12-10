@@ -4,7 +4,7 @@ import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, isScored, phraseAtStartOf, scopeWords, situationsAsked,
   type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { esc } from "../src/lib/reason.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { notScoredMarkHtml } from "../src/lib/question.js";
 import { notScoredFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
@@ -276,7 +276,7 @@ describe("s19 — the quoted route, the counts and the data page follow", () => 
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = countryAddresses(ds).find((a) => a.country.code === "FR")!;
     const page = countryPage(ds, address, PINNED_WATCH_STATE);
-    expect(page.html).toContain(`<h1>${esc(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
+    expect(page.html).toContain(`<h1>${escapeHtml(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
     const researcher = routePages(ds, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(textOf(researcher!.html))

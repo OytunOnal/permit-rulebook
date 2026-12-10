@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { smokeRefusalReportOf, smokeReportOf } from "../scripts/cli-smoke.mjs";
-import { CHECKS } from "../scripts/smoke.mjs";
-import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "../scripts/smoke-reasons.mjs";
+import {
+  CHECKS, PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal, smokeRefusalReportOf, smokeReportOf,
+} from "../scripts/smoke/smoke.mjs";
 
 /**
  * Smoke's report, without a browser: hand-made page loads through

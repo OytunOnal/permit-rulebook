@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PageLoad } from "../scripts/smoke.mjs";
+import type { PageLoad } from "../scripts/smoke/smoke.mjs";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -28,8 +28,7 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  */
 
 const { serve, ERRORS_KEPT } = await import("../scripts/browser/browser.mjs");
-const { smoke, CHECKS, DEFAULT_SURFACES } = await import("../scripts/smoke.mjs");
-const { notOurDevServer } = await import("../scripts/dev-server.mjs");
+const { smoke, CHECKS, DEFAULT_SURFACES, notOurDevServer } = await import("../scripts/smoke/smoke.mjs");
 const { skipReason, whyNoChrome } = await import("./browser-walk.js");
 
 const dist = fileURLToPath(new URL("../dist", import.meta.url));

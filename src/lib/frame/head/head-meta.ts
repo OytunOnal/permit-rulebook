@@ -1,5 +1,5 @@
 // @level presentation
-import { escAttr } from "../../reason.js";
+import { escapeAttribute } from "../../escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "../../copy/frame.js";
 import { SOCIAL_CARD_PATH, absolute } from "../../site.js";
 
@@ -28,19 +28,19 @@ export function headMeta(o: {
 }): string {
   const preview = o.preview ?? `${TAGLINE} ${o.description}`;
   return [
-    `<meta name="description" content="${escAttr(o.description)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:site_name" content="${escAttr(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escAttr(o.title)}">`,
-    `<meta property="og:description" content="${escAttr(preview)}">`,
-    `<meta property="og:type" content="${escAttr(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="description" content="${escapeAttribute(o.description)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
+    `<meta property="og:title" content="${escapeAttribute(o.title)}">`,
+    `<meta property="og:description" content="${escapeAttribute(preview)}">`,
+    `<meta property="og:type" content="${escapeAttribute(o.kind ?? "website")}">`,
+    `<meta property="og:url" content="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(o.title)}">`,
-    `<meta name="twitter:description" content="${escAttr(preview)}">`,
-    `<meta name="twitter:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="twitter:title" content="${escapeAttribute(o.title)}">`,
+    `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
+    `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
   ].join(String.fromCharCode(10));
 }

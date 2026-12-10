@@ -3,7 +3,7 @@ import {
   CHECK_YOURS, COUNTRIES, FEEDBACK, MENU, MENU_CLOSE, PRODUCT_NAME, SITE_NAV_LABEL, THE_DATA,
 } from "../../copy/frame.js";
 import { seal } from "../../identity.js";
-import { esc, escAttr } from "../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
 
 /**
@@ -50,7 +50,7 @@ export interface NavLink {
  */
 export function countryMarkOf(link: NavLink, place: HeaderPlace): string {
   const isThisCountry = Boolean(place.countryPath) && link.path === place.countryPath;
-  return isThisCountry && place.current ? ` aria-current="${escAttr(place.current)}"` : "";
+  return isThisCountry && place.current ? ` aria-current="${escapeAttribute(place.current)}"` : "";
 }
 
 /** The `aria-current` a header link carries on this page, or nothing. */
@@ -63,8 +63,8 @@ function currentMarkOf(link: NavLink, place: HeaderPlace): string {
 
 /** One link in the header's row or its countries' list, marked where it is this page. */
 function navItemHtml(link: NavLink, place: HeaderPlace): string {
-  return `<a class="tap-min${link.action ? " check" : ""}" href="${escAttr(url(link.path))}"${
-    currentMarkOf(link, place)}>${esc(link.label)}</a>`;
+  return `<a class="tap-min${link.action ? " check" : ""}" href="${escapeAttribute(url(link.path))}"${
+    currentMarkOf(link, place)}>${escapeHtml(link.label)}</a>`;
 }
 
 /**
@@ -82,8 +82,8 @@ function navItemHtml(link: NavLink, place: HeaderPlace): string {
 function countriesDisclosureHtml(countries: NavLink[], place: HeaderPlace): string {
   const here = countries.find((c) => c.path === place.countryPath);
   return `<details class="countries"><summary class="tap-min">${
-    esc(here ? here.label : COUNTRIES)}</summary><div class="list"><span class="group">${
-    esc(COUNTRIES)}</span>${countries.map((link) => navItemHtml(link, place)).join("")}</div></details>`;
+    escapeHtml(here ? here.label : COUNTRIES)}</summary><div class="list"><span class="group">${
+    escapeHtml(COUNTRIES)}</span>${countries.map((link) => navItemHtml(link, place)).join("")}</div></details>`;
 }
 
 export function siteHeader(countries: NavLink[], place: HeaderPlace = {}): string {
@@ -103,9 +103,9 @@ export function siteHeader(countries: NavLink[], place: HeaderPlace = {}): strin
   // The button's two words ride on it as attributes: the script that swaps
   // them reads the button and never a word of its own (s27).
   return `<header class="site-head">
-      <a class="wordmark tap-min" href="${escAttr(url("/"))}">${seal()}${esc(PRODUCT_NAME)}</a>
+      <a class="wordmark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>
       <button class="menu tap-min" type="button" aria-expanded="false" aria-controls="site-nav" data-word-closed="${
-    escAttr(MENU)}" data-word-open="${escAttr(MENU_CLOSE)}">${esc(MENU)}</button>
-      <nav class="nav" id="site-nav" aria-label="${escAttr(SITE_NAV_LABEL)}">${links}</nav>
+    escapeAttribute(MENU)}" data-word-open="${escapeAttribute(MENU_CLOSE)}">${escapeHtml(MENU)}</button>
+      <nav class="nav" id="site-nav" aria-label="${escapeAttribute(SITE_NAV_LABEL)}">${links}</nav>
     </header>`;
 }

@@ -6,7 +6,7 @@ import {
   routeStatements, statementSources, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
-import { esc } from "../src/lib/reason.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
@@ -173,14 +173,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
-        for (const e of provenancedValuesOf(c)) held.add(esc(e.value.quote));
+        for (const e of provenancedValuesOf(c)) held.add(escapeHtml(e.value.quote));
       });
       // Both halves of a statement: its own words, and — where the authority
       // names the passports it does not bind — the carve-out's (s7). A page
       // with no reader shows both, so it holds both.
       for (const st of routeStatements(address.route))
-        for (const value of statementSources(st)) held.add(esc(value.quote));
-      held.add(esc(noPermitNeededNoticeOf(ds).source.quote));
+        for (const value of statementSources(st)) held.add(escapeHtml(value.quote));
+      held.add(escapeHtml(noPermitNeededNoticeOf(ds).source.quote));
       // And every side of a notice the dataset says is about THIS route: the
       // Algerian talent question stands on two authorities disagreeing and on
       // the page that says what the reader gets instead, and all three are
@@ -189,7 +189,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // notice held for another route is still a sentence this page may not
       // print.
       for (const n of noticesOn(ds, address.route))
-        for (const value of noticeSources(n)) held.add(esc(value.quote));
+        for (const value of noticeSources(n)) held.add(escapeHtml(value.quote));
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const q of quoted)
         expect(held, `${page.path} quotes a sentence the dataset does not hold for it`).toContain(q);

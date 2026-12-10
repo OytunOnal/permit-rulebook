@@ -1,6 +1,6 @@
 // @level presentation
-import { escAttr } from "../../reason.js";
-import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "../../site.js";
+import { escapeAttribute } from "../../escape-html.js";
+import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "../../traffic-counter.js";
 
 /**
  * The counter, exactly as Cloudflare issued it. One source, every page: a page
@@ -20,5 +20,5 @@ import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "../../site.js";
  * traffic counter may never be in front of the product.
  */
 export const renderTrafficCounterTag = (): string =>
-  `<script type="module" src="${escAttr(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escAttr(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
+  `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
+    escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;

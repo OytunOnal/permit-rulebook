@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import { countryLinks } from "./slug.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
@@ -54,26 +54,26 @@ export function notFoundPage(dataset: Dataset, state: WatchState): NotFoundPage 
 
   const content = `<header class="masthead masthead-with-stamps">
     <div>
-      <h1>${esc(NOT_FOUND_HEADLINE)} <em>${esc(TAGLINE)}</em></h1>
-      <p class="lede">${esc(NOT_FOUND_LEDE)}</p>
+      <h1>${escapeHtml(NOT_FOUND_HEADLINE)} <em>${escapeHtml(TAGLINE)}</em></h1>
+      <p class="lede">${escapeHtml(NOT_FOUND_LEDE)}</p>
     </div>
     ${rulesRead(read)}
   </header>
 
   <main>
     <nav class="neighbours" aria-labelledby="countries-h">
-      <h2 class="label" id="countries-h">${esc(NOT_FOUND_COUNTRIES_HEADING)}</h2>
+      <h2 class="label" id="countries-h">${escapeHtml(NOT_FOUND_COUNTRIES_HEADING)}</h2>
       <ul>${countries.map((link) => `
-        <li><a class="tap-min" href="${escAttr(url(link.path))}">${esc(link.name)}</a></li>`).join("")}
+        <li><a class="tap-min" href="${escapeAttribute(url(link.path))}">${escapeHtml(link.name)}</a></li>`).join("")}
       </ul>
     </nav>
 
     <section class="cta" aria-labelledby="cta-h">
       <div class="cta-text">
-        <h2 id="cta-h">${esc(NOT_FOUND_START)}</h2>
-        <p>${esc(NOT_FOUND_START_NOTE)}</p>
+        <h2 id="cta-h">${escapeHtml(NOT_FOUND_START)}</h2>
+        <p>${escapeHtml(NOT_FOUND_START_NOTE)}</p>
       </div>
-      <a class="btn tap-min" href="${escAttr(url("/"))}">${esc(CHECK_YOUR_OWN_SITUATION)}</a>
+      <a class="btn tap-min" href="${escapeAttribute(url("/"))}">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</a>
     </section>
   </main>`;
 

@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.ts";
-import { esc } from "./reason.ts";
+import { escapeHtml } from "./escape-html.ts";
 import { CARD_HEADLINE, CARD_PROMISE, CHECKED_DAILY, RULES_READ, SEAL_LETTERS } from "./copy/frame.ts";
 
 /**
@@ -108,13 +108,13 @@ html, body { margin: 0; padding: 0; }
 .foot b { color: var(--color-ink); font-weight: 600; }
 </style><div class="og">
   <div class="row">
-    <h1>${esc(facts.headline)} <em>${esc(facts.tagline)}</em></h1>
-    <span class="stamps"><span class="mark">${esc(SEAL_LETTERS)}</span><span class="stamp">${esc(RULES_READ)}<br>${esc(facts.read)}</span></span>
+    <h1>${escapeHtml(facts.headline)} <em>${escapeHtml(facts.tagline)}</em></h1>
+    <span class="stamps"><span class="mark">${escapeHtml(SEAL_LETTERS)}</span><span class="stamp">${escapeHtml(RULES_READ)}<br>${escapeHtml(facts.read)}</span></span>
   </div>
   <div class="foot">
-    <span>${esc(facts.countries.join(" · "))}</span>
-    <span>${esc(facts.routesLine)}</span>
-    <span>${esc(CARD_PROMISE)} · <b>${esc(CHECKED_DAILY)}</b></span>
+    <span>${escapeHtml(facts.countries.join(" · "))}</span>
+    <span>${escapeHtml(facts.routesLine)}</span>
+    <span>${escapeHtml(CARD_PROMISE)} · <b>${escapeHtml(CHECKED_DAILY)}</b></span>
   </div>
 </div>`;
 }
