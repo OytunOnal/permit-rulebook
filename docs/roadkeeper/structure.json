@@ -469,7 +469,7 @@
   "scripts/data-lock/rules/lock-text.mjs": "domain",
   "scripts/data-lock/rules/shortfall.mjs": "domain",
   "scripts/decode-png-size.mjs": "domain",
-  "scripts/deploy-finding.mjs": "domain presentation",
+  "scripts/deploy-finding.mjs": "domain",
   "scripts/find-on-path.mjs": "infrastructure",
   "scripts/find-option-value.mjs": "presentation",
   "scripts/interview-page/interview-page.mjs": "infrastructure",
@@ -477,6 +477,7 @@
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
+  "scripts/main-deploy-finding.mjs": "main",
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
@@ -1225,6 +1226,16 @@
   {
    "from": "scripts/main-check-base.mjs",
    "to": "scripts/print-report.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/cli-deploy-finding.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -4685,6 +4696,11 @@
   {
    "from": "tests/dataset-ld.test.ts",
    "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/deploy-finding.test.ts",
+   "to": "scripts/cli-deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -9527,7 +9543,28 @@
     "exported": true
    }
   ],
-  "scripts/cli-deploy-finding.mjs": [],
+  "scripts/cli-deploy-finding.mjs": [
+   {
+    "name": "DEPLOY_FINDING_WORDS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "runFindingOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "redBodyOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "unreadReasonWordsOf",
+    "kind": "fn",
+    "exported": false
+   }
+  ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
     "name": "reportTheRefresh",
@@ -9595,27 +9632,12 @@
    {
     "name": "JOB_RESULTS_LIMIT",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "DEPLOY_FINDING_WORDS",
-    "kind": "const",
     "exported": true
    },
    {
     "name": "deployFindingOf",
     "kind": "fn",
     "exported": true
-   },
-   {
-    "name": "redFindingOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "unreadLineOf",
-    "kind": "fn",
-    "exported": false
    },
    {
     "name": "hasPassed",
@@ -9704,6 +9726,13 @@
   "scripts/main-check-base.mjs": [
    {
     "name": "report",
+    "kind": "const",
+    "exported": false
+   }
+  ],
+  "scripts/main-deploy-finding.mjs": [
+   {
+    "name": "finding",
     "kind": "const",
     "exported": false
    }
@@ -12998,6 +13027,7 @@
   "scripts/live-site-over-http.mjs",
   "scripts/log-wording.mjs",
   "scripts/main-check-base.mjs",
+  "scripts/main-deploy-finding.mjs",
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
@@ -13062,5 +13092,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "51f2def497803987a03787c3a86c96a1a4bdea0ab79b3d39bbb912683e76a50a"
+ "digest": "0148442b004f48a6b80dfabbea52e4167a70e788f0397ef5fb1c58c055e3c572"
 }
