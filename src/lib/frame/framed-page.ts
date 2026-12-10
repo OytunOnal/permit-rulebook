@@ -5,12 +5,13 @@ import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
 import { RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
 import { headMeta, renderTrafficCounterTag } from "../site.js";
+// Built from the dataset and the slugs, never from a page, so the frame imports no page.
+import { countryLinks } from "../slug.js";
 import { contentSecurityPolicy } from "./head/csp.js";
 import { footerFacts } from "./body/footer-facts.js";
 import { FRAME_SHEET, withLineFeedEndings } from "./head/frame-sheet.js";
 import { iconLinks } from "./head/icon-links.js";
 import { MENU_SCRIPT } from "./body/menu-script.js";
-import { navCountries } from "./body/nav-countries.js";
 import { siteFooter, type FooterPlace } from "./body/site-footer.js";
 import { siteHeader } from "./body/site-header.js";
 
@@ -61,7 +62,7 @@ function headOf(page: PageInFrame): string {
 
 /** The header and the footer a page stands between, both marked for where it stands. */
 function headerAndFooterOf(dataset: Dataset, place: PagePlace, facts: DatasetFacts): { header: string; footer: string } {
-  const countries = navCountries(dataset);
+  const countries = countryLinks(dataset);
   return {
     header: siteHeader(countries, place),
     footer: siteFooter(countries, footerFacts(dataset, facts), place),

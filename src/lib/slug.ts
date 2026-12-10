@@ -97,17 +97,19 @@ export function countryAddresses(dataset: Dataset): CountryAddress[] {
 }
 
 /**
- * The four links the home page's footer carries — the first of the two clicks
- * that reach every route page. Generated here rather than written into the
- * template, so a fifth country is linked the day it lands in the dataset.
+ * A country's link: its page's path, under the country's own name. The
+ * header, the footer and the 404 each link the countries by it — the first of
+ * the two clicks that reach every route page. Generated here rather than
+ * written into a template, so a fifth country is linked the day it lands in
+ * the dataset.
  */
 export interface CountryLink {
   path: string;
-  name: string;
+  label: string;
 }
 
 export function countryLinks(dataset: Dataset): CountryLink[] {
-  return countryAddresses(dataset).map(({ country, path }) => ({ path, name: country.name }));
+  return countryAddresses(dataset).map(({ country, path }) => ({ path, label: country.name }));
 }
 
 /** The data door: this one route, as the dataset holds it. */

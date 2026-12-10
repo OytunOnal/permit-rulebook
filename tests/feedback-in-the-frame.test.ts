@@ -51,7 +51,7 @@ function expectCountriesWordOffCountry(): void {
 
 /** Checks France's page shows France as the word and marks its row, and only that one. */
 function expectCountryWordOnItsPage(): void {
-  const france = countryLinks(ds).find((l) => l.name === "France")!;
+  const france = countryLinks(ds).find((l) => l.label === "France")!;
   const header = headerIn(frameAlone(ds, { place: { countryPath: france.path, current: "page" } }));
   expect(header).toContain(`<summary class="tap-min">France</summary>`);
   expect(header).toContain(`href="${url(france.path)}" aria-current="page"`);
@@ -74,7 +74,7 @@ function expectPhoneMenuGroupsCountries(): void {
 function expectScriptsNameAndRememberNothing(): void {
   for (const script of [interviewFrameAlone(ds).menuScript, FIRST_PAINT_SCRIPT, COPY_SCRIPT])
     for (const link of countryLinks(ds))
-      expect(script.includes(link.name), `an inline script names ${link.name}`).toBe(false);
+      expect(script.includes(link.label), `an inline script names ${link.label}`).toBe(false);
   // The disclosure is not remembered: no storage key mentions it, and the
   // menu script writes nothing at all. The copy script likewise — and it
   // names no address either: the text it copies is the page's, read at the

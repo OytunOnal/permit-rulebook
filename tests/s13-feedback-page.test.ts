@@ -253,7 +253,7 @@ function expectNoMailLinkNamesAnAnswer(): void {
   for (const href of [...mailtos(page.html), ...gmails(page.html)]) {
     const decoded = decodeURIComponent(href).toLowerCase();
     for (const link of countryLinks(ds))
-      expect(decoded.includes(link.name.toLowerCase()), `${href} names ${link.name}`).toBe(false);
+      expect(decoded.includes(link.label.toLowerCase()), `${href} names ${link.label}`).toBe(false);
     for (const id of fields)
       expect(decoded.includes(id.toLowerCase()), `${href} names ${id}`).toBe(false);
     expect(decoded.includes("?route="), href).toBe(false);

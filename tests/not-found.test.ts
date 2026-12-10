@@ -73,7 +73,7 @@ function expectTheInterviewAndEveryCountryOffered(): void {
   const hrefs = [...page.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
   expect(hrefs).toContain(url("/"));
   for (const link of countryLinks(ds))
-    expect(hrefs, `no way to ${link.name}`).toContain(url(link.path));
+    expect(hrefs, `no way to ${link.label}`).toContain(url(link.path));
   // Every control reaches the tap floor, by the same two classes every
   // generated page uses.
   for (const m of page.html.matchAll(/<(?:a|button)\b([^>]*)>/g)) {
