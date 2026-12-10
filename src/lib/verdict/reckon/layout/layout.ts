@@ -149,7 +149,7 @@ const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 /** Whether the headline already names a step, so no Steps line is drawn (ruling 9 on #362). */
 const headlineNamesAStep = (headline: HeadlineLayout): boolean => headline.kind === "steps";
 
-/** Single destination: the flat layout, no country chrome. */
+/** Single destination: the flat layout, no country sections. */
 function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithStandings): ComparedLayout {
   const code = compared.inView.visible[0]!.code;
   const steps = stepPlacesOf(answeredDataset, compared.steps, { code, routesOf: (step) => step.unlock.routes });
