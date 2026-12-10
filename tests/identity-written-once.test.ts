@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
-import { iconLinks } from "../src/lib/frame/head/icon-links.js";
 import { seal, stamps } from "../src/lib/identity.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
@@ -214,14 +213,16 @@ describe(ONE_SET_OF_ELEMENTS, () => {
   });
 
   it("and only the frame writes the icon links", () => {
-    // Every built page carries the frame's icon links once, and no icon link beside them.
-    const offenders: string[] = [];
-    for (const page of everyBuiltPage()) {
+    // Every built page carries the same four icon links, letter for letter, and no icon link beside them.
+    const iconLinksOf = (page: string): string[] => read(page).match(/<link rel="(icon|apple-touch-icon)"[^>]*>/g) ?? [];
+    const theFrames = iconLinksOf("dist/index.html");
+    expect(theFrames, "precondition: the results page carries the four icon links").toHaveLength(4);
+    const offenders = everyBuiltPage().filter((page) => {
       const html = read(page);
-      const onlyTheFramesLinks = countOf(html, iconLinks()) === 1
+      const onlyTheFramesLinks = iconLinksOf(page).join("\n") === theFrames.join("\n")
         && countOf(html, 'rel="apple-touch-icon"') === 1 && countOf(html, 'rel="icon"') === 3;
-      if (!onlyTheFramesLinks) offenders.push(page);
-    }
+      return !onlyTheFramesLinks;
+    });
     expect(offenders).toEqual([]);
   });
 });
