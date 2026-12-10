@@ -14,6 +14,7 @@ import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn, withoutGlosses,
 } from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
+import { plainTextOf } from "./reader-pages.js";
 import { routeOf } from "./route-of.js";
 
 const ds = dataset as unknown as Dataset;
@@ -375,7 +376,7 @@ describe("a quote on the results card is framed the way it is on a route page", 
   });
 
   it("the read date and the language note never run into each other", () => {
-    const text = blueCardSources().replace(/<[^>]*>/g, "").split(/\s+/).join(" ");
+    const text = plainTextOf(blueCardSources());
     const readDate = readOn(BLUE_CARD_SALARY.threshold.retrieved_at);
     expect(text, text).not.toContain(`${readDate}${germanNote()}`);
     expect(text, text).toContain(`${readDate}${NOTE_SEPARATOR}${germanNote()}`);
