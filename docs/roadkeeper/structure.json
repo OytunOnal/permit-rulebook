@@ -898,11 +898,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/live-deploy/live-page.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -8246,6 +8241,16 @@
     "exported": false
    },
    {
+    "name": "LIST_REFUSAL_WORDS",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "liveDigestsProblemsOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "carryRecordOf",
     "kind": "fn",
     "exported": false
@@ -13023,5 +13028,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "10a09f936eb0b9caa5e7f2282603ed262019d0ba1fddc0ef8ad63a1b93af366e"
+ "digest": "3d001a61203eeafec605499b166e7831b816d76f5c0b8517a7233b7b687d4b02"
 }

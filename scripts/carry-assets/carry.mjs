@@ -79,11 +79,11 @@
 import { readAssetNames } from "./generation/asset-names.mjs";
 import { DIGESTS_NAME, digestListOf, readAssetDigests } from "./generation/digest-list.mjs";
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
-import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
+import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
 import { outcomeOf } from "./outcome/outcome.mjs";
 import { logLinesOf } from "../cli-carry-assets.mjs";
-import { oneLine, sentenceOfError } from "../log-wording.mjs";
+import { boundedList, oneLine, sentenceOfError, wordForCount } from "../log-wording.mjs";
 
 // The generation's readers, which their own tests reach through this entry.
 export { readAssetNames, digestListOf, readAssetDigests };
@@ -267,9 +267,42 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
   const page = await assetNamesOfLivePage(address.pageUrl, run);
   if (page.needed.length === 0) return carryRecordOf(page);
   const list = await readLiveDigestsMatchingPage(page, run);
-  if (!list.digests) return carryRecordOf({ ...page, problems: [...page.problems, ...list.problems] });
+  const listProblems = liveDigestsProblemsOf(list);
+  if (!list.digests) return carryRecordOf({ ...page, problems: [...page.problems, ...listProblems] });
   const carry = await carryAttestedAssets(page, list.digests, run);
-  return carryRecordOf({ ...page, carried: carry.carried, problems: [...page.problems, ...list.problems, ...carry.problems] });
+  return carryRecordOf({ ...page, carried: carry.carried, problems: [...page.problems, ...listProblems, ...carry.problems] });
+}
+
+/** The words of each refusal `live-deploy/live-digests.mjs` declares, from its values. */
+const LIST_REFUSAL_WORDS = new Map([
+  [LIST_REFUSALS.unanswered, ({ why }) => why],
+  [LIST_REFUSALS.notPublished, ({ status }) => `answered ${status} — the live deploy published no digest list for this one to check bytes against`],
+  [LIST_REFUSALS.bodyUnread, ({ why }) => `its body ${why}`],
+  [LIST_REFUSALS.unreadable, ({ why }) => `it ${why}`],
+]);
+
+/**
+ * The problems the digest-list phase's answer comes to, worded: its refusal,
+ * which ends the run, or the needed names its list does not carry.
+ */
+function liveDigestsProblemsOf({ refusal, unlisted }) {
+  if (refusal?.code === LIST_REFUSALS.otherDeploy) {
+    const { names } = refusal;
+    return [
+      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${boundedList(names)})`
+      + " — the page and the list are from different deploys, so there is nothing to check these bytes against",
+    ];
+  }
+  if (refusal) {
+    const words = LIST_REFUSAL_WORDS.get(refusal.code);
+    if (words === undefined) throw new Error(`no words for the digest list's refusal code ${refusal.code}`);
+    return [`anything: ${DIGESTS_NAME}: ${words(refusal)}`];
+  }
+  if (!unlisted.length) return [];
+  return [
+    `${boundedList(unlisted)}: ${DIGESTS_NAME} does not name ${wordForCount(unlisted.length, "it", "them")},`
+    + " so there is nothing to check those bytes against",
+  ];
 }
 
 /**
