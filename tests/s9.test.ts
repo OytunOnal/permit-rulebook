@@ -6,7 +6,7 @@ import { countryPage } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { indexedPaths } from "../src/lib/sitemap.js";
 import { countryAddresses, routeAddresses, routePath } from "../src/lib/slug.js";
-import { arrivalOf } from "../src/lib/scope.js";
+import { arrivalOf } from "../src/lib/arrival.js";
 import { ANSWER_HEADING, NO_FIGURE, WHERE_DO_YOU_STAND } from "../src/lib/copy/route-page.js";
 import {
   NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, countryHeadline,

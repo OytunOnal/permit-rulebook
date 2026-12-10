@@ -7,7 +7,7 @@ import {
 } from "./copy/interview.js";
 import { type Glossary, glossSection } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
-import type { ArrivalFacts } from "./scope.js";
+import type { ArrivalFacts } from "./arrival.js";
 
 /**
  * The arrival line: what an arrival did, in one sentence, on the first screen

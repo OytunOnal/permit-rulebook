@@ -16,7 +16,7 @@
 import { remainingQuestions, type Dataset, type Profile, type Question } from "permit-rulebook-data";
 import type { BrowserMove } from "../../interview-history/interview-history.js";
 import type { RecordToKeep, StoredRecord } from "../../record.js";
-import { arrivalOf, replayRecord, type ArrivalFacts, type RecordOnArrival } from "../../scope.js";
+import { arrivalOf, replayRecord, type ArrivalFacts, type RecordOnArrival } from "../../arrival.js";
 
 /** Where the interview stands between gestures. */
 export interface InterviewState {

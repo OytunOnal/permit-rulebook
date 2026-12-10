@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   phraseAtStartOf, phraseOf, deriveBands, deriveQuestions, evaluate, fillRouteSlots, remainingQuestions, shortLabelOf, subjectOf,
 } from "permit-rulebook-data";
-import { arrivalOf, type ArrivalFacts } from "../src/lib/scope.js";
+import { arrivalOf, type ArrivalFacts } from "../src/lib/arrival.js";
 import { arrivalLineHtml } from "../src/lib/arrival-line.js";
 import { ABBREVIATIONS, type Glossary } from "../src/lib/gloss.js";
 import {

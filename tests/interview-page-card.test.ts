@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fieldOptions, optionMeans, remainingQuestions, type Profile } from "permit-rulebook-data";
 import { arrivalLineHtml } from "../src/lib/arrival-line.js";
 import { EDIT_LINE, countriesToSearchLine, questionCounter } from "../src/lib/copy/interview.js";
-import { arrivalOf } from "../src/lib/scope.js";
+import { arrivalOf } from "../src/lib/arrival.js";
 import { url } from "../src/lib/site.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

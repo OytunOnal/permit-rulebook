@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { remainingQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
 import { EDIT_LINE } from "../src/lib/copy/interview.js";
-import { replayRecord } from "../src/lib/scope.js";
+import { replayRecord } from "../src/lib/arrival.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";

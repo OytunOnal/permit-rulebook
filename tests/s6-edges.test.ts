@@ -3,7 +3,7 @@ import { FOR_KIND, asksFor, audienceLine } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { arrivalOf, scopedFirst } from "../src/lib/scope.js";
+import { arrivalOf, scopedFirst } from "../src/lib/arrival.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { datasetDay, isoDay } from "../src/lib/copy/frame.js";

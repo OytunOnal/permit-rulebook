@@ -3,7 +3,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
-import { replayRecord } from "../src/lib/scope.js";
+import { replayRecord } from "../src/lib/arrival.js";
 import { walkSite, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { ABOVE_THE_BOX } from "./layout-shifts.js";
