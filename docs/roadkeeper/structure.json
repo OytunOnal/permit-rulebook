@@ -2872,6 +2872,11 @@
   },
   {
    "from": "src/lib/site.ts",
+   "to": "src/lib/social-card.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
@@ -13134,6 +13139,16 @@
     "exported": true
    },
    {
+    "name": "SOCIAL_CARD_WIDTH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "SOCIAL_CARD_HEIGHT",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "socialCardHtml",
     "kind": "fn",
     "exported": true
@@ -13390,5 +13405,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "864ff83519dbdfdc96c96789feb34842fffe0bbd9c1c904e1eacb3a5a4db7168"
 }
