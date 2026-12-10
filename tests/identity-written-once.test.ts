@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
+import { seal, stamps } from "../src/lib/identity.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
@@ -28,13 +29,12 @@ const ds = dataset as unknown as Dataset;
 // `identity.css` as the build reads it: its breakpoint names written as the first paint's width (#388).
 const identity = IDENTITY_AS_BUILT.split("\r\n").join("\n");
 
-/** Every stylesheet the built interview page links, as the browser receives them: the page's
+/** Every stylesheet the built interview page carries, as the browser receives them: the page's
  * own (the tokens, the identity), the interview's and the verdict's, minified together. */
 function builtStylesheetsOfTheInterview(): string {
-  const page = read("dist/index.html");
-  const hrefs = [...page.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]!);
-  expect(hrefs.length, "precondition: the built page links its stylesheets").toBeGreaterThan(0);
-  return hrefs.map((href) => read(`dist/${href.replace(/^.*\/_astro\//, "_astro/")}`)).join("\n");
+  const css = builtSheetsOf("dist/index.html");
+  expect(css, "precondition: the built page carries its stylesheets").not.toBe("");
+  return css;
 }
 
 /** A stylesheet with every `@media print` block taken out. Paper is exempt: the printed record
@@ -64,16 +64,8 @@ describe(ONE_DEFINITION, () => {
   it("identity.css carries the pair, in tokens", () => {
     for (const selector of PAIR_SELECTORS)
       expect(identity, selector).toContain(`${selector} {`);
-    // Both sizes, and the tilt in opposite directions.
-    expect(identity).toContain("@media (min-width: 761px)");
-    expect(identity).toContain("transform: rotate(calc(-1 * var(--stamp-rotate)))");
-    expect(identity).toContain("transform: translateX(-50%) rotate(var(--stamp-rotate))");
-    // The stamp's centre is under the mark's corner, and its own box is what
-    // stops it growing past the pair: twice the space between that centre and
-    // the pair's right edge, at each size (CI, ubuntu, 2026-09-08).
-    expect(identity).toContain("width: max-content; max-width: 10.4rem");
-    expect(identity).toContain("width: max-content; max-width: 12.4rem");
-    // Written entirely in tokens: no bare hex, no hard-coded rotation.
+    // The tilt, the corner and the sizes are measured on the running page
+    // (identity-on-both-screens.test.ts). Written entirely in tokens: no bare hex, no hard-coded rotation.
     expect(identity).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(identity).not.toMatch(/rotate\(-?\d/);
   });
@@ -85,18 +77,18 @@ describe(ONE_DEFINITION, () => {
 
 describe(ONE_DEFINITION, () => {
   it("the results page links the same file", () => {
-    const page = read("src/pages/index.astro");
-    expect(page).toContain('import "../../identity.css";');
+    // Built, the page carries identity.css's placing rule, which no other stylesheet writes.
+    const builtCss = builtStylesheetsOfTheInterview();
+    expect(identity, "precondition: identity.css places the pair").toContain(".masthead-with-stamps .stamps {");
+    expect(builtCss).toContain(".masthead-with-stamps .stamps{");
     // What it renders, read off what it renders — the markup comes from
-    // `identity.ts` now, so the page's own source says nothing about it
-    // (Standards review, 2026-09-08).
+    // `identity.ts` (Standards review, 2026-09-08).
     const built = read("dist/index.html");
     expect(built).toContain('class="stamps"');
     expect(built).toContain('class="mark"');
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    const builtCss = builtStylesheetsOfTheInterview();
     expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
@@ -110,13 +102,11 @@ describe(ONE_DEFINITION, () => {
     // the one thing a reader compares them by. One rule now.
     for (const rule of [".masthead-with-stamps {", ".masthead-with-stamps > :first-child {", ".masthead-with-stamps .stamps {"])
       expect(identity, rule).toContain(rule);
-    expect(identity).toContain("align-items: center");
-    expect(identity).toContain("flex: 0 1 37rem");
-    expect(identity).toContain("margin: 0 auto");
-    expect(identity).toContain("margin: 0 0 0 auto");
+    // Where they place it, centred and in its 37rem column, is measured on the
+    // running page (identity-on-both-screens.test.ts).
     // And both mastheads use it, rather than each stating its own.
-    expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
-    expect(read("src/lib/route-page/route-page.ts")).toContain('<header class="masthead masthead-with-stamps">');
+    expect(read("dist/index.html")).toContain('<header class="masthead-with-stamps">');
+    expect(read("dist/germany/eu-blue-card-general/index.html")).toContain('<header class="masthead masthead-with-stamps">');
     expect(builtStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
   });
 });
@@ -188,42 +178,51 @@ describe(ONE_DEFINITION, () => {
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
 const ONE_SET_OF_ELEMENTS = "the identity has one set of elements too";
 
-const emitters = (dir: string, out: string[] = []): string[] => {
-  for (const name of readdirSync(root(dir))) {
-    const path = `${dir}/${name}`;
-    if (statSync(root(path)).isDirectory()) emitters(path, out);
-    else if (/[.](ts|astro)$/.test(name)) out.push(path);
-  }
-  return out;
-};
+/** How many times `marker` is written in `html`. */
+const countOf = (html: string, marker: string): number => html.split(marker).length - 1;
 
-/**
- * The one exception, named rather than left to be discovered: the social card
- * is a 1,200×630 image rendered by a browser at a fixed size, with its own
- * geometry in pixels (a 224 px mark, a 404 px pair). It is not a page inside
- * the shared stylesheet, and giving it the page's markup would make it the
- * wrong size in a link preview.
- */
-const OWN_GEOMETRY = ["src/lib/social-card.ts"];
+/** The mark inside a pair identity.ts writes. */
+const markIn = (pair: string): string => pair.match(/<span class="mark"[^>]*>[^<]*<\/span>/)![0];
+
+/** The mark as identity.ts writes it: on a page that stays put, and on the interview's live pair. */
+const MARKS = [markIn(stamps("", "")), markIn(stamps("", "", { live: true }))];
+
+/** Every built page, after checking the site's own are among them. */
+function everyBuiltPage(): string[] {
+  const pages = builtPages();
+  expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
+  return pages;
+}
 
 describe(ONE_SET_OF_ELEMENTS, () => {
   it("only identity.ts writes the seal, the mark or the pair", () => {
+    // Every built page shows one pair, and each seal and mark on it is identity.ts's
+    // own markup, letter for letter: a second writer would be a second spelling.
     const offenders: string[] = [];
-    for (const file of emitters("src")) {
-      if (file === "src/lib/identity.ts" || OWN_GEOMETRY.includes(file)) continue;
-      const text = read(file);
-      for (const marker of ['class="seal"', 'class="stamps"', 'class="mark"'])
-        if (text.includes(marker)) offenders.push(`${file}: ${marker}`);
+    for (const page of everyBuiltPage()) {
+      const html = read(page);
+      if (countOf(html, 'class="stamps"') !== 1) offenders.push(`${page}: ${countOf(html, 'class="stamps"')} pairs`);
+      const seals = html.match(/<span class="seal"[^>]*>[^<]*<\/span>/g) ?? [];
+      const everySealIdentitys = seals.length === countOf(html, 'class="seal"') && seals.every((s) => s === seal());
+      if (!everySealIdentitys) offenders.push(`${page}: a seal identity.ts did not write`);
+      const marks = html.match(/<span class="mark"[^>]*>[^<]*<\/span>/g) ?? [];
+      const oneMarkIdentitys = marks.length === 1 && countOf(html, 'class="mark"') === 1 && MARKS.includes(marks[0]!);
+      if (!oneMarkIdentitys) offenders.push(`${page}: a mark identity.ts did not write`);
     }
     expect(offenders, "the identity is being written out a second time").toEqual([]);
   });
 
   it("and only the frame writes the icon links", () => {
-    const offenders: string[] = [];
-    for (const file of emitters("src")) {
-      if (file === "src/lib/frame/head/icon-links.ts") continue;
-      if (read(file).includes('rel="apple-touch-icon"')) offenders.push(file);
-    }
+    // Every built page carries the same four icon links, letter for letter, and no icon link beside them.
+    const iconLinksOf = (page: string): string[] => read(page).match(/<link rel="(icon|apple-touch-icon)"[^>]*>/g) ?? [];
+    const theFrames = iconLinksOf("dist/index.html");
+    expect(theFrames, "precondition: the results page carries the four icon links").toHaveLength(4);
+    const offenders = everyBuiltPage().filter((page) => {
+      const html = read(page);
+      const onlyTheFramesLinks = iconLinksOf(page).join("\n") === theFrames.join("\n")
+        && countOf(html, 'rel="apple-touch-icon"') === 1 && countOf(html, 'rel="icon"') === 3;
+      return !onlyTheFramesLinks;
+    });
     expect(offenders).toEqual([]);
   });
 });

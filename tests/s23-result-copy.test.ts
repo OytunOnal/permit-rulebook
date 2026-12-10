@@ -20,7 +20,7 @@ const textOf = (html: string): string =>
  * s23 — the copy pass (v1.1 gate critique, F1, F3, F4, P1–P6), on the result
  * screen: the job-search sentence, the unlock steps, the Opportunity Card's
  * tally, the Anabin link and Priya's result. The pages' half is
- * `s23-page-copy.test.ts`.
+ * `page-copy.test.ts`.
  *
  * Every case reads a rendered string, because every finding was one: a
  * sentence that contradicted the reader, named what they could not see,
