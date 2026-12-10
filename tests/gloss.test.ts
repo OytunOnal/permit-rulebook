@@ -20,13 +20,9 @@ const ds = dataset as unknown as Dataset;
  * see first. One first use per screen says it in words; after that the short
  * form stands, because a name repeated with its gloss stops being a name.
  *
- * The words changed in s23: "(§ 18d, section 18d)" restated the citation and
- * read as a stutter on whichever heading it landed on (v1.1 gate critique,
- * P1); the gloss then explained the sign — "§ = section" — once per page. And
- * they went in s32's amendment 6 (the human's walk, 2026-09-18): the sign is
- * read as a reader reads it, and carries no explainer anywhere. What a
- * citation still explains, on first use, is the act it names — in its own
- * form, in its own bracket, the number standing once in the citation.
+ * The sign is read as a reader reads it, and carries no explainer anywhere.
+ * What a citation still explains, on first use, is the act it names — in its
+ * own form, in its own bracket, the number standing once in the citation.
  */
 
 /** The words that are gone (amendment 6) — pinned absent, never present. */
@@ -68,8 +64,6 @@ function expectCitationsLeftWhole(): void {
 
 describe("the section sign carries no explainer; the act it names is said once per page", () => {
   it("a citation naming no act is left exactly as written, first use or not", () => {
-    // Amendment 6: "Researcher (§ 18d; § = section)" until the human's walk;
-    // the sign is read as a reader reads it.
     const seen: Glossary = new Set();
     expect(glossed("Researcher (§ 18d)", seen)).toBe("Researcher (§ 18d)");
     expect(glossed("Skilled worker — academic (§ 18b)", seen)).toBe("Skilled worker — academic (§ 18b)");
@@ -110,8 +104,6 @@ describe("the results card carries the sign without an explainer, from the verdi
     // declaration renderer compose them for the reader's record.
     const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + declarationHtml(ds, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
     expect(text, "no German route name reached the card").toContain("§ 18");
-    // The explainer read once per screen from s23 to s32's amendment 6;
-    // the sign is read as a reader reads it now.
     expect(text).not.toContain(RETIRED_EXPLAINER);
     expect(text).not.toMatch(/section [0-9]/);
     expect(text).not.toMatch(/\(§ [0-9]+[a-z]? \(section/);
