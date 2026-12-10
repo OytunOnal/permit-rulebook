@@ -1,5 +1,37 @@
 // @level domain presentation
-import { boundedList, oneLine } from "../../log-wording.mjs";
+import { boundedList, oneLine, sentenceOfError, shortenForLog } from "../../log-wording.mjs";
+
+/**
+ * The problem an asset left behind by the carry's last phase is, worded from
+ * its reason and values (`live-deploy/attested-assets.mjs`'s `LeftBehind`):
+ * what it names, a colon, and why.
+ *
+ * `shortenForLog` on the type for the same reason as on every reference, one
+ * population over: a `content-type` is a string the ORIGIN chose and this
+ * step did not write, bounded by nothing but Node's header limit and reachable
+ * once per asset, twenty times a run. `oneLine` already means it cannot start
+ * a line of its own, so what `shortenForLog` saves is a deploy log somebody can read.
+ *
+ * @param {import("../live-deploy/attested-assets.mjs").LeftBehind} leftBehind
+ */
+export function leftBehindProblemOf(leftBehind) {
+  switch (leftBehind.reason) {
+    case "unanswered": return `${leftBehind.name}: ${leftBehind.why}`;
+    case "status": return `${leftBehind.name}: answered ${leftBehind.status}`;
+    case "type":
+      return `${leftBehind.name}: answered 200 as ${leftBehind.contentType ? shortenForLog(leftBehind.contentType) : "no content type"}`;
+    case "body-unread": return `${leftBehind.name}: its body ${leftBehind.why}`;
+    case "empty-body": return `${leftBehind.name}: answered 200 with an empty body`;
+    case "digest":
+      return `${leftBehind.name}: its ${leftBehind.byteCount} bytes are sha256:${leftBehind.digest},`
+        + ` not the sha256:${leftBehind.recordedDigest} the build that published this page recorded`;
+    case "unwritable": return `${leftBehind.name}: it could not be written — ${sentenceOfError(leftBehind.error)}`;
+    case "over-ceiling":
+      return `${boundedList(leftBehind.names)}: this run had already asked the origin for its ceiling of ${leftBehind.ceiling} assets`;
+    case "over-budget": return `${boundedList(leftBehind.names)}: the run's ${leftBehind.budgetMs} ms budget was spent`;
+    default: throw new Error(`no words for the reason ${leftBehind.reason}`);
+  }
+}
 
 /**
  * What the step says about one run, each line through `oneLine`: what it

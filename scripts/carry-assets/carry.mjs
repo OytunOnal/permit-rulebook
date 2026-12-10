@@ -72,7 +72,8 @@
  * published either way, for the deploy after.
  *
  * Each guard carries its own reason beside itself, where a reader can see the
- * line as well as the claim. When this step ends quiet and when it says the
+ * line as well as the claim; a carried asset's guards return theirs as a
+ * declared reason, worded in `outcome/outcome-lines.mjs`. When this step ends quiet and when it says the
  * window may be open is written where the verdict is computed, in
  * `outcome/outcome-lines.mjs`.
  */
@@ -81,7 +82,7 @@ import { DIGESTS_NAME, digestListOf, readAssetDigests } from "./generation/diges
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
-import { logLinesOf } from "./outcome/outcome-lines.mjs";
+import { leftBehindProblemOf, logLinesOf } from "./outcome/outcome-lines.mjs";
 import { oneLine, sentenceOfError } from "../log-wording.mjs";
 
 // The generation's readers, which their own tests reach through this entry.
@@ -266,7 +267,8 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
   const list = await readLiveDigestsMatchingPage(page, run);
   if (!list.digests) return carryRecordOf({ ...page, problems: [...page.problems, ...list.problems] });
   const carry = await carryAttestedAssets(page, list.digests, run);
-  return carryRecordOf({ ...page, carried: carry.carried, problems: [...page.problems, ...list.problems, ...carry.problems] });
+  const carryProblems = carry.leftBehind.map(leftBehindProblemOf);
+  return carryRecordOf({ ...page, carried: carry.carried, problems: [...page.problems, ...list.problems, ...carryProblems] });
 }
 
 /**

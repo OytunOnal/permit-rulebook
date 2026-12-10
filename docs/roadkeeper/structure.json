@@ -838,11 +838,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/live-deploy/attested-assets.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
@@ -13121,5 +13116,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "58a66cd848a3c802d26146a196c45e8a0ade6900727c09781e82df472d2c5b0d"
+ "digest": "7fa73892251cfbcb970d09308382786e0e6a64f27faeb339dc0b3be2b589da17"
 }
