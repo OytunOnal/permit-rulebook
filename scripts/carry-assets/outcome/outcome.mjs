@@ -21,7 +21,7 @@
  * nothing to check a carried byte against.
  *
  * @typedef {{ kind: "nothing to do" }
- *   | { kind: "could not look", why: string | undefined }
+ *   | { kind: "could not look", why: string | { reason: string } | undefined }
  *   | { kind: "still missing", noReferenceMatched: boolean, lacking: string[], unserved: { reason: string, ref: string }[] }} CarryOutcome
  */
 

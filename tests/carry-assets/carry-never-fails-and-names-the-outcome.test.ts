@@ -180,6 +180,26 @@ describe("the carrier cannot fail the deploy", () => {
  * these cases measure the flow against it.
  */
 describe("the step says which of the three things happened", () => {
+  it("says why it could not read the live page, in its line and in the annotation", async () => {
+    const stopped = liveSiteInMemory({ "/": { status: 503, type: "text/html", body: Buffer.from("down") } });
+    try {
+      const run = await flowRunInProcess(stopped.url, openBuildDirectoryInMemory());
+      expect(run.status, run.out).toBe(0);
+      expect(run.out, run.out).toMatch(/^could not carry the live page \S+: answered 503$/m);
+      expect(annotationsOf(run.out), run.out).toMatch(/still finds its assets: the live page \S+: answered 503$/m);
+    } finally { stopped.close(); }
+  });
+
+  it("names the references past the ceiling it declined unread as one line", async () => {
+    const offHost = Array.from({ length: 25 }, (_, i) => `https://elsewhere.example/_astro/x${i}.css`);
+    const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf(offHost) } });
+    try {
+      const run = await flowRunInProcess(live.url, openBuildDirectoryInMemory());
+      expect(run.status, run.out).toBe(0);
+      expect(run.out, run.out).toContain("could not carry the 5 further reference(s) this page named: each refused unread");
+    } finally { live.close(); }
+  });
+
   it("is quiet only when this build already has everything the live page names", async () => {
     const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
     const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
