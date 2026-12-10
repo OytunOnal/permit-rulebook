@@ -7816,6 +7816,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/site-base.test.ts",
+   "to": "scripts/site-base.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/site-index.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -13390,5 +13395,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c06caa1bfa614a46ca6de293afc5763071848f03e2e482c6008f95ce9512307e"
+ "digest": "35ed64656974ca61d364ce3b5ec234cbe8bcf82270a3c862c95a4f69e44a6b1b"
 }

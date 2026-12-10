@@ -11,15 +11,16 @@
  * saw it come up and timed out after ninety seconds.
  *
  * Returns "" at a domain root and "/permit-rulebook" under a subpath — no
- * trailing slash, so `${base}${path}` is always right.
+ * trailing slash, so `${base}${path}` is always right. A SITE_URL that is no
+ * URL throws, naming it: read as the root, it would drive a site that is not
+ * there.
  */
 export function siteBase(siteUrl = process.env.SITE_URL) {
   if (!siteUrl) return "";
-  try {
-    return new URL(siteUrl).pathname.replace(/[/]+$/, "");
-  } catch {
-    return "";
+  if (!URL.canParse(siteUrl)) {
+    throw new Error(`SITE_URL is not a URL: "${siteUrl}". Set it to the site's full address, such as https://permitrulebook.com/, or unset it.`);
   }
+  return new URL(siteUrl).pathname.replace(/[/]+$/, "");
 }
 
 /** A full URL for a site path, under whatever base is in force. */
