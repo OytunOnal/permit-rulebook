@@ -5594,6 +5594,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/listbox.test.ts",
+   "to": "tests/seeded-random.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/lock-run-refusals.test.ts",
    "to": "scripts/data-lock-run/data-lock-run.mjs",
    "kind": "dependency"
@@ -6321,6 +6326,11 @@
   {
    "from": "tests/reason.test.ts",
    "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reason.test.ts",
+   "to": "tests/seeded-random.ts",
    "kind": "dependency"
   },
   {
@@ -7525,6 +7535,11 @@
   },
   {
    "from": "tests/s5e.test.ts",
+   "to": "tests/seeded-random.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s5e.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -7736,6 +7751,11 @@
   {
    "from": "tests/screen.test.ts",
    "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/screen.test.ts",
+   "to": "tests/seeded-random.ts",
    "kind": "dependency"
   },
   {
@@ -13152,5 +13172,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bdf7ba5458564daf6a1ce5984e97cc2daf739b0c99c393f3c2746f6f85cf7b8a"
+ "digest": "3ceaece7bba5eb20e5c2e09e35745396c02f0b43376b65155ba2d96afcc2f59c"
 }
