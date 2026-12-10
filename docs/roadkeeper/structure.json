@@ -5848,6 +5848,11 @@
   },
   {
    "from": "tests/hand-run-commands.test.ts",
+   "to": "tests/script-run.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hand-run-commands.test.ts",
    "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
@@ -6294,6 +6299,11 @@
   {
    "from": "tests/lock-run-refusals.test.ts",
    "to": "tests/broken-lock.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/lock-run-refusals.test.ts",
+   "to": "tests/script-run.ts",
    "kind": "dependency"
   },
   {
@@ -13773,5 +13783,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "182f5c370b6954ce69966ab7afcf00427a795df4367fcf521aea359a4842392c"
+ "digest": "77fcc2fa05f66230701d242cfd6b4ef4ba3595dc7e2f7e75435ef0073783d5bb"
 }
