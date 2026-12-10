@@ -17,6 +17,7 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { textOf } from "./text-of.js";
 import { footerIn } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { quoteLinesIn } from "./verdict-cards.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
@@ -28,8 +29,7 @@ const pages = routePages(ds);
 
 /** The read dates of the quotes a page prints, in page order. */
 const quoteDatesOf = (html: string): string[] =>
-  [...html.matchAll(/<div class="src">[\s\S]*?<\/div>/g)]
-    .flatMap((m) => [...m[0].matchAll(/datetime="([^"]+)"/g)].map((d) => d[1]));
+  quoteLinesIn(html).flatMap((line) => [...line.html.matchAll(/datetime="([^"]+)"/g)].map((d) => d[1]));
 
 /** The panel a route page opens on: the figure it asks for, and the day it was read. */
 const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";

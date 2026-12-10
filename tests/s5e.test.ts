@@ -6,7 +6,8 @@ import {
   type Dataset, type FieldDef, type Profile, type Route, type RouteResult,
 } from "permit-rulebook-data";
 import {
-  blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, verdictFor, verdictOn, withoutGlosses,
+  blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, quoteLinesIn, verdictFor, verdictOn,
+  withoutGlosses,
 } from "./verdict-cards.js";
 import { OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
 import { routeOf } from "./route-of.js";
@@ -41,9 +42,8 @@ const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat nos
 const readingOf = (card: string): string => blocksIn(card, "caveat ours");
 const sourcesOf = (card: string): string => blocksIn(card, "srcs");
 
-/** The provenance list — the one place an authority's words may appear. */
-const sourceLines = (html: string): string[] =>
-  [...html.matchAll(/<div class="src[^"]*">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+/** The provenance list's quote lines, as markup — the one place an authority's words may appear. */
+const sourceLines = (html: string): string[] => quoteLinesIn(html).map((line) => line.html);
 
 /** Markup with each `<q>` written as the marks the stylesheet draws round it,
  * so a quote line reads as a person reads it (#387). */
@@ -114,7 +114,6 @@ describe("s5e — nothing reaches the screen in quotation marks without provenan
   it("every quote a card prints carries the host it came from and the day it was read", () => {
     for (const { r, html } of generatedCards(1357, 25))
       for (const line of sourceLines(html)) {
-        if (!/["“”]/.test(marksDrawn(line))) continue; // the no-numeric-threshold honesty line
         expect(line, r.route.id).toMatch(/read \d{4}-\d{2}-\d{2}/);
         expect(line.replace(/<[^>]+>/g, ""), r.route.id).toMatch(/·\s*[a-z0-9.-]+\.[a-z]{2,}/);
       }

@@ -8,7 +8,9 @@ import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn, sameNumberNote } 
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NOT_CHECKED_HEADING, NO_OFFICIAL_WORDING_HEADING, WHAT_THIS_ROUTE_ASKS,
 } from "../src/lib/copy/verdict.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, standingOn, verdictOn } from "./verdict-cards.js";
+import {
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn,
+} from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
 import { routeOf } from "./route-of.js";
 
@@ -203,15 +205,15 @@ describe("the source list says which quote applied to this reader", () => {
     // The unsettled one is not marked at all — neither in words, nor by the
     // dimming that says "this one is not yours" without saying it.
     const fundsQuote = funds.op === "gte" ? funds.threshold.quote.slice(0, 30) : "";
-    const rows = html.split(`<div class="src`).slice(1);
+    const rows = quoteLinesIn(html).map((line) => line.html);
     const fundsRow = rows.find((row) => row.includes(fundsQuote))!;
     expect(fundsRow).toBeDefined();
     expect(fundsRow).not.toContain(APPLIES_TO_YOU);
     expect(fundsRow).not.toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(fundsRow.startsWith(`"`), "an undecided row must not be dimmed as ruled out").toBe(true);
+    expect(fundsRow.startsWith(`<div class="src"`), "an undecided row must not be dimmed as ruled out").toBe(true);
     // And the row that WAS ruled out still is, so the check above is not
     // passing because nothing is ever dimmed.
-    expect(rows.find((row) => row.includes(quoteEndingOn("€ 4,357.00")))!.startsWith(" unapplied")).toBe(true);
+    expect(rows.find((row) => row.includes(quoteEndingOn("€ 4,357.00")))!.startsWith(`<div class="src unapplied"`)).toBe(true);
   });
 
   it("a route with a single threshold marks nothing — there is nothing to tell apart", () => {

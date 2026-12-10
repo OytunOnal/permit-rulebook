@@ -9,7 +9,9 @@ import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, verdictFor } from "./verdict-cards.js";
+import {
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, verdictFor, type QuoteLine,
+} from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
 
 const ds = dataset as unknown as Dataset;
@@ -27,22 +29,6 @@ interface Quoted {
   source_url: string;
 }
 
-/** One quote line as the screen draws it: its markup, and the link it carries, if any. */
-interface QuoteLine {
-  html: string;
-  href: string | null;
-  text: string | null;
-}
-
-/** Every line of a block that prints a quote, in order: the line that says a
- * route has no threshold quotes nothing and is left out. */
-function quoteLinesIn(html: string): QuoteLine[] {
-  return [...html.matchAll(/<div class="src(?! nosrc)[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => {
-    const link = /<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(m[0]);
-    return { html: m[0], href: link?.[1] ?? null, text: link?.[2] ?? null };
-  });
-}
-
 /** The quoted sentence a line prints: the longest of `candidates` whose words
  * the line shows, whole or, where a long one is trimmed, on its title. */
 function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
@@ -57,7 +43,7 @@ function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
 function linesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
   return quoteLinesIn(html).flatMap((line) => {
     const { source_url } = quotedOn(line, candidates);
-    const linksItsSource = line.href === escapeAttribute(source_url) && line.text === `${escapeHtml(linkLabelOf(source_url))} &#8599;`;
+    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(linkLabelOf(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
   });
 }

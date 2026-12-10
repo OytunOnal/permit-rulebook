@@ -9,7 +9,9 @@ import {
 } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { routeOf } from "./route-of.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, verdictFor, verdictOn } from "./verdict-cards.js";
+import {
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteLinesIn, verdictFor, verdictOn, type QuoteLine,
+} from "./verdict-cards.js";
 
 /**
  * A card reads each sentence once, and its first quotes are the ones its
@@ -35,29 +37,11 @@ const READERS: [string, Profile][] = [
   ["the Dutch offer on four", DUTCH_OFFER_ON_FOUR], ["the Algerian", ALGERIAN], ["the French qualified offer", FRENCH_QUALIFIED_OFFER],
 ];
 
-/** One quote line a card prints: its markup, the sentence it quotes, whole,
- * as markup, and the page it links to. */
-interface PrintedQuote {
-  html: string;
-  sentence: string;
-  href: string;
-}
-
 /** The quote lines of a card's source list, in order. */
-function printedQuotesOf(card: string): PrintedQuote[] {
-  const sources = blocksIn(card, "srcs");
-  return [...sources.matchAll(/<div class="src(?: (?!nosrc)[^"]*)?"[^>]*>[\s\S]*?<\/div>/g)].map((m) => {
-    const html = m[0];
-    const title = /^<div[^>]*\btitle="([^"]*)"/.exec(html)?.[1];
-    const shown = /<q\b[^>]*>([\s\S]*?)<\/q>/.exec(html)?.[1];
-    const href = /<a\b[^>]*\bhref="([^"]*)"/.exec(html)?.[1];
-    if (shown === undefined || href === undefined) throw new Error(`a quote line with no quote or link: ${html.slice(0, 160)}`);
-    return { html, sentence: title ?? shown, href };
-  });
-}
+const printedQuotesOf = (card: string): QuoteLine[] => quoteLinesIn(blocksIn(card, "srcs"));
 
 /** Each drawn route of every reader, named for a failure. */
-const everyCard = (): { where: string; quotes: PrintedQuote[] }[] =>
+const everyCard = (): { where: string; quotes: QuoteLine[] }[] =>
   READERS.flatMap(([name, answers]) =>
     everyDrawnRouteIn(verdictFor(answers)).map((d) => ({ where: `${name}: ${d.route}`, quotes: printedQuotesOf(d.html) })));
 
