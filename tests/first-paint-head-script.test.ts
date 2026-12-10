@@ -15,15 +15,15 @@ const DATASET = rawDataset as unknown as Dataset;
 
 interface Reader { search?: string; stored?: string | null; throws?: boolean; narrow?: boolean }
 /** What the head script writes on `<html>` for this reader. */
-const written = (o: Reader): Record<string, string> => {
+const runHeadScriptFor = (reader: Reader): Record<string, string> => {
   const dataset: Record<string, string> = {};
   runInNewContext(FIRST_PAINT_SCRIPT, {
     document: { documentElement: { dataset } },
-    location: { search: o.search ?? "" },
+    location: { search: reader.search ?? "" },
     localStorage: {
-      getItem: () => { if (o.throws) throw new Error("blocked"); return o.stored ?? null; },
+      getItem: () => { if (reader.throws) throw new Error("blocked"); return reader.stored ?? null; },
     },
-    matchMedia: () => ({ matches: !o.narrow }),
+    matchMedia: () => ({ matches: !reader.narrow }),
   });
   return dataset;
 };
@@ -44,7 +44,7 @@ const READERS: Record<string, Reader> = Object.fromEntries([
   ["a link and a finished record", { search: "?route=x", stored: finished }],
   ["a blocked store", { throws: true }],
   ["a blocked store and a link", { search: "?country=fr", throws: true }],
-].flatMap(([name, r]) => [[`${name}, wide`, r], [`${name}, narrow`, { ...(r as Reader), narrow: true }]]));
+].flatMap(([name, reader]) => [[`${name}, wide`, reader], [`${name}, narrow`, { ...(reader as Reader), narrow: true }]]));
 
 /** Checks every cover written is a declared one, and taking covers off removes it and nothing else. */
 function expectEveryCoverDeclaredAndTakenOffAlone(): void {
@@ -52,7 +52,7 @@ function expectEveryCoverDeclaredAndTakenOffAlone(): void {
   // so a cover outside it is one no rule hides and no step takes off; a
   // cover left standing drew a card with every child invisible (s20).
   for (const [name, reader] of Object.entries(READERS)) {
-    const dataset = written(reader);
+    const dataset = runHeadScriptFor(reader);
     const cover = dataset.cover;
     if (cover !== undefined) {
       expect(Object.keys(COVERS), `${name}: wrote the cover ${JSON.stringify(cover)}`).toContain(cover);
@@ -75,21 +75,21 @@ function expectEveryCoverDeclaredAndTakenOffAlone(): void {
 function expectOnlyTheOneKeyMarksFinished(): void {
   // The bit is the product's own word, in the product's own place: a truthy
   // value under the same name, or the word under another name, is not it.
-  expect(written({ stored: JSON.stringify({ version: 1, answers: {}, history: [], done: "yes" }) }).cover).toBe("record");
-  expect(written({ stored: JSON.stringify({ version: 1, answers: {}, history: [], finished: true }) }).cover).toBe("record");
+  expect(runHeadScriptFor({ stored: JSON.stringify({ version: 1, answers: {}, history: [], done: "yes" }) }).cover).toBe("record");
+  expect(runHeadScriptFor({ stored: JSON.stringify({ version: 1, answers: {}, history: [], finished: true }) }).cover).toBe("record");
 }
 
 /** Checks a record, finished or not, decides the cover over a link. */
 function expectARecordWinsOverALink(): void {
-  expect(written({ search: "?country=fr", stored: null }).cover).toBe("link");
-  expect(written({ search: "?country=fr", stored: halfDone }).cover).toBe("record");
-  expect(written({ search: "?route=fr-talent-blue-card", stored: finished }).cover).toBe("verdict");
+  expect(runHeadScriptFor({ search: "?country=fr", stored: null }).cover).toBe("link");
+  expect(runHeadScriptFor({ search: "?country=fr", stored: halfDone }).cover).toBe("record");
+  expect(runHeadScriptFor({ search: "?route=fr-talent-blue-card", stored: finished }).cover).toBe("verdict");
 }
 
 /** Checks a store that throws reads as no record, so only a link covers. */
 function expectABlockedStoreIsNoRecord(): void {
-  expect(written({ throws: true }).cover).toBeUndefined();
-  expect(written({ search: "?country=fr", throws: true }).cover).toBe("link");
+  expect(runHeadScriptFor({ throws: true }).cover).toBeUndefined();
+  expect(runHeadScriptFor({ search: "?country=fr", throws: true }).cover).toBe("link");
 }
 
 /** Checks the head writes the answered seed for a record or a link, and not for a fresh visit or a verdict. */
@@ -101,21 +101,21 @@ function expectAnsweredSeedForRecordsAndLinks(): void {
   // decide there. The head cannot know whether a link's code is one the
   // page knows, so the seed is written for every link and the module keeps
   // its word for the first screen.
-  expect(written({ stored: halfDone }).answered).toBe("");
-  expect(written({ search: "?country=fr", stored: null }).answered).toBe("");
-  expect(written({ search: "?country=zz", stored: null }).answered).toBe("");
-  expect(written({ stored: null }).answered).toBeUndefined();
-  expect(written({ stored: finished }).answered).toBeUndefined();
+  expect(runHeadScriptFor({ stored: halfDone }).answered).toBe("");
+  expect(runHeadScriptFor({ search: "?country=fr", stored: null }).answered).toBe("");
+  expect(runHeadScriptFor({ search: "?country=zz", stored: null }).answered).toBe("");
+  expect(runHeadScriptFor({ stored: null }).answered).toBeUndefined();
+  expect(runHeadScriptFor({ stored: finished }).answered).toBeUndefined();
 }
 
 /** Checks the head script names no country code and no route id from the dataset. */
 function expectNoDatasetNameInTheScript(): void {
   // It is inlined into the page, where nothing checks a name against the
   // dataset: the only words it knows are the four readers and the key.
-  for (const c of DATASET.countries)
-    expect(FIRST_PAINT_SCRIPT, c.code).not.toMatch(new RegExp(`\\b${c.code}\\b`, "i"));
-  for (const c of DATASET.countries)
-    for (const r of c.routes) expect(FIRST_PAINT_SCRIPT, r.id).not.toContain(r.id);
+  for (const country of DATASET.countries)
+    expect(FIRST_PAINT_SCRIPT, country.code).not.toMatch(new RegExp(`\\b${country.code}\\b`, "i"));
+  for (const country of DATASET.countries)
+    for (const route of country.routes) expect(FIRST_PAINT_SCRIPT, route.id).not.toContain(route.id);
 }
 
 /**
@@ -134,16 +134,16 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
   });
 
   it("a fresh visit is nobody in particular", () => {
-    expect(written({ stored: null }).cover).toBeUndefined();
+    expect(runHeadScriptFor({ stored: null }).cover).toBeUndefined();
   });
 
   it("a record is a returning reader; a finished one is a reader owed a verdict", () => {
-    expect(written({ stored: halfDone }).cover).toBe("record");
-    expect(written({ stored: finished }).cover).toBe("verdict");
+    expect(runHeadScriptFor({ stored: halfDone }).cover).toBe("record");
+    expect(runHeadScriptFor({ stored: finished }).cover).toBe("verdict");
   });
 
   it("a record from before the bit existed is a returning reader, not a verdict", () => {
-    expect(written({ stored: JSON.stringify({ version: 1, answers: { destination: "fr" }, history: ["destination"] }) }).cover)
+    expect(runHeadScriptFor({ stored: JSON.stringify({ version: 1, answers: { destination: "fr" }, history: ["destination"] }) }).cover)
       .toBe("record");
   });
 
@@ -151,11 +151,11 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
 
   it("a record longer than any the page writes is no record: the head does not parse it (#25)", () => {
     const stored = JSON.stringify({ version: 1, answers: {}, history: [], done: true, pad: "x".repeat(RECORD_MAX_LENGTH) });
-    expect(written({ stored }).cover).toBeUndefined();
+    expect(runHeadScriptFor({ stored }).cover).toBeUndefined();
   });
 
   it("a record that is not JSON is still a record, never a crashed head", () => {
-    expect(written({ stored: "{" }).cover).toBe("record");
+    expect(runHeadScriptFor({ stored: "{" }).cover).toBe("record");
   });
 
   it("a record wins over a link, and a finished one still does", () => expectARecordWinsOverALink());
