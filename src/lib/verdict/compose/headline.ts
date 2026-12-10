@@ -24,7 +24,7 @@ function nearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: 
   if (!named) return "";
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
-  if (money) return shortfallHeadline(printedShortfallOf(screen.ds, money), country);
+  if (money) return shortfallHeadline(printedShortfallOf(screen.dataset, money), country);
   if (named.gap_points) return pointsAwayLine(named.gap_points, country);
   return "";
 }
@@ -37,7 +37,7 @@ function withNearNote(headline: string, note: string): Headline {
 
 /** The written state's words, for the key the layout's headline carries. */
 function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
-  const unscored = unscoredVerdict(screen.ds, writtenStateKey);
+  const unscored = unscoredVerdict(screen.dataset, writtenStateKey);
   return { headline: unscored.headline, unscored };
 }
 

@@ -36,18 +36,18 @@ type ProvenanceEntry = ReturnType<typeof resultProvenance>[number];
 /** What a provenance line is drawn against: the dataset, the route, and
  * whether a choice of amounts on it was settled. */
 interface ProvenanceContext {
-  ds: Dataset;
+  dataset: Dataset;
   route: Route;
   contested: boolean;
 }
 
 /** The period an amount of this route is stated per, said after its quote;
  * nothing where the quote carries no amount. */
-function amountPeriodHtml(ds: Dataset, route: Route, amount: number | undefined): string {
+function amountPeriodHtml(dataset: Dataset, route: Route, amount: number | undefined): string {
   if (amount === undefined) return "";
   // At any depth: NL ICT states its thresholds inside a choice of paths.
   const criterion = route.criteria.flatMap(thresholdsUnder).find((x) => x.threshold.amount === amount);
-  const period = criterion ? periodOf(ds, criterion.field) : undefined;
+  const period = criterion ? periodOf(dataset, criterion.field) : undefined;
   return period ? ` · ${escapeHtml(perPeriod(period))}` : "";
 }
 
@@ -63,7 +63,7 @@ function cardLineOptionsOf(context: ProvenanceContext, entry: ProvenanceEntry, c
   const takesMark = ruledOut || (context.contested && amount !== undefined);
   return {
     amount, label, citation,
-    afterLabelHtml: amountPeriodHtml(context.ds, context.route, amount) + (takesMark ? appliesMarkHtml(applied) : ""),
+    afterLabelHtml: amountPeriodHtml(context.dataset, context.route, amount) + (takesMark ? appliesMarkHtml(applied) : ""),
     lineClass: ruledOut ? "unapplied" : undefined,
   };
 }
@@ -174,7 +174,7 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
  */
 export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: QuotesShownAndDropped): string {
   const { quotesInView, notTaken = new Set() } = shown;
-  const { ds, answers, glossary: seen = new Set() } = screen;
+  const { dataset, answers, glossary: seen = new Set() } = screen;
   const entries = inReadingOrder(dropContainedSentences(
     resultProvenance({ ...r, route: routeAsStated(r.route, notTaken) }, answers)));
   // A lone threshold needs no telling apart from anything, and a losing path
@@ -188,7 +188,7 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
   const lines = linesInView(distinctProvenanceLines(entries, seen, (entry, citation) =>
-    quoteLineHtml(entry.value, cardLineOptionsOf({ ds, route: r.route, contested }, entry, citation))), quotesInView);
+    quoteLineHtml(entry.value, cardLineOptionsOf({ dataset, route: r.route, contested }, entry, citation))), quotesInView);
 
   // The promise on the first screen is that every value shows its quote and
   // its read date. A route that decides nothing on a number has no AMOUNT to

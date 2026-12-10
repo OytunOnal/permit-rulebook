@@ -77,19 +77,19 @@ const namedRulesOf = (results: CriterionResult[]): CriterionResult[] =>
  * met as well, only the path taken is named.
  */
 function otherPathSentences(screen: CardScreen, path: string, results: CriterionResult[]): string[] {
-  const { ds, answers } = screen;
+  const { dataset, answers } = screen;
   const rules = namedRulesOf(results);
   const unmet: UnmetRule[] = rules.filter((cr) => cr.outcome === "fail").map((cr) => {
     const { criterion } = cr;
-    const asks = criterionPhrase(ds, criterion);
-    return "field" in criterion ? { asks, declared: answerLabel(ds, criterion.field, answers[criterion.field]) } : { asks };
+    const asks = criterionPhrase(dataset, criterion);
+    return "field" in criterion ? { asks, declared: answerLabel(dataset, criterion.field, answers[criterion.field]) } : { asks };
   });
   const unknown = rules.flatMap((cr) => {
     const { criterion } = cr;
     if (cr.outcome !== "unknown" || !("field" in criterion)) return [];
     const { field } = criterion;
     const answered = answers[field] !== undefined;  // an unasked question is no answer of "I don't know"
-    return answered ? [otherPathUnknownLine(path, answerLabel(ds, field, answers[field]), subjectOf(ds, field))] : [];
+    return answered ? [otherPathUnknownLine(path, answerLabel(dataset, field, answers[field]), subjectOf(dataset, field))] : [];
   });
   return [...(unmet.length ? [otherPathNeedsLine(path, unmet)] : []), ...unknown];
 }

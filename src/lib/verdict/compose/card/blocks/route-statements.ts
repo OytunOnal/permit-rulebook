@@ -41,14 +41,14 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  * path has decided: a not-yet row, or a page with no reader (#315, ruling 5).
  */
 export function precondHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
-  const { ds, answers, glossary: seen = new Set() } = screen;
+  const { dataset, answers, glossary: seen = new Set() } = screen;
   const statements = binding(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
   // The ones the interview asked, by the field it asked them on, in the order
   // the statements name those fields.
   const asked = new Map<string, RouteStatement[]>();
   const unasked: RouteStatement[] = [];
   for (const s of statements) {
-    const field = askedFieldOf(ds, s, answers);
+    const field = askedFieldOf(dataset, s, answers);
     if (field === null) { unasked.push(s); continue; }
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
@@ -57,7 +57,7 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => proseBlock({
-    cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(ds, field, answers[field]))),
+    cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
     join: " · ",
   })).join("");
@@ -81,18 +81,18 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
  * for a salary no band fits, leaves the condition unchecked, and the heading
  * that says so stays.
  */
-function askedFieldOf(ds: Dataset, s: RouteStatement, answers: Profile): string | null {
+function askedFieldOf(dataset: Dataset, s: RouteStatement, answers: Profile): string | null {
   if (s.field === undefined) return null;
-  return isDeclared(ds, s.field, answers[s.field]) ? s.field : null;
+  return isDeclared(dataset, s.field, answers[s.field]) ? s.field : null;
 }
 
 /** A real answer on the record — not absent, not the "I don't know" option,
  * not the money question's door for a figure no band fits. */
-function isDeclared(ds: Dataset, field: string, value: string | undefined): boolean {
+function isDeclared(dataset: Dataset, field: string, value: string | undefined): boolean {
   if (value === undefined) return false;
-  if (ds.fields.find((f) => f.id === field)?.type === "money_band")
-    return deriveBands(ds, field).some((b) => b.id === value);
-  const option = fieldOptions(ds, field).find((o) => o.value === value);
+  if (dataset.fields.find((f) => f.id === field)?.type === "money_band")
+    return deriveBands(dataset, field).some((b) => b.id === value);
+  const option = fieldOptions(dataset, field).find((o) => o.value === value);
   return option !== undefined && option.is_unknown !== true;
 }
 

@@ -16,7 +16,7 @@ import type { MoneyShortfall } from "./money-shortfall.js";
 
 /** The dataset and the answers given to it: what the layout is reckoned on. */
 export interface AnsweredDataset {
-  ds: Dataset;
+  dataset: Dataset;
   answers: Profile;
 }
 

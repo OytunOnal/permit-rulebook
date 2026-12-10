@@ -48,7 +48,7 @@ export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): s
  * its route did not take (`notTaken`), is not counted (#315, ruling 5).
  */
 export function scopeFor(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
-  const href = url(routePath(countryOf(screen.ds, routeResult.country), routeResult.route));
+  const href = url(routePath(countryOf(screen.dataset, routeResult.country), routeResult.route));
   return scopedHtml(routeAsStated(routeResult.route, notTaken), screen.answers, href);
 }
 
@@ -61,7 +61,7 @@ export interface ResultWithRouteStanding {
 
 /** Each figure gap printed, in the order given. */
 export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
-  gaps.map((gap) => printedFigureGapOf(screen.ds, gap));
+  gaps.map((gap) => printedFigureGapOf(screen.dataset, gap));
 
 /**
  * The points tally, on every card that scores one (s23, F4).
@@ -73,11 +73,11 @@ export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
  * while its unknowns are — so the line is a function of the result, rendered
  * here once, and the two cards cannot differ on it.
  */
-export function pointsLineHtml(ds: Dataset, routeResult: RouteResult): string {
+export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): string {
   const points = routeResult.points;
   if (!points) return "";
   const items = points.items.length
-    ? " · " + points.items.map((item) => `${escapeHtml(shortLabelOf(ds, item.field))} +${item.points}`).join(" · ")
+    ? " · " + points.items.map((item) => `${escapeHtml(shortLabelOf(dataset, item.field))} +${item.points}`).join(" · ")
     : "";
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
@@ -105,9 +105,9 @@ export function pointsLineHtml(ds: Dataset, routeResult: RouteResult): string {
  * (#158). Any route the label names is said in full (#159).
  */
 export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string {
-  const { ds, glossary: seen = new Set() } = screen;
+  const { dataset, glossary: seen = new Set() } = screen;
   const links = routeStanding.liveUnknowns
-    .map((field) => learnLinkOf(ds, field))
+    .map((field) => learnLinkOf(dataset, field))
     .filter((link): link is { label: string; url: string } => !!link);
   if (!links.length) return "";
   return `<div class="learn">${escapeHtml(FIND_OUT_YOURSELF)} ${links

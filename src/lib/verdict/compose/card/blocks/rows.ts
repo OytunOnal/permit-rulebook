@@ -32,9 +32,9 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
  * is the route the reader came from.
  */
 export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
-  const { ds, answers, glossary } = screen;
+  const { dataset, answers, glossary } = screen;
   const { result: routeResult, routeStanding } = route;
-  const short = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(ds, routeResult, answers)}`;
+  const short = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(dataset, routeResult, answers)}`;
   return `
         <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
           <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
@@ -47,8 +47,8 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
             ${carveOutHtml(screen, routeResult.route)}
             ${caveatHtml(screen, routeResult.route)}
             ${readingHtml(routeResult.route, glossary)}
-            ${pointsLineHtml(ds, routeResult)}
-            ${failDetailHtml(ds, routeResult, answers)}
+            ${pointsLineHtml(dataset, routeResult)}
+            ${failDetailHtml(dataset, routeResult, answers)}
             ${learnBoxHtml(screen, routeStanding)}
             <div class="foot">${provenanceHtml(screen, routeResult, { quotesInView: "every" })}</div>
           </div>

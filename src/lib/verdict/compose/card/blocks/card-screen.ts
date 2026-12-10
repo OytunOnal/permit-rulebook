@@ -8,7 +8,7 @@ import type { Glossary } from "../../../../gloss.js";
  * already explained. A block drawn without a memory is a screen of its own.
  */
 export interface CardScreen {
-  ds: Dataset;
+  dataset: Dataset;
   answers: Profile;
   glossary?: Glossary;
 }

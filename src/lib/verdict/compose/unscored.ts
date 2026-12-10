@@ -28,8 +28,8 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 const quotedHref = (quoted: NonNullable<NotScoredMark["quoted"]>): string => url(routePath(quoted.country, quoted.route));
 
 /** The situation option's `short`, the words a sentence reads it in. */
-const situationPhrase = (ds: Dataset, value: string): string => {
-  const option = fieldOptions(ds, SITUATION_FIELD).find((x) => x.value === value);
+const situationPhrase = (dataset: Dataset, value: string): string => {
+  const option = fieldOptions(dataset, SITUATION_FIELD).find((x) => x.value === value);
   return option ? phraseOfAnswer(option) : value;
 };
 
@@ -52,8 +52,8 @@ export interface UnscoredTally {
   html: string;
 }
 
-export function unscoredTally(ds: Dataset, mark: NotScoredMark, situation: string): UnscoredTally {
-  const text = unscoredTallyLine(mark.country, situationPhrase(ds, situation), mark.quoted?.route.name);
+export function unscoredTally(dataset: Dataset, mark: NotScoredMark, situation: string): UnscoredTally {
+  const text = unscoredTallyLine(mark.country, situationPhrase(dataset, situation), mark.quoted?.route.name);
   const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
@@ -91,13 +91,13 @@ export interface UnscoredVerdict {
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.
  */
-export function unscoredVerdict(ds: Dataset, keyed: WrittenStateKey): UnscoredVerdict {
+export function unscoredVerdict(dataset: Dataset, keyed: WrittenStateKey): UnscoredVerdict {
   const { key, named, mark, situation } = keyed;
-  const asked = situationsAsked(ds).get(key) ?? new Set<string>();
-  const steps = joinOr(fieldOptions(ds, SITUATION_FIELD)
+  const asked = situationsAsked(dataset).get(key) ?? new Set<string>();
+  const steps = joinOr(fieldOptions(dataset, SITUATION_FIELD)
     .filter((o) => asked.has(o.value) && !o.is_fallback && !o.is_unknown)
     .map(phraseOfAnswer));
-  const phrase = situationPhrase(ds, situation);
+  const phrase = situationPhrase(dataset, situation);
   const opening = possessiveAtStartOf(key.toUpperCase());
   const rest = named ? unscoredNamedRestLine(opening, steps) : unscoredRestLine(steps);
   return {

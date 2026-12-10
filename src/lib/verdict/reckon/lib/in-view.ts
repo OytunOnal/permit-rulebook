@@ -30,13 +30,13 @@ export interface ResultsInView {
 /** The destination answer that asks about every country at once. */
 export const EVERY_COUNTRY_ANSWER = "all";
 
-export function resultsInViewOf(ds: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
+export function resultsInViewOf(dataset: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
   const dest = answers[DESTINATION_FIELD];
   const everyCountry = dest === undefined || dest === EVERY_COUNTRY_ANSWER;
-  const visible = everyCountry ? ds.countries : ds.countries.filter((c) => c.code.toLowerCase() === dest);
+  const visible = everyCountry ? dataset.countries : dataset.countries.filter((c) => c.code.toLowerCase() === dest);
   const codes = new Set(visible.map((c) => c.code));
-  const scored = scopedFirst(evaluate(ds, answers).filter((r) => codes.has(r.country)), cameFrom);
-  const applicable = notices(ds, answers);
+  const scored = scopedFirst(evaluate(dataset, answers).filter((r) => codes.has(r.country)), cameFrom);
+  const applicable = notices(dataset, answers);
   return {
     visible,
     results: scored.filter((r) => !isClosed(r)),
