@@ -9499,6 +9499,11 @@
     "exported": true
    },
    {
+    "name": "wordForCount",
+    "kind": "fn",
+    "exported": true
+   },
+   {
     "name": "short",
     "kind": "fn",
     "exported": true
@@ -13093,5 +13098,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c203d41bdff6f77954be3453d324db7256c18016999b6eabce663b25a64d5ac8"
+ "digest": "bfca3675b68847437889e2d283200aeae4fdf1db8853a993bf72582152b1fb30"
 }

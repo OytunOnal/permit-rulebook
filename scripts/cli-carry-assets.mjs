@@ -1,5 +1,5 @@
 // @level presentation
-import { boundedList, oneLine } from "./log-wording.mjs";
+import { boundedList, oneLine, wordForCount } from "./log-wording.mjs";
 
 /**
  * What the step says about one run, each line through `oneLine`: what it
@@ -50,13 +50,14 @@ function verdictLinesOf(outcome) {
   if (lacking.length) {
     lines.push(oneLine(
       `::warning::the live page references ${boundedList(lacking)}, which this build does not have`
-      + ` — a reader holding that page asks for ${lacking.length === 1 ? "it" : "them"} and gets a 404`,
+      + ` — a reader holding that page asks for ${wordForCount(lacking.length, "it", "them")} and gets a 404`,
     ));
   }
   if (unserved.length) {
+    const count = unserved.length;
     lines.push(oneLine(
-      `::warning::the live page references ${boundedList(unserved)}, which ${unserved.length === 1 ? "does" : "do"} not resolve to this deploy's assets`
-      + ` — a reader holding that page asks for ${unserved.length === 1 ? "that URL" : "those URLs"} and gets a 404, and this step does not carry ${unserved.length === 1 ? "it" : "them"}`,
+      `::warning::the live page references ${boundedList(unserved)}, which ${wordForCount(count, "does", "do")} not resolve to this deploy's assets`
+      + ` — a reader holding that page asks for ${wordForCount(count, "that URL", "those URLs")} and gets a 404, and this step does not carry ${wordForCount(count, "it", "them")}`,
     ));
   }
   return lines;

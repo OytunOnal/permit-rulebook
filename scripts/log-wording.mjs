@@ -16,6 +16,9 @@
  */
 export const boundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
 
+/** `one` when `count` is 1, else `many`: the word a line uses for what it names. */
+export const wordForCount = (count, one, many) => (count === 1 ? one : many);
+
 /**
  * As much of a string the carry did not write as a log line can afford. A page
  * may name a reference of any length at all, and an origin may answer with a
