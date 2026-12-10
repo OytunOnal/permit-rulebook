@@ -7835,7 +7835,17 @@
   },
   {
    "from": "tests/site-index.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
    "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
+   "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
@@ -7881,6 +7891,11 @@
   {
    "from": "tests/site-index.test.ts",
    "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
+   "to": "tokens.css",
    "kind": "dependency"
   },
   {
@@ -13152,5 +13167,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "442db14e9f0cb5eb847e54fd8b39e0cf9ec33b19d2ff8ffd4fd5961ae206eb89"
+ "digest": "63261744527d8f5eb006172565c0ad655e1a7fb55d44956b5c1122ae494045c6"
 }

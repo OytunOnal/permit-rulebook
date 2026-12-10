@@ -13,6 +13,12 @@ import { skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { interviewPage } from "../src/lib/interview-page.js";
+import { ABBREVIATIONS } from "../src/lib/gloss.js";
+import {
+  CLOSED_HEADING, NOTHING_OPEN_HEADLINE, OPEN_HEADING, RULES_MET, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL,
+  UNSETTLED_HEADING, WOULD_BE_MET,
+} from "../src/lib/copy/verdict.js";
+import TOKENS from "../tokens.css?raw";
 
 /**
  * The site can be indexed and browsed: the sitemap, the crawl directive, the
@@ -28,6 +34,16 @@ const ds = dataset as unknown as Dataset;
 const routes = routePages(ds);
 const countries = countryPages(ds);
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
+
+/** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
+const VERDICT_WORDS = [
+  STATUS_LABEL.met, STATUS_LABEL.hold, RULES_MET, OPEN_HEADING, UNSETTLED_HEADING, SHORT_ON_A_FIGURE_HEADING,
+  CLOSED_HEADING, NOTHING_OPEN_HEADLINE, WOULD_BE_MET,
+];
+
+/** The colours a verdict is painted in, each token's name and value as the stylesheet declares them. */
+const VERDICT_COLOURS = [...TOKENS.matchAll(/(--color-(?:met|near)[a-z-]*):\s*(#[0-9a-f]{6})/gi)]
+  .map((m) => [m[1]!, m[2]!.toLowerCase()] as const);
 
 /** Every href a page ships, in the order it ships them. */
 const hrefsOf = (html: string): string[] =>
@@ -189,21 +205,17 @@ function expectRouteCrumbsLinkTheirCountry(): void {
  * rules; it has no answers behind it, so it has nothing to rule with.
  */
 function expectCountryPagesNeverRule(): void {
-  const forbidden = [
-    "criteria met", "criteria are met", "within reach", "not yet", "you qualify",
-    "you may qualify", "you do not qualify", "you are eligible", "you are not eligible",
-    "looks open", "looks closed", "your eligibility", "you appear to meet", "short by",
-    "met ·", "you are short",
-  ];
-  const modelling = ["modelled", "modeled", "modelling", "criterion", "criteria", "field id", "pipeline"];
+  expect(VERDICT_COLOURS.map(([name]) => name)).toEqual(expect.arrayContaining(["--color-met", "--color-near"]));
   for (const page of countries) {
     const said = `${textOf(page.html)} ${page.title} ${page.description}`.toLowerCase();
-    for (const word of [...forbidden, ...modelling])
-      expect(said, `${page.path}: "${word}"`).not.toContain(word);
-    // And no verdict colour is painted into the body.
-    const body = page.html.slice(page.html.indexOf("</style>"));
-    for (const hex of ["#2e5b3f", "#8a5a19", "#e4efe7", "#f4ecd8"])
-      expect(body.toLowerCase(), `${page.path}: ${hex}`).not.toContain(hex);
+    for (const words of VERDICT_WORDS)
+      expect(said, `${page.path}: "${words}"`).not.toContain(words.toLowerCase());
+    // And no verdict colour is painted into the body, by its value or its token.
+    const body = page.html.slice(page.html.indexOf("</style>")).toLowerCase();
+    for (const [name, value] of VERDICT_COLOURS) {
+      expect(body, `${page.path}: ${value}`).not.toContain(value);
+      expect(body, `${page.path}: var(${name})`).not.toContain(`var(${name})`);
+    }
   }
 }
 
@@ -313,12 +325,17 @@ describe("the site can be crawled and browsed", () => {
  */
 describe("a country page prints the section sign bare", () => {
   it("carries the German route names with their citations and no explainer", () => {
-    const germany = countries.find((p) => p.path === "/germany")!;
-    const text = textOf(germany.html);
-    expect(text).toContain("§ 18");
-    expect(text).not.toContain("§ = section");
-    expect(text).not.toMatch(/sections? [0-9]/);
-    for (const page of countries) expect(textOf(page.html), page.path).not.toContain("= section");
+    // What may close a citation's bracket: nothing, or the gloss list's words
+    // for an act it names.
+    const bracketEnds = [")", ...ABBREVIATIONS.map(([token, words]) => `; ${token} = ${words})`)];
+    const citing = countryAddresses(ds).flatMap((address) =>
+      address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
+    expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
+    for (const { address, route } of citing) {
+      const text = textOf(countryPage(ds, address).html);
+      const cited = route.name.slice(0, route.name.lastIndexOf(")"));
+      expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
+    }
   });
 });
 
@@ -346,9 +363,9 @@ describe("every address the site publishes is the address it serves", () => {
         // And the page it serves names itself by the same address.
         const html = await res.text();
         const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
-        if (canonical) expect(canonical, `${path}: canonical`).toBe(loc);
+        expect(canonical, `${path}: canonical`).toBe(loc);
         const og = /<meta property="og:url" content="([^"]*)"/.exec(html)?.[1];
-        if (og) expect(og, `${path}: og:url`).toBe(loc);
+        expect(og, `${path}: og:url`).toBe(loc);
       }
     } finally {
       server.close();
