@@ -5265,6 +5265,11 @@
   },
   {
    "from": "tests/indexnow.test.ts",
+   "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ef5e85b6000b4001e3a9f346344f0c5042db77b922d5e7d3d4e516204a2debf6"
+ "digest": "7323d2d5c72cf593c3ae0a3f322cdc9c2361196474d6ec1311368587610872f1"
 }
