@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { dist, withSite, skipReason } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import type { Screen } from "../scripts/browser/browser.mjs";
+import { DESK, PHONE, walkSite, type Screen } from "../scripts/browser/browser.mjs";
 
 /**
  * The site's header is one object, drawn by identity.css on every page, and
  * it holds on a machine with none of our fonts.
  */
-
-/**
- * The interview painted the shared header a second way: three page-local rules
- * (`header`, `.wordmark`, `.wordmark .seal`) with their own sizes, so the same
- * header was a different object on the two halves of the product (Standards
- * review, 2026-09-08). identity.css owns it; this measures that it does.
- */
-const { DESK, PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 
 const notMeasured = skipReason();
 
@@ -25,8 +17,8 @@ function readHeaderBoxInPage(): string {
   const mark = document.querySelector(".site-head .wordmark")!;
   const seal = document.querySelector(".site-head .seal")!;
   const measureBox = (el: Element) => {
-    const r = el.getBoundingClientRect();
-    return { height: Math.round(r.height), width: Math.round(r.width) };
+    const rect = el.getBoundingClientRect();
+    return { height: Math.round(rect.height), width: Math.round(rect.width) };
   };
   const font = getComputedStyle(mark);
   return JSON.stringify({
@@ -40,8 +32,8 @@ const HEADER_BOX = `(${readHeaderBoxInPage})()`;
 
 /** In the page: the wordmark's left edge and top, from the page's own top-left corner, as JSON. */
 function readMarkPlaceInPage(): string {
-  const r = document.querySelector(".site-head .wordmark")!.getBoundingClientRect();
-  return JSON.stringify({ left: Math.round(r.left + scrollX), top: Math.round(r.top + scrollY) });
+  const rect = document.querySelector(".site-head .wordmark")!.getBoundingClientRect();
+  return JSON.stringify({ left: Math.round(rect.left + scrollX), top: Math.round(rect.top + scrollY) });
 }
 /** The wordmark's left edge and top, read in the page. */
 const MARK_PLACE = `(${readMarkPlaceInPage})()`;
@@ -74,6 +66,12 @@ async function wordmarkPlacesAt(screen: Screen): Promise<{ interview: MarkPlace;
   return returned;
 }
 
+/**
+ * The interview painted the shared header a second way: three page-local rules
+ * (`header`, `.wordmark`, `.wordmark .seal`) with their own sizes, so the same
+ * header was a different object on the two halves of the product (Standards
+ * review, 2026-09-08). identity.css owns it; this measures that it does.
+ */
 describe.skipIf(notMeasured !== null)("the header is one object, measured", () => {
   it("the same box, wordmark and seal on the interview and on a route page", async () => {
     const seen = await withSite(async ({ page, url }) => {
@@ -92,10 +90,10 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
     // the type and the rule. The box's width is the column's, and identity.css
     // draws the one column every page sits in, so it is compared too.
     const owned = (box: unknown) => {
-      const b = box as { head: { height: number; width: number }; mark: unknown; seal: unknown;
+      const header = box as { head: { height: number; width: number }; mark: unknown; seal: unknown;
         family: string; size: string; weight: string; rule: string };
-      return JSON.stringify({ height: b.head.height, width: b.head.width, mark: b.mark, seal: b.seal,
-        family: b.family, size: b.size, weight: b.weight, rule: b.rule });
+      return JSON.stringify({ height: header.head.height, width: header.head.width, mark: header.mark,
+        seal: header.seal, family: header.family, size: header.size, weight: header.weight, rule: header.rule });
     };
     const reference = owned(seen.route);
     for (const [name, box] of Object.entries(seen))

@@ -5813,11 +5813,6 @@
   },
   {
    "from": "tests/header.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/header.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -13713,5 +13708,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7adb4ff239e3ac03e655aea161a91f4651642f0cef3130f7e3f76c08ae62defc"
+ "digest": "fec2b8a9f4221c708be4af2757542d95cf65a410b5b37e6c22a906510cac1cc6"
 }
