@@ -40,7 +40,7 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  * card's route did not take (`notTaken`), and stays as written wherever no
  * path has decided: a not-yet row, or a page with no reader (#315, ruling 5).
  */
-export function precondHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
+export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
   const { dataset, answers, glossary: seen } = screen;
   const statements = binding(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
   // The ones the interview asked, by the field it asked them on, in the order
@@ -53,11 +53,11 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
   return proseBlock({
-    cls: "precond", heading: NOT_CHECKED_HEADING,
+    className: "precond", heading: NOT_CHECKED_HEADING,
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => proseBlock({
-    cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
+    className: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
     join: " · ",
   })).join("");
@@ -125,7 +125,7 @@ const binding = (route: Route, answers: Profile): RouteStatement[] =>
 export function carveOutHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
   return proseBlock({
-    cls: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
+    className: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
     items: routeStatements(route).flatMap((s) => {
       const except = carveOutFor(s, answers);
       return except ? [escapeHtml(glossed(except.text, seen))] : [];
@@ -156,7 +156,7 @@ export function scopedHtml(route: Route, answers: Profile, href: string): string
 /** A prose block's class, heading and items, and the separator its items are
  * joined by: a space unless it names its own. */
 interface ProseBlock {
-  cls: string;
+  className: string;
   heading: string;
   items: string[];
   join?: string;
@@ -171,9 +171,9 @@ interface ProseBlock {
  * are. Parameterising it puts those three claims side by side in one place.
  */
 function proseBlock(block: ProseBlock): string {
-  const { cls, heading, items, join = " " } = block;
+  const { className, heading, items, join = " " } = block;
   if (!items.length) return "";
-  return `<div class="${escapeAttribute(cls)}"><b>${heading}</b> ${items.join(join)}</div>`;
+  return `<div class="${escapeAttribute(className)}"><b>${heading}</b> ${items.join(join)}</div>`;
 }
 
 /**
@@ -188,7 +188,7 @@ function proseBlock(block: ProseBlock): string {
 function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
   return proseBlock({
-    cls: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
+    className: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
     items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossed(s.text, seen))),
   });
 }
@@ -211,7 +211,7 @@ function unsourcedSaid(s: RouteStatement): string {
 function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
   return proseBlock({
-    cls: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
+    className: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
     items: binding(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
       .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
@@ -243,7 +243,7 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
  */
 export function readingHtml(route: Route, seen: Glossary): string {
   return proseBlock({
-    cls: "caveat ours", heading: OUR_READING_HEADING,
+    className: "caveat ours", heading: OUR_READING_HEADING,
     items: routeReadings(route).map((r) => escapeHtml(glossed(r.text, seen))),
   });
 }

@@ -7,7 +7,7 @@ import {
 import type { VerdictScreen } from "./card-screen.js";
 import { provenanceHtml } from "./provenance.js";
 import { failDetailHtml, firstReasonHtml } from "./reason-lines.js";
-import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
+import { carveOutHtml, caveatHtml, preconditionsHtml, readingHtml } from "./route-statements.js";
 import { figureGapSentence } from "../../../../copy/verdict.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
@@ -43,7 +43,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
             ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossed(routeResult.route.summary, glossary))}</p>` : ""}
             ${scopeFor(screen, routeResult)}
             ${authorityRoutePageLinkHtml(routeResult.route)}
-            ${precondHtml(screen, routeResult.route)}
+            ${preconditionsHtml(screen, routeResult.route)}
             ${carveOutHtml(screen, routeResult.route)}
             ${caveatHtml(screen, routeResult.route)}
             ${readingHtml(routeResult.route, glossary)}

@@ -18,7 +18,7 @@ function bandStandsSaid(stands: BandAgainstThreshold, gapSaid: (gap: number) => 
 /** One scale and one rounding for everything on the bar. */
 interface RailScale {
   /** Where an amount sits, as a left offset. */
-  at(v: number): string;
+  at(amount: number): string;
   /** How wide the stretch between two amounts is. */
   span(from: number, to: number): string;
 }
@@ -33,9 +33,9 @@ interface RailScale {
  */
 function railScale(amounts: number[], band: Band): RailScale {
   const edges = band.min !== undefined && band.max !== undefined ? [band.min, band.max] : [];
-  const lo = Math.min(...amounts, ...edges) * 0.94;
-  const hi = Math.max(...amounts, ...edges) * 1.04;
-  const at = (v: number): string => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100)).toFixed(2)}%`;
+  const low = Math.min(...amounts, ...edges) * 0.94;
+  const high = Math.max(...amounts, ...edges) * 1.04;
+  const at = (amount: number): string => `${Math.max(0, Math.min(100, ((amount - low) / (high - low)) * 100)).toFixed(2)}%`;
   const span = (from: number, to: number): string =>
     `${(Number.parseFloat(at(to)) - Number.parseFloat(at(from))).toFixed(2)}%`;
   return { at, span };
