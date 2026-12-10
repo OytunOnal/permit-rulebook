@@ -8895,11 +8895,6 @@
     "exported": false
    },
    {
-    "name": "SUBCOMMAND_NAMES",
-    "kind": "const",
-    "exported": true
-   },
-   {
     "name": "isProcessScript",
     "kind": "fn",
     "exported": false
@@ -13616,5 +13611,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1bc8c8c33fa57eb24db4ccf858dc275f943029c7cfe0f9b6983a62a41f3a7722"
+ "digest": "cc103f11b17553e9d7d7c5ded6788c06a23f7fb5fe1079d89d21a0ca9a97cf53"
 }

@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromePath } from "../scripts/browser/browser.mjs";
 import { dataClonePath, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
-import { reasonWordsOf, SUBCOMMAND_NAMES } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } from "./throwaway-folder.js";
@@ -157,13 +157,19 @@ describe("the lock's run entry refuses a subcommand it does not name", () => {
   // The entry data:pin and data:check both run, without their subcommand.
   const entry = () => scriptArgumentsOf("data:pin")[0]!;
 
-  /** A refusal's run asserted: a non-zero exit, and every subcommand the entry knows named as a word of what it printed. */
+  /**
+   * The subcommands the entry is run with: `package.json`'s `data:pin` and
+   * `data:check`, and the run lines of `.github/workflows/pages.yml`'s
+   * data-commit, build, pin and report steps.
+   */
+  const subcommandNames = ["pin", "check", "choose-commit", "read-built-commit", "pin-built", "read-locked-commit"];
+
+  /** A refusal's run asserted: a non-zero exit, and every subcommand the entry is run with named as a word of what it printed. */
   function expectRefusalNamingEverySubcommand(run: CommandRun): void {
     expect(run.status, run.out).not.toBe(0);
-    expect(SUBCOMMAND_NAMES.length, "the entry declares no subcommand").toBeGreaterThan(0);
     // A subcommand's name may hold a hyphen (`choose-commit`), so a word may too.
     const printedWords = run.out.split(/[^\w-]+/);
-    for (const name of SUBCOMMAND_NAMES) expect(printedWords, `the refusal does not name ${name}: ${run.out}`).toContain(name);
+    for (const name of subcommandNames) expect(printedWords, `the refusal does not name ${name}: ${run.out}`).toContain(name);
   }
 
   it("with no arguments at all: exits non-zero, names every subcommand, writes no lock", async () => {
