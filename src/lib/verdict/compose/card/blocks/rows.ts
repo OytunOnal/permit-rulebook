@@ -1,0 +1,83 @@
+// @level presentation
+import { closedBy, type RouteResult } from "permit-rulebook-data";
+import {
+  cameFromMark, cameFromNote, learnBoxHtml, pointsLineHtml, printedFigureGapsOf, routeName, scopeFor,
+  type ResultWithRouteStanding,
+} from "./card-parts.js";
+import type { VerdictScreen } from "./card-screen.js";
+import { provenanceHtml } from "./provenance.js";
+import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
+import { figureGapSentence } from "../../../../copy/verdict.js";
+import { type Glossary, glossed } from "../../../../gloss.js";
+import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
+import { esc, failDetailHtml, whyHtml } from "../../../../reason.js";
+import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
+
+/**
+ * The gap a not-yet row gives before its unknown, where its misses are a
+ * figure gap and a live unknown: in the card's words, and the row stays under
+ * "Not yet", since the unknown may already meet the route (ruling 10 on #187).
+ */
+function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): string {
+  if (!routeStanding.liveUnknowns.length) return "";
+  const gaps = printedFigureGapsOf(screen, routeStanding.figureGaps);
+  return gaps.length ? `${esc(gaps.map(figureGapSentence).join(" "))} ` : "";
+}
+
+/**
+ * A not-yet route, as a row that unfolds. It opens by itself where its
+ * standing says: only where an unknown still binds — a row opened on a dead
+ * route promises an answer that cannot change it (critique #4) — or where it
+ * is the route the reader came from.
+ */
+export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
+  const { ds, answers, glossary } = screen;
+  const { result: r, routeStanding } = route;
+  const short = `${gapFirstHtml(screen, routeStanding)}${whyHtml(ds, r, answers).split(". ")[0].replace(/\.$/, "")}`;
+  return `
+        <details class="route-hold"${cameFromMark(screen, r)}${routeStanding.rowOpens ? " open" : ""}>
+          <summary><span class="country">${esc(r.country)}</span><span class="hold-name">${esc(routeName(screen, r))}</span><span class="hold-why">${short}</span></summary>
+          <div class="hold-body">
+            ${cameFromNote(screen, r)}
+            ${r.route.summary ? `<p class="why">${esc(glossed(r.route.summary, glossary))}</p>` : ""}
+            ${scopeFor(screen, r)}
+            ${authorityRoutePageLinkHtml(r.route)}
+            ${precondHtml(screen, r.route)}
+            ${carveOutHtml(screen, r.route)}
+            ${caveatHtml(screen, r.route)}
+            ${readingHtml(r.route, glossary)}
+            ${pointsLineHtml(ds, r)}
+            ${failDetailHtml(ds, r, answers)}
+            ${learnBoxHtml(screen, routeStanding)}
+            <div class="foot">${provenanceHtml(screen, r, { quotesInView: "every" })}</div>
+          </div>
+        </details>`;
+}
+
+/**
+ * A route the authority closes to this reader's passport.
+ *
+ * It is not a verdict the rules computed and it is not a shortfall, so it gets
+ * neither a card nor a "not yet" row: "not yet" invites a reader back with a
+ * better salary, and this permit will never be theirs however the rest of the
+ * interview goes. What the row owes them is the two things the product exists
+ * for — what the authority decided, and the sentence it decided it in.
+ *
+ * The words are the dataset's. A closure is the one criterion whose reason
+ * cannot be composed from the answers it names, so it carries its own sentence
+ * and this prints it (s8).
+ */
+export function closedRowHtml(r: RouteResult, seen: Glossary = new Set()): string {
+  const closures = closedBy(r);
+  if (!closures.length) return "";
+  return `
+        <article class="closed">
+          <h3><span class="country">${esc(r.country)}</span> ${esc(r.route.name)}</h3>
+          ${authorityRoutePageLinkHtml(r.route)}
+          ${closures.map((cr) => {
+    const c = cr.criterion;
+    if (c.op !== "not-in") return "";
+    return `<p class="why">${esc(glossed(c.text, seen))}</p>${quoteLineHtml(c.source, { trimLong: true }, seen)}`;
+  }).join("")}
+        </article>`;
+}

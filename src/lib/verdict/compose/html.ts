@@ -13,10 +13,10 @@ import { esc, escAttr } from "../../reason.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
 import type { NotScoredMark } from "../../situations.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
+import type { VerdictScreen } from "./card/cards.js";
 import { drawnRoutesHtml, drawnStepCard, type DrawnCards } from "./drawn-cards.js";
 import { notYetItemsHtml } from "./not-yet.js";
 import { stepsAnchorOf } from "./steps-line.js";
-import type { VerdictScreen } from "./types.js";
 import { unscoredTally } from "./unscored.js";
 import type {
   ArrangedLine, ComparedLayout, CountrySection, JobOfferLine, Strip, Tally, VerdictGroup, VerdictLayout,
