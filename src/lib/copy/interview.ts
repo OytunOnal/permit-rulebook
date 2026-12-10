@@ -31,12 +31,9 @@ export const placeAsksMoreClause = (place: string, asks: number): string =>
 /**
  * What a reader without JavaScript is owed.
  *
- * Until s10 the interview's box shipped empty and a reader with script turned
- * off saw nothing at all — a blank page that said nothing about why. The
- * question is in the HTML now, which is better and still not enough: they can
- * read it and cannot answer it. So the page says so, in one line, under the
- * question. One clause and no more: where the answers go is the masthead's
- * sentence, and saying it twice is not saying it better (Spec review, s10).
+ * The question is in the HTML, so they can read it but cannot answer it; the
+ * page says so in one line under the question. One clause and no more: where
+ * the answers go is the masthead's sentence.
  */
 export const NO_SCRIPT_LINE = "This question needs JavaScript to answer.";
 
@@ -44,16 +41,10 @@ export const NO_SCRIPT_LINE = "This question needs JavaScript to answer.";
  * What stands in the box until the module has a screen to draw, for a reader
  * whose screen is not the one the build painted.
  *
- * s10 put question one in the HTML and the page stopped moving. On a return
- * visit it was also WRONG for a moment: the reader was shown a question they
- * had already answered, every time they came back, until the module swapped it
- * for their own screen. The human saw it on the walk and named it — "the
- * question box fills a tick late" — and the line this product is built on is
- * that nothing untrue is ever on the screen. A placeholder that asks an
- * answered question is untrue (human, 2026-09-15).
- *
- * So the box says what is actually happening instead. The sentence is the
- * human's own, and it is true only where there are answers to bring back.
+ * On a return visit the built question one would ask a question the reader
+ * has already answered, and nothing untrue is ever on the screen. So the box
+ * says what is happening instead, true only where there are answers to bring
+ * back.
  */
 export const RETURNING_LINE = "Your answers are on this device — bringing them back.";
 
@@ -64,7 +55,7 @@ export const RETURNING_LINE = "Your answers are on this device — bringing them
  * for them too — their link has already answered it. This one is neutral and
  * true either way. It names no country: what the link scoped the interview to
  * is the dataset's word, and the script that chooses this line is inlined
- * where nothing checks a country name against the dataset (s10).
+ * where nothing checks a country name against the dataset.
  */
 export const LINK_ARRIVAL_LINE = "Setting up your questions.";
 
@@ -73,9 +64,8 @@ export const LINK_ARRIVAL_LINE = "Setting up your questions.";
  * device, over the question or the verdict, once the module has their screen.
  *
  * The stand-in above says the answers are coming back; this is the line that
- * says they came. Without it a returning visitor landed on "question 3 of up
- * to 8" and read a second visit as a broken first question — the only clue
- * was the folded ledger under the card (v1.1 gate critique, F5). It counts
+ * says they came, so a second visit does not read as a broken first question.
+ * It counts
  * what was kept, in the ledger's own number, and the control that follows it
  * is the ledger's own "Start over", moved into the line rather than copied.
  */
@@ -155,12 +145,10 @@ export const justRecordedLineHtml = (labelHtml: string, answerHtml: string): str
 
 /**
  * The mark under a situation answer no route the checker asks about in the
- * chosen country takes (s19).
+ * chosen country takes.
  *
- * A researcher with a French hosting agreement was offered the answer, took
- * it, and read "Nothing open on these answers" two taps later — for a route
- * that was merely absent, said nowhere on the site (v1.1 gate critique, B1).
- * The mark says so before the answer is picked. The option stays a button: a
+ * Without it, such an answer leads to "Nothing open on these answers" for a
+ * route that is merely not checked. The mark says so before the answer is picked. The option stays a button: a
  * reader may still want to see what the rest need.
  *
  * Both names are the data package's — the country's phrase within a sentence,
@@ -172,15 +160,13 @@ export const justRecordedLineHtml = (labelHtml: string, answerHtml: string): str
 export const notCheckedLine = (country: string): string => `Not checked for ${country} yet.`;
 export const READ_IT_HERE = "read it here";
 /** What is said of the quoted route, after its name — here and on the
- * four-country result's line (s21): one clause, so the two cannot drift. */
+ * four-country result's line: one clause, so the two cannot drift. */
 export const IS_QUOTED_NOT_CHECKED = "is quoted, not checked";
 export const notCheckedQuotedLine = (country: string, routeName: string): string =>
   `Not checked for ${country} yet — ${routeName} ${IS_QUOTED_NOT_CHECKED}: ${READ_IT_HERE}.`;
 
 /**
- * The interview's counter (s23, P6). "of up to 24" under "A few quick
- * questions." was the one contradiction on the first screen for four runs
- * (v1.1 gate critique, P6): the denominator moves with every answer, and
+ * The interview's counter. The denominator moves with every answer, and
  * "about" is the honest word for a number that moves.
  */
 export const questionCounter = (n: number, about: number): string => `Question ${n} of about ${about}`;
@@ -230,11 +216,11 @@ export const NOTE_APPLIES_HINT = "a note applies to this passport";
 /**
  * The question screens' masthead (`lib/interview-screen/`): the standing tagline and
  * the promise, before anything has been compared. Present tense throughout,
- * and in the passive (human, 2026-09-16): the claim — a comparison by code,
- * not a judgement by a person — without "Code" as a sentence's subject.
+ * and in the passive: the claim — a comparison by code, not a judgement by a
+ * person — without "Code" as a sentence's subject.
  *
  * `<em>`, not `<b>`, in the headline: this is the standing tagline, and it is
- * a line of its own under the question (human, 2026-09-08). `<b>` stays for
+ * a line of its own under the question. `<b>` stays for
  * the inline emphasis a result headline puts on a number, which must not
  * break the line.
  */

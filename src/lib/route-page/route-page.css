@@ -26,7 +26,7 @@
 .rule ul.paths { margin: var(--space-1) 0 0; padding-left: 1.1rem; }
 
 /* Threshold rail. The labels never sit on the track: positioned labels
-   overlapped by 51-65 px at every common phone width (critique B1). The ticks
+   overlap by 51-65 px at every common phone width. The ticks
    are the picture; the list under them is the text, and a list cannot collide. */
 .rail { position: relative; height: var(--rail-h); background: var(--rail-track); margin: var(--space-4) 0 var(--space-3); }
 .rail .tick { position: absolute; top: -4px; width: 1px; height: calc(var(--rail-h) + 8px); background: var(--rail-tick); }
@@ -42,26 +42,24 @@
 .asks ul { margin: 0; padding-left: 1.1rem; }
 .asks p { margin: var(--space-2) 0 0; }
 
-/* Ink on the soft tint: the label was --color-hold on --color-hold-soft, 3.68:1
-   at 11 px — the most consequential line on the page was its least legible. */
+/* Ink on the soft tint: --color-hold on --color-hold-soft is 3.68:1 at 11 px,
+   too faint for the most consequential line on the page. */
 .precond, .reading { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--color-hold); background: var(--color-hold-soft); }
 /* Direct children only. A quote nested inside one of these blocks carries the
-   read-date emphasis in its own <b>, and a descendant selector turned that date
-   into an uppercase, letter-spaced label (seen on spain/intra-company-transfer
-   once preconditions started carrying their quotes). */
+   read-date emphasis in its own <b>, and a descendant selector would turn that
+   date into an uppercase, letter-spaced label. */
 .precond > b, .reading > b, .asks > b { font: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); display: block; margin-bottom: var(--space-1); }
 .precond ul, .reading ul { margin: 0; padding-left: 1.1rem; }
 .precond li, .reading li { margin-bottom: var(--space-2); }
 .precond .src, .reading .src { border-top: none; padding-top: var(--space-1); margin-top: var(--space-1); }
-/* s7: who a condition does not bind, under the condition itself — indented so
+/* Who a condition does not bind, under the condition itself — indented so
    the eye reads it as a qualification of the line above, never as a rule of
    its own. No verdict colour here either: the page rules on nobody. */
 .except { margin: var(--space-2) 0 0 var(--space-3); padding-left: var(--space-3); border-left: 2px dashed var(--color-line); }
 .except > b { font: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); }
 
 /* Not .asks: that class is the "what the checker asks" block three sections
-   down, and this page has been bitten by a class collision twice already
-   (.country vs .country-sec, .tick vs .rail-tick). */
+   down, and a shared class name would style both. */
 .answer-figure { margin: 0; font: 600 1.5rem var(--font-mono); line-height: 1.35; color: var(--color-ink); }
 .answer-figure b { font-weight: 600; }
 .answer-label { font: var(--text-source); color: var(--color-muted); }

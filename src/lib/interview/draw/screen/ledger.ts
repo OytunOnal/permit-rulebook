@@ -41,11 +41,10 @@ export function renderDeclaration(surface: DrawingSurface, step: InterviewStep, 
   restart.hidden = currentField !== null;
   // The fact the count states, as a state the stylesheet reads: on a phone
   // the ledger line stands above the question and the result once it holds
-  // something (amendments 6–7). The pre-paint script seeds it for a reader
-  // whose answers are on the device or in the link, and the first screen
-  // keeps that seed: a link this page cannot read brings no answer, and
-  // moving the line after the module lands is the shift s10 forbids. A
-  // gesture (Start over) takes it down.
+  // something. The pre-paint script seeds it for a reader whose answers are
+  // on the device or in the link, and the first screen keeps that seed: a link
+  // this page cannot read brings no answer, and moving the line after the
+  // module lands would shift the layout. A gesture (Start over) takes it down.
   if (asked.length > 0) root.dataset.answered = "";
   else if (step.meeting !== "untouched") delete root.dataset.answered;
 }
@@ -65,8 +64,8 @@ export function lendRestartToResumedLine(surface: DrawingSurface): void {
 
 /**
  * The ledger is a fixed panel on a wide screen and a one-line disclosure on a
- * phone, where it would push the question below the fold (product-critique
- * v0.7, F8). Wide is always open, its summary no control. Narrow starts
+ * phone, where it would push the question below the fold. Wide is always
+ * open, its summary no control. Narrow starts
  * folded, and once the reader opens or closes it, that stands.
  */
 export function foldLedgerByWidth(surface: DrawingSurface): void {
@@ -77,7 +76,7 @@ export function foldLedgerByWidth(surface: DrawingSurface): void {
     if (!chosen || wide.matches) decl.open = wide.matches;
     // The stylesheet folded the panel before the first paint on the seed the
     // pre-paint script wrote; the seed comes down in the task that makes the
-    // real decision, so nothing is painted between the two (s10).
+    // real decision, so nothing is painted between the two.
     delete root.dataset.narrow;
   };
   decl.addEventListener("toggle", () => { if (!wide.matches) chosen = true; });

@@ -7,11 +7,8 @@ import { countryAddresses, routeAddresses } from "./slug.js";
 /**
  * What this site offers a crawler — generated from the dataset, never listed.
  *
- * `/sitemap.xml` and `/robots.txt` both answered 404 on the live host
- * (product critique B2, 2026-09-08), on a product whose second distribution
- * channel is named in its own one-pager as "SEO long tail (micro-pages
- * generated automatically from the rules)". Twenty-three generated pages, no
- * entry point, no crawl directive, no index.
+ * Search is one of the product's distribution channels, and generated pages
+ * with no sitemap and no crawl directive have no entry point for a crawler.
  *
  * Every path here is derived from the same dataset the pages are built from, so
  * a route added tomorrow is in the sitemap tomorrow and a sitemap naming a page
@@ -76,8 +73,7 @@ export function sitemapEntries(dataset: Dataset, state: WatchState = watchState)
  * A URL going inside an element. A slug is lower-case letters and hyphens today
  * and `absolute()` is built from `SITE_URL`, so nothing here carries an
  * ampersand — but a sitemap that becomes invalid XML is dropped silently by
- * every crawler that reads it, and "nothing carries one today" is the reason to
- * escape rather than the reason not to (Standards review, 2026-09-08).
+ * every crawler that reads it, so it escapes anyway.
  */
 export const escXml = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")

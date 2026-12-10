@@ -9,29 +9,24 @@ import {
 } from "./copy/not-found.js";
 import { CHECK_YOUR_OWN_SITUATION, TAGLINE } from "./copy/frame.js";
 import { url, watchState } from "./site.js";
-// One set of elements for the identity the shared CSS places (2026-09-08).
+// One set of elements for the identity the shared CSS places.
 import { rulesRead } from "./identity.js";
 
 /**
  * The page a wrong address lands on.
  *
- * The isolated product critique of 2026-09-08 (B4) requested
- * `/nope-not-here` from the live host and got a body titled "Page not found ·
- * GitHub Pages": another company's branding, no masthead, no way back. A
- * mistyped URL, a shared link that lost a character, a route whose slug
- * changed — all of them ended on someone else's error page, on a domain whose
- * whole promise is that it says where every sentence came from.
+ * Without it a mistyped URL, a shared link that lost a character or a route
+ * whose slug changed ends on GitHub Pages' own error page: another company's
+ * branding, no masthead, no way back.
  *
  * GitHub Pages serves `/404.html` for any unknown path when the site carries
  * one, so this is that file, in the product's own design: the masthead with the
  * identity pair, one sentence, and the two ways on — the interview, and the
  * four countries. Nothing else; a person who is lost needs a door, not a page.
  *
- * The second door's heading is the sentence the reader sees. It was a hidden
- * h2 over a bold paragraph that opened with the same words — read twice by a
- * screen reader, seen once — so the bold sentence is the h2 now, drawn as the
- * sentence was (`.cta-text`, in the shared sheet), and the section is labelled
- * by it (v1.1 gate critique, P8 — s27).
+ * The second door's heading is the sentence the reader sees, drawn as a
+ * sentence (`.cta-text`, in the shared sheet), and the section is labelled by
+ * it, so a screen reader reads it once, as it is seen.
  *
  * The pair is drawn by `identity.css`, reached through the route page's own
  * stylesheet. This module states none of its geometry, for the reason

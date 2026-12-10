@@ -34,7 +34,7 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  * is a Precondition that carries its quote, and it belongs in exactly the same
  * sentence: the reader is being told what else they must satisfy, not where
  * the dataset keeps it. The kind is `precondition`, the glossary's word;
- * "condition" is on Criterion's Avoid list (review 2026-09-07).
+ * "condition" is on Criterion's Avoid list.
  *
  * A precondition linked to a path (`path`) drops where that path is one the
  * card's route did not take (`notTaken`), and stays as written wherever no
@@ -65,14 +65,14 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
 
 /**
  * The field the interview asked this precondition on, or null where it asked
- * none (s19, F8; the key since s32).
+ * none.
  *
  * A precondition statement names the question whose answer covers it —
  * `field`, a curator's decision typed in the dataset — and the authority's
  * sentence is never read for it: two statements share a sentence with a
  * criterion by containment and would be decided wrongly by it — the German
  * ICT card's six months with the company wraps the situation gate's own
- * quote, and a tenure is not what the situation question asks (s32). The
+ * quote, and a tenure is not what the situation question asks. The
  * Spanish researcher card's hosting agreement is the case it serves: its
  * field is the situation, and the reader's research answer IS the
  * declaration.
@@ -100,15 +100,13 @@ function isDeclared(dataset: Dataset, field: string, value: string | undefined):
  * The statements this reader is actually told about.
  *
  * A condition the authority itself sets aside for the passport they named is
- * not one of the conditions stated to them — the product asked which passport
- * a reader would apply with and then listed the recognised-sponsor rule to a
- * Turkish reader the IND exempts from it (human walk on the live site, s7).
- * Every block below reads this rather than the raw array, so a carve-out
+ * not one of the conditions stated to them: the IND's recognised-sponsor rule
+ * is not listed to a Turkish reader it exempts. Every block below reads this rather than the raw array, so a carve-out
  * cannot be honoured on one heading and forgotten on the next.
  */
 // No default for `answers`: a call site that forgets the reader would render
-// every condition to everyone, which is the defect s7 exists to end
-// (Standards review, 2026-09-10). A page with no reader passes {} and says so.
+// every condition to everyone, carve-outs ignored. A page with no reader
+// passes {} and says so.
 const binding = (route: Route, answers: Profile): RouteStatement[] =>
   routeStatements(route).filter((s) => bindsReader(s, answers));
 
@@ -120,7 +118,7 @@ const binding = (route: Route, answers: Profile): RouteStatement[] =>
  * every quote on a card goes — the source list below. Never under "Also
  * required": the whole point of the sentence is that it is not required, and
  * the heading that means "you must also do this" would say the opposite of
- * what the IND says (s7).
+ * what the IND says.
  */
 export function carveOutHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen } = screen;
@@ -140,13 +138,13 @@ export function carveOutHtml(screen: CardScreen, route: Route): string {
  *
  * It lives here rather than in the template for the reason the blocks above
  * do: the count is the reader's, and a line that still counted a condition
- * this reader is exempt from would be counting a sentence the card no longer
- * shows (s7). `href` comes from the caller, which builds the route's address
+ * this reader is exempt from would be counting a sentence the card does not
+ * show. `href` comes from the caller, which builds the route's address
  * for the site's base.
  */
 export function scopedHtml(route: Route, answers: Profile, href: string): string {
   // The scope line stands alone; the door is a line of its own under it, not
-  // a third item after a separator (s27, point 8). Its look is a link about
+  // a third item after a separator. Its look is a link about
   // the route's, shared with the link to the authority's route page (#401,
   // ruling 7).
   return `<div class="scoped">${escapeHtml(scopeLine(route, { reader: "answered", profile: answers }))}<a class="door route-link" href="${
@@ -163,12 +161,10 @@ interface ProseBlock {
 }
 
 /**
- * One block of dataset prose under one heading. The three blocks below were
- * three structural copies of the same six lines, differing only in which
- * sentences they select, what class they carry and what the heading claims
- * about who said them (review 2026-09-07) — and the heading is the only part
- * that matters, because it is the part that tells the reader whose words these
- * are. Parameterising it puts those three claims side by side in one place.
+ * One block of dataset prose under one heading. The blocks differ only in
+ * which sentences they select, what class they carry and what the heading
+ * claims about who said them — and the heading tells the reader whose words
+ * these are, so those claims stand side by side in one place.
  */
 function proseBlock(block: ProseBlock): string {
   const { cls, heading, items, join = " " } = block;
@@ -182,7 +178,7 @@ function proseBlock(block: ProseBlock): string {
  * cannot answer for is not handed a flat answer the source qualifies. Some of
  * these say the reader may qualify for LESS; under a heading that means "you
  * must also do this" that reads as one more bar to clear, which is why they
- * are here and not there (human catch 2026-09-07). The quote behind each one
+ * are here and not there. The quote behind each one
  * is in the card's source list, like every other value.
  */
 function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
@@ -220,9 +216,8 @@ function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
 
 /**
  * Every caveat of a card, each under the heading its provenance earns. One
- * call, because which blocks a card shows is a rendering decision and the page
- * was making it — gluing the two together at the call site, which is exactly
- * what the seam above exists to stop (review 2026-09-07).
+ * call, because which blocks a card shows is a rendering decision, kept out
+ * of the page's call site.
  */
 export function caveatHtml(screen: CardScreen, route: Route): string {
   return sourcedCaveatHtml(screen, route) + unsourcedCaveatHtml(screen, route);
@@ -237,9 +232,9 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
  * It is the only text on a card that may carry quotation marks with no source
  * beside it, because being a reading IS the attribution — which is exactly why
  * it may never appear in the quote list or under a heading that says an
- * authority spoke (s5e). Readings are their own construct, read through
+ * authority spoke. Readings are their own construct, read through
  * `routeReadings`, so there is one accessor and no filter over statements to
- * keep in step across two repositories (review 2026-09-07).
+ * keep in step across two repositories.
  */
 export function readingHtml(route: Route, seen: Glossary): string {
   return proseBlock({

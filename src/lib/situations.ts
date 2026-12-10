@@ -5,13 +5,11 @@ import {
 } from "permit-rulebook-data";
 
 /**
- * A situation no scored route in the chosen country takes (s19).
+ * A situation no scored route in the chosen country takes.
  *
  * France's five scored routes gate on an offer or a transfer; none takes a
- * hosting agreement; the interview offered it anyway, and the reader who took
- * it was shown a rejection for a route that was merely absent (v1.1 gate
- * critique, B1). The fact was derivable and nothing derived it. This module
- * does: which answers to the situation question a destination's scored
+ * hosting agreement, and a reader who picks it must not be shown a rejection
+ * for a route that is merely absent. Which answers to the situation question a destination's scored
  * routes accept comes from the engine (`situationsAsked`, the same gates every
  * verdict reads), and the quoted route that would have asked comes from the
  * one field a quoted route may carry for it (`situations`). No list typed.
@@ -20,20 +18,20 @@ import {
  * under it nothing is marked, because every situation has a scored route
  * somewhere. The fallback answer is never marked either — "None of these yet"
  * is every country's not-yet path, and the not-yet list with its unlocking
- * steps is that answer's written state already (s3b). The mark is for a
+ * steps is that answer's written state already. The mark is for a
  * situation a reader HAS that no scored route in that country takes.
  *
  * The reader who answered "all" is asked which country their offer, transfer
  * or agreement is in, and that question's options are the four one-country
  * destination answers. So the same set answers for it, keyed the other way
  * round — the situation is on the record, the option is the country — and
- * the same mark is drawn under France there (s21, v1.1 gate critique N1).
+ * the same mark is drawn under France there.
  */
 export interface WrittenStateMark {
   /** The country's phrase within a sentence, the data package's. */
   country: string;
   /** The quoted route that carries this situation, when one does, and its
-   * country; the page that draws the mark builds its address (ruling 19). */
+   * country; the page that draws the mark builds its address. */
   quoted?: { country: Country; route: Route };
 }
 
@@ -63,7 +61,7 @@ export function writtenStateMarkFor(ds: Dataset, destination: string | undefined
 /**
  * The third answer `situationsAsked` never walks: which country the offer,
  * transfer or agreement is in. Asked on the four-country path only, after the
- * situation, and answered with the same codes the destination is (s21).
+ * situation, and answered with the same codes the destination is.
  */
 export const SITUATION_COUNTRY_FIELD = "situation_country";
 

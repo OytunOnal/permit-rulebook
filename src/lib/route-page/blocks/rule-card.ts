@@ -7,7 +7,7 @@ import {
 import type { PrintedCard, RuleCardKind } from "../../dataset-facts/reckon-dataset-facts.js";
 import { type Glossary, glossed } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
-// pages cannot describe the same sentence differently (2026-09-08).
+// pages cannot describe the same sentence differently.
 import { glossedLearnLinkText, quoteLineHtml } from "../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
@@ -38,14 +38,13 @@ export interface RulePage {
  * What a rule is called on the page. A threshold is named by the fact it
  * measures — the field's own noun, from the dataset — and everything else by
  * what it asks for, which is the phrase the engine builds for a verdict line.
- * Neither is ever a field id: the page holds no id-to-label map of its own,
- * which is how "Not met: situation" once shipped on 22 of 23 cards.
+ * Neither is ever a field id: the page holds no id-to-label map of its own.
  */
 function ruleHeading(dataset: Dataset, card: PrintedCard): string {
   const { criterion, kind } = card;
   // A rule that turns on a number is named by the fact it measures, whether it
   // states one amount or a choice of them; naming a two-amount rule by its own
-  // phrase produced a heading two lines long carrying both figures.
+  // phrase gives a heading two lines long carrying both figures.
   if (kind.name === "threshold") return capitalise(shortLabelOf(dataset, kind.thresholdCriterion.field));
   // Named by who it shuts out, said as the answer they gave: "Algeria" is a
   // country and "an Algerian passport" is the thing this rule reads.
@@ -59,7 +58,7 @@ function ruleHeading(dataset: Dataset, card: PrintedCard): string {
 // Each kind under its own label. A not-for card is the opposite claim from
 // the for card beside it: one says who the permit is for, the other who the
 // authority does not open it to. Reading them under one label would make the
-// page say the second is a condition the reader could meet (s8).
+// page say the second is a condition the reader could meet.
 const KIND_LABELS: Record<RuleCardKind["name"], string> = {
   threshold: THRESHOLD_KIND, points: POINTS_KIND, for: FOR_KIND, "not-for": NOT_FOR_KIND, condition: CONDITION_KIND,
 };
@@ -71,7 +70,7 @@ function rulePlain(dataset: Dataset, card: PrintedCard): string {
     case "not-for":
       // The dataset's own sentence, and only it. A not-for card is the one
       // whose plain line cannot be composed from the answers it names —
-      // composing it produces "This route asks for Algeria" (s8).
+      // composing it produces "This route asks for Algeria".
       return escapeHtml(kind.text);
     case "threshold": {
       // The fact the number measures comes from the field, not from a guess at
@@ -111,8 +110,8 @@ function plainHtml(dataset: Dataset, card: PrintedCard): string {
  * What the interview actually asks, for a rule that has no quote to show.
  *
  * A card reading "This route asks for a job offer." under a heading reading
- * "A job offer" tells a stranger nothing she did not read one line above
- * (Standards review, 2026-09-07). Where the dataset carries no source for a
+ * "A job offer" tells a stranger nothing she did not read one line above.
+ * Where the dataset carries no source for a
  * condition, the honest thing left to say is what the checker will ask her and
  * where she can go and find the answer out — both of which the dataset holds.
  */

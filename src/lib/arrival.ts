@@ -29,7 +29,7 @@ interface RouteArrival {
  * country's own link instead — but a hand-typed or stale `?route=` would put
  * the route's name in the interview's opening sentence and sort it first in
  * results it can never appear in: the screen would promise a verdict on the one
- * route the whole page said it would never reach (s9).
+ * route the whole page said it would never reach.
  */
 function arrivalFrom(dataset: Dataset, search: string): RouteArrival | null {
   const id = new URLSearchParams(search).get("route");
@@ -52,12 +52,9 @@ function findRouteById(dataset: Dataset, id: string): RouteArrival | null {
  * about.
  *
  * An arrival that names a country IS a declaration: the reader is standing on
- * that country's page and pressed its own button. The old rule — a link is
- * never louder than an answer — left a returning reader who pressed "Check
- * yours — France" looking at her German verdicts with the word France nowhere
- * on the screen (isolated v1-gate critique, 2026-09-08, B2). A stale answer is
- * not louder than the question the reader is asking now; it is moved, and
- * the screen says so.
+ * that country's page and pressed its own button. A stale answer is not
+ * louder than the question the reader is asking now; it is moved, and the
+ * screen says so.
  */
 function destinationAnswerOf(country: Country): string {
   return country.code.toLowerCase();
@@ -79,7 +76,7 @@ export function sortArrivalRouteFirst<T extends { route: { id: string } }>(rows:
  * The country index's one call to action is `/?country=<code>`, and it does the
  * lesser half of what a route link does: the destination goes on the record, so
  * the interview starts where the reader already is, and nothing sorts first
- * because no route was named (human, 2026-09-08).
+ * because no route was named.
  *
  * A code the dataset does not have is ignored, for the reason a stale route id
  * is: a stranger with an old link gets the ordinary interview, not an error.
@@ -144,10 +141,8 @@ export interface RecordOnArrival {
  *
  * `kept` and `asks` are the two facts the reader needs: which of their answers
  * survived the move, and how many questions this country still has for them.
- * Both are read off the record as it stands AFTER the move — the line used to
- * be built from the answers that were dropped, and told a reader arriving in
- * France that five German questions were coming back when what actually
- * followed were two French ones (Spec review, 2026-09-08).
+ * Both are read off the record as it stands AFTER the move: the dropped
+ * answers say nothing about what the new country will ask.
  */
 function arrivalPlan(
   dataset: Dataset, record: RecordOnArrival, destination: string,
@@ -155,9 +150,8 @@ function arrivalPlan(
   const { answers, order } = record;
   const changed = answers[DESTINATION_FIELD] !== destination;
   // An arrival that changes nothing changes nothing: a reader already here
-  // keeps the record exactly as they left it, replay included (Spec review,
-  // 2026-09-08 — and a plan that tidied a record nobody asked to tidy would
-  // be a silent edit).
+  // keeps the record exactly as they left it, replay included: tidying a
+  // record nobody asked to tidy would be a silent edit.
   if (!changed)
     return {
       answers, order: [...order], changed,
@@ -212,7 +206,7 @@ export interface Arrival {
  * The country it names replaces the destination on the record and everything
  * else the reader told us is kept while the new country still asks it,
  * because a reader standing on France's page pressing France's own button is
- * asking about France — whatever they asked yesterday (B2). A route it names
+ * asking about France, whatever they asked yesterday. A route it names
  * sorts first whether or not the record moved.
  */
 export function arrivalOf(dataset: Dataset, search: string, record: RecordOnArrival): Arrival {

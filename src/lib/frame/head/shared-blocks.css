@@ -6,9 +6,8 @@
 .cta { margin: var(--space-5) 0 0; padding: var(--space-4); background: var(--color-card); border: var(--rule-soft); display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .cta p { margin: 0; }
 /* The 404's second door: its heading is the bold opening sentence and the rest
-   of the paragraph runs on after it, on the same line, as the one paragraph
-   it used to be — so the heading a screen reader lands on is the sentence a
-   sighted reader sees, once (s27). */
+   of the paragraph runs on after it, on the same line, so the heading a
+   screen reader lands on is the sentence a sighted reader sees, once. */
 .cta .cta-text h2, .cta .cta-text p { display: inline; font: inherit; margin: 0; }
 .cta .cta-text h2 { font-weight: 700; }
 .cta a.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: var(--tap-min); line-height: 1.3; padding: .55rem var(--space-4); background: var(--color-ink); color: var(--color-bg); text-decoration: none; font: 700 .95rem var(--font-sans); }
@@ -22,7 +21,7 @@
 
 /* ---- the answer ---- */
 /* The number a search visitor came for, in the first screen: quiet furniture,
-   loud number (isolated v1-gate critique 2026-09-08, F1). */
+   loud number. */
 .answer { margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-card); border-bottom: var(--rule-soft); }
 .answer .label { margin: 0 0 var(--space-1); }
 
@@ -42,7 +41,7 @@ footer .health a { display: inline-flex; align-items: center; min-height: var(--
 
 @media (--narrow) {
   /* On a phone the button leads its own section: the sentence about privacy
-     is worth reading, and worth reading second (2026-09-08). */
+     is worth reading, and worth reading second. */
   .cta { flex-direction: column; align-items: stretch; }
   .cta a.btn { order: -1; text-align: center; }
 }

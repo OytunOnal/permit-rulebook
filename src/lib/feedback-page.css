@@ -15,15 +15,12 @@
    page's own recipe (a.tap), so the line stays one line tall. */
 .door .own { margin: var(--space-2) 0 0; font-size: .88rem; color: var(--color-muted); }
 .door .own a { color: var(--color-ink); }
-/* What the mail will carry, said before the click — the reason the critique
-   called this door honest (2026-09-16). It is mono because it is a template,
-   and it breaks where its own separators are. */
+/* What the mail will carry, said before the click. It is mono because it is a
+   template, and it breaks where its own separators are. */
 .door .tmpl { display: block; margin-top: var(--space-2); font: var(--text-source); color: var(--color-muted); }
 /* The fallback for a desktop whose mailto: opens nothing: the address itself,
    on a line of its own, as a button that copies itself — the text and a copy
-   glyph beside it, and nothing else visible (the human's walk, 2026-09-16: as
-   a link it opened nothing there; a bordered "Copy" beside it was far too
-   loud; a small "Copy" word was the wrong thing to tap. Tap the address.).
+   glyph beside it, and nothing else visible: the address is what a reader taps.
    The button is text-like, in the address's own register, and the tap floor
    stays invisibly: the route page's a.tap recipe — the box is 44 px tall and
    the margin gives back what the box added, so the line box stays 1.6em. */

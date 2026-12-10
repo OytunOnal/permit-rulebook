@@ -21,23 +21,17 @@ export { EXIT_IDS, isLongList, writtenStateMarkHtml, type QuestionExits, type Qu
 /**
  * The interview's question screen, rendered — the one copy of that markup.
  *
- * It lived inside `index.astro`'s module and nowhere else, so the page shipped
- * `<main id="main"></main>` empty and the first question appeared only once
- * 220 KB of script had arrived. On a phone the HTML paints first: the reader
- * met an empty box, and then the declaration panel and the footer moved down
- * to make room for a question. The counter put CLS poor for 23% of samples,
- * naming `#app` and the footer (Cloudflare, read 2026-09-10).
- *
- * So the build draws the first screen from here and the module draws every
- * screen after it from here, and the two cannot drift: there is no second copy
- * of the markup to drift from. The module's first render finds the screen it
- * would have drawn already on the page and leaves it alone (s10, 2026-09-15).
+ * The build draws the first screen from here, so a phone paints the question
+ * with the HTML rather than moving the panel and the footer down once the
+ * script arrives; the module draws every screen after it from here, and the
+ * two cannot drift. The module's first render finds the screen it would have
+ * drawn already on the page and leaves it alone.
  */
 
 /**
  * A question screen's masthead: the standing tagline, and the promise — the
  * long form until the interview is under way, the short one after. It claims
- * no comparison: nothing has been compared yet (B4).
+ * no comparison: nothing has been compared yet.
  */
 export const questionMastheadOf = (screen: Extract<Screen, { kind: "question" }>): Masthead =>
   ({ headline: INTRO_HEADLINE, subline: screen.started ? SHORT_SUBLINE : INTRO_SUBLINE });
@@ -63,10 +57,10 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
 /**
  * The learn line: where the answer is a thing a person can look up, the way to
  * look it up belongs at the question, not three screens later on a result card
- * that already assumed an answer (isolated v1-gate critique, 2026-09-08, F13).
+ * that already assumed an answer.
  * It is the dataset's own link — the same one the card and the route page
- * show — and its label is glossed like the rest of the card's words (#151,
- * ruling 8), followed by what the page is where it is not the authority's
+ * show — and its label is glossed like the rest of the card's words (#151),
+ * followed by what the page is where it is not the authority's
  * (#158). Any route it names is said in full (#159). Nothing where the field
  * has no link.
  */
@@ -108,15 +102,13 @@ export interface InterviewProgress {
  *
  * Rows in the order they were asked; the pending row appends last. Answered
  * rows are edit points: clicking one resumes the interview at that question,
- * keeping everything before it (a full reset destroyed every answer — human
- * catch, golden G3). The listeners that make them so stay with the page; what
- * lives here is the markup, so the build can draw the same panel the module
- * would have drawn.
+ * keeping everything before it. The listeners that make them so stay with the
+ * page; what lives here is the markup, so the build can draw the same panel
+ * the module would have drawn.
  *
- * The pen is tied to the answer's last word by a space that cannot break: a
- * long answer in the desktop sidebar wrapped, and the pen alone went to the
- * second line — "University degree ⏎ ✎" at 1280 (v1.1 gate critique, P8 —
- * s27). Now the last word goes with it or neither moves.
+ * The pen is tied to the answer's last word by a space that cannot break, so
+ * a long answer that wraps in the desktop sidebar never leaves the pen alone
+ * on the second line.
  *
  * A row's answer is looked up among the options its question offers, so every
  * answer a reader can pick draws an answered row with its pencil: a money
@@ -152,7 +144,7 @@ export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): str
  * the one the build painted.
  *
  * Both are painted; the stylesheet shows at most one, on the strength of the
- * cover the pre-paint script wrote before anything appeared (s10). They sit
+ * cover the pre-paint script wrote before anything appeared. They sit
  * inside the box and over the question rather than in place of it: the card
  * keeps its own height because its contents are still there, hidden, so the
  * box a returning reader meets is the box every reader meets and the page
@@ -171,11 +163,9 @@ export const renderStandInsOverQuestionOne = (): string =>
  * than in the box.
  *
  * Nothing the build painted below the eyebrow is that reader's — not the
- * masthead's question, not the card, not the ledger, not the footer — and
- * s22 covered it all in place: the covers kept their room and the line sat
- * centred in a hidden box, a thousand pixels of blank under the eyebrow. Now
- * the covered things take no room until the module draws, and the line
- * stands directly under the eyebrow, where the headline will (s31). It is the
+ * masthead's question, not the card, not the ledger, not the footer — so the
+ * covered things take no room until the module draws, and the line stands
+ * directly under the eyebrow, where the headline will. It is the
  * record line's own words: the same fact is true for both readers, and one
  * sentence cannot drift from itself.
  */

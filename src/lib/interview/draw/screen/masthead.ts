@@ -3,7 +3,7 @@
  * The masthead and the stamp beside it. One masthead, one writer: which
  * screen a gesture leads to is `interviewAfter`'s, where a property test walks
  * every gesture in every order, so no path back into the interview can leave a
- * claim about a comparison standing (product-critique v0.7, B4).
+ * claim about a comparison standing.
  */
 import { isoDay, RECORD_GENERATED, RULES_READ } from "../../../copy/frame.js";
 import type { Masthead, VerdictMasthead } from "../../../screen.js";
@@ -43,7 +43,7 @@ export function writeMasthead(
   // which one shows, so a question screen sets the same attribute rather than
   // writing the text. A verdict's subline counts what was compared, so it is
   // written, and the two spans are gone for good. They are looked for by
-  // name: a verdict's subline may carry a link of its own (s19).
+  // name: a verdict's subline may carry a link of its own.
   if (standing !== null && subline.querySelector(".sub-fresh")) {
     if (root.dataset.promise !== standing) root.dataset.promise = standing;
     return;

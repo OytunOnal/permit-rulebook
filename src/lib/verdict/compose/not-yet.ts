@@ -11,8 +11,8 @@ import { drawnRouteHtml, drawnRoutesHtml, type DrawnCards } from "./drawn-cards.
 import type { AnswerRef, Fold } from "../reckon/reckon-verdict.js";
 
 /** The path answers a fold's rows ask for, named by the dataset, each name
- * once. Fixed copy ("a job offer, transfer or hosting agreement") told a user
- * who had declared a transfer that they needed one (review). */
+ * once: fixed copy would tell a user who declared a transfer that they need
+ * one. */
 const pathAnswersNamed = (dataset: Dataset, answers: AnswerRef[]): string[] =>
   [...new Set(answers.map((a) => phraseOfAnswerRef(dataset, a)))];
 

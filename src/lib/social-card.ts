@@ -7,15 +7,13 @@ import { CARD_HEADLINE, CARD_PROMISE, CHECKED_DAILY, RULES_READ, SEAL_LETTERS } 
 /**
  * The social card, as facts and as a page.
  *
- * It lives beside the site rather than inside the render script for the reason
- * `route-page.ts` does: the script was retyping the tagline, the headline and
- * every colour it drew with, so the card could disagree with the product about
- * what the product says (Standards review, 2026-09-07). The words come from
+ * It lives beside the site rather than inside the render script, so the card
+ * cannot disagree with the product about what the product says. The words come from
  * the copy module (`lib/copy/`), the palette from `tokens.css`, and the
  * numbers from the dataset.
  *
  * `docs/roadkeeper/design/s6-identity-a.html`, panel 3, at full size. The card
- * carries no wordmark (human, 2026-09-07): the mark is the name. Two stamps in
+ * carries no wordmark: the mark is the name. Two stamps in
  * the same treatment — border, stamp red, mono, uppercase — the PR one larger
  * and tilted the other way, its bottom-right corner landing on the middle of
  * the rules-read stamp's top edge. The name travels in the link's title and
@@ -46,8 +44,7 @@ export interface SocialCardFacts {
 /**
  * Everything on the card, read off the dataset, its reckoned `facts` and the
  * product's own words. The counts and the day are the reckoning's, so the card
- * and `/data/` read one scored count rather than each filtering for it (#323,
- * ruling 10).
+ * and `/data/` read one scored count rather than each filtering for it (#323).
  *
  * The render script is plain Node with no build step, and Node resolves a
  * specifier literally, so this module keeps its imports few: the product's
@@ -75,9 +72,9 @@ export function socialCardFacts(
  *
  * `tokens` is `tokens.css` itself, so every colour and face on the card is the
  * one the site uses. One deliberate departure from the identity mock: the
- * "checked daily" line was painted `--color-met`, which is the criteria-met
- * green — a verdict colour, on the first thing a stranger sees, for a product
- * whose hardest rule is that it never rules on the reader. It is ink now.
+ * "checked daily" line is ink, not the criteria-met green — no verdict colour
+ * on the first thing a stranger sees, for a product that never rules on the
+ * reader.
  */
 export function socialCardHtml(facts: SocialCardFacts, tokens: string): string {
   return `<!doctype html><meta charset="utf-8"><style>

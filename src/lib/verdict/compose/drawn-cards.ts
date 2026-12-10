@@ -95,7 +95,7 @@ function cardsById<T>(entries: DrawnEntry<T>[], placedTwice: (id: string) => str
 
 /**
  * Every card the layout places, drawn in the order the screen lists them, so
- * a screen explains an abbreviation on its first use (human, 2026-09-08). On
+ * a screen explains an abbreviation on its first use. On
  * the one-country layout a card carries its country's chip; a country's own
  * section names its country once, on its summary row.
  */

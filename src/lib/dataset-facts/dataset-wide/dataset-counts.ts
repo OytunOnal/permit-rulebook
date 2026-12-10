@@ -10,9 +10,8 @@ import {
  * The two route counts are two facts and not one: a route the product scores
  * is compared with a reader's answers, and a route it quotes and does not
  * score is a page of the authority's sentences with nothing asked. A single
- * total would let the second kind pass as the first, which is the claim s9
- * exists not to make — so every sentence that states one states the other
- * beside it.
+ * total would let the second kind pass as the first, so every sentence that
+ * states one states the other beside it.
  */
 export interface RouteCounts {
   scored: number;

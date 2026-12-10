@@ -21,10 +21,8 @@ export const FEEDBACK_META_DESCRIPTION =
  *
  * `subject` and `body` are the whole of what a `mailto:` carries: the link is
  * built from these strings and from the address, and from nothing else. The
- * record never enters one — that is the bound the 2026-09-16 decision put in
- * place of "the GitHub account requirement is said before the click", and it
- * holds here by construction rather than by care, because this file cannot see
- * a reader's answers.
+ * record never enters one, by construction rather than by care: this file
+ * cannot see a reader's answers.
  */
 export interface FeedbackDoor {
   heading: string;
@@ -52,14 +50,11 @@ export const FEEDBACK_DOORS: readonly FeedbackDoor[] = [
     body: ["What:", "Where you looked for it:"],
   },
   {
-    // The human's own amendment to the drawing: the draft's "Confusing, useful,
-    // broken, kind — anything / Write anything" said nothing about what the
-    // maker wants to hear (2026-09-16).
+    // The line says what the maker wants to hear, not just "anything".
     heading: "Anything else",
     line: "What helped, what confused you, what you would want next — a note of any length.",
     button: "Write a note",
-    // The subject is the door's, not the button's: "Subject: Note bu note
-    // değil feedback" (the human's walk, 2026-09-16).
+    // The subject is the door's kind, not the button's word.
     subject: "Feedback",
     body: [],
   },
@@ -67,11 +62,9 @@ export const FEEDBACK_DOORS: readonly FeedbackDoor[] = [
 
 /**
  * The site's door for a wrong value, wherever a page offers one — `/data/`'s
- * Take it and every route page's data door. Those two linked the tracker under
- * the footer's old verb for a day after s13 had moved the tracker to
- * `/feedback/`; now they say the first door's own button and lead to the page
- * it is on (s16). Derived from the door, not typed beside it: one action keeps
- * one name across the site.
+ * Take it and every route page's data door, which say the first door's own
+ * button and lead to `/feedback/`. Derived from the door, not typed beside it:
+ * one action keeps one name across the site.
  */
 export const WRONG_DOOR_LABEL = FEEDBACK_DOORS[0]!.button;
 
@@ -79,24 +72,20 @@ export const WRONG_DOOR_LABEL = FEEDBACK_DOORS[0]!.button;
  * What the reader is told the mail will carry, before they click it.
  *
  * Derived from the door rather than typed beside it: a line that says the mail
- * holds one thing while the link writes another is worse than no line at all,
- * and the critique's own praise for F was that the reader knows the contents
- * before the click (2026-09-16).
+ * holds one thing while the link writes another is worse than no line at all.
  */
 export const feedbackTemplateLine = (door: FeedbackDoor): string =>
   [`Subject: ${door.subject}`, ...door.body.map((h) => h.replace(/:$/, ""))].join(" · ");
 
 /**
  * The second link under each button — the same template as a `mailto:`, for
- * a reader whose mail is not Gmail, or who is on a phone (decision,
- * 2026-09-16). The lead word is the sentence's and the link is the rest.
+ * a reader whose mail is not Gmail, or who is on a phone. The lead word is the sentence's and the link is the rest.
  */
 export const FEEDBACK_OWN_APP_LEAD = "or";
 export const FEEDBACK_OWN_APP = "with your own mail app";
 
 /** What happens to a mail, said once, under the address — and, first, what
- * the two links do, because on the preview both were a mystery until one of
- * them opened nothing. */
+ * the two links do, since either may open nothing. */
 export const FEEDBACK_NOTE =
   "The button opens Gmail. If Gmail is not yours, the second link opens your mail app; if that opens "
   + "nothing, tap the address to copy it. A person reads every mail. Something wrong, "
@@ -107,20 +96,18 @@ export const FEEDBACK_NOTE =
  * The address is a button that copies itself, with a copy glyph beside it and
  * no visible word: this is its accessible name. What it says for two seconds
  * after it has worked rides on the button as `data-done`, so the script that
- * writes it names no string of its own (the human's walk, 2026-09-16: the
- * address as a `mailto:` opened nothing on their desktop; a "Copy" word beside
- * it was too loud, then not loud enough — the glyph is the third drawing).
+ * writes it names no string of its own. It copies rather than links, because
+ * a `mailto:` can open nothing on a desktop.
  */
 export const COPY_ADDRESS_LABEL = "Copy the address";
 export const COPIED = "Copied";
 
 /** The tracker, beside the address and named as what it is — not hidden, not
- * first (decision, 2026-09-16). */
+ * first. */
 export const FEEDBACK_GITHUB_HEADING = "If you have a GitHub account";
 export const FEEDBACK_GITHUB_LINE =
   "The tracker is where changes are recorded in public and where contributors work. The same things can go "
   + "there instead:";
-/** The tracker's two doors, in the verbs the footer used to carry, so one
- * action keeps one name across the site. */
+/** The tracker's two doors, each verb one action's single name across the site. */
 export const TRACKER_WRONG_VALUE = "Report a wrong value";
 export const TRACKER_NEW_NEED = "Suggest a route or a change";

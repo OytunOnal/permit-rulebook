@@ -19,11 +19,10 @@ import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
 /**
  * `/feedback/` — the door, on a page of the site's own.
  *
- * A reader may want to say something *without anything being wrong*, and until
- * this page the only way in needed a GitHub account on a tracker whose blank
- * issues are switched off (site #7). So the door became an address (decision,
- * 2026-09-16) and moved to where it can be seen: the header's word, the footer
- * column and the line under the verdict all arrive here.
+ * A reader may want to say something *without anything being wrong*, and the
+ * tracker needs a GitHub account and has blank issues switched off (site #7).
+ * So the door is an address, where it can be seen: the header's word, the
+ * footer column and the line under the verdict all arrive here.
  *
  * Three kinds of mail, the address in plain text beside them, what happens to a
  * mail, and the tracker beneath under its own heading — beside, named, not
@@ -44,17 +43,15 @@ export interface FeedbackPage {
  *
  * It takes the door and nothing else. There is no record to read here, no
  * query string and no screen: the mail carries nothing the reader declared,
- * held by construction rather than by care (`tests/s13-feedback-page.test.ts`), and it is
- * the bound that replaced "the GitHub account
- * requirement is said before the click" when the door stopped being GitHub.
+ * held by construction rather than by care (`tests/s13-feedback-page.test.ts`).
  */
 export const feedbackMailto = (door: FeedbackDoor): string =>
   `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${
     door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : ""}`;
 
 /**
- * The same door, opened in Gmail: the button's link since the human's walk
- * found every `mailto:` inert on their desktop (decision, 2026-09-16). The
+ * The same door, opened in Gmail: the button's link, because a `mailto:` is
+ * inert on a desktop with no mail client. The
  * same subject and the same headings, in Gmail's own query — and, like its
  * sibling above, a function of the door and the constants and of nothing
  * else. `to` is the address, `su` the subject, `body` the headings; `view=cm`

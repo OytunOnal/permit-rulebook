@@ -34,7 +34,7 @@ function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verd
 export function renderResults(surface: DrawingSurface, step: InterviewStep): void {
   const { app, main } = surface.els;
   // A verdict that replaces a question is brought to its headline; one drawn
-  // over a result the reader is still reading is not moved under them (s20).
+  // over a result the reader is still reading is not moved under them.
   const drawnOver = app.dataset.state === "results" ? "verdict" : "question";
   // The verdict writes the box itself and hangs its own listeners, so what
   // `paint` remembers about the box stops being true here.

@@ -10,7 +10,7 @@
  * One masthead, one writer: a question screen carries no masthead of its own
  * here, only whether the interview has started, so no path back into the
  * interview (Start over, an edit, the browser's Back) can leave a claim about
- * a comparison standing (product-critique v0.7, B4). A verdict's masthead is
+ * a comparison standing. A verdict's masthead is
  * the verdict's.
  */
 import { remainingQuestions, type Dataset, type Profile, type Question } from "permit-rulebook-data";
@@ -88,7 +88,7 @@ export type Meeting =
   | "fold-ledger-land-or-reveal"
   /** Start over: the page's top, as a cold load opens it, on every width. */
   | "page-top"
-  /** A verdict a gesture drew: s20's reveal of its masthead, and the focus on its headline. */
+  /** A verdict a gesture drew: the reveal of its masthead, and the focus on its headline. */
   | "reveal-masthead";
 
 /** Where "Keep this answer" goes: the first question still asked, or the verdict. */
@@ -303,7 +303,7 @@ function verdictStep(reach: Reach, { state, lines = NO_LINES }: Onto): Interview
 
 /** What a save keeps, with the one bit the verdict implies: whether the
  * interview had nothing left to ask, so the next visit can paint for a
- * verdict before the engine has run (s22). */
+ * verdict before the engine has run. */
 function recordToKeep(dataset: Dataset, state: InterviewState): RecordToKeep {
   return {
     answers: state.answers, history: state.asked, done: remainingQuestions(dataset, state.answers).length === 0,

@@ -10,9 +10,9 @@
 /* Two answers that cannot both be true, said before the verdicts. */
 .clash{font-size:.9rem;color:var(--color-ink);background:var(--color-near-soft);border-left:3px solid var(--color-near);padding:.6rem .8rem;margin:0 0 .8rem}
 
-/* Result summary + groups (s3). The counters are one plain line, with no
-   pill, border or ground: bordered, they read as tabs and did nothing when
-   pressed (F4). Each count keeps its status colour. The dot follows its
+/* Result summary + groups. The counters are one plain line, with no pill,
+   border or ground: bordered, they read as tabs that do nothing when
+   pressed. Each count keeps its status colour. The dot follows its
    part, so a line the Strip wraps ends on a dot and the next starts with a
    count. */
 .strip{display:flex;gap:.6rem;margin:0 0 .4rem;flex-wrap:wrap}
@@ -26,8 +26,7 @@
 /* The line at the end of the results body: a closing line under a rule,
    quieter than a card and louder than the footer, in the voice of the
    sub-line rather than a verdict colour. Its one word is a link and a tap
-   target in its own right (s13; moved here from under the strip on the
-   human's walk, 2026-09-16). */
+   target in its own right. */
 .say{margin:var(--space-5) 0 0;padding-top:var(--space-3);border-top:var(--rule-soft);font-size:.88rem;color:var(--color-muted);line-height:1.6}
 /* The word reaches the tap floor the way an inline link on a page built as a
    string does (the frame's a.tap, in frame/head/frame.css): padding out,
@@ -51,7 +50,7 @@ h2.ghead{font:700 .74rem var(--font-sans);letter-spacing:.3em;text-transform:upp
 .from-here{font:600 .74rem var(--font-sans);letter-spacing:.14em;text-transform:uppercase;
   color:var(--color-band);margin-bottom:.35rem}
 
-/* s5: collapsible country sections (multi-destination results).
+/* Collapsible country sections (multi-destination results).
    NB: named .country-sec — .country is the small chip on cards, and the
    chip's uppercase/letter-spacing would inherit into the whole section.
    The header is a control, so its row is at least the tap floor at every
@@ -66,21 +65,20 @@ details.country-sec > summary{display:flex;flex-wrap:wrap;justify-content:space-
   border-bottom:2px solid var(--color-ink);padding-bottom:.4rem;margin:1.8rem 0 .4rem}
 details.country-sec > summary::-webkit-details-marker{display:none}
 /* The mark is drawn on the name, not on the summary: as the summary's own
-   ::before it was a third flex item, and space-between put it at the far
-   left with the name in the middle (v1.1 gate critique, P8 — s27). An
-   inline block with no tracking of its own, so the space to the name is
-   the one margin and not the summary's .3em letter-spacing paid twice.
-   One line, always: beside the s21 sentence the name is the flex item
-   that gives way, and squeezed to its widest word it put the mark on a
-   line above the name (measured at 1280). */
+   ::before it would be a third flex item, which space-between pushes to the
+   far left. An inline block with no tracking of its own, so the space to the
+   name is the one margin and not the summary's .3em letter-spacing paid twice.
+   One line, always: beside the written-state sentence the name is the flex
+   item that gives way, and squeezed to its widest word it would put the mark
+   on a line above the name. */
 details.country-sec > summary > .cname{white-space:nowrap}
 details.country-sec > summary > .cname::before{content:"▸";display:inline-block;letter-spacing:0;margin-right:.35em;color:var(--color-muted)}
 details.country-sec[open] > summary > .cname::before{content:"▾"}
 .tally{flex:1 1 0;font:600 .68rem var(--font-mono);letter-spacing:.06em;color:var(--color-muted);text-transform:none;text-align:right}
 /* The steps count is not a link, so it wears no link colour: ink, like the
-   step headings (ruling 9 on #55; the human's ruling on #178). */
+   step headings (ruling 9 on #55; #178). */
 .tally i{font-style:normal;color:var(--color-ink)}
-/* A line that is the s19 sentence rather than a count (s21): a sentence
+/* A line that is the written-state sentence rather than a count: a sentence
    is read, not tallied, so it takes the mark's voice — the sans, the
    muted ink — and its one door is the quoted route's page, internal, so
    no ↗ (same as .sub a). */
@@ -105,7 +103,7 @@ details.route-hold summary::-webkit-details-marker{display:none}
 .ghead.unlockh b{color:var(--color-band)}
 .unlock{background:var(--color-card);border:var(--rule-soft);border-left:3px solid var(--color-band);padding:.85rem 1.05rem;margin-bottom:.7rem}
 /* A step's heading is not a link, so it wears no link colour: ink, the
-   step's name in bold ink (F4). */
+   step's name in bold ink. */
 .unlock h3{font:600 .95rem var(--font-serif);color:var(--color-ink);margin-bottom:.35rem}
 .unlock-means{font-size:.82rem;color:var(--color-muted);margin:-.15rem 0 .4rem;max-width:34rem}
 .unlock ul{list-style:none;display:grid;gap:.3rem;font-size:.86rem;color:var(--color-prose)}
@@ -117,12 +115,12 @@ details.route-hold summary::-webkit-details-marker{display:none}
    the arranged line follows it in the muted text a hint is set in. */
 .job-offer-line{font-size:.88rem;color:var(--color-ink);margin:0 0 .7rem;max-width:38rem}
 .arranged-line{font-size:.84rem;color:var(--color-muted);margin:.1rem 0 1rem;max-width:38rem}
-/* s5b: conditions the authority applies that the interview never asked —
-   the card must not read as a green light on them (critique #2). */
+/* Conditions the authority applies that the interview never asked —
+   the card must not read as a green light on them. */
 .precond{font-size:.83rem;color:var(--color-prose);border-left:3px solid var(--color-hold);padding:.45rem .75rem;margin-top:.55rem;max-width:34rem}
 .precond b{color:var(--color-hold)}
 /* A condition the interview asked, answered: the band's colour, not the
-   hold's — it is not a bar left unchecked (s19, F8). */
+   hold's — it is not a bar left unchecked. */
 .precond.asked{border-left-color:var(--color-band)}
 .precond.asked b{color:var(--color-band)}
 /* A caveat is not a hurdle — it reads as an aside, not as one more bar. */
@@ -130,15 +128,15 @@ details.route-hold summary::-webkit-details-marker{display:none}
   padding:.45rem .75rem;margin-top:.55rem;max-width:34rem}
 .caveat b{color:var(--color-ink)}
 /* A caveat we could not find the wording for says so in its own voice,
-   and says why (human catch 2026-09-07). */
+   and says why. */
 .caveat.nosrc i{font-style:italic;opacity:.85}
 .caveat.ours{border-left-style:dashed}
-/* s7: a condition the authority itself does not apply to this passport.
+/* A condition the authority itself does not apply to this passport.
    It is news in the reader's favour, so it wears the met colour rather
    than the muted rule a caveat wears. */
 .caveat.carveout{border-left-color:var(--color-met);color:var(--color-ink)}
 .caveat.carveout b{color:var(--color-met)}
-/* s5b: the situation-gated rows, said once (critique #5b). */
+/* The situation-gated rows, said once. */
 details.hold-group{margin-top:.1rem}
 /* The Fold's header is a control: at least the tap floor, its text centred. */
 details.hold-group > summary{cursor:pointer;list-style:none;font:600 .82rem var(--font-sans);color:var(--color-muted);
@@ -148,15 +146,15 @@ details.hold-group > summary::-webkit-details-marker{display:none}
 details.hold-group > summary::before{content:"▸ ";color:var(--color-muted)}
 details.hold-group[open] > summary::before{content:"▾ "}
 .hold-group-body{display:grid;gap:var(--gap-cards);padding:.5rem 0 .2rem .9rem}
-/* s5b: the passport that needs no permit (critique #1). */
+/* The passport that needs no permit. */
 .notice{background:var(--color-card);border:var(--rule-soft);border-top:var(--rule-card-top);border-left:3px solid var(--color-met);
   padding:var(--pad-card);margin-bottom:var(--gap-cards)}
 .notice h3{font:var(--text-route);color:var(--color-met);margin-bottom:.35rem}
-/* s5c: an extra-rights notice sits BESIDE a computed verdict — the met
+/* An extra-rights notice sits BESIDE a computed verdict — the met
    green would read as a route the rules opened, which it is not. */
 .notice.extra-rights,.notice.open-question{border-left-color:var(--color-band)}
 .notice.extra-rights h3,.notice.open-question h3{color:var(--color-ink)}
-/* s8: a route the authority closes to this reader's passport. It wears the
+/* A route the authority closes to this reader's passport. It wears the
    hold grey and not the met green, and it is deliberately not the hold
    card: nothing about it is "not yet". */
 .closed{background:var(--color-card);border:var(--rule-soft);border-left:3px solid var(--color-hold);padding:var(--pad-card)}
@@ -202,14 +200,12 @@ h3{font:var(--text-route);margin:.15rem 0 .25rem}
 .you-point.at-left{left:0}
 .you-point.at-right{right:0}
 /* NB: named .rail-tick — .tick is the chosen-answer checkmark on the
-   question card, styled by the page, and its margin-left was pushing every
+   question card, styled by the page, and its margin-left would push every
    line on this bar off the amount it marks. */
 .rail-tick{position:absolute;top:-5px;width:2px;height:17px;background:var(--rail-tick)}
 /* One line per mark on the bar, in reading order, each with the swatch of
-   the thing it names. The labels used to be positioned over the bar and
-   wrapped into a three-line stack at the right edge; a list cannot collide
-   at any width, which is the same conclusion the route page's rail reached
-   (critique B1, human walk 2026-09-08). */
+   the thing it names: labels over the bar collide at the right edge, and a
+   list cannot collide at any width, as on the route page's rail. */
 .rail-rows{list-style:none;margin:.55rem 0 0;padding:0;display:grid;gap:.15rem;
   font:500 .72rem var(--font-mono)}
 .rail-rows li{display:flex;align-items:baseline;gap:.5rem;padding:.12rem 0;
@@ -226,7 +222,7 @@ h3{font:var(--text-route);margin:.15rem 0 .25rem}
   padding:.5rem .75rem;margin-top:.55rem;max-width:34rem}
 .ptsline{font:500 .8rem var(--font-mono);color:var(--color-ink);margin:.5rem 0 .1rem}
 /* The tally reads in the met colour only where the points are met: the
-   same line on a not-yet card is a count, not a verdict (s23, F4). */
+   same line on a not-yet card is a count, not a verdict. */
 .ptsline.met b{color:var(--color-met)}
 
 .foot{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-top:var(--rule-dotted);
@@ -265,7 +261,7 @@ details.more-quotes[open] > summary::before{content:"▾\00a0"}
 @media (--narrow){
   details.country-sec > summary{letter-spacing:.18em}
   /* The sentence takes a row of its own under the name; the name stays
-     where every other country's is, at the marker (s21). */
+     where every other country's is, at the marker. */
   details.country-sec > summary.said{justify-content:flex-start}
   .tally.said{flex-basis:100%;max-width:none}
   /* A Tally that does not fit beside the name takes the row under it. */

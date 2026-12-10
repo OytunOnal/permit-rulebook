@@ -7,7 +7,7 @@ import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
 } from "../../../../copy/verdict.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
-// One line for every quote the product shows (2026-09-08; #387).
+// One line for every quote the product shows (#387).
 import { quoteLineHtml, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
 import { routeAsStated } from "./route-statements.js";
@@ -105,10 +105,7 @@ function dropContainedSentences(entries: ProvenanceEntry[]): ProvenanceEntry[] {
 /**
  * One sentence, one line.
  *
- * This IS a change to what a card shows, and nobody asked for it as a
- * feature: s5f's decision 3 forced it. Attaching a quote to every bare
- * precondition made eight cards print the same sentence twice, because two
- * claims may honestly rest on one sentence — the Dutch Blue Card's
+ * Two claims may honestly rest on one sentence — the Dutch Blue Card's
  * `situation` criterion and the "also required" line about the contract's
  * length are both answered by "Your employment contract is valid for at
  * least 6 months." Printing it twice is not twice the provenance; it is a
@@ -164,9 +161,9 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
 /**
  * Every value this route rests on, quoted and dated. Where a route states two
  * thresholds and only one of them applied to this reader, both still render —
- * they may want to know the other exists — but each says which it is. Printing
- * both unmarked left a reader free to take the lower one for theirs when they
- * do not qualify for it (human catch 2026-09-07). An item the card dropped,
+ * they may want to know the other exists — but each says which it is: unmarked, a
+ * reader could take the lower one for theirs when they do not qualify for it.
+ * An item the card dropped,
  * linked to a path its route did not take (`notTaken`), is not quoted either
  * (#315, ruling 5). Any other value of a path not taken is quoted after the
  * rest, dimmed and marked as not applying (ruling 5 on #420). Which lines are
@@ -180,10 +177,10 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   // A lone threshold needs no telling apart from anything, and a losing path
   // that quotes no amount leaves nothing for the reader to mistake for theirs.
   // Only where a choice of NUMBERS was actually settled ONE WAY OR THE OTHER.
-  // `applied` reads three states now: an undecided disjunction leaves it
-  // undefined, and treating that as "lost" told a reader who had not yet
-  // reached the salary question that both of the route's thresholds were
-  // against them (review 2026-09-07).
+  // `applied` reads three states: an undecided disjunction leaves it
+  // undefined, and treating that as "lost" would tell a reader who has not yet
+  // reached the salary question that both of the route's thresholds are
+  // against them.
   const contested = entries.some((e) => e.amount !== undefined && e.applied === false);
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
@@ -192,10 +189,9 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
 
   // The promise on the first screen is that every value shows its quote and
   // its read date. A route that decides nothing on a number has no AMOUNT to
-  // quote, and silence about that reads as if the promise held (isolated
-  // critique #5). Since s5e its conditions do carry quotes, so the line is no
-  // longer a substitute for an empty list — it says the one thing the list
-  // cannot: there is no threshold here to be short of.
+  // quote, and silence about that reads as if the promise held. Its conditions
+  // carry quotes, so the line says the one thing the list cannot: there is no
+  // threshold here to be short of.
   if (!decidesOnANumber(r.route))
     lines.push(`<div class="src nosrc">${escapeHtml(NO_THRESHOLD_ON_ROUTE)}</div>`);
   return `<div class="srcs">${lines.join("")}</div>`;

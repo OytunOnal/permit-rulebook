@@ -6,7 +6,7 @@
  * print two newest days. `reckonDatasetFacts`, `countryFactsOf`, `routeFactsOf`
  * and the types leave this entry. Which quotes each route page prints is part
  * of the facts, so a route page draws its cards from the answer its stamp is
- * reckoned on (#323, ruling 8).
+ * reckoned on (#323).
  *
  * It reads no file: whoever builds a page reads the watch's state and passes
  * it in, so the facts can be reckoned on any dataset and any state.

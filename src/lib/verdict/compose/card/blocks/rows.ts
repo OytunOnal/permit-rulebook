@@ -28,7 +28,7 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
 /**
  * A not-yet route, as a row that unfolds. It opens by itself where its
  * standing says: only where an unknown still binds — a row opened on a dead
- * route promises an answer that cannot change it (critique #4) — or where it
+ * route promises an answer that cannot change it — or where it
  * is the route the reader came from.
  */
 export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
@@ -66,7 +66,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
  *
  * The words are the dataset's. A closure is the one criterion whose reason
  * cannot be composed from the answers it names, so it carries its own sentence
- * and this prints it (s8).
+ * and this prints it.
  */
 export function closedRowHtml(routeResult: RouteResult, seen: Glossary): string {
   const closures = closedBy(routeResult);

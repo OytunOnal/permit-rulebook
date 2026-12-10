@@ -57,13 +57,10 @@ function answerMarkHtml(band: Band, scale: RailScale): string {
  * The salary rail: this route's own amounts, the reader's band, and a line of
  * words for each — nothing drawn that is not named.
  *
- * Three things it will not do again, all seen on one NL ICT card. It will not
- * draw a mark it does not label: five of six ticks said what they were only in
- * a `title` nobody hovers. It will not measure the bar and the band on two
- * roundings: the band began five pixels left of the tick it starts on, so the
- * picture disagreed with itself. And it will not position labels absolutely:
- * they wrapped into a three-line stack at the right edge, which is the same
- * collision the route page's rail was rebuilt to end (critique B1).
+ * It draws no mark it does not label: a `title` is one nobody hovers. It
+ * measures the bar and the band on one rounding, so the band starts on its
+ * tick. And it positions no label absolutely: such labels wrap into a stack
+ * at the right edge, as the route page's rail also avoids.
  *
  * It draws what the route standing says it is measured on: the reader's band
  * there, and each threshold the route asks with where the band stands against
@@ -76,12 +73,9 @@ export function railHtml(dataset: Dataset, measuredOn: MeasuredOn | null): strin
   const amounts = thresholds.map((t) => t.criterion.threshold.amount);
   const scale = railScale(amounts, band);
 
-  // `rail-tick`, not `tick`: the results screen already used `.tick` for the
-  // chosen-answer checkmark, whose `margin-left:.35rem` was silently shifting
-  // every line on this bar six pixels right of the amount it marks. That is the
-  // "the band does not meet the lines" the walk reported — a class collision,
-  // not a rounding error, and the same shape as the `.country` one this
-  // codebase has met before (human walk, 2026-09-08).
+  // `rail-tick`, not `tick`: the results screen uses `.tick` for the
+  // chosen-answer checkmark, whose `margin-left:.35rem` would shift every
+  // line on this bar six pixels right of the amount it marks.
   const ticks = amounts
     .map((a) => `<span class="rail-tick" style="left:${scale.at(a)}"></span>`)
     .join("");

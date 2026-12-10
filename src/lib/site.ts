@@ -2,7 +2,7 @@
 import type { WatchState } from "permit-rulebook-data";
 // The watch's own record of when it last ran. It is a fact about the data
 // repository, not about the dataset, and it is the only date on this site that
-// moves without a person (devils-advocate, 2026-09-08).
+// moves without a person.
 import watchStateJson from "permit-rulebook-data/watch/state.json";
 import { escapeAttribute } from "./escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
@@ -42,9 +42,8 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
  * A root-absolute `/germany/…` is correct at a domain root and broken under a
  * subpath: GitHub Pages serves a project repository at
  * `https://oytunonal.github.io/permit-rulebook/`, where every such link lands
- * outside the site (2026-09-08). One helper, so there is one place that can be
- * wrong — and at the root it returns the path unchanged, so the root build is
- * byte-for-byte what it was.
+ * outside the site. One helper, so there is one place that can be wrong — and
+ * at the root it returns the path unchanged.
  *
  * `base` is a parameter only so a test can ask what a path becomes under a
  * subpath without building the whole site; nothing passes it in production.
@@ -52,9 +51,7 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
 export const url = (path: string, base: string = BASE): string => {
   const joined = `${base.replace(/[/]+$/, "")}/${String(path).replace(/^[/]+/, "")}`;
   // A page's address ends in a slash, because that is the address the host
-  // serves. Without it every URL in the sitemap answered 301 to its own slash
-  // form while the canonical and the og:url named the slash-less one — a
-  // crawler was being pointed at a redirect (devils-advocate, 2026-09-08).
+  // serves; a slash-less one answers 301, pointing a crawler at a redirect.
   // A file keeps its name: `/germany/x.json` is not a directory.
   const [pathname, rest = ""] = joined.split(/(?=[?#])/, 2) as [string, string?];
   const isFile = /[.][a-z0-9]+$/i.test(pathname);
@@ -71,14 +68,12 @@ export const absolute = (path: string): string => `${ORIGIN}${url(path)}`;
 export const DATA_PATH = "/data";
 
 /** The page that holds the feedback door: the header's word, the footer's row
- * and the results line all lead here (s13). */
+ * and the results line all lead here. */
 export const FEEDBACK_PATH = "/feedback";
 
 /**
- * The data repository, by the name decision 1 gives it. It does not exist under
- * that name until the human renames it on GitHub; nothing here can do that, and
- * nothing here pretends the rename has happened beyond linking to where it will
- * land.
+ * The data repository, by the name decision 1 gives it. A rename is done on
+ * GitHub by a person; nothing here can do it.
  */
 export const REPO_DATA = "https://github.com/OytunOnal/permit-rulebook-data";
 
@@ -90,13 +85,8 @@ export const TRACKER_URL = `${REPO_DATA}/issues/new/choose`;
  * The address a reader writes to — the one door that needs no account.
  *
  * It is an alias on the site's own domain, routed to the human's inbox by
- * Cloudflare Email Routing. **The routing is the human's to set up, and this
- * name is the proposed one until they say it works**: the gate before the
- * merge is a mail sent to the alias from another address arriving in their
- * inbox, and only then does this constant become the live name
- * (`tests/s13-feedback-page.test.ts`; the decision of 2026-09-16). Until then the branch builds with the
- * name below and does not merge — merge is the deploy, and the deploy names
- * the address.
+ * Cloudflare Email Routing, which is set up outside this repository
+ * (`tests/s13-feedback-page.test.ts`).
  *
  * One constant, because it is printed in plain text and linked in two places
  * and written into three `mailto:` templates: an address that is right in four
@@ -108,11 +98,8 @@ export const FEEDBACK_ADDRESS = "feedback@permitrulebook.com";
  * Where each door's button goes: Gmail's compose screen, with the address,
  * the subject and the headings in the query.
  *
- * On the s13 preview walk every door opened nothing on the human's desktop —
- * no mail application, Gmail in the browser, `mailto:` inert — which is the
- * cost the e-mail decision had named, met as a reader meets it. So the button
- * opens Gmail and the `mailto:` becomes the second link ("the feedback door
- * opens Gmail; the mail app is the second link", 2026-09-16). It is a plain
+ * A `mailto:` opens nothing on a desktop with no mail application, so the
+ * button opens Gmail and the `mailto:` is the second link. It is a plain
  * link and a navigation, not a request: the page's policy is not widened for
  * it. Named once, so a test can pin the origin to exactly this.
  */
@@ -121,8 +108,7 @@ export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/";
 /**
  * Every route researched and deliberately left out, with the reason. A country
  * index says what it does not hold as well as what it does; until that file has
- * a page of its own, the link goes to the file in the data repository (human,
- * 2026-09-08).
+ * a page of its own, the link goes to the file in the data repository.
  */
 export const EXCLUSIONS_URL = `${REPO_DATA}/blob/master/data/exclusions.md`;
 
@@ -134,9 +120,8 @@ export const EXCLUSIONS_URL = `${REPO_DATA}/blob/master/data/exclusions.md`;
 export const NEW_NEED_URL = `${REPO_DATA}/issues/new?template=new-need.yml`;
 
 /**
- * Sponsorship. The page GitHub serves at this address until Sponsors is
- * switched on for the account is GitHub's own "not accepting sponsorships"
- * page, which is the truth of it; the human turns it on (2026-09-08).
+ * Sponsorship. Until Sponsors is switched on for the account, GitHub serves
+ * its own "not accepting sponsorships" page here, which is the truth of it.
  */
 export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
 
@@ -145,24 +130,21 @@ export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
  * that quietly stopped counting would be a number nobody could trust.
  *
  * `spa: false` turns off Cloudflare's single-page tracking. It follows every
- * `pushState`, and this interview pushes one per answered question: a
- * seven-answer walk sent thirteen reports, which counts a reader's progress
- * through their own answers even though it never carries what they answered
- * (Security review, 2026-09-08). One report per page load is the number this
- * site wants.
+ * `pushState`, and this interview pushes one per answered question, which
+ * would count a reader's progress through their own answers. One report per
+ * page load is the number this site wants.
  *
  * It goes at the END of the body, not in the head. In the head it is a module
  * script fetched before the page's own, and when it cannot reach Cloudflare —
- * a sandbox, a blocked network, a slow DNS — the interview rendered a second
- * late and the smoke check found no question on the screen (2026-09-08). A
+ * a sandbox, a blocked network, a slow DNS — the interview renders late. A
  * traffic counter may never be in front of the product.
  */
 export const renderTrafficCounterTag = (): string =>
   `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
     escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
 
-/** The dataset licence, linked rather than stated as unlinked text (the mock's
- * P4: a door with no handle). */
+/** The dataset licence, linked rather than stated as unlinked text: a door
+ * with no handle. */
 export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
 /** The social card, rendered at 1200×630 and committed under `public/`. */
@@ -172,10 +154,8 @@ export const SOCIAL_CARD_PATH = "/social-card.png";
  * The head a page shares with every other page: the description a search
  * result reads, the canonical address, and the card a link preview draws.
  *
- * It was written out three times — the route page, the country page, the data
- * page — with the same eleven tags and three chances to drift (Standards
- * review, 2026-09-08). The title and the description are the page's own; the
- * rest is the product's, and the product says it once.
+ * The title and the description are the page's own; the rest is the
+ * product's, and the product says it once, so no page's tags can drift.
  */
 export function headMeta(page: {
   title: string;
@@ -186,8 +166,7 @@ export function headMeta(page: {
   /**
    * What a link preview says, where it is not the tagline and the description.
    * The interview's is its own promise, written for the person who has not
-   * clicked yet (Standards review, 2026-09-08 — it used to hand-write thirteen
-   * tags to say so).
+   * clicked yet.
    */
   preview?: string;
 }): string {

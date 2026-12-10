@@ -25,7 +25,7 @@ import { stepsLineHtml } from "./compose/steps-line.js";
 import type { InterviewSoFar, Verdict } from "./compose/types.js";
 // The verdict's look travels with its markup: the page that paints a verdict
 // links these stylesheets in its <head>. A quote line's look comes first, from
-// the one file the pages built as strings inline too (#387, ruling 36 on #382).
+// the one file the pages built as strings inline too (ruling 36 on #382).
 import "../quote-line.css";
 import "./verdict.css";
 
@@ -38,9 +38,8 @@ export type {
 
 /**
  * The screen no route can produce: this passport needs no permit at all, and
- * the notice IS the result (critique #1). Only a notice that answers instead
- * of the routes takes the screen; any other notice still stands on it, after
- * (review).
+ * the notice IS the result. Only a notice that answers instead of the routes
+ * takes the screen; any other notice still stands on it, after.
  */
 function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen): Verdict {
   const { outright, others } = reckoned;
@@ -54,9 +53,8 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
 /**
  * The notices above a comparison, with the results intact. Two answers that
  * cannot both be true ride at the very top: a met verdict resting on an
- * answer the reader contradicted must never arrive silently (isolated
- * v1-gate critique, 2026-09-08, F7). The pairs and their wording are the
- * dataset's.
+ * answer the reader contradicted must never arrive silently. The pairs and
+ * their wording are the dataset's.
  */
 function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
   const clash = contradictionsIn(screen.dataset, screen.answers)

@@ -2,7 +2,7 @@
 /* ---- the country index: the whole card is the link ---- */
 /* One target, not three: the name, the gist and the meta line sit inside a
    single link, so a thumb has the whole card and a reader has one thing to
-   click (nav-mock critique F2, 2026-09-08). The title carries the link colour,
+   click. The title carries the link colour,
    because the card itself cannot. */
 .routes { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--gap-cards); }
 .routes li { background: var(--color-card); border: var(--rule-soft); }
@@ -17,7 +17,7 @@
 /* The routes a country page lists and the checker does not score. Set off by a
    rule and a heading, not by a colour: this section is quieter than the one
    above it, and a tint would read as a state (met / near / hold) on a page whose
-   whole point is that it reaches no state (s9). */
+   whole point is that it reaches no state. */
 .quoted-only { margin: var(--space-5) 0 0; padding-top: var(--space-4); border-top: var(--rule-heavy); }
 .quoted-only h2 { margin: 0; }
 .quoted-only .lede { margin: var(--space-2) 0 0; }

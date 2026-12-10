@@ -56,8 +56,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
   const search = main.querySelector<HTMLInputElement>(`#${COUNTRY_SEARCH_IDS.box}`);
   if (search) {
     // Every render of a search question puts the caret in it with its text
-    // selected, so a correction starts by replacing, not by prepending
-    // (product-critique v0.7, F3).
+    // selected, so a correction starts by replacing, not by prepending.
     search.focus({ preventScroll: true });
     search.select();
   } else if (gestureCard) {

@@ -5,12 +5,9 @@
  * against, and the quotes behind all of it.
  *
  * They live here for the reason the reason lines do (`blocks/reason-lines.ts`):
- * what the page renders has to be readable by a test. The orientation year modelled "you have no job offer
- * yet" as a rule and failed people the Dutch immigration service does not fail
- * (2026-09-07); the rail labelled a route met through the €3,122 path with
- * €4,357 and drew the reader's own band below that line, so one card carried a
- * verdict and a picture of the same person failing (2026-09-07). Neither is
- * caught by reading the markup in the page — only by reading the markup.
+ * what the page renders has to be readable by a test. A card whose verdict and
+ * rail disagree, or a rule that fails people the authority does not fail, is
+ * caught only by reading the markup.
  */
 
 export type { VerdictScreen } from "./blocks/card-screen.js";

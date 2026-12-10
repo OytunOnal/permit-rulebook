@@ -17,7 +17,7 @@ import type { DrawingSurface } from "./drawing-surface.js";
 const motionOf = (surface: DrawingSurface): ScrollBehavior => (surface.reducedMotion.matches ? "auto" : "smooth");
 
 /**
- * s20's reveal: the top of what was drawn comes into view when it is not, and
+ * The reveal: the top of what was drawn comes into view when it is not, and
  * nothing scrolls where it already is, so a desktop reader whose card sits
  * beside the ledger is not jolted for a correction they can already see.
  */
@@ -30,7 +30,7 @@ function reveal(surface: DrawingSurface, el: Element): void {
 /**
  * On a narrow screen the card's top lands just under the header — one
  * header's height and the breath the header keeps under itself, both read
- * from the header — and the masthead scrolls away (v1.1 gate critique, P10).
+ * from the header — and the masthead scrolls away.
  * Drawn under the masthead, the next question's options sit below the fold,
  * and `reveal` never fires there: the card's top is on the screen.
  */
@@ -57,7 +57,7 @@ export function scrollToQuestion(surface: DrawingSurface, card: Element, meeting
     return;
   }
   const afterRestore = meeting === "land-after-restore";
-  /** s20's reveal: every gesture on a wide screen. */
+  /** The reveal: every gesture on a wide screen. */
   const revealsOnly = surface.wide.matches;
   const { head, decl } = surface.els;
   if (revealsOnly || !head) {

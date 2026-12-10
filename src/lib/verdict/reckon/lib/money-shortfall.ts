@@ -8,14 +8,11 @@ export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
 
 /**
  * The gte CRITERION this result was measured against — the glossary fixes both
- * words and this returns the criterion, not the threshold it carries (review
- * 2026-09-07).
+ * words and this returns the criterion, not the threshold it carries.
  *
  * It is the engine's answer, not a second one computed here: the rail, the
  * "short by" banner and the card's one-line explanation are three statements
- * about one rule, and while the sentence was written in the engine and the rail
- * here, they disagreed — a reader with a good salary and too little in the bank
- * was told her salary was short (isolated v1-gate critique, 2026-09-08).
+ * about one rule, and two computations could name a different field short.
  */
 export const measuredCriterionOf = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
   gapCriterionOf(dataset, routeResult, answers) as ThresholdCriterion | undefined;

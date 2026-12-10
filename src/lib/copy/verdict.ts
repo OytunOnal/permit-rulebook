@@ -15,11 +15,8 @@ import { IS_QUOTED_NOT_CHECKED } from "./interview.js";
 /**
  * A result card's door to the route's own page.
  *
- * It was the third item of the scope line — "quoted and dated · scored … ·
- * The rules of this route" — set in the external-link red without its arrow,
- * so it read as a label, and the separator dangled at a line's end when the
- * link wrapped (the human's walk, 2026-09-17 — s27). A door is a line of its
- * own, in the imperative, underlined, in the colour internal links in prose
+ * Not an item of the scope line, where it would read as a label and leave a
+ * separator dangling when it wraps. A door is a line of its own, in the imperative, underlined, in the colour internal links in prose
  * already wear.
  */
 export const ROUTE_DOOR = "Read the rules of this route";
@@ -29,10 +26,8 @@ export const ROUTE_DOOR = "Read the rules of this route";
  * answers it, which is the link.
  *
  * It is an offer and not an accusation, and it appears on a results screen
- * only: never on a question, never before an answer. It sat under the verdict
- * strip for a day and said more ("— a wrong value, something missing, or
- * anything else"); the human's walk moved it to the end of the body and cut
- * it to the question and the word (2026-09-16). The sentence is composed here
+ * only, at the end of the body: never on a question, never before an answer.
+ * The sentence is composed here
  * so its full stop is the copy's and not the template's: the word arrives
  * already wrapped as a link, and the line closes it.
  */
@@ -41,7 +36,7 @@ export const resultFeedbackLine = (word: string): string => `${RESULT_FEEDBACK_A
 
 /**
  * The written state a zero-open result through a marked answer reads, in
- * place of "Nothing open" (s19).
+ * place of "Nothing open".
  *
  * The headline names the country and the situation in the option's own short
  * words ("a research hosting agreement"); the subline names the quoted route
@@ -55,7 +50,7 @@ export const resultFeedbackLine = (word: string): string => `${RESULT_FEEDBACK_A
  * The rest sentence has two forms. "The routes below" is true on the France
  * page, where every route below is French; on the four-country result the
  * same words would claim the other three countries' routes need what
- * France's do, so there the sentence names the country (s26). Same steps,
+ * France's do, so there the sentence names the country. Same steps,
  * same words after the subject.
  */
 const writtenStateClaim = (country: string, situation: string): string =>
@@ -73,16 +68,13 @@ export const writtenStateNamedRestLine = (countryOpening: string, steps: string)
 
 /**
  * The same state on the four-country result, in the country's own summary
- * line (s21).
+ * line.
  *
- * The line that used to count France's routes as "5 not yet" says instead
- * what the s19 headline says, and then names the quoted route in the words
- * the question-3 mark uses of it. The route's name is the link on the screen;
- * the line without a route is the headline alone (v1.1 gate critique, N1).
- * It was the only place the four-country result said it until s26 gave the
- * named country the headline; it stays as the section's own tally, for the
- * reader who skips the masthead, and for the result where something is open
- * elsewhere and the headline is that.
+ * It says what the written-state headline says, then names the quoted route
+ * in the words the question's mark uses of it. The route's name is the link
+ * on the screen; the line without a route is the headline alone. It is the
+ * section's own tally, for the reader who skips the masthead, and for the
+ * result where something is open elsewhere and the headline is that.
  */
 export const writtenStateTallyLine = (country: string, situation: string, routeName?: string): string =>
   routeName
@@ -90,15 +82,12 @@ export const writtenStateTallyLine = (country: string, situation: string, routeN
     : writtenStateHeadline(country, situation);
 
 /**
- * The two headings a card's preconditions sit under (s19, F8).
+ * The two headings a card's preconditions sit under.
  *
  * The first is the card's honesty device: what the authority requires that
- * the interview never asked. The Spanish researcher card spent it on "A
- * hosting agreement" to a reader who had just declared one — the sentence
- * that condition stands on is the sentence the situation criterion stands on,
- * and the interview had asked it. Such a condition goes under the second
- * heading instead, with the s5 words for an answered rule: what the reader
- * declared, quoted back as the button said it.
+ * the interview never asked. A condition standing on the same sentence as a
+ * criterion the interview did ask goes under the second heading instead: what
+ * the reader declared, quoted back as the button said it.
  */
 export const NOT_CHECKED_HEADING = "Also required — not checked here:";
 export const askedHeading = (declared: string): string =>
@@ -106,23 +95,18 @@ export const askedHeading = (declared: string): string =>
 
 /**
  * The sentence under the unlock steps for a reader who has no offer yet and
- * an open job-search permit above (s23, F1a).
+ * an open job-search permit above.
  *
- * It was typed into the results template and rendered to anyone with an open
- * job-search route and a step to take — including a reader who had just
- * declared "I have (or am about to get) a job offer there" (v1.1 gate
- * critique, F1). Who sees it is decided inside the verdict module, in its
- * steps, from the situation answer the dataset marks as the fallback; these
- * are only the words.
+ * Who sees it is decided inside the verdict module, in its steps, from the
+ * situation answer the dataset marks as the fallback, so a reader who has
+ * declared a job offer never does; these are only the words.
  */
 export const SEEK_HINT =
   "Your job-search permit above is exactly for this — lawful time in the country to land that offer.";
 
 /**
- * A ladder's lowest rung that changes a verdict, said as the step it is (s23,
- * F4). The unlock list offered "German at A2", "German at B1" and "German at
- * B2 or higher" as three steps to the same card; a rung and every rung above
- * it are one step, and the two words say so. The title before them is the
+ * A ladder's lowest rung that changes a verdict, said as the step it is: a
+ * rung and every rung above it are one step, and the two words say so. The title before them is the
  * engine's own for the rung.
  */
 export const orAbove = (title: string): string => `${title} or above`;
@@ -146,7 +130,7 @@ export const shortOn = (figures: string[]): string => `Short on ${joinAnd(figure
 export const POINTS_FIGURE = "points";
 const pointsCount = (points: number): string => `${points} point${points === 1 ? "" : "s"}`;
 /** The badge under "unsettled for your passport": the rules are met, and
- * whether the route is the reader's at all is the notice's question (s8). */
+ * whether the route is the reader's at all is the notice's question. */
 export const RULES_MET = "Rules met";
 export const CAME_FROM_LINE = "The route you came from.";
 export const shortByUpTo = (amount: string): string => `Short by up to ${amount}`;
@@ -309,7 +293,7 @@ export const pointsAwayLine = (points: number, country?: string): string =>
  * thing the reader came for — and in the reader's verb, "checked" (#151), in
  * the passive as the intro is: the count is the subject, so the verb agrees
  * with it. Then the next step it names, or the nothing-open screen's way
- * forward, which points at country sections only where there are some (F7).
+ * forward, which points at country sections only where there are some.
  */
 export const answersCheckedLine = (answered: number, routes: number): string =>
   `Your ${answered} answer${answered === 1 ? "" : "s"} ${answered === 1 ? "was" : "were"} checked against the `

@@ -10,7 +10,7 @@
  * reader. Where it holds none — the screen an outside entrance opened on, or
  * a record another tab changed — the screen's Back shows the previous
  * question in place, and the browser's own Back leaves, as it does from any
- * page just opened (s37).
+ * page just opened.
  *
  * The browser is a port, so the rule is tested in Node against a history in
  * memory; `browser-history.ts` is the adapter over `window.history`.
@@ -121,7 +121,7 @@ export function openInterviewHistory(browser: BrowserHistory, { asked, showing }
 }
 
 /** Writes the entry the reader stands on. Every entry says how many held steps stand behind it, so a
- * reload or a return onto it can tell (s37). */
+ * reload or a return onto it can tell. */
 function write(browser: BrowserHistory, memory: HistoryMemory, how: HistoryWrite): void {
   const state = entryState(memory.list);
   if (how === "push") browser.push(state);
@@ -145,7 +145,7 @@ function backTargetOf(list: ScreenHistory, answered: AnsweredSoFar): string | nu
  * over" has since emptied the list of, restores nothing: a stranger's answers
  * are never shown. A step past the list lands on the nearest question it has,
  * and how many steps the browser holds behind it is read from that entry,
- * believed only where it lands on its own step (s37).
+ * believed only where it lands on its own step.
  */
 function showBrowserMove(memory: HistoryMemory, state: unknown): void {
   const { step } = readEntry(state);

@@ -10,21 +10,18 @@ import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
 /**
  * The unlock steps as the results screen offers them: which rows are steps,
  * which come first, which are one step, and whether the reader is exploring
- * (s23, F1, F4) — and what the two lines beside them stand on: what each
+ * — and what the two lines beside them stand on: what each
  * arranged answer opens, and the answer that is a job offer (#175); whether a
  * step's title is a bounded gap, and how each route it opens would stand with
  * it taken (ruling 5 on #322). No words: a step's title and the lines' words
  * are made where they are drawn (#183).
  *
  * The engine's `unlocks` answers "what would each other answer open", in
- * dataset order, one row per answer. Read straight onto the screen that put
- * a transfer and a hosting agreement above the one step an offer-holder
- * could actually take, named a transfer as the nearest step to a reader with
- * no employer, and offered three German levels as three steps to the same
- * card (v1.1 gate critique, F1, F4). What the screen does with the rows is
- * decided here, inside the verdict, so a test reads it through the verdict's
- * entry — and derived from the dataset's own shape, never from a list of
- * fields.
+ * dataset order, one row per answer; read straight onto the screen, it would
+ * rank arranged answers above steps the reader can take and offer each rung of
+ * a ladder as its own step. What the screen does with the rows is decided
+ * here, inside the verdict, so a test reads it through the verdict's entry —
+ * and derived from the dataset's own shape, never from a list of fields.
  */
 
 /** One step as the screen offers it: the row, and the rungs above it folded into it. */
@@ -48,7 +45,7 @@ export interface Step {
  * one-field form keys its rows on the item's `field`; the `rows` form names
  * the field on each row, for an item the law spreads over two questions — the
  * Opportunity Card's experience item, two points for two years in the last
- * five and three for five in the last seven (schema 0.8.1, s25). Only the
+ * five and three for five in the last seven. Only the
  * rows on THIS field say whether the table climbs it.
  */
 function isLadder(dataset: Dataset, field: string): boolean {
@@ -116,14 +113,13 @@ function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean 
  * step that is a different situation than the one they declared — a path
  * answer such as a job offer. Within a group, a step that meets a route beats
  * one that only brings routes within reach, then the one that opens more,
- * then the engine's order — the rank the hero's "Nearest" has always used, so
- * the nearest step is the first card.
+ * then the engine's order — the rank the hero's "Nearest" uses, so the
+ * nearest step is the first card.
  *
  * A ladder: of the rows on one ladder field, the lowest rung that changes a
- * verdict is the step, and every rung above it that
- * opened nothing more is folded into it — the way a money ladder's rungs
- * became one step in v1 (isolated v1-gate critique, B3), derived here from
- * the field being a ladder rather than from its type. A higher rung that
+ * verdict is the step, and every rung above it that opens nothing more is
+ * folded into it, derived from the field being a ladder rather than from its
+ * type. A higher rung that
  * opens a route the lower one does not keeps its own row.
  */
 export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {

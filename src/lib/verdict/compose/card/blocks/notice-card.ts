@@ -13,7 +13,7 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
  * the Algerian talent question reports two of them disagreeing and a third
  * page saying what the reader gets instead — so every side is printed, each
  * quote framed with its own language, and the link at the foot is the page the
- * notice sends the reader to rather than whichever source it leads with (s8).
+ * notice sends the reader to rather than whichever source it leads with.
  * A notice with no such page has no foot link: its first quote line already
  * links its leading source (#401, ruling 4).
  */

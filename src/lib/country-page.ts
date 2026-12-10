@@ -1,7 +1,7 @@
 // @level presentation
 // A count reads as a word in a sentence — "two routes we hold the rules for"
 // — and the dataset package spells it, so the site and the data cannot
-// disagree about what two is called (Standards review, 2026-09-08).
+// disagree about what two is called.
 import {
   countedWords, phraseOf, phraseAtStartOf, isScored, joinAnd, scopeLine,
   type Country, type Dataset, type Route, type WatchState,
@@ -24,8 +24,7 @@ import { readOn } from "./copy/quotes.js";
 import { EXCLUSIONS_URL, url, watchState } from "./site.js";
 import { countryAddresses, countryCheckPath, routePath, type CountryAddress } from "./slug.js";
 // One set of elements for the identity, and one memory of what a page has
-// already explained: a country page is a crawl landing page like any other
-// (Standards and Spec review, 2026-09-08).
+// already explained: a country page is a crawl landing page like any other.
 import { rulesRead } from "./identity.js";
 import { type Glossary, glossSection, glossed } from "./gloss.js";
 import COUNTRY_PAGE_RULES from "./country-page.css?raw";
@@ -33,12 +32,8 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
 /**
  * One page per country — the address a route page's crumb climbs to.
  *
- * The isolated product critique of 2026-09-08 (B2) requested `/germany/` from
- * the live host and got a 404, while `/germany/eu-blue-card-general` answered
- * 200. Every route page was orphaned: the home page linked none of them, no
- * sitemap named them, and the only way to one was another route page's "also
- * in" list or a URL you already held. This is the missing floor of the site —
- * one click from the home page's footer, one click from here to any route.
+ * It keeps no route page orphaned: one click from the home page's footer, one
+ * click from here to any route.
  *
  * It is built as a string for the reason `route-page.ts` is: what ships has to
  * be readable by a test. It wears the frame that page wears, minus everything
@@ -48,11 +43,9 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
  *
  * A stranger arrives here from a search result, so this page explains what it
  * prints: the first "§" in its list of routes is glossed the way a route page
- * glosses its own heading (Spec review, 2026-09-08 — it used to keep the short
- * form on the grounds that a list is navigation, which is true of a crumb and
- * not of a landing page). It carries the identity pair for the same reason, and
- * stamps the day the dataset itself was last read, because nothing on it is
- * quoted (human amendment to decision 12, 2026-09-08).
+ * glosses its own heading: a landing page is not navigation, as a crumb is. It
+ * carries the identity pair for the same reason, and stamps the day the dataset
+ * itself was last read, because nothing on it is quoted.
  */
 
 export interface CountryPage {
@@ -88,7 +81,7 @@ interface CountryCardContext {
  * and one it does not — same name, same gist, same read date — minus the figure,
  * which a route with no rule to decide has no honest number for. Leaving the
  * figure's own "no salary threshold" on an unscored card would state as a fact
- * about the route something that is a fact about our dataset (s9).
+ * about the route something that is a fact about our dataset.
  */
 function routeCard(context: CountryCardContext, route: Route): string {
   const { dataset, facts, country, seen } = context;
@@ -105,7 +98,7 @@ function routeCard(context: CountryCardContext, route: Route): string {
 /**
  * The two lists a country page carries. The routes the checker asks about come
  * first, in the dataset's own order; the ones it does not ask about come below
- * them under a heading that offers nothing (s9).
+ * them under a heading that offers nothing.
  */
 interface ListedRoutes {
   scored: Route[];
@@ -138,8 +131,7 @@ function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
  * product does; the ledes below it count in words, because they are sentences.
  *
  * The stamp is the newest of its route pages' stamps: the day the newest
- * sentence any of them prints was read (human amendment to decision 12,
- * 2026-09-08).
+ * sentence any of them prints was read.
  */
 function countryMastheadHtml(country: Country, countryFacts: CountryFacts): string {
   const { counts, stamp } = countryFacts;

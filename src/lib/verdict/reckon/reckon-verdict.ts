@@ -49,10 +49,9 @@ export type ReckonedVerdict = ReckonedNoticeScreen | ReckonedComparison;
  * Everything the verdict reckons on these answers. Only a notice that
  * answers instead of the routes takes the screen, where nothing is open: an
  * extra-rights notice adds to a verdict the rules computed, so it never takes
- * the screen, and the zero-open screen keeps its headline and its steps
- * (s5c). Otherwise, counterfactual leverage: what each other answer would
- * unlock, the steps ordered by what the reader can do, each ladder one step
- * (s3b, s23); the arranged answers' rows and what an offer would free, said
+ * the screen, and the zero-open screen keeps its headline and its steps.
+ * Otherwise, counterfactual leverage: what each other answer would unlock,
+ * the steps ordered by what the reader can do, each ladder one step; the arranged answers' rows and what an offer would free, said
  * apart (#175).
  */
 export function reckonVerdict(dataset: Dataset, answers: Profile, cameFrom: string | null): ReckonedVerdict {

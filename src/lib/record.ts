@@ -4,26 +4,23 @@ import type { Profile, Question } from "permit-rulebook-data";
 /**
  * The interview record, kept where it can survive a reload and nowhere else.
  *
- * Browser Back and a refresh used to destroy a thirteen-question interview with
- * no warning (product-critique v0.7, F2), and a page stamped "RECORD GENERATED"
- * could not be kept at all (F10). The record now lives in `localStorage`:
+ * It lives in `localStorage`, so Browser Back and a refresh keep the interview:
  * per-browser, never transmitted, and cleared by "Start over" — a shared or
  * borrowed computer must not hand the next person a stranger's salary.
  *
- * Sharing by link is deliberately out of scope (human decision, 2026-09-07):
- * no URL fragment, no server. The consequence — the record does not follow the
+ * Sharing by link is deliberately out of scope: no URL fragment, no server. The consequence — the record does not follow the
  * person to another device — is a chosen limit, not a defect.
  */
 export const STORAGE_KEY = "permit-rulebook.record.v1";
 
 /**
- * The key the record was written under before the name changed (s6, decision
- * 1). A key is not a user-facing string, but it is a string in this repository
+ * The key the record was written under before the name changed (decision 1).
+ * A key is not a user-facing string, but it is a string in this repository
  * carrying the old name, and the sweep is checked by grep rather than by eye.
  *
  * It is read once and never written: someone who answered questions yesterday
  * comes back today and finds their record where they left it, and the old key
- * goes with the first save. Dropping it silently would have thrown away a
+ * goes with the first save. Dropping it silently would throw away a
  * thirteen-question interview to tidy a name.
  */
 export const LEGACY_STORAGE_KEY = "visa-navigator.record.v1";
@@ -34,8 +31,8 @@ export const LEGACY_STORAGE_KEY = "visa-navigator.record.v1";
  * A money answer is a POSITION in the money ladder, so this number has to move
  * whenever what a position MEANS moves — a record read against a ladder it was
  * not written against computes a verdict from a salary nobody declared. The
- * ladder is pooled across all four countries and has not moved (human ruling,
- * 2026-09-08), so neither has this. It is a named constant rather than a
+ * ladder is pooled across all four countries and has not moved, so neither has
+ * this. It is a named constant rather than a
  * literal because the tests and scripts that write a record seed it from here.
  */
 export const RECORD_VERSION = 1;
@@ -57,10 +54,10 @@ export interface StoredRecord {
    * one bit the verdict already implies, said out loud so the page can read
    * it before it paints. A finished record restores straight to the verdict,
    * and the pre-paint script cannot know that from the answers without the
-   * engine: it reads this key and nothing else (s22). The screen itself is
-   * still computed from the answers when the module lands; a record written
-   * before this key existed reads as unfinished, which costs that reader one
-   * more masthead swap and nothing else.
+   * engine: it reads this key and nothing else. The screen itself is still
+   * computed from the answers when the module lands; a record without this
+   * key reads as unfinished, which costs one more masthead swap and nothing
+   * else.
    */
   done: boolean;
 }
@@ -81,10 +78,9 @@ export type AskedField = Pick<Question, "field" | "options">;
  * What comes back out. Anything the current dataset no longer asks is dropped:
  * a key written by an older dataset must not resurrect a field the rules have
  * since removed, and the answer to a question nobody will be asked again is not
- * part of the record. An answer the field no longer OFFERS goes the same way
- * — s25 replaced the seven-year yes/no with three rungs, and a record carrying
- * "yes" would otherwise have sat on the ledger as an answer nobody could pick,
- * scored by no rule and never asked again.
+ * part of the record. An answer the field no longer OFFERS goes the same way:
+ * kept, it would sit on the ledger as an answer nobody could pick, scored
+ * by no rule and never asked again.
  */
 export function restore(raw: string | null, asked: readonly AskedField[]): { answers: Profile; history: string[] } {
   const empty = { answers: {} as Profile, history: [] as string[] };
@@ -138,11 +134,8 @@ export function saveRecord(store: RecordStore | null, record: RecordToKeep): voi
   try {
     if (history.length === 0) store?.removeItem(STORAGE_KEY);
     else store?.setItem(STORAGE_KEY, serialize(answers, history, done));
-    // The migration, actually performed. The comment above said the old key
-    // went with the first save and nothing did it, so a record written before
-    // the rename sat there for ever — and "Start over", which removed only the
-    // new key, handed the next person the stale one back (Standards review,
-    // 2026-09-07). One write, then it is gone.
+    // The migration: the old key goes with the first save, or a record left
+    // under it would outlive "Start over" and reach the next person.
     store?.removeItem(LEGACY_STORAGE_KEY);
   } catch { /* no storage: the interview still runs, it just won't persist */ }
 }

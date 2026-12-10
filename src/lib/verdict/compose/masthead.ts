@@ -10,7 +10,7 @@ import type { Explore } from "../reckon/reckon-verdict.js";
 
 /** What the masthead says of a comparison: the verdict in words, the words
  * after it the headline stresses, the next step it names, the nothing-open
- * screen's way forward, or the s19 written state in place of the subline. */
+ * screen's way forward, or the written state in place of the subline. */
 export interface Headline {
   headline: string;
   emphasis?: string;
@@ -20,8 +20,8 @@ export interface Headline {
 }
 
 /** The only two ways the nothing-open screen can offer a way forward, written
- * as part of the one subline: appending a sentence to the element afterwards
- * made a second author of the one line the masthead keeps honest (review J2). */
+ * as part of the one subline: a sentence appended to the element afterwards
+ * would make a second author of the one line the masthead keeps honest. */
 const EXPLORE_SENTENCE: Record<Explore, string> = {
   "one-country": EXPLORE_ONE_COUNTRY,
   "several-countries": EXPLORE_SEVERAL_COUNTRIES,
@@ -33,12 +33,12 @@ const headlineHtml = ({ headline, emphasis }: Headline): string =>
 /**
  * The sentence is written once, in words; the emphasis is markup laid over
  * it, so the announced line is the sentence itself rather than a strip of its
- * own HTML (Standards review, 2026-09-08). A verdict arriving with no live
- * region told a screen-reader user nothing happened (critique F16).
+ * own HTML. A verdict arriving with no live region tells a screen-reader user
+ * nothing happened.
  */
 const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `${headline} ${emphasis}` : headline);
 
-/** The s19 written state's subline: the whole sentence as text, and the door
+/** The written state's subline: the whole sentence as text, and the door
  * a link only in the HTML form, so what is announced is what is read. */
 function writtenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
   const { subline, door } = writtenState;

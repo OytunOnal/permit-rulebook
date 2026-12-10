@@ -24,9 +24,8 @@ function pathAnswersAskedBy(dataset: Dataset, criterion: Criterion): AnswerRef[]
 }
 
 /** The path answers a set of gated rows actually asks for, arranged ones
- * included, each once, in the order the rows first ask them. Fixed copy ("a
- * job offer, transfer or hosting agreement") told a user who had declared a
- * transfer that they needed one (review). */
+ * included, each once, in the order the rows first ask them: fixed copy would
+ * tell a reader who declared a transfer that they need one. */
 function pathAnswersNamedFor(dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
@@ -47,8 +46,8 @@ function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
 /**
  * The not-yet group: each route with its own reason keeps its own row; rows
  * gated on a path answer alone collapse into one fold when there are three or
- * more (one "needs a job offer" row per country was information, sixteen
- * were noise — critique #5); rows placed in another country fold last. The
+ * more (one "needs a job offer" row per country is information, sixteen
+ * are noise); rows placed in another country fold last. The
  * items are listed in the order they are drawn, so the first row to use an
  * abbreviation explains it. `standingAbove` counts what the section draws
  * above the group for the fold to point at: its steps, its job offer line and
@@ -66,9 +65,8 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
   if (gated.length < 3) items.push(...routeIdsOf(gated));
   else {
     const pathAnswers = pathAnswersNamedFor(answeredDataset.dataset, gated);
-    // Open when it is the only thing on screen: a collapsed group was the
-    // whole result for the emptiest profile, and every quote and read date
-    // the product exists to show was folded away inside it (F7).
+    // Open when it is the only thing on screen: collapsed, it would fold away
+    // every quote and read date of the emptiest profile's whole result.
     const alone = individual.length === 0 && elsewhere.length === 0 && standingAbove === 0;
     items.push({ kind: "needs-path-answers", pathAnswers, pointsUp: standingAbove > 0, open: alone, routes: routeIdsOf(gated) });
   }

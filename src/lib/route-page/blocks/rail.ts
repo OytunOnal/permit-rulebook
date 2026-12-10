@@ -15,7 +15,7 @@ interface RailRow { amount: number; text: string; own: boolean }
  * The thresholds a reader can place this route's number against: the ones the
  * same country states on the same field. Every threshold in the dataset would
  * put ten ticks under a German salary, half of them Spanish; this route's alone
- * would be a scale with one mark and nothing to read it against (critique P2).
+ * would be a scale with one mark and nothing to read it against.
  */
 function railRows(country: Country, route: Route, own: ThresholdCriterion): RailRow[] {
   const byAmount = new Map<number, { routes: Route[]; label?: string }>();

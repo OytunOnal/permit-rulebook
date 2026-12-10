@@ -14,11 +14,10 @@ import type {
  * deciding path on the field it is measured on, each amount once, lowest
  * first; the measured criterion alone where no deciding path asks one.
  *
- * Not every threshold in the dataset on the same field: the card drew six ticks
- * for a Dutch salary, five of them belonging to other routes and carrying
- * nothing but a hover title, which is invisible to a reader and to a finger
- * (human walk, 2026-09-08). Neighbouring amounts are context, and the route
- * page's own rail is where context belongs.
+ * Not every threshold in the dataset on the same field: another route's tick
+ * carries nothing but a hover title, invisible to a reader and to a finger.
+ * Neighbouring amounts are context, and the route page's own rail is where
+ * context belongs.
  */
 function decideThresholdCriteria(routeResult: RouteResult, measured: ThresholdCriterion): ThresholdCriterion[] {
   const decided = decidingCriteria(routeResult.criteria)

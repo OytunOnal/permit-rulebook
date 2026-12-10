@@ -43,12 +43,11 @@ function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenSta
 
 /**
  * The headline of a comparison, in words, of the kind the layout reckoned
- * (#314): the written state (s19); their rules met under an open question,
+ * (#314): the written state; their rules met under an open question,
  * which is not "nothing open" — the doubt is the notice's business — the
  * nearest within reach stressed; the steps, and the step the list offers
- * first by its card's title (s23); nothing open, with what to do next as part
- * of the one line (review J2); or the open routes, the nearest within reach
- * stressed.
+ * first by its card's title; nothing open, with what to do next as part
+ * of the one line; or the open routes, the nearest within reach stressed.
  */
 export function comparedHeadlineOf(screen: VerdictScreen, compared: ReckonedComparison): Headline {
   const reckoned = compared.layout.headline;

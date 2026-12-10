@@ -82,7 +82,7 @@ function badgeFrameOf(screen: VerdictScreen, route: ResultWithRouteStanding, loo
 /**
  * The line a full card leads with: the engine's reason, except on a route
  * within reach on points or on no amount it measured, whose engine line names
- * the group's old words; that card says each figure it is short on instead
+ * words the group does not use; that card says each figure it is short on instead
  * (ruling 9 on #187).
  */
 function leadLineHtml(screen: VerdictScreen, { result: routeResult, routeStanding }: ResultWithRouteStanding): string {

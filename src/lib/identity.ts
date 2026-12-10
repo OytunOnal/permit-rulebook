@@ -6,11 +6,9 @@ import { escapeHtml, escapeAttribute } from "./escape-html.js";
  * The product's identity, in markup, said once.
  *
  * The seal before the wordmark, the tilted pair in the corner and the three
- * icon links were written out four times — the route page, the country page,
- * the 404 and the interview — with the same words, the same classes and four
- * chances to drift. `identity.css` already holds the one set of rules that
- * places them (human, 2026-09-08); this holds the one set of elements those
- * rules place (Standards review, 2026-09-08).
+ * icon links appear on the route page, the country page, the 404 and the
+ * interview. `identity.css` holds the one set of rules that places them; this
+ * holds the one set of elements those rules place, so the four cannot drift.
  *
  * The interview's pair is the exception it declares: its stamp changes state as
  * the reader moves, so its markup carries the ids the interview writes into. It
@@ -35,9 +33,8 @@ export function seal(): string {
  *
  * Every page that shows a date shows it here, in these words. A page with
  * quotes on it stamps the day those were read; a page with none stamps the day
- * the dataset itself was last read (human amendment to decision 12,
- * 2026-09-08) — which is what the interview's question screens already did, and
- * is now the rule for the country pages and the 404 as well.
+ * the dataset itself was last read (decision 12): the interview's question
+ * screens, the country pages and the 404 alike.
  */
 export function stamps(label: string, date: string, options: { live?: boolean } = {}): string {
   const mark = `<span class="mark"${options.live ? "" : ' role="img"'} title="${escapeAttribute(PRODUCT_NAME)}"${
