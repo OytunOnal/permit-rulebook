@@ -6862,12 +6862,12 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/printed-address.ts",
+   "from": "tests/printed-link.ts",
    "to": "tests/card-link.ts",
    "kind": "dependency"
   },
   {
-   "from": "tests/printed-address.ts",
+   "from": "tests/printed-link.ts",
    "to": "tests/screenshot-ink.ts",
    "kind": "type-only"
   },
@@ -7058,7 +7058,7 @@
   },
   {
    "from": "tests/reader-pages.test.ts",
-   "to": "tests/printed-address.ts",
+   "to": "tests/printed-link.ts",
    "kind": "dependency"
   },
   {
@@ -13868,5 +13868,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "80cf4fd96dbf0de72ceca4042cabe92df18ff3bb13f5e7c7b61d6f1d9bd21eda"
+ "digest": "7565dadaca2400df3fe6c6f13ab1471426d9500e7dd0b111c2dd19c1f5463887"
 }
