@@ -28,13 +28,12 @@ const ds = dataset as unknown as Dataset;
 // `identity.css` as the build reads it: its breakpoint names written as the first paint's width (#388).
 const identity = IDENTITY_AS_BUILT.split("\r\n").join("\n");
 
-/** Every stylesheet the built interview page links, as the browser receives them: the page's
+/** Every stylesheet the built interview page carries, as the browser receives them: the page's
  * own (the tokens, the identity), the interview's and the verdict's, minified together. */
 function builtStylesheetsOfTheInterview(): string {
-  const page = read("dist/index.html");
-  const hrefs = [...page.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]!);
-  expect(hrefs.length, "precondition: the built page links its stylesheets").toBeGreaterThan(0);
-  return hrefs.map((href) => read(`dist/${href.replace(/^.*\/_astro\//, "_astro/")}`)).join("\n");
+  const css = builtSheetsOf("dist/index.html");
+  expect(css, "precondition: the built page carries its stylesheets").not.toBe("");
+  return css;
 }
 
 /** A stylesheet with every `@media print` block taken out. Paper is exempt: the printed record
