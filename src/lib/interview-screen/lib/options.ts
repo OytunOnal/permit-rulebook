@@ -10,7 +10,7 @@ import { routePath } from "../../slug.js";
 // route that would have asked otherwise — derived, never typed (s19); keyed
 // by the situation under a declared country, or by the country under a
 // declared situation (s21).
-import { type NotScoredMark, markUnder } from "../../situations.js";
+import { type WrittenStateMark, markUnder } from "../../situations.js";
 import type { QuestionScreen } from "./question-screen.js";
 
 /** s5c: above a dozen options the question becomes a filter over a list
@@ -50,14 +50,14 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
                 means ? `<small class="opt-means">${escapeHtml(glossed(means, glossary))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${writtenStateMarkHtml(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
 
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
-export function notScoredMarkHtml(mark: NotScoredMark): string {
+export function writtenStateMarkHtml(mark: WrittenStateMark): string {
   if (!mark.quoted) return escapeHtml(notCheckedLine(mark.country));
   const { country, route } = mark.quoted;
   return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));

@@ -2,7 +2,7 @@
 import {
   SITUATION_FIELD, type Country, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
-import { notScoredFor, type NotScoredMark } from "../../../situations.js";
+import { writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
 import { groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "../lib/in-view.js";
 import { headlineOf, namedCountryOf } from "./lib/headline.js";
 import { notYetGroupOf } from "./lib/not-yet-group.js";
@@ -24,8 +24,8 @@ import type {
 
 /** The s19 mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
-const countryMarkOf = (ds: Dataset, country: Country, situation: string | undefined): NotScoredMark | null =>
-  situation === undefined ? null : notScoredFor(ds, country.code.toLowerCase(), situation);
+const countryMarkOf = (ds: Dataset, country: Country, situation: string | undefined): WrittenStateMark | null =>
+  situation === undefined ? null : writtenStateMarkFor(ds, country.code.toLowerCase(), situation);
 
 /** What one section holds: the whole screen on the one-country layout, one
  * country's on the other. `results` are the routes the job-search sentence
