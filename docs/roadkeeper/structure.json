@@ -835,6 +835,11 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
+   "to": "scripts/carry-assets/generation/asset-names.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
@@ -860,11 +865,6 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/generation/asset-names.mjs",
    "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
@@ -4195,6 +4195,16 @@
   },
   {
    "from": "tests/card.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
    "to": "tests/personas.ts",
    "kind": "dependency"
   },
@@ -4790,12 +4800,27 @@
   },
   {
    "from": "tests/escaping.test.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/escaping.test.ts",
    "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -5076,6 +5101,11 @@
   {
    "from": "tests/footer.test.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
+   "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
   },
   {
@@ -9586,6 +9616,21 @@
     "exported": false
    },
    {
+    "name": "shownReferenceOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "WHY_DECLINED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "declinedLineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "verdictLinesOf",
     "kind": "fn",
     "exported": false
@@ -13157,5 +13202,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "fcafb9e0fe4c4f1741ec912d16a90a7955e51c077654833d322cea9617d8d9cb"
+ "digest": "fac865e2fc135dfd49c731310d05e2f143f1639c09ff434fc4487f675e5fe116"
 }

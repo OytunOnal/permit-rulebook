@@ -47,8 +47,8 @@ describe("which references in a live page are this deploy's assets", () => {
       "http://example.test/_astro/plaintext.js",
       "/_astro/index.HHHHHHHH.css",
     ];
-    // The one name kept is already built, so the run ends on the page and the
-    // problems it names are the page's references and nothing after them.
+    // The one name kept is already built, so the run ends on the page and
+    // what it declined is the page's references and nothing after them.
     const record = await carryOverPage(pageOf(refs).toString("utf8"), ["index.HHHHHHHH.css"]);
     expect(record.alreadyBuilt).toEqual(["index.HHHHHHHH.css"]);
     expect(record.needed).toEqual([]);
@@ -59,13 +59,35 @@ describe("which references in a live page are this deploy's assets", () => {
     // is what decides that, so a case about the three foreign shapes is also
     // the case that says `unserved` stays empty for them.
     //
-    // These three are short enough to come back whole, and that is deliberate:
-    // the bound on a printed reference is `shortenForLog`'s and is spelled there, once.
-    // Where it is MEASURED is on the running step, in
+    // They come back whole: the bound on a printed reference is
+    // `shortenForLog`'s, applied where the line is worded. Where it is
+    // MEASURED is on the running step, in
     // `carry-never-fails-and-names-the-outcome.test.ts`, against a
     // 430-character reference that takes the same refusal branch as these.
-    expect(record.problems.map((problem: string) => problem.split(": it ")[0])).toEqual(refs.slice(0, 3));
+    expect(record.declined.map(({ ref }: { ref: string }) => ref)).toEqual(refs.slice(0, 3));
+    expect(record.problems).toEqual([]);
     expect(record.unserved).toEqual([]);
+  });
+
+  it("hands back each declined reference with its reason code and the whole values its line names", async () => {
+    // The words for each code are the log's; what comes back here is the
+    // decision alone, unbounded, so the bound is applied where it is printed.
+    const longName = `${"a".repeat(129)}.css`;
+    const foreign = `https://evil.example/_astro/${"b".repeat(40)}.js`;
+    const record = await carryOverPage(
+      pageOf(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/../real.css"]).toString("utf8"),
+    );
+    const unserved = [
+      { reason: "name-too-long", ref: `/_astro/${longName}`, name: longName },
+      { reason: "not-plain-name", ref: "/_astro/a%20b.css" },
+      { reason: "off-path", ref: "/_astro/../real.css", path: "/real.css", target: "/_astro/real.css" },
+    ];
+    expect(record.declined).toEqual([
+      { reason: "not-a-url", ref: "http://[/_astro/x.css" },
+      { reason: "foreign-origin", ref: foreign, origin: "https://evil.example" },
+      ...unserved,
+    ]);
+    expect(record.unserved).toEqual(unserved);
   });
 
   it("reads a quoted `/_astro/` path wherever the page holds it, not only in an attribute", async () => {
@@ -89,6 +111,7 @@ describe("which references in a live page are this deploy's assets", () => {
     // Nothing is said about any of them: the two the page did not mean to
     // serve are indistinguishable here from the one it did.
     expect(record.unserved).toEqual([]);
+    expect(record.declined).toEqual([]);
     expect(record.problems).toEqual([]);
   });
 
