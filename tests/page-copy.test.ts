@@ -30,7 +30,7 @@ const textOf = (html: string): string =>
  * s23 — the copy pass (v1.1 gate critique, F1, F3, F4, P1–P6), on the pages:
  * the route page's liveness line, citations, a rule's limbs, the curator's
  * note, `/data/`'s provenance line and the question counter. The result
- * screen's half is `s23-result-copy.test.ts`.
+ * screen's half is `result-copy.test.ts`.
  *
  * Every case reads a rendered string, because every finding was one: a
  * sentence that contradicted the reader, named what they could not see,
