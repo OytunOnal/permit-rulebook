@@ -1,9 +1,4 @@
 {
-  "scripts/carry-assets.mjs": {
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
   "scripts/carry-assets/live-deploy/ceilings.mjs": {
     "roadkeeper/constant-reason": {
       "count": 3
