@@ -20,6 +20,8 @@ const onDisk = (dist: string) => {
   return build;
 };
 
+// Two blocks under one title, so each case keeps its id: what the adapter reads,
+// then what it writes and the path it refuses.
 describe("the build directory on disk", () => {
   it("lists the files this build put in `_astro/`, each with its bytes", () => {
     const dist = distHolding({ [CSS_NAME]: CSS, [JS_NAME]: JS });
@@ -35,7 +37,9 @@ describe("the build directory on disk", () => {
     expect(build.isBuilt(JS_NAME)).toBe(true);
     expect(build.isBuilt(CSS_NAME)).toBe(false);
   });
+});
 
+describe("the build directory on disk", () => {
   it("writes a carried asset into `_astro/`, and never over a path that is not a folder", () => {
     const dist = tempDirectory();
     onDisk(dist).writeCarriedAsset(CSS_NAME, CSS);
