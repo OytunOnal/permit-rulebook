@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
-import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
+import { ATTESTED_REASONS, DECLINED, LIVE_PAGE_REASONS, carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { annotationsOf, fixedClock, flowRunInProcess, logLinesOf } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListBytesOf, liveDeployAnswers } from "./deploy-fixtures.js";
@@ -54,7 +53,9 @@ async function expectLongReferenceBounded(): Promise<void> {
     expect(run.status, run.out).toBe(0);
     expect(live.asked, "a refused reference cost a request").toEqual(["/"]);
     expect(longestLine(run.out), run.out).toBeLessThan(200);
-    // Still reported, and still recognisable as the reference it refused.
+    // Still refused for what it is, and its line still recognisable as the
+    // reference it refused.
+    expect(run.result?.declined, run.out).toEqual([expect.objectContaining({ reason: DECLINED.foreignOrigin })]);
     expect(run.out).toContain("evil.example");
   } finally { live.close(); }
 }
@@ -75,8 +76,11 @@ async function expectLongContentTypeBounded(): Promise<void> {
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([]);
     expect(longestLine(run.out), run.out).toBeLessThan(200);
-    // Still reported, and still recognisable as the type it refused.
-    expect(run.out, run.out).toContain("answered 200 as x-aaa");
+    // Still refused for its type, and its line still recognisable as the type
+    // it refused.
+    expect(run.result?.problems, run.out)
+      .toEqual([expect.objectContaining({ reason: ATTESTED_REASONS.notCarriable, name: CSS_NAME })]);
+    expect(run.out, run.out).toContain("x-aaa");
   } finally { live.close(); }
 }
 
@@ -94,8 +98,8 @@ async function expectUnwritableDistSurvived(): Promise<void> {
     // it would describe are behind the same unreadable path.
     expect(build.assetNames()).toEqual([]);
     expect([...build.besidePage.keys()]).toEqual([]);
-    expect(run.out).toContain(DIGESTS);
-    expect(run.out).toContain(CSS_NAME);
+    expect(run.result?.digestList.status, run.out).toBe("failed");
+    expect(run.result?.problems, run.out).toEqual([expect.objectContaining({ reason: ATTESTED_REASONS.unwritable, name: CSS_NAME })]);
   } finally { live.close(); }
 }
 
@@ -191,7 +195,7 @@ async function expectPastCeilingNamedOnce(): Promise<void> {
   try {
     const run = await flowRunInProcess(live.url, openBuildDirectoryInMemory());
     expect(run.status, run.out).toBe(0);
-    expect(run.out, run.out).toContain("could not carry the 5 further reference(s) this page named: each refused unread");
+    expect(run.result?.problems, run.out).toEqual([{ reason: LIVE_PAGE_REASONS.referencesPastCeiling, count: 5 }]);
   } finally { live.close(); }
 }
 
@@ -201,9 +205,9 @@ async function expectQuietOnlyWhenAllBuilt(): Promise<void> {
   try {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
-    // It read the page and found nothing to do: one request, no annotation.
+    // It read the page and found nothing to do: one request, the quiet outcome.
     expect(live.asked).toEqual(["/"]);
-    expect(annotationsOf(run.out), run.out).toBe("");
+    expect(run.result?.outcome, run.out).toEqual({ kind: "nothing to do" });
   } finally { live.close(); }
 }
 
@@ -226,10 +230,9 @@ async function expectEveryEarlyReturnAnnotated(): Promise<void> {
       const build = openBuildDirectoryInMemory();
       const run = await flowRunInProcess(value, build);
       expect(run.status, `${label}: ${run.out}`).toBe(0);
-      expect(annotationsOf(run.out), `${label} ended as quiet as a healthy deploy: ${run.out}`).not.toBe("");
-      // And it says which of the three it is: it could not look, so it does
+      // Not quiet, and which of the three it is: it could not look, so it does
       // not claim to know what a reader will find.
-      expect(annotationsOf(run.out), `${label}: ${run.out}`).toContain("could not read the live page");
+      expect(run.result?.outcome.kind, `${label}: ${run.out}`).toBe("could not look");
     }
     // The seventh return is the export's own: no build directory at all,
     // which the entry reaches only on a blank `--dist`, so `looked` is where
@@ -255,10 +258,9 @@ async function expectLeftBehindAnnotated(): Promise<void> {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([shared]);
-    expect(annotationsOf(run.out), run.out).toContain(stale);
-    // The one it did carry is not what the reader is missing, so it is not
-    // in the line that names what the reader is missing.
-    expect(annotationsOf(run.out), run.out).not.toContain(shared);
+    // The one it did carry is not what the reader is missing, so only the
+    // stale one is.
+    expect(run.result?.outcome, run.out).toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [stale], unserved: [] });
   } finally { live.close(); }
 }
 
@@ -278,12 +280,13 @@ async function expectStrayReferenceNoDisagreement(): Promise<void> {
   try {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
-    expect(run.out, "a healthy deploy was called a disagreement between two generations")
-      .not.toContain("different deploys");
+    expect(run.result?.problems, "a healthy deploy was called a disagreement between two generations").toEqual([]);
     expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
-    // It still says what it could not carry, and still says it plainly: the
-    // reader's page asks for a name nothing here can account for.
-    expect(annotationsOf(run.out), run.out).toContain("pwn.css");
+    // It still says what it could not carry: the reader's page asks for a
+    // name nothing here can account for.
+    expect(run.result?.outcome, run.out).toEqual({
+      kind: "still missing", noReferenceMatched: false, lacking: [], unserved: [expect.objectContaining({ ref: "/_astro/../../pwn.css" })],
+    });
   } finally { live.close(); }
 }
 
@@ -300,10 +303,10 @@ async function expectEmptyPageNotQuiet(): Promise<void> {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, run.out).toEqual(["/"]);
-    expect(annotationsOf(run.out), `a page with nothing in it ended as quiet as a healthy deploy: ${run.out}`).not.toBe("");
-    // And it says which outcome this is: the page was read, so the step does
-    // not claim it could not look.
-    expect(annotationsOf(run.out), run.out).not.toContain("could not read the live page");
+    // Not quiet, and which outcome this is: the page was read, so the step
+    // does not claim it could not look.
+    expect(run.result?.outcome, `a page with nothing in it ended as quiet as a healthy deploy: ${run.out}`)
+      .toEqual({ kind: "still missing", noReferenceMatched: true, lacking: [], unserved: [] });
   } finally { live.close(); }
 }
 
@@ -324,9 +327,7 @@ async function expectFailedPublishAnnotated(): Promise<void> {
     expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
     // The flow hands the failure back as data, the error the build threw,
     // and the words are the step's.
-    const result = await carryAssets({ origin: live.url, buildDirectory: build, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
-    expect(result.digestList).toEqual({ status: "failed", error: expect.any(Error) });
-    expect(annotationsOf(run.out), run.out).toContain("ENOTDIR");
+    expect(run.result?.digestList, run.out).toEqual({ status: "failed", error: new Error("ENOTDIR: not a directory, writeDigestList") });
   } finally { live.close(); }
 }
 
@@ -364,13 +365,12 @@ async function expectOutcomeAsData(): Promise<void> {
   refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
   const bad = liveSiteInMemory(refusing);
   const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
-  const runOn = (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
-    carryAssets({ origin, buildDirectory, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+  const outcomeOn = async (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
+    (await flowRunInProcess(origin, buildDirectory)).result?.outcome;
   try {
-    expect((await runOn(bad.url)).outcome)
-      .toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
-    expect((await runOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).outcome).toEqual({ kind: "nothing to do" });
-    expect((await runOn("http://127.0.0.1:1")).outcome.kind).toBe("could not look");
+    expect(await outcomeOn(bad.url)).toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
+    expect(await outcomeOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).toEqual({ kind: "nothing to do" });
+    expect((await outcomeOn("http://127.0.0.1:1"))?.kind).toBe("could not look");
   } finally { bad.close(); idle.close(); }
 }
 

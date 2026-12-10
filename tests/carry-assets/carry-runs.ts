@@ -16,6 +16,12 @@ import { liveAnswerFor, liveSiteInMemory, type Answer } from "./live-site-in-mem
  */
 export type CarryRun = { status: number; out: string };
 
+/** What the flow handed back: the run's record, its outcome and its digest list's publish. */
+export type CarryResult = Awaited<ReturnType<typeof carryAssets>>;
+
+/** A run of the flow in this process: its log beside what the flow handed back, none when it threw. */
+export type FlowRun = CarryRun & { result: CarryResult | undefined };
+
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const entry = join(root, "scripts", "carry-assets.mjs");
 
@@ -32,18 +38,19 @@ export const fixedClock = (): number => Date.UTC(2026, 9, 23);
  * would print, in the words `cli-carry-assets.mjs` gives what the flow hands
  * back, and a status of 0
  * when the flow came back — the whole of what makes the entry exit 0 — or 1
- * when it threw.
+ * when it threw. Beside the words, `result` is what the flow handed back, so
+ * a case asserts the outcome and each refusal's reason rather than a sentence.
  */
 export async function flowRunInProcess(
   origin: string,
   into: BuildDirectory | undefined,
   { dryRun = false }: { dryRun?: boolean } = {},
-): Promise<CarryRun> {
+): Promise<FlowRun> {
   try {
     const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf, dryRun });
-    return { status: 0, out: carryLogLinesOf(result, { dryRun }).map((line: string) => `${line}\n`).join("") };
+    return { status: 0, out: carryLogLinesOf(result, { dryRun }).map((line: string) => `${line}\n`).join(""), result };
   } catch (e) {
-    return { status: 1, out: String(e) };
+    return { status: 1, out: String(e), result: undefined };
   }
 }
 
