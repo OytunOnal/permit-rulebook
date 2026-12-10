@@ -4,7 +4,7 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   closedBy, deriveBands, evaluate, isClosed, noticeSources, notices,
-  type Dataset, type Notice, type Profile, type RouteResult,
+  type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import {
@@ -12,7 +12,8 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { verdictHtml, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
 import { drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
-import { routeOf } from "./route-of.js";
+import { resultOf, routeOf } from "./route-of.js";
+import { pageAt } from "./route-page-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -32,13 +33,6 @@ const withPassport = (citizenship: string): Profile => ({
 const transferring = (citizenship: string): Profile => ({
   ...withPassport(citizenship), situation: "ict", salary_eur_month: topBand("salary_eur_month"),
 });
-
-const resultOf = (answers: Profile, id: string): RouteResult =>
-  evaluate(ds, answers).find((r) => r.route.id === id)!;
-
-/** The rendered route page, by the address a person reads it at. */
-const pageAt = (address: string): string =>
-  routePages(ds).find((p) => p.path.includes(address))!.html;
 
 /** The four French talent pages, by the address a person reads them at. */
 const TALENT_PAGES = [
@@ -62,17 +56,17 @@ const ICT_PAGE = "/france/ict-seconded-employee";
 describe("s8 — a route the authority closes is not a result", () => {
   it("keeps it out of open, within reach and not yet", () => {
     const algerian = transferring("DZ");
-    expect(isClosed(resultOf(algerian, "fr-ict"))).toBe(true);
+    expect(isClosed(resultOf(ds,algerian, "fr-ict"))).toBe(true);
     // Every other French route this reader gets is a result like any other.
     for (const r of evaluate(ds, algerian).filter((x) => x.country === "FR" && x.route.id !== "fr-ict"))
       expect(isClosed(r), r.route.id).toBe(false);
-    expect(isClosed(resultOf(transferring("TR"), "fr-ict"))).toBe(false);
+    expect(isClosed(resultOf(ds,transferring("TR"), "fr-ict"))).toBe(false);
   });
 
   it("says why in the authority's own words, with the sentence and the day it was read", () => {
     const algerian = transferring("DZ");
     const html = drawnRouteOn(verdictFor(algerian), "fr-ict");
-    const closing = closedBy(resultOf(algerian, "fr-ict"))[0].criterion;
+    const closing = closedBy(resultOf(ds,algerian, "fr-ict"))[0].criterion;
     expect(closing.op).toBe("not-in");
     if (closing.op !== "not-in") throw new Error("unreachable");
     // Our plain English…
@@ -177,7 +171,7 @@ describe("s8 — the notice carries the open question without answering it", () 
 
 describe("s8 — a page is never quieter than a card", () => {
   it("states on the transfer card's page who the permit is not open to", () => {
-    const html = pageAt(ICT_PAGE);
+    const html = pageAt(ds,ICT_PAGE);
     expect(html).toContain(NOT_FOR_KIND);
     expect(html).toContain(notOpenTo("an Algerian passport"));
     expect(html).toContain("Vous êtes étranger (sauf Européen ou Algérien)");
@@ -186,7 +180,7 @@ describe("s8 — a page is never quieter than a card", () => {
 
   it("carries the unsettled question on all four talent pages, in the notice's own words", () => {
     for (const address of TALENT_PAGES) {
-      const html = pageAt(address);
+      const html = pageAt(ds,address);
       expect(html, address).toContain(OPEN_QUESTION.title);
       expect(html, address).toContain(OPEN_QUESTION.body);
       for (const source of noticeSources(OPEN_QUESTION))
@@ -198,8 +192,8 @@ describe("s8 — a page is never quieter than a card", () => {
   it("does not carry it on a page it is not about", () => {
     // The transfer card is settled — its own page says so — and a German page
     // has nothing to do with the Franco-Algerian agreement at all.
-    expect(pageAt(ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
-    expect(pageAt("/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
+    expect(pageAt(ds,ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
+    expect(pageAt(ds,"/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
   });
 
   it("counts the notice's read dates in the stamp of the pages that carry it", () => {
