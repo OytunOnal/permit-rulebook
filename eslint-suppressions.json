@@ -170,11 +170,6 @@
       "count": 1
     }
   },
-  "tests/base-path.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/carry-assets/carry-never-fails-and-names-the-outcome.test.ts": {
     "max-lines-per-function": {
       "count": 2
