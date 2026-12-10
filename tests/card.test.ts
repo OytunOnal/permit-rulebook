@@ -121,8 +121,29 @@ const statementTextOf = (route: string, id: string): string => escapeHtml(statem
 const caveatTextsOf = (route: string): string[] =>
   (routeOf(ds, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
 
+/** A recent Dutch graduate who already has a job offer. */
+const GRADUATE_WITH_OFFER: Profile = {
+  destination: "nl", citizenship: "TR", situation: "offer",
+  nl_recent_grad: "yes", top200_grad: "no",
+};
+
+/** The orientation year with markup in its prose, which a card must print as text. */
+const MARKUP_IN_PROSE: Route = {
+  ...routeOf(ds, "nl-orientation-year"),
+  preconditions: ["<script>alert(1)</script>"],
+  statements: [{
+    id: "x", kind: "caveat", text: "a & b <em>c</em>",
+    // On a listed host: a quote line labels its source link by the host's kind.
+    source: { source_url: "https://ind.nl/quoted", quote: "quoted", retrieved_at: "2026-09-07" },
+  }],
+};
+
 /** The orientation year's conditions are prose on the card, so the card is what these read. */
 describe("the orientation year, on the card", () => {
+  it("reaches a person who has a job offer", () => {
+    expect(statusOf(GRADUATE_WITH_OFFER, "nl-orientation-year")).toBe("met");
+  });
+
   it("states the condition the interview cannot ask, under the same heading as the rest", () => {
     const html = precondOf(blankDrawnRoute("nl-orientation-year"));
     expect(html).toContain(NOT_CHECKED_HEADING);
@@ -146,16 +167,7 @@ describe("the orientation year, on the card", () => {
   });
 
   it("dataset prose reaches the page as text, never as markup", () => {
-    const route: Route = {
-      ...routeOf(ds, "nl-orientation-year"),
-      preconditions: ["<script>alert(1)</script>"],
-      statements: [{
-        id: "x", kind: "caveat", text: "a & b <em>c</em>",
-        // On a listed host: a quote line labels its source link by the host's kind.
-        source: { source_url: "https://ind.nl/quoted", quote: "quoted", retrieved_at: "2026-09-07" },
-      }],
-    };
-    const card = drawnRouteFor({}, route.id, withRoute(route));
+    const card = drawnRouteFor({}, MARKUP_IN_PROSE.id, withRoute(MARKUP_IN_PROSE));
     expect(precondOf(card)).toContain("&lt;script&gt;");
     expect(caveatsOf(card)).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
