@@ -250,17 +250,23 @@ click on the tracker link. Answers never leave the device.
   tab since the gesture, counted from the browser's own messages (#453).
   `BROWSER_CPU_SLOWDOWN` slows every tab, and what a walk opens is closed
   however the process leaves (`exit-register/`).
-  Each command under `scripts/` is three files, one level each: the job
-  (`smoke.mjs`, `infrastructure`) does the work and returns what it found, its
-  CLI (`cli-smoke.mjs`, `presentation`) reads the arguments and words the
-  result, and its entry (`main-smoke.mjs`, `main`) wires the two and is what
-  `package.json` runs. The dev server knows the server it started is this
-  project's by `/countries.json`, and reaches no screen word (#247). Smoke's
-  checks return what failed as declared reasons with their values, and its
-  CLI holds every word of the report; the reasons, the page-load kinds and
-  the `no-build` refusal are named once in `smoke-reasons.mjs` (`domain`),
-  which the job, the CLI and the entry share, since the job and the CLI may
-  not import each other (#468). A message about a missing build opens with
+  Each command under `scripts/` is three parts, one level each: the job
+  (`infrastructure`) does the work and returns what it found, its CLI
+  (`presentation`) reads the arguments and words the result, and its entry
+  (`main-<command>.mjs`, `main`) wires the two and is what `package.json`
+  runs. Smoke is one module, `scripts/smoke`, entered through `smoke.mjs`,
+  its other files in `lib/`: the job (`run-smoke.mjs`), its CLI
+  (`cli-smoke.mjs`), and the dev server (`dev-server.mjs`), whose only
+  caller is smoke; `npm run smoke` (`scripts/main-smoke.mjs`) and its tests
+  reach only the entry. The entry hands the job the frame's words its checks
+  look for, from the copy module, which the job may not import. The dev
+  server knows the server it started is this project's by
+  `/countries.json`, and reaches no screen word (#247). Smoke's checks
+  return what failed as declared reasons with their values, and its CLI
+  holds every word of the report; the reasons, the page-load kinds and the
+  `no-build` refusal are named once in `smoke-reasons.mjs` (`domain`),
+  which the job and the CLI share, since they may not import each other
+  (#468). A message about a missing build opens with
   the command that builds it, and every test that skips on one takes its
   reason from `tests/why-no-build.ts` and says it on stderr (#472).
   Tests and scripts reach the interview through one deep module,
@@ -382,7 +388,7 @@ click on the tracker link. Answers never leave the device.
   script, and what follows it, so a test draws the page with no build
   (#496). Each element id the interview reads is written once: the page's
   in `interview-page-ids.ts`, the stamp's in `identity.ts`, the card's exits
-  in `question.ts`, the passport search's in its own markup; an ESLint rule
+  in `interview-screen.ts`, the passport search's in its own markup; an ESLint rule
   refuses a lookup by a typed id in `src/`, and a test fails when a
   stylesheet selects an id no module owns (#496). Every decision a gesture leads to (the screen,
   its lines, how it meets the reader, the beat, the save, the history move)
@@ -391,6 +397,12 @@ click on the tracker link. Answers never leave the device.
   through `drawing.ts`'s `openDrawing` (uncover, drawStep); the screens it
   draws and their parts (the drawing surface with its beat, masthead, ledger,
   landing, paint) are private under `draw/screen/` (#261, #496).
+  The question screen's markup, which the build's first paint and the
+  drawing both draw from, is one deep module, `src/lib/interview-screen/`,
+  entered through `interview-screen.ts`: the card (`questionCardHtml`), its
+  masthead, the ledger's rows and set-aside line, the resumed line and the
+  first paint's stand-ins; the asked-for line, the options and the exits are
+  private under its `lib/`, and the not-checked mark is drawn there too.
   The browser's history is a deep module of its own behind a port,
   `interview-history`, entered through `interview-history.ts`'s
   `openInterviewHistory` (#309), so Back across two tabs is tested in Node;

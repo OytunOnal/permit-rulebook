@@ -10,7 +10,7 @@ import { type Glossary, glossSection, glossed } from "../gloss.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "../identity.js";
 import { framedPageHtml } from "../frame/framed-page.js";
-import { esc, escAttr } from "../reason.js";
+import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
   FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
 } from "../site.js";
@@ -66,10 +66,10 @@ function neighbours(country: Country, route: Route, seen: Glossary): string {
   if (!others.length) return "";
   return `
     <nav class="neighbours" aria-labelledby="also-here">
-      <h2 class="label" id="also-here">${esc(alsoInHeading(phraseOf(country.code)))}</h2>
+      <h2 class="label" id="also-here">${escapeHtml(alsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
-        <li><a ${tapMin()} href="${escAttr(url(routePath(country, r)))}">${esc(r.name)}<small>${
-    esc(glossed(gist(r), seen))}</small></a></li>`).join("")}
+        <li><a ${tapMin()} href="${escapeAttribute(url(routePath(country, r)))}">${escapeHtml(r.name)}<small>${
+    escapeHtml(glossed(gist(r), seen))}</small></a></li>`).join("")}
       </ul>
     </nav>`;
 }
@@ -132,7 +132,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   const routeFacts = routeFactsOf(facts, route);
   const read = routeFacts.stamp;
   const title = `${route.name} · ${country.name} · ${PRODUCT_NAME}`;
-  const desc = description(dataset, address, routeFacts.printed);
+  const metaDescription = description(dataset, address, routeFacts.printed);
   const path = address.path;
   const jsonPath = routeJsonPath(country, route);
   // One page, one memory of which abbreviations it has already expanded. The
@@ -150,10 +150,10 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   ${asideHtml(page, jsonPath)}
   </div>`;
   const html = framedPageHtml(dataset, {
-    title, meta: { description: desc, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
+    title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
     place: { countryPath: countryPath(country), current: "true", jsonPath, checkPath: countryCheckPath(country) },
   });
-  return { path, jsonPath, title, description: desc, readDate: read, html, json: routeRecord(dataset, address, read) };
+  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: routeRecord(dataset, address, read) };
 }
 
 /** Every route page this dataset produces. 23 at launch. */
@@ -176,10 +176,10 @@ function mastheadHtml(page: RulePage, read: string): string {
   // card never carried it and do not move.
   return `<header class="masthead masthead-with-stamps">
     <div>
-      <h1>${esc(heading)}</h1>
-      <p class="tagline">${esc(ROUTE_TAGLINE)}</p>
-      <p class="lede">${route.summary ? `${esc(glossed(route.summary, seen))} ` : ""}${esc(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
-    esc(audienceSentence(country))} ${esc(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
+      <h1>${escapeHtml(heading)}</h1>
+      <p class="tagline">${escapeHtml(ROUTE_TAGLINE)}</p>
+      <p class="lede">${route.summary ? `${escapeHtml(glossed(route.summary, seen))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
+    escapeHtml(audienceSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
       ${authorityRoutePageLinkHtml(route)}
     </div>
     ${rulesRead(read)}
@@ -192,7 +192,7 @@ function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
   return `<main>${aboveTheRulesHtml(page, routeFacts)}
 
   <section class="rules" aria-labelledby="rules-h">
-    <h2 class="visually-hidden" id="rules-h">${esc(RULES_HEADING)}</h2>${
+    <h2 class="visually-hidden" id="rules-h">${escapeHtml(RULES_HEADING)}</h2>${
     routeFacts.printed.cards.map((card) => ruleCard(page, card)).join("")}${
     statedBlocks(route, seen)}
   </section>
@@ -214,33 +214,33 @@ function aboveTheRulesHtml(page: RulePage, routeFacts: RouteFacts): string {
   return isScored(route) ? `
 ${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => noticeSection(n, seen)).join("")}
   <section class="cta" aria-labelledby="cta-h">
-    <h2 class="visually-hidden" id="cta-h">${esc(CHECK_YOUR_OWN_SITUATION)}</h2>
-    <p><strong>${esc(WHERE_DO_YOU_STAND)}</strong> ${esc(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${tapMin("btn")} href="${escAttr(`${url("/")}?route=${route.id}`)}">${esc(checkYoursFor(country.name, route.name))}</a>
+    <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
+    <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
+    <a ${tapMin("btn")} href="${escapeAttribute(`${url("/")}?route=${route.id}`)}">${escapeHtml(checkYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">
-    <b id="scope-h">${esc(ASKED_SCOPE_HEADING)}</b>
-    <p>${esc(everyNumberQuoted(dailyCheck(missed)))} ${
-    onThisRouteHtml(esc(scopeLine(route, { reader: "not-answered" })))} ${esc(route.scope.reason)}</p>
+    <b id="scope-h">${escapeHtml(ASKED_SCOPE_HEADING)}</b>
+    <p>${escapeHtml(everyNumberQuoted(dailyCheck(missed)))} ${
+    onThisRouteHtml(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
   </section>` : `
   <section class="scope" aria-labelledby="scope-h">
-    <b id="scope-h">${esc(NOT_ASKED_SCOPE_HEADING)}</b>
-    <p><strong>${esc(scopeLine(route, { reader: "not-answered" }))}</strong>. ${esc(route.scope.reason)} ${esc(everyConditionQuoted(dailyCheck(missed)))}</p>
+    <b id="scope-h">${escapeHtml(NOT_ASKED_SCOPE_HEADING)}</b>
+    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(everyConditionQuoted(dailyCheck(missed)))}</p>
   </section>`;
 }
 
 /** The aside: the data behind the page, and the country's other routes. */
 function asideHtml(page: RulePage, jsonPath: string): string {
   const { country, route, seen } = page;
-  return `<aside aria-label="${escAttr(BESIDE_THE_RULES)}">
+  return `<aside aria-label="${escapeAttribute(BESIDE_THE_RULES)}">
   <section class="data" aria-labelledby="data-h">
-    <h2 class="label" id="data-h">${esc(DATA_BEHIND_THIS_PAGE)}</h2>
-    <p>${esc(GENERATED_FROM_DATASET)} ${esc(reuseUnder(DATA_LICENCE_FULL))}</p>
-    <nav aria-label="${escAttr(DATA_BEHIND_THIS_PAGE)}">
-      <a ${tapMin()} href="${escAttr(url(jsonPath))}">${esc(ROUTE_AS_JSON)}</a>
-      <a ${tapMin()} href="${escAttr(REPO_DATA)}" target="_blank" rel="noopener">${esc(DATASET_ON_GITHUB)}</a>
-      <a ${tapMin()} href="${escAttr(url(FEEDBACK_PATH))}">${esc(WRONG_DOOR_LABEL)}</a>
+    <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
+    <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(reuseUnder(DATA_LICENCE_FULL))}</p>
+    <nav aria-label="${escapeAttribute(DATA_BEHIND_THIS_PAGE)}">
+      <a ${tapMin()} href="${escapeAttribute(url(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
+      <a ${tapMin()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
+      <a ${tapMin()} href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
     </nav>
   </section>
 ${neighbours(country, route, seen)}

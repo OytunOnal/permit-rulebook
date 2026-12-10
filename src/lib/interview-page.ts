@@ -8,7 +8,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // (product-critique v0.7, B4).
 import {
   declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, renderStandInsOverQuestionOne,
-} from "./question.js";
+} from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
 // chosen from them (s10, 2026-09-15).
@@ -25,7 +25,7 @@ import {
 } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { headMeta, renderTrafficCounterTag, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
@@ -60,7 +60,7 @@ export function interviewPage(dataset: Dataset, state: WatchState = watchState):
 function drawHead(frame: InterviewFrame, facts: DatasetFacts): string {
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${
     frame.policy}<script>${FIRST_PAINT_SCRIPT}</script><style>${FIRST_PAINT_STYLE}</style><title>${
-    esc(HOME_TITLE)}</title>${frame.icons}${headMeta({
+    escapeHtml(HOME_TITLE)}</title>${frame.icons}${headMeta({
     title: HOME_PREVIEW_TITLE,
     description: HOME_DESCRIPTION,
     path: "/",
@@ -74,7 +74,7 @@ function drawBody(dataset: Dataset, frame: InterviewFrame): string {
   // A verdict's Steps line sits under the masthead's rule and before the
   // declarations and the notices, so it is on a phone's first screen (ruling
   // 24 on #420). Empty on every other screen.
-  return `<div class="wrap">${frame.header}${drawMasthead(frame)}<div id="${escAttr(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
+  return `<div class="wrap">${frame.header}${drawMasthead(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
     drawBoxAndLedger(dataset)}${frame.footer}</div>`
     + "<!-- The header's menu, from the same source the generated pages inline. -->"
     + `<script>${frame.menuScript}</script>`;
@@ -101,10 +101,10 @@ function drawBody(dataset: Dataset, frame: InterviewFrame): string {
 function drawMasthead(frame: InterviewFrame): string {
   const intro = questionMastheadOf({ kind: "question", started: false });
   const started = questionMastheadOf({ kind: "question", started: true });
-  return `<header class="masthead-with-stamps"><div><div class="brand">${esc(TAGLINE)}</div>${
-    holdLineHtml()}<h1 id="${escAttr(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
-    escAttr(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
-    esc(intro.subline)}</span><span class="sub-started">${esc(started.subline)}</span></span></p></div>${
+  return `<header class="masthead-with-stamps"><div><div class="brand">${escapeHtml(TAGLINE)}</div>${
+    holdLineHtml()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
+    escapeHtml(intro.subline)}</span><span class="sub-started">${escapeHtml(started.subline)}</span></span></p></div>${
     frame.stamp}</header>`;
 }
 
@@ -119,15 +119,15 @@ function drawMasthead(frame: InterviewFrame): string {
  */
 function drawBoxAndLedger(dataset: Dataset): string {
   const firstQuestions = remainingQuestions(dataset, {});
-  return `<div id="${escAttr(INTERVIEW_PAGE_IDS.app)}" class="cols" data-state="questions"><main id="${
-    escAttr(INTERVIEW_PAGE_IDS.main)}">${drawFirstScreen(dataset, firstQuestions)}</main>`
+  return `<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.app)}" class="cols" data-state="questions"><main id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.main)}">${drawFirstScreen(dataset, firstQuestions)}</main>`
     + `<!--
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
       in it is not reliably announced, and a second one created inside a card
       dies with that card (Standards and Spec reviews, 2026-09-08).
     -->`
-    + `<p class="visually-hidden" id="${escAttr(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
+    + `<p class="visually-hidden" id="${escapeAttribute(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
       drawLedger(dataset, firstQuestions[0])}</div>`;
 }
 
@@ -151,12 +151,12 @@ function drawFirstScreen(dataset: Dataset, firstQuestions: Question[]): string {
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
 function drawLedger(dataset: Dataset, first: Question): string {
-  return `<details class="decl" id="${escAttr(INTERVIEW_PAGE_IDS.decl)}" open><summary><span class="decl-title">${
-    esc(YOU_DECLARED)}</span><span class="decl-count" id="${escAttr(INTERVIEW_PAGE_IDS.declCount)}">${
-    esc(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
-    escAttr(INTERVIEW_PAGE_IDS.declSetAsideFolded)}"></span></summary><dl id="${
-    escAttr(INTERVIEW_PAGE_IDS.declList)}">${
+  return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.decl)}" open><summary><span class="decl-title">${
+    escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.declCount)}">${
+    escapeHtml(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.declSetAsideFolded)}"></span></summary><dl id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.declList)}">${
     declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
-    escAttr(INTERVIEW_PAGE_IDS.declSetAside)}"></div><a class="edit" href="#" id="${
-    escAttr(INTERVIEW_PAGE_IDS.restart)}" hidden>${esc(START_OVER)}</a></details>`;
+    escapeAttribute(INTERVIEW_PAGE_IDS.declSetAside)}"></div><a class="edit" href="#" id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.restart)}" hidden>${escapeHtml(START_OVER)}</a></details>`;
 }

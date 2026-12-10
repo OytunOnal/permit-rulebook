@@ -1,6 +1,6 @@
 // @level presentation
 import { PRODUCT_NAME, RULES_READ, SEAL_LETTERS } from "./copy/frame.js";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 
 /**
  * The product's identity, in markup, said once.
@@ -27,7 +27,7 @@ export const STAMP_IDS = {
 
 /** The seal, before the wordmark or on its own. */
 export function seal(): string {
-  return `<span class="seal" title="${escAttr(PRODUCT_NAME)}" aria-hidden="true">${SEAL_LETTERS}</span>`;
+  return `<span class="seal" title="${escapeAttribute(PRODUCT_NAME)}" aria-hidden="true">${SEAL_LETTERS}</span>`;
 }
 
 /**
@@ -39,17 +39,17 @@ export function seal(): string {
  * 2026-09-08) — which is what the interview's question screens already did, and
  * is now the rule for the country pages and the 404 as well.
  */
-export function stamps(label: string, date: string, o: { live?: boolean } = {}): string {
-  const mark = `<span class="mark"${o.live ? "" : ' role="img"'} title="${escAttr(PRODUCT_NAME)}"${
-    o.live ? "" : ` aria-label="${escAttr(PRODUCT_NAME)}"`}>${SEAL_LETTERS}</span>`;
+export function stamps(label: string, date: string, options: { live?: boolean } = {}): string {
+  const mark = `<span class="mark"${options.live ? "" : ' role="img"'} title="${escapeAttribute(PRODUCT_NAME)}"${
+    options.live ? "" : ` aria-label="${escapeAttribute(PRODUCT_NAME)}"`}>${SEAL_LETTERS}</span>`;
   // The interview repaints its pair in place: the words and the date change
   // state as the reader moves, so that one carries the ids the interview
   // writes into, and the box itself must not move between them.
-  const inside = o.live
-    ? `<time id="${escAttr(STAMP_IDS.time)}" datetime="${escAttr(date)}"><span id="${escAttr(STAMP_IDS.label)}">${
-      esc(label)}</span><br><span id="${escAttr(STAMP_IDS.date)}">${esc(date)}</span></time>`
-    : `<time datetime="${escAttr(date)}">${esc(label)}<br>${esc(date)}</time>`;
-  return `<div class="stamps"${o.live ? ` aria-hidden="true" id="${escAttr(STAMP_IDS.pair)}"` : ""}>${
+  const inside = options.live
+    ? `<time id="${escapeAttribute(STAMP_IDS.time)}" datetime="${escapeAttribute(date)}"><span id="${escapeAttribute(STAMP_IDS.label)}">${
+      escapeHtml(label)}</span><br><span id="${escapeAttribute(STAMP_IDS.date)}">${escapeHtml(date)}</span></time>`
+    : `<time datetime="${escapeAttribute(date)}">${escapeHtml(label)}<br>${escapeHtml(date)}</time>`;
+  return `<div class="stamps"${options.live ? ` aria-hidden="true" id="${escapeAttribute(STAMP_IDS.pair)}"` : ""}>${
     mark}<div class="stamp">${inside}</div></div>`;
 }
 

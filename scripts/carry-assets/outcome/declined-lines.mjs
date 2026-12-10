@@ -11,7 +11,7 @@ import { DECLINED, MAX_NAME } from "../generation/asset-names.mjs";
 import { shortenForLog } from "../../log-wording.mjs";
 
 /** The reference a declined one is shown as: the file name when that is what was too long, else the reference, cut. */
-export function shownReferenceOf(declined) {
+function shownReferenceOf(declined) {
   return shortenForLog(declined.reason === DECLINED.nameTooLong ? declined.name : declined.ref);
 }
 
@@ -25,6 +25,18 @@ const WHY_OF = {
 };
 
 /** The line one declined reference gets: what it is shown as, and why it is not carried. */
-export function declinedLineOf(declined) {
+function declinedLineOf(declined) {
   return `${shownReferenceOf(declined)}: it ${WHY_OF[declined.reason](declined)}`;
+}
+
+/**
+ * The run's record and outcome as `scripts/cli-carry-assets.mjs`'s
+ * `logLinesOf` reads them: each declined reference as its line and each
+ * unserved one as it is shown, worded inside the carry because their reason
+ * codes are the carry's own.
+ */
+export function wordedForLogOf(record, outcome) {
+  const wordedRecord = { ...record, declined: record.declined.map(declinedLineOf) };
+  if (outcome.kind !== "still missing") return { record: wordedRecord, outcome };
+  return { record: wordedRecord, outcome: { ...outcome, unserved: outcome.unserved.map(shownReferenceOf) } };
 }

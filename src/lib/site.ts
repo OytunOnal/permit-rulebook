@@ -4,7 +4,7 @@ import type { WatchState } from "permit-rulebook-data";
 // repository, not about the dataset, and it is the only date on this site that
 // moves without a person (devils-advocate, 2026-09-08).
 import watchStateJson from "permit-rulebook-data/watch/state.json";
-import { escAttr } from "./reason.js";
+import { escapeAttribute } from "./escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
 import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "./traffic-counter.js";
 /**
@@ -158,8 +158,8 @@ export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
  * traffic counter may never be in front of the product.
  */
 export const renderTrafficCounterTag = (): string =>
-  `<script type="module" src="${escAttr(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escAttr(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
+  `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
+    escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
 
 /** The dataset licence, linked rather than stated as unlinked text (the mock's
  * P4: a door with no handle). */
@@ -177,7 +177,7 @@ export const SOCIAL_CARD_PATH = "/social-card.png";
  * review, 2026-09-08). The title and the description are the page's own; the
  * rest is the product's, and the product says it once.
  */
-export function headMeta(o: {
+export function headMeta(page: {
   title: string;
   description: string;
   path: string;
@@ -191,22 +191,22 @@ export function headMeta(o: {
    */
   preview?: string;
 }): string {
-  const preview = o.preview ?? `${TAGLINE} ${o.description}`;
+  const preview = page.preview ?? `${TAGLINE} ${page.description}`;
   return [
-    `<meta name="description" content="${escAttr(o.description)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:site_name" content="${escAttr(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escAttr(o.title)}">`,
-    `<meta property="og:description" content="${escAttr(preview)}">`,
-    `<meta property="og:type" content="${escAttr(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="description" content="${escapeAttribute(page.description)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(page.path))}">`,
+    `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
+    `<meta property="og:title" content="${escapeAttribute(page.title)}">`,
+    `<meta property="og:description" content="${escapeAttribute(preview)}">`,
+    `<meta property="og:type" content="${escapeAttribute(page.kind ?? "website")}">`,
+    `<meta property="og:url" content="${escapeAttribute(absolute(page.path))}">`,
+    `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(o.title)}">`,
-    `<meta name="twitter:description" content="${escAttr(preview)}">`,
-    `<meta name="twitter:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
+    `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
+    `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
   ].join(String.fromCharCode(10));
 }
 

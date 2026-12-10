@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
-import { esc } from "../reason.js";
+import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
 import { RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
@@ -50,7 +50,7 @@ function headOf(page: PageInFrame): string {
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${esc(page.title)}</title>`,
+    `<title>${escapeHtml(page.title)}</title>`,
     contentSecurityPolicy(),
     ...(page.headTags ?? []),
     iconLinks(),
