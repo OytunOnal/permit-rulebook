@@ -8,7 +8,7 @@ import {
   NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, NO_OFFICIAL_WORDING_HEADING, OUR_READING_HEADING, ROUTE_DOOR,
   askedHeading,
 } from "../../../../copy/verdict.js";
-import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../../../copy/quotes.js";
+import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../../../copy/quotes.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
 import { fieldOf } from "../../../lib/field-of.js";
 import type { CardScreen } from "./card-screen.js";
@@ -190,14 +190,6 @@ function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
   });
 }
 
-/** Why we have no quote, said to the reader: the declared reason's sentence,
- * the dataset's own note on it, and the day we last looked. */
-function unsourcedSaid(s: RouteStatement): string {
-  const why = s.unsourced;
-  if (!why) return "";
-  return `${UNSOURCED_REASON_SAID[why.reason]}${why.note ? ` ${why.note}` : ""} ${lastCheckedOn(why.checked_at)}`;
-}
-
 /**
  * The same, for a statement we could not find the official wording of. It
  * cannot claim "the page also says", and dropping it would take a fact in
@@ -211,7 +203,7 @@ function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
     className: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
     items: statementsBindingReader(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
-      .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
+      .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>`),
   });
 }
 

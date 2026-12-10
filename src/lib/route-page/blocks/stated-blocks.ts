@@ -1,10 +1,10 @@
 // @level presentation
 import {
-  isScored, routeReadings, routeStatements, type Route, type StatementException, type UnsourcedReason,
+  isScored, routeReadings, routeStatements, type Route, type StatementException,
 } from "permit-rulebook-data";
 import { type Glossary, glossed } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../copy/quotes.js";
+import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../copy/quotes.js";
 import {
   ALSO_REQUIRED_HEADING, AUTHORITY_REQUIRES_HEADING, READINGS_HEADING, UNSOURCED_CAVEATS_HEADING, WHO_THIS_DOES_NOT_BIND,
 } from "../../copy/route-page.js";
@@ -13,18 +13,6 @@ import { quoteLineHtml } from "../../quote.js";
 // ---------------------------------------------------------------------------
 // The blocks beside the rules
 // ---------------------------------------------------------------------------
-
-/**
- * Why we have no quote, said to the reader: the declared reason's sentence
- * from the fixed set, the dataset's own note, and the day we last looked —
- * the words the results card reads too, because one absence should not read
- * two ways.
- */
-function unsourcedSaid(s: { unsourced?: UnsourcedReason }): string {
-  const why = s.unsourced;
-  if (!why) return "";
-  return `${UNSOURCED_REASON_SAID[why.reason]}${why.note ? ` ${why.note}` : ""} ${lastCheckedOn(why.checked_at)}`;
-}
 
 /**
  * Who a condition does not bind, under the condition itself.
@@ -72,7 +60,7 @@ export function statedBlocks(route: Route, seen: Glossary): string {
     // named fewer limbs than it claimed (Standards review, 2026-09-07).
     block("precond", UNSOURCED_CAVEATS_HEADING,
       caveats.filter((s) => !s.source).map((s) =>
-        `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>` + carveOutBlock(s, seen))),
+        `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>` + carveOutBlock(s, seen))),
     block("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossed(r.text, seen)))),
   ].join("");
 }

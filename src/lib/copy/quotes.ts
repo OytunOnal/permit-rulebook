@@ -7,7 +7,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
-import type { UnsourcedReasonWord } from "permit-rulebook-data";
+import type { UnsourcedReason, UnsourcedReasonWord } from "permit-rulebook-data";
 
 /**
  * A link to a source says whose page it opens (GLOSSARY, Consolidated text).
@@ -50,6 +50,13 @@ export const UNSOURCED_REASON_SAID: Record<UnsourcedReasonWord, string> = {
 };
 /** The day we last went looking for the wording, closing that sentence. */
 export const lastCheckedOn = (day: string): string => `Last checked ${day}.`;
+/**
+ * Why we have no quote, as one line: the declared reason's sentence, the
+ * dataset's own note on it, and the day we last looked. The route page and the
+ * results card both print this, so one absence never reads two ways.
+ */
+export const unsourcedReasonLine = (unsourced: UnsourcedReason): string =>
+  `${UNSOURCED_REASON_SAID[unsourced.reason]}${unsourced.note ? ` ${unsourced.note}` : ""} ${lastCheckedOn(unsourced.checked_at)}`;
 
 /**
  * The note under a quote: the language it is in and whose page it came from,
