@@ -200,10 +200,10 @@ const holdsSomethingToActOn = (section: Section, tally: Tally): boolean =>
 
 /**
  * One country's section: collapsible, with its tally on the summary row. A
- * section opens whenever it holds something the reader can act on — a
- * collapsed France hid what a job offer would check there, and a collapsed
- * Netherlands the reader's own "I don't know" (v1.2.2 critique F8; ruling 6
- * of #187); a section of not-yet rows with nothing to act on stays
+ * section opens whenever it holds something the reader can act on, since a
+ * collapsed one would hide what a job offer would check there or the
+ * reader's own "I don't know" (ruling 6 of #187); a section of not-yet rows
+ * with nothing to act on stays
  * collapsed, its tally visible. The country named at question 3 leads, open,
  * whatever it holds (ruling 1 on #362). The tally names every action inside:
  * its steps, and the routes its job offer line would check and its arranged

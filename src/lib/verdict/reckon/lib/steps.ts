@@ -4,6 +4,7 @@ import {
   type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
 import { byUniqueKey } from "../../lib/by-key.js";
+import { fieldOf } from "../../lib/field-of.js";
 import { figureGapsOf } from "./figure-gaps.js";
 import { bandOf } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
@@ -18,14 +19,11 @@ import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
  * are made where they are drawn (#183).
  *
  * The engine's `unlocks` answers "what would each other answer open", in
- * dataset order, one row per answer. Read straight onto the screen that put
- * a transfer and a hosting agreement above the one step an offer-holder
- * could actually take, named a transfer as the nearest step to a reader with
- * no employer, and offered three German levels as three steps to the same
- * card (v1.1 gate critique, F1, F4). What the screen does with the rows is
- * decided here, inside the verdict, so a test reads it through the verdict's
- * entry — and derived from the dataset's own shape, never from a list of
- * fields.
+ * dataset order, one row per answer: arranged answers among them, and each
+ * rung of a ladder as a row of its own, so the rows are not the steps. What
+ * the screen does with the rows is decided here, inside the verdict, so a
+ * test reads it through the verdict's entry — and derived from the dataset's
+ * own shape, never from a list of fields.
  */
 
 /** One step as the screen offers it: the row, and the rungs above it folded into it. */
@@ -52,13 +50,8 @@ export interface Step {
  * five and three for five in the last seven (schema 0.8.1, s25). Only the
  * rows on THIS field say whether the table climbs it.
  */
-function isLadder(dataset: Dataset, field: string): boolean {
-  let cached = ladderCache.get(dataset);
-  if (!cached) ladderCache.set(dataset, (cached = new Map()));
-  const known = cached.get(field);
-  if (known !== undefined) return known;
-
-  const fieldDefinition = dataset.fields.find((f) => f.id === field);
+function readsAsLadder(dataset: Dataset, field: string): boolean {
+  const fieldDefinition = fieldOf(dataset, field);
   const rungs = fieldDefinition?.type === "enum" ? fieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const at = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
@@ -86,7 +79,17 @@ function isLadder(dataset: Dataset, field: string): boolean {
         else if (criterion.op === "eq") { if (at(criterion.value) !== rungs.length - 1) isLadderSoFar = false; }
         else isLadderSoFar = false;
       });
-  const isLadderOnField = isLadderSoFar && wasRead;
+  return isLadderSoFar && wasRead;
+}
+
+/** `readsAsLadder`, reckoned once per dataset and field: every criterion of
+ * every route is walked for it. */
+function isLadder(dataset: Dataset, field: string): boolean {
+  let cached = ladderCache.get(dataset);
+  if (!cached) ladderCache.set(dataset, (cached = new Map()));
+  const known = cached.get(field);
+  if (known !== undefined) return known;
+  const isLadderOnField = readsAsLadder(dataset, field);
   cached.set(field, isLadderOnField);
   return isLadderOnField;
 }
@@ -96,7 +99,7 @@ const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
 function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean {
-  const kind = dataset.fields.find((f) => f.id === unlock.field)?.kind;
+  const kind = fieldOf(dataset, unlock.field)?.kind;
   return kind !== "improvable" || unlock.option.is_attainable === true;
 }
 
@@ -117,20 +120,25 @@ function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean 
  * step that is a different situation than the one they declared — a path
  * answer such as a job offer. Within a group, a step that meets a route beats
  * one that only brings routes within reach, then the one that opens more,
- * then the engine's order — the rank the hero's "Nearest" has always used, so
+ * then the engine's order — the rank the hero's "Nearest" uses, so
  * the nearest step is the first card.
  *
  * A ladder: of the rows on one ladder field, the lowest rung that changes a
- * verdict is the step, and every rung above it that
- * opened nothing more is folded into it — the way a money ladder's rungs
- * became one step in v1 (isolated v1-gate critique, B3), derived here from
- * the field being a ladder rather than from its type. A higher rung that
- * opens a route the lower one does not keeps its own row.
+ * verdict is the step, and every rung above it that opens nothing more is
+ * folded into it, read from the field being a ladder rather than from its
+ * type. A higher rung that opens a route the lower one does not keeps its
+ * own row.
  */
 export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {
+  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(dataset, u));
+  return orderSteps(dataset, foldLadderRungs(dataset, stepRows));
+}
+
+/** The step rows as steps, in the engine's order: each ladder's lowest rung a
+ * step, with the rungs above it that open nothing more folded into it. */
+function foldLadderRungs(dataset: Dataset, stepRows: Unlock[]): Step[] {
   const rungOf = (unlock: Unlock) => fieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
   const ids = (unlock: Unlock) => new Set(unlock.routes.map((r) => r.route.id));
-  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(dataset, u));
   // A higher rung on the same ladder that opens nothing the lower one does not.
   const foldsInto = (above: Unlock, below: Unlock): boolean =>
     above !== below && above.field === below.field && !above.qualifier && rungOf(above) > rungOf(below)
@@ -146,16 +154,19 @@ export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {
     }
     steps.push(step);
   }
-  const kindOf = (unlock: Unlock) => dataset.fields.find((f) => f.id === unlock.field)?.kind;
-  const rank = (step: Step) =>
-    (kindOf(step.unlock) === "path" ? 0 : 1e9)
-    + (step.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
-    + step.unlock.routes.length;
-  // A stable sort: ties keep the engine's order.
-  return steps
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => rank(b.s) - rank(a.s) || a.i - b.i)
-    .map(({ s }) => s);
+  return steps;
+}
+
+/** The steps in the screen's order: a step in the reader's own situation
+ * before a path answer, then one that meets a route, then the one that opens
+ * more; `toSorted` is stable, so a tie keeps the engine's order. */
+function orderSteps(dataset: Dataset, steps: Step[]): Step[] {
+  const isPathAnswer = (step: Step) => fieldOf(dataset, step.unlock.field)?.kind === "path";
+  const meetsARoute = (step: Step) => step.unlock.routes.some((r) => r.status === "met");
+  return steps.toSorted((a, b) =>
+    Number(isPathAnswer(a)) - Number(isPathAnswer(b))
+    || Number(meetsARoute(b)) - Number(meetsARoute(a))
+    || b.unlock.routes.length - a.unlock.routes.length);
 }
 
 /** The step the hero names: the first one, in the order above. */
@@ -168,7 +179,7 @@ export const nearestStep = (steps: Step[]): Step | undefined => steps[0];
 export function titlesABoundedGap(answeredDataset: AnsweredDataset, step: Step): boolean {
   const { dataset, answers } = answeredDataset;
   const { field } = step.unlock;
-  if (dataset.fields.find((f) => f.id === field)?.type !== "money_band") return false;
+  if (fieldOf(dataset, field)?.type !== "money_band") return false;
   const fromFloor = bandOf(dataset, field, answers)?.min !== undefined;
   return fromFloor && bandOf(dataset, field, unlockProfile(step.unlock, answers))?.min !== undefined;
 }

@@ -2,6 +2,7 @@
 import {
   fieldOptions, isPlacedElsewhere, isStepGated, type Criterion, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
+import { fieldOf } from "../../../lib/field-of.js";
 import { routeIdsOf } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
@@ -22,7 +23,7 @@ function wantedValues(criterion: Criterion): string[] {
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
 function pathAnswersAskedBy(dataset: Dataset, criterion: Criterion): AnswerRef[] {
-  if (!("field" in criterion) || dataset.fields.find((f) => f.id === criterion.field)?.kind !== "path") return [];
+  if (!("field" in criterion) || fieldOf(dataset, criterion.field)?.kind !== "path") return [];
   const options = fieldOptions(dataset, criterion.field);
   return wantedValues(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
@@ -31,9 +32,9 @@ function pathAnswersAskedBy(dataset: Dataset, criterion: Criterion): AnswerRef[]
 }
 
 /** The path answers a set of gated rows actually asks for, arranged ones
- * included, each once, in the order the rows first ask them. Fixed copy ("a
- * job offer, transfer or hosting agreement") told a user who had declared a
- * transfer that they needed one (review). */
+ * included, each once, in the order the rows first ask them: a fixed list of
+ * every path answer would tell a reader who declared a transfer that they
+ * need one. */
 function pathAnswersNamedFor(dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
@@ -73,9 +74,8 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
   if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...routeIdsOf(gated));
   else {
     const pathAnswers = pathAnswersNamedFor(answeredDataset.dataset, gated);
-    // Open when it is the only thing on screen: a collapsed group was the
-    // whole result for the emptiest profile, and every quote and read date
-    // the product exists to show was folded away inside it (F7).
+    // Open when it is the only thing on screen: collapsed, it would fold away
+    // every quote and read date the product exists to show.
     const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
     items.push({
       kind: "needs-path-answers", pathAnswers, pointsAtStepsAbove: stepsAndLinesAbove > 0,

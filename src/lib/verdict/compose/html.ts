@@ -12,6 +12,7 @@ import { countryOf } from "../../countries.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
 import type { WrittenStateMark } from "../../situations.js";
+import { fieldOf } from "../lib/field-of.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
 import type { VerdictScreen } from "./card/cards.js";
 import { drawnRoutesHtml, drawnStepCard, type DrawnCards } from "./drawn-cards.js";
@@ -46,7 +47,7 @@ const headedGroupHtml = (head: { title: string; className: string }, inner: stri
 /** A field as running text names it: its `subject`. A field with none is
  * refused rather than named by its id. */
 function nameFieldBySubject(dataset: Dataset, field: string): string {
-  if (dataset.fields.find((f) => f.id === field)?.subject === undefined)
+  if (fieldOf(dataset, field)?.subject === undefined)
     throw new Error(`"${field}" has no subject for the job offer line to name it by`);
   return subjectOf(dataset, field);
 }

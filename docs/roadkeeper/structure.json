@@ -336,6 +336,7 @@
     "src/lib/verdict/compose/types.ts",
     "src/lib/verdict/compose/written-state.ts",
     "src/lib/verdict/lib/by-key.ts",
+    "src/lib/verdict/lib/field-of.ts",
     "src/lib/verdict/verdict.css",
     "src/lib/verdict/verdict.ts"
    ]
@@ -613,6 +614,7 @@
   "src/lib/verdict/compose/types.ts": "presentation",
   "src/lib/verdict/compose/written-state.ts": "presentation",
   "src/lib/verdict/lib/by-key.ts": "domain",
+  "src/lib/verdict/lib/field-of.ts": "domain",
   "src/lib/verdict/reckon/layout/layout.ts": "application",
   "src/lib/verdict/reckon/layout/lib/headline.ts": "application",
   "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": "application",
@@ -3195,6 +3197,11 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/verdict/compose/card/blocks/route-statements.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3426,6 +3433,11 @@
   },
   {
    "from": "src/lib/verdict/compose/html.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/html.ts",
    "to": "src/lib/verdict/reckon/reckon-verdict.ts",
    "kind": "type-only"
   },
@@ -3631,6 +3643,11 @@
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
    "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "dependency"
   },
@@ -3677,6 +3694,11 @@
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
    "to": "src/lib/verdict/lib/by-key.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
    "kind": "dependency"
   },
   {
@@ -13525,5 +13547,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "353af38694d8c7a48fb87fc21053eeb916384a42b0b15bf8e76aa043d45a3b89"
+ "digest": "6ff3a94d011e37be4dc77e760e4daa64fa0ec06b7eb4bae94667393a6616d850"
 }

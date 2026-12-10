@@ -13,9 +13,9 @@ export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
  *
  * It is the engine's answer, not a second one computed here: the rail, the
  * "short by" banner and the card's one-line explanation are three statements
- * about one rule, and while the sentence was written in the engine and the rail
- * here, they disagreed — a reader with a good salary and too little in the bank
- * was told her salary was short (isolated v1-gate critique, 2026-09-08).
+ * about one rule, and two reckonings of it could name different criteria — a
+ * reader with a good salary and too little in the bank told her salary is
+ * short.
  */
 export const measuredCriterionOf = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
   gapCriterionOf(dataset, routeResult, answers) as ThresholdCriterion | undefined;
