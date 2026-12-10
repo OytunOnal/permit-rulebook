@@ -59,7 +59,7 @@ function stepsGroup(answeredDataset: AnsweredDataset, section: Section): Verdict
 
 /** What stands above the not-yet group for its fold to point at: each step,
  * the job offer line, the arranged line. */
-const standingAbove = (section: Section): number =>
+const stepsAndLinesAbove = (section: Section): number =>
   section.steps.length + (section.jobOfferLine ? 1 : 0) + (section.arranged ? 1 : 0);
 
 /**
@@ -77,7 +77,7 @@ function groupsOf(answeredDataset: AnsweredDataset, section: Section): VerdictGr
     routeGroup("within-reach", grouped.near),
     stepsGroup(answeredDataset, section),
     section.arranged ? { kind: "arranged" as const, ...section.arranged } : null,
-    notYetGroupOf(answeredDataset, grouped.hold, standingAbove(section)),
+    notYetGroupOf(answeredDataset, grouped.hold, stepsAndLinesAbove(section)),
     routeGroup("closed", grouped.closed),
   ];
   return groups.filter((g): g is VerdictGroup => g !== null);
@@ -119,25 +119,25 @@ function stepPlacesOf(answeredDataset: AnsweredDataset, steps: Step[], section: 
 
 /** A comparison with each route's standing by its id: what the layout is
  * reckoned from. */
-interface ComparedWithStandings extends Compared {
-  standings: RouteStandings;
+interface ComparedWithRouteStandings extends Compared {
+  routeStandings: RouteStandings;
 }
 
 /** Counted the way the rows read, from the live unknowns of each route
  * standing the map holds for one of the rows: an unknown on a hard-failed
  * route is moot, and no learn box offers to resolve it (critique #4). */
-function openUnknownsIn(standings: RouteStandings, rows: RouteResult[]): number {
+function openUnknownsIn(routeStandings: RouteStandings, rows: RouteResult[]): number {
   const inRows = new Set(routeIdsOf(rows));
-  return Object.entries(standings)
+  return Object.entries(routeStandings)
     .filter(([id, routeStanding]) => inRows.has(id) && routeStanding.liveUnknowns.length > 0).length;
 }
 
-function stripOf(compared: ComparedWithStandings): Strip {
+function stripOf(compared: ComparedWithRouteStandings): Strip {
   const { whole } = compared;
   return {
     open: whole.met.length, withinReach: whole.near.length, unsettled: whole.unsettled.length,
     closed: whole.closed.length, notYet: whole.hold.length,
-    openUnknowns: openUnknownsIn(compared.standings, compared.inView.results),
+    openUnknowns: openUnknownsIn(compared.routeStandings, compared.inView.results),
   };
 }
 
@@ -150,7 +150,7 @@ const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 const headlineNamesAStep = (headline: HeadlineLayout): boolean => headline.kind === "steps";
 
 /** Single destination: the flat layout, no country chrome. */
-function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithStandings): ComparedLayout {
+function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings): ComparedLayout {
   const code = compared.inView.visible[0]!.code;
   const steps = stepPlacesOf(answeredDataset, compared.steps, { code, routesOf: (step) => step.unlock.routes });
   const groups = groupsOf(answeredDataset, {
@@ -158,7 +158,7 @@ function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: Compared
   });
   const headline = headlineOf(answeredDataset, compared);
   return {
-    kind: "one-country", country: code, strip: stripOf(compared), headline, groups, standings: compared.standings,
+    kind: "one-country", country: code, strip: stripOf(compared), headline, groups, routeStandings: compared.routeStandings,
     stepsOnLine: (headlineNamesAStep(headline) || !steps.length) ? null : steps.length,
     drawsChoiceLine: drawsChoiceLineOver(compared.whole.met.length),
   };
@@ -210,7 +210,7 @@ const holdsSomethingToActOn = (section: Section, tally: Tally): boolean =>
  * line would open (ruling 7). A country's own closed routes are counted in its tally: a count no
  * summary names is a route the reader never learns exists (s8).
  */
-function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWithStandings, at: SectionPlace): CountrySection {
+function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings, at: SectionPlace): CountrySection {
   const { country, lead } = at;
   const code = country.code;
   const { inView } = compared;
@@ -221,7 +221,7 @@ function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWith
   const section: Section = { grouped, steps, ...linesIn(compared, code), results: countryResults };
   const tally: Tally = {
     open: grouped.met.length, unsettled: grouped.unsettled.length, withinReach: grouped.near.length, notYet: grouped.hold.length,
-    openUnknowns: openUnknownsIn(compared.standings, countryResults), closed: grouped.closed.length, steps: steps.length,
+    openUnknowns: openUnknownsIn(compared.routeStandings, countryResults), closed: grouped.closed.length, steps: steps.length,
     checkedWithJobOffer: section.jobOfferLine?.routes ?? 0,
     openedByArrangedAnswers: countDistinctRoutesOpenedByArrangedAnswers(compared, code),
     mark: countryMarkOf(answeredDataset.ds, country, answeredDataset.answers[SITUATION_FIELD]),
@@ -236,7 +236,7 @@ function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWith
  * question 3 alone decides it (ruling 1 on #362), whatever is open anywhere;
  * with no country named, the sections keep the dataset's order.
  */
-function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithStandings): ComparedLayout {
+function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings): ComparedLayout {
   const { visible } = compared.inView;
   const headline = headlineOf(answeredDataset, compared);
   const lead = namedCountryOf(answeredDataset.answers);
@@ -244,7 +244,7 @@ function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: Com
   const holdings: CountryHolding[] = sections.map((s) => ({ country: s.country, steps: s.tally.steps, open: s.tally.open }));
   return {
     kind: "countries", strip: stripOf(compared), headline,
-    lead: visible.find((country) => leads(country, lead))?.code ?? null, sections, standings: compared.standings,
+    lead: visible.find((country) => leads(country, lead))?.code ?? null, sections, routeStandings: compared.routeStandings,
     stepsLineHoldings: headlineNamesAStep(headline) ? [] : holdings.filter((h) => h.steps > 0),
     drawsChoiceLine: drawsChoiceLineOver(holdings.reduce((sum, h) => sum + h.open, 0)),
   };
@@ -253,8 +253,8 @@ function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: Com
 /** The layout, one country flat or a section per country, with each route's
  * standing by its id: every route the groups list, closed ones included. */
 export function layoutOf(answeredDataset: AnsweredDataset, compared: Compared): ComparedLayout {
-  const withStandings: ComparedWithStandings = { ...compared, standings: reckonRouteStandings(answeredDataset, compared.inView) };
+  const withRouteStandings: ComparedWithRouteStandings = { ...compared, routeStandings: reckonRouteStandings(answeredDataset, compared.inView) };
   return compared.inView.visible.length === 1
-    ? oneCountryLayoutOf(answeredDataset, withStandings)
-    : countrySectionsLayoutOf(answeredDataset, withStandings);
+    ? oneCountryLayoutOf(answeredDataset, withRouteStandings)
+    : countrySectionsLayoutOf(answeredDataset, withRouteStandings);
 }

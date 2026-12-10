@@ -244,7 +244,7 @@ interface FirstScreenLines {
 export type ComparedLayout = FirstScreenLines & (
   | {
     kind: "one-country"; country: string; strip: Strip; headline: HeadlineLayout; groups: VerdictGroup[];
-    standings: RouteStandings;
+    routeStandings: RouteStandings;
     /** The count of Leverage steps the Steps line names, its link going to
      * `country`'s steps; null where none is drawn: no step, or the headline
      * already names one (ruling 9 on #362). */
@@ -257,7 +257,7 @@ export type ComparedLayout = FirstScreenLines & (
      * order. */
     lead: string | null;
     sections: CountrySection[];
-    standings: RouteStandings;
+    routeStandings: RouteStandings;
     /** The Steps line's countries, in screen order: one holding per country
      * whose steps group offers a Leverage step; none where no country does,
      * or the headline already names a step (ruling 9 on #362). */

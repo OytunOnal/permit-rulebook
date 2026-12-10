@@ -6,7 +6,7 @@ import type {
 /** A route's standing on a comparison's layout, by its id; a route the
  * layout stands nowhere is refused. */
 export function findRouteStanding(layout: ComparedLayout, id: string): RouteStanding {
-  const routeStanding = layout.standings[id];
+  const routeStanding = layout.routeStandings[id];
   if (!routeStanding) throw new Error(`the layout gives ${id} no standing`);
   return routeStanding;
 }

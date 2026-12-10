@@ -93,9 +93,9 @@ export const everyDrawnRouteIn = (verdict: Verdict): DrawnRoute[] =>
 export function standingOn(verdict: Verdict, route: string): RouteStanding {
   const { layout } = verdict;
   if (layout.kind === "notice") throw new Error("a notice screen stands no route");
-  const standing = layout.standings[route];
-  if (!standing) throw new Error(`${route} has no standing on this verdict`);
-  return standing;
+  const routeStanding = layout.routeStandings[route];
+  if (!routeStanding) throw new Error(`${route} has no standing on this verdict`);
+  return routeStanding;
 }
 
 /** The card a verdict draws a step with, by the id the layout gives it. */
