@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { REPO_DATA, absolute, watchState } from "./site.js";
+import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, absolute, watchState } from "./site.js";
 import { DATA_LICENCE_NAME, OWNER } from "./copy/frame.js";
 import {
   COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, datasetDescription, datasetName, wholeDatasetDownloadName,
@@ -49,13 +49,13 @@ function datasetDownloads(): Record<string, string>[] {
       "@type": "DataDownload",
       name: wholeDatasetDownloadName(DATA_LICENCE_NAME),
       encodingFormat: "application/json",
-      contentUrl: absolute("/dataset.json"),
+      contentUrl: absolute(DATASET_JSON_PATH),
     },
     {
       "@type": "DataDownload",
       name: COUNTRIES_DOWNLOAD_NAME,
       encodingFormat: "application/json",
-      contentUrl: absolute("/countries.json"),
+      contentUrl: absolute(COUNTRIES_JSON_PATH),
     },
   ];
 }
