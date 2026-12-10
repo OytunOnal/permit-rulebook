@@ -33,6 +33,8 @@ const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
 export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
+/** A structured-data block, its JSON captured: the first on a page; with the `g` flag added, each. */
+export const LD_JSON_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i;
 
 /** One page or screen of the walk, and where it was read. */
 export interface ReaderPage {
@@ -40,8 +42,7 @@ export interface ReaderPage {
   html: string;
 }
 
-/** Every HTML page the build wrote: the home page, each country page, each
- * route page, `/data/` and the rest. Throws where there is no build. */
+/** Every HTML page the build wrote: the home page, each country page, each route page, `/data/` and the rest. Throws where there is no build. */
 export function builtPages(): ReaderPage[] {
   const noBuild = whyNoBuild("dist/");
   if (noBuild !== null) throw new Error(noBuild);
@@ -141,8 +142,7 @@ export function walkFrom(start: Profile, answerOf: (question: Question) => strin
   throw new Error(`precondition: the interview ends for ${JSON.stringify(start)}`);
 }
 
-/** A whole interview for every destination answer under every situation a
- * reader can hold, each question after them answered by `answerOf`. */
+/** A whole interview for every destination answer under every situation a reader can hold, each question after them answered by `answerOf`. */
 function walksAnsweredBy(answerOf: (question: Question) => string): Walk[] {
   const out: Walk[] = [];
   const situations = fieldOptions(ds, SITUATION_FIELD).filter((o) => !o.is_unknown);
