@@ -4709,6 +4709,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/dataset-ld.test.ts",
    "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
@@ -4917,6 +4952,81 @@
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/clipboard.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/sitemap.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/first-paint-arrivals.test.ts",
@@ -6749,41 +6859,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "tests/no-permit-needed-notice.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s13-feedback-door.ts",
    "to": "src/lib/feedback-page.ts",
    "kind": "dependency"
@@ -6871,81 +6946,6 @@
   {
    "from": "tests/s13-feedback-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/clipboard.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/sitemap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/frame-alone.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -13197,5 +13197,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b2d5b6b999abb5343c4d160eae947c686453d0887be5aa0dd76af7da07bfbc60"
+ "digest": "3e10fa6479f0900ad3c5ff98bcd4e8c0256ae99429c77f53ab9a32b115276ccd"
 }
