@@ -29,12 +29,18 @@ const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBui
  * `list`, into an empty build: what it carried and which paths it asked for.
  */
 async function carryAgainstList(list: string): Promise<{ carried: string[]; asked: string[] }> {
+  const { carried, asked } = await carryWithProblemsAgainstList(list);
+  return { carried, asked };
+}
+
+/** `carryAgainstList`, with the problems the run's record names besides. */
+async function carryWithProblemsAgainstList(list: string): Promise<{ carried: string[]; asked: string[]; problems: string[] }> {
   const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
   answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: Buffer.from(list, "utf8") };
   const live = liveSiteInMemory(answers);
   try {
     const record = await carryAssets({ origin: live.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock });
-    return { carried: record.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked };
+    return { carried: record.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked, problems: record.problems };
   } finally { live.close(); }
 }
 
@@ -53,10 +59,15 @@ async function expectOnlyPlainNamesListedSorted(): Promise<void> {
   expect(list).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
 }
 
-/** A live list that opens on an error page instead of the header carries nothing and asks for no asset. */
+/**
+ * A live list that opens on an error page instead of the header carries
+ * nothing, asks for no asset, and says it does not begin with the header: the
+ * live side checks no content type, so the header is the only guard.
+ */
 async function expectAnErrorPageRefusedAsAList(): Promise<void> {
-  const run = await carryAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`);
+  const { problems, ...run } = await carryWithProblemsAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`);
   expect(run).toEqual({ carried: [], asked: onlyPageAndList });
+  expect(problems).toEqual([`anything: ${DIGESTS}: it does not begin "${HEADER}"`]);
 }
 
 describe("the digest list's format", () => {
