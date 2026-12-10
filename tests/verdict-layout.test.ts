@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { Profile } from "permit-rulebook-data";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import { unlockTitleOf, unlocks, type Dataset, type Profile } from "permit-rulebook-data";
 import {
-  moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, upToTitle,
+  moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, orAbove, upToTitle,
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
+
+const ds = dataset as unknown as Dataset;
 
 /**
  * Today's layout, held as data at the verdict's entry (#314, seam 1 of #310):
@@ -22,6 +25,19 @@ const NIGERIAN: Profile = {
   destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
   occupation_it: "yes", experience_5y: "2plus", salary_eur_year: "band_3",
 };
+
+/** Persona A on the lowest salary band. */
+const PERSONA_A_LOWEST: Profile = { ...PERSONA_A, salary_eur_year: "band_0" };
+
+/** The title the dataset gives the step for this answer, for these answers'
+ * reader; an answer with no row, or rows titled apart, fails the case. */
+function stepTitleOf(answers: Profile, field: string, value: string): string {
+  const titles = new Set(unlocks(ds, answers)
+    .filter((u) => u.field === field && u.option.value === value)
+    .map((u) => unlockTitleOf(ds, u, answers)));
+  if (titles.size !== 1) throw new Error(`${field}=${value} has ${titles.size} step titles for these answers`);
+  return [...titles][0]!;
+}
 
 /** A headline whose second sentence names neither a route nor a step. */
 const NO_NAMED = { route: null, step: null };
@@ -40,7 +56,10 @@ const PERSONA_A_PIN: LayoutPin = {
   strip: { open: 2, withinReach: 0, unsettled: 0, closed: 0, notYet: 6, openUnknowns: 1 },
   groups: [
     { kind: "open", routes: ["de-blue-card-shortage", "de-experienced-worker"] },
-    { kind: "steps", steps: ["full German recognition", "at least €1,091/month — monthly funds"], jobOfferLine: false },
+    {
+      kind: "steps", jobOfferLine: false,
+      steps: [stepTitleOf(PERSONA_A, "recognition_de", "recognized"), stepTitleOf(PERSONA_A, "funds_eur_month", "band_1")],
+    },
     ARRANGED,
     { kind: "not-yet", count: 6, items: GERMAN_NOT_YET },
   ],
@@ -56,7 +75,10 @@ const PERSONA_A_LOWEST_PIN: LayoutPin = {
     { kind: "within-reach", routes: ["de-blue-card-shortage", "de-experienced-worker"] },
     {
       kind: "steps", jobOfferLine: false,
-      steps: ["full German recognition", "at least €45,630/year — yearly salary", "at least €1,091/month — monthly funds"],
+      steps: [
+        stepTitleOf(PERSONA_A_LOWEST, "recognition_de", "recognized"), stepTitleOf(PERSONA_A_LOWEST, "salary_eur_year", "band_4"),
+        stepTitleOf(PERSONA_A_LOWEST, "funds_eur_month", "band_1"),
+      ],
     },
     ARRANGED,
     { kind: "not-yet", count: 6, items: GERMAN_NOT_YET },
@@ -84,6 +106,9 @@ const gatedFold = (routes: string[]) => ({ fold: "needs-path-answers", open: fal
 /** A steps block that holds the job offer line and no step. */
 const JOB_OFFER_LINE_ONLY = { kind: "steps", steps: [], jobOfferLine: true };
 
+/** The step persona C's headline calls nearest, and Germany's steps list first. */
+const PERSONA_C_NEAREST_STEP = stepTitleOf(PERSONA_C, "recognition_de", "recognized");
+
 /** Persona C's German section: three steps, the arranged line, two rows and a
  * fold of six. A recognition not yet assessed or refused is no step: only the
  * answers the dataset marks as reachable by acting are (ruling 28 on #310). */
@@ -93,7 +118,9 @@ const PERSONA_C_GERMANY = {
   groups: [
     {
       kind: "steps", jobOfferLine: true,
-      steps: ["full German recognition", "a partial recognition decision", "German at B1 (intermediate) or above"],
+      steps: [
+        PERSONA_C_NEAREST_STEP, stepTitleOf(PERSONA_C, "recognition_de", "partial"), orAbove(stepTitleOf(PERSONA_C, "german", "b1")),
+      ],
     },
     ARRANGED,
     {
@@ -112,7 +139,7 @@ const PERSONA_C_GERMANY = {
  * tally counts the routes its job offer line and arranged line would check or
  * open (ruling 7). */
 const PERSONA_C_PIN: LayoutPin = {
-  kind: "countries", headline: { kind: "steps", route: null, step: "full German recognition" }, lead: null,
+  kind: "countries", headline: { kind: "steps", route: null, step: PERSONA_C_NEAREST_STEP }, lead: null,
   strip: { open: 0, withinReach: 0, unsettled: 0, closed: 0, notYet: 23, openUnknowns: 2 },
   sections: [
     PERSONA_C_GERMANY,
@@ -142,9 +169,10 @@ const PERSONA_C_PIN: LayoutPin = {
   ],
 };
 
-/** A salary step from a band with a floor, titled by its bound, "up to"
- * (ruling 1 on #187, leftover 2). */
-const salaryStepUpTo = (title: string) => ({ kind: "steps", steps: [upToTitle(title)], jobOfferLine: false });
+/** A salary step from a band with a floor, for these answers' reader, titled
+ * by its bound, "up to" (ruling 1 on #187, leftover 2). */
+const salaryStepUpTo = (answers: Profile, field: string, band: string) =>
+  ({ kind: "steps", steps: [upToTitle(stepTitleOf(answers, field, band))], jobOfferLine: false });
 
 /** Priya: the Dutch Blue Card within reach and named by the headline, five not yet. */
 const PRIYA_PIN: LayoutPin = {
@@ -152,7 +180,7 @@ const PRIYA_PIN: LayoutPin = {
   strip: { open: 0, withinReach: 1, unsettled: 0, closed: 0, notYet: 5, openUnknowns: 2 },
   groups: [
     { kind: "within-reach", routes: ["nl-blue-card"] },
-    salaryStepUpTo("€1,585/month more — monthly salary"),
+    salaryStepUpTo(PRIYA, "salary_eur_month", "band_6"),
     ARRANGED,
     { kind: "not-yet", count: 5, items: ["nl-hsm-30plus", "nl-hsm-under30", "nl-ict", "nl-orientation-year", "nl-researcher"] },
   ],
@@ -164,7 +192,7 @@ const NIGERIAN_PIN: LayoutPin = {
   strip: { open: 0, withinReach: 1, unsettled: 0, closed: 0, notYet: 7, openUnknowns: 0 },
   groups: [
     { kind: "within-reach", routes: ["de-experienced-worker"] },
-    salaryStepUpTo("€4,273.64/year more — yearly salary"),
+    salaryStepUpTo(NIGERIAN, "salary_eur_year", "band_4"),
     ARRANGED,
     { kind: "not-yet", count: 7, items: ["de-blue-card-shortage", ...GERMAN_NOT_YET] },
   ],
@@ -179,7 +207,7 @@ const ALGERIAN_PIN: LayoutPin = {
   groups: [
     { kind: "unsettled", routes: ["fr-talent-qualifie"] },
     { kind: "within-reach", routes: ["fr-talent-blue-card"] },
-    salaryStepUpTo("€8,673/year more — yearly salary"),
+    salaryStepUpTo(ALGERIAN, "salary_eur_year", "band_7"),
     { kind: "not-yet", count: 2, items: ["fr-talent-innovante", "fr-talent-mission"] },
     { kind: "closed", routes: ["fr-ict"] },
   ],
@@ -188,7 +216,7 @@ const ALGERIAN_PIN: LayoutPin = {
 /** Each guarded reader, the answers they gave, and the layout they are shown. */
 const GUARDED: [string, Profile, LayoutPin][] = [
   ["persona A on €45,934.20–€50,700", PERSONA_A, PERSONA_A_PIN],
-  ["persona A on the lowest band", { ...PERSONA_A, salary_eur_year: "band_0" }, PERSONA_A_LOWEST_PIN],
+  ["persona A on the lowest band", PERSONA_A_LOWEST, PERSONA_A_LOWEST_PIN],
   ["persona C on all four countries", PERSONA_C, PERSONA_C_PIN],
   ["Priya in the Netherlands", PRIYA, PRIYA_PIN],
   ["the Nigerian reader on €41,356.36–€45,630", NIGERIAN, NIGERIAN_PIN],
