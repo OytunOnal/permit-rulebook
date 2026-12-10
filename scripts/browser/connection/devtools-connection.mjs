@@ -12,8 +12,7 @@ export class DevToolsConnection {
   /**
    * What hears each tab's events, by the tab's CDP session: every event a tab
    * raises carries its session, so a second tab's errors are its own and its
-   * `goto` empties only its own list (s37 delta 2 — the lists had been one,
-   * shared by every tab).
+   * `goto` empties only its own list.
    */
   #tabs = new Map();
   /** What hears the browser's own messages, the ones no tab's session carries: each listener, in the order it came. */
