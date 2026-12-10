@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHOOSE_COMMIT_REFUSALS, PIN_REFUSALS } from "../scripts/data-lock/data-lock.mjs";
-import { RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { reasonWordsOf, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } from "./throwaway-folder.js";
@@ -34,14 +34,14 @@ function nodeRun(args: string[]): { status: number | null; out: string } {
 /** `npm run <script>` with `args` after it, run as `nodeRun` runs it. */
 const scriptRun = (script: string, ...args: string[]): { status: number | null; out: string } => nodeRun([...scriptArgumentsOf(script), ...args]);
 
-/** A refusal asserted: exit 1, and all it printed one JSON error line saying `reason`. */
+/** A refusal asserted: exit 1, and all it printed one JSON error line saying the words of `reason`, a reason code. */
 function expectOneRefusalLine(run: { status: number | null; out: string }, reason: string): void {
   expect(run.status, run.out).toBe(1);
   const lines = run.out.split(LF).map((line) => line.trimEnd()).filter((line) => line !== "");
   expect(lines, "the refusal printed more than its one line").toHaveLength(1);
   const line = JSON.parse(lines[0]!) as { level: string; msg: string };
   expect(line.level).toBe("error");
-  expect(line.msg).toContain(reason);
+  expect(line.msg).toContain(reasonWordsOf(reason));
 }
 
 /** The site's own data.lock's last write, so a case can say it was not written. */

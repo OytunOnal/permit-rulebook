@@ -16,9 +16,9 @@
  * It refuses a subcommand it does not name, before running anything; a
  * subcommand that refuses throws before its report exists, so no output is
  * written. A declared refusal (the usage one, or a `LockRefusal` the
- * `data-lock` module throws with a declared reason) is printed as one
- * JSON error line, with no stack, and an `::error::` line under GitHub
- * Actions (`refusal/cli-refusal.mjs`), and exits 1; any other error, a bug
+ * `data-lock` module throws with a declared reason code) is printed as one
+ * JSON error line in the words `refusal/cli-refusal.mjs` gives its codes,
+ * with no stack, and an `::error::` line under GitHub Actions, and exits 1; any other error, a bug
  * or a git crash, is thrown on, so Node prints it with its stack. Imported,
  * it runs nothing: a subcommand runs only when this file is the process's
  * own script, and an importer reads `SUBCOMMAND_NAMES` alone.
@@ -28,13 +28,13 @@ import { fileURLToPath } from "node:url";
 import { LockRefusal } from "../data-lock/data-lock.mjs";
 import { printReport } from "../print-report.mjs";
 import { runCheck } from "./check/run-check.mjs";
-import { refusalReportOf } from "./refusal/cli-refusal.mjs";
+import { lockRefusalWordsOf, reasonWordsOf, refusalReportOf } from "./refusal/cli-refusal.mjs";
 import { RUN_REFUSAL_CONTEXTS, RUN_REFUSALS } from "./refusal/run-refusals.mjs";
 import { READ_BUILT_COMMIT_REFUSALS, runReadBuiltCommit } from "./read-built-commit/run-read-built-commit.mjs";
 import { READ_LOCKED_COMMIT_REFUSALS, runReadLockedCommit } from "./read-locked-commit/run-read-locked-commit.mjs";
 import { PIN_BUILT_REFUSALS, runPinBuilt } from "./pin-built/run-pin-built.mjs";
 
-export { PIN_BUILT_REFUSALS, READ_BUILT_COMMIT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, RUN_REFUSALS };
+export { PIN_BUILT_REFUSALS, READ_BUILT_COMMIT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf, RUN_REFUSALS };
 import { runChooseCommit } from "./choose-commit/run-choose-commit.mjs";
 import { runPin } from "./pin/run-pin.mjs";
 
@@ -64,11 +64,11 @@ function writeStepOutputs(outputs) {
   appendFileSync(outputFile, Object.entries(outputs).map(([name, value]) => `${name}=${value}\n`).join(""), "utf8");
 }
 
-/** The report of a run refused for `reason`, annotated under GitHub Actions. */
-const refusedRunReportOf = (reason) => refusalReportOf(reason, { isUnderActions: process.env.GITHUB_ACTIONS === "true" });
+/** The report of a run refused with `words`, annotated under GitHub Actions. */
+const refusedRunReportOf = (words) => refusalReportOf(words, { isUnderActions: process.env.GITHUB_ACTIONS === "true" });
 
 /** The usage refusal's words: its reason and the subcommands, never the argument it refused, which is a stranger's text. */
-const USAGE_REFUSAL = `${RUN_REFUSALS.subcommand}: node scripts/data-lock-run/data-lock-run.mjs <${SUBCOMMAND_NAMES.join(" | ")}> ...`;
+const USAGE_REFUSAL = `${reasonWordsOf(RUN_REFUSALS.subcommand)}: node scripts/data-lock-run/data-lock-run.mjs <${SUBCOMMAND_NAMES.join(" | ")}> ...`;
 
 /** Runs the subcommand `argv` names on the arguments after it, writes its step outputs, and returns its report; an unnamed subcommand's report is the usage refusal. */
 function runSubcommandWritingOutputs(argv) {
@@ -86,7 +86,7 @@ function reportOfRun(argv) {
     return runSubcommandWritingOutputs(argv);
   } catch (error) {
     if (!(error instanceof LockRefusal)) throw error;
-    return refusedRunReportOf(error.message);
+    return refusedRunReportOf(lockRefusalWordsOf(error));
   }
 }
 

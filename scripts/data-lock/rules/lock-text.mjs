@@ -23,8 +23,8 @@ export function isFullSha(value) {
   return FULL_SHA.test(value);
 }
 
-/** Why a data clone's HEAD is refused; it names the rule, never the value. */
-export const CLONE_HEAD_REFUSAL = "the data clone's HEAD is not a commit of 40 lower-case hex characters";
+/** Why a data clone's HEAD is refused, its code: the HEAD is no commit of 40 lower-case hex. It names the rule, never the value. */
+export const CLONE_HEAD_REFUSAL = "clone-head-not-a-sha";
 
 /** `head`, a data clone's HEAD, checked: it refuses any but a full commit sha, the only form a lock names (a sha256 repository's is 64). */
 export function checkedCloneHeadOf(head) {
@@ -46,8 +46,8 @@ export function parseLock(text) {
   return { sha: value("sha"), datasetVersion: value("dataset_version") };
 }
 
-/** Why a lock's sha is refused; it names the rule, never the value, which is a stranger's text. */
-export const LOCKED_SHA_REFUSAL = "the lock names no single 40-hex sha (run npm run data:pin and commit it)";
+/** Why a lock's sha is refused, its code: the lock names no single 40-hex sha. It names the rule, never the value, which is a stranger's text. */
+export const LOCKED_SHA_REFUSAL = "lock-names-no-single-sha";
 
 /**
  * The lock's one sha, checked: it refuses a lock whose `sha=` lines are not
@@ -61,13 +61,15 @@ export function lockedShaOf(text) {
 }
 
 /**
- * Why a pinned lock is refused, by the value of the wrong shape. A refusal
+ * Why a pinned lock is refused, by the value of the wrong shape, each a
+ * code: a commit not 40 lower-case hex, a dataset version not YYYY.MM.DD, a
+ * lock without exactly one `sha=` and one `dataset_version=` line. A refusal
  * names the rule, never the value: the value is a stranger's text.
  */
 export const PIN_REFUSALS = Object.freeze({
-  commit: "the commit is not 40 lower-case hex characters",
-  datasetVersion: "the dataset version is not YYYY.MM.DD",
-  lock: "the lock has not exactly one sha= line and one dataset_version= line to write",
+  commit: "pinned-commit-not-a-sha",
+  datasetVersion: "pinned-version-not-a-dataset-version",
+  lock: "lock-lines-not-one-each",
 });
 
 /** Whether `lockText` holds exactly one of each line pinning writes over, a `sha=` line and a `dataset_version=` line. */
