@@ -1,7 +1,8 @@
 // @level main
 /**
  * The deploy's command for the carry: it reads its inputs, hands the flow the
- * live site over HTTP, the build directory on disk and the clock, prints what
+ * live site over HTTP, the build directory on disk, the clock and the sha256
+ * hash, prints what
  * the flow says, and exits 0 on every path.
  * Why the carry exists, what it carries and refuses, and what it says are
  * `carry-assets/carry.mjs`'s.
@@ -38,6 +39,7 @@ import { openBuildDirectoryOnDisk } from "./build-directory-on-disk.mjs";
 import { ORIGIN_VAR, carryAssets } from "./carry-assets/carry.mjs";
 import { fetchLiveAnswerOverHttp } from "./live-site-over-http.mjs";
 import { oneLine, sentenceOfError } from "./log-wording.mjs";
+import { sha256HexOf } from "./sha256-digest.mjs";
 
 /**
  * `--name value` or `--name=value`; a flag that is not there keeps its default.
@@ -76,6 +78,7 @@ const { logLines } = await carryAssets({
   buildDirectory: openBuildDirectoryOnDisk(dist),
   liveAnswerFor: fetchLiveAnswerOverHttp,
   now: Date.now,
+  digestOf: sha256HexOf,
   dryRun,
 });
 for (const line of logLines) console.log(line);

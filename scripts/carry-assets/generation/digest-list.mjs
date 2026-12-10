@@ -28,7 +28,6 @@
  * the two requests. Each ends in one file not carried, rather than a wrong
  * file published under a name the deploy swears by.
  */
-import { createHash } from "node:crypto";
 import { NAME_PATTERN, PLAIN_NAME } from "./asset-names.mjs";
 
 /**
@@ -47,20 +46,18 @@ const DIGESTS_HEADER = "permit-rulebook asset digests v1";
 /** One line of the list: a sha256, two spaces, a name — `sha256sum`'s shape. */
 const DIGESTS_LINE = new RegExp(`^([0-9a-f]{64}) {2}(${NAME_PATTERN})$`);
 
-/** The sha256 of some bytes, as the digest list spells it. */
-export const digestOf = (bytes) => createHash("sha256").update(bytes).digest("hex");
-
 /**
  * The digest list of some files, given as `{ name, bytes }` with unique
- * names: its text, and how many names it holds. Sorted by name, so the same
- * build always writes the same list.
+ * names, each hashed by `digestOf`, the sha256 of some bytes as lowercase hex
+ * (the command's port): its text, and how many names it holds. Sorted by
+ * name, so the same build always writes the same list.
  *
  * A name this file's own reader would refuse is left out rather than written:
  * one unparseable line would cost the next deploy the whole list. It is left
  * out before its `bytes` are read, so a file the list will never name cannot
  * fail the list either.
  */
-export function digestListOf(files) {
+export function digestListOf(files, digestOf) {
   const listed = files.filter(({ name }) => PLAIN_NAME.test(name)).sort(byName);
   const lines = [DIGESTS_HEADER, ...listed.map(({ name, bytes }) => `${digestOf(bytes)}  ${name}`)];
   return { text: `${lines.join("\n")}\n`, count: listed.length };

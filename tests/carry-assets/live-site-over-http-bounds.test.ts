@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { entryRunAsChildProcess } from "./carry-runs.js";
 import {
@@ -148,7 +149,8 @@ describe("the live site's answers, read over HTTP", () => {
       // The real clock, as the entry passes it: the budget is measured against
       // a host that is really silent.
       const result = await carryAssets({
-        origin: live.url, buildDirectory: out, liveAnswerFor: fetchLiveAnswerOverHttp, now: Date.now, budgetMs: 500,
+        origin: live.url, buildDirectory: out, liveAnswerFor: fetchLiveAnswerOverHttp, now: Date.now, digestOf: sha256HexOf,
+        budgetMs: 500,
       });
       const took = Date.now() - began;
       expect(result.carried).toEqual([]);

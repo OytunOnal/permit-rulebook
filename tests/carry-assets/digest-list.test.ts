@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { digestListOf, readAssetDigests } from "../../scripts/carry-assets/carry.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { CSS, CSS_NAME, HEADER, JS, JS_NAME, sha256 } from "./deploy-fixtures.js";
 
 /**
@@ -17,7 +18,7 @@ describe("the digest list's format", () => {
       name: "not plain.css",
       get bytes(): Buffer { throw new Error("EPERM: operation not permitted, open 'not plain.css'"); },
     };
-    const list = digestListOf([{ name: CSS_NAME, bytes: CSS }, unreadable]);
+    const list = digestListOf([{ name: CSS_NAME, bytes: CSS }, unreadable], sha256HexOf);
     expect(list.count).toBe(1);
     expect(list.text).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n`);
   });
@@ -28,14 +29,14 @@ describe("the digest list's format", () => {
       { name: "..", bytes: CSS },
       { name: "with space.css", bytes: CSS },
       { name: CSS_NAME, bytes: CSS },
-    ]);
+    ], sha256HexOf);
     expect(list.count).toBe(2);
     expect(list.text).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
   });
 
   it("reads back the list a build writes", () => {
     // The control for the refusals below: a whole list, as written, is read.
-    const listAsRead = readAssetDigests(digestListOf([{ name: CSS_NAME, bytes: CSS }, { name: JS_NAME, bytes: JS }]).text);
+    const listAsRead = readAssetDigests(digestListOf([{ name: CSS_NAME, bytes: CSS }, { name: JS_NAME, bytes: JS }], sha256HexOf).text);
     expect(listAsRead.ok, JSON.stringify(listAsRead)).toBe(true);
     expect(listAsRead.digests).toEqual(new Map([[CSS_NAME, sha256(CSS)], [JS_NAME, sha256(JS)]]));
   });

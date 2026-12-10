@@ -1,5 +1,4 @@
 // @level application
-import { digestOf } from "../generation/digest-list.mjs";
 import { boundedList, sentenceOfError, short } from "../../log-wording.mjs";
 import { MAX_ASSETS, MAX_ASSET_BYTES } from "./ceilings.mjs";
 
@@ -29,7 +28,7 @@ export async function carryAttestedAssets(page, digests, run) {
     asked += 1;
     // Built here, from the origin this run was given — never from the ref.
     const url = new URL(`_astro/${name}`, page.from).href;
-    const asset = await attestedAssetOf(url, digests.get(name), run.answerWithinBudget);
+    const asset = await attestedAssetOf(url, digests.get(name), run);
     if (!asset.ok) { problems.push(`${name}: ${asset.why}`); continue; }
     if (!run.dryRun) {
       try {
@@ -60,9 +59,10 @@ export async function carryAttestedAssets(page, digests, run) {
  *
  * A 0-byte file would publish a 200 that answers nothing under a name the
  * deploy swears by — the defect this step exists to fix, with no console error
- * to find it by. It is refused before it is even hashed.
+ * to find it by. It is refused before it is even hashed, by the run's
+ * `digestOf`.
  */
-async function attestedAssetOf(url, recordedDigest, answerWithinBudget) {
+async function attestedAssetOf(url, recordedDigest, { answerWithinBudget, digestOf }) {
   const asset = await answerWithinBudget(url, MAX_ASSET_BYTES);
   if (!asset.ok) return { ok: false, why: asset.why };
   if (asset.status !== 200) return { ok: false, why: `answered ${asset.status}` };

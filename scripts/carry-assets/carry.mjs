@@ -22,14 +22,15 @@
  * nothing here throws, because a deploy that failed over a rescue of the
  * previous generation would be worse than the window it was rescuing.
  *
- * It touches no disk, network or clock itself: the command hands it three
- * ports. The live site, `liveAnswerFor`: what it answers for a URL within a
- * timeout, with its body read on request up to a byte ceiling. Every rule
- * about what an answer means — its status, its content type, whether its
- * bytes are the file — is the carry's, in `live-deploy/`, and the body is read
- * only once the status and the type have passed. The build directory, `buildDirectory`: what this
- * build holds and where carried files and the digest list are written. The
- * clock, `now`.
+ * It touches no disk, network, clock or module outside the project itself:
+ * the command hands it four ports. The live site, `liveAnswerFor`: what it
+ * answers for a URL within a timeout, with its body read on request up to a
+ * byte ceiling. Every rule about what an answer means — its status, its
+ * content type, whether its bytes are the file — is the carry's, in
+ * `live-deploy/`, and the body is read only once the status and the type have
+ * passed. The build directory, `buildDirectory`: what this build holds and
+ * where carried files and the digest list are written. The clock, `now`. The
+ * hash, `digestOf`: the sha256 of some bytes, as lowercase hex.
  *
  * ## Where it reads from
  *
@@ -143,13 +144,15 @@ const BUDGET_MS = 60_000;
  * what happened and throws nothing, being called from a step that may not fail.
  *
  * It writes through `buildDirectory`, whose bytes are read only when the list
- * asks for them, which is only for a name it will hold.
+ * asks for them, which is only for a name it will hold, and hashes them by
+ * `digestOf`.
  *
  * @param {BuildDirectory} buildDirectory
+ * @param {(bytes: Buffer) => string} digestOf
  */
-export function writeAssetDigests(buildDirectory) {
+export function writeAssetDigests(buildDirectory, digestOf) {
   try {
-    const list = digestListOf(buildDirectory.builtAssets());
+    const list = digestListOf(buildDirectory.builtAssets(), digestOf);
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
     return { ok: true, count: list.count };
   } catch (e) {
@@ -165,10 +168,10 @@ export function writeAssetDigests(buildDirectory) {
  * that is real and cannot be written into is a different thing, and keeps the
  * publish's own failure line.
  */
-function digestListLines(buildDirectory, { dryRun }) {
+function digestListLines(buildDirectory, { dryRun, digestOf }) {
   if (!buildDirectory) return [];
   if (dryRun) return [`would publish ${DIGESTS_NAME} for the next deploy`];
-  const published = writeAssetDigests(buildDirectory);
+  const published = writeAssetDigests(buildDirectory, digestOf);
   if (published.ok) return [`published ${DIGESTS_NAME}: ${published.count} asset(s) this build made, for the next deploy to check against`];
   // An annotation, because a plain line here is invisible: on a deploy whose
   // page names are all already built, this run has nothing missing and nothing
@@ -182,7 +185,7 @@ function digestListLines(buildDirectory, { dryRun }) {
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, and in `logLines` what the step
+ * requests by `now` and checking bytes by `digestOf`. Returns what happened, and in `logLines` what the step
  * says about it, each one line. It throws nothing: everything it could not do
  * comes back in `problems`, including being called without the things it
  * cannot work without.
@@ -192,18 +195,19 @@ function digestListLines(buildDirectory, { dryRun }) {
  *   buildDirectory?: BuildDirectory,
  *   liveAnswerFor?: LiveAnswerFor,
  *   now?: () => number,
+ *   digestOf?: (bytes: Buffer) => string,
  *   dryRun?: boolean,
  *   budgetMs?: number,
  * }} [options]
  */
-export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false, budgetMs = BUDGET_MS } = {}) {
-  const digestListLogLines = digestListLines(buildDirectory, { dryRun });
+export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun = false, budgetMs = BUDGET_MS } = {}) {
+  const digestListLogLines = digestListLines(buildDirectory, { dryRun, digestOf });
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
   let record = carryRecordOf({ problems: [], where: "nowhere — the line above says what stopped this run" });
   try {
-    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs });
+    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun, budgetMs });
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
@@ -245,7 +249,7 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  * was: three phrases reach the counted line with no page read, and only two of
  * them are about the origin. Nothing of an unparsed value ever enters it.
  */
-async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun, budgetMs }) {
+async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun, budgetMs }) {
   const deadline = now() + budgetMs;
   /**
    * The live answer for `url`, with the request's timeout cut to what is left
@@ -257,7 +261,7 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
     return liveAnswerFor(url, { byteCeiling, timeoutMs });
   };
   // What every phase in `live-deploy/` is handed.
-  const run = { buildDirectory, now, dryRun, budgetMs, deadline, answerWithinBudget };
+  const run = { buildDirectory, now, digestOf, dryRun, budgetMs, deadline, answerWithinBudget };
 
   const address = pageUrlOf(origin, buildDirectory);
   if (!address.pageUrl) return carryRecordOf(address);

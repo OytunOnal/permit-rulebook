@@ -451,6 +451,7 @@
   "scripts/render-assets.mjs": "infrastructure",
   "scripts/run-git.mjs": "infrastructure",
   "scripts/seeded-results.mjs": "domain",
+  "scripts/sha256-digest.mjs": "infrastructure",
   "scripts/shot.mjs": "infrastructure",
   "scripts/site-base.mjs": "infrastructure",
   "scripts/smoke-reasons.mjs": "domain",
@@ -783,6 +784,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/carry-assets.mjs",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -825,11 +831,6 @@
   {
    "from": "scripts/carry-assets/generation/digest-list.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/live-deploy/attested-assets.mjs",
-   "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
   {
@@ -3919,6 +3920,11 @@
   },
   {
    "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
    "to": "tests/carry-assets/build-directory-in-memory.ts",
    "kind": "dependency"
   },
@@ -4000,6 +4006,11 @@
   {
    "from": "tests/carry-assets/carry-runs.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-runs.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -4069,6 +4080,11 @@
   },
   {
    "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
    "to": "tests/carry-assets/deploy-fixtures.ts",
    "kind": "dependency"
   },
@@ -4085,6 +4101,11 @@
   {
    "from": "tests/carry-assets/live-site-over-http-bounds.test.ts",
    "to": "scripts/live-site-over-http.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/live-site-over-http-bounds.test.ts",
+   "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
   {
@@ -9789,6 +9810,13 @@
     "exported": true
    }
   ],
+  "scripts/sha256-digest.mjs": [
+   {
+    "name": "sha256HexOf",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "scripts/shot.mjs": [
    {
     "name": "root",
@@ -13060,6 +13088,7 @@
   "scripts/render-assets.mjs",
   "scripts/run-git.mjs",
   "scripts/seeded-results.mjs",
+  "scripts/sha256-digest.mjs",
   "scripts/shot.mjs",
   "scripts/site-base.mjs",
   "scripts/smoke-reasons.mjs",
@@ -13116,5 +13145,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "8667e3f00f07868b70250ebb120898581223e48ae7553c1239114ea88250f3b1"
+ "digest": "6a2b26dd536c3c72930d1e517a30c63d38acebb2f0ac26469c01323b442fcae4"
 }

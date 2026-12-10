@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readAssetNames, writeAssetDigests } from "../../scripts/carry-assets/carry.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { flowRunInProcess } from "./carry-runs.js";
 import {
@@ -28,7 +29,7 @@ import { liveSiteInMemory } from "./live-site-in-memory.js";
 describe("the carrier carries only what our own previous build attested to", () => {
   it("publishes the digest list this build's assets will be checked against", () => {
     const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-    const result = writeAssetDigests(out);
+    const result = writeAssetDigests(out, sha256HexOf);
     expect(result.ok, JSON.stringify(result)).toBe(true);
     expect(out.besidePage.get(DIGESTS)).toBe(
       `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`,
