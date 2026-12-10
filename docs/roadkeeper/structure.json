@@ -6038,11 +6038,6 @@
   },
   {
    "from": "tests/indexnow.test.ts",
-   "to": "tests/posix-shell.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/indexnow.test.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -13848,5 +13843,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2e33f5fa90c8866baee8f2688eebc27a2c33e0806da4b18fbd5958aaf1fa46fb"
+ "digest": "5c5c3f5cd9e43abdb546c8f850bdb72fcad98545e9181884fa2f6ecd4b4f8979"
 }

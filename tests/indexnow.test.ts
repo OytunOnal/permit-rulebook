@@ -9,7 +9,6 @@ import { sitemapEntries, sitemapXml } from "../src/lib/sitemap.js";
 import { absolute } from "../src/lib/site.js";
 import { readText } from "./read-text.js";
 import { jobOf, pagesYaml as pages } from "./workflow-text.js";
-import { posixShellPath } from "./posix-shell.js";
 import { inThrowawayFolder } from "./throwaway-folder.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -140,6 +139,22 @@ function expectAnnouncesTheSitemapsAddresses(job: string): void {
   expect(job).toContain("URLS: ${{ needs.build.outputs.urls }}");
   expect(job).not.toContain("$URLS: ${{");
 }
+
+/**
+ * A POSIX shell with grep, sed and git, for the cases that run a workflow's
+ * own shell lines: the CI runner has one; on Windows, Git's own bash serves,
+ * if present. Null when neither answers.
+ */
+const posixShellPath: string | null = (() => {
+  const candidates = ["C:\\Program Files\\Git\\bin\\bash.exe", "bash"];
+  for (const candidate of candidates) {
+    try {
+      if (execFileSync(candidate, ["-c", "echo ok"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "ok")
+        return candidate;
+    } catch { /* try the next */ }
+  }
+  return null;
+})();
 
 /**
  * The extraction is the workflow's own `grep | sed`, run over a real sitemap,
