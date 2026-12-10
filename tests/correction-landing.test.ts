@@ -11,24 +11,20 @@ import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./b
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
- * s20 — the correction lands on the question and returns to the verdict.
+ * The correction lands on the question and returns to the verdict.
  *
- * On a phone the *You declared* panel sits under a long result. Tapping a
- * row's ✎ drew the question 1,366 px above the viewport and left the focus on
- * `<body>`; answering drew the new verdict 8,000 px above where the reader was
- * standing (v1.1 gate critique, B2, measured at 390). Two smaller things share
- * the cause: the focus fell to `<body>` after every answer (F6), and a
- * returning reader landed on "question 3 of up to 8" with nothing saying they
- * had resumed (F5).
+ * On a phone the *You declared* panel sits under a long result, so a row's ✎
+ * must bring the question onto the screen with the focus on it, and the answer
+ * must bring the new verdict back onto the screen. Every answer moves the focus
+ * to the next question, and a returning reader is told they resumed.
  *
- * The cases below walk the exact steps the critique named, at the critique's
- * own width and at a desktop width, and read the viewport and the active
- * element after each — the numbers, not the intent.
+ * The cases walk those steps at a phone width and at a desktop width, and read
+ * the viewport and the active element after each — the numbers, not the intent.
  */
 const ds = rawDataset as unknown as Dataset;
 
-/** The critique's persona, answered to the end: an offer in Germany, a
- * Turkish passport, a salary in the band just under the Blue Card line. */
+/** A finished reader: an offer in Germany, a Turkish passport, a salary in
+ * the band just under the Blue Card line. */
 const finished: Profile = {
   destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
   occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
@@ -100,7 +96,7 @@ if (skipped)
  * question card and the live region aside: the masthead and the headline
  * against the viewport, what holds the focus, and the resumed line, as JSON.
  */
-function readWhere(): string {
+function readReaderPlaceInPage(): string {
   const head = document.querySelector(".masthead-with-stamps");
   const h1 = document.getElementById("headline");
   const active = document.activeElement;
@@ -124,8 +120,8 @@ function readWhere(): string {
 /** Where the reader is, read in the page: the card's top edge against the viewport, whether the focus is on the
  * card's first control, and what the live region announces, as the interview reads them, beside the rest. The first control is whatever the card offers
  * first — a button for a choice, the box for a search — and the card's heading where there is neither. */
-async function where(page: BrowserPage): Promise<Where> {
-  const stood = JSON.parse(await page.evaluate(`(${readWhere})()`)) as Omit<Where, "live" | "cardTop" | "firstShown" | "activeIsFirst" | "activeInCard">;
+async function readReaderPlace(page: BrowserPage): Promise<ReaderPlace> {
+  const stood = JSON.parse(await page.evaluate(`(${readReaderPlaceInPage})()`)) as Omit<ReaderPlace,"live" | "cardTop" | "firstShown" | "activeIsFirst" | "activeInCard">;
   const interview = new InterviewPage({ page });
   const card = await interview.readCardLayout();
   return {
@@ -138,7 +134,7 @@ async function where(page: BrowserPage): Promise<Where> {
   };
 }
 
-interface Where {
+interface ReaderPlace {
   state: string;
   scrollY: number;
   viewport: number;
@@ -149,7 +145,7 @@ interface Where {
   live: string;
   active: string;
   /** Whether that first control can be seen at all — a card drawn under a
-   * first-paint cover that outlived its screen had every child invisible. */
+   * first-paint cover that outlives its screen has every child invisible. */
   firstShown: boolean;
   activeIsFirst: boolean;
   activeInCard: boolean;
@@ -163,17 +159,17 @@ interface Where {
 const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
   .options.find((o) => o.value !== finished.salary_eur_year)!.value;
 
-/** The critique's walk: on a result, the salary row's ✎ tapped, and a different band answered. */
-async function correction(site: PageOnSite) {
+/** The correction's walk: on a result, the salary row's ✎ tapped, and a different band answered. */
+async function walkCorrectionOnResult(site: PageOnSite) {
   const { page } = site;
   const interview = await openOnRecord(site, finished);
-  const result = await where(page);
-  // The critique's walk, on a result: the panel opened, the salary row scrolled to and its ✎ tapped.
+  const result = await readReaderPlace(page);
+  // On a result: the panel opened, the salary row scrolled to and its ✎ tapped.
   await tapPencil(page, "salary_eur_year", { scrollToRow: true });
   await page.waitUntilAtRest();
-  const onQuestion = await where(page);
+  const onQuestion = await readReaderPlace(page);
   await interview.answer("salary_eur_year", ANOTHER_BAND);
-  const back = await where(page);
+  const back = await readReaderPlace(page);
   return { result, onQuestion, back };
 }
 
@@ -183,12 +179,11 @@ describe.skipIf(skipped !== null)("✎ on a result lands on the question and the
     ["1240x900, where the panel is a sidebar", { width: 1240, height: 900 }, false],
   ] as const)
     it(`at ${name}`, async () => {
-      const seen = await withSite(correction, { viewport, mobile });
+      const seen = await withSite(walkCorrectionOnResult, { viewport, mobile });
       expect(seen.result.state, "the finished record did not restore to a result").toBe("results");
 
       // After ✎: the question is on the screen, from its top, and its first
-      // option holds the focus. It was 1,366 px above the viewport with the
-      // focus on <body> (B2).
+      // option holds the focus.
       const q = seen.onQuestion;
       expect(q.state).toBe("questions");
       expect(q.cardTop, `the card's top is at ${q.cardTop} px`).not.toBeNull();
@@ -196,15 +191,13 @@ describe.skipIf(skipped !== null)("✎ on a result lands on the question and the
         .toBeGreaterThanOrEqual(0);
       expect(q.cardTop!, `the card's top is below the viewport (${q.cardTop} px of ${q.viewport})`)
         .toBeLessThan(q.viewport);
-      // The card is drawn with its contents visible. A finished record that
-      // restored straight to its verdict left the first-paint cover standing,
-      // and the correction drew a card with every child hidden (an s10
-      // defect, found by this walk).
+      // The card is drawn with its contents visible: a first-paint cover left
+      // standing over a restored verdict hides every child of the card.
       expect(q.firstShown, "the question card's first option is invisible").toBe(true);
       expect(q.activeIsFirst, `the focus is on ${q.active || "nothing"}, not the first option`).toBe(true);
 
       // After the new band: the verdict's headline is on the screen and the
-      // live region says it. It rendered 8,000 px above the reader (B2).
+      // live region says it.
       const r = seen.back;
       expect(r.state).toBe("results");
       expect(r.headline).not.toBe("");
@@ -215,18 +208,18 @@ describe.skipIf(skipped !== null)("✎ on a result lands on the question and the
     }, 180000);
 });
 
-describe.skipIf(skipped !== null)("every answer moves the focus to the next question's first control (F6)", () => {
+describe.skipIf(skipped !== null)("every answer moves the focus to the next question's first control", () => {
   it("three questions in a row, from a cold /", async () => {
     const seen = await withSite(async (site) => {
       const { page } = site;
       const interview = await openOnRecord(site, null);
-      const steps: Where[] = [await where(page)];
+      const steps: ReaderPlace[] = [await readReaderPlace(page)];
       for (let i = 0; i < 3; i++) {
         // A choice: its first button. The country search does not come this
-        // early on any path, and the focus rule for it is v0.7's (the caret in
+        // early on any path, and the focus rule for it is its own (the caret in
         // the box, its text selected).
         await interview.answerFirstOffered();
-        steps.push(await where(page));
+        steps.push(await readReaderPlace(page));
       }
       return { steps };
     }, { viewport: { width: 1240, height: 900 }, mobile: false });
@@ -240,7 +233,7 @@ describe.skipIf(skipped !== null)("every answer moves the focus to the next ques
   }, 180000);
 });
 
-describe.skipIf(skipped !== null)("a resumed interview says so (F5)", () => {
+describe.skipIf(skipped !== null)("a resumed interview says so", () => {
   it("a half-done record: the line, its count, and the one Start over control", async () => {
     await expectHalfDoneRecordSaysResumed();
   }, 180000);
@@ -254,7 +247,7 @@ describe.skipIf(skipped !== null)("a resumed interview says so (F5)", () => {
     it(`is ${resumes ? "there, with the one Start over control," : "absent"} on ${name}`, async () => {
       const seen = await withSite(async (site) => {
         await openOnRecord(site, record);
-        return where(site.page);
+        return readReaderPlace(site.page);
       }, PHONE);
       expect(seen.state).toBe(state);
       expect(seen.resumed !== null, `the resumed line is ${seen.resumed === null ? "missing" : "there"}`).toBe(resumes);
@@ -268,14 +261,14 @@ async function expectHalfDoneRecordSaysResumed(): Promise<void> {
   const seen = await withSite(async (site) => {
     const { page, url } = site;
     const interview = await openOnRecord(site, halfDone);
-    const resumed = await where(page);
+    const resumed = await readReaderPlace(page);
     // One answer on: the line was for the arrival, not for the screen after it.
     await interview.answerFirstOffered();
-    const next = await where(page);
+    const next = await readReaderPlace(page);
     // Start over from the resumed line: the same control the panel carries.
     await openAtRest(page, url("/"));
     await evaluateAtRest(page, 'document.querySelector("#main .resumed #restart").click()');
-    const restarted = await where(page);
+    const restarted = await readReaderPlace(page);
     const stored = await interview.readRecord();
     return { resumed, next, restarted, stored };
   }, PHONE);
