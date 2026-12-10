@@ -4,8 +4,6 @@ import type { WatchState } from "permit-rulebook-data";
 // repository, not about the dataset, and it is the only date on this site that
 // moves without a person (devils-advocate, 2026-09-08).
 import watchStateJson from "permit-rulebook-data/watch/state.json";
-import { escAttr } from "./reason.js";
-import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
 /**
  * Where this build believes it lives, and where the data behind it lives.
  *
@@ -154,75 +152,12 @@ export const TRAFFIC_COUNTER_SCRIPT = "https://static.cloudflareinsights.com/bea
 /** Where the beacon reports to — the one other address this site talks to. */
 export const TRAFFIC_COUNTER_REPORTS = "https://cloudflareinsights.com/cdn-cgi/rum";
 
-/**
- * The counter, exactly as Cloudflare issued it. One source, every page: a page
- * that quietly stopped counting would be a number nobody could trust.
- *
- * `spa: false` turns off Cloudflare's single-page tracking. It follows every
- * `pushState`, and this interview pushes one per answered question: a
- * seven-answer walk sent thirteen reports, which counts a reader's progress
- * through their own answers even though it never carries what they answered
- * (Security review, 2026-09-08). One report per page load is the number this
- * site wants.
- *
- * It goes at the END of the body, not in the head. In the head it is a module
- * script fetched before the page's own, and when it cannot reach Cloudflare —
- * a sandbox, a blocked network, a slow DNS — the interview rendered a second
- * late and the smoke check found no question on the screen (2026-09-08). A
- * traffic counter may never be in front of the product.
- */
-export const renderTrafficCounterTag = (): string =>
-  `<script type="module" src="${escAttr(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escAttr(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
-
 /** The dataset licence, linked rather than stated as unlinked text (the mock's
  * P4: a door with no handle). */
 export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
 /** The social card, rendered at 1200×630 and committed under `public/`. */
 export const SOCIAL_CARD_PATH = "/social-card.png";
-
-/**
- * The head a page shares with every other page: the description a search
- * result reads, the canonical address, and the card a link preview draws.
- *
- * It was written out three times — the route page, the country page, the data
- * page — with the same eleven tags and three chances to drift (Standards
- * review, 2026-09-08). The title and the description are the page's own; the
- * rest is the product's, and the product says it once.
- */
-export function headMeta(o: {
-  title: string;
-  description: string;
-  path: string;
-  /** `article` for a route page, `website` for an index. */
-  kind?: "article" | "website";
-  /**
-   * What a link preview says, where it is not the tagline and the description.
-   * The interview's is its own promise, written for the person who has not
-   * clicked yet (Standards review, 2026-09-08 — it used to hand-write thirteen
-   * tags to say so).
-   */
-  preview?: string;
-}): string {
-  const preview = o.preview ?? `${TAGLINE} ${o.description}`;
-  return [
-    `<meta name="description" content="${escAttr(o.description)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:site_name" content="${escAttr(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escAttr(o.title)}">`,
-    `<meta property="og:description" content="${escAttr(preview)}">`,
-    `<meta property="og:type" content="${escAttr(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(o.title)}">`,
-    `<meta name="twitter:description" content="${escAttr(preview)}">`,
-    `<meta name="twitter:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
-  ].join(String.fromCharCode(10));
-}
 
 /**
  * The watch's own record: when it last ran, and what that run could not read.

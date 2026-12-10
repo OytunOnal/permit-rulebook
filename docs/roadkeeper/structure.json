@@ -197,12 +197,14 @@
     "src/lib/frame/body/footer-facts.ts",
     "src/lib/frame/body/menu-script.ts",
     "src/lib/frame/body/nav-countries.ts",
+    "src/lib/frame/body/render-traffic-counter-tag.ts",
     "src/lib/frame/body/site-footer.ts",
     "src/lib/frame/body/site-header.ts",
     "src/lib/frame/framed-page.ts",
     "src/lib/frame/head/csp.ts",
     "src/lib/frame/head/frame-sheet.ts",
     "src/lib/frame/head/frame.css",
+    "src/lib/frame/head/head-meta.ts",
     "src/lib/frame/head/icon-links.ts",
     "src/lib/frame/head/shared-blocks.css"
    ]
@@ -484,11 +486,13 @@
   "src/lib/frame/body/footer-facts.ts": "presentation",
   "src/lib/frame/body/menu-script.ts": "presentation",
   "src/lib/frame/body/nav-countries.ts": "presentation",
+  "src/lib/frame/body/render-traffic-counter-tag.ts": "presentation",
   "src/lib/frame/body/site-footer.ts": "presentation",
   "src/lib/frame/body/site-header.ts": "presentation",
   "src/lib/frame/framed-page.ts": "presentation",
   "src/lib/frame/head/csp.ts": "presentation",
   "src/lib/frame/head/frame-sheet.ts": "presentation",
+  "src/lib/frame/head/head-meta.ts": "presentation",
   "src/lib/frame/head/icon-links.ts": "presentation",
   "src/lib/gloss.ts": "presentation",
   "src/lib/identity.ts": "presentation",
@@ -1826,6 +1830,16 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/frame/body/render-traffic-counter-tag.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/render-traffic-counter-tag.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -1902,6 +1916,11 @@
   },
   {
    "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/frame/body/render-traffic-counter-tag.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/body/site-footer.ts",
    "kind": "dependency"
   },
@@ -1922,6 +1941,11 @@
   },
   {
    "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/frame/head/head-meta.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/head/icon-links.ts",
    "kind": "dependency"
   },
@@ -1933,11 +1957,6 @@
   {
    "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/reason.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
@@ -1988,6 +2007,21 @@
   {
    "from": "src/lib/frame/head/frame-sheet.ts",
    "to": "tokens.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/head/head-meta.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/head/head-meta.ts",
+   "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/head/head-meta.ts",
+   "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
@@ -2673,16 +2707,6 @@
   {
    "from": "src/lib/route-page/route-page.ts",
    "to": "src/lib/tap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/site.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/site.ts",
-   "to": "src/lib/reason.ts",
    "kind": "dependency"
   },
   {
@@ -12657,11 +12681,6 @@
     "exported": true
    },
    {
-    "name": "renderTrafficCounterTag",
-    "kind": "fn",
-    "exported": true
-   },
-   {
     "name": "DATA_LICENCE_URL",
     "kind": "const",
     "exported": true
@@ -12669,11 +12688,6 @@
    {
     "name": "SOCIAL_CARD_PATH",
     "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "headMeta",
-    "kind": "fn",
     "exported": true
    },
    {
@@ -13079,5 +13093,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7bb4da24934107fc1fe5049c73a872853fd1e0b42d21b9848981c66efd6dfaa9"
+ "digest": "fef06844546ff5cfb165c1d08ac8a4173e5fd4eb1fc3ac2d2e73a527b1da7d64"
 }
