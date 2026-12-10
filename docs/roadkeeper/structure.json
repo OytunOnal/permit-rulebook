@@ -4600,6 +4600,11 @@
   },
   {
    "from": "tests/country-mark.test.ts",
+   "to": "tests/situation-marks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "412628bbe6fd65eefbed5d63f2af4493a747d4d97acec02753144bbab7c11986"
+ "digest": "8044e5f85924df34b0df7c3f4e9fcb53948e1c2cb5e198e210294b449aa1e236"
 }

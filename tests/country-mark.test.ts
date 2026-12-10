@@ -10,6 +10,7 @@ import { unscoredHeadline, unscoredTallyLine } from "../src/lib/copy/verdict.js"
 import { url } from "../src/lib/site.js";
 import { countryNamed, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
 import { countryQuestion } from "./s21-country-question.js";
+import { marksOn } from "./situation-marks.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -33,14 +34,6 @@ const countryScreen = (situation: string): string =>
     dataset: ds, question: countryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
     asked: [DESTINATION_FIELD, SITUATION_FIELD], editing: null, total: 15,
   });
-
-/** The marks on a drawn screen, keyed by the option they sit under. */
-function marksOn(html: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  const re = /<small class="opt-mark"[^>]*data-for="([^"]+)"[^>]*>([\s\S]*?)<\/small>/g;
-  for (let m = re.exec(html); m; m = re.exec(html)) out[m[1]!] = m[2]!;
-  return out;
-}
 
 /**
  * s21 — the mark on the country, and on the four-country result.
