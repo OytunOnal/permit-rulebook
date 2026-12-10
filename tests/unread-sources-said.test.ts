@@ -17,24 +17,14 @@ import { watchStateAt } from "./watch-state-at.js";
 import { readerSees } from "./text-of.js";
 
 /**
- * s11 — a partial run says so.
- *
- * The watch failed on five consecutive days on the same two Spanish sources,
- * and the state it commits before the failure is what the site prints from. So
- * `/data/` said "Every source is re-read daily — last run 2026-09-15" while two
- * of them had not been read since 2026-09-07 and were still backing values on
- * live pages. The claim was true of 42 sources and false of two.
- *
- * The qualification appears only on a day something went unread, and disappears
- * on every other — which is why the clean day is checked here as hard as the
- * partial one.
+ * A run that left a source unread says so. `/data/`, the footer and the route
+ * pages qualify the daily-read claim only on a day something went unread, and
+ * say the plain thing on every other — which is why the clean day is checked
+ * here as hard as the partial one.
  *
  * A clean day is rendered with an explicit empty list, never through the
- * default that reads the real state. The first unread day — 2026-09-16, when
- * BAMF's graduate page did not answer — turned five cases red that had passed
- * for five days only because the state had been clean for five days (s15, run
- * 35098352421). What today's state says is the business of the cases named
- * for it, below.
+ * default that reads the real state, which may itself hold an unread source.
+ * What today's state says is the business of the cases named for it, below.
  */
 
 const ds = dataset as unknown as Dataset;
@@ -45,8 +35,9 @@ const stateRun = (): WatchRun => reckonDatasetFacts(ds, watchState).watchRun;
 const UMBRAL = "https://www.inclusion.gob.es/documents/d/unidadgrandesempresas/umbral-salarial.pdf";
 /** The UGE requirements page: a sentinel, cited by no dataset value. */
 const UGE_INDEX = "https://www.inclusion.gob.es/web/unidadgrandesempresas/autorizaciones-y-requisitos";
+/** The IND's orientation-year page: a Dutch source, the second country a two-source sentence names. */
 const ORIENTATION = "https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year";
-/** BAMF's graduate page: the first source a real run left unread (2026-09-16). */
+/** BAMF's graduate page: it backs German values, so a run that misses it names a German source. */
 const BAMF = "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Arbeit/Hochschulabsolvent/hochschulabsolvent-node.html";
 
 const spain = { id: "es-uge-umbral-pdf", url: UMBRAL };
@@ -78,13 +69,11 @@ describe("what /data/ says on a day something went unread", () => {
 
 describe("what /data/ says on a day something went unread", () => {
   /**
-   * The case that would have caught the defect, on the two sources that caused
-   * it: the ids and pages the run of 2026-09-11 to 2026-09-15 could not read.
-   *
-   * It names ONE source and not two, and that is the rule working rather than
-   * failing: `es-uge-index` is a sentinel — an edition index watched so a person
-   * notices a new PDF — and no dataset value cites it. The reader is told about
-   * values, so the sentence is about the PDF, and its date is 2026-09-07.
+   * Spain's two UGE sources unread together. It names ONE source and not two,
+   * and that is the rule working rather than failing: `es-uge-index` is a
+   * sentinel — an edition index watched so a person notices a new PDF — and no
+   * dataset value cites it. The reader is told about values, so the sentence
+   * is about the PDF, and its date is the PDF's reading.
    */
   it("the run of 2026-09-15, as it would now be recorded", () => {
     const state = watchStateAt("2026-09-15", [spain, { id: "es-uge-index", url: UGE_INDEX }]);
@@ -94,9 +83,8 @@ describe("what /data/ says on a day something went unread", () => {
   });
 
   it("and on a clean day says exactly what it says today, with nothing added", () => {
-    // "Today" was the clean day this case was written on; the list is empty
-    // by name, not by the state's luck (the first unread day, 2026-09-16, run
-    // 35098352421).
+    // The list is empty by name, not by the state's luck: the default reads
+    // the real state, which may hold an unread source.
     const clean = dataPage(ds, watchStateAt(stateRun().lastRun)).html;
     expect(readerSees(clean)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${stateRun().lastRun}.`);
     expect(clean).not.toContain("did not answer on the last run");
@@ -116,8 +104,8 @@ describe("the footer's short form", () => {
   });
 
   it("says nothing at all when every source answered", () => {
-    // The empty list is passed, not read: the default is the real state, and
-    // the real state stopped being clean on 2026-09-16 (s15, run 35098352421).
+    // The empty list is passed, not read: the default is the real state, which
+    // may hold an unread source.
     const footer = footerOn(watchStateAt(stateRun().lastRun));
     expect(readerSees(footer)).toContain(`${READ_DAILY} (${LAST_RUN} ${stateRun().lastRun})`);
     expect(footer).not.toContain("unread");
@@ -125,16 +113,10 @@ describe("the footer's short form", () => {
 });
 
 /**
- * The case named for the real state, and it has to bite on the real state.
- *
- * Its first version asked whether the page said "has not answered" when the
- * derivation was non-empty — and with a shipped state that records no unread
- * list, both sides were false and it passed over a page that still made the
- * unqualified claim (Spec review, 2026-09-15). This one takes the shipped
- * state as it is, with its real snapshots and their real dates, and puts back
- * the one thing the run of 2026-09-15 failed to write down: that it could not
- * read Spain's two UGE sources. Nothing here is typed except the two ids and
- * urls that failed; every date comes off the file.
+ * The shipped state as it is, with its real snapshots and their real dates,
+ * plus Spain's two UGE sources recorded as unread — so the cases below bite
+ * on the real state. Nothing here is typed except the two ids and urls;
+ * every date comes off the file.
  */
 const AS_RECORDED: WatchState = {
   ...watchState,
@@ -146,12 +128,12 @@ const AS_RECORDED: WatchState = {
  * plain thing on a clean day, the qualified thing on any other. One
  * function, both branches, so the real state and the two fabricated runs
  * below are held to the same words, and the branch taken is in every
- * message: a reader of a red run knows which day it was (s15).
+ * message: a reader of a red run knows which day it was.
  *
  * The words come from the helpers the pages render with — `dailyCheck`,
  * `unreadLabel`, `unreadSentence` — never retyped; the cases above pin the
  * words themselves, on lists they chose. The route sentence is asked with
- * the page's own count (s23, F3) and the footer with the whole list (s11).
+ * the page's own count and the footer with the whole list.
  */
 function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
   const { lastRun: run, unread } = facts.watchRun;
@@ -194,17 +176,12 @@ describe("the state this site is built against", () => {
 
 describe("the state this site is built against", () => {
   /**
-   * One fact, three surfaces. The route page typed its own copy of the claim
-   * and went on making it unqualified on 28 pages while `/data/` and the footer
-   * had learned better (Standards review, 2026-09-15). Every surface is asked
-   * here, over the state as the failing run would have recorded it.
-   *
-   * Since s23 the route page's own sentence speaks for the page's own
-   * sources: the footer's count is still every unread source the reader is
-   * looking at, but the clause under the scope heading is on the pages that
-   * cite the unread one — the Spanish pages resting on the UGE PDF — and the
-   * other pages say the plain thing (v1.1 gate critique, F3: 27 of 28 pages
-   * cast doubt on sources that were read fine).
+   * One fact, three surfaces, every one asked over the state with Spain's UGE
+   * sources unread. The footer's count is every unread source the reader is
+   * looking at; the route page's own sentence speaks for the page's own
+   * sources, so its clause is on the pages that cite the unread one — the
+   * Spanish pages resting on the UGE PDF — and the other pages say the plain
+   * thing, casting no doubt on sources that were read fine.
    */
   it("no surface asserts the unqualified claim in the footer while a source is unread; the route sentence names its own", () => {
     const facts = reckonDatasetFacts(ds, AS_RECORDED);
@@ -237,8 +214,7 @@ describe("the state this site is built against", () => {
 describe("the state this site is built against", () => {
   it("and every surface says the plain thing again the moment nothing is unread", () => {
     // Rendered over an empty list on purpose: the render with no list reads
-    // the real state, and the first unread day (2026-09-16, run 35098352421)
-    // showed this case had been measuring the state's luck, not a clean day.
+    // the real state, and would measure the state's luck, not a clean day.
     const run = stateRun().lastRun;
     for (const page of routePages(ds, watchStateAt(run))) {
       const seen = readerSees(page.html);
@@ -266,9 +242,8 @@ describe("the state this site is built against", () => {
 
 describe("the state this site is built against", () => {
   /**
-   * The first unread day as it was recorded: BAMF's graduate page, fetch
-   * failed on 2026-09-16, last read 2026-09-07. The date comes off the shipped
-   * snapshot, and the words are pinned here so the helpers above are checked
+   * A run that could not read BAMF's graduate page. The date comes off the
+   * shipped snapshot, and the words are pinned here so the helpers above are checked
    * against a sentence a person approved, not only against themselves.
    */
   it("a fabricated run that missed one German source: the short form and the clause", () => {
@@ -298,14 +273,11 @@ describe("the state this site is built against", () => {
 describe("the state this site is built against", () => {
   /**
    * `/data/`'s clean day, pinned against a fingerprint and not against this
-   * build's own output — which is what the first version of this case compared,
-   * and it could never have caught a drift (Spec review, 2026-09-15).
+   * build's own output, which could never catch a drift.
    *
-   * The fingerprint was born here, in s11, and has moved since: s12 gave the
-   * list its two labels, and s13 moved the header and the footer every page
-   * shares. Its own `source` line is the record of which
-   * revision it was taken at and what last moved it, so a builder who finds
-   * this case red reads that line before deciding anything. The hash is over
+   * The fixture's own `source` line is the record of which revision it was
+   * taken at and what last moved it, so a builder who finds this case red
+   * reads that line before deciding anything. The hash is over
    * the same frozen dataset the route-page fingerprint uses, with the live run
    * date normalised so that a page which is correct on every day does not fail
    * on all but one of them.
