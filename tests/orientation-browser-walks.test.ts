@@ -24,13 +24,46 @@ if (skipped)
     "",
   ].join(String.fromCharCode(10)));
 
-// The menu's state, read the same way at every step of the walks so the steps compare.
-const STATE = 'JSON.stringify({'
-  + ' expanded: document.querySelector(".menu").getAttribute("aria-expanded"),'
-  + ' menuShown: getComputedStyle(document.querySelector(".menu")).display !== "none",'
-  + ' navShown: getComputedStyle(document.querySelector(".nav")).display !== "none",'
-  + ' focused: document.activeElement ? (document.activeElement.textContent || "").trim() : "",'
-  + ' columns: getComputedStyle(document.querySelector(".nav")).gridTemplateColumns })';
+/**
+ * In the page, as JSON: the menu's state, read the same way at every step of the walks so the steps compare,
+ * and with `withFocusOnButton` whether the focus is on the Menu button.
+ */
+function readMenuStateInPage(withFocusOnButton: boolean): string {
+  const menu = document.querySelector(".menu")!;
+  const nav = document.querySelector(".nav")!;
+  const state = {
+    expanded: menu.getAttribute("aria-expanded"),
+    menuShown: getComputedStyle(menu).display !== "none",
+    navShown: getComputedStyle(nav).display !== "none",
+    focused: document.activeElement ? (document.activeElement.textContent || "").trim() : "",
+    columns: getComputedStyle(nav).gridTemplateColumns,
+  };
+  return JSON.stringify(withFocusOnButton ? { ...state, onButton: document.activeElement === menu } : state);
+}
+
+/** The menu's state: the expression a step evaluates. */
+const STATE = `(${readMenuStateInPage})(false)`;
+
+/** The menu's state and whether the focus is on the Menu button. */
+const STATE_WITH_FOCUS = `(${readMenuStateInPage})(true)`;
+
+/** In the page: the element `selector` finds, clicked. */
+function clickInPage(selector: string): void {
+  document.querySelector<HTMLElement>(selector)!.click();
+}
+
+/** In the page: the element `selector` finds, focused. */
+function focusInPage(selector: string): void {
+  document.querySelector<HTMLElement>(selector)!.focus();
+}
+
+/** In the page: Escape pressed on the element `selector` finds. */
+function pressEscapeInPage(selector: string): void {
+  document.querySelector(selector)!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+}
+
+/** The expression that clicks Menu. */
+const CLICK_MENU = `(${clickInPage})(".menu")`;
 
 /** Checks the nav at `width` is folded behind Menu or an open row, as `folded` says. */
 async function expectNavFoldedAt(width: number, folded: boolean) {
@@ -54,16 +87,11 @@ async function menuStatesAtPhoneWidth() {
   return await withSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     const closed = JSON.parse(await page.evaluate(STATE));
-    await page.evaluate('document.querySelector(".menu").click()');
+    await page.evaluate(CLICK_MENU);
     const open = JSON.parse(await page.evaluate(STATE));
-    await page.evaluate(
-      'document.querySelector(".nav").dispatchEvent('
-      + ' new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))',
-    );
-    const escaped = JSON.parse(await page.evaluate(
-      STATE.replace(/ [}][)]$/, ", onButton: document.activeElement === document.querySelector('.menu') })"),
-    ));
-    await page.evaluate('document.querySelector(".menu").click()');
+    await page.evaluate(`(${pressEscapeInPage})(".nav")`);
+    const escaped = JSON.parse(await page.evaluate(STATE_WITH_FOCUS));
+    await page.evaluate(CLICK_MENU);
     // Choosing a country closes the menu on the way out. The navigation
     // itself is held back so the state can be read: a page that has already
     // left has no menu to report on, which is how this case first went
@@ -106,19 +134,16 @@ async function expectEscapeAndTapOutsideClose() {
       { expanded: string; navShown: boolean };
     await page.goto(addressOf("/germany/"));
     // Escape pressed on the document, with the focus nowhere near the menu.
-    await page.evaluate('document.querySelector(".menu").click()');
+    await page.evaluate(CLICK_MENU);
     const opened = await state();
-    await page.evaluate('document.querySelector("h1").focus ? document.querySelector("h1").focus() : 0');
-    await page.evaluate(
-      'document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))',
-    );
-    const afterEscape = JSON.parse(await page.evaluate(
-      STATE.replace(/ [}][)]$/, ", onButton: document.activeElement === document.querySelector('.menu') })"),
-    )) as { expanded: string; navShown: boolean; onButton: boolean };
+    await page.evaluate(`(${focusInPage})("h1")`);
+    await page.evaluate(`(${pressEscapeInPage})("body")`);
+    const afterEscape = JSON.parse(await page.evaluate(STATE_WITH_FOCUS)) as
+      { expanded: string; navShown: boolean; onButton: boolean };
     // And a tap on the page outside it.
-    await page.evaluate('document.querySelector(".menu").click()');
+    await page.evaluate(CLICK_MENU);
     const reopened = await state();
-    await page.evaluate('document.querySelector("main").click()');
+    await page.evaluate(`(${clickInPage})("main")`);
     const afterOutside = await state();
     return { opened, afterEscape, reopened, afterOutside };
   }, PHONE) as {

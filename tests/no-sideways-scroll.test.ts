@@ -53,13 +53,19 @@ function addStyleInPage(css: string): number {
  */
 const WIDER = (extra: string): string => `(${addStyleInPage})(${JSON.stringify(`body{letter-spacing:${extra}em}`)})`;
 
-// The page's sideways scroll, and the stamp's height, width and bound on its width.
-const STAMP_BOX = 'JSON.stringify({ overflow: document.documentElement.scrollWidth'
-  + ' - document.documentElement.clientWidth,'
-  + ' height: document.querySelector(".stamps .stamp").offsetHeight,'
-  + ' width: document.querySelector(".stamps .stamp").offsetWidth,'
-  + ' bound: Math.round(parseFloat(getComputedStyle('
-  + '   document.querySelector(".stamps .stamp")).maxWidth)) })';
+/** In the page, as JSON: the page's sideways scroll, and the stamp's height, width and bound on its width. */
+function readStampBoxInPage(): string {
+  const stamp = document.querySelector<HTMLElement>(".stamps .stamp")!;
+  return JSON.stringify({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    height: stamp.offsetHeight,
+    width: stamp.offsetWidth,
+    bound: Math.round(parseFloat(getComputedStyle(stamp).maxWidth)),
+  });
+}
+
+/** The page's sideways scroll and the stamp's box: the expression a case evaluates. */
+const STAMP_BOX = `(${readStampBoxInPage})()`;
 
 /** The stamp's label tracked `extra` em wider, standing in for a family drawn wider than any here. */
 const WIDER_STAMP = (extra: string): string =>
