@@ -72,16 +72,19 @@ function drawPage({ html, size, out, beside = {} }) {
   const { width, height } = size;
   const dir = join(tmpdir(), `permit-rulebook-assets-${process.pid}`);
   mkdirSync(dir, { recursive: true });
-  for (const [name, text] of Object.entries(beside)) writeFileSync(join(dir, name), text, "utf8");
-  const page = join(dir, "page.html");
-  writeFileSync(page, html, "utf8");
-  execFileSync(chromePath(), [
-    "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-    "--default-background-color=00000000",
-    `--window-size=${width},${height}`, `--screenshot=${out}`,
-    pathToFileURL(page).href,
-  ], { stdio: "ignore" });
-  rmSync(dir, { recursive: true, force: true });
+  try {
+    for (const [name, text] of Object.entries(beside)) writeFileSync(join(dir, name), text, "utf8");
+    const page = join(dir, "page.html");
+    writeFileSync(page, html, "utf8");
+    execFileSync(chromePath(), [
+      "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+      "--default-background-color=00000000",
+      `--window-size=${width},${height}`, `--screenshot=${out}`,
+      pathToFileURL(page).href,
+    ], { stdio: "ignore" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   return readFileSync(out);
 }
 

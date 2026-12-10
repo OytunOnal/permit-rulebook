@@ -6821,6 +6821,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/render-assets.test.ts",
+   "to": "scripts/render-assets.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/result-copy.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
@@ -13390,5 +13395,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a7892fca1cc7e2bf2e119c20bfa4fa0254b9c6b5ce9477c07f7999ba60007c13"
+ "digest": "dae3e872a3aedd1612eefb6d933ef11b50e039cdfbebbc7810543dfe6c687eca"
 }
