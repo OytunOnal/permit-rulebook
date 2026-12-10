@@ -4350,6 +4350,11 @@
   },
   {
    "from": "tests/carry-assets/carry-runs.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-runs.ts",
    "to": "tests/carry-assets/live-site-in-memory.ts",
    "kind": "dependency"
   },
@@ -13207,5 +13212,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "87787960b9c9e699643149f74cd513130cfad0bc2b572ccf26369bdb375ee10d"
+ "digest": "97659658938dda17ebf38e6fd41eb3af317b51d8ca7d6daee947b4b6fb5f0a39"
 }
