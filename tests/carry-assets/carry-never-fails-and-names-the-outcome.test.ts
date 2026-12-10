@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { annotationsOf, fixedClock, flowRunInProcess } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListBytesOf, liveDeployAnswers } from "./deploy-fixtures.js";
@@ -329,7 +330,7 @@ describe("the step says which of the three things happened", () => {
       expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
       // The flow hands the failure back as data, the error the build threw,
       // and the words are the step's.
-      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       expect(result.digestList).toEqual({ status: "failed", error: expect.any(Error) });
       expect(annotationsOf(run.out), run.out).toContain("ENOTDIR");
     } finally { live.close(); }
@@ -370,7 +371,7 @@ describe("the step says which of the three things happened", () => {
     const bad = liveSiteInMemory(refusing);
     const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
     const runOn = (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
-      carryAssets({ origin, buildDirectory, liveAnswerFor, now: fixedClock });
+      carryAssets({ origin, buildDirectory, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
     try {
       expect((await runOn(bad.url)).outcome)
         .toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });

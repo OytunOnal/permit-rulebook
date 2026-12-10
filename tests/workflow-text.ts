@@ -1,3 +1,4 @@
+import { expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +76,13 @@ export const jobConditionOf = (job: string): string => keyExpressionOf(job, 4, "
 
 /** Each step of a job, as its text from after its `- `. */
 export const stepsOf = (job: string): string[] => job.split(/^ {6}- /m).slice(1);
+
+/** A workflow's job's one step with `id: <id>`; a failure when it has none, or more than one. */
+export function stepWithId(yaml: string, job: string, id: string): string {
+  const steps = stepsOf(jobOf(yaml, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
+  expect(steps, `${job} has no step, or more than one, with id: ${id}`).toHaveLength(1);
+  return steps[0]!;
+}
 
 /** A step's `if:` on a line of its own, as one line with no `${{ }}` around it; "" when the step has none. */
 export const stepConditionOf = (step: string): string => keyExpressionOf(step, 8, "if");

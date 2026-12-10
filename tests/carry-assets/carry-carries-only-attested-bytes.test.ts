@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock, flowRunInProcess } from "./carry-runs.js";
 import {
@@ -32,7 +33,7 @@ describe("the carrier carries only what our own previous build attested to", () 
     const live = liveSiteInMemory({});
     const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {
-      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock });
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       // The publish comes back as data, the count of names the list holds.
       expect(result.digestList).toEqual({ status: "published", count: 2 });
     } finally { live.close(); }
@@ -146,7 +147,7 @@ describe("the carrier carries only what our own previous build attested to", () 
     // and so does the list's, which fails the list whole.
     const naming = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf(["/_astro/.."]) } });
     try {
-      const record = await carryAssets({ origin: naming.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock });
+      const record = await carryAssets({ origin: naming.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       expect([...record.alreadyBuilt, ...record.needed], "the page's reader took `..` as a name").toEqual([]);
     } finally { naming.close(); }
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });

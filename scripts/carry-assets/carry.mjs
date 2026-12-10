@@ -22,14 +22,15 @@
  * nothing here throws, because a deploy that failed over a rescue of the
  * previous generation would be worse than the window it was rescuing.
  *
- * It touches no disk, network or clock itself: the command hands it three
- * ports. The live site, `liveAnswerFor`: what it answers for a URL within a
- * timeout, with its body read on request up to a byte ceiling. Every rule
- * about what an answer means — its status, its content type, whether its
- * bytes are the file — is the carry's, in `live-deploy/`, and the body is read
- * only once the status and the type have passed. The build directory, `buildDirectory`: what this
- * build holds and where carried files and the digest list are written. The
- * clock, `now`.
+ * It touches no disk, network, clock or module outside the project itself:
+ * the command hands it four ports. The live site, `liveAnswerFor`: what it
+ * answers for a URL within a timeout, with its body read on request up to a
+ * byte ceiling. Every rule about what an answer means — its status, its
+ * content type, whether its bytes are the file — is the carry's, in
+ * `live-deploy/`, and the body is read only once the status and the type have
+ * passed. The build directory, `buildDirectory`: what this build holds and
+ * where carried files and the digest list are written. The clock, `now`. The
+ * hash, `digestOf`: the sha256 of some bytes, as lowercase hex.
  *
  * ## Where it reads from
  *
@@ -76,7 +77,7 @@
  * window may be open is written where the outcome is decided, in
  * `outcome/outcome.mjs`.
  */
-import { DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
+import { DIGESTS_HEADER, DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
 import { ATTESTED_REASONS, carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { LIVE_PAGE_REASONS, assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
@@ -155,17 +156,18 @@ const BUDGET_MS = 60_000;
  * what happened and throws nothing, being called from a step that may not fail.
  *
  * It writes through `buildDirectory`, whose bytes are read only when the list
- * asks for them, which is only for a name it will hold.
+ * asks for them, which is only for a name it will hold, and hashes them by
+ * `digestOf`.
  *
  * @param {BuildDirectory | undefined} buildDirectory
- * @param {{ dryRun: boolean }} options
+ * @param {{ dryRun: boolean, digestOf: (bytes: Buffer) => string }} options
  * @returns {DigestListPublish}
  */
-function publishDigestList(buildDirectory, { dryRun }) {
+function publishDigestList(buildDirectory, { dryRun, digestOf }) {
   if (!buildDirectory) return { status: "no build" };
   if (dryRun) return { status: "dry run" };
   try {
-    const list = digestListOf(buildDirectory.builtAssets());
+    const list = digestListOf(buildDirectory.builtAssets(), digestOf);
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
     return { status: "published", count: list.count };
   } catch (error) {
@@ -177,29 +179,30 @@ function publishDigestList(buildDirectory, { dryRun }) {
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, as data: the run's record, in
- * `outcome` which of the three outcomes it was (`outcome/outcome.mjs`), and
- * in `digestList` what became of this build's digest list. What the step says
- * about it is `scripts/cli-carry-assets.mjs`'s. It throws nothing: everything
- * it could not do comes back in `problems`, including being called without
- * the things it cannot work without.
+ * requests by `now` and checking bytes by `digestOf`. Returns what happened,
+ * as data: the run's record, in `outcome` which of the three outcomes it was
+ * (`outcome/outcome.mjs`), and in `digestList` what became of this build's
+ * digest list. What the step says about it is `scripts/cli-carry-assets.mjs`'s.
+ * It throws nothing: everything it could not do comes back in `problems`,
+ * including being called without the things it cannot work without.
  *
  * @param {{
  *   origin?: string,
  *   buildDirectory?: BuildDirectory,
  *   liveAnswerFor?: LiveAnswerFor,
  *   now?: () => number,
+ *   digestOf?: (bytes: Buffer) => string,
  *   dryRun?: boolean,
  * }} [options]
  */
-export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, dryRun = false } = {}) {
-  const digestList = publishDigestList(buildDirectory, { dryRun });
+export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun = false } = {}) {
+  const digestList = publishDigestList(buildDirectory, { dryRun, digestOf });
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
   let record = carryRecordOf({ problems: [], where: "nowhere — the line above says what stopped this run" });
   try {
-    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun });
+    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
@@ -243,7 +246,7 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  * phrases reach the counted line with no page read, the two `pageUrlOf` chooses
  * about the origin and the one below about the build. Nothing of an unparsed value ever enters it.
  */
-async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun }) {
+async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun }) {
   const deadline = now() + BUDGET_MS;
   /**
    * The live answer for `url`, with the request's timeout cut to what is left
@@ -255,7 +258,7 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
     return liveAnswerFor(url, { byteCeiling, timeoutMs });
   };
   // What every phase in `live-deploy/` is handed.
-  const run = { buildDirectory, now, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
+  const run = { buildDirectory, now, digestOf, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
 
   const address = pageUrlOf(origin);
   if (!address.pageUrl) return carryRecordOf(address);
@@ -280,8 +283,16 @@ const LIST_REFUSAL_WORDS = new Map([
   [LIST_REFUSALS.unanswered, ({ why }) => why],
   [LIST_REFUSALS.notPublished, ({ status }) => `answered ${status} — the live deploy published no digest list for this one to check bytes against`],
   [LIST_REFUSALS.bodyUnread, ({ why }) => `its body ${why}`],
-  [LIST_REFUSALS.unreadable, ({ why }) => `it ${why}`],
+  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${unreadableListWords(listRefusal)}`],
 ]);
+
+/** Why `generation/digest-list.mjs` refused a list's text, in words, from its `refused` code and values. */
+function unreadableListWords({ refused, line, name }) {
+  if (refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
+  if (refused === "not-a-digest-line") return `line ${line} is not a sha256 and a name`;
+  if (refused === "named-twice") return `names ${name} twice`;
+  throw new Error(`no words for the digest list's refusal ${refused}`);
+}
 
 /**
  * The problems the digest-list phase's answer comes to, worded: its refusal,

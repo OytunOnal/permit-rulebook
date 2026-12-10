@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { isDatasetVersion, lockedShaOf, parseLock } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
 import {
-  checkoutRefOf, jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepRunLineOf, stepScriptOf, stepsOf, workflowPaths,
+  checkoutRefOf, jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepRunLineOf, stepScriptOf, stepsOf, stepWithId, workflowPaths,
 } from "./workflow-text.js";
 
 /** Whether a step's one-line `run:` runs the lock's run module. */
@@ -92,9 +92,8 @@ function expectDataCloneHoldsLockedCommit(): void {
 // module's, run as a process by `tests/data-commit.test.ts`; here, that the
 // step runs exactly that and nothing beside it in shell.
 function expectChoiceByChooseCommitAlone(): void {
-  const choosing = stepsOf(jobOf(pages, "data-commit")).filter((step) => /^ {8}id: data$/m.test(step));
-  expect(choosing, "data-commit has no step, or more than one, with id: data").toHaveLength(1);
-  expect(stepRunLineOf(choosing[0]!)).toBe("node scripts/data-lock-run/data-lock-run.mjs choose-commit");
+  const choosing = stepWithId(pages, "data-commit", "data");
+  expect(stepRunLineOf(choosing)).toBe("node scripts/data-lock-run/data-lock-run.mjs choose-commit");
   expect(pages).toContain("ref: ${{ needs.data-commit.outputs.sha }}");
   // The payload is a stranger's string: it arrives through the environment,
   // never interpolated into a step's body, and the run module checks it for
@@ -102,7 +101,7 @@ function expectChoiceByChooseCommitAlone(): void {
   // 2026-09-08).
   expect(pages.match(/client_payload/g), "the payload is read anywhere but the step's environment")
     .toEqual(["client_payload"]);
-  expect(choosing[0]).toContain("PAYLOAD_SHA: ${{ github.event.client_payload.sha }}");
+  expect(choosing).toContain("PAYLOAD_SHA: ${{ github.event.client_payload.sha }}");
 }
 
 // The run module runs on the node the suite runs on, set up by the one
@@ -131,8 +130,7 @@ function expectLockFollowsWhatWasDeployed(): void {
   // data-commit's choice of the data commit reads the attempt; what it
   // makes of it is the run module's, run by `tests/data-commit.test.ts`.
   expect(pages).toContain("RUN_ATTEMPT: ${{ github.run_attempt }}");
-  const job = (name: string) => pages.slice(pages.indexOf(`${LF}  ${name}:`));
-  const pin = job("pin").slice(0, job("pin").indexOf(`${LF}  deploy:`));
+  const pin = jobOf(pages, "pin");
   expect(pin, "no job writes the lock back").not.toBe("");
   expect(jobConditionOf(pin)).toBe(
     "(github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && needs.build.outputs.built != needs.data-commit.outputs.locked",
@@ -140,7 +138,8 @@ function expectLockFollowsWhatWasDeployed(): void {
   // It is the only job with a write token, and the build has none.
   expect(pin).toContain("permissions:");
   expect(pin).toContain("contents: write");
-  const build = job("build").slice(0, job("build").indexOf(`${LF}  pin:`));
+  const build = jobOf(pages, "build");
+  expect(build, "pages.yml has no build job").not.toBe("");
   expect(build, "the build job can write to the repository").not.toMatch(/contents: write/);
 }
 
@@ -153,9 +152,7 @@ function expectLockFollowsWhatWasDeployed(): void {
  */
 function expectPinByPinBuiltThenCommitInShell(): void {
   const steps = stepsOf(jobOf(pages, "pin"));
-  const writes = steps.filter((step) => /^ {8}id: pinned$/m.test(step));
-  expect(writes, "the pin job has no step, or more than one, with id: pinned").toHaveLength(1);
-  const at = steps.indexOf(writes[0]!);
+  const at = steps.indexOf(stepWithId(pages, "pin", "pinned"));
   expect(stepRunLineOf(steps[at]!)).toBe("node scripts/data-lock-run/data-lock-run.mjs pin-built");
   expect(steps[at]).toContain("BUILT: ${{ needs.build.outputs.built }}");
   expect(steps[at]).toContain("VERSION: ${{ needs.build.outputs.version }}");
@@ -186,9 +183,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
 
   // Its outputs and refusals are the run module's, run by `tests/data-commit.test.ts`.
   it("build reads the commit and version it built with the run module's read-built-commit alone", () => {
-    const built = stepsOf(jobOf(pages, "build")).filter((step) => /^ {8}id: built$/m.test(step));
-    expect(built, "build has no step, or more than one, with id: built").toHaveLength(1);
-    expect(stepRunLineOf(built[0]!)).toBe("node scripts/data-lock-run/data-lock-run.mjs read-built-commit");
+    expect(stepRunLineOf(stepWithId(pages, "build", "built"))).toBe("node scripts/data-lock-run/data-lock-run.mjs read-built-commit");
   });
 
   it("every job that runs the run module sets up node 22 first, at the workflow's one pinned setup-node", expectNode22BeforeRunModule);
@@ -231,9 +226,7 @@ function expectReportBuildsFromLockedCommit(): void {
   // The step that gives that sha reads it out of data.lock, through the run
   // module alone; its outputs and refusals are run by
   // `tests/pin-and-report-steps.test.ts`.
-  const lockSteps = steps.filter((step) => /^ {8}id: lock$/m.test(step));
-  expect(lockSteps, "report has no step, or more than one, with id: lock").toHaveLength(1);
-  expect(stepRunLineOf(lockSteps[0]!)).toBe("node scripts/data-lock-run/data-lock-run.mjs read-locked-commit");
+  expect(stepRunLineOf(stepWithId(pages, "report", "lock"))).toBe("node scripts/data-lock-run/data-lock-run.mjs read-locked-commit");
   // Never the run's own data checkout, never a dispatch's sha, in any step;
   // the job's `if:` reads the build's commit only to say whether to run.
   expect(steps.join("")).not.toMatch(/client_payload|steps\.data\.outputs|needs\.build\.outputs/);

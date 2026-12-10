@@ -6,7 +6,7 @@ import { MAX_LIST_BYTES } from "./ceilings.mjs";
  * Why the live deploy's digest list gives this run nothing to check a byte
  * against, each a code: no answer for it (`why`, the port's), an answer that
  * is not 200 (`status`), a body that could not be read (`why`), a list that
- * does not parse (`why`, `digest-list.mjs`'s refusal), and a list naming none
+ * does not parse (`listRefusal`, `readAssetDigests`' refusal with its code and values), and a list naming none
  * of the page's references (`names`, the page's). The carry words them.
  */
 export const LIST_REFUSALS = Object.freeze({
@@ -32,7 +32,7 @@ async function liveAssetDigests(answerWithinBudget, url) {
   const body = await answer.readBody();
   if (!body.ok) return { ok: false, refusal: { code: LIST_REFUSALS.bodyUnread, why: body.why } };
   const list = readAssetDigests(body.bytes.toString("utf8"));
-  return list.ok ? list : { ok: false, refusal: { code: LIST_REFUSALS.unreadable, why: list.why } };
+  return list.ok ? list : { ok: false, refusal: { code: LIST_REFUSALS.unreadable, listRefusal: list } };
 }
 
 /**

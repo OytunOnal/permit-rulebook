@@ -11,7 +11,7 @@ import {
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { NOTE_SEPARATOR, hostOf } from "../src/lib/quote.js";
 import {
-  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, standingOn, verdictOn, withoutGlosses,
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn, withoutGlosses,
 } from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
 import { routeOf } from "./route-of.js";
@@ -222,12 +222,12 @@ function sourcesWithAnUndecidedChoice(): string {
   return sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30", twoChoices));
 }
 
-/** A source list's row holding this markup, from just after `<div class="src`:
- * a dimmed row starts on its extra class; a list with none fails the case. */
+/** A source list's quote line holding this markup, whole: a dimmed line wears
+ * its extra class; a list with none fails the case. */
 function sourceRowHolding(html: string, markup: string): string {
-  const row = html.split(`<div class="src`).slice(1).find((r) => r.includes(markup));
+  const row = quoteLinesIn(html).find((line) => line.html.includes(markup));
   if (row === undefined) throw new Error(`no source row holds ${markup}`);
-  return row;
+  return row.html;
 }
 
 describe("the source list says which quote applied to this reader", () => {
@@ -261,9 +261,9 @@ describe("the source list says which quote applied to this reader", () => {
     const fundsRow = sourceRowHolding(html, quoteOf(FUNDS));
     expect(fundsRow).not.toContain(APPLIES_TO_YOU);
     expect(fundsRow).not.toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(fundsRow.startsWith(`"`), "an undecided row must not be dimmed as ruled out").toBe(true);
+    expect(fundsRow.startsWith(`<div class="src"`), "an undecided row must not be dimmed as ruled out").toBe(true);
     // The ruled-out row still is dimmed, so the check above is not vacuous.
-    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(" unapplied")).toBe(true);
+    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(`<div class="src unapplied"`)).toBe(true);
   });
 
   it("a route with a single threshold marks nothing — there is nothing to tell apart", () => {

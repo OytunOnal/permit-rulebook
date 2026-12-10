@@ -277,6 +277,30 @@ export function blocksIn(html: string, ...classes: string[]): string {
   return out.join("");
 }
 
+/** One quote line as a screen draws it: its markup, the sentence it quotes,
+ * whole, as markup, and the link it carries with its words (null where it
+ * carries none). */
+export interface QuoteLine {
+  html: string;
+  sentence: string;
+  href: string | null;
+  linkText: string | null;
+}
+
+/** Every quote line a block prints, in order: the line that says a route has
+ * no threshold quotes nothing and is left out; a line with no quote fails the
+ * case. */
+export function quoteLinesIn(html: string): QuoteLine[] {
+  return [...html.matchAll(/<div class="src(?: (?!nosrc)[^"]*)?"[^>]*>[\s\S]*?<\/div>/g)].map((m) => {
+    const line = m[0];
+    const title = /^<div[^>]*\btitle="([^"]*)"/.exec(line)?.[1];
+    const shown = /<q\b[^>]*>([\s\S]*?)<\/q>/.exec(line)?.[1];
+    if (shown === undefined) throw new Error(`a quote line with no quote: ${line.slice(0, 160)}`);
+    const link = /<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(line);
+    return { html: line, sentence: title ?? shown, href: link?.[1] ?? null, linkText: link?.[2] ?? null };
+  });
+}
+
 /**
  * The script that reads, on a results screen, whether the page painted this
  * verdict as `verdictOf` and `verdictHtml` composed it: the headline, the

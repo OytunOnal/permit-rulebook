@@ -9,7 +9,9 @@ import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, verdictFor } from "./verdict-cards.js";
+import {
+  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, verdictFor, type QuoteLine,
+} from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
 
 const ds = dataset as unknown as Dataset;
@@ -27,22 +29,6 @@ interface Quoted {
   source_url: string;
 }
 
-/** One quote line as the screen draws it: its markup, and the link it carries, if any. */
-interface QuoteLine {
-  html: string;
-  href: string | null;
-  text: string | null;
-}
-
-/** Every line of a block that prints a quote, in order: the line that says a
- * route has no threshold quotes nothing and is left out. */
-function quoteLinesIn(html: string): QuoteLine[] {
-  return [...html.matchAll(/<div class="src(?! nosrc)[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => {
-    const link = /<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(m[0]);
-    return { html: m[0], href: link?.[1] ?? null, text: link?.[2] ?? null };
-  });
-}
-
 /** The quoted sentence a line prints: the longest of `candidates` whose words
  * the line shows, whole or, where a long one is trimmed, on its title. */
 function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
@@ -57,7 +43,7 @@ function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
 function linesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
   return quoteLinesIn(html).flatMap((line) => {
     const { source_url } = quotedOn(line, candidates);
-    const linksItsSource = line.href === escapeAttribute(source_url) && line.text === `${escapeHtml(linkLabelOf(source_url))} &#8599;`;
+    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(linkLabelOf(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
   });
 }
@@ -105,10 +91,10 @@ const NOTICE_READERS: Profile[] = [ALGERIAN, { ...ALGERIAN, citizenship: "eu_eea
 
 /** The article a verdict draws a notice with, found by its kind; a kind drawn
  * other than once on the screen fails the case. */
-function noticeArticleOf(html: string, n: Notice): string {
+function noticeArticleOf(html: string, notice: Notice): string {
   const articles = (html.match(/<article class="notice[\s\S]*?<\/article>/g) ?? [])
-    .filter((a) => a.startsWith(`<article class="notice ${escapeAttribute(n.kind)}">`));
-  if (articles.length !== 1) throw new Error(`${n.id}: ${articles.length} notices of its kind on the screen`);
+    .filter((a) => a.startsWith(`<article class="notice ${escapeAttribute(notice.kind)}">`));
+  if (articles.length !== 1) throw new Error(`${notice.id}: ${articles.length} notices of its kind on the screen`);
   return articles[0]!;
 }
 
@@ -123,10 +109,10 @@ function footLinksOf(article: string): { href: string; text: string }[] {
 }
 
 /** Every notice the notice readers are shown, each with the article it is drawn in. */
-const drawnNotices = (): { n: Notice; article: string }[] =>
+const drawnNotices = (): { notice: Notice; article: string }[] =>
   NOTICE_READERS.flatMap((answers) => {
     const html = verdictFor(answers).notices;
-    return notices(ds, answers).map((n) => ({ n, article: noticeArticleOf(html, n) }));
+    return notices(ds, answers).map((notice) => ({ notice, article: noticeArticleOf(html, notice) }));
   });
 
 describe(LINKED, () => {
@@ -134,10 +120,10 @@ describe(LINKED, () => {
     const offenders: string[] = [];
     let lines = 0;
     const drawn = drawnNotices();
-    expect(new Set(drawn.map(({ n }) => n.id)).size, "precondition: the readers draw every notice").toBe(ds.notices!.length);
-    for (const { n, article } of drawn) {
+    expect(new Set(drawn.map(({ notice }) => notice.id)).size, "precondition: the readers draw every notice").toBe(ds.notices!.length);
+    for (const { notice, article } of drawn) {
       lines += quoteLinesIn(article).length;
-      offenders.push(...linesWithoutTheirSource(article, noticeSources(n), `notice ${n.id}`));
+      offenders.push(...linesWithoutTheirSource(article, noticeSources(notice), `notice ${notice.id}`));
     }
     expect(lines, "precondition: the notices print quotes").toBeGreaterThan(3);
     expect(offenders).toEqual([]);
@@ -157,18 +143,18 @@ const NOTICE_FOOT = "a notice's foot links only to the page it sends the reader 
 
 describe(NOTICE_FOOT, () => {
   it("a notice with no page of its own to send the reader to carries no foot link", () => {
-    const withoutPage = drawnNotices().filter(({ n }) => !n.learn);
+    const withoutPage = drawnNotices().filter(({ notice }) => !notice.learn);
     expect(withoutPage.length, "precondition: the readers draw a notice with no page of its own").toBeGreaterThan(0);
-    const offenders = withoutPage.flatMap(({ n, article }) => footLinksOf(article).map((l) => `${n.id}: ${l.href}`));
+    const offenders = withoutPage.flatMap(({ notice, article }) => footLinksOf(article).map((l) => `${notice.id}: ${l.href}`));
     expect(offenders).toEqual([]);
   });
 
   it("a notice with a page of its own keeps its one foot link to that page, in the page's own words", () => {
-    const withPage = drawnNotices().filter(({ n }) => n.learn);
+    const withPage = drawnNotices().filter(({ notice }) => notice.learn);
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
-    for (const { n, article } of withPage)
-      expect(footLinksOf(article), n.id).toEqual([
-        { href: escapeAttribute(n.learn!.url), text: escapeHtml(glossedLearnLinkText(n.learn!, new Set())) },
+    for (const { notice, article } of withPage)
+      expect(footLinksOf(article), notice.id).toEqual([
+        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(glossedLearnLinkText(notice.learn!, new Set())) },
       ]);
   });
 });
@@ -260,7 +246,7 @@ describe(KEPT, () => {
 
 describe(KEPT, () => {
   it("a long quote under a notice is trimmed, its whole text on the line's title", () => {
-    const quoted = notices(ds, ALGERIAN).flatMap((n) => noticeSources(n));
+    const quoted = notices(ds, ALGERIAN).flatMap((notice) => noticeSources(notice));
     const long = quoted.filter((q) => q.quote.length > 200);
     expect(long.length, "precondition: the Algerian notices quote a long passage").toBeGreaterThan(0);
     const html = verdictFor(ALGERIAN).notices;
