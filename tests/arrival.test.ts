@@ -116,10 +116,10 @@ async function openWithTheGermanRecord(site: PageOnSite, path: string): Promise<
  * say "Check yours", and the header's is the unscoped one. Returns its href.
  */
 function clickCheckYours(): string | null {
-  const a = [...document.querySelectorAll("a")].find((x) => /[?](country|route)=/.test(x.getAttribute("href") || ""));
-  if (!a) throw new Error("no pre-scoped call to action on this page");
-  a.click();
-  return a.getAttribute("href");
+  const link = [...document.querySelectorAll("a")].find((x) => /[?](country|route)=/.test(x.getAttribute("href") || ""));
+  if (!link) throw new Error("no pre-scoped call to action on this page");
+  link.click();
+  return link.getAttribute("href");
 }
 
 // The pre-scoped "Check yours" clicked: the gesture both walks arrive by.
@@ -128,11 +128,11 @@ const CLICK_CHECK_YOURS = `(${clickCheckYours})()`;
 /** In the page: the card marked as the one the reader came from, whether every
  * fold around it is open, and whether it is in view, as JSON. */
 function readCameFromCard(): string {
-  const el = document.querySelector<HTMLElement>("[data-came-from]");
-  const r = el ? el.getBoundingClientRect() : null;
-  const open = el ? [...document.querySelectorAll("details")].filter((d) => d.contains(el)).every((d) => d.open) : false;
-  return JSON.stringify({ found: el ? el.dataset.cameFrom : null,
-    inView: r ? r.top > -240 && r.top < window.innerHeight : false, open });
+  const card = document.querySelector<HTMLElement>("[data-came-from]");
+  const box = card ? card.getBoundingClientRect() : null;
+  const open = card ? [...document.querySelectorAll("details")].filter((d) => d.contains(card)).every((d) => d.open) : false;
+  return JSON.stringify({ found: card ? card.dataset.cameFrom : null,
+    inView: box ? box.top > -240 && box.top < window.innerHeight : false, open });
 }
 
 /** In the page: the address's query, each verdict's country, the lines of what was recorded, and the screen's
