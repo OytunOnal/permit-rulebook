@@ -5395,6 +5395,11 @@
   },
   {
    "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "fbd4fb31909cc36f02e27670d8b800769875d2284644842e06253b2479279896"
+ "digest": "648072b8296db9445548ed328a705f6630414ea416eea0f50b04297c34ed0709"
 }
