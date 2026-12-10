@@ -4014,6 +4014,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/base-path.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -7496,21 +7511,6 @@
   {
    "from": "tests/s32.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -13152,5 +13152,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "76c28234774cf870c3899805493dae3270d9c52dc23d40627ce6dc937f60df8c"
+ "digest": "9251f0c2954591f9ffebdef176a0263f75f4ec0caa1e9e8ca79c958af88eb252"
 }
