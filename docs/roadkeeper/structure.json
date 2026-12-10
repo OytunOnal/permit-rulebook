@@ -59,7 +59,7 @@
    "entries": [
     {
      "file": "scripts/carry-assets/carry.mjs",
-     "level": "application presentation"
+     "level": "application"
     }
    ],
    "files": [
@@ -263,6 +263,22 @@
    ]
   },
   {
+   "path": "src/lib/interview-screen",
+   "entries": [
+    {
+     "file": "src/lib/interview-screen/interview-screen.ts",
+     "level": "presentation"
+    }
+   ],
+   "files": [
+    "src/lib/interview-screen/interview-screen.ts",
+    "src/lib/interview-screen/lib/asked-for.ts",
+    "src/lib/interview-screen/lib/exits.ts",
+    "src/lib/interview-screen/lib/options.ts",
+    "src/lib/interview-screen/lib/question-screen.ts"
+   ]
+  },
+  {
    "path": "src/lib/interview/draw",
    "entries": [
     {
@@ -332,12 +348,17 @@
     }
    ],
    "files": [
+    "src/lib/verdict/compose/card/blocks/card-parts.ts",
     "src/lib/verdict/compose/card/blocks/card-screen.ts",
+    "src/lib/verdict/compose/card/blocks/full-card.ts",
+    "src/lib/verdict/compose/card/blocks/notice-card.ts",
     "src/lib/verdict/compose/card/blocks/path-line.ts",
     "src/lib/verdict/compose/card/blocks/provenance.ts",
     "src/lib/verdict/compose/card/blocks/rail.ts",
     "src/lib/verdict/compose/card/blocks/reason-lines.ts",
     "src/lib/verdict/compose/card/blocks/route-statements.ts",
+    "src/lib/verdict/compose/card/blocks/rows.ts",
+    "src/lib/verdict/compose/card/blocks/step-card.ts",
     "src/lib/verdict/compose/card/cards.ts"
    ]
   },
@@ -405,7 +426,7 @@
   "scripts/browser/walk/walk-site.mjs": "infrastructure",
   "scripts/build-directory-on-disk.mjs": "infrastructure",
   "scripts/carry-assets.mjs": "main",
-  "scripts/carry-assets/carry.mjs": "application presentation",
+  "scripts/carry-assets/carry.mjs": "application",
   "scripts/carry-assets/generation/asset-names.mjs": "domain",
   "scripts/carry-assets/generation/digest-list.mjs": "domain",
   "scripts/carry-assets/live-deploy/attested-assets.mjs": "application",
@@ -448,7 +469,7 @@
   "scripts/data-lock/rules/lock-text.mjs": "domain",
   "scripts/data-lock/rules/shortfall.mjs": "domain",
   "scripts/decode-png-size.mjs": "domain",
-  "scripts/deploy-finding.mjs": "domain presentation",
+  "scripts/deploy-finding.mjs": "domain",
   "scripts/find-on-path.mjs": "infrastructure",
   "scripts/find-option-value.mjs": "presentation",
   "scripts/interview-page/interview-page.mjs": "infrastructure",
@@ -456,6 +477,7 @@
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
+  "scripts/main-deploy-finding.mjs": "main",
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
@@ -529,6 +551,11 @@
   "src/lib/interview-history/list/screen-list.ts": "domain",
   "src/lib/interview-page-ids.ts": "presentation",
   "src/lib/interview-page.ts": "presentation",
+  "src/lib/interview-screen/interview-screen.ts": "presentation",
+  "src/lib/interview-screen/lib/asked-for.ts": "presentation",
+  "src/lib/interview-screen/lib/exits.ts": "presentation",
+  "src/lib/interview-screen/lib/options.ts": "presentation",
+  "src/lib/interview-screen/lib/question-screen.ts": "presentation",
   "src/lib/interview/draw/drawing.ts": "presentation",
   "src/lib/interview/draw/screen/drawing-surface.ts": "presentation",
   "src/lib/interview/draw/screen/ledger.ts": "presentation",
@@ -540,7 +567,6 @@
   "src/lib/interview/flow/interview-after.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
   "src/lib/not-found.ts": "presentation",
-  "src/lib/question.ts": "presentation",
   "src/lib/quote.ts": "presentation",
   "src/lib/record.ts": "application",
   "src/lib/route-lines.ts": "presentation",
@@ -560,12 +586,17 @@
   "src/lib/tap.ts": "presentation",
   "src/lib/traffic-counter.ts": "domain",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
+  "src/lib/verdict/compose/card/blocks/card-parts.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
+  "src/lib/verdict/compose/card/blocks/full-card.ts": "presentation",
+  "src/lib/verdict/compose/card/blocks/notice-card.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/path-line.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/provenance.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/rail.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/reason-lines.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/route-statements.ts": "presentation",
+  "src/lib/verdict/compose/card/blocks/rows.ts": "presentation",
+  "src/lib/verdict/compose/card/blocks/step-card.ts": "presentation",
   "src/lib/verdict/compose/card/cards.ts": "presentation",
   "src/lib/verdict/compose/drawn-cards.ts": "presentation",
   "src/lib/verdict/compose/find-route-standing.ts": "presentation",
@@ -795,12 +826,12 @@
   },
   {
    "from": "scripts/carry-assets.mjs",
-   "to": "scripts/live-site-over-http.mjs",
+   "to": "scripts/cli-carry-assets.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/carry-assets.mjs",
-   "to": "scripts/log-wording.mjs",
+   "to": "scripts/live-site-over-http.mjs",
    "kind": "dependency"
   },
   {
@@ -840,16 +871,6 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/cli-carry-assets.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/generation/asset-names.mjs",
    "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
@@ -864,11 +885,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/live-deploy/attested-assets.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
@@ -876,11 +892,6 @@
   {
    "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
    "to": "scripts/carry-assets/live-deploy/ceilings.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
-   "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
   {
@@ -896,6 +907,11 @@
   {
    "from": "scripts/check-base.mjs",
    "to": "scripts/child-env.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/cli-carry-assets.mjs",
+   "to": "scripts/carry-assets/carry.mjs",
    "kind": "dependency"
   },
   {
@@ -1201,6 +1217,16 @@
   {
    "from": "scripts/main-check-base.mjs",
    "to": "scripts/print-report.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/cli-deploy-finding.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -2125,13 +2151,148 @@
   },
   {
    "from": "src/lib/interview-page.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/interview-page.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/asked-for.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/exits.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/options.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/asked-for.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/exits.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/interview-screen/lib/question-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/question-screen.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
@@ -2195,6 +2356,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/ledger.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2207,11 +2373,6 @@
    "from": "src/lib/interview/draw/screen/ledger.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/masthead.ts",
@@ -2270,6 +2431,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2297,11 +2463,6 @@
    "from": "src/lib/interview/draw/screen/question-screen.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/question-screen.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -2315,6 +2476,11 @@
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/draw/screen/drawing-surface.ts",
    "kind": "type-only"
   },
@@ -2342,11 +2508,6 @@
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
    "to": "src/lib/interview/flow/interview-after.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/draw/screen/verdict-screen.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
@@ -2435,56 +2596,6 @@
   },
   {
    "from": "src/lib/not-found.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/country-search/country-search.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/quote.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/screen.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/question.ts",
    "to": "src/lib/slug.ts",
    "kind": "dependency"
   },
@@ -2789,9 +2900,144 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/verdict/compose/card/blocks/route-statements.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/verdict/compose/printed-shortfall.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/verdict/compose/card/blocks/card-screen.ts",
    "to": "src/lib/gloss.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/countries.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/path-line.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/provenance.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/rail.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/reason-lines.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/route-statements.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/compose/printed-shortfall.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/notice-card.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/notice-card.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/notice-card.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/path-line.ts",
@@ -2894,39 +3140,84 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/card/cards.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/quote.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/site.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-parts.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/slug.ts",
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/compose/card/blocks/provenance.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/compose/card/blocks/reason-lines.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/compose/card/blocks/route-statements.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-screen.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/cards.ts",
+   "to": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/card/cards.ts",
@@ -2935,43 +3226,23 @@
   },
   {
    "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/card/blocks/path-line.ts",
+   "to": "src/lib/verdict/compose/card/blocks/full-card.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/card/blocks/provenance.ts",
+   "to": "src/lib/verdict/compose/card/blocks/notice-card.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/card/blocks/rail.ts",
+   "to": "src/lib/verdict/compose/card/blocks/rows.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/card/blocks/reason-lines.ts",
+   "to": "src/lib/verdict/compose/card/blocks/step-card.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/card/blocks/route-statements.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/printed-shortfall.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/compose/types.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/card/cards.ts",
-   "to": "src/lib/verdict/reckon/reckon-verdict.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/drawn-cards.ts",
@@ -2982,11 +3253,6 @@
    "from": "src/lib/verdict/compose/drawn-cards.ts",
    "to": "src/lib/verdict/compose/find-route-standing.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/drawn-cards.ts",
-   "to": "src/lib/verdict/compose/types.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/drawn-cards.ts",
@@ -3022,11 +3288,6 @@
    "from": "src/lib/verdict/compose/headline.ts",
    "to": "src/lib/verdict/compose/printed-shortfall.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/headline.ts",
-   "to": "src/lib/verdict/compose/types.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/headline.ts",
@@ -3075,6 +3336,11 @@
   },
   {
    "from": "src/lib/verdict/compose/html.ts",
+   "to": "src/lib/verdict/compose/card/cards.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/html.ts",
    "to": "src/lib/verdict/compose/drawn-cards.ts",
    "kind": "dependency"
   },
@@ -3087,11 +3353,6 @@
    "from": "src/lib/verdict/compose/html.ts",
    "to": "src/lib/verdict/compose/steps-line.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/verdict/compose/html.ts",
-   "to": "src/lib/verdict/compose/types.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/html.ts",
@@ -3150,13 +3411,13 @@
   },
   {
    "from": "src/lib/verdict/compose/not-yet.ts",
-   "to": "src/lib/verdict/compose/drawn-cards.ts",
-   "kind": "dependency"
+   "to": "src/lib/verdict/compose/card/cards.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/not-yet.ts",
-   "to": "src/lib/verdict/compose/types.ts",
-   "kind": "type-only"
+   "to": "src/lib/verdict/compose/drawn-cards.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/not-yet.ts",
@@ -3190,17 +3451,7 @@
   },
   {
    "from": "src/lib/verdict/compose/types.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/types.ts",
    "to": "src/lib/screen.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/verdict/compose/types.ts",
-   "to": "src/lib/verdict/compose/card/cards.ts",
    "kind": "type-only"
   },
   {
@@ -3759,6 +4010,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/back-on-a-restored-record.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/base-path.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -3925,6 +4191,16 @@
   },
   {
    "from": "tests/card.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
    "to": "tests/personas.ts",
    "kind": "dependency"
   },
@@ -3941,6 +4217,21 @@
   {
    "from": "tests/carry-assets/asset-names.test.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/asset-names.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
    "kind": "dependency"
   },
   {
@@ -4065,6 +4356,11 @@
   },
   {
    "from": "tests/carry-assets/carry-runs.ts",
+   "to": "scripts/cli-carry-assets.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-runs.ts",
    "to": "scripts/sha256-digest.mjs",
    "kind": "dependency"
   },
@@ -4076,6 +4372,21 @@
   {
    "from": "tests/carry-assets/carry-step.test.ts",
    "to": "scripts/carry-assets/carry.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "scripts/sha256-digest.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
    "kind": "dependency"
   },
   {
@@ -4140,7 +4451,22 @@
   },
   {
    "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/build-directory-in-memory.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/carry-runs.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
    "to": "tests/carry-assets/deploy-fixtures.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/digest-list.test.ts",
+   "to": "tests/carry-assets/live-site-in-memory.ts",
    "kind": "dependency"
   },
   {
@@ -4290,7 +4616,7 @@
   },
   {
    "from": "tests/consolidated-text.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4414,6 +4740,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/dataset-ld.test.ts",
    "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
@@ -4465,6 +4826,11 @@
   },
   {
    "from": "tests/deploy-finding.test.ts",
+   "to": "scripts/cli-deploy-finding.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/deploy-finding.test.ts",
    "to": "scripts/deploy-finding.mjs",
    "kind": "dependency"
   },
@@ -4500,6 +4866,16 @@
   },
   {
    "from": "tests/escaping.test.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -4510,7 +4886,12 @@
   },
   {
    "from": "tests/escaping.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4559,6 +4940,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/record.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/scope.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "tests/s25-experience.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "implements"
@@ -4567,6 +4983,81 @@
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/clipboard.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/sitemap.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/first-paint-arrivals.test.ts",
@@ -4625,7 +5116,7 @@
   },
   {
    "from": "tests/first-paint-html.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4684,6 +5175,56 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/s27-slips.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fold.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -4701,6 +5242,11 @@
   {
    "from": "tests/footer.test.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
+   "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
   },
   {
@@ -4845,7 +5391,7 @@
   },
   {
    "from": "tests/gloss.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -4939,6 +5485,46 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/hold-state.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/identity-on-both-screens.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -4981,6 +5567,11 @@
   {
    "from": "tests/identity-written-once.test.ts",
    "to": "identity.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
+   "to": "src/lib/identity.ts",
    "kind": "dependency"
   },
   {
@@ -5100,7 +5691,7 @@
   },
   {
    "from": "tests/interview-page-ids-written-once.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -5144,6 +5735,71 @@
    "kind": "type-only"
   },
   {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/listbox.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -5155,7 +5811,7 @@
   },
   {
    "from": "tests/listbox.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -5190,7 +5846,17 @@
   },
   {
    "from": "tests/means.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/means.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/means.test.ts",
+   "to": "tests/interview-on-site.ts",
    "kind": "dependency"
   },
   {
@@ -5274,6 +5940,31 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "tests/s26-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-errors-expected.test.ts",
    "to": "eslint.config.mjs",
    "kind": "dependency"
@@ -5316,6 +6007,11 @@
   {
    "from": "tests/not-found.test.ts",
    "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/not-found.test.ts",
+   "to": "src/lib/copy/not-found.ts",
    "kind": "dependency"
   },
   {
@@ -5410,6 +6106,91 @@
   },
   {
    "from": "tests/orientation.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -5730,12 +6511,12 @@
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/not-found.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
@@ -6035,7 +6816,7 @@
   },
   {
    "from": "tests/route-slot.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6109,41 +6890,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "tests/no-permit-needed-notice.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s13-feedback-door.ts",
    "to": "src/lib/feedback-page.ts",
    "kind": "dependency"
@@ -6231,81 +6977,6 @@
   {
    "from": "tests/s13-feedback-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/clipboard.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/sitemap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/frame-alone.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-frame.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -6349,46 +7020,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s17.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -6409,96 +7040,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s19.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/copy/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "tests/situation-marks.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s19.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s20.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -6515,7 +7056,7 @@
   },
   {
    "from": "tests/s20.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6600,7 +7141,7 @@
   },
   {
    "from": "tests/s21.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -6621,91 +7162,6 @@
   {
    "from": "tests/s21.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/personas.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-page-copy.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -6759,41 +7215,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/record.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/scope.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "tests/s25-experience.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s25-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -6840,31 +7261,6 @@
   },
   {
    "from": "tests/s25-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-headline.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-headline.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-headline.test.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-headline.test.ts",
-   "to": "tests/s26-walks.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-headline.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -6934,56 +7330,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s27-walk.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/s27-slips.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s27.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -7005,12 +7351,12 @@
   },
   {
    "from": "tests/s27.test.ts",
-   "to": "src/lib/not-found.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s27.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
@@ -7044,66 +7390,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s28.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/quote.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s28.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s30.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -7121,46 +7407,6 @@
   {
    "from": "tests/s30.test.ts",
    "to": "tests/question-landing.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "src/lib/question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s31.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -7196,21 +7442,6 @@
   {
    "from": "tests/s32.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s37.test.ts",
-   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -7410,12 +7641,12 @@
   },
   {
    "from": "tests/screen.test.ts",
-   "to": "src/lib/interview/start-interview.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/screen.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview/start-interview.ts",
    "kind": "dependency"
   },
   {
@@ -7505,7 +7736,7 @@
   },
   {
    "from": "tests/shorthand.test.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -7585,7 +7816,7 @@
   },
   {
    "from": "tests/situation-marks.ts",
-   "to": "src/lib/question.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -7696,6 +7927,96 @@
   {
    "from": "tests/throwaway-folder.ts",
    "to": "scripts/run-git.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/copy/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "tests/situation-marks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -8039,6 +8360,46 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "vitest.config.ts",
    "to": "src/lib/breakpoint-widths.ts",
    "kind": "dependency"
@@ -8147,12 +8508,7 @@
     "exported": false
    },
    {
-    "name": "writeAssetDigests",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "digestListLines",
+    "name": "publishDigestList",
     "kind": "fn",
     "exported": false
    },
@@ -8163,6 +8519,21 @@
    },
    {
     "name": "recordOfCarry",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "LIST_REFUSAL_WORDS",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "unreadableListWords",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "liveDigestsProblemsOf",
     "kind": "fn",
     "exported": false
    },
@@ -8472,6 +8843,58 @@
     "exported": false
    }
   ],
+  "src/lib/interview-screen/interview-screen.ts": [
+   {
+    "name": "questionMastheadOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "resumedLineHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "linesAboveQuestionHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "learnLineHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "questionCardHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "InterviewProgress",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "declarationHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "setAsideHtml",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "renderStandInsOverQuestionOne",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "holdLineHtml",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/interview/draw/drawing.ts": [
    {
     "name": "Drawing",
@@ -8568,133 +8991,7 @@
     "exported": true
    }
   ],
-  "src/lib/verdict/compose/card/cards.ts": [
-   {
-    "name": "CardLook",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "routeName",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "cameFromMark",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "cameFromNote",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "scopeFor",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "ResultWithRouteStanding",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "gapNoteHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "pointsNoteHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "printedFigureGapsOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "shortOnBadge",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "BadgeFrame",
-    "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "badgeFrameOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "leadLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "fullCardHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "gapFirstHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "notYetRowHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "StepWithPlace",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "findRouteWithStepTaken",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "unlockedRouteHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "composeStepTitle",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "stepCardHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "closedRowHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "noticeHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "pointsLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "learnBoxHtml",
-    "kind": "fn",
-    "exported": false
-   }
-  ],
+  "src/lib/verdict/compose/card/cards.ts": [],
   "src/lib/verdict/reckon/reckon-verdict.ts": [
    {
     "name": "ReckonedNoticeScreen",
@@ -9254,7 +9551,7 @@
     "exported": false
    },
    {
-    "name": "logLines",
+    "name": "result",
     "kind": "const",
     "exported": false
    }
@@ -9335,14 +9632,59 @@
   ],
   "scripts/cli-carry-assets.mjs": [
    {
-    "name": "logLinesOf",
+    "name": "carryLogLinesOf",
     "kind": "fn",
     "exported": true
+   },
+   {
+    "name": "digestListLinesOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "logLinesOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "shownReferenceOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "WHY_DECLINED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "declinedLineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "LIVE_PAGE_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ATTESTED_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "sentenceOfProblem",
+    "kind": "fn",
+    "exported": false
    },
    {
     "name": "verdictLinesOf",
     "kind": "fn",
     "exported": false
+   },
+   {
+    "name": "giveUpLineOf",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "scripts/cli-check-base.mjs": [
@@ -9357,7 +9699,28 @@
     "exported": true
    }
   ],
-  "scripts/cli-deploy-finding.mjs": [],
+  "scripts/cli-deploy-finding.mjs": [
+   {
+    "name": "DEPLOY_FINDING_WORDS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "runFindingOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "redBodyOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "unreadReasonWordsOf",
+    "kind": "fn",
+    "exported": false
+   }
+  ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
     "name": "reportTheRefresh",
@@ -9425,27 +9788,12 @@
    {
     "name": "JOB_RESULTS_LIMIT",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "DEPLOY_FINDING_WORDS",
-    "kind": "const",
     "exported": true
    },
    {
     "name": "deployFindingOf",
     "kind": "fn",
     "exported": true
-   },
-   {
-    "name": "redFindingOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "unreadLineOf",
-    "kind": "fn",
-    "exported": false
    },
    {
     "name": "hasPassed",
@@ -9534,6 +9882,13 @@
   "scripts/main-check-base.mjs": [
    {
     "name": "report",
+    "kind": "const",
+    "exported": false
+   }
+  ],
+  "scripts/main-deploy-finding.mjs": [
+   {
+    "name": "finding",
     "kind": "const",
     "exported": false
    }
@@ -12131,113 +12486,6 @@
     "exported": true
    }
   ],
-  "src/lib/question.ts": [
-   {
-    "name": "questionMastheadOf",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "LONG_LIST_ABOVE",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "isLongList",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "QuestionScreen",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "QuestionExits",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "NAMED_UP_TO",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "askedForLineHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "namedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "countedRoutesHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "resumedLineHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "linesAboveQuestionHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "EXIT_IDS",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "exitsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "questionCardHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "optionsHtml",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "notScoredMarkHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "InterviewProgress",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "declarationHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "setAsideHtml",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "renderStandInsOverQuestionOne",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "holdLineHtml",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "src/lib/quote.ts": [
    {
     "name": "QuoteFrame",
@@ -12942,6 +13190,7 @@
   "scripts/live-site-over-http.mjs",
   "scripts/log-wording.mjs",
   "scripts/main-check-base.mjs",
+  "scripts/main-deploy-finding.mjs",
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
@@ -12981,7 +13230,6 @@
   "src/lib/interview-page-ids.ts",
   "src/lib/interview-page.ts",
   "src/lib/not-found.ts",
-  "src/lib/question.ts",
   "src/lib/quote.ts",
   "src/lib/record.ts",
   "src/lib/route-lines.ts",
@@ -13008,5 +13256,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7f16c06914904535894c68090afd9b378fe4bfe6d4d96f48d25f42a419deb0c5"
+ "digest": "98f03652049a476e155c239e6548400205e47d3e32bbb3932645bfae475620cd"
 }

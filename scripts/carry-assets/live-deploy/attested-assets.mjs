@@ -1,5 +1,4 @@
 // @level application
-import { boundedList, sentenceOfError, shortenForLog } from "../../log-wording.mjs";
 import { MAX_ASSETS, MAX_ASSET_BYTES } from "./ceilings.mjs";
 
 /**
@@ -10,11 +9,38 @@ import { MAX_ASSETS, MAX_ASSET_BYTES } from "./ceilings.mjs";
 const CARRIABLE = /^(?:text\/css|text\/javascript|application\/javascript|application\/ecmascript|text\/ecmascript)$/;
 
 /**
+ * Every reason this phase leaves an asset behind with, declared once: it
+ * judges with them and `scripts/cli-carry-assets.mjs` words them, reaching
+ * them through the carry's entry. A problem is `{ reason, ...the values its
+ * words need }`, the values named beside each.
+ */
+export const ATTESTED_REASONS = Object.freeze({
+  /** `{ name, why }`, the asset and why the origin gave no answer. */
+  unanswered: "asset-unanswered",
+  /** `{ name, status }`, the asset and the status it answered. */
+  notOk: "asset-not-ok",
+  /** `{ name, contentType }`, the asset and the type it answered as, "" for none. */
+  notCarriable: "asset-not-carriable",
+  /** `{ name, why }`, the asset and why its body could not be read. */
+  bodyUnread: "asset-body-unread",
+  /** `{ name }`, the asset that answered 200 with no bytes. */
+  emptyBody: "asset-empty-body",
+  /** `{ name, byteCount, digest, recordedDigest }`, the bytes' count and digest, and the digest the list recorded. */
+  digestMismatch: "asset-digest-mismatch",
+  /** `{ name, error }`, the asset and what the build directory threw on its write. */
+  unwritable: "asset-unwritable",
+  /** `{ names, ceiling }`, the names not asked for once the run had asked its ceiling. */
+  pastCeiling: "assets-past-ceiling",
+  /** `{ names, budgetMs }`, the names not asked for once the run's budget was spent. */
+  pastBudget: "assets-past-budget",
+});
+
+/**
  * The phase that carries: every name the live `page` needs and `digests`
  * attests to, fetched, checked and written into the build's `_astro/` (named
  * only, under `dryRun`). Returns what it carried, and in `problems` why each one
- * left behind was. The ceiling counts what was asked of the origin, not the
- * wins.
+ * left behind was, as `ATTESTED_REASONS`' problems. The ceiling counts what was
+ * asked of the origin, not the wins.
  */
 export async function carryAttestedAssets(page, digests, run) {
   const carried = [];
@@ -29,33 +55,27 @@ export async function carryAttestedAssets(page, digests, run) {
     // Built here, from the origin this run was given — never from the ref.
     const url = new URL(`_astro/${name}`, page.from).href;
     const asset = await attestedAssetOf(url, digests.get(name), run);
-    if (!asset.ok) { problems.push(`${name}: ${asset.why}`); continue; }
+    if (!asset.ok) { problems.push({ ...asset.problem, name }); continue; }
     if (!run.dryRun) {
       try {
         run.buildDirectory.writeCarriedAsset(name, asset.bytes);
-      } catch (e) {
-        problems.push(`${name}: it could not be written — ${sentenceOfError(e)}`);
+      } catch (error) {
+        problems.push({ reason: ATTESTED_REASONS.unwritable, name, error });
         continue;
       }
     }
     carried.push({ name, bytes: asset.bytes.length, sha256: asset.digest });
   }
-  // One line each, however many names are behind them.
-  if (overCeiling.length)
-    problems.push(`${boundedList(overCeiling)}: this run had already asked the origin for its ceiling of ${MAX_ASSETS} assets`);
-  if (overBudget.length) problems.push(`${boundedList(overBudget)}: the run's ${run.budgetMs} ms budget was spent`);
+  // One each, however many names are behind them.
+  if (overCeiling.length) problems.push({ reason: ATTESTED_REASONS.pastCeiling, names: overCeiling, ceiling: MAX_ASSETS });
+  if (overBudget.length) problems.push({ reason: ATTESTED_REASONS.pastBudget, names: overBudget, budgetMs: run.budgetMs });
   return { carried, problems };
 }
 
 /**
  * The bytes the origin answers at `url`, once its status, its type, its length
- * and its digest have all passed, with that digest — or why they did not.
- *
- * `shortenForLog` on the type for the same reason as on every reference, one
- * population over: a `content-type` is a string the ORIGIN chose and this
- * step did not write, bounded by nothing but Node's header limit and reachable
- * once per asset, twenty times a run. `oneLine` already means it cannot start
- * a line of its own, so what `shortenForLog` saves is a deploy log somebody can read.
+ * and its digest have all passed, with that digest — or, in `problem`, the
+ * reason they did not and the values it was decided on.
  *
  * A 0-byte file would publish a 200 that answers nothing under a name the
  * deploy swears by — the defect this step exists to fix, with no console error
@@ -63,16 +83,17 @@ export async function carryAttestedAssets(page, digests, run) {
  * `digestOf`.
  */
 async function attestedAssetOf(url, recordedDigest, { answerWithinBudget, digestOf }) {
+  const refused = (problem) => ({ ok: false, problem });
   const asset = await answerWithinBudget(url, MAX_ASSET_BYTES);
-  if (!asset.ok) return { ok: false, why: asset.why };
-  if (asset.status !== 200) return { ok: false, why: `answered ${asset.status}` };
+  if (!asset.ok) return refused({ reason: ATTESTED_REASONS.unanswered, why: asset.why });
+  if (asset.status !== 200) return refused({ reason: ATTESTED_REASONS.notOk, status: asset.status });
   const type = asset.contentType.split(";")[0].trim().toLowerCase();
-  if (!CARRIABLE.test(type)) return { ok: false, why: `answered 200 as ${type ? shortenForLog(type) : "no content type"}` };
+  if (!CARRIABLE.test(type)) return refused({ reason: ATTESTED_REASONS.notCarriable, contentType: type });
   const body = await asset.readBody();
-  if (!body.ok) return { ok: false, why: `its body ${body.why}` };
-  if (body.bytes.length === 0) return { ok: false, why: "answered 200 with an empty body" };
+  if (!body.ok) return refused({ reason: ATTESTED_REASONS.bodyUnread, why: body.why });
+  if (body.bytes.length === 0) return refused({ reason: ATTESTED_REASONS.emptyBody });
   const digest = digestOf(body.bytes);
   if (digest !== recordedDigest)
-    return { ok: false, why: `its ${body.bytes.length} bytes are sha256:${digest}, not the sha256:${recordedDigest} the build that published this page recorded` };
+    return refused({ reason: ATTESTED_REASONS.digestMismatch, byteCount: body.bytes.length, digest, recordedDigest });
   return { ok: true, bytes: body.bytes, digest };
 }

@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
 import { glossed } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/question.js";
+import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
+import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { learnLinkTextOf } from "../src/lib/quote.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { plainTextOf, walkFrom } from "./reader-pages.js";
@@ -19,7 +20,7 @@ import { watchStateAt } from "./watch-state-at.js";
 const ds = dataset as unknown as Dataset;
 
 /**
- * s28 — a learn link says what the reader does there (v1.2 fix from the
+ * A learn link says what the reader does there (v1.2 fix from the
  * human's walk, 2026-09-17).
  *
  * The dataset's `learn` label is the text of a link on three surfaces: under
@@ -68,6 +69,13 @@ const UNSURE: Profile = {
   german: "none", english: "none", funds_eur_month: "band_0",
 };
 
+/** A reader with a French offer, not sure the employer counts as innovative:
+ * the box on the fr-talent-innovante card carries that door. */
+const FRENCH_UNSURE: Profile = {
+  destination: "fr", situation: "offer", qualification: "degree", fr_degree: "yes", citizenship: "TR",
+  fr_innovative_employer: "unknown", salary_eur_year: "band_0",
+};
+
 /** Every link in a piece of markup: where it goes and the text between its tags. */
 const anchorsOf = (html: string): { href: string; text: string }[] =>
   [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
@@ -80,13 +88,9 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
   // Two screens: the shortage card's, whose own title cites the act first,
   // and a French card's, the same label put on its door, where nothing
   // before the box cites it.
-  const FRENCH: Profile = {
-    destination: "fr", situation: "offer", qualification: "degree", fr_degree: "yes", citizenship: "TR",
-    fr_innovative_employer: "unknown", salary_eur_year: "band_0",
-  };
   const branches = new Set<string>();
   for (const [field, route, answers] of [
-    [SHORTAGE, "de-blue-card-shortage", UNSURE], ["fr_innovative_employer", "fr-talent-innovante", FRENCH],
+    [SHORTAGE, "de-blue-card-shortage", UNSURE], ["fr_innovative_employer", "fr-talent-innovante", FRENCH_UNSURE],
   ] as const) {
     const seen = withLabel(field, SYMBOL_LABEL);
     const door = seen.fields.find((f) => f.id === field)!.learn!;
@@ -109,7 +113,7 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
   expect(branches.size, `only the ${[...branches].join()} screen was reached`).toBe(2);
 }
 
-describe("2 — link text is glossed on the screen's memory (#151, ruling 8)", () => {
+describe("link text is glossed on the screen's memory (#151, ruling 8)", () => {
   it("the card's box explains the act in a label on a screen that has explained nothing, and not on one that has", () => {
     expectBoxExplainsTheActOnlyOnAFreshScreen();
   });
@@ -172,7 +176,7 @@ function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: 
   expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
 }
 
-describe("3 — the three surfaces agree", () => {
+describe("the three surfaces agree", () => {
   const doors = ds.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
   const pages = routePages(ds, watchStateAt("1970-01-01"));
 
@@ -201,10 +205,7 @@ describe("3 — the three surfaces agree", () => {
    * as innovative — so the box is held on a door no route page draws. */
   for (const [field, route, profile] of [
     [SHORTAGE, "de-blue-card-shortage", UNSURE],
-    ["fr_innovative_employer", "fr-talent-innovante", {
-      destination: "fr", situation: "offer", qualification: "degree", fr_degree: "yes", citizenship: "TR",
-      fr_innovative_employer: "unknown", salary_eur_year: "band_0",
-    }],
+    ["fr_innovative_employer", "fr-talent-innovante", FRENCH_UNSURE],
   ] as const) {
     it(`${field}: the box on the card it still binds carries the label and href the other surfaces do`, () => {
       expectHeldCardBoxCarriesTheDoor(field, route, profile);
@@ -227,7 +228,7 @@ function walked(): Profile {
   return walkFrom(WALK_START, (q) => (q.field === "citizenship" ? "TR" : taps.shift()!)).answers;
 }
 
-describe("4 — the walk's result, from the verdict", () => {
+describe("the walk's result, from the verdict", () => {
   it("one box, on the card the unknown still binds, drawn open: the sentence as one link, no act around it", () => {
     const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
     const answers = walked();
@@ -282,7 +283,7 @@ const { PHONE } = await import("../scripts/browser/browser.mjs");
 
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! THE S28 LINK WAS NOT READ IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! THE LEARN LINK WAS NOT READ IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 /** One link read off the page: its text as drawn and where it goes. */
 interface Link { text: string; href: string }
@@ -303,7 +304,7 @@ interface Walk {
   asks: Link[]; asksText: string;
 }
 
-describe.skipIf(skipped !== null)("s28 — in the browser at 390×844", () => {
+describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("Germany → offer → degree → Türkiye → not sure on the shortage list → … : the box is the sentence as one link; the route page says the same", async () => {
     const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
     const seen = await withSite(async (site) => {
@@ -332,12 +333,12 @@ describe.skipIf(skipped !== null)("s28 — in the browser at 390×844", () => {
     expect(seen.help).toEqual([{ text: firstUseLink(door), href: door.url }]);
     expect(seen.helpText).not.toContain(ACT_EXPANSION);
     // The result: one box, on the card the unknown still binds, drawn open
-    // ("4 — the walk's result, from the verdict" reads it), as painted.
+    // ("the walk's result, from the verdict" reads it), as painted.
     expect(seen.state).toBe("results");
     expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
     // The route page: the same sentence, the same address.
     expect(seen.asks.map((a) => ({ text: a.text.replace(/\s*↗$/, ""), href: a.href }))).toEqual([{ text: firstUseLink(door), href: door.url }]);
-    expect(seen.asksText).toContain("You can find this out yourself");
+    expect(seen.asksText).toContain(FIND_OUT_YOURSELF);
     expect(seen.asksText).not.toContain(ACT_EXPANSION);
   }, 180000);
 });

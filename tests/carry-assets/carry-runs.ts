@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
+import { carryLogLinesOf } from "../../scripts/cli-carry-assets.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { liveAnswerFor } from "./live-site-in-memory.js";
 
@@ -25,7 +26,9 @@ export const fixedClock = (): number => Date.UTC(2026, 9, 23);
 /**
  * The flow, run in this process as the entry runs it, against every in-memory
  * site the case has open, filling `into` — no build directory at all when it
- * is left out — on the fixed clock, hashing with the entry's sha256: what it would print, and a status of 0
+ * is left out — on the fixed clock, hashing with the entry's sha256: what it
+ * would print, in the words `cli-carry-assets.mjs` gives what the flow hands
+ * back, and a status of 0
  * when the flow came back — the whole of what makes the entry exit 0 — or 1
  * when it threw.
  */
@@ -36,7 +39,7 @@ export async function flowRunInProcess(
 ): Promise<CarryRun> {
   try {
     const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf, dryRun });
-    return { status: 0, out: result.logLines.map((line: string) => `${line}\n`).join("") };
+    return { status: 0, out: carryLogLinesOf(result, { dryRun }).map((line: string) => `${line}\n`).join("") };
   } catch (e) {
     return { status: 1, out: String(e) };
   }

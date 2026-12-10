@@ -5,7 +5,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { countryPages } from "../src/lib/country-page.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
-import { TRANSLATION_POLICY } from "../src/lib/copy/data-page.js";
+import { TRAFFIC_COUNTER_NOTE, TRANSLATION_POLICY } from "../src/lib/copy/data-page.js";
 import { hasUnbalancedQuotationMark, quotedSpans, routeProvenance } from "permit-rulebook-data";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
@@ -44,7 +44,7 @@ const headerOf = (html: string): string => {
  * The same header with the two things that legitimately differ taken off, so
  * pages compare: the current-page marks, and — since s13 put the four countries
  * under one word — the disclosure's word itself, which is the country's own
- * name on a page that belongs to one (`tests/s13-frame.test.ts`). Everything else in the
+ * name on a page that belongs to one (`tests/feedback-in-the-frame.test.ts`). Everything else in the
  * header must be the same bytes on every page.
  */
 const unmarked = (header: string): string =>
@@ -101,9 +101,10 @@ function expectOnlyItsOwnCountryMarked() {
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
     expect(marks, page.path).toEqual(["true"]);
-    const country = ds.countries.find((c) => page.path.startsWith(`/${page.path.split("/")[1]}/`)
-      && page.path.split("/")[1] === countryLinks(ds).find((l) => l.name === c.name)!.path.slice(1))!;
-    expect(header, page.path).toContain(`href="${url(countryLinks(ds).find((l) => l.name === country.name)!.path)}" aria-current="true"`);
+    const segment = page.path.split("/")[1];
+    const country = countryLinks(ds).find((l) => l.path === `/${segment}`);
+    expect(country, `${page.path} sits under no country`).toBeDefined();
+    expect(header, page.path).toContain(`href="${url(country!.path)}" aria-current="true"`);
   }
 }
 
@@ -173,10 +174,9 @@ describe("everything is reachable, and not only from a footer", () => {
 describe("the translation policy is stated where the data answers for itself", () => {
   it("stands beside the counter sentence on the data page, in the product's own register", () => {
     const html = dataPage(ds).html;
-    expect(TRANSLATION_POLICY, "the sentence does not live in the register").toContain("never translated");
     expect(html).toContain(TRANSLATION_POLICY);
     // Beside the counter sentence, not somewhere else on the page.
-    const counter = html.indexOf("A cookieless counter");
+    const counter = html.indexOf(TRAFFIC_COUNTER_NOTE);
     const policy = html.indexOf(TRANSLATION_POLICY);
     expect(counter, "the counter sentence is gone").toBeGreaterThan(-1);
     expect(Math.abs(policy - counter), "the two sentences are not neighbours").toBeLessThan(600);

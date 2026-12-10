@@ -12,7 +12,7 @@ import { feedbackPage } from "../src/lib/feedback-page.js";
 import { glossed } from "../src/lib/gloss.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { questionCardHtml } from "../src/lib/question.js";
+import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

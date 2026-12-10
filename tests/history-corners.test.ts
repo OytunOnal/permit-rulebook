@@ -5,21 +5,22 @@ import { InterviewTab, QUESTIONS, type Store, type Where } from "./interview-tab
  * s37 — Back on a restored record, in Node: the corners where the browser's
  * history and the page's list part. A second tab, an outside entrance and an
  * entry another tab's record no longer matches are walked against a tab's
- * history in memory, through the history's entry; `s37.test.ts` keeps what a
- * browser alone does.
+ * history in memory, through the history's entry;
+ * `back-on-a-restored-record.test.ts` keeps what a browser alone does.
  *
  * A tab visits `/data/`, the record holds three answers, the reader opens `/`:
  * the interview restores to the fourth question and shows "← Back". The page
- * had rebuilt a list of four screens and stood on the last, but the browser
- * held one entry of the interview — the screen it opened on — and the
- * screen's Back, as the browser's Back, went to `/data/` (measured
- * 2026-09-25). The screen's Back now asks the browser only for entries it
- * holds; the browser's own Back is left alone.
+ * rebuilds a list of four screens and stands on the last, while the browser
+ * holds one entry of the interview: the screen it opened on. The screen's
+ * Back asks the browser only for entries it holds; the browser's own Back is
+ * left alone.
  */
 
-const asks = (n: number) => QUESTIONS[n]!;
+const questionAt = (n: number) => QUESTIONS[n]!;
 const newStore = (): Store => ({ asked: [] });
+// the screen's "← Back", as a gesture changedThenBack taps
 const SCREEN_BACK = (tab: InterviewTab) => tab.screenBack();
+// the browser's own Back, as a gesture changedThenBack taps
 const BROWSER_BACK = (tab: InterviewTab) => tab.browserBack();
 
 /** The first proof: three screen Backs from the outside entrance, each a
@@ -27,11 +28,11 @@ const BROWSER_BACK = (tab: InterviewTab) => tab.browserBack();
 function expectThreeStepsBack() {
   const tab = new InterviewTab(newStore());
   const entrance = tab.openFromOutside(3);
-  expect(entrance.question, "the record did not restore to the fourth question").toBe(asks(3));
+  expect(entrance.question, "the record did not restore to the fourth question").toBe(questionAt(3));
   const backs = [tab.screenBack(), tab.screenBack(), tab.screenBack()];
   backs.forEach((screen, i) => {
     expect(screen.path, `tap ${i + 1} of the screen's Back left the site`).toBe("/");
-    expect(screen.question, `tap ${i + 1} is not the question before`).toBe(asks(2 - i));
+    expect(screen.question, `tap ${i + 1} is not the question before`).toBe(questionAt(2 - i));
     // Stepping back in place pushes nothing: the browser's history stays the
     // length the reader walked it.
     expect(screen.length, `tap ${i + 1} changed the browser's history`).toBe(entrance.length);
@@ -67,19 +68,20 @@ const topAfter = (c: Change) =>
  */
 function changedThenBack(change: Change, gesture: (tab: InterviewTab) => Where): TwoTabWalk {
   const store = newStore();
-  const a = new InterviewTab(store);
-  const inA = change.entrance === "live" ? a.live(change.answeredInA) : [a.openFromOutside(change.entrance)];
-  if (change.entrance !== "live") for (let i = 0; i < change.answeredInA; i++) inA.push(a.answer());
-  const b = new InterviewTab(store);
-  const inB = [b.open()];
-  if (change.restart) inB.push(b.restart());
-  for (let i = 0; i < change.answers; i++) inB.push(b.answer());
-  const reloaded = a.reload();
+  const tabA = new InterviewTab(store);
+  const inA = change.entrance === "live"
+    ? tabA.live(change.answeredInA) : [tabA.openFromOutside(change.entrance)];
+  if (change.entrance !== "live") for (let i = 0; i < change.answeredInA; i++) inA.push(tabA.answer());
+  const tabB = new InterviewTab(store);
+  const inB = [tabB.open()];
+  if (change.restart) inB.push(tabB.restart());
+  for (let i = 0; i < change.answers; i++) inB.push(tabB.answer());
+  const reloaded = tabA.reload();
   const backs: Where[] = [];
   while (backs.length < inA.length + inB.length + 2) {
     if ((backs.at(-1) ?? reloaded).path !== "/") break;
-    if (gesture === SCREEN_BACK && !a.hasBack) break;
-    backs.push(gesture(a));
+    if (gesture === SCREEN_BACK && !tabA.hasBack) break;
+    backs.push(gesture(tabA));
   }
   return { inA, inB, reloaded, backs };
 }
@@ -105,7 +107,7 @@ function expectScreenBackWalksTheList(seen: TwoTabWalk, change: Change) {
   // A question at a time through the whole list: every one of them seen once.
   const shown = [seen.reloaded, ...seen.backs].map((s) => s.question);
   expect(new Set(shown).size, shown.join(" | ")).toBe(top + 1);
-  expect(shown.at(-1)).toBe(asks(0));
+  expect(shown.at(-1)).toBe(questionAt(0));
 }
 
 /** The browser's Back after a reload onto a changed record: one gesture per entry the tab wrote
@@ -137,14 +139,16 @@ describe("Back on a restored record", () => {
     expect(advanced.length, "an answer is one entry").toBe(entrance.length + 1);
     // The first Back goes onto the entry the answer pushed: the screen it opened on.
     const back1 = tab.screenBack();
-    expect([back1.path, back1.question, back1.step]).toEqual(["/", asks(3), entrance.step]);
+    expect([back1.path, back1.question, back1.step]).toEqual(["/", questionAt(3), entrance.step]);
     // The second is behind the first held step: in place, not off the site.
     const back2 = tab.screenBack();
-    expect([back2.path, back2.question], "the second Back left the site").toEqual(["/", asks(2)]);
+    expect([back2.path, back2.question], "the second Back left the site").toEqual(["/", questionAt(2)]);
     // From there nothing of ours is behind in the browser, so its Back leaves.
     expect(tab.browserBack().path).toBe("/data/");
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * The navigation's type cannot carry this: an outside entrance that is then
    * reloaded, or left and returned to, still holds only the screen it opened
@@ -153,51 +157,53 @@ describe("Back on a restored record", () => {
   it("an outside entrance reloaded, or left and returned to, still steps back in place", () => {
     const tab = new InterviewTab(newStore());
     tab.openFromOutside(3);
-    expect(tab.reload().question).toBe(asks(3));
+    expect(tab.reload().question).toBe(questionAt(3));
     const afterReload = tab.screenBack();
     expect([afterReload.path, afterReload.question], "after a reload the screen's Back left the site")
-      .toEqual(["/", asks(2)]);
+      .toEqual(["/", questionAt(2)]);
     tab.openFromOutside(3);
     expect(tab.browserBack().path).toBe("/data/");
-    expect(tab.browserForward().question).toBe(asks(3));
+    expect(tab.browserForward().question).toBe(questionAt(3));
     const afterReturn = tab.screenBack();
     expect([afterReturn.path, afterReturn.question], "after a return the screen's Back left the site")
-      .toEqual(["/", asks(2)]);
+      .toEqual(["/", questionAt(2)]);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * Two tabs on one origin share the record and nothing else. Tab A opens `/`
    * onto three answers; tab B answers two more; tab A reloads and rebuilds a
-   * list two steps longer than the one its entry was written against. An edge
-   * kept as a step number then stood behind the reader, and the screen's Back
-   * went to `/data/` (Security review, s37 round 1, at both shas).
+   * list two steps longer than the one its entry was written against. The
+   * screen's Back still steps back in place, never off to `/data/`.
    */
   it("a record grown in another tab, then a reload, still steps back in place", () => {
     const store = newStore();
-    const a = new InterviewTab(store);
-    const entrance = a.openFromOutside(3);
-    const b = new InterviewTab(store);
-    const inB = [b.open(), b.answer(), b.answer()];
+    const tabA = new InterviewTab(store);
+    const entrance = tabA.openFromOutside(3);
+    const tabB = new InterviewTab(store);
+    const inB = [tabB.open(), tabB.answer(), tabB.answer()];
     // Tab B opened on the same record, and each answer moved it on.
     expect(inB[0]!.question).toBe(entrance.question);
     expect(new Set(inB.map((s) => s.question)).size).toBe(3);
     // The reload restores what tab B left: two questions further on.
-    const reloaded = a.reload();
+    const reloaded = tabA.reload();
     expect(reloaded.question).toBe(inB[2]!.question);
-    const back = a.screenBack();
+    const back = tabA.screenBack();
     expect(back.path, "the screen's Back left the site").toBe("/");
     expect(back.question).toBe(inB[1]!.question);
     expect(back.length, "stepping back in place pushed an entry").toBe(reloaded.length);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
-   * The Security axis's shrinks and the review's own model (s37 delta round
-   * 2): tab A opens onto a stored record and answers on, tab B starts over
-   * and answers again, tab A reloads. An entry naming a step past the list
-   * clamps onto the question already on screen — a dead tap. Its held count
-   * is believed only where the record did not change under it (human,
-   * 2026-09-25), and here it did: the screen's Back steps back in place, a
-   * question at a time, to the first.
+   * A record shrunk in another tab: tab A opens onto a stored record and
+   * answers on, tab B starts over and answers again, tab A reloads. An entry
+   * naming a step past the list would clamp onto the question already on
+   * screen, a dead tap. An entry's held count is believed only where the
+   * record did not change under it, and here it did: the screen's Back steps
+   * back in place, a question at a time, to the first.
    */
   const SHRUNK: (Change & { name: string })[] = [
     { name: "three answers and three more, started over with three — the round's shallow shrink",
@@ -221,7 +227,9 @@ describe("Back on a restored record", () => {
     const change: Change = { entrance: 2, answeredInA: 2, restart: true, answers: 4 };
     expectScreenBackWalksTheList(changedThenBack(change, SCREEN_BACK), change);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * After a reload onto a record changed in another tab the two Backs part,
    * and each keeps its own promise. The screen's Back steps back through the
@@ -242,7 +250,9 @@ describe("Back on a restored record", () => {
       expectBrowserBackWalksItsOwnEntries(changedThenBack(change, BROWSER_BACK));
     });
   }
+});
 
+describe("Back on a restored record", () => {
   /**
    * After an outside entrance, a screen reached by answering in this tab is
    * one the two Backs agree on — straight after the entrance, and after a
@@ -258,8 +268,8 @@ describe("Back on a restored record", () => {
       const answered = tab.answer();
       return { answeredOn, answered, back: goBack(tab) };
     };
-    expect(walk("entrance", SCREEN_BACK).answeredOn.question).toBe(asks(3));
-    expect(walk("back-in-place", SCREEN_BACK).answeredOn.question).toBe(asks(2));
+    expect(walk("entrance", SCREEN_BACK).answeredOn.question).toBe(questionAt(3));
+    expect(walk("back-in-place", SCREEN_BACK).answeredOn.question).toBe(questionAt(2));
     for (const answerOn of ["entrance", "back-in-place"] as const) {
       const [screen, browser] = [walk(answerOn, SCREEN_BACK), walk(answerOn, BROWSER_BACK)];
       expect(screen.answered.question).toBe(browser.answered.question);

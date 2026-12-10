@@ -18,6 +18,7 @@
 - `src/lib/interview`
 - `src/lib/interview/draw`
 - `src/lib/interview-history`
+- `src/lib/interview-screen`
 - `src/lib/route-page`
 - `src/lib/verdict`
 - `src/lib/verdict/compose/card`
@@ -43,8 +44,6 @@
 
 ## Exceptions
 <!-- a dependency allowed until a version or a date; a line naming one file covers only that file's mixed levels, never its edges -->
-- `scripts/deploy-finding.mjs` — decides the deploy's finding and words its Kept issue; the words move to `cli-deploy-finding.mjs` in #221 (v1.2.13)
-- `scripts/carry-assets/carry.mjs` — runs the carry and words its digest list's log lines; the words move to a CLI file in #221 (v1.2.13)
 
 ## Tests
 <!-- test file patterns: * within a folder, ** across folders -->

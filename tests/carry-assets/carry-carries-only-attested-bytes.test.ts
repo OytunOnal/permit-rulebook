@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { readAssetNames, writeAssetDigests } from "../../scripts/carry-assets/carry.mjs";
+import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { flowRunInProcess } from "./carry-runs.js";
+import { fixedClock, flowRunInProcess } from "./carry-runs.js";
 import {
   CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, digestListBytesOf, expectRefusedOver, liveDeployAnswers, sha256,
 } from "./deploy-fixtures.js";
 import { pageOf } from "./live-page.js";
-import { liveSiteInMemory } from "./live-site-in-memory.js";
+import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
  * The carry's flow against an in-memory live site and build directory, on a
@@ -27,10 +27,16 @@ import { liveSiteInMemory } from "./live-site-in-memory.js";
  * framed over HTTP are `live-site-over-http.test.ts`'s.
  */
 describe("the carrier carries only what our own previous build attested to", () => {
-  it("publishes the digest list this build's assets will be checked against", () => {
+  it("publishes the digest list this build's assets will be checked against", async () => {
+    // Even when the live site has no deploy at all: the list is for the next
+    // deploy, whatever this one finds.
+    const live = liveSiteInMemory({});
     const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-    const result = writeAssetDigests(out, sha256HexOf);
-    expect(result.ok, JSON.stringify(result)).toBe(true);
+    try {
+      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+      // The publish comes back as data, the count of names the list holds.
+      expect(result.digestList).toEqual({ status: "published", count: 2 });
+    } finally { live.close(); }
     expect(out.besidePage.get(DIGESTS)).toBe(
       `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`,
     );
@@ -139,7 +145,11 @@ describe("the carrier carries only what our own previous build attested to", () 
     //
     // Measured from both ends of the same name: the page's reader refuses it,
     // and so does the list's, which fails the list whole.
-    expect(readAssetNames(pageOf(["/_astro/.."]).toString("utf8"), "https://example.test/").names).toEqual([]);
+    const naming = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf(["/_astro/.."]) } });
+    try {
+      const record = await carryAssets({ origin: naming.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+      expect([...record.alreadyBuilt, ...record.needed], "the page's reader took `..` as a name").toEqual([]);
+    } finally { naming.close(); }
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/${DIGESTS}`] = {
       type: "text/plain; charset=utf-8",

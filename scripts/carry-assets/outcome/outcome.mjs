@@ -21,8 +21,8 @@
  * nothing to check a carried byte against.
  *
  * @typedef {{ kind: "nothing to do" }
- *   | { kind: "could not look", why: string | undefined }
- *   | { kind: "still missing", noReferenceMatched: boolean, lacking: string[], unserved: string[] }} CarryOutcome
+ *   | { kind: "could not look", why: string | { reason: string } | undefined }
+ *   | { kind: "still missing", noReferenceMatched: boolean, lacking: string[], unserved: { reason: string, ref: string }[] }} CarryOutcome
  */
 
 /**
@@ -30,14 +30,15 @@
  * when it could not look; when something is still missing, `noReferenceMatched`
  * says the page referenced none of this deploy's assets, `lacking` names what
  * the page references and this build does not have, and `unserved` the
- * references this deploy does not serve.
+ * references this deploy does not serve, each with its reason code as
+ * `readAssetNames` hands it back.
  *
  * @returns {CarryOutcome}
  */
 export function outcomeOf(record) {
   if (!record.looked) return { kind: "could not look", why: record.problems.at(-1) };
   const lacking = record.needed.filter((name) => !record.carried.some((asset) => asset.name === name));
-  const unserved = record.unserved.map(({ ref }) => ref);
+  const unserved = record.unserved;
   // A page whose every reference is unserved is both no reference matching and
   // an unserved one, and that is the intended reading of two true things
   // rather than one predicate being loose. Counting `unserved` in with

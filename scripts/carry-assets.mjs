@@ -2,9 +2,9 @@
 /**
  * The deploy's command for the carry: it reads its inputs, hands the flow the
  * live site over HTTP, the build directory on disk, the clock and the sha256
- * hash, prints what
- * the flow says, and exits 0 on every path.
- * Why the carry exists, what it carries and refuses, and what it says are
+ * hash, prints the lines `cli-carry-assets.mjs` words from what the flow
+ * hands back, and exits 0 on every path.
+ * Why the carry exists, and what it carries and refuses, are
  * `carry-assets/carry.mjs`'s.
  *
  * It cannot fail the build: the flow throws nothing, the two handlers below
@@ -37,8 +37,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openBuildDirectoryOnDisk } from "./build-directory-on-disk.mjs";
 import { ORIGIN_VAR, carryAssets } from "./carry-assets/carry.mjs";
+import { carryLogLinesOf, giveUpLineOf } from "./cli-carry-assets.mjs";
 import { fetchLiveAnswerOverHttp } from "./live-site-over-http.mjs";
-import { oneLine, sentenceOfError } from "./log-wording.mjs";
 import { sha256HexOf } from "./sha256-digest.mjs";
 
 /**
@@ -55,11 +55,9 @@ function flag(argv, name) {
   return inline ? inline.slice(name.length + 3) : undefined;
 }
 
-// The floor under everything below: whatever gets this far is a printed line
-// and a zero exit. Through `oneLine` like every other print, and this one most
-// of all: it is the single site where a message nobody here wrote arrives, so
-// it is the last place that should be able to start a line of its own.
-const giveUp = (e) => { console.log(oneLine(`could not carry anything: ${sentenceOfError(e)}`)); process.exit(0); };
+// The floor under everything below: whatever gets this far is a printed line,
+// worded by `giveUpLineOf`, and a zero exit.
+const giveUp = (e) => { console.log(giveUpLineOf(e)); process.exit(0); };
 process.on("uncaughtException", giveUp);
 process.on("unhandledRejection", giveUp);
 
@@ -73,7 +71,7 @@ const dist = flag(argv, "dist") ?? join(root, "dist");
 // budget either: `--budget-ms 1` would make the step a no-op that exits 0.
 const origin = process.env[ORIGIN_VAR] ?? "";
 
-const { logLines } = await carryAssets({
+const result = await carryAssets({
   origin,
   buildDirectory: openBuildDirectoryOnDisk(dist),
   liveAnswerFor: fetchLiveAnswerOverHttp,
@@ -81,5 +79,5 @@ const { logLines } = await carryAssets({
   digestOf: sha256HexOf,
   dryRun,
 });
-for (const line of logLines) console.log(line);
+for (const line of carryLogLinesOf(result, { dryRun })) console.log(line);
 process.exit(0);

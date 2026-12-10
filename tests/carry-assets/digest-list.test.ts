@@ -1,16 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { digestListOf, readAssetDigests } from "../../scripts/carry-assets/carry.mjs";
+import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
-import { CSS, CSS_NAME, HEADER, JS, JS_NAME, sha256 } from "./deploy-fixtures.js";
+import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
+import { fixedClock } from "./carry-runs.js";
+import { CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, liveDeployAnswers, sha256 } from "./deploy-fixtures.js";
+import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
- * The digest list's format, as plain calls: the list a build writes and the
- * reading the next deploy holds it to. What the carry does with a list it
- * reads — what it carries, refuses and says — is the flow's, in the two
- * `carry-*.test.ts` files.
+ * The digest list's format, through the carry: the list a build publishes
+ * beside its page, and the reading the next deploy holds a live list to. What
+ * the carry does with a list it reads — what it carries, refuses and says —
+ * is the two `carry-*.test.ts` files'.
  */
+
+/**
+ * The list this build publishes: the carry run with no origin, which refuses
+ * to read a page but publishes the list first, whatever happens after.
+ */
+async function listPublishedBy(buildDirectory: BuildDirectory & Pick<BuildInMemory, "besidePage">): Promise<string | undefined> {
+  await carryAssets({ origin: "", buildDirectory, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+  return buildDirectory.besidePage.get(DIGESTS);
+}
+
+/** A build whose `_astro/` lists `files`, as they are, and writes its list in memory. */
+const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBuildDirectoryInMemory(), builtAssets: () => files });
+
+/**
+ * The carry from a live deploy of the CSS and the JS whose digest list is
+ * `list`, into an empty build: what it carried and which paths it asked for.
+ */
+async function carryAgainstList(list: string): Promise<{ carried: string[]; asked: string[] }> {
+  const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
+  answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: Buffer.from(list, "utf8") };
+  const live = liveSiteInMemory(answers);
+  try {
+    const record = await carryAssets({ origin: live.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+    return { carried: record.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked };
+  } finally { live.close(); }
+}
+
 describe("the digest list's format", () => {
-  it("lists the plain names without reading the bytes of a name it leaves out", () => {
+  it("lists the plain names without reading the bytes of a name it leaves out", async () => {
     // A file in `_astro/` whose name the list would refuse is left out, so its
     // bytes are never needed: one that cannot be read must not cost the next
     // deploy the whole list.
@@ -18,43 +48,46 @@ describe("the digest list's format", () => {
       name: "not plain.css",
       get bytes(): Buffer { throw new Error("EPERM: operation not permitted, open 'not plain.css'"); },
     };
-    const list = digestListOf([{ name: CSS_NAME, bytes: CSS }, unreadable], sha256HexOf);
-    expect(list.count).toBe(1);
-    expect(list.text).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n`);
+    expect(await listPublishedBy(buildListing([{ name: CSS_NAME, bytes: CSS }, unreadable])))
+      .toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n`);
   });
 
-  it("keeps only the plain names, sorted, so one line can never cost the next deploy the whole list", () => {
-    const list = digestListOf([
+  it("keeps only the plain names, sorted, so one line can never cost the next deploy the whole list", async () => {
+    const list = await listPublishedBy(buildListing([
       { name: JS_NAME, bytes: JS },
       { name: "..", bytes: CSS },
       { name: "with space.css", bytes: CSS },
       { name: CSS_NAME, bytes: CSS },
-    ], sha256HexOf);
-    expect(list.count).toBe(2);
-    expect(list.text).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
+    ]));
+    expect(list).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
   });
 
-  it("reads back the list a build writes", () => {
-    // The control for the refusals below: a whole list, as written, is read.
-    const listAsRead = readAssetDigests(digestListOf([{ name: CSS_NAME, bytes: CSS }, { name: JS_NAME, bytes: JS }], sha256HexOf).text);
-    expect(listAsRead.ok, JSON.stringify(listAsRead)).toBe(true);
-    expect(listAsRead.digests).toEqual(new Map([[CSS_NAME, sha256(CSS)], [JS_NAME, sha256(JS)]]));
+  it("reads back the list a build writes", async () => {
+    // The control for the refusals below: a whole list, as written, is read,
+    // and every name it attests to is carried.
+    const list = await listPublishedBy(openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
+    const run = await carryAgainstList(list ?? "");
+    expect(run.carried).toEqual([CSS_NAME, JS_NAME].sort());
   });
 
-  it("refuses a list whose first line is not the header, so an error page is never read as one", () => {
-    const body = `<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`;
-    expect(readAssetDigests(body)).toEqual({ ok: false, refused: "no-header" });
+  // Each refusal fails the list whole, so the run stops on it: not one asset
+  // is asked for.
+  const onlyPageAndList = ["/", `/${DIGESTS}`];
+
+  it("refuses a list whose first line is not the header, so an error page is never read as one", async () => {
+    const run = await carryAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`);
+    expect(run).toEqual({ carried: [], asked: onlyPageAndList });
   });
 
-  it("refuses the whole list over one line that is not a sha256 and a name", () => {
+  it("refuses the whole list over one line that is not a sha256 and a name", async () => {
     // Cut mid-line, as a truncated transfer leaves it: the run is refused
     // rather than shrunk.
-    const cut = `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS).slice(0, 20)}\n`;
-    expect(readAssetDigests(cut)).toEqual({ ok: false, refused: "not-a-digest-line", line: 3 });
+    const run = await carryAgainstList(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS).slice(0, 20)}\n`);
+    expect(run).toEqual({ carried: [], asked: onlyPageAndList });
   });
 
-  it("refuses a list that names one file twice", () => {
-    const twice = `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${CSS_NAME}\n`;
-    expect(readAssetDigests(twice)).toEqual({ ok: false, refused: "named-twice", name: CSS_NAME });
+  it("refuses a list that names one file twice", async () => {
+    const run = await carryAgainstList(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
+    expect(run).toEqual({ carried: [], asked: onlyPageAndList });
   });
 });
