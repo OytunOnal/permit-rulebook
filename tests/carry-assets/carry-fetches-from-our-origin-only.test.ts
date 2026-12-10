@@ -13,7 +13,7 @@ import { liveSiteInMemory } from "./live-site-in-memory.js";
  */
 
 /** The run's counted line, wherever the annotations after it leave it. */
-const summary = (out: string): string => out.split("\n").find((line) => line.includes("left behind")) ?? "";
+const findSummaryLine = (out: string): string => out.split("\n").find((line) => line.includes("left behind")) ?? "";
 
 /** The password a credential case hides in `CARRY_ORIGIN`. */
 const SECRET = "s3cr3tPW";
@@ -85,8 +85,8 @@ async function expectOursOnlyUnderOwnAstro(): Promise<void> {
     expect(run.status, run.out).toBe(0);
     // Never fetched, and never counted as built: the page, and nothing else.
     expect(live.asked, run.out).toEqual(["/"]);
-    expect(summary(run.out), run.out).toContain("0 already in this build");
-    expect(summary(run.out), run.out).toContain("1 left behind");
+    expect(findSummaryLine(run.out), run.out).toContain("0 already in this build");
+    expect(findSummaryLine(run.out), run.out).toContain("1 left behind");
     expect(annotationsOf(run.out), "the reader 404s on a URL and the run said nothing").toContain(real);
   } finally { live.close(); }
 }
@@ -203,13 +203,13 @@ async function expectSummaryNamesNoUnopenedHost(): Promise<void> {
   // parse, which is the bail that names the variable.
   const run = await flowRunInProcess("http://permitrulebook.com/x?to=a@evil.example", undefined);
   expect(run.status, run.out).toBe(0);
-  expect(summary(run.out), "the summary named a host this run never opened a socket on").not.toContain("evil.example");
-  expect(summary(run.out), "the summary named an origin no page was read from").not.toContain("permitrulebook.com");
+  expect(findSummaryLine(run.out), "the summary named a host this run never opened a socket on").not.toContain("evil.example");
+  expect(findSummaryLine(run.out), "the summary named an origin no page was read from").not.toContain("permitrulebook.com");
   const unparsed = await flowRunInProcess("//permitrulebook.com/x?to=a@evil.example", openBuildDirectoryInMemory());
   expect(unparsed.status, unparsed.out).toBe(0);
-  expect(summary(unparsed.out), "the summary showed a value that never parsed").not.toContain("evil.example");
-  expect(summary(unparsed.out), "the summary showed a value that never parsed").not.toContain("permitrulebook.com");
-  expect(summary(unparsed.out), "the summary says nothing about where it was pointed").toContain("CARRY_ORIGIN");
+  expect(findSummaryLine(unparsed.out), "the summary showed a value that never parsed").not.toContain("evil.example");
+  expect(findSummaryLine(unparsed.out), "the summary showed a value that never parsed").not.toContain("permitrulebook.com");
+  expect(findSummaryLine(unparsed.out), "the summary says nothing about where it was pointed").toContain("CARRY_ORIGIN");
 }
 
 async function expectOriginBlamedOnlyWhenWrong(): Promise<void> {
@@ -223,16 +223,16 @@ async function expectOriginBlamedOnlyWhenWrong(): Promise<void> {
   // handed.
   const run = await flowRunInProcess("https://permitrulebook.com/", undefined);
   expect(run.status, run.out).toBe(0);
-  expect(summary(run.out), "the origin was blamed for a missing build directory")
+  expect(findSummaryLine(run.out), "the origin was blamed for a missing build directory")
     .not.toContain("no page could be read from");
-  expect(summary(run.out), "the line does not say what was actually missing").toContain("build directory");
+  expect(findSummaryLine(run.out), "the line does not say what was actually missing").toContain("build directory");
   // And the two bails that ARE about the origin still say so, and still say
   // which of the two: unset is a variable nobody set, and the other is a
   // value that is set and is not somewhere a page can be read from.
   const unset = await flowRunInProcess("", openBuildDirectoryInMemory());
-  expect(summary(unset.out), unset.out).toContain("an unset CARRY_ORIGIN");
+  expect(findSummaryLine(unset.out), unset.out).toContain("an unset CARRY_ORIGIN");
   const unreadable = await flowRunInProcess("not a url", openBuildDirectoryInMemory());
-  expect(summary(unreadable.out), unreadable.out).toContain("no page could be read from");
+  expect(findSummaryLine(unreadable.out), unreadable.out).toContain("no page could be read from");
 }
 
 async function expectCheckedAddressRead(): Promise<void> {
