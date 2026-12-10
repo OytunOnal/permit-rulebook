@@ -27,8 +27,7 @@ function readAnswersOnTheSite(trafficCounter, siteOrigin) {
  * `siteOrigin` go on, and refuses any other, naming it among the walk's errors.
  *
  * The viewport is set through CDP's `Emulation.setDeviceMetricsOverride`,
- * because `--window-size` does not reach a `--dump-dom` render — the first cut
- * of the tap harness reported `innerWidth 500` while claiming 390.
+ * because `--window-size` does not reach the page's layout.
  * `BROWSER_CPU_SLOWDOWN` slows every tab.
  *
  * @param {object} walk The walk's options, as `walkSite` takes them, each left out at its default.
@@ -40,10 +39,17 @@ export async function openBrowser(walk, siteOrigin) {
   sweepStaleProfiles();
   const cpuSlowdown = readCpuSlowdown();
   const chrome = await launchChrome({ scrollbars });
-  const connection = await DevToolsConnection.open(chrome.devToolsUrl);
+  const closeBrowser = closeOnExit(() => closeChrome(chrome));
+  let connection;
+  try {
+    connection = await DevToolsConnection.open(chrome.devToolsUrl);
+  } catch (error) {
+    closeBrowser();
+    throw error;
+  }
   const close = closeOnExit(() => {
     connection.close();
-    closeChrome(chrome);
+    closeBrowser();
   });
   const walkLog = new WalkLog();
   // Before any tab: the connection hands a browser message to its listeners in
