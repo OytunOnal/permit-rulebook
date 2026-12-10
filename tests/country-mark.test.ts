@@ -19,7 +19,7 @@ const researcher = france.routes.find((r) => r.id === "fr-talent-chercheur")!;
 
 /**
  * Each country's line on the four-country verdict for a declared situation,
- * by the country's name: the s19 sentence where the line carries one, or null.
+ * by the country's name: the not-scored sentence where the line carries one, or null.
  */
 function tallyLinesFor(situation: string | undefined, data: Dataset = ds): Map<string, SaidLine | null> {
   const answers = { [DESTINATION_FIELD]: "all", ...(situation === undefined ? {} : { [SITUATION_FIELD]: situation }) };
@@ -36,24 +36,19 @@ const countryScreen = (situation: string): string =>
   });
 
 /**
- * s21 — the mark on the country, and on the four-country result.
- *
- * The same researcher on the "Any of these four" path answers research at
- * question 2 (nothing to mark — three destinations score it) and France at
- * question 3, and met "Nothing open on these answers" thirteen questions
- * later, France's line saying "5 not yet" (v1.1 gate critique, N1). The
- * derivation s19 built is keyed by the destination answer; question 3's
- * options ARE destination answers, so the same set answers for it the other
- * way round: the situation is declared, the option is the country.
+ * On the "Any of these four" path, question 3's options are destination
+ * answers, so question 2's mark, keyed by the destination answer, answers
+ * there the other way round: the situation is declared, the option is the
+ * country. The four-country result says it in that country's line.
  */
-describe("s21 — question 3 marks a country the declared situation cannot use", () => {
+describe("question 3 marks a country the declared situation cannot use", () => {
   it("the country question is the third on the four-country path, and its options are the destination answers", () => {
     expect(countryQuestion().field).toBe(SITUATION_COUNTRY_FIELD);
     const destinations = new Set(fieldOptions(ds, DESTINATION_FIELD).map((o) => o.value));
     for (const o of countryQuestion().options) expect(destinations.has(o.value), o.value).toBe(true);
   });
 
-  it("one derivation, keyed either way: the mark under a country option is the s19 mark for that country and the declared situation", () => {
+  it("one derivation, keyed either way: the mark under a country option is question 2's mark for that country and the declared situation", () => {
     expectOneDerivationKeyedEitherWay();
   });
 
@@ -61,7 +56,7 @@ describe("s21 — question 3 marks a country the declared situation cannot use",
     expectMarksExactlyWhereSituationsAskedSays();
   });
 
-  it("draws the s19 mark under France — same words, same link — and the option stays a button", () => {
+  it("draws question 2's mark under France — same words, same link — and the option stays a button", () => {
     const html = countryScreen("research");
     const marks = marksOn(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
@@ -121,7 +116,7 @@ function expectMarkAnnouncedByItsOptionAlone(): void {
   const button = html.match(/<button class="opt" data-value="fr"([^>]*)>/)![1]!;
   expect(button).toContain(` aria-describedby="${id}"`);
   expect(html.match(/aria-describedby/g)!.length).toBe(1);
-  // Question 2 for France, the same way (the s19 mark, announced too).
+  // Question 2 for France, the same way (its mark, announced too).
   const q2 = questionCardHtml({
     dataset: ds, question: remainingQuestions(ds, { [DESTINATION_FIELD]: "fr" }).find((q) => q.field === SITUATION_FIELD)!,
     answers: { [DESTINATION_FIELD]: "fr" }, asked: [DESTINATION_FIELD], editing: null, total: 12,
@@ -131,13 +126,13 @@ function expectMarkAnnouncedByItsOptionAlone(): void {
   expect(q2).toMatch(new RegExp(`<button class="opt" data-value="research"[^>]* aria-describedby="${q2id}"`));
 }
 
-describe("s21 — the four-country result says it in the country's line", () => {
-  it("France's line: the s19 headline, then the quoted route as the link", () => {
+describe("the four-country result says it in the country's line", () => {
+  it("France's line: the not-scored headline, then the quoted route as the link", () => {
     expectFranceLineSaysHeadlineThenLink();
   });
 
-  it("is the s19 sentence and the s19 words — one copy, in the copy module", () => {
-    expectTallyLineIsTheS19Sentence();
+  it("is the not-scored headline and the quoted clause — one copy, in the copy module", () => {
+    expectTallyLineIsTheNotScoredSentence();
   });
 
   it("only a country closed to the declared situation: the other three, the other answers and no answer leave the tally alone", () => {
@@ -166,7 +161,7 @@ describe("s21 — the four-country result says it in the country's line", () => 
   });
 });
 
-/** Checks France's line on the four-country verdict for research: the s19 headline, then the quoted route as an internal link. */
+/** Checks France's line on the four-country verdict for research: the not-scored headline, then the quoted route as an internal link. */
 function expectFranceLineSaysHeadlineThenLink(): void {
   const line = tallyLinesFor("research").get(france.name);
   expect(line).toBeTruthy();
@@ -180,8 +175,8 @@ function expectFranceLineSaysHeadlineThenLink(): void {
   expect(line!.html).not.toMatch(/class="[^"]*\bout\b/);
 }
 
-/** Checks the tally line is the s19 headline and clause, from the copy module. */
-function expectTallyLineIsTheS19Sentence(): void {
+/** Checks the tally line is the not-scored headline and the quoted clause, from the copy module. */
+function expectTallyLineIsTheNotScoredSentence(): void {
   expect(unscoredTallyLine("France", "a research hosting agreement", "Talent — researcher (chercheur)")).toBe(
     `${unscoredHeadline("France", "a research hosting agreement").replace(/\.$/, "")} — Talent — researcher (chercheur) ${IS_QUOTED_NOT_CHECKED}.`,
   );
