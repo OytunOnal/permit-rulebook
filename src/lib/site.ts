@@ -77,6 +77,11 @@ export const STATUS_PATH = "/status";
 /** The page a wrong address lands on. */
 export const NOT_FOUND_PATH = "/404";
 
+/** The full dataset, as the site serves it. */
+export const DATASET_JSON_PATH = "/dataset.json";
+/** The country vocabulary the passport question is built from. */
+export const COUNTRIES_JSON_PATH = "/countries.json";
+
 /** The page that holds the feedback door: the header's word, the footer's row
  * and the results line all lead here (s13). */
 export const FEEDBACK_PATH = "/feedback";

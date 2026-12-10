@@ -21,7 +21,8 @@ import {
 import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
 import { readOn } from "./copy/quotes.js";
 import {
-  DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url, watchState,
+  COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url,
+  watchState,
 } from "./site.js";
 import {
   reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
@@ -51,11 +52,6 @@ export interface DataPage {
   description: string;
   html: string;
 }
-
-/** The full dataset, as the site serves it. */
-export const DATASET_JSON_PATH = "/dataset.json";
-/** The country vocabulary the passport question is built from. */
-export const COUNTRIES_JSON_PATH = "/countries.json";
 
 /** What the data page's sections draw from: the dataset and its reckoned facts. */
 interface DataPageContext {
