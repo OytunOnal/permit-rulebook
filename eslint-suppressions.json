@@ -193,7 +193,7 @@
   },
   "tests/card-provenance.test.ts": {
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     },
     "roadkeeper/named-condition": {
       "count": 1
