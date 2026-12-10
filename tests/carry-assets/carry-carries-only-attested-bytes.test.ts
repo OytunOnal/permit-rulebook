@@ -35,13 +35,13 @@ describe(ATTESTED, () => {
     // Even when the live site has no deploy at all: the list is for the next
     // deploy, whatever this one finds.
     const live = liveSiteInMemory({});
-    const out = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
+    const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {
-      const result = await carryAssets({ origin: live.url, buildDirectory: out, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+      const result = await carryAssets({ origin: live.url, buildDirectory: build, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       // The publish comes back as data, the count of names the list holds.
       expect(result.digestList).toEqual({ status: "published", count: 2 });
     } finally { live.close(); }
-    expect(out.besidePage.get(DIGESTS)).toBe(
+    expect(build.besidePage.get(DIGESTS)).toBe(
       `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`,
     );
   });
@@ -141,11 +141,11 @@ describe(ATTESTED, () => {
       body: Buffer.from(`${HEADER}\n${sha256(CSS)}  ..\n${sha256(CSS)}  ${CSS_NAME}\n`, "utf8"),
     };
     const live = liveSiteInMemory(answers);
-    const out = openBuildDirectoryInMemory();
+    const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, out);
+      const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
-      expect(out.assetNames()).toEqual([]);
+      expect(build.assetNames()).toEqual([]);
       // The list failed to parse, so not one asset was asked for.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
       // On the line the list's own reader refused, and not on the clock. See
