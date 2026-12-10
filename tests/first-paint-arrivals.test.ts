@@ -38,54 +38,15 @@ import {
  * write or repeats it, and only node identity tells the two apart (Spec and
  * Standards reviews, 2026-09-15).
  *
- * Measured 2026-09-15 on the build this file gates, module 700 ms late. Before
- * is master at 390x844; after is all three screens.
- *
- *   arrival                  before   390x844        390x1400       1280x900
- *   / cold, no record         0.110   0      +0px    0      +0px    0      +0px
- *   /?country=fr              0.280   0.005  +205px  0.052  +205px  0.009  +105px
- *   / saved record            0.156   0      -2px    0.001  -2px    0.005  -45px
- *   /?route=de-blue-card-…    0.305   0.006  +246px  0.062  +246px  0.009  +105px
- *   / finished record         0.579   0    +4786px  0    +4786px  0    +3454px
- *
- * Every residual is one thing and it is the only one this slice could not
- * remove: the screen a returning or arriving reader gets is a different screen
- * — a different question, and a line saying what the arrival did — and it is
- * not the height of the one the build painted. What moved the page ABOVE the
- * box (the masthead's promise, 0.082 of the record arrival's 0.156) and what
- * folded the ledger away after the fact (0.008 of the cold page) are both
- * decided in <head> now, before anything is painted, and read as zero.
- *
- * The finished-record row is s22's, measured 2026-09-16 with a record the
- * product writes today (the seed until then replayed as a half record, and
- * this file measured a question screen under a verdict's name — v1.1 gate
- * critique, N2: 0.65 / 0.76 / 0.56 in the field's own measurement, 0.579 /
- * 0.719 / 0.464 here). It is the one arrival where the box does not hold: the
- * routes carry the footer thousands of pixels in the frame the verdict is
- * drawn, so the frame's distance fraction is 1 and ANY element visible above
- * the routes that moves at all is charged its whole area — a 5 px change in
- * the masthead's height measured 0.446 on its own. And the verdict's masthead
- * has no shape a stylesheet could reserve: one to three headline lines and
- * two to five of subline, by what the rules said. So for that reader nothing
- * the build painted is shown but the frame — the header, the tagline and the
- * line — and the page appears where it stays. s22 covered the rest in place
- * and the covers kept their room, so the line sat centred in a hidden box a
- * thousand pixels under the eyebrow; since s31 the covered things take no
- * room and the line stands under the eyebrow, where the headline lands.
- * Re-measured 2026-09-18 with this file's method, before and after, at
- * 390x844 / 390x1400 / 1280x900: 0 / 0 / 0 both ways, no shift source at
- * all; the line at 130–154 under an eyebrow at 107–122 (was 445–800).
- *
- * And what the reader MEETS in that box, read at the same moment, at 390x844:
- * the box is 355 px on the four question arrivals, because the stand-in
- * covers question one rather than replacing it; the verdict reader's box
- * takes no room, and their line is in the masthead.
- *
- *   / cold, no record        question one — "Where are you looking to go?"
- *   /?country=fr             "Setting up your questions."
- *   / saved record           "Your answers are on this device — bringing them back."
- *   /?route=de-blue-card-…   "Setting up your questions."
- *   / finished record        "Your answers are on this device — bringing them back." (under the eyebrow)
+ * The reader who comes back to a finished record is the one arrival a held
+ * box cannot keep still: the routes carry the footer thousands of pixels in
+ * the frame the verdict is drawn, so the frame's distance fraction is 1 and
+ * any element visible above the routes that moves at all is charged its
+ * whole area. And the verdict's masthead has no shape a stylesheet could
+ * reserve: one to three headline lines and two to five of subline, by what
+ * the rules said. So for that reader nothing the build painted is shown but
+ * the frame — the header, the tagline and the line under the eyebrow — and
+ * the page appears where it stays.
  */
 // The dataset as the interview reads it, to replay a seeded record the way the module does.
 const DATASET = rawDataset as unknown as Dataset;
