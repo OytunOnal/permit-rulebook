@@ -6,6 +6,7 @@ import {
 } from "./card/cards.js";
 import type { ReckonedComparison, StepPlace, VerdictGroup } from "../reckon/reckon-verdict.js";
 import { findRouteStanding, findStep, listGroups } from "./find-route-standing.js";
+import { byUniqueKey, ownValueOrThrow } from "../lib/by-key.js";
 
 /** A step as the steps group offers it: its title, and its card's markup. */
 export interface StepCard {
@@ -82,17 +83,6 @@ function drawGroup(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]): Gr
   }
 }
 
-/** Drawn cards by id; an id the layout places twice is refused with the
- * message `placedTwice` writes for it. */
-function cardsById<T>(entries: DrawnEntry<T>[], placedTwice: (id: string) => string): Record<string, T> {
-  const byId: Record<string, T> = {};
-  for (const [id, drawn] of entries) {
-    if (Object.hasOwn(byId, id)) throw new Error(placedTwice(id));
-    byId[id] = drawn;
-  }
-  return byId;
-}
-
 /**
  * Every card the layout places, drawn in the order the screen lists them, so
  * a screen explains an abbreviation on its first use (human, 2026-09-08). On
@@ -108,23 +98,19 @@ export function drawnCardsOf(screen: VerdictScreen, compared: ReckonedComparison
   const chip = layout.kind === "one-country" ? "country" : "none";
   const drawn = listGroups(layout).map((g) => drawGroup(at, g, chip));
   return {
-    routes: cardsById(drawn.flatMap((g) => g.routes), (id) => `the layout places ${id} twice`),
-    steps: cardsById(drawn.flatMap((g) => g.steps), (id) => `the layout places the step ${id} twice`),
+    routes: byUniqueKey(drawn.flatMap((g) => g.routes), (id) => `the layout places ${id} twice`),
+    steps: byUniqueKey(drawn.flatMap((g) => g.steps), (id) => `the layout places the step ${id} twice`),
   };
 }
 
 /** A route's drawn markup, by its id; one the verdict did not draw is refused. */
-export function drawnRouteHtml(cards: DrawnCards, id: string): string {
-  if (!Object.hasOwn(cards.routes, id)) throw new Error(`no card is drawn for ${id}`);
-  return cards.routes[id]!;
-}
+export const drawnRouteHtml = (cards: DrawnCards, id: string): string =>
+  ownValueOrThrow(cards.routes, id, `no card is drawn for ${id}`);
 
 /** The drawn markup of each route, by id, in the order given, joined. */
 export const drawnRoutesHtml = (cards: DrawnCards, routes: string[]): string =>
   routes.map((id) => drawnRouteHtml(cards, id)).join("");
 
 /** A step's drawn card, by its id; one the verdict did not draw is refused. */
-export function drawnStepCard(cards: DrawnCards, id: string): StepCard {
-  if (!Object.hasOwn(cards.steps, id)) throw new Error(`no step card is drawn for ${id}`);
-  return cards.steps[id]!;
-}
+export const drawnStepCard = (cards: DrawnCards, id: string): StepCard =>
+  ownValueOrThrow(cards.steps, id, `no step card is drawn for ${id}`);
