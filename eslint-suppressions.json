@@ -348,14 +348,6 @@
       "count": 1
     }
   },
-  "tests/card-provenance.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
   "tests/s7.test.ts": {
     "max-lines-per-function": {
       "count": 1
