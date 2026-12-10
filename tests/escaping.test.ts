@@ -63,8 +63,8 @@ const SAFE_HELPERS = ["escapeAttribute", "escXml"];
  * quote produces: nothing in a value may open a tag. */
 function expectNoBrokenAttribute(pages: ReaderPage[]): void {
   for (const { where, html } of pages)
-    for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
-      expect(attr[1], `${where}: ${attr[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
+    for (const attribute of html.matchAll(/(?:href|src|content|title|value|aria-label)="([^"]*)"/g))
+      expect(attribute[1], `${where}: ${attribute[0].slice(0, 80)}`).not.toMatch(/<[a-zA-Z/]/);
 }
 
 describe("nothing reaches an attribute unescaped", () => {
@@ -97,14 +97,14 @@ describe("nothing reaches an attribute unescaped", () => {
   it("a hostile value survives a rendered page without escaping the attribute", () => {
     // The dataset with a quotation mark in the places a page puts in an
     // attribute: the route's name, and the URL a link points at.
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     const country = wrecked.countries[0]!;
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
     const html = routePage(wrecked, routeAddresses(wrecked)[0]!).html;
-    for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label|datetime)="([^"]*)"/g))
-      expect(attr[1], attr[0]).not.toContain("<");
+    for (const attribute of html.matchAll(/(?:href|src|content|title|value|aria-label|datetime)="([^"]*)"/g))
+      expect(attribute[1], attribute[0]).not.toContain("<");
     expect(html).not.toContain('href="https://example.org/a"b"');
     expect(html).toContain("&quot;");
   });
@@ -151,7 +151,7 @@ function askedForLineOf(seen: Dataset): string {
 
 describe("nothing from the dataset reaches the asked-for line's or the set-aside line's markup", () => {
   it("a route's name and a country's name with a tag in them are drawn as text in the asked-for line", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     const germany = wrecked.countries.find((c) => c.code === "DE")!;
     germany.name = TAG;
     germany.routes.find((r) => r.id === "de-chancenkarte")!.name = TAG;
@@ -163,7 +163,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
   });
 
   it("a field's short label with a tag in it is drawn as text in the set-aside line", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     wrecked.fields.find((f) => f.id === "fr_degree")!.short_label = TAG;
     const html = setAsideHtml(wrecked, ["fr_degree"]);
     expect(html, "no set-aside line drawn").toContain('data-set-aside="fr_degree"');
@@ -179,7 +179,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
  * the fields' subjects, the arranged line the arranged answers.
  */
 function wreckedForTheVerdict(): Dataset {
-  const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const wrecked = structuredClone(ds);
   for (const country of wrecked.countries) {
     country.name = `${country.name} ${TAG}`;
     for (const route of country.routes) route.name = `${route.name} ${TAG}`;
@@ -213,13 +213,13 @@ const BERLIN_JOB_OFFER: Profile = {
 /** Everything a verdict paints from these answers: its masthead and its body. */
 const paintedOf = (seen: Dataset, answers: Profile): string => {
   const verdict = verdictOf(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
-  const m = verdict.action.masthead;
-  return [m.headline, m.sublineHtml ?? escapeHtml(m.subline), verdictHtml(verdict)].join("");
+  const masthead = verdict.action.masthead;
+  return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), verdictHtml(verdict)].join("");
 };
 
 describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
-  const lineOf = (html: string, cls: string): string =>
-    [...html.matchAll(new RegExp(`<p class="${cls}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
+  const lineOf = (html: string, className: string): string =>
+    [...html.matchAll(new RegExp(`<p class="${className}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
 
   it("the job offer line draws the offer and the fields it names as text", () => {
     const html = paintedOf(wreckedForTheVerdict(), EXPLORER);
@@ -303,7 +303,7 @@ const figureOn = (seen: Dataset, field: string): string => shortLabelOf(seen, fi
 
 describe("nothing from the dataset reaches the social card's markup (#25)", () => {
   it("a country's name with a tag in it is drawn as text", () => {
-    const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const wrecked = structuredClone(ds);
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
     const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, watchState), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,
