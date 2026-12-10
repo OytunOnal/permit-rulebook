@@ -32,86 +32,113 @@ const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.u
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads", noBuild);
+const blockText = datasetLd(dataset, DATA_PATH);
+const block = JSON.parse(blockText) as Record<string, unknown>;
+
+/** Checks the block names, describes, licenses and offers the dataset. */
+function expectWhatADatasetIndexRequires(): void {
+  expect(String(block.name).length).toBeGreaterThan(20);
+  // Google asks for 50 characters or more; a description shorter than that
+  // is a title wearing a description's name.
+  expect(String(block.description).length).toBeGreaterThan(50);
+  expect(block.license).toBe("https://creativecommons.org/licenses/by/4.0/");
+  expect(block.isAccessibleForFree).toBe(true);
+  expect(Array.isArray(block.distribution)).toBe(true);
+}
+
+/** Checks every download the block offers is a JSON file the build emits. */
+function expectOnlyBuiltDownloads(): void {
+  const distributions = block.distribution as { contentUrl: string; encodingFormat: string }[];
+  expect(distributions.length).toBeGreaterThan(0);
+  for (const distribution of distributions) {
+    expect(distribution.encodingFormat).toBe("application/json");
+    const path = new URL(distribution.contentUrl).pathname;
+    expect(existsSync(root(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
+    JSON.parse(readFileSync(root(`dist${path}`), "utf8")); // and it is JSON
+  }
+}
+
+/**
+ * The promise a crawler carries is the page's own: both sentences that say
+ * how soon a flag is read compose that time from one constant, so neither
+ * can move without the other (#62; Standards review of #64). The time is the
+ * data repository's clock's, and is pinned with its source.
+ */
+function expectThePagesFlagPromise(): void {
+  expect(String(block.description)).toContain(FLAG_READ_WITHIN);
+  expect(FRESHNESS_HUMAN_HAND).toContain(FLAG_READ_WITHIN);
+  // permit-rulebook-data, src/watch/overdue.ts: OVERDUE_AFTER_DAYS = 2.
+  expect(FLAG_READ_WITHIN).toBe("within two days");
+}
+
+/**
+ * The coverage is the dataset's countries, each typed `Place` and not
+ * `Country`. `Country` is the more precise schema.org type and a `Place` by
+ * inheritance — and Google's Dataset parser drops it: `spatialCoverage` is
+ * read as Text or as `{"@type": "Place"}` and nothing else, and every day
+ * since 2026-09-11 Search Console reported the field as an invalid object
+ * type (export of 2026-09-16, site #11). A type the only reader discards
+ * carries the only geographic fact this block has, so the block says `Place`
+ * and keeps the name as a name (s18).
+ */
+function expectTheCountriesAsPlaces(): void {
+  const places = block.spatialCoverage as { "@type": string; name: string }[];
+  expect(places).toEqual(dataset.countries.map((country) => ({ "@type": "Place", name: country.name })));
+  for (const place of places) expect(place["@type"], `${place.name} is typed ${place["@type"]}`).not.toBe("Country");
+}
+
+/** Checks the drawn data page carries the block, and that it parses. */
+function expectTheBlockInTheDataPage(): void {
+  const html = dataPage(dataset, PINNED_WATCH_STATE).html;
+  const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  expect(script, "the data page carries no Dataset block").not.toBeNull();
+  JSON.parse(script![1]!);
+}
+
+/** Checks the home, a country and a route page carry no structured data block. */
+function expectNoBlockOffTheDataPage(): void {
+  const pages = {
+    "/": drawnHomeDocument(PINNED_WATCH_STATE),
+    "/germany": countryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
+    "/germany/eu-blue-card-general": routePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+  };
+  for (const [page, html] of Object.entries(pages))
+    expect(html, page).not.toContain("application/ld+json");
+}
 
 describe("the data page's Dataset block", () => {
-  const raw = datasetLd(dataset,DATA_PATH);
-  const ld = JSON.parse(raw) as Record<string, unknown>;
-
   it("is valid JSON that cannot close its own script element", () => {
-    expect(raw).not.toContain("<");
-    expect(ld["@context"]).toBe("https://schema.org");
-    expect(ld["@type"]).toBe("Dataset");
+    expect(blockText).not.toContain("<");
+    expect(block["@context"]).toBe("https://schema.org");
+    expect(block["@type"]).toBe("Dataset");
   });
 
   it("carries what a dataset index requires: a name, a description, a licence and a download", () => {
-    expect(String(ld.name).length).toBeGreaterThan(20);
-    // Google asks for 50 characters or more; a description shorter than that
-    // is a title wearing a description's name.
-    expect(String(ld.description).length).toBeGreaterThan(50);
-    expect(ld.license).toBe("https://creativecommons.org/licenses/by/4.0/");
-    expect(ld.isAccessibleForFree).toBe(true);
-    expect(Array.isArray(ld.distribution)).toBe(true);
+    expectWhatADatasetIndexRequires();
   });
 
   it.skipIf(noBuild !== null)("promises no download the build does not emit", () => {
-    const distributions = ld.distribution as { contentUrl: string; encodingFormat: string }[];
-    expect(distributions.length).toBeGreaterThan(0);
-    for (const distribution of distributions) {
-      expect(distribution.encodingFormat).toBe("application/json");
-      const path = new URL(distribution.contentUrl).pathname;
-      expect(existsSync(root(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
-      JSON.parse(readFileSync(root(`dist${path}`), "utf8")); // and it is JSON
-    }
+    expectOnlyBuiltDownloads();
   });
 
-  /**
-   * The promise a crawler carries is the page's own: both sentences that say
-   * how soon a flag is read compose that time from one constant, so neither
-   * can move without the other (#62; Standards review of #64). The time is the
-   * data repository's clock's, and is pinned with its source.
-   */
   it("carries the page's own promise of how soon a flag is read", () => {
-    expect(String(ld.description)).toContain(FLAG_READ_WITHIN);
-    expect(FRESHNESS_HUMAN_HAND).toContain(FLAG_READ_WITHIN);
-    // permit-rulebook-data, src/watch/overdue.ts: OVERDUE_AFTER_DAYS = 2.
-    expect(FLAG_READ_WITHIN).toBe("within two days");
+    expectThePagesFlagPromise();
   });
 
   it("states the same day and the same version as the page", () => {
-    expect(ld.dateModified).toBe(reckonDatasetFacts(dataset,watchState).readRange.newest);
-    expect(ld.version).toBe(dataset.dataset_version);
+    expect(block.dateModified).toBe(reckonDatasetFacts(dataset, watchState).readRange.newest);
+    expect(block.version).toBe(dataset.dataset_version);
   });
 
-  /**
-   * The coverage is the dataset's countries, each typed `Place` and not
-   * `Country`. `Country` is the more precise schema.org type and a `Place` by
-   * inheritance — and Google's Dataset parser drops it: `spatialCoverage` is
-   * read as Text or as `{"@type": "Place"}` and nothing else, and every day
-   * since 2026-09-11 Search Console reported the field as an invalid object
-   * type (export of 2026-09-16, site #11). A type the only reader discards
-   * carries the only geographic fact this block has, so the block says `Place`
-   * and keeps the name as a name (s18).
-   */
   it("covers the same countries as the page, each a Place — the type Google's parser reads", () => {
-    const places = ld.spatialCoverage as { "@type": string; name: string }[];
-    expect(places).toEqual(dataset.countries.map((country) => ({ "@type": "Place", name: country.name })));
-    for (const place of places) expect(place["@type"], `${place.name} is typed ${place["@type"]}`).not.toBe("Country");
+    expectTheCountriesAsPlaces();
   });
 
   it("is in the data page, as JSON", () => {
-    const html = dataPage(dataset,PINNED_WATCH_STATE).html;
-    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(block, "the data page carries no Dataset block").not.toBeNull();
-    JSON.parse(block![1]!);
+    expectTheBlockInTheDataPage();
   });
 
   it("is on the data page and nowhere else", () => {
-    const pages = {
-      "/": drawnHomeDocument(PINNED_WATCH_STATE),
-      "/germany": countryPages(dataset,PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
-      "/germany/eu-blue-card-general": routePages(dataset,PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
-    };
-    for (const [page, html] of Object.entries(pages))
-      expect(html, page).not.toContain("application/ld+json");
+    expectNoBlockOffTheDataPage();
   });
 });
