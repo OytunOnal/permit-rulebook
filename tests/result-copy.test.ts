@@ -82,10 +82,10 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
     if (layout.kind !== "countries") throw new Error("the explorer of all four drew no country sections");
     for (const section of layout.sections) {
       const steps = section.groups.find((g) => g.kind === "steps");
-      const hint = steps?.kind === "steps" && steps.hint;
+      const drawsSeekHint = steps?.kind === "steps" && steps.drawsSeekHint;
       const seeks = evaluate(ds, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"
         && r.country === section.country);
-      if (!steps || !seeks) expect(hint, section.country).toBe(false);
+      if (!steps || !seeks) expect(drawsSeekHint, section.country).toBe(false);
     }
     expect(hintsIn(verdictFor(PRIYA_EXPLORING_ALL))).toBe("");
   });

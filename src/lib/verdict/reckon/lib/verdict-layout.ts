@@ -40,10 +40,11 @@ export type Fold =
     /** The path answers the folded rows ask for, arranged ones included, in
      * the order the rows first ask them. */
     pathAnswers: AnswerRef[];
-    /** Whether the steps, the job offer line or the arranged line stands above,
-     * for the summary to point at. */
-    pointsUp: boolean;
-    open: boolean;
+    /** Whether the summary points at the steps above: where the steps, the job
+     * offer line or the arranged line stands above the fold. */
+    pointsAtStepsAbove: boolean;
+    /** Whether the fold is drawn open before the reader opens it. */
+    opensByItself: boolean;
     routes: string[];
   }
   | { kind: "elsewhere"; country: string; routes: string[] };
@@ -94,7 +95,7 @@ export interface StepPlace {
  */
 export type VerdictGroup =
   | { kind: RouteGroupKind; routes: string[] }
-  | { kind: "steps"; jobOfferLine: JobOfferLine | null; steps: StepPlace[]; hint: boolean }
+  | { kind: "steps"; jobOfferLine: JobOfferLine | null; steps: StepPlace[]; drawsSeekHint: boolean }
   | ({ kind: "arranged" } & ArrangedLine)
   | {
     kind: "not-yet";
@@ -133,7 +134,7 @@ export interface Tally extends Strip {
 /** One country's section on the several-country layout, by the country's code. */
 export interface CountrySection {
   country: string;
-  open: boolean;
+  isOpen: boolean;
   tally: Tally;
   groups: VerdictGroup[];
 }
@@ -244,7 +245,7 @@ interface FirstScreenLines {
 export type ComparedLayout = FirstScreenLines & (
   | {
     kind: "one-country"; country: string; strip: Strip; headline: HeadlineLayout; groups: VerdictGroup[];
-    standings: RouteStandings;
+    routeStandings: RouteStandings;
     /** The count of Leverage steps the Steps line names, its link going to
      * `country`'s steps; null where none is drawn: no step, or the headline
      * already names one (ruling 9 on #362). */
@@ -257,7 +258,7 @@ export type ComparedLayout = FirstScreenLines & (
      * order. */
     lead: string | null;
     sections: CountrySection[];
-    standings: RouteStandings;
+    routeStandings: RouteStandings;
     /** The Steps line's countries, in screen order: one holding per country
      * whose steps group offers a Leverage step; none where no country does,
      * or the headline already names a step (ruling 9 on #362). */

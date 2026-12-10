@@ -94,7 +94,7 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
     case "steps": {
       const line = group.jobOfferLine ? jobOfferLineHtml(screen.dataset, group.jobOfferLine) : "";
       const steps = group.steps.map((s) => drawnStepCard(cards, s.id).html).join("");
-      return additions.stepsHeading + line + steps + (group.hint ? SEEK_HINT_HTML : "");
+      return additions.stepsHeading + line + steps + (group.drawsSeekHint ? SEEK_HINT_HTML : "");
     }
     case "open":
       return headedGroupHtml(GROUP_HEADINGS.open, (additions.drawsChoiceLine ? CHOICE_LINE_HTML : "") + drawnRoutesHtml(cards, group.routes), group.routes.length);
@@ -161,15 +161,15 @@ const stepsHeadingHtml = (country: string, words: string): string =>
   `<h2 class="ghead unlockh" id="${escapeAttribute(stepsAnchorOf(country))}">${words}</h2>`;
 
 function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): string {
-  const said = section.tally.mark !== null;
+  const hasWrittenState = section.tally.mark !== null;
   const name = countryOf(drawing.screen.dataset, section.country).name;
   // A section's open group never carries the Choice line: on this result it
   // stands once, above the sections.
   const additions: SectionAdditions = {
     stepsHeading: stepsHeadingHtml(section.country, `<b>${escapeHtml(STEPS_HERE_HEADING)}</b>`), drawsChoiceLine: false,
   };
-  return `<details class="country-sec"${section.open ? " open" : ""}>
-            <summary${said ? ` class="said"` : ""}><span class="cname">${escapeHtml(name)}</span> <span class="tally${said ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
+  return `<details class="country-sec"${section.isOpen ? " open" : ""}>
+            <summary${hasWrittenState ? ` class="said"` : ""}><span class="cname">${escapeHtml(name)}</span> <span class="tally${hasWrittenState ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
             <div class="cbody">${groupsHtml(drawing, section.groups, additions)}</div>
           </details>`;
 }

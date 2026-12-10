@@ -66,7 +66,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   expect(layout.strip).toMatchObject({ open: 0, withinReach: 0, notYet: 23 });
   // France's section leads, open; the others follow in dataset order, collapsed as before.
   const sections = sectionsOf(WALKED_TO_NOTHING_OPEN);
-  expect(sections.map((s) => [s.name, s.open])).toEqual([
+  expect(sections.map((s) => [s.name, s.isOpen])).toEqual([
     ["France", true], ["Germany", false], ["Spain", false], ["Netherlands", false],
   ]);
   const [fr, germany] = sections;
@@ -116,20 +116,20 @@ function expectOtherFourCountryResults(): void {
   // a route open on it (critique #4). France and the Netherlands open on
   // their job offer lines (ruling 6 of #187).
   expect(verdictFor(explorer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
-  expect(sectionsOf(explorer).map((s) => [s.name, s.open])).toEqual([
+  expect(sectionsOf(explorer).map((s) => [s.name, s.isOpen])).toEqual([
     ["Germany", true], ["France", true], ["Spain", true], ["Netherlands", true],
   ]);
   expect(sectionsOf(explorer).every((s) => linkIn(s) === null)).toBe(true);
   // The offer in Germany: the same headline, Germany first, open on its arranged line.
   expect(verdictFor(readerWithJobOffer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
-  expect(sectionsOf(readerWithJobOffer).map((s) => [s.name, s.open])).toEqual([
+  expect(sectionsOf(readerWithJobOffer).map((s) => [s.name, s.isOpen])).toEqual([
     ["Germany", true], ["France", false], ["Spain", false], ["Netherlands", false],
   ]);
   expect(sectionsOf(readerWithJobOffer).every((s) => linkIn(s) === null)).toBe(true);
   // France leads, open, with its sentence; Germany, second, is open on its steps.
   expect(verdictFor(researcher).action.masthead.announced).toBe("No route we check in France takes a research hosting agreement.");
   const [france, germany] = sectionsOf(researcher);
-  expect(sectionsOf(researcher).map((s) => [s.name, s.open])).toEqual([
+  expect(sectionsOf(researcher).map((s) => [s.name, s.isOpen])).toEqual([
     ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
   ]);
   expect(linkIn(france!)).toEqual({ text: "Talent — researcher (chercheur)", href: url("/france/talent-researcher") });
@@ -153,7 +153,7 @@ describe("s26 — the results the walks end on, from the verdict", () => {
     expect(m.announced + m.subline).not.toContain("No route we check");
     expect(m.sublineHtml).toBeUndefined();
     const sections = sectionsOf(WALKED_TO_A_GERMAN_ROUTE);
-    expect(sections.map((s) => [s.name, s.open])).toEqual([
+    expect(sections.map((s) => [s.name, s.isOpen])).toEqual([
       ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
     ]);
     expect(sections[0]!.said!.text).toBe(

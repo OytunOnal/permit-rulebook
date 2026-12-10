@@ -50,11 +50,11 @@ function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
  * more (one "needs a job offer" row per country was information, sixteen
  * were noise — critique #5); rows placed in another country fold last. The
  * items are listed in the order they are drawn, so the first row to use an
- * abbreviation explains it. `standingAbove` counts what the section draws
+ * abbreviation explains it. `stepsAndLinesAbove` counts what the section draws
  * above the group for the fold to point at: its steps, its job offer line and
  * its arranged line.
  */
-export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResult[], standingAbove: number): VerdictGroup | null {
+export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResult[], stepsAndLinesAbove: number): VerdictGroup | null {
   if (!rows.length) return null;
   const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];
   for (const routeResult of rows) {
@@ -69,8 +69,11 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
     // Open when it is the only thing on screen: a collapsed group was the
     // whole result for the emptiest profile, and every quote and read date
     // the product exists to show was folded away inside it (F7).
-    const alone = individual.length === 0 && elsewhere.length === 0 && standingAbove === 0;
-    items.push({ kind: "needs-path-answers", pathAnswers, pointsUp: standingAbove > 0, open: alone, routes: routeIdsOf(gated) });
+    const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
+    items.push({
+      kind: "needs-path-answers", pathAnswers, pointsAtStepsAbove: stepsAndLinesAbove > 0,
+      opensByItself: isAloneOnScreen, routes: routeIdsOf(gated),
+    });
   }
   items.push(...elsewhereItems(elsewhere));
   return { kind: "not-yet", items, count: rows.length };
