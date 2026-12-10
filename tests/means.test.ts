@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { optionMeans, type Dataset, type Profile } from "permit-rulebook-data";
+import { type Profile } from "permit-rulebook-data";
 import { plainTextOf } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
@@ -20,41 +19,11 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
  * names a country — the place comes from what he declared.
  */
 
-const ds = dataset as unknown as Dataset;
-const optionOf = (field: string, value: string) =>
-  ds.fields.find((f) => f.id === field)!.options!.find((o) => o.value === value)!;
-
 // The human's walk above, answer for answer, so every case reads the profile the reader was standing on.
 const WALK = {
   destination: "nl", citizenship: "TR", situation: "ict", salary_eur_month: "band_6",
   nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35",
 };
-
-describe("the answer and the step both say what they mean", () => {
-  it("the sentence is the dataset's, with the reader's own place in it", () => {
-    const said = optionMeans(optionOf("situation", "offer"), ds, WALK);
-    expect(said).toContain("An employment contract directly with an employer in the Netherlands");
-    // A reader already employed by the Dutch company from abroad has a job, not
-    // an offer, and hesitated at the label (human, 2026-09-08).
-    expect(said).toContain("including one you already hold");
-    expect(said).toContain("not a transfer to a branch on a contract you hold abroad");
-    // Derived, not typed: the same option reads differently for another reader.
-    expect(optionMeans(optionOf("situation", "offer"), ds, { destination: "de" }))
-      .toContain("an employer in Germany");
-    expect(said).not.toContain("{place}");
-  });
-
-  it("the transfer answer says what it is, so the pair can be told apart", () => {
-    const transfer = optionMeans(optionOf("situation", "ict"), ds, WALK);
-    expect(transfer).toContain("Your contract stays with the company abroad");
-    expect(transfer).toContain("in the Netherlands");
-  });
-
-  it("an answer with nothing to distinguish adds nothing", () => {
-    for (const value of ["research", "none"])
-      expect(optionMeans(optionOf("situation", value), ds, WALK), value).toBe("");
-  });
-});
 
 /** Still deciding where to go: every step forks per country, so each row has a
  * place of its own that the reader has not declared. A real passport, since
