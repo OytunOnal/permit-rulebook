@@ -26,8 +26,14 @@ import { join, relative, sep } from "node:path";
 import { childEnv } from "./child-env.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "./site-paths.mjs";
 
+// The subpath the site is built under: any path but the root, so a link that escapes it shows.
 const BASE = "/sub";
+// The address the build is told it lives at, a host of no one's under BASE, as GitHub Pages serves a project repository.
 const SITE = `https://example.org${BASE}/`;
+// The fewest pages a whole build holds: it emits 38 today, so a few pages retired pass and a build cut short fails.
+const MIN_PAGES = 25;
+// The fewest JSON endpoints a whole build holds: it emits 32 today, so a few endpoints retired pass and a build cut short fails.
+const MIN_ENDPOINTS = 23;
 
 const listEmittedFiles = (dir) => {
   const out = [];
@@ -60,8 +66,8 @@ function buildUnderBase(dist) {
 /** A build too small to be the site: fewer pages or endpoints than it emits. */
 function tooFewProblems(html, json) {
   const problems = [];
-  if (html.length < 25) problems.push(`only ${html.length} pages built`);
-  if (json.length < 23) problems.push(`only ${json.length} JSON endpoints built`);
+  if (html.length < MIN_PAGES) problems.push(`only ${html.length} pages built`);
+  if (json.length < MIN_ENDPOINTS) problems.push(`only ${json.length} JSON endpoints built`);
   return problems;
 }
 

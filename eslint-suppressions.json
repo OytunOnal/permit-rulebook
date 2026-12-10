@@ -9,11 +9,6 @@
       "count": 3
     }
   },
-  "scripts/check-base.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "scripts/render-assets.mjs": {
     "roadkeeper/constant-reason": {
       "count": 3

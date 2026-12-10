@@ -9718,6 +9718,16 @@
     "exported": false
    },
    {
+    "name": "MIN_PAGES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "MIN_ENDPOINTS",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "listEmittedFiles",
     "kind": "fn",
     "exported": false
@@ -13422,5 +13432,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "337a3981b8304ceeec85b7af5dc36eb4575bcfd101bd8d3050310c8e75291f82"
+ "digest": "8a852f3c7e8340167b06e5b0bc75a48ee34d20575f8dbe4e5d435843bfaf937b"
 }
