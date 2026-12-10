@@ -1,13 +1,17 @@
-// @level domain presentation
+// @level domain
 /**
- * What a scheduled or dispatched deploy found, in `deploy run failed`'s terms
- * (#117, decision 13). The words are the deploy's own, so they live in the
- * site; the data package's kept-issue CLI carries them to the tracker.
+ * What a scheduled or dispatched deploy found, as data (#117, decision 13):
+ * green, red with the jobs that did not pass, or unread with why. Its words
+ * for `deploy run failed` are `cli-deploy-finding.mjs`'s.
  *
- * @typedef {import("permit-rulebook-data/kept-issue").RunFinding} RunFinding
+ * @typedef {{ code: "tooLong" | "notJson" | "notAnObject" | "noRunUrl" } | { code: "noKnownResult", job: string }} UnreadReason
+ * @typedef {{ job: string, result: string }} JobNotPassed
+ * @typedef {{ kind: "green", runUrl: string }
+ *   | { kind: "red", jobsNotPassed: JobNotPassed[], published: boolean, runUrl: string }
+ *   | { kind: "unread", reason: UnreadReason, runUrl: string }} DeployFinding
  */
 
-/** The jobs whose red counts, in the order the body names them: the run's order. IndexNow never reddens the run. */
+/** The jobs whose red counts, in the run's order. IndexNow never reddens the run. */
 const DEPLOY_JOBS = ["data-commit", "data-check", "build", "deploy", "pin", "audit"];
 
 /** `pin` is skipped whenever the run built the data commit the lock already names. */
@@ -17,61 +21,28 @@ const SKIPPED_BY_DESIGN = ["pin"];
 const GITHUB_JOB_RESULT_WORDS = ["success", "failure", "cancelled", "skipped"];
 
 /** Six job names and their results are well under this; longer text is not theirs. */
-const JOB_RESULTS_LIMIT = 1024;
-
-/** The issue's words. `jobsNotPassed` leads the one line that names the jobs. */
-export const DEPLOY_FINDING_WORDS = {
-  red: "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
-  jobsNotPassed: "Jobs that did not pass: ",
-  published: "Today's page was published.",
-  notPublished: "Today's page was not published.",
-  unread: "The report could not read what the run found, so it cannot say the deploy is green: ",
-  /** Why the report could not read the run, each ending the `unread` line. */
-  unreadReasons: {
-    tooLong: `the jobs' results are longer than ${JOB_RESULTS_LIMIT} characters`,
-    notJson: "the jobs' results are not JSON",
-    notAnObject: "the jobs' results are not an object",
-    /** @param {string} job */
-    noKnownResult: (job) => `the job ${job} has no known result`,
-    noRunUrl: "the run's address is empty",
-  },
-  closing: "Closed by a green scheduled or dispatched deploy.",
-  run: "Run: ",
-};
+export const JOB_RESULTS_LIMIT = 1024;
 
 /**
  * The deploy's finding for its jobs' results: green only when each passed
- * or was skipped by design; red naming the others, saying whether today's page
- * was published, and red too when the results cannot be read. A run with no
- * address is red as well: a green must link the run that closed the issue.
+ * or was skipped by design; red naming the others with their results, and
+ * whether today's page was published; unread when the results cannot be
+ * read, or the run has no address, since a green must link the run that
+ * closed the issue.
  *
  * @param {string} jobResults JSON: each job's name to its result
  * @param {string} runUrl the run the finding links
- * @returns {RunFinding}
+ * @returns {DeployFinding}
  */
 export function deployFindingOf(jobResults, runUrl) {
-  if (runUrl === "") return redFindingOf([unreadLineOf(DEPLOY_FINDING_WORDS.unreadReasons.noRunUrl)]);
-  const runLine = `${DEPLOY_FINDING_WORDS.run}${runUrl}`;
+  if (runUrl === "") return { kind: "unread", reason: { code: "noRunUrl" }, runUrl };
   const reading = readJobResults(jobResults);
-  if (reading.kind === "unread") return redFindingOf([unreadLineOf(reading.reason), runLine]);
+  if (reading.kind === "unread") return { kind: "unread", reason: reading.reason, runUrl };
   const { results } = reading;
-  const jobsThatDidNotPass = DEPLOY_JOBS.filter((job) => !hasPassed(job, results[job]));
-  if (jobsThatDidNotPass.length === 0) return { kind: "green", closing: `${DEPLOY_FINDING_WORDS.closing} ${runLine}` };
-  const jobsAndResultsText = jobsThatDidNotPass.map((job) => `${job} (${results[job]})`).join(", ");
-  const publishedLine = results.deploy === "success" ? DEPLOY_FINDING_WORDS.published : DEPLOY_FINDING_WORDS.notPublished;
-  return redFindingOf([`${DEPLOY_FINDING_WORDS.jobsNotPassed}${jobsAndResultsText}`, publishedLine, runLine]);
+  const jobsNotPassed = DEPLOY_JOBS.filter((job) => !hasPassed(job, results[job])).map((job) => ({ job, result: results[job] }));
+  if (jobsNotPassed.length === 0) return { kind: "green", runUrl };
+  return { kind: "red", jobsNotPassed, published: results.deploy === "success", runUrl };
 }
-
-/**
- * A red finding whose body is the red lead, then `lines`.
- *
- * @param {string[]} lines
- * @returns {RunFinding}
- */
-const redFindingOf = (lines) => ({ kind: "red", body: [DEPLOY_FINDING_WORDS.red, ...lines].join("\n") });
-
-/** @param {string} reason */
-const unreadLineOf = (reason) => `${DEPLOY_FINDING_WORDS.unread}${reason}.`;
 
 /**
  * @param {string} job
@@ -91,19 +62,18 @@ const isJsonObject = (value) => typeof value === "object" && value !== null && !
  * Each deploy job's result, or why the text does not hold them.
  *
  * @param {string} text
- * @returns {{ kind: "read", results: Record<string, string> } | { kind: "unread", reason: string }}
+ * @returns {{ kind: "read", results: Record<string, string> } | { kind: "unread", reason: UnreadReason }}
  */
 function readJobResults(text) {
-  const reasons = DEPLOY_FINDING_WORDS.unreadReasons;
-  if (text.length > JOB_RESULTS_LIMIT) return { kind: "unread", reason: reasons.tooLong };
+  if (text.length > JOB_RESULTS_LIMIT) return { kind: "unread", reason: { code: "tooLong" } };
   let results;
   try {
     results = JSON.parse(text);
   } catch {
-    return { kind: "unread", reason: reasons.notJson };
+    return { kind: "unread", reason: { code: "notJson" } };
   }
-  if (!isJsonObject(results)) return { kind: "unread", reason: reasons.notAnObject };
+  if (!isJsonObject(results)) return { kind: "unread", reason: { code: "notAnObject" } };
   const jobWithNoKnownResult = DEPLOY_JOBS.find((job) => !GITHUB_JOB_RESULT_WORDS.includes(results[job]));
-  if (jobWithNoKnownResult) return { kind: "unread", reason: reasons.noKnownResult(jobWithNoKnownResult) };
+  if (jobWithNoKnownResult) return { kind: "unread", reason: { code: "noKnownResult", job: jobWithNoKnownResult } };
   return { kind: "read", results };
 }
