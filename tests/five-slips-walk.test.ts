@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { deriveBands, fieldOptions } from "permit-rulebook-data";
 import { MENU, MENU_CLOSE } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
@@ -11,10 +10,9 @@ import { routeAddresses, routePath } from "../src/lib/slug.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./s27-slips.js";
 
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**

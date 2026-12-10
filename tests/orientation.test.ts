@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { countryPages } from "../src/lib/country-page.js";
 import { countryLinks } from "../src/lib/slug.js";
@@ -12,6 +11,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, absolute, url } from "../src/lib/site.js";
 import { interviewPage } from "../src/lib/interview-page.js";
+import { dist } from "./browser-walk.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
@@ -29,7 +29,6 @@ import type { Dataset } from "permit-rulebook-data";
  */
 
 const ds = dataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /** The header as it stands in the page, from `<header class="site-head">` to its close. */
