@@ -16,7 +16,8 @@ import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import {
-  drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
+  LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks,
+  type ReaderPage,
 } from "./reader-pages.js";
 
 /**
@@ -37,7 +38,7 @@ const routes = ds.countries.flatMap((c) => c.routes);
  * code, its styles, or the class names and ids no reader meets.
  */
 function readerTextOf(html: string): string {
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => m[1]!);
+  const ld = [...html.matchAll(new RegExp(LD_JSON_BLOCK, "gi"))].map((m) => m[1]!);
   const page = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ");
   const attributes = [...page.matchAll(/\s(?:aria-label|alt|title|placeholder|content|data-[\w-]+)="([^"]*)"/gi)]
     .map((m) => m[1]!);
@@ -158,7 +159,7 @@ function expectDataPageKeepsItsTerms(html: string): void {
     lede: html.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1],
     routes: html.match(/<dt>Routes<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1],
     meta: html.match(/<meta name="description" content="([^"]*)"/)?.[1],
-    ld: html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1],
+    ld: html.match(LD_JSON_BLOCK)?.[1],
   };
   for (const [place, text] of Object.entries(places)) {
     expect(text, place).toBeDefined();

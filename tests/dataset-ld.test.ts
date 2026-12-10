@@ -10,7 +10,7 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { LD_JSON_BLOCK, drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -100,7 +100,7 @@ describe("the data page's Dataset block", () => {
 
   it("is in the data page, as JSON", () => {
     const html = dataPage(ds, PINNED_WATCH_STATE).html;
-    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const block = html.match(LD_JSON_BLOCK);
     expect(block, "the data page carries no Dataset block").not.toBeNull();
     JSON.parse(block![1]!);
   });
