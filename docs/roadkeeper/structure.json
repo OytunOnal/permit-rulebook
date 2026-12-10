@@ -8045,6 +8045,11 @@
   },
   {
    "from": "tests/step-run.ts",
+   "to": "scripts/data-lock-run/data-lock-run.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/step-run.ts",
    "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
@@ -13456,5 +13461,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d9dded508e83ae4abed604fc12c0c2f9895f0c74152d9743a0c5e1553c6fc5e7"
+ "digest": "7b4e00ef41ccadcf70ab7191cab471ca6564558954bd4ab8e71f36678f2106ba"
 }

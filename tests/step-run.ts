@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { LF } from "./throwaway-folder.js";
 import { stepRunLineOf } from "./workflow-text.js";
 
@@ -16,6 +17,20 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** What one run of a step wrote to the run's outputs, and how it ended. */
 export interface StepRun { exitCode: number | null; outputLines: string[]; printed: string }
+
+/**
+ * A step's refusal asserted: exit 1, no output line, the words of the reason
+ * `refusal` names in the module's `reasons` said, and the refused value, if
+ * any, never printed.
+ */
+export function expectRefusedStep<Reasons extends Readonly<Record<string, string>>>(
+  { exitCode, outputLines, printed }: StepRun, reasons: Reasons, { refusal, refused }: { refusal: keyof Reasons; refused?: string },
+): void {
+  expect(exitCode, printed).toBe(1);
+  expect(outputLines).toEqual([]);
+  expect(printed, "the refusal does not say why").toContain(reasonWordsOf(reasons[refusal]!));
+  if (refused !== undefined) expect(printed, "the refusal prints the value it refused").not.toContain(refused);
+}
 
 /** The lines a step's run wrote to the outputs file at `outputFile`. */
 const outputLinesOf = (outputFile: string): string[] => readFileSync(outputFile, "utf8").split(LF).filter((line) => line !== "");
