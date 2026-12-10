@@ -17,8 +17,8 @@ export const bandOf = (ds: Dataset, field: string, answers: Profile) =>
  * here, they disagreed — a reader with a good salary and too little in the bank
  * was told her salary was short (isolated v1-gate critique, 2026-09-08).
  */
-export const measuredCriterionOf = (ds: Dataset, r: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
-  gapCriterionOf(ds, r, answers) as ThresholdCriterion | undefined;
+export const measuredCriterionOf = (ds: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
+  gapCriterionOf(ds, routeResult, answers) as ThresholdCriterion | undefined;
 
 /**
  * What a route within reach on money is short of, decided once and in no
@@ -52,8 +52,8 @@ export function decideMoneyShortfall(ds: Dataset, { criterion, gap }: MoneyGap, 
 
 /** The money shortfall of a result on the answers it was evaluated on, or
  * undefined where it has no money gap. */
-export function moneyShortfallOf(ds: Dataset, r: RouteResult, answers: Profile): MoneyShortfall | undefined {
-  const measured = measuredCriterionOf(ds, r, answers);
-  if (!r.gap_max || !measured) return undefined;
-  return decideMoneyShortfall(ds, { criterion: measured, gap: r.gap_max }, answers);
+export function moneyShortfallOf(ds: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
+  const measured = measuredCriterionOf(ds, routeResult, answers);
+  if (!routeResult.gap_max || !measured) return undefined;
+  return decideMoneyShortfall(ds, { criterion: measured, gap: routeResult.gap_max }, answers);
 }

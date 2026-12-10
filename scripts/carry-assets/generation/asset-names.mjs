@@ -1,7 +1,7 @@
 // @level domain
 /**
  * Which references in a live page are this deploy's assets. What the log says
- * about each one that is not is `outcome/declined-lines.mjs`'s.
+ * about each one that is not is `scripts/cli-carry-assets.mjs`'s.
  */
 
 /**

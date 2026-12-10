@@ -1,15 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { readAssetNames } from "../../scripts/carry-assets/carry.mjs";
+import { carryAssets, type LiveAnswerFor } from "../../scripts/carry-assets/carry.mjs";
+import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
+import { fixedClock } from "./carry-runs.js";
 import { pageOf, pageOfSize } from "./live-page.js";
 
 /**
- * Which references in a live page are this deploy's assets, as plain calls on
- * `readAssetNames`. What the running step does with each answer — what it
- * fetches, prints and annotates — is the flow's, in the `carry-*.test.ts`
- * files.
+ * Which references in a live page are this deploy's assets, read off the
+ * carry's record: what it calls already built and needed, and what it left
+ * unserved or refused. What the running step fetches, prints and annotates
+ * for each answer is the `carry-*.test.ts` files'.
  */
+
+/** An https origin, so a plaintext reference on its own host is a foreign scheme. */
+const ORIGIN = "https://example.test/";
+
+/**
+ * A live site that answers `html` for the page at `ORIGIN` and nothing else,
+ * handing the body over whatever the ceiling: these cases are about reading a
+ * page, and the ceiling on one is `carry-never-fails-and-names-the-outcome.test.ts`'s.
+ */
+const servingPage = (html: string): LiveAnswerFor => async (url) => (url === ORIGIN
+  ? { ok: true, status: 200, contentType: "text/html; charset=utf-8", readBody: async () => ({ ok: true, bytes: Buffer.from(html, "utf8") }) }
+  : { ok: false, why: "nothing answers here" });
+
+/** The carry over `html`, into a build that already holds `have`. */
+const carryOverPage = (html: string, have: string[] = []) => carryAssets({
+  origin: ORIGIN,
+  buildDirectory: openBuildDirectoryInMemory(Object.fromEntries(have.map((name) => [name, Buffer.alloc(0)]))),
+  liveAnswerFor: servingPage(html),
+  now: fixedClock,
+});
+
 describe("which references in a live page are this deploy's assets", () => {
-  it("keeps only the names under our own origin, and hands back every reference it refused", () => {
+  it("keeps only the names under our own origin, and hands back every reference it refused", async () => {
     // The parsing rule itself, where the three foreign shapes can be read one
     // beside the other. What the running step does with them is the case on
     // another host, another scheme or no host, in
@@ -24,78 +47,86 @@ describe("which references in a live page are this deploy's assets", () => {
       "http://example.test/_astro/plaintext.js",
       "/_astro/index.HHHHHHHH.css",
     ];
-    const { names, refused, unserved } = readAssetNames(pageOf(refs).toString("utf8"), "https://example.test/");
-    expect(names).toEqual(["index.HHHHHHHH.css"]);
+    // The one name kept is already built, so the run ends on the page and
+    // what it declined is the page's references and nothing after them.
+    const record = await carryOverPage(pageOf(refs).toString("utf8"), ["index.HHHHHHHH.css"]);
+    expect(record.alreadyBuilt).toEqual(["index.HHHHHHHH.css"]);
+    expect(record.needed).toEqual([]);
     // Refused by name: every reference that did not become a name is handed
-    // back, so the caller can print it and nothing is dropped in silence. All
+    // back, so the step can print it and nothing is dropped in silence. All
     // three name a host that is not ours, which is the bucket that predicts no
     // request to our origin and therefore no annotation — where they resolve
     // is what decides that, so a case about the three foreign shapes is also
     // the case that says `unserved` stays empty for them.
     //
-    // These three are short enough to come back whole, and that is deliberate:
-    // the bound on a printed reference is `shortenForLog`'s and is spelled there, once.
-    // Where it is MEASURED is on the running step, in
+    // They come back whole: the bound on a printed reference is
+    // `shortenForLog`'s, applied where the line is worded. Where it is
+    // MEASURED is on the running step, in
     // `carry-never-fails-and-names-the-outcome.test.ts`, against a
     // 430-character reference that takes the same refusal branch as these.
-    expect(refused.map(({ ref }) => ref)).toEqual(refs.slice(0, 3));
-    expect(unserved).toEqual([]);
+    expect(record.declined.map(({ ref }: { ref: string }) => ref)).toEqual(refs.slice(0, 3));
+    expect(record.problems).toEqual([]);
+    expect(record.unserved).toEqual([]);
   });
 
-  it("hands back each declined reference with its reason code and the whole values its line names", () => {
+  it("hands back each declined reference with its reason code and the whole values its line names", async () => {
     // The words for each code are the log's; what comes back here is the
     // decision alone, unbounded, so the bound is applied where it is printed.
     const longName = `${"a".repeat(129)}.css`;
     const foreign = `https://evil.example/_astro/${"b".repeat(40)}.js`;
-    const { refused, unserved } = readAssetNames(
-      pageOf(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/old.css"]).toString("utf8"),
-      "https://example.test/sub/",
+    const record = await carryOverPage(
+      pageOf(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/../real.css"]).toString("utf8"),
     );
-    expect(refused).toEqual([
-      { reason: "not-a-url", ref: "http://[/_astro/x.css" },
-      { reason: "foreign-origin", ref: foreign, origin: "https://evil.example" },
-    ]);
-    expect(unserved).toEqual([
+    const unserved = [
       { reason: "name-too-long", ref: `/_astro/${longName}`, name: longName },
       { reason: "not-plain-name", ref: "/_astro/a%20b.css" },
-      { reason: "off-path", ref: "/_astro/old.css", path: "/_astro/old.css", target: "/sub/_astro/old.css" },
+      { reason: "off-path", ref: "/_astro/../real.css", path: "/real.css", target: "/_astro/real.css" },
+    ];
+    expect(record.declined).toEqual([
+      { reason: "not-a-url", ref: "http://[/_astro/x.css" },
+      { reason: "foreign-origin", ref: foreign, origin: "https://evil.example" },
+      ...unserved,
     ]);
+    expect(record.unserved).toEqual(unserved);
   });
 
-  it("reads a quoted `/_astro/` path wherever the page holds it, not only in an attribute", () => {
+  it("reads a quoted `/_astro/` path wherever the page holds it, not only in an attribute", async () => {
     // The boundary as the code draws it. The pattern is a quoted string with
     // no whitespace in it and `/_astro/` inside; it knows nothing about
     // attributes, so a name a page holds in a comment or in an inline script
     // is read exactly as a `href` is, while an unquoted one is not read at
     // all. What each direction of that error costs the carry is
     // `readAssetNames`'s "What shapes this reads, and what it does not".
-    const { names, unserved, refused } = readAssetNames(
+    const record = await carryOverPage(
       "<!DOCTYPE html><html><head>"
       + "<!-- <link rel=\"stylesheet\" href=\"/_astro/ghost.css\"> -->"
       + "<script>const u = \"/_astro/inscript.js\";</script>"
       + "<link rel=\"stylesheet\" href=\"/_astro/real.css\">"
       + "</head><body>an unquoted /_astro/bare.css</body></html>",
-      "https://example.test/",
+      ["ghost.css", "inscript.js", "real.css"],
     );
-    expect(names, "the reader saw an attribute and not the page").toEqual(["ghost.css", "inscript.js", "real.css"]);
+    expect(record.alreadyBuilt, "the reader saw an attribute and not the page").toEqual(["ghost.css", "inscript.js", "real.css"]);
+    // The unquoted one would be needed, as this build does not have it.
+    expect(record.needed).toEqual([]);
     // Nothing is said about any of them: the two the page did not mean to
     // serve are indistinguishable here from the one it did.
-    expect(unserved).toEqual([]);
-    expect(refused).toEqual([]);
+    expect(record.unserved).toEqual([]);
+    expect(record.declined).toEqual([]);
+    expect(record.problems).toEqual([]);
   });
 
-  it("reads a page at its ceiling in time that grows with the page, not with its square", () => {
+  it("reads a page at its ceiling in time that grows with the page, not with its square", async () => {
     // Reading the names out of a page runs after the body is in hand, and the
     // run's budget sizes only request timeouts, so nothing can interrupt it:
     // it has to be linear in the page. Why is written in `readAssetNames`;
     // this asserts the SHAPE, which is the part only a running clock shows.
     //
     // A clock is the instrument because there is no other one here: the cost is
-    // CPU inside a pure function, and nothing it returns differs when it is
-    // slow. So the margin carries the honesty instead. Four times the page is
-    // about four times the work when the cost is linear and sixteen times when
-    // it is quadratic, and the bound sits between them, at eight. Each page is
-    // read three times and the fastest read is the measurement — a loaded
+    // CPU inside the run, and nothing it returns differs when it is slow. So
+    // the margin carries the honesty instead. Four times the page is about four
+    // times the work when the cost is linear and sixteen times when it is
+    // quadratic, and the bound sits between them, at eight. Each page is
+    // carried three times and the fastest run is the measurement — a loaded
     // runner can only add time to a run, never take it away — and the
     // hundred-millisecond floor keeps timer noise from deciding a case about a
     // shape. On these two exact pages a quadratic reading takes about 96 ms and
@@ -103,18 +134,18 @@ describe("which references in a live page are this deploy's assets", () => {
     // this bound, at 1,684 ms against 768 ms.
     const quarter = pageOfSize(128 * 1024);
     const whole = pageOfSize(512 * 1024);
-    const fastestOf = (html: string): { ms: number; names: number } => {
+    const fastestOf = async (html: string): Promise<{ ms: number; names: number }> => {
       let ms = Number.POSITIVE_INFINITY;
       let names = 0;
       for (let run = 0; run < 3; run += 1) {
         const began = Date.now();
-        names = readAssetNames(html, "https://example.test/").names.length;
+        names = (await carryOverPage(html)).needed.length;
         ms = Math.min(ms, Date.now() - began);
       }
       return { ms, names };
     };
-    const small = fastestOf(quarter).ms;
-    const large = fastestOf(whole);
+    const small = (await fastestOf(quarter)).ms;
+    const large = await fastestOf(whole);
     // The cost is per distinct name kept, so this is only measuring a shape if
     // the page holds thousands of them.
     expect(large.names, `a ${whole.length}-byte page held ${large.names} names`).toBeGreaterThan(9_000);

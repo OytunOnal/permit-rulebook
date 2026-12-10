@@ -1,5 +1,44 @@
 // @level presentation
-import { boundedList, oneLine, wordForCount } from "./log-wording.mjs";
+/**
+ * The carry's words in the deploy log: what the step says about one run of
+ * `carry-assets/carry.mjs`, which decides and hands back data. The command,
+ * `carry-assets.mjs`, prints what this returns.
+ */
+import { DECLINED, DIGESTS_NAME, MAX_NAME } from "./carry-assets/carry.mjs";
+import { boundedList, oneLine, sentenceOfError, shortenForLog, wordForCount } from "./log-wording.mjs";
+
+/**
+ * Every line the step prints about one run, in order: whether this build's
+ * digest list was published, then what the run carried and left behind, and
+ * its outcome.
+ */
+export function carryLogLinesOf(result, { dryRun }) {
+  return [...digestListLinesOf(result.digestList), ...logLinesOf(result, result.outcome, { dryRun })];
+}
+
+/**
+ * The lines that say whether this build's digest list was published.
+ *
+ * There is nothing to say when there is no build: the carry refuses the same
+ * absence by name and its line is the whole of what happened. A directory
+ * that is real and cannot be written into is a different thing, and keeps the
+ * publish's own failure line.
+ *
+ * @param {import("./carry-assets/carry.mjs").DigestListPublish} digestList
+ */
+function digestListLinesOf(digestList) {
+  switch (digestList.status) {
+    case "no build": return [];
+    case "dry run": return [`would publish ${DIGESTS_NAME} for the next deploy`];
+    case "published": return [`published ${DIGESTS_NAME}: ${digestList.count} asset(s) this build made, for the next deploy to check against`];
+    // An annotation, because a plain line here is invisible: on a deploy whose
+    // page names are all already built, this run has nothing missing and
+    // nothing to say, so a failed publish reads exactly like a healthy deploy
+    // — while the NEXT deploy is guaranteed to carry nothing, which is the
+    // window this step exists to close.
+    default: return [oneLine(`::warning::could not publish ${DIGESTS_NAME} — ${sentenceOfError(digestList.error)}; the next deploy has nothing to check a carried byte against, so it will carry nothing and the window is open on it`)];
+  }
+}
 
 /**
  * What the step says about one run, each line through `oneLine`: what it
@@ -8,19 +47,15 @@ import { boundedList, oneLine, wordForCount } from "./log-wording.mjs";
  *
  * Anything but nothing to do is a `::warning::` on the run summary, as the
  * IndexNow step already uses for "nothing sent", and each says which it is.
- * The failed digest publish is annotated where it happens, in the flow's
- * `digestListLines`.
- *
- * The record's `declined` and the outcome's `unserved` arrive worded by the
- * carry (`carry-assets/outcome/declined-lines.mjs`): each declined reference
- * as its line, each unserved one as it is shown.
+ * The failed digest publish is annotated where it is worded, in
+ * `digestListLinesOf`.
  */
-export function logLinesOf(record, outcome, { dryRun }) {
+function logLinesOf(record, outcome, { dryRun }) {
   const lines = [];
   for (const { name, bytes, sha256 } of record.carried) {
     lines.push(oneLine(`${dryRun ? "would carry" : "carried"} ${name}  ${bytes} bytes  sha256:${sha256}`));
   }
-  for (const declined of record.declined) lines.push(oneLine(`could not carry ${declined}`));
+  for (const declined of record.declined) lines.push(oneLine(`could not carry ${declinedLineOf(declined)}`));
   for (const problem of record.problems) lines.push(oneLine(`could not carry ${problem}`));
   // Where the page came from, and only ever the parse: `where` is `from` — set
   // the moment `new URL` succeeds — whenever there is one, so this names a host
@@ -33,6 +68,30 @@ export function logLinesOf(record, outcome, { dryRun }) {
     + `${record.alreadyBuilt.length} already in this build, ${record.declined.length + record.problems.length} left behind`,
   ));
   return [...lines, ...verdictLinesOf(outcome)];
+}
+
+/**
+ * The reference a declined one is shown as: the file name when that is what
+ * was too long, else the reference. Every value a declined reference's line
+ * prints is BOUNDED by `shortenForLog`, never whole: a page names strings of
+ * its own choosing, and a log line is the deploy's.
+ */
+function shownReferenceOf(declined) {
+  return shortenForLog(declined.reason === DECLINED.nameTooLong ? declined.name : declined.ref);
+}
+
+/** What a declined reference is, after "it", by its reason code. */
+const WHY_DECLINED = {
+  [DECLINED.notAUrl]: () => "is not a URL",
+  [DECLINED.foreignOrigin]: ({ origin }) => `names ${shortenForLog(origin)}, which is not this site`,
+  [DECLINED.nameTooLong]: () => `is longer than ${MAX_NAME} characters, so this deploy publishes nothing under it`,
+  [DECLINED.notPlainName]: () => "is not a plain file name, so this deploy publishes nothing under it",
+  [DECLINED.offPath]: ({ path, target }) => `resolves to ${shortenForLog(path)}, not to this deploy's ${shortenForLog(target)}`,
+};
+
+/** The line one declined reference gets: what it is shown as, and why it is not carried. */
+function declinedLineOf(declined) {
+  return `${shownReferenceOf(declined)}: it ${WHY_DECLINED[declined.reason](declined)}`;
 }
 
 /** The annotations that say which of the three outcomes happened; none on the quiet one. */
@@ -61,9 +120,20 @@ function verdictLinesOf(outcome) {
   if (unserved.length) {
     const count = unserved.length;
     lines.push(oneLine(
-      `::warning::the live page references ${boundedList(unserved)}, which ${wordForCount(count, "does", "do")} not resolve to this deploy's assets`
+      `::warning::the live page references ${boundedList(unserved.map(shownReferenceOf))}, which ${wordForCount(count, "does", "do")} not resolve to this deploy's assets`
       + ` — a reader holding that page asks for ${wordForCount(count, "that URL", "those URLs")} and gets a 404, and this step does not carry ${wordForCount(count, "it", "them")}`,
     ));
   }
   return lines;
 }
+
+/**
+ * The floor's line: whatever got past the flow and the command, as the one
+ * line the step prints before it exits 0. Through `oneLine` like every other
+ * print, and this one most of all: it is the single site where a message
+ * nobody here wrote arrives, so it is the last place that should be able to
+ * start a line of its own.
+ *
+ * @param {unknown} error
+ */
+export const giveUpLineOf = (error) => oneLine(`could not carry anything: ${sentenceOfError(error)}`);
