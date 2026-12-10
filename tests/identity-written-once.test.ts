@@ -65,16 +65,8 @@ describe(ONE_DEFINITION, () => {
   it("identity.css carries the pair, in tokens", () => {
     for (const selector of PAIR_SELECTORS)
       expect(identity, selector).toContain(`${selector} {`);
-    // Both sizes, and the tilt in opposite directions.
-    expect(identity).toContain("@media (min-width: 761px)");
-    expect(identity).toContain("transform: rotate(calc(-1 * var(--stamp-rotate)))");
-    expect(identity).toContain("transform: translateX(-50%) rotate(var(--stamp-rotate))");
-    // The stamp's centre is under the mark's corner, and its own box is what
-    // stops it growing past the pair: twice the space between that centre and
-    // the pair's right edge, at each size (CI, ubuntu, 2026-09-08).
-    expect(identity).toContain("width: max-content; max-width: 10.4rem");
-    expect(identity).toContain("width: max-content; max-width: 12.4rem");
-    // Written entirely in tokens: no bare hex, no hard-coded rotation.
+    // The tilt, the corner and the sizes are measured on the running page
+    // (identity-on-both-screens.test.ts). Written entirely in tokens: no bare hex, no hard-coded rotation.
     expect(identity).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(identity).not.toMatch(/rotate\(-?\d/);
   });
@@ -111,10 +103,8 @@ describe(ONE_DEFINITION, () => {
     // the one thing a reader compares them by. One rule now.
     for (const rule of [".masthead-with-stamps {", ".masthead-with-stamps > :first-child {", ".masthead-with-stamps .stamps {"])
       expect(identity, rule).toContain(rule);
-    expect(identity).toContain("align-items: center");
-    expect(identity).toContain("flex: 0 1 37rem");
-    expect(identity).toContain("margin: 0 auto");
-    expect(identity).toContain("margin: 0 0 0 auto");
+    // Where they place it, centred and in its 37rem column, is measured on the
+    // running page (identity-on-both-screens.test.ts).
     // And both mastheads use it, rather than each stating its own.
     expect(read("dist/index.html")).toContain('<header class="masthead-with-stamps">');
     expect(read("dist/germany/eu-blue-card-general/index.html")).toContain('<header class="masthead masthead-with-stamps">');
