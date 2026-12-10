@@ -45,16 +45,16 @@ function gapNoteHtml(screen: VerdictScreen, routeStanding: RouteStanding): strin
 }
 
 /** The same, for a route within reach on points. */
-function pointsNoteHtml(r: RouteResult): string {
-  if (r.status !== "near" || !r.gap_points) return "";
-  return `<div class="gapnote"><b>${esc(shortByPoints(r.gap_points))}</b> ${esc(POINTS_TABLE_HINT)}</div>`;
+function pointsNoteHtml(routeResult: RouteResult): string {
+  if (routeResult.status !== "near" || !routeResult.gap_points) return "";
+  return `<div class="gapnote"><b>${esc(shortByPoints(routeResult.gap_points))}</b> ${esc(POINTS_TABLE_HINT)}</div>`;
 }
 
 /** What a route within reach is short on, as its badge names it: each amount
  * by its field's short label, then points (ruling 9 on #187). */
-function shortOnBadge(screen: VerdictScreen, { result: r, routeStanding }: ResultWithRouteStanding): string {
+function shortOnBadge(screen: VerdictScreen, { result: routeResult, routeStanding }: ResultWithRouteStanding): string {
   const gaps = routeStanding.figureGaps;
-  if (!gaps.length) throw new Error(`${r.route.id} is within reach and its standing carries no figure gap`);
+  if (!gaps.length) throw new Error(`${routeResult.route.id} is within reach and its standing carries no figure gap`);
   const amounts = gaps.flatMap((g) => (g.kind === "money" ? [shortLabelOf(screen.ds, g.shortfall.field).toLowerCase()] : []));
   const points = gaps.some((g) => g.kind === "points") ? [POINTS_FIGURE] : [];
   return shortOn([...new Set(amounts), ...points]);
@@ -72,10 +72,10 @@ interface BadgeFrame {
 /** A full card's badge: "Rules met" under "unsettled for your passport", what
  * a route within reach is short on, or the route's own status. */
 function badgeFrameOf(screen: VerdictScreen, route: ResultWithRouteStanding, look: CardLook): BadgeFrame {
-  const { result: r } = route;
+  const { result: routeResult } = route;
   if (look.badge === "rules-met") return { frame: "rules-met", cls: "unsettled", words: RULES_MET };
-  if (r.status === "near") return { frame: "short", cls: r.status, words: shortOnBadge(screen, route) };
-  return { frame: r.status === "met" ? "met" : "short", cls: r.status, words: STATUS_LABEL[r.status] };
+  if (routeResult.status === "near") return { frame: "short", cls: routeResult.status, words: shortOnBadge(screen, route) };
+  return { frame: routeResult.status === "met" ? "met" : "short", cls: routeResult.status, words: STATUS_LABEL[routeResult.status] };
 }
 
 /**
@@ -84,10 +84,10 @@ function badgeFrameOf(screen: VerdictScreen, route: ResultWithRouteStanding, loo
  * the group's old words; that card says each figure it is short on instead
  * (ruling 9 on #187).
  */
-function leadLineHtml(screen: VerdictScreen, { result: r, routeStanding }: ResultWithRouteStanding): string {
+function leadLineHtml(screen: VerdictScreen, { result: routeResult, routeStanding }: ResultWithRouteStanding): string {
   const { ds, answers } = screen;
-  const shortOnMeasuredMoneyAlone = r.gap_points === undefined && routeStanding.measuredOn !== null;
-  if (r.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(ds, r, answers);
+  const shortOnMeasuredMoneyAlone = routeResult.gap_points === undefined && routeStanding.measuredOn !== null;
+  if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(ds, routeResult, answers);
   return esc(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
 }
 
@@ -100,29 +100,29 @@ function leadLineHtml(screen: VerdictScreen, { result: r, routeStanding }: Resul
  */
 export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStanding, look: CardLook): string {
   const { ds } = screen;
-  const { result: r, routeStanding } = route;
+  const { result: routeResult, routeStanding } = route;
   const badge = badgeFrameOf(screen, route, look);
-  const notTaken = pathsNotTakenOf(r);
+  const notTaken = pathsNotTakenOf(routeResult);
   return `
-        <article class="route"${cameFromMark(screen, r)}>
-          <div class="top">${look.chip === "country" ? `<span class="country">${esc(countryOf(ds, r.country).name)}</span>` : ""}
+        <article class="route"${cameFromMark(screen, routeResult)}>
+          <div class="top">${look.chip === "country" ? `<span class="country">${esc(countryOf(ds, routeResult.country).name)}</span>` : ""}
             <span class="st ${badge.cls}">${esc(badge.words)}</span>
           </div>
-          <h3>${esc(routeName(screen, r))}</h3>
-          ${pathLinesHtml(screen, r, badge.frame)}
-          ${cameFromNote(screen, r)}
+          <h3>${esc(routeName(screen, routeResult))}</h3>
+          ${pathLinesHtml(screen, routeResult, badge.frame)}
+          ${cameFromNote(screen, routeResult)}
           <p class="why">${leadLineHtml(screen, route)}</p>
-          ${scopeFor(screen, r, notTaken)}
-          ${authorityRoutePageLinkHtml(r.route)}
-          ${precondHtml(screen, r.route, notTaken)}
-          ${carveOutHtml(screen, r.route)}
-          ${caveatHtml(screen, r.route)}
-          ${readingHtml(r.route, screen.glossary)}
-          ${pointsLineHtml(ds, r)}
-          ${r.status !== "hold" ? railHtml(ds, routeStanding.measuredOn) : ""}
+          ${scopeFor(screen, routeResult, notTaken)}
+          ${authorityRoutePageLinkHtml(routeResult.route)}
+          ${precondHtml(screen, routeResult.route, notTaken)}
+          ${carveOutHtml(screen, routeResult.route)}
+          ${caveatHtml(screen, routeResult.route)}
+          ${readingHtml(routeResult.route, screen.glossary)}
+          ${pointsLineHtml(ds, routeResult)}
+          ${routeResult.status !== "hold" ? railHtml(ds, routeStanding.measuredOn) : ""}
           ${gapNoteHtml(screen, routeStanding)}
-          ${pointsNoteHtml(r)}
+          ${pointsNoteHtml(routeResult)}
           ${learnBoxHtml(screen, routeStanding)}
-          <div class="foot">${provenanceHtml(screen, r, { quotesInView: "first-two", notTaken })}</div>
+          <div class="foot">${provenanceHtml(screen, routeResult, { quotesInView: "first-two", notTaken })}</div>
         </article>`;
 }

@@ -25,7 +25,8 @@ import { printedFigureGapOf } from "../../printed-shortfall.js";
  * printed.
  */
 
-export const routeName = (screen: VerdictScreen, r: RouteResult): string => glossSection(r.route.name, screen.glossary);
+export const routeName = (screen: VerdictScreen, routeResult: RouteResult): string =>
+  glossSection(routeResult.route.name, screen.glossary);
 
 
 /**
@@ -33,12 +34,12 @@ export const routeName = (screen: VerdictScreen, r: RouteResult): string => glos
  * card itself, so whichever group it lands in it is the same card the reader
  * was reading a moment ago (isolated v1-gate critique, 2026-09-08, B2).
  */
-export const cameFromMark = (screen: VerdictScreen, r: RouteResult): string =>
-  r.route.id === screen.cameFrom ? ` data-came-from="${escAttr(r.route.id)}"` : "";
+export const cameFromMark = (screen: VerdictScreen, routeResult: RouteResult): string =>
+  routeResult.route.id === screen.cameFrom ? ` data-came-from="${escAttr(routeResult.route.id)}"` : "";
 
 /** The line inside the marked card, in the reader's own trail of thought. */
-export const cameFromNote = (screen: VerdictScreen, r: RouteResult): string =>
-  r.route.id === screen.cameFrom ? `<p class="from-here">${esc(CAME_FROM_LINE)}</p>` : "";
+export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): string =>
+  routeResult.route.id === screen.cameFrom ? `<p class="from-here">${esc(CAME_FROM_LINE)}</p>` : "";
 
 /**
  * What the interview asks of this route, in the plain words the route page
@@ -46,9 +47,9 @@ export const cameFromNote = (screen: VerdictScreen, r: RouteResult): string =>
  * places (route-page critique B3). An item the card dropped, linked to a path
  * its route did not take (`notTaken`), is not counted (#315, ruling 5).
  */
-export function scopeFor(screen: VerdictScreen, r: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
-  const href = url(routePath(countryOf(screen.ds, r.country), r.route));
-  return scopedHtml(routeAsStated(r.route, notTaken), screen.answers, href);
+export function scopeFor(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
+  const href = url(routePath(countryOf(screen.ds, routeResult.country), routeResult.route));
+  return scopedHtml(routeAsStated(routeResult.route, notTaken), screen.answers, href);
 }
 
 /** A route as a card draws it: the engine's result, and the route's standing
@@ -72,16 +73,16 @@ export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
  * while its unknowns are — so the line is a function of the result, rendered
  * here once, and the two cards cannot differ on it.
  */
-export function pointsLineHtml(ds: Dataset, r: RouteResult): string {
-  const p = r.points;
-  if (!p) return "";
-  const items = p.items.length
-    ? " · " + p.items.map((i) => `${esc(shortLabelOf(ds, i.field))} +${i.points}`).join(" · ")
+export function pointsLineHtml(ds: Dataset, routeResult: RouteResult): string {
+  const points = routeResult.points;
+  if (!points) return "";
+  const items = points.items.length
+    ? " · " + points.items.map((item) => `${esc(shortLabelOf(ds, item.field))} +${item.points}`).join(" · ")
     : "";
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
-  return `<div class="ptsline ${p.scored >= p.required ? "met" : "short"}"><b>${
-    esc(pointsOfNeeded(p.scored, p.required))}</b>${items}</div>`;
+  return `<div class="ptsline ${points.scored >= points.required ? "met" : "short"}"><b>${
+    esc(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
 }
 
 /**
@@ -106,11 +107,11 @@ export function pointsLineHtml(ds: Dataset, r: RouteResult): string {
 export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string {
   const { ds, glossary: seen = new Set() } = screen;
   const links = routeStanding.liveUnknowns
-    .map((f) => learnLinkOf(ds, f))
-    .filter((l): l is { label: string; url: string } => !!l);
+    .map((field) => learnLinkOf(ds, field))
+    .filter((link): link is { label: string; url: string } => !!link);
   if (!links.length) return "";
   return `<div class="learn">${esc(FIND_OUT_YOURSELF)} ${links
-    .map((l) => `<a href="${escAttr(l.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(l, seen))}</a>`)
+    .map((link) => `<a href="${escAttr(link.url)}" target="_blank" rel="noopener">${
+      esc(glossedLearnLinkText(link, seen))}</a>`)
     .join(" · ")}</div>`;
 }

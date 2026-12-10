@@ -29,8 +29,8 @@ const quotedHref = (quoted: NonNullable<NotScoredMark["quoted"]>): string => url
 
 /** The situation option's `short`, the words a sentence reads it in. */
 const situationPhrase = (ds: Dataset, value: string): string => {
-  const o = fieldOptions(ds, SITUATION_FIELD).find((x) => x.value === value);
-  return o ? phraseOfAnswer(o) : value;
+  const option = fieldOptions(ds, SITUATION_FIELD).find((x) => x.value === value);
+  return option ? phraseOfAnswer(option) : value;
 };
 
 /**

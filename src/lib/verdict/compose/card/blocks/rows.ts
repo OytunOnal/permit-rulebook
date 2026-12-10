@@ -32,24 +32,24 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
  */
 export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
   const { ds, answers, glossary } = screen;
-  const { result: r, routeStanding } = route;
-  const short = `${gapFirstHtml(screen, routeStanding)}${whyHtml(ds, r, answers).split(". ")[0].replace(/\.$/, "")}`;
+  const { result: routeResult, routeStanding } = route;
+  const short = `${gapFirstHtml(screen, routeStanding)}${whyHtml(ds, routeResult, answers).split(". ")[0].replace(/\.$/, "")}`;
   return `
-        <details class="route-hold"${cameFromMark(screen, r)}${routeStanding.rowOpens ? " open" : ""}>
-          <summary><span class="country">${esc(r.country)}</span><span class="hold-name">${esc(routeName(screen, r))}</span><span class="hold-why">${short}</span></summary>
+        <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
+          <summary><span class="country">${esc(routeResult.country)}</span><span class="hold-name">${esc(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
           <div class="hold-body">
-            ${cameFromNote(screen, r)}
-            ${r.route.summary ? `<p class="why">${esc(glossed(r.route.summary, glossary))}</p>` : ""}
-            ${scopeFor(screen, r)}
-            ${authorityRoutePageLinkHtml(r.route)}
-            ${precondHtml(screen, r.route)}
-            ${carveOutHtml(screen, r.route)}
-            ${caveatHtml(screen, r.route)}
-            ${readingHtml(r.route, glossary)}
-            ${pointsLineHtml(ds, r)}
-            ${failDetailHtml(ds, r, answers)}
+            ${cameFromNote(screen, routeResult)}
+            ${routeResult.route.summary ? `<p class="why">${esc(glossed(routeResult.route.summary, glossary))}</p>` : ""}
+            ${scopeFor(screen, routeResult)}
+            ${authorityRoutePageLinkHtml(routeResult.route)}
+            ${precondHtml(screen, routeResult.route)}
+            ${carveOutHtml(screen, routeResult.route)}
+            ${caveatHtml(screen, routeResult.route)}
+            ${readingHtml(routeResult.route, glossary)}
+            ${pointsLineHtml(ds, routeResult)}
+            ${failDetailHtml(ds, routeResult, answers)}
             ${learnBoxHtml(screen, routeStanding)}
-            <div class="foot">${provenanceHtml(screen, r, { quotesInView: "every" })}</div>
+            <div class="foot">${provenanceHtml(screen, routeResult, { quotesInView: "every" })}</div>
           </div>
         </details>`;
 }
@@ -67,17 +67,17 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
  * cannot be composed from the answers it names, so it carries its own sentence
  * and this prints it (s8).
  */
-export function closedRowHtml(r: RouteResult, seen: Glossary = new Set()): string {
-  const closures = closedBy(r);
+export function closedRowHtml(routeResult: RouteResult, seen: Glossary = new Set()): string {
+  const closures = closedBy(routeResult);
   if (!closures.length) return "";
   return `
         <article class="closed">
-          <h3><span class="country">${esc(r.country)}</span> ${esc(r.route.name)}</h3>
-          ${authorityRoutePageLinkHtml(r.route)}
+          <h3><span class="country">${esc(routeResult.country)}</span> ${esc(routeResult.route.name)}</h3>
+          ${authorityRoutePageLinkHtml(routeResult.route)}
           ${closures.map((cr) => {
-    const c = cr.criterion;
-    if (c.op !== "not-in") return "";
-    return `<p class="why">${esc(glossed(c.text, seen))}</p>${quoteLineHtml(c.source, { trimLong: true }, seen)}`;
+    const criterion = cr.criterion;
+    if (criterion.op !== "not-in") return "";
+    return `<p class="why">${esc(glossed(criterion.text, seen))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, seen)}`;
   }).join("")}
         </article>`;
 }

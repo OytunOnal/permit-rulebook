@@ -113,13 +113,13 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
 const groupsHtml = (drawing: BodyDrawing, groups: VerdictGroup[], additions: SectionAdditions): string =>
   groups.map((g) => groupHtml(drawing, g, additions)).join("");
 
-function stripHtml(s: Strip): string {
-  const hold = s.openUnknowns ? notYetWithUnknowns(s.notYet, s.openUnknowns) : notYetCount(s.notYet);
+function stripHtml(strip: Strip): string {
+  const hold = strip.openUnknowns ? notYetWithUnknowns(strip.notYet, strip.openUnknowns) : notYetCount(strip.notYet);
   return `<div class="strip" aria-label="${escAttr(SUMMARY_LABEL)}">
-          <span class="s-met">${esc(openCount(s.open))}</span>
-          <span class="s-near">${esc(shortOnAFigureCount(s.withinReach))}</span>
-          ${s.unsettled ? `<span class="s-unsettled">${esc(unsettledCount(s.unsettled))}</span>` : ""}
-          ${s.closed ? `<span class="s-closed">${esc(notOpenToPassportCount(s.closed))}</span>` : ""}
+          <span class="s-met">${esc(openCount(strip.open))}</span>
+          <span class="s-near">${esc(shortOnAFigureCount(strip.withinReach))}</span>
+          ${strip.unsettled ? `<span class="s-unsettled">${esc(unsettledCount(strip.unsettled))}</span>` : ""}
+          ${strip.closed ? `<span class="s-closed">${esc(notOpenToPassportCount(strip.closed))}</span>` : ""}
           <span class="s-hold">${esc(hold)}</span>
         </div>`;
 }

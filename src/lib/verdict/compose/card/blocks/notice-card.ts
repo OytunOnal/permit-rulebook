@@ -17,16 +17,16 @@ import { esc, escAttr } from "../../../../reason.js";
  * A notice with no such page has no foot link: its first quote line already
  * links its leading source (#401, ruling 4).
  */
-export function noticeHtml(n: Notice, seen: Glossary = new Set()): string {
-  const title = esc(glossed(n.title, seen));
-  const body = esc(glossed(n.body, seen));
-  const sources = noticeSources(n).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
-  const next = n.learn
-    ? `<a class="next" href="${escAttr(n.learn.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(n.learn, seen))}</a>`
+export function noticeHtml(notice: Notice, seen: Glossary = new Set()): string {
+  const title = esc(glossed(notice.title, seen));
+  const body = esc(glossed(notice.body, seen));
+  const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
+  const next = notice.learn
+    ? `<a class="next" href="${escAttr(notice.learn.url)}" target="_blank" rel="noopener">${
+      esc(glossedLearnLinkText(notice.learn, seen))}</a>`
     : "";
   return `
-        <article class="notice ${escAttr(n.kind)}">
+        <article class="notice ${escAttr(notice.kind)}">
           <h3>${title}</h3>
           <p class="why">${body}</p>
           <div class="foot">

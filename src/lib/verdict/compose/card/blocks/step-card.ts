@@ -17,19 +17,19 @@ export interface StepWithPlace {
 
 /** How a route a step opens would stand with the step taken, as the step's
  * place says; a route the place does not hold is refused. */
-function findRouteWithStepTaken(place: StepPlace, r: RouteResult): RouteWithStepTaken {
-  const withStepTaken = place.withStepTaken[r.route.id];
-  if (!withStepTaken) throw new Error(`the step ${place.id} holds no ${r.route.id}`);
+function findRouteWithStepTaken(place: StepPlace, routeResult: RouteResult): RouteWithStepTaken {
+  const withStepTaken = place.withStepTaken[routeResult.route.id];
+  if (!withStepTaken) throw new Error(`the step ${place.id} holds no ${routeResult.route.id}`);
   return withStepTaken;
 }
 
 /** One route a step opens, and how, as the step's place says: met, or short
  * only on the figures it would still miss by, each as a bound (ruling 9 on
  * #187). */
-function unlockedRouteHtml(screen: VerdictScreen, r: RouteResult, withStepTaken: RouteWithStepTaken): string {
-  if (withStepTaken.kind === "met") return `<li>${esc(routeName(screen, r))} — <b>${esc(WOULD_BE_MET)}</b></li>`;
+function unlockedRouteHtml(screen: VerdictScreen, routeResult: RouteResult, withStepTaken: RouteWithStepTaken): string {
+  if (withStepTaken.kind === "met") return `<li>${esc(routeName(screen, routeResult))} — <b>${esc(WOULD_BE_MET)}</b></li>`;
   const gaps = printedFigureGapsOf(screen, withStepTaken.figureGaps);
-  return `<li>${esc(routeName(screen, r))} — <i>${esc(wouldThenBeShortOnly(gaps))}</i></li>`;
+  return `<li>${esc(routeName(screen, routeResult))} — <i>${esc(wouldThenBeShortOnly(gaps))}</i></li>`;
 }
 
 /** A step's title, as its card, the steps group and the headline's Nearest
@@ -50,7 +50,7 @@ export function stepCardHtml(screen: VerdictScreen, placed: StepWithPlace, route
         <article class="unlock">
           <h3>${withStepHtml(esc(composeStepTitle(screen, placed)))}</h3>
           ${means ? `<p class="unlock-means">${esc(means)}</p>` : ""}
-          <ul>${routes.map((r) => unlockedRouteHtml(screen, r, findRouteWithStepTaken(place, r))).join("")}
+          <ul>${routes.map((routeResult) => unlockedRouteHtml(screen, routeResult, findRouteWithStepTaken(place, routeResult))).join("")}
           </ul>
         </article>`;
 }

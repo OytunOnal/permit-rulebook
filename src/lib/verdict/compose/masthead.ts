@@ -40,23 +40,23 @@ const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `$
 
 /** The s19 written state's subline: the whole sentence as text, and the door
  * a link only in the HTML form, so what is announced is what is read. */
-function unscoredMasthead(h: Headline, unscored: UnscoredVerdict): VerdictMasthead {
+function unscoredMasthead(headline: Headline, unscored: UnscoredVerdict): VerdictMasthead {
   const { subline, door } = unscored;
   const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : esc(subline);
-  return { headline: headlineHtml(h), subline, sublineHtml, announced: announcedOf(h) };
+  return { headline: headlineHtml(headline), subline, sublineHtml, announced: announcedOf(headline) };
 }
 
 /** A comparison's masthead: its headline, and a subline counting what was
  * compared — the reader's answers, the routes checked — then the step it names
  * or its way forward. */
-export function comparedMastheadOf(h: Headline, answered: number, routes: number): VerdictMasthead {
-  if (h.unscored) return unscoredMasthead(h, h.unscored);
+export function comparedMastheadOf(headline: Headline, answered: number, routes: number): VerdictMasthead {
+  if (headline.unscored) return unscoredMasthead(headline, headline.unscored);
   const subline = [
     answersCheckedLine(answered, routes), EVERY_VALUE_BELOW_QUOTED,
-    ...(h.nearest ? [nearestLine(h.nearest)] : []),
-    ...(h.explore ? [EXPLORE_SENTENCE[h.explore]] : []),
+    ...(headline.nearest ? [nearestLine(headline.nearest)] : []),
+    ...(headline.explore ? [EXPLORE_SENTENCE[headline.explore]] : []),
   ].join(" ");
-  return { headline: headlineHtml(h), subline, announced: announcedOf(h) };
+  return { headline: headlineHtml(headline), subline, announced: announcedOf(headline) };
 }
 
 /** The notice screen's masthead: the notice's own title, and that nothing was
