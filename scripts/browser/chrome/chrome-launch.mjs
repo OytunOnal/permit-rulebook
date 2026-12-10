@@ -24,16 +24,38 @@ let nextProfile = 0;
 // Starts the name of every profile this harness makes, so the sweep removes only its own; the pid after it says whose.
 const PROFILE_PREFIX = "permit-rulebook-browser-";
 
+// The codes a profile still locked by a browser that has not let go of it fails its removal with, on Windows.
+const PROFILE_LOCKED_CODES = ["EBUSY", "EPERM"];
+
 /** Removes the profiles left by runs that are over. A dead pid cannot still be browsing. */
 export function sweepStaleProfiles() {
-  let entries = [];
-  try { entries = readdirSync(tmpdir()); } catch { return; }
-  for (const name of entries) {
+  for (const name of readdirSync(tmpdir())) {
     if (!name.startsWith(PROFILE_PREFIX)) continue;
     const pid = Number(name.slice(PROFILE_PREFIX.length).split("-")[0]);
     if (!Number.isInteger(pid) || pid === process.pid) continue;
-    try { process.kill(pid, 0); continue; } catch { /* gone: sweep it */ }
-    try { rmSync(join(tmpdir(), name), { recursive: true, force: true }); } catch { /* in use */ }
+    if (isProcessAlive(pid)) continue;
+    removeProfileUnlessLocked(join(tmpdir(), name));
+  }
+}
+
+/** Whether a process with this pid still runs: ESRCH says it is gone, EPERM that it runs as someone else. */
+function isProcessAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    if (error.code === "ESRCH") return false;
+    if (error.code === "EPERM") return true;
+    throw error;
+  }
+}
+
+/** Removes a profile folder, leaving it for a later sweep when a browser still holds it locked. */
+function removeProfileUnlessLocked(userDataDir) {
+  try {
+    rmSync(userDataDir, { recursive: true, force: true });
+  } catch (error) {
+    if (!PROFILE_LOCKED_CODES.includes(error.code)) throw error;
   }
 }
 
@@ -89,6 +111,6 @@ function readDevToolsUrl(browser) {
 
 /** Kills the Chrome `launchChrome` started; the profile goes with the browser that made it. */
 export function closeChrome({ browser, userDataDir }) {
-  try { browser.kill(); } catch { /* already gone */ }
-  try { rmSync(userDataDir, { recursive: true, force: true }); } catch { /* in use */ }
+  browser.kill();
+  removeProfileUnlessLocked(userDataDir);
 }
