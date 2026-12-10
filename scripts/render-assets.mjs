@@ -12,11 +12,10 @@
  *
  * Nothing on the card is written here. The words come from `src/lib/copy/frame.ts`,
  * the palette from `tokens.css`, the layout from `src/lib/social-card.ts` and
- * the numbers from the dataset — the first cut of this script retyped all four,
- * so the card could quietly disagree with the product about what the product
- * says (Standards review, 2026-09-07). `main-render-assets.mjs` imports the
- * words, the layout and the numbers and hands this job the card's facts and
- * its HTML; this job never reaches them. It only reads `tokens.css` from disk
+ * the numbers from the dataset: all four are imported, never retyped, so the
+ * card cannot disagree with the product about what the product says.
+ * `main-render-assets.mjs` imports the words, the layout and the numbers and
+ * hands this job the card's facts and its HTML; this job never reaches them. It only reads `tokens.css` from disk
  * (`readTokensStylesheet`) for the entry to hand to the layout.
  *
  * Each render writes `public/social-card.json` beside the image: the facts the
@@ -42,13 +41,15 @@ import { decodePngSize } from "./decode-png-size.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const publicDir = join(root, "public");
 
+// The link preview's size: 1200x630 is the size link previews ask an og:image to be.
 const CARD = { width: 1200, height: 630 };
 // 16/32/64 are the tab; 96 is what a search engine asks for (Google states a
 // square that is a multiple of 48px, and 64 is not one); 180 is what iOS puts
-// on a home screen. The .ico carries only the tab sizes — an .ico holding four
-// images is a bigger file on every page load for nothing.
+// on a home screen.
 const ICON_SIZES = [16, 32, 64, 96, 180];
+// The .ico carries only the tab sizes: one holding more images is a bigger file on every page load for nothing.
 const ICO_SIZES = [16, 32, 64];
+// The facts the card was drawn from, written beside it for `--check` to compare.
 const SIDECAR = "social-card.json";
 
 /** Every file a render writes, in the order it writes them. */
@@ -64,9 +65,8 @@ const isCardSize = (size) => size.width === CARD.width && size.height === CARD.h
  * The PNG of `html` drawn by headless Chrome at `size` (a width and a height),
  * written to `out` and returned; each of `beside` (a file name to its text) is
  * written next to the page for it to load. The ground is transparent: Chrome
- * paints white behind a page unless told otherwise, and a white square is
- * exactly what the icon stopped having (human 2026-09-08); the card paints its
- * own ground.
+ * paints white behind a page unless told otherwise, and the icon has no white
+ * square behind it; the card paints its own ground.
  */
 function drawPage({ html, size, out, beside = {} }) {
   const { width, height } = size;
@@ -99,8 +99,8 @@ function drawCard(cardHtml, outDir) {
 /** The mark, at whatever size is asked for, drawn from the committed SVG so the
  * tab icon and the .ico can never be two different drawings. */
 const markPage = (size) => `<!doctype html><meta charset="utf-8"><style>
-  /* Nothing behind the mark: the icon's canvas is transparent by design
-     (option C, human 2026-09-08), and a page with a ground would bake one in. */
+  /* Nothing behind the mark: the icon's canvas is transparent, and a page
+     with a ground would bake one in. */
   html, body { margin: 0; padding: 0; width: ${size}px; height: ${size}px; overflow: hidden; background: transparent; }
   img { display: block; width: ${size}px; height: ${size}px; }
 </style><img src="favicon.svg" alt="">`;
