@@ -28,8 +28,8 @@ export function drawLedger(surface: DrawingSurface, step: InterviewStep, current
   const { answers, asked } = step.state;
   const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = surface.els;
   // "Start over" is the ledger's control. The resumed line borrows it for one
-  // screen, and every render takes it back first, so the box never holds a
-  // node the renderer did not draw and the next write cannot destroy it.
+  // screen, and every draw takes it back first, so the box never holds a
+  // node the ledger did not draw and the next write cannot destroy it.
   if (restart.parentElement !== decl) decl.append(restart);
   paint(declList, declarationHtml(surface.ds, { answers, asked, currentField }), () => wireRows(surface));
   // One line, in two places: under the rows, and in the summary row of a
@@ -53,7 +53,7 @@ export function drawLedger(surface: DrawingSurface, step: InterviewStep, current
 /**
  * The resumed line ends in the ledger's own "Start over", moved in after it:
  * one control and one listener, on a question screen or the verdict. The
- * ledger takes it back on the next render.
+ * ledger takes it back the next time it is drawn.
  */
 export function lendRestartToResumedLine(surface: DrawingSurface): void {
   const { main, restart } = surface.els;

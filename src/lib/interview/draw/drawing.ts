@@ -25,7 +25,7 @@ export interface Drawing {
  * reader from being shown a question they had already answered while the
  * script loaded, and the screen they should have is about to be drawn. Gone
  * before anything is compared, what `paint` finds in the box is what the
- * renderer would draw, so a fresh visit is a page this module leaves alone.
+ * screens would draw, so a fresh visit is a page this module leaves alone.
  */
 export function openDrawing(ds: Dataset, questions: Question[], hands: GestureHands): Drawing {
   for (const standIn of document.querySelectorAll(".stand-in")) standIn.remove();

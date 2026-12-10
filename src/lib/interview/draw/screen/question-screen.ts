@@ -55,7 +55,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
   // The box a long list is asked through, where the card drew one.
   const search = main.querySelector<HTMLInputElement>(`#${COUNTRY_SEARCH_IDS.box}`);
   if (search) {
-    // Every render of a search question puts the caret in it with its text
+    // Every drawing of a search question puts the caret in it with its text
     // selected, so a correction starts by replacing, not by prepending
     // (product-critique v0.7, F3).
     search.focus({ preventScroll: true });
