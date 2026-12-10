@@ -85,14 +85,11 @@ export function glossedLearnLinkText(learn: { label: string; url: string }, seen
 export function separatorNote(amount: number, quote: string): string {
   const ours = formatEUR(amount).replace("€", "").trim();
   if (!/[.,]/.test(ours)) return "";
-  // The two separators swap places through a placeholder no number contains,
-  // so 50,700 becomes 50.700 and 45,934.20 becomes 45.934,20.
-  const swap = "";
-  const theirs = ours
-    .replace(/,/g, swap)
-    .replace(/\./g, ",")
-    .replace(new RegExp(swap, "g"), ".");
-  if (theirs === ours || !quote.includes(theirs) || quote.includes(ours)) return "";
+  // The two separators swap places, so 50,700 becomes 50.700 and 45,934.20
+  // becomes 45.934,20.
+  const theirs = ours.replace(/[.,]/g, (separator) => (separator === "," ? "." : ","));
+  const quoteSpellsItOnlyTheirWay = quote.includes(theirs) && !quote.includes(ours);
+  if (theirs === ours || !quoteSpellsItOnlyTheirWay) return "";
   return sameNumberNote(theirs, ours);
 }
 
@@ -190,9 +187,14 @@ export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}
  * go through it as the cards' do: the Türkiye notice's runs to 640
  * characters (Standards review, 2026-09-10).
  */
+/** The length past which a quote buries its card: a long sentence fits under it, the Türkiye notice's 640 characters do not. */
+const LONG_QUOTE_CHARACTERS = 200;
+
 function trimmedQuote(quote: string): { shown: string; trimmed: boolean } {
-  if (quote.length <= 200) return { shown: quote, trimmed: false };
+  if (quote.length <= LONG_QUOTE_CHARACTERS) return { shown: quote, trimmed: false };
   const end = quote.indexOf(". ");
-  if (end < 0 || end > 200) return { shown: quote.slice(0, 200).trimEnd() + "…", trimmed: true };
+  if (end < 0 || end > LONG_QUOTE_CHARACTERS) {
+    return { shown: quote.slice(0, LONG_QUOTE_CHARACTERS).trimEnd() + "…", trimmed: true };
+  }
   return { shown: quote.slice(0, end + 1) + " …", trimmed: true };
 }

@@ -107,11 +107,6 @@
       "count": 1
     }
   },
-  "src/lib/quote.ts": {
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
   "src/lib/record.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1

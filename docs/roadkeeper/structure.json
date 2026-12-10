@@ -12725,6 +12725,11 @@
     "exported": true
    },
    {
+    "name": "LONG_QUOTE_CHARACTERS",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "trimmedQuote",
     "kind": "fn",
     "exported": false
@@ -13361,5 +13366,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "78f6d405a16f4381f8829f694db4eb33c0f9c242e45f84e055e260ce36265443"
+ "digest": "adcae40bbd0efd5201f915a0be1e1d25084baf5ce912f2893624d735a761dcf3"
 }
