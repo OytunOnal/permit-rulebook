@@ -5963,6 +5963,11 @@
   },
   {
    "from": "tests/identity-on-both-screens.test.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-on-both-screens.test.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
@@ -6123,6 +6128,11 @@
   },
   {
    "from": "tests/interview-page-gestures.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-gestures.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -6159,6 +6169,11 @@
   {
    "from": "tests/interview-page-layout.test.ts",
    "to": "tests/interview-on-site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -6359,6 +6374,11 @@
   {
    "from": "tests/money-rows.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/money-rows.test.ts",
+   "to": "src/lib/interview-page-ids.ts",
    "kind": "dependency"
   },
   {
@@ -13803,5 +13823,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "beed186092e8d216881a2f49fb9b81bad6f1812b7831ebc905c1b4c6f6aa6c78"
+ "digest": "aac83a6a2b412670fc7d77f14f71d68f8dc048021a1953b39b45519a090d5754"
 }

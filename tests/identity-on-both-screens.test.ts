@@ -7,6 +7,7 @@ import { skipReason, withSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
+import { STAMP_IDS } from "../src/lib/identity.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { watchState } from "../src/lib/site.js";
 
@@ -159,7 +160,7 @@ async function readStampOnScreensOpenedBy(
   await openTheInterview(interview);
   const results = await read();
   // The words alone, with the masthead's own copy untouched.
-  await page.evaluate(`document.getElementById("stamp-label").textContent = ${JSON.stringify(RULES_READ)}`);
+  await page.evaluate(`document.getElementById(${JSON.stringify(STAMP_IDS.label)}).textContent = ${JSON.stringify(RULES_READ)}`);
   return { first, answered, results, swapped: await read() };
 }
 
