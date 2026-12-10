@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { isScored, type Dataset } from "permit-rulebook-data";
+import { formatEURPer, isScored, periodOf, thresholdsUnder, type Dataset } from "permit-rulebook-data";
+import { NO_FIGURE } from "../src/lib/copy/route-page.js";
 import { withSite, skipReason } from "./browser-walk.js";
 
 const ds = dataset as unknown as Dataset;
+
+/** The general Blue Card's page, and its threshold as the page prints it. */
+const BLUE_CARD_PATH = "/germany/eu-blue-card-general";
+const blueCardThreshold = routeAddresses(ds).find((a) => a.path === BLUE_CARD_PATH)!.route.criteria.flatMap(thresholdsUnder)[0]!;
+const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf(ds, blueCardThreshold.field));
 
 /**
  * The number a route page exists for was 1.5 screens down on a desktop and 2.4
@@ -50,13 +56,13 @@ describe("the answer is above the fold", () => {
   });
 
   it("a route with a threshold puts the amount there, and one without says so", () => {
-    const withNumber = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
+    const withNumber = pages.find((p) => p.path === BLUE_CARD_PATH)!;
     const answer = withNumber.html.slice(withNumber.html.indexOf('class="answer"'));
-    expect(answer.slice(0, 900)).toContain("50,700");
+    expect(answer.slice(0, 900)).toContain(blueCardFigure);
     // A route that asks for no money does not invent one.
     const without = pages.find((p) => p.path === "/germany/skilled-worker-academic")!;
     const none = without.html.slice(without.html.indexOf('class="answer"'));
-    expect(none.slice(0, 900).toLowerCase()).toContain("no salary");
+    expect(none.slice(0, 900)).toContain(NO_FIGURE);
     expect(none.slice(0, 900)).not.toMatch(/€\s?[0-9]/);
   });
 });
@@ -77,10 +83,10 @@ function readPageYInPage(el: Element | null): number {
   return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : -1;
 }
 
-/** In the page: where a route page's answer box, its number, its call to action and its read date start, by
- * `readPageY`, and how tall the page is, as JSON. */
-function readRoutePageFoldInPage(readPageY: (el: Element | null) => number): string {
-  const number = [...document.querySelectorAll(".answer .mono, .answer b")].find((n) => n.textContent!.includes("50,700")) ?? null;
+/** In the page: where a route page's answer box, its number `figure`, its call to action and its read date start,
+ * by `readPageY`, and how tall the page is, as JSON. */
+function readRoutePageFoldInPage(readPageY: (el: Element | null) => number, figure: string): string {
+  const number = [...document.querySelectorAll(".answer .mono, .answer b")].find((n) => n.textContent!.includes(figure)) ?? null;
   return JSON.stringify({
     box: readPageY(document.querySelector(".answer")),
     number: readPageY(number),
@@ -107,8 +113,8 @@ describe.skipIf(skipped !== null)("measured in a browser", () => {
   for (const [width, height, mobile] of [[1100, 900, false], [390, 844, true]] as const)
     it(`the number, the read date and the way in are in the first screen at ${width} px`, async () => {
       const seen = JSON.parse(await withSite(async ({ page, url }) => {
-        await page.goto(url("/germany/eu-blue-card-general/"));
-        return page.evaluate(`(${readRoutePageFoldInPage})(${readPageYInPage})`);
+        await page.goto(url(`${BLUE_CARD_PATH}/`));
+        return page.evaluate(`(${readRoutePageFoldInPage})(${readPageYInPage}, ${JSON.stringify(blueCardFigure)})`);
       }, { viewport: { width, height }, mobile }) as string) as
         { box: number; number: number; cta: number; date: number; page: number };
 
