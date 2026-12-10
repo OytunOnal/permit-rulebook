@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { ESLint } from "eslint";
-import { ARROW, FUNCTION } from "./code-to-lint.js";
+import { ARROW, FUNCTION, lines, refusalsOf, ruleSettingFor } from "./code-to-lint.js";
 
 /**
  * The lint refuses a fixed wait in a test (#230, rulings 2 and 11): a sleep, a
@@ -10,9 +8,6 @@ import { ARROW, FUNCTION } from "./code-to-lint.js";
  * through ESLint's own API with the project's config, so the rule cannot go
  * quiet when its files drift.
  */
-
-const root = fileURLToPath(new URL("..", import.meta.url));
-const eslint = new ESLint({ cwd: root });
 
 /** The rule's id in the project's config, which every case reads its messages by. */
 const RULE = "waits/no-fixed-wait";
@@ -26,18 +21,14 @@ const STAND_IN_ORIGIN = "tests/carry-assets/stand-in-origin.ts";
 /** The rule's messages on `code` linted as the file at `filePath`, once the
  * config is seen to run the rule there. */
 async function lintForFixedWaits(code: string, filePath = A_TEST): Promise<string[]> {
-  const config = await eslint.calculateConfigForFile(filePath) as { rules?: Record<string, unknown> };
-  expect(config.rules?.[RULE], `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
-  const [result] = await eslint.lintText(code, { filePath });
-  return result!.messages.filter((m) => m.ruleId === RULE).map((m) => m.message);
+  expect(await ruleSettingFor(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
+  return refusalsOf(code, filePath, RULE);
 }
 
 /** What every refusal points to instead. */
 const expectItPointsAtTheWaits = (message: string | undefined) => {
   for (const wait of ["waitUntil", "waitUntilAtRest", "navigate"]) expect(message).toContain(wait);
 };
-
-const lines = (...code: string[]) => code.join("\n");
 
 describe("the lint on a fixed wait", () => {
   it("a sleep in a test file is an error", async () => {
