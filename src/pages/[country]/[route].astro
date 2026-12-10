@@ -1,9 +1,8 @@
 ---
 // @level presentation
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { routeAddresses } from "../../lib/slug.js";
 import { routePage } from "../../lib/route-page/route-page.js";
+import { dataset } from "../../lib/valid-dataset.js";
 
 /**
  * One page per route, generated from the dataset — 23 at launch.
@@ -14,7 +13,6 @@ import { routePage } from "../../lib/route-page/route-page.js";
  * from what the invariants check.
  */
 export async function getStaticPaths() {
-  const dataset = assertValidDataset(rawDataset);
   return routeAddresses(dataset).map((address) => ({
     params: { country: address.countrySlug, route: address.routeSlug },
     props: { html: routePage(dataset, address).html },

@@ -1,8 +1,7 @@
 // @level presentation
 import type { APIRoute } from "astro";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { sitemapXml } from "../lib/sitemap.js";
+import { dataset } from "../lib/valid-dataset.js";
 
 /**
  * `/sitemap.xml` — 404 on the live host until now (product critique B2), on a
@@ -11,6 +10,6 @@ import { sitemapXml } from "../lib/sitemap.js";
  * with the pages the same dataset produces.
  */
 export const GET: APIRoute = () =>
-  new Response(sitemapXml(assertValidDataset(rawDataset)), {
+  new Response(sitemapXml(dataset), {
     headers: { "content-type": "application/xml; charset=utf-8" },
   });

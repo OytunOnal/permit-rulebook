@@ -5,13 +5,10 @@ import "../../tokens.css";
 // route page inlines, so the "Record generated" stamp and the "Rules read"
 // stamp are the same drawing and cannot drift (human, 2026-09-08).
 import "../../identity.css";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { datasetMeta } from "permit-rulebook-data";
 import { interviewPage } from "../lib/interview-page.js";
+import { dataset } from "../lib/valid-dataset.js";
 
-// Boundary validation: an invalid dataset must kill the build, loudly.
-const dataset = assertValidDataset(rawDataset);
 const meta = datasetMeta(dataset);
 // The skeleton stays here, the builder's parts inside it: the build places
 // the stylesheet links in this <head> and the client script where it is
