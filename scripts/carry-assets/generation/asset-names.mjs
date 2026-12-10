@@ -2,7 +2,7 @@
 /**
  * Which references in a live page are this deploy's assets.
  */
-import { short } from "../../log-wording.mjs";
+import { shortenForLog } from "../../log-wording.mjs";
 
 /**
  * The longest name taken. A name becomes a file under `dist/_astro/`, and one
@@ -147,18 +147,18 @@ export function readAssetNames(html, pageUrl) {
  */
 function verdictOnReference(ref, pageUrl, ours) {
   let url;
-  try { url = new URL(ref, pageUrl); } catch { return { refused: { ref: short(ref), why: "is not a URL" } }; }
-  if (url.origin !== ours) return { refused: { ref: short(ref), why: `names ${short(url.origin)}, which is not this site` } };
+  try { url = new URL(ref, pageUrl); } catch { return { refused: { ref: shortenForLog(ref), why: "is not a URL" } }; }
+  if (url.origin !== ours) return { refused: { ref: shortenForLog(ref), why: `names ${shortenForLog(url.origin)}, which is not this site` } };
   // Past this line every reference is one our own host will be asked for, so
   // every way of failing from here on is a 404 the reader will hit and goes
   // to `unserved` rather than to `refused`.
   const name = url.pathname.split("/").pop() ?? "";
-  if (name.length > MAX_NAME) return { unserved: { ref: short(name), why: `is longer than ${MAX_NAME} characters, so this deploy publishes nothing under it` } };
+  if (name.length > MAX_NAME) return { unserved: { ref: shortenForLog(name), why: `is longer than ${MAX_NAME} characters, so this deploy publishes nothing under it` } };
   // Only a plain file name may become a path under `dist/_astro/` — the one
   // rule, which `.` and `..` fail inside the pattern rather than beside it.
-  if (!PLAIN_NAME.test(name)) return { unserved: { ref: short(ref), why: "is not a plain file name, so this deploy publishes nothing under it" } };
+  if (!PLAIN_NAME.test(name)) return { unserved: { ref: shortenForLog(ref), why: "is not a plain file name, so this deploy publishes nothing under it" } };
   const target = new URL(`_astro/${name}`, pageUrl);
   if (url.pathname !== target.pathname)
-    return { unserved: { ref: short(ref), why: `resolves to ${short(url.pathname)}, not to this deploy's ${short(target.pathname)}` } };
+    return { unserved: { ref: shortenForLog(ref), why: `resolves to ${shortenForLog(url.pathname)}, not to this deploy's ${shortenForLog(target.pathname)}` } };
   return { name };
 }
