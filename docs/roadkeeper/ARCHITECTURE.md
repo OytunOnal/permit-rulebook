@@ -250,17 +250,23 @@ click on the tracker link. Answers never leave the device.
   tab since the gesture, counted from the browser's own messages (#453).
   `BROWSER_CPU_SLOWDOWN` slows every tab, and what a walk opens is closed
   however the process leaves (`exit-register/`).
-  Each command under `scripts/` is three files, one level each: the job
-  (`smoke.mjs`, `infrastructure`) does the work and returns what it found, its
-  CLI (`cli-smoke.mjs`, `presentation`) reads the arguments and words the
-  result, and its entry (`main-smoke.mjs`, `main`) wires the two and is what
-  `package.json` runs. The dev server knows the server it started is this
-  project's by `/countries.json`, and reaches no screen word (#247). Smoke's
-  checks return what failed as declared reasons with their values, and its
-  CLI holds every word of the report; the reasons, the page-load kinds and
-  the `no-build` refusal are named once in `smoke-reasons.mjs` (`domain`),
-  which the job, the CLI and the entry share, since the job and the CLI may
-  not import each other (#468). A message about a missing build opens with
+  Each command under `scripts/` is three parts, one level each: the job
+  (`infrastructure`) does the work and returns what it found, its CLI
+  (`presentation`) reads the arguments and words the result, and its entry
+  (`main-<command>.mjs`, `main`) wires the two and is what `package.json`
+  runs. Smoke is one module, `scripts/smoke`, entered through `smoke.mjs`,
+  its other files in `lib/`: the job (`run-smoke.mjs`), its CLI
+  (`cli-smoke.mjs`), and the dev server (`dev-server.mjs`), whose only
+  caller is smoke; `npm run smoke` (`scripts/main-smoke.mjs`) and its tests
+  reach only the entry. The entry hands the job the frame's words its checks
+  look for, from the copy module, which the job may not import. The dev
+  server knows the server it started is this project's by
+  `/countries.json`, and reaches no screen word (#247). Smoke's checks
+  return what failed as declared reasons with their values, and its CLI
+  holds every word of the report; the reasons, the page-load kinds and the
+  `no-build` refusal are named once in `smoke-reasons.mjs` (`domain`),
+  which the job and the CLI share, since they may not import each other
+  (#468). A message about a missing build opens with
   the command that builds it, and every test that skips on one takes its
   reason from `tests/why-no-build.ts` and says it on stderr (#472).
   Tests and scripts reach the interview through one deep module,

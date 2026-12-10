@@ -10,6 +10,7 @@
 - `scripts/data-lock-run`
 - `scripts/data-lock-run/pin-built`
 - `scripts/interview-page`
+- `scripts/smoke`
 - `scripts/tap-check`
 - `src/lib/country-search`
 - `src/lib/dataset-facts`
