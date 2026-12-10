@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runFindingOf } from "../scripts/cli-deploy-finding.mjs";
-import { deployFindingOf } from "../scripts/deploy-finding.mjs";
+import { type DeployFinding, deployFindingOf } from "../scripts/deploy-finding.mjs";
 import { jobNeedsOf, jobOf, pagesYaml as pages } from "./workflow-text.js";
 
 /**
@@ -126,7 +126,7 @@ describe("the kept issue's words for a green or a red", () => {
   });
 
   it("a red names each job with its result, whether today's page was published, and the run", () => {
-    const finding = { kind: "red", jobsNotPassed: [{ job: "build", result: "failure" }, { job: "deploy", result: "skipped" }], published: false, runUrl: RUN_URL } as const;
+    const finding: DeployFinding = { kind: "red", jobsNotPassed: [{ job: "build", result: "failure" }, { job: "deploy", result: "skipped" }], published: false, runUrl: RUN_URL };
     expect(runFindingOf(finding)).toEqual({
       kind: "red",
       body: [
@@ -139,7 +139,7 @@ describe("the kept issue's words for a green or a red", () => {
   });
 
   it("a red whose deploy passed says today's page was published", () => {
-    const finding = { kind: "red", jobsNotPassed: [{ job: "audit", result: "failure" }], published: true, runUrl: RUN_URL } as const;
+    const finding: DeployFinding = { kind: "red", jobsNotPassed: [{ job: "audit", result: "failure" }], published: true, runUrl: RUN_URL };
     expect(runFindingOf(finding)).toEqual({
       kind: "red",
       body: [
