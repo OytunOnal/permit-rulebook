@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readAssetNames } from "../../scripts/carry-assets/carry.mjs";
+import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
+import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
+import { fixedClock } from "./carry-runs.js";
 import { whyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
 import { pagesYaml as pages, readText } from "../workflow-text.js";
@@ -61,16 +63,27 @@ function expectOneBuiltPageReferencingAstro(): void {
  * `_astro/` is a file the page references, so the reader finding all of them
  * is the check, and it goes red on the shape as well as on the count.
  */
-function expectReaderFindsEveryBuiltAsset(): void {
-  const { names, refused, unserved } = readAssetNames(
-    readText(join(dist, "index.html")),
-    "https://permitrulebook.com/",
-  );
-  expect(names.sort(), "a built asset the carrier's reader cannot see in the page that names it")
-    .toEqual(readdirSync(join(dist, "_astro")).sort());
+async function expectReaderFindsEveryBuiltAsset(): Promise<void> {
+  // The carry run over our own built page, served as the live one, into a
+  // build holding exactly what this build put in `_astro/`: every name the
+  // reader sees is one this build has, so the run ends on the page.
+  const origin = "https://permitrulebook.com/";
+  const built = readdirSync(join(dist, "_astro")).sort();
+  const page = Buffer.from(readText(join(dist, "index.html")), "utf8");
+  const record = await carryAssets({
+    origin,
+    buildDirectory: openBuildDirectoryInMemory(Object.fromEntries(built.map((name) => [name, Buffer.alloc(0)]))),
+    liveAnswerFor: async (url) => (url === origin
+      ? { ok: true, status: 200, contentType: "text/html; charset=utf-8", readBody: async () => ({ ok: true, bytes: page }) }
+      : { ok: false, why: "nothing answers here" }),
+    now: fixedClock,
+  });
+  expect([...record.alreadyBuilt].sort(), "a built asset the carrier's reader cannot see in the page that names it")
+    .toEqual(built);
+  expect(record.needed, "the reader saw a name this build did not put in `_astro/`").toEqual([]);
   // And our own page holds nothing this step would decline, in either sense.
-  expect(refused).toEqual([]);
-  expect(unserved).toEqual([]);
+  expect(record.problems).toEqual([]);
+  expect(record.unserved).toEqual([]);
 }
 
 /**
