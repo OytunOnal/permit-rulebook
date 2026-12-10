@@ -32,20 +32,17 @@ import { drawnPages, type ReaderPage } from "./reader-pages.js";
 
 const ds = dataset as unknown as Dataset;
 
-const footerOf = (html: string): string => {
-  const start = html.indexOf('<footer class="site-foot">');
-  if (start < 0) return "";
-  return html.slice(start, html.indexOf("</footer>", start) + "</footer>".length);
-};
+/** A day as the watch and the dataset write it, as a pattern's source, so the checks that set it inside other words build from it. */
+const ISO_DAY = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
+
+/** The read range's words before its first day, as the copy says them. */
+const READ_RANGE_OPENING = readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!;
 
 /**
  * What a reader sees, with the markup taken out. The data line holds its
  * unbreakable tokens in their own elements, so its sentences live across tags
  * and only the rendered text can be asserted whole.
  */
-/** The read range's words before its first day, as the copy says them. */
-const READ_RANGE_OPENING = readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!;
-
 const readerSees = (html: string): string =>
   html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
@@ -56,7 +53,7 @@ const readerSees = (html: string): string =>
  * 35098352421). `day` is for the assertion message, so a red run says which
  * kind of day it was.
  */
-function today(): { run: string; unread: number; parenthesis: string; day: string } {
+function readWatchDay(): { run: string; unread: number; parenthesis: string; day: string } {
   const { lastRun: run, unread } = reckonDatasetFacts(ds, watchState).watchRun;
   return {
     run,
@@ -69,7 +66,7 @@ function today(): { run: string; unread: number; parenthesis: string; day: strin
 }
 
 /** The footer with the two things that legitimately differ taken out. */
-const shared = (footer: string): string =>
+const withoutPermittedDifferences = (footer: string): string =>
   footer
     .replace(/ aria-current="(page|true)"/g, "")
     .replace(new RegExp(`<li><a class="tap-min" href="[^"]*">${ROUTE_AS_JSON}</a></li>`), "")
@@ -82,11 +79,10 @@ const shared = (footer: string): string =>
 /** Checks every page carries the site footer, the same block as the frame's own. */
 function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
   expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-  const reference = shared(footerIn(frameAlone(ds)));
+  const reference = withoutPermittedDifferences(footerIn(frameAlone(ds)));
   for (const page of pages) {
-    const footer = footerOf(page.html);
-    expect(footer, `${page.where} has no site footer`).not.toBe("");
-    expect(shared(footer), `${page.where}'s footer differs from every other page's`).toBe(reference);
+    expect(() => footerIn(page.html), `${page.where} has no site footer`).not.toThrow();
+    expect(withoutPermittedDifferences(footerIn(page.html)),`${page.where}'s footer differs from every other page's`).toBe(reference);
   }
 }
 
@@ -94,11 +90,11 @@ function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
 function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
   // The current country is marked as the header marks it.
   for (const page of pages.filter((p) => countryLinks(ds).some((l) => p.where === l.path))) {
-    const footer = footerOf(page.html);
+    const footer = footerIn(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
   for (const route of routePages(ds)) {
-    const footer = footerOf(route.html);
+    const footer = footerIn(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
@@ -106,7 +102,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
   }
   const routePaths = new Set(routePages(ds).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
-    expect(footerOf(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
+    expect(footerIn(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
 
 /** Checks every footer link on every page stays inside the site or goes to an allowed host, and none mails. */
@@ -121,7 +117,7 @@ function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const ALLOWED = [REPO_DATA, SPONSOR_URL,
     "https://github.com/OytunOnal/permit-rulebook-data/blob/master/data/LICENSE"];
   for (const page of pages) {
-    const footer = footerOf(page.html);
+    const footer = footerIn(page.html);
     // Nor is the address written out: not one "@" in the footer's text.
     expect(readerSees(footer).includes("@"), `${page.where}: the footer prints a mail address`).toBe(false);
     for (const href of [...footer.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!)) {
@@ -150,9 +146,9 @@ function expectDataLineStatesTheReadSpan() {
   // "Re-read daily" is a claim, so the day it last happened is printed with
   // it, from the watch's own state (devils-advocate, 2026-09-08) — and, on
   // a day that run left a source unread, how many (s11).
-  const state = today();
+  const state = readWatchDay();
   expect(readerSees(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
-  expect(state.run, "the watch has never recorded a run").toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+  expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
   expect(footer).toContain(`dataset ${datasetDay(ds.dataset_version)}`);
   // The oldest is really the oldest, and the two ends are different days.
   expect(read.oldest < read.newest, `${read.oldest}..${read.newest}`).toBe(true);
@@ -198,19 +194,19 @@ const skipped = skipReason();
  * out, so the browser measures them. */
 function readLayoutInPage(): string {
   const foot = document.querySelector(".site-foot")!;
-  const cols = [...foot.querySelectorAll(".col")].map((c) => Math.round(c.getBoundingClientRect().left));
+  const columnLefts = [...foot.querySelectorAll(".col")].map((c) => Math.round(c.getBoundingClientRect().left));
   const links = [...foot.querySelectorAll("a")].map((a) => ({
     text: (a.textContent ?? "").trim(), height: Math.round(a.getBoundingClientRect().height),
     underline: getComputedStyle(a).textDecorationLine }));
   const lines = [...foot.querySelectorAll(".line > span")].map((s) => Math.round(s.getBoundingClientRect().height));
-  return JSON.stringify({ rows: new Set(cols).size, cols, links, lines });
+  return JSON.stringify({ rows: new Set(columnLefts).size, columnLefts, links, lines });
 }
 
 /** In the page: the page's text tracked 0.11em wider, standing in for a family drawn wider than the fallback stack. */
 function trackWiderInPage(): number {
-  const s = document.createElement("style");
-  s.textContent = "body{letter-spacing:0.11em}";
-  document.head.appendChild(s);
+  const style = document.createElement("style");
+  style.textContent = "body{letter-spacing:0.11em}";
+  document.head.appendChild(style);
   return 1;
 }
 
@@ -241,13 +237,13 @@ async function expectFooterColumnsAt(width: number, columns: number) {
     }
     return at;
   }, { viewport: { width, height: 900 }, mobile: width < 500 }) as Record<string, {
-    rows: number; cols: number[];
+    rows: number; columnLefts: number[];
     links: { text: string; height: number; underline: string }[];
     lines: number[];
   }>;
 
   for (const [name, page] of Object.entries(seen))
-    expect(page.rows, `${name} at ${width}: columns at ${page.cols.join(", ")}`).toBe(columns);
+    expect(page.rows, `${name} at ${width}: columns at ${page.columnLefts.join(", ")}`).toBe(columns);
   // Every link is a tap target, and looks like a link before it is touched.
   for (const link of seen.route!.links) {
     expect(link.height, `"${link.text}" is ${link.height} px at ${width}`).toBeGreaterThanOrEqual(44);
@@ -261,7 +257,6 @@ async function expectFooterColumnsAt(width: number, columns: number) {
   }
 }
 
-/** The data line at phone width under wider fonts: its column's width, its two lines and every token held whole. */
 /** In the page: the footer line's width, each token's, and each element held on one line (`nowrap`) with how many
  * lines it sits on, as JSON. An inline element that wraps has fragments at more than one top edge (a fragment count
  * would not do: a token holding a `time` child has one per child on a single line). */
@@ -275,6 +270,7 @@ function readFooterTokensInPage(): string {
   });
 }
 
+/** The data line at phone width under wider fonts: its column's width, its two lines and every token held whole. */
 async function heldTokensAtPhoneWidth() {
   return JSON.parse(await withSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/eu-blue-card-general/"));
@@ -300,13 +296,13 @@ function expectLastRunParenthesisHeld(texts: string[]) {
   // unread day (s15, 2026-09-16, run 35098352421), so it may break at its
   // separator — after the dot, as the line's other breaks fall — and each
   // half is held whole and measured above.
-  const state = today();
+  const state = readWatchDay();
   if (state.unread) {
-    expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} [0-9]{4}-[0-9]{2}-[0-9]{2} \u00b7$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
+    expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY} \u00b7$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
     expect(texts, `${state.day}: ${texts.join(" | ")}`).toContain(`${unreadLabel(state.unread)})`);
   } else {
-    expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} [0-9]{4}-[0-9]{2}-[0-9]{2}\\)$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
+    expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY}\\)$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
   }
 }
@@ -333,7 +329,7 @@ async function expectNothingHeldWiderThanItsColumn() {
   const texts = seen.held.map((t) => t.text.split(String.fromCharCode(160)).join(" "));
   expect(texts.some((t) => t.includes(OWNER)), texts.join(" | ")).toBe(true);
   expectLastRunParenthesisHeld(texts);
-  expect(texts.filter((t) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(t)).length,
+  expect(texts.filter((t) => new RegExp(`^${ISO_DAY}$`).test(t)).length,
     `read dates held whole: ${texts.join(" | ")}`).toBeGreaterThanOrEqual(2);
 }
 
@@ -357,7 +353,7 @@ describe("what the site says about the daily check is what the watch recorded", 
   it("the data page prints the watch's own last-run day", () => {
     const html = dataPage(ds).html;
     const run = reckonDatasetFacts(ds, watchState).watchRun.lastRun;
-    expect(run, "the watch state carries no last_run").toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+    expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);
     // And it no longer claims a mechanism that does not exist.
     expect(html).not.toContain("moves on its own");
@@ -367,10 +363,10 @@ describe("what the site says about the daily check is what the watch recorded", 
   });
 
   it("the same day, in the footer, on every page", () => {
-    const state = today();
-    // On the watch's live state, the one the build draws on: `today` reads the run off it.
+    const state = readWatchDay();
+    // On the watch's live state, the one the build draws on: `readWatchDay` reads the run off it.
     for (const page of drawnPages(watchState))
-      expect(readerSees(footerOf(page.html)), `${page.where} on ${state.day}`)
+      expect(readerSees(footerIn(page.html)), `${page.where} on ${state.day}`)
         .toContain(`${READ_DAILY} ${state.parenthesis}`);
   });
 });
