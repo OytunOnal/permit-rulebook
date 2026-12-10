@@ -23,6 +23,6 @@ export function siteBase(siteUrl = process.env.SITE_URL) {
 }
 
 /** A full URL for a site path, under whatever base is in force. */
-export function at(origin, base, path) {
+export function makeSiteAddress(origin, base, path) {
   return `${origin}${base}${path.startsWith("/") ? path : `/${path}`}`;
 }

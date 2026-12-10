@@ -10307,7 +10307,7 @@
     "exported": true
    },
    {
-    "name": "at",
+    "name": "makeSiteAddress",
     "kind": "fn",
     "exported": true
    }
@@ -13390,5 +13390,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "c06caa1bfa614a46ca6de293afc5763071848f03e2e482c6008f95ce9512307e"
 }

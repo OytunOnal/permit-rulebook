@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { childEnv } from "../../child-env.mjs";
-import { at, siteBase } from "../../site-base.mjs";
+import { makeSiteAddress, siteBase } from "../../site-base.mjs";
 
 /**
  * `astro dev`, owned by this process and proved before it is used.
@@ -175,7 +175,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
   // 404 for ever, which is exactly how CI waited ninety seconds for a dev
   // server that had been up the whole time (2026-09-08).
   const base = siteBase();
-  const home = at(origin, base, "/");
+  const home = makeSiteAddress(origin, base, "/");
   const dev = spawnAstroDev(port);
   const close = closerOf(dev.child);
 
@@ -183,7 +183,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
     await waitUntilAnswering(dev, home, timeoutMs);
     // Answering is not the same as serving this project.
     await assertServingThisProject(dev, home);
-    return { origin, base, url: (path) => at(origin, base, path), close };
+    return { origin, base, url: (path) => makeSiteAddress(origin, base, path), close };
   } catch (e) {
     close();
     throw e;

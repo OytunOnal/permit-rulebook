@@ -1,6 +1,6 @@
 // @level infrastructure
 import { serve } from "../static-server/static-server.mjs";
-import { at, siteBase } from "../../site-base.mjs";
+import { makeSiteAddress, siteBase } from "../../site-base.mjs";
 import { openBrowser } from "./open-browser/open-browser.mjs";
 
 export { DESK, PHONE } from "./screens/screens.mjs";
@@ -66,7 +66,7 @@ const LAID_OUT_WIDTH = 'location.href === "about:blank" ? null : innerWidth';
 async function openSite(site) {
   if ("address" in site) {
     const { origin } = new URL(site.address);
-    return { origin, url: (path) => at(origin, siteBase(site.address), path), close: () => {} };
+    return { origin, url: (path) => makeSiteAddress(origin, siteBase(site.address), path), close: () => {} };
   }
   const { folder, ...serving } = site;
   const server = await serve(folder, serving);
