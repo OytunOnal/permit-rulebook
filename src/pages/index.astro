@@ -3,7 +3,7 @@
 import "../../tokens.css";
 // The identity pair (the PR mark above the stamp) comes from the one file the
 // route page inlines, so the "Record generated" stamp and the "Rules read"
-// stamp are the same drawing and cannot drift (human, 2026-09-08).
+// stamp are the same drawing and cannot drift.
 import "../../identity.css";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
@@ -14,9 +14,8 @@ import { interviewPage } from "../lib/interview-page.js";
 const dataset = assertValidDataset(rawDataset);
 const meta = datasetMeta(dataset);
 // The skeleton stays here, the builder's parts inside it: the build places
-// the stylesheet links in this <head> and the client script where it is
-// declared (#496, Q515). A document drawn whole from strings came out with
-// no stylesheet link at all.
+// the stylesheet links only in a <head> written in this file, and the client
+// script where it is declared.
 const page = interviewPage(dataset);
 console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundary", ...meta }));
 ---
