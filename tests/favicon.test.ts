@@ -4,14 +4,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /**
- * The tab icon is the stamp, not a cream tile with a stamp on it.
- *
- * Shipped as identity B it carried a full-canvas cream square, which reads as a
- * pale block on a dark tab strip and as a seam on a light one. The human chose
- * option C from the design page on 2026-09-08: the canvas transparent, the
- * tilted frame's inside filled cream, letters and frame in stamp red. The
- * letters and the frame do not change, and neither do the header seal or the
- * social card.
+ * The tab icon is the stamp, not a cream tile with a stamp on it: the canvas
+ * transparent, the tilted frame's inside filled cream, letters and frame in
+ * stamp red. A full-canvas square would read as a pale block on a dark tab
+ * strip and as a seam on a light one.
  *
  * The PNGs are rendered from this SVG, so the alpha has to survive the render:
  * a screenshot with a white default background would put the square back and
