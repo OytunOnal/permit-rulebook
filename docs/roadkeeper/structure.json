@@ -4499,6 +4499,46 @@
    "kind": "type-only"
   },
   {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/copy/quotes.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "tests/route-page-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/checked-words.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -5006,6 +5046,11 @@
   {
    "from": "tests/experience-questions.test.ts",
    "to": "src/lib/scope.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
@@ -6679,6 +6724,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/route-page-at.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-page-dates.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -7479,31 +7529,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s7.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s7.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s7.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s7.test.ts",
-   "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s7.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s8.test.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
@@ -7531,6 +7556,11 @@
   {
    "from": "tests/s8.test.ts",
    "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s8.test.ts",
+   "to": "tests/route-page-at.ts",
    "kind": "dependency"
   },
   {
@@ -13222,5 +13252,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3b8225ff4a7ae2460e21c8a86a5e3c8304b99c86578acb12428a207588ac6130"
+ "digest": "bf08f2a4970560b581850d85cd536032bb55fac1382ff4f2e7dadf5b2099ee6c"
 }

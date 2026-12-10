@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  deriveQuestions, evaluate, fieldOptions, remainingQuestions, unlocks, unlockTitleOf,
+  deriveQuestions, fieldOptions, remainingQuestions, unlocks, unlockTitleOf,
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { restore, serialize } from "../src/lib/record.js";
@@ -13,6 +13,7 @@ import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/i
 import { replayRecord } from "../src/lib/scope.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { resultOf } from "./route-of.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
@@ -30,8 +31,6 @@ const src = fileURLToPath(new URL("../src", import.meta.url));
  * walks.
  */
 
-/** The result the evaluation of these answers gives the route with this id. */
-const resultOf = (profile: Profile, id: string) => evaluate(ds, profile).find((r) => r.route.id === id)!;
 /** The points tally on the Opportunity Card the verdict for these answers draws. */
 const tallyFor = (profile: Profile): string =>
   blocksIn(drawnRouteOn(verdictFor(profile), "de-chancenkarte"), "ptsline met", "ptsline short");
@@ -238,7 +237,7 @@ describe("the ladder fold reads a two-field points item through its rows", () =>
 describe("the Opportunity Card's tally names the winning row's field", () => {
   it("2 years or more / 3 to under 5: experienced worker met, +2 for the five-year row", () => {
     const profile = withExperience("2plus", "3to5");
-    expect(resultOf(profile, "de-experienced-worker").status).toBe("met");
+    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(5, 6));
     expect(line).toContain(`${shortLabelOfField(FIVE)} +2`);
@@ -247,7 +246,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
 
   it("under 2 years / 3 to under 5: experienced worker not yet, no experience in the tally", () => {
     const profile = withExperience("lt2", "3to5");
-    expect(resultOf(profile, "de-experienced-worker").status).toBe("hold");
+    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("hold");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(3, 6));
     expect(line).not.toContain(shortLabelOfField(FIVE));
@@ -256,7 +255,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
 
   it("2 years or more / 5 years or more: +3 for the seven-year row, never 2 + 3", () => {
     const profile = withExperience("2plus", "5plus");
-    expect(resultOf(profile, "de-experienced-worker").status).toBe("met");
+    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(6, 6));
     expect(line).toContain(`${shortLabelOfField(SEVEN)} +3`);

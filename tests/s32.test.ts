@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  answerLabel, evaluate, forEachCriterion, provenancedValuesOf, routeStatements,
-  type Dataset, type Profile, type RouteStatement,
+  answerLabel, evaluate, forEachCriterion, provenancedValuesOf,
+  type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, STATUS_LABEL, askedHeading } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
@@ -11,12 +11,10 @@ import {
   PAINTED_AS_COMPOSED, drawnRouteOn, everyDrawnRouteIn, paintedAsComposedScript, placed, verdictOn, withoutGlosses,
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
-import { routeOf } from "./route-of.js";
+import { routeOf, statementOf } from "./route-of.js";
 
 const ds = dataset as unknown as Dataset;
 const clone = (): Dataset => JSON.parse(JSON.stringify(dataset)) as Dataset;
-const statementOf = (d: Dataset, route: string, id: string): RouteStatement =>
-  routeStatements(routeOf(d, route)).find((s) => s.id === id)!;
 
 /** A route's card on the verdict these answers read, its explainers taken
  * out: a card explains a shorthand on its first use on the screen. */
