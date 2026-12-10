@@ -8,7 +8,9 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { PRODUCT_NAME, TAGLINE, promise, routesCheckerAsksAbout } from "../src/lib/copy/frame.js";
 import { answersCheckedLine } from "../src/lib/copy/verdict.js";
 import { countryHeadline } from "../src/lib/copy/country-page.js";
-import { dataLedeOpen, dataMetaDescription, datasetDescription } from "../src/lib/copy/data-page.js";
+import {
+  ROUTES_TERM, dataLedeOpen, dataMetaDescription, datasetDescription, routesCount,
+} from "../src/lib/copy/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
@@ -16,7 +18,8 @@ import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import {
-  drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, walks, type ReaderPage,
+  LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, screensToOpen,
+  walks, type ReaderPage,
 } from "./reader-pages.js";
 
 /**
@@ -37,7 +40,7 @@ const routes = ds.countries.flatMap((c) => c.routes);
  * code, its styles, or the class names and ids no reader meets.
  */
 function readerTextOf(html: string): string {
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => m[1]!);
+  const ld = [...html.matchAll(new RegExp(LD_JSON_BLOCK, "gi"))].map((m) => m[1]!);
   const page = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ");
   const attributes = [...page.matchAll(/\s(?:aria-label|alt|title|placeholder|content|data-[\w-]+)="([^"]*)"/gi)]
     .map((m) => m[1]!);
@@ -74,7 +77,7 @@ const scopedLinesOf = (html: string): string[] =>
 /** A screen without its results cards' scope lines. */
 const withoutScopedLines = (html: string): string => html.replace(/<div class="scoped">[^<]*</g, "<");
 
-const asked = routes.filter(isScored).length;
+const scoredRouteCount = routes.filter(isScored).length;
 
 describe("the walk's own precondition", () => {
   it("finds an avoid-list word wherever a reader can read it, and nowhere a reader cannot", () => {
@@ -91,8 +94,8 @@ describe("the social card counts routes as the checker does", () => {
   });
 
   it("says how many routes there are and how many the checker asks about, from the dataset", () => {
-    expect(facts.routesLine).toBe(routesCheckerAsksAbout(routes.length, asked));
-    expect(socialCardHtml(facts, "")).toContain(routesCheckerAsksAbout(routes.length, asked));
+    expect(facts.routesLine).toBe(routesCheckerAsksAbout(routes.length, scoredRouteCount));
+    expect(socialCardHtml(facts, "")).toContain(routesCheckerAsksAbout(routes.length, scoredRouteCount));
   });
 
   it("carries no word on the avoid-list", () => {
@@ -148,7 +151,7 @@ describe("every page its builder draws", () => {
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
     const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
-    expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
+    expect(text).toContain(promise({ total: routes.length, scored: scoredRouteCount }).toLowerCase());
   });
 });
 
@@ -156,9 +159,9 @@ describe("the home page its builder draws", () => {
 function expectDataPageKeepsItsTerms(html: string): void {
   const places = {
     lede: html.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1],
-    routes: html.match(/<dt>Routes<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1],
+    routes: html.match(new RegExp(`<dt>${ROUTES_TERM}</dt><dd>([\\s\\S]*?)</dd>`))?.[1],
     meta: html.match(/<meta name="description" content="([^"]*)"/)?.[1],
-    ld: html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1],
+    ld: html.match(LD_JSON_BLOCK)?.[1],
   };
   for (const [place, text] of Object.entries(places)) {
     expect(text, place).toBeDefined();
@@ -173,7 +176,7 @@ function expectDataPageKeepsItsTerms(html: string): void {
   expect(plainTextOf(places.meta!)).toBe(dataMetaDescription(scored, quotedOnly, countries));
   expect((JSON.parse(places.ld!) as { description: string }).description)
     .toBe(datasetDescription(counts));
-  expect(plainTextOf(places.routes!)).toMatch(new RegExp(`^${scored} scored, ${quotedOnly} quoted\\b`));
+  expect(plainTextOf(places.routes!)).toBe(routesCount(scored, quotedOnly, countries));
 }
 
 const notWalked = skipReason();
@@ -191,6 +194,12 @@ function resultCount(answers: Profile): number {
 /** The masthead's count sentence, as a pattern that captures its two numbers. */
 const countSentence = (): RegExp => new RegExp(answersCheckedLine(1001, 1002)
   .replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("1001", "(\\d+)").replace("1002", "(\\d+)"));
+
+/** The walk's floor: the browser and the site started, as one browser case's own limit (`asked-for.test.ts`). */
+const WALK_FLOOR_MS = 120_000;
+/** Each screen the walk opens: about 0.3 s alone (36 screens in 11 s, 2026-12-10), held some thirty times over for a loaded run. */
+const WALK_MS_PER_SCREEN = 10_000;
+const walkLimitMs = WALK_FLOOR_MS + WALK_MS_PER_SCREEN * screensToOpen().length;
 
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("carries no avoid-list word; only a results card says checked against your answers; the masthead counts routes from the dataset", async () => {
@@ -219,5 +228,5 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
         .toEqual([walk.order.length, resultCount(walk.answers)]);
     }
     expect(counted, "no masthead counted the routes").toBeGreaterThan(0);
-  }, 600000);
+  }, walkLimitMs);
 });

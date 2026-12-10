@@ -10,7 +10,7 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { LD_JSON_BLOCK, drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -90,7 +90,7 @@ function expectTheCountriesAsPlaces(): void {
 /** Checks the drawn data page carries the block, and that it parses. */
 function expectTheBlockInTheDataPage(): void {
   const html = dataPage(dataset, PINNED_WATCH_STATE).html;
-  const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const script = html.match(LD_JSON_BLOCK);
   expect(script, "the data page carries no Dataset block").not.toBeNull();
   JSON.parse(script![1]!);
 }
