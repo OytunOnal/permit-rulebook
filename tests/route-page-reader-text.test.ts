@@ -9,7 +9,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { stringPagesSheet, styleIn } from "./frame-alone.js";
+import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
 
 /**
@@ -69,8 +69,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // The two uses the tokens define for every screen, and nothing else. The
     // first mock framed a badge in --color-met and the critique called it a
     // verdict delivered without a verdict word (B3).
-    const met = [...stringPagesSheet(ds).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    const near = [...stringPagesSheet(ds).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
+    const met = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
+    const near = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
     // One declaration each, in the token block's own definitions plus the one
     // place the page uses it.
     // Four uses now, and every one of them is a read date: the quote's own
@@ -84,11 +84,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // And they belong to the read-date emphasis and the hero accent — the
     // accent shared by the H1's em and, on a route page, the tagline line
     // under the H1 (s27): one declaration, two selectors.
-    expect(stringPagesSheet(ds)).toContain(".source b { color: var(--color-met);");
-    expect(stringPagesSheet(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
+    expect(collectPagesRules(ds)).toContain(".source b { color: var(--color-met);");
+    expect(collectPagesRules(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {
-      const uses = [...stringPagesSheet(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
+      const uses = [...collectPagesRules(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
       expect(uses.length, token).toBe(0);
     }
     // Nor are their hex values, anywhere in a page.

@@ -7,7 +7,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
-import { stringPagesSheet, styleIn } from "./frame-alone.js";
+import { collectPagesRules, styleIn } from "./frame-alone.js";
 
 /**
  * A route page in its frame: the head a pasted link renders, the header, the
@@ -108,6 +108,6 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // And the header marks this page's country as the one it sits under.
       expect(page.html, page.path).toContain('aria-current="true"');
     }
-    expect(stringPagesSheet(ds), "the crumb styles outlived the crumbs").not.toContain(".crumbs");
+    expect(collectPagesRules(ds), "the crumb styles outlived the crumbs").not.toContain(".crumbs");
   });
 });
