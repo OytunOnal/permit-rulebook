@@ -38,6 +38,27 @@ async function carryAgainstList(list: string): Promise<{ carried: string[]; aske
   } finally { live.close(); }
 }
 
+// Each refusal fails the list whole, so the run stops on it: not one asset
+// is asked for.
+const onlyPageAndList = ["/", `/${DIGESTS}`];
+
+/** A build of the JS, two names the list would refuse and the CSS publishes only the CSS and the JS, sorted. */
+async function expectOnlyPlainNamesListedSorted(): Promise<void> {
+  const list = await listPublishedBy(buildListing([
+    { name: JS_NAME, bytes: JS },
+    { name: "..", bytes: CSS },
+    { name: "with space.css", bytes: CSS },
+    { name: CSS_NAME, bytes: CSS },
+  ]));
+  expect(list).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
+}
+
+/** A live list that opens on an error page instead of the header carries nothing and asks for no asset. */
+async function expectAnErrorPageRefusedAsAList(): Promise<void> {
+  const run = await carryAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`);
+  expect(run).toEqual({ carried: [], asked: onlyPageAndList });
+}
+
 describe("the digest list's format", () => {
   it("lists the plain names without reading the bytes of a name it leaves out", async () => {
     // A file in `_astro/` whose name the list would refuse is left out, so its
@@ -51,15 +72,7 @@ describe("the digest list's format", () => {
       .toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n`);
   });
 
-  it("keeps only the plain names, sorted, so one line can never cost the next deploy the whole list", async () => {
-    const list = await listPublishedBy(buildListing([
-      { name: JS_NAME, bytes: JS },
-      { name: "..", bytes: CSS },
-      { name: "with space.css", bytes: CSS },
-      { name: CSS_NAME, bytes: CSS },
-    ]));
-    expect(list).toBe(`${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${JS_NAME}\n`);
-  });
+  it("keeps only the plain names, sorted, so one line can never cost the next deploy the whole list", () => expectOnlyPlainNamesListedSorted());
 
   it("reads back the list a build writes", async () => {
     // The control for the refusals below: a whole list, as written, is read,
@@ -69,14 +82,7 @@ describe("the digest list's format", () => {
     expect(run.carried).toEqual([CSS_NAME, JS_NAME].sort());
   });
 
-  // Each refusal fails the list whole, so the run stops on it: not one asset
-  // is asked for.
-  const onlyPageAndList = ["/", `/${DIGESTS}`];
-
-  it("refuses a list whose first line is not the header, so an error page is never read as one", async () => {
-    const run = await carryAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`);
-    expect(run).toEqual({ carried: [], asked: onlyPageAndList });
-  });
+  it("refuses a list whose first line is not the header, so an error page is never read as one", () => expectAnErrorPageRefusedAsAList());
 
   it("refuses the whole list over one line that is not a sha256 and a name", async () => {
     // Cut mid-line, as a truncated transfer leaves it: the run is refused
