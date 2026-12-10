@@ -570,6 +570,7 @@
   "src/lib/interview/draw/screen/verdict-screen.ts": "presentation",
   "src/lib/interview/flow/interview-after.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
+  "src/lib/json-response.ts": "presentation",
   "src/lib/not-found.ts": "presentation",
   "src/lib/quote.ts": "presentation",
   "src/lib/record.ts": "application",
@@ -3820,6 +3821,11 @@
   },
   {
    "from": "src/pages/[country]/[route].json.ts",
+   "to": "src/lib/json-response.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/[country]/[route].json.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
@@ -3844,8 +3850,18 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/countries.json.ts",
+   "to": "src/lib/json-response.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/data.astro",
    "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/dataset.json.ts",
+   "to": "src/lib/json-response.ts",
    "kind": "dependency"
   },
   {
@@ -5956,6 +5972,26 @@
   {
    "from": "tests/interview.test.ts",
    "to": "src/lib/interview/start-interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/[country]/[route].json.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/countries.json.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/json-endpoints.test.ts",
+   "to": "src/pages/dataset.json.ts",
    "kind": "dependency"
   },
   {
@@ -12714,6 +12750,13 @@
     "exported": false
    }
   ],
+  "src/lib/json-response.ts": [
+   {
+    "name": "jsonResponse",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/not-found.ts": [
    {
     "name": "NotFoundPage",
@@ -13445,6 +13488,7 @@
   "src/lib/identity.ts",
   "src/lib/interview-page-ids.ts",
   "src/lib/interview-page.ts",
+  "src/lib/json-response.ts",
   "src/lib/not-found.ts",
   "src/lib/quote.ts",
   "src/lib/record.ts",
@@ -13471,5 +13515,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7231138eb1090ca12b6a61164005ab7340b0252239a3b08ceee15249248d7cb5"
+ "digest": "3353c8c7382662d9a2e71a5fdd6ce0899ee45d413e9aae3017b340d44dd39514"
 }
