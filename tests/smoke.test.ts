@@ -10,18 +10,15 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 /**
  * Does the site actually run in a browser?
  *
- * On 2026-09-07 the interview rendered nothing at all — the client script threw
- * on import, `/` showed an empty declaration panel and no question — and all
- * 111 tests passed, because they run in Node. `measure:taps` reported "0
- * controls under the floor", because it counts elements and a dead page has
- * none. Nothing in this repository looked at the page.
+ * The other tests run in Node, and a count of elements finds nothing wrong on
+ * a page whose script threw, because a dead page has none. Only a browser sees
+ * that the page is dead.
  *
- * This does. It drives real Chrome over `astro dev` and over `dist/`, and it
- * asserts two things per page: that the reader's own landmarks are on the
- * screen, and that the page threw nothing at all. The dev surface is not
- * optional — that failure appeared only there, because Rollup drops an unused
- * module from the production bundle, so the built site looked healthy while the
- * site a developer opens was dead.
+ * This drives real Chrome over `astro dev` and over `dist/`, and it asserts two
+ * things per page: that the reader's own landmarks are on the screen, and that
+ * the page threw nothing at all. The dev surface is walked because Rollup can
+ * drop a module from the production bundle that the dev server still loads, so
+ * the built site can look healthy while the site a developer opens is dead.
  *
  * It is slow (a browser, a dev server) and it needs Chrome, so it is skipped
  * where Chrome is absent — loudly, and never in CI, where a pipeline that
@@ -238,14 +235,11 @@ async function lookalikeAnswers(): Promise<Map<string, string>> {
 }
 
 /**
- * The harness's own guard, pinned.
- *
- * `startDev` used to reuse whatever was listening, on Astro's word that a dev
- * server was "already running" — a claim that comes from a state file, not from
- * the port. When that server had gone and another process held the port, the
- * smoke test walked the stranger and reported the site broken with 404s
- * (coordinator, 2026-09-07). These run without Chrome, so the guard is checked
- * even where the browser walk is skipped.
+ * The harness's own guard, pinned: it refuses a listener it did not start,
+ * because Astro's word that a dev server is "already running" comes from a
+ * state file, not from the port, and another process may hold the port. These
+ * run without Chrome, so the guard is checked even where the browser walk is
+ * skipped.
  */
 describe("the harness refuses to walk a process it did not start", () => {
   it("rejects a listener that serves none of this project's routes", async () => {
