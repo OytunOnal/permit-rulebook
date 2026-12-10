@@ -391,6 +391,12 @@ click on the tracker link. Answers never leave the device.
   through `drawing.ts`'s `openDrawing` (uncover, drawStep); the screens it
   draws and their parts (the drawing surface with its beat, masthead, ledger,
   landing, paint) are private under `draw/screen/` (#261, #496).
+  The question screen's markup, which the build's first paint and the
+  drawing both draw from, is one deep module, `src/lib/interview-screen/`,
+  entered through `interview-screen.ts`: the card (`questionCardHtml`), its
+  masthead, the ledger's rows and set-aside line, the resumed line and the
+  first paint's stand-ins; the asked-for line, the options and the exits are
+  private under its `lib/`, and the not-checked mark is drawn there too.
   The browser's history is a deep module of its own behind a port,
   `interview-history`, entered through `interview-history.ts`'s
   `openInterviewHistory` (#309), so Back across two tabs is tested in Node;
