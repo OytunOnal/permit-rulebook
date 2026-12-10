@@ -835,6 +835,11 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
+   "to": "scripts/carry-assets/generation/asset-names.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
@@ -860,11 +865,6 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/generation/asset-names.mjs",
    "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
@@ -9596,6 +9596,21 @@
     "exported": false
    },
    {
+    "name": "shownReferenceOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "WHY_DECLINED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "declinedLineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "verdictLinesOf",
     "kind": "fn",
     "exported": false
@@ -13167,5 +13182,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0dd3579ea652b7d09a4a7dbcac5ace82b6752d6b362e8f096c3f5acca25464be"
+ "digest": "984f32d6f60cfaf70b2062660c9c9875774878dbecfb1521fe65937b9519da6d"
 }
