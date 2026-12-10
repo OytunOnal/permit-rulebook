@@ -37,6 +37,15 @@ import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./smoke-reasons.mj
 
 const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
+// A stamp's date as the pages write it, the whole string: year, month and day, ISO 8601.
+const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+// The fewest rule cards the checked route page draws: it has 5 today, so a page that drew only a part of them fails.
+const MIN_RULE_CARDS = 3;
+// The fewest route cards Germany's page draws: it has 9 today, so one route retired passes and a page drawn short fails.
+const MIN_ROUTE_CARDS = 8;
+// The fewest facts the data page lists: it has 7 today, so a fact or two reworded away passes and an empty list fails.
+const MIN_FACTS = 5;
+
 // The four functions below run in the page, not here: `readInPage` carries
 // their source text into it, so each reads nothing from this module.
 
@@ -109,7 +118,7 @@ export const CHECKS = [
       // The pair is on the first screen too, and on the questions it states the
       // date the rules were last read (human, 2026-09-08). It was hidden until a
       // record existed, which left this masthead lopsided.
-      if (!v.stamp.startsWith(`${rulesRead} `) || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.stamp.slice(rulesRead.length + 1)))
+      if (!v.stamp.startsWith(`${rulesRead} `) || !ISO_DATE.test(v.stamp.slice(rulesRead.length + 1)))
         failures.push({ reason: SMOKE_REASONS.stampNotRulesReadDate, stamp: v.stamp });
       return failures;
     },
@@ -119,8 +128,8 @@ export const CHECKS = [
     read: ({ page }) => readInPage(page, readRoutePageInPage),
     expect(v) {
       const failures = [];
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.stamp)) failures.push({ reason: SMOKE_REASONS.stampNotADate, stamp: v.stamp });
-      if (v.rules < 3) failures.push({ reason: SMOKE_REASONS.tooFewRuleCards, rules: v.rules });
+      if (!ISO_DATE.test(v.stamp)) failures.push({ reason: SMOKE_REASONS.stampNotADate, stamp: v.stamp });
+      if (v.rules < MIN_RULE_CARDS) failures.push({ reason: SMOKE_REASONS.tooFewRuleCards, rules: v.rules });
       // Under a base the interview is at `${base}/`, not `/` — the link is
       // right and an assertion written at the root is what is wrong.
       const interview = `${siteBase()}/?route=`;
@@ -139,9 +148,9 @@ export const CHECKS = [
       for (const label of ["Germany", "France", "Spain", "Netherlands", checkYours, theData])
         if (!v.nav.includes(label)) failures.push({ reason: SMOKE_REASONS.headerLacks, label });
       if (v.here !== "Germany") failures.push({ reason: SMOKE_REASONS.headerMarksAnotherCountry, here: v.here });
-      if (v.cards < 8) failures.push({ reason: SMOKE_REASONS.tooFewRouteCards, cards: v.cards });
+      if (v.cards < MIN_ROUTE_CARDS) failures.push({ reason: SMOKE_REASONS.tooFewRouteCards, cards: v.cards });
       if (!v.first) failures.push({ reason: SMOKE_REASONS.firstRouteUnnamed });
-      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v.stamp)) failures.push({ reason: SMOKE_REASONS.stampNotADate, stamp: v.stamp });
+      if (!ISO_DATE.test(v.stamp)) failures.push({ reason: SMOKE_REASONS.stampNotADate, stamp: v.stamp });
       return failures;
     },
   },
@@ -151,7 +160,7 @@ export const CHECKS = [
     expect(v, { theData }) {
       const failures = [];
       if (!v.heading.startsWith(theData)) failures.push({ reason: SMOKE_REASONS.headingNotTheData, heading: v.heading });
-      if (v.facts < 5) failures.push({ reason: SMOKE_REASONS.tooFewFacts, facts: v.facts });
+      if (v.facts < MIN_FACTS) failures.push({ reason: SMOKE_REASONS.tooFewFacts, facts: v.facts });
       if (!v.downloads.some((h) => h.endsWith("/dataset.json")))
         failures.push({ reason: SMOKE_REASONS.datasetNotOffered });
       // The header marks this page's own word, and nothing else (#303).
