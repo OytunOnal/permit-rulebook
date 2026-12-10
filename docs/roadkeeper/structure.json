@@ -10251,27 +10251,27 @@
   ],
   "scripts/seeded-results.mjs": [
    {
-    "name": "GERMAN_OFFER_ON_ONE",
+    "name": "GERMAN_JOB_OFFER_ON_ONE",
     "kind": "const",
     "exported": true
    },
    {
-    "name": "GERMAN_OFFER_ON_FOUR",
+    "name": "GERMAN_JOB_OFFER_ON_FOUR",
     "kind": "const",
     "exported": true
    },
    {
-    "name": "DUTCH_OFFER_ON_FOUR",
+    "name": "DUTCH_JOB_OFFER_ON_FOUR",
     "kind": "const",
     "exported": true
    },
    {
-    "name": "FRENCH_OFFER_TWO_STEPS",
+    "name": "FRENCH_JOB_OFFER_TWO_STEPS",
     "kind": "const",
     "exported": true
    },
    {
-    "name": "FRENCH_OFFER_NO_STEPS",
+    "name": "FRENCH_JOB_OFFER_NO_STEPS",
     "kind": "const",
     "exported": true
    }
@@ -13410,5 +13410,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c3d14d35fa7fa9442c80da0245a50c99ff33f3979687bb094882f2ddd5a32cbf"
+ "digest": "47490461fcd54d193aa0bc98fb4b27d29d4b7345598ba6849e065158667273d9"
 }

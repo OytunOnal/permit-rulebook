@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, routeProvenance, routeStatements, type Dataset, type DisjunctionPath, type Profile, type Route } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { DOES_NOT_APPLY_TO_YOU, moreQuotes } from "../src/lib/copy/verdict.js";
-import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
+import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import {
   ALGERIAN, DENIZ, DUTCH_GRADUATE, PERSONA_A, PERSONA_C, PRIYA, PRIYA_EXPLORING_ALL, RECOGNISED_A,
 } from "./personas.js";
@@ -34,7 +34,7 @@ const FRENCH_QUALIFIED_OFFER: Profile = {
 const READERS: [string, Profile][] = [
   ["no answers", {}], ["persona A", PERSONA_A], ["persona A, recognised", RECOGNISED_A], ["persona C", PERSONA_C],
   ["Priya", PRIYA], ["Priya, all four", PRIYA_EXPLORING_ALL], ["Deniz", DENIZ], ["the Dutch graduate", DUTCH_GRADUATE],
-  ["the Dutch offer on four", DUTCH_OFFER_ON_FOUR], ["the Algerian", ALGERIAN], ["the French qualified offer", FRENCH_QUALIFIED_OFFER],
+  ["the Dutch offer on four", DUTCH_JOB_OFFER_ON_FOUR], ["the Algerian", ALGERIAN], ["the French qualified offer", FRENCH_QUALIFIED_OFFER],
 ];
 
 /** The quote lines of a card's source list, in order. */
