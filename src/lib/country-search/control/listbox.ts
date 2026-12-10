@@ -19,7 +19,10 @@ export interface ListboxState {
   open: boolean;
 }
 
-export type ListboxKey = "ArrowDown" | "ArrowUp" | "Home" | "End" | "Enter" | "Escape";
+/** The keys the list answers; any other key is the search box's. */
+export const LISTBOX_KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "Enter", "Escape"] as const;
+
+export type ListboxKey = (typeof LISTBOX_KEYS)[number];
 
 /** How many rows the list draws at once. */
 export const SHOWN_LIMIT = 60;
@@ -64,18 +67,16 @@ export interface KeyResult {
 export function onKey(options: FieldOption[], state: ListboxState, key: ListboxKey): KeyResult {
   const rows = shownOptions(options, state);
   const last = rows.length - 1;
+  const movesHighlight = key !== "Escape" && key !== "Enter";
+  if (movesHighlight && rows.length === 0) return { state };
   switch (key) {
     case "ArrowDown":
-      if (rows.length === 0) return { state };
       return { state: { ...state, open: true, active: Math.min(state.active + 1, last) } };
     case "ArrowUp":
-      if (rows.length === 0) return { state };
       return { state: { ...state, open: true, active: Math.max(state.active - 1, 0) } };
     case "Home":
-      if (rows.length === 0) return { state };
       return { state: { ...state, open: true, active: 0 } };
     case "End":
-      if (rows.length === 0) return { state };
       return { state: { ...state, open: true, active: last } };
     case "Escape":
       // Closes, and commits nothing — the answer on file is untouched.
