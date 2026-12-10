@@ -248,11 +248,6 @@
       "count": 1
     }
   },
-  "tests/carry-assets/live-site-over-http.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/dataset-ld.test.ts": {
     "max-lines-per-function": {
       "count": 1
