@@ -1,32 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { WHO_THIS_DOES_NOT_BIND } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
-import {
-  evaluate, routeStatements, scopeLine,
-  type Dataset, type Profile, type RouteResult,
-} from "permit-rulebook-data";
+import { scopeLine, type Dataset, type Profile } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
-import { routeOf } from "./route-of.js";
+import { resultOf, routeOf, statementOf } from "./route-of.js";
+import { pageAt } from "./route-page-at.js";
 
 const ds = dataset as unknown as Dataset;
-
-const resultOf = (answers: Profile, id: string): RouteResult =>
-  evaluate(ds, answers).find((r) => r.route.id === id)!;
-
-/** The rendered route page, by the address a person reads it at. */
-const pageAt = (address: string): string =>
-  routePages(ds).find((p) => p.path.includes(address))!.html;
 
 /** A statement as the dataset writes it. A card explains a shorthand on its
  * first use on the screen (#156), so the blocks below are read without the
  * explainers. */
 const statementText = (route: string, statement: string): string =>
-  routeStatements(routeOf(ds, route)).find((s) => s.id === statement)!.text;
+  statementOf(ds, route, statement).text;
 
 const carveOutText = (route: string, statement: string): string =>
-  routeStatements(routeOf(ds, route)).find((s) => s.id === statement)!.except!.text;
+  statementOf(ds, route, statement).except!.text;
 
 /** A route's card on the verdict these answers read, on the shipped dataset
  * or on one a test writes. */
@@ -63,8 +54,8 @@ describe("s7 — a Turkish passport on the Dutch highly skilled migrant route", 
   const SPONSOR = statementText("nl-hsm-30plus", "employer-must-be-a-recognised-sponsor");
 
   it("shows the route as it does today — a carve-out changes what is stated, never what is scored", () => {
-    expect(resultOf(turkish, "nl-hsm-30plus").status).toBe("met");
-    expect(resultOf(japanese, "nl-hsm-30plus").status).toBe("met");
+    expect(resultOf(ds, turkish, "nl-hsm-30plus").status).toBe("met");
+    expect(resultOf(ds, japanese, "nl-hsm-30plus").status).toBe("met");
   });
 
   it("does not state the recognised-sponsor condition to this reader", () => {
@@ -111,7 +102,7 @@ describe("s7 — a Turkish passport on the Dutch highly skilled migrant route", 
   });
 
   it("shows both halves on the route page, which has no reader", () => {
-    const html = pageAt("highly-skilled-migrant-30-or-older");
+    const html = pageAt(ds, "highly-skilled-migrant-30-or-older");
     // The condition, as it stands for everybody.
     expect(html).toContain("recognised sponsor");
     expect(html).toContain("This employer is a sponsor recognised by the IND.");
@@ -126,9 +117,7 @@ describe("s7 — a Turkish passport on the Dutch highly skilled migrant route", 
 describe("s7 — every card block reads the reader's passport", () => {
   it("escapes what it prints, like every other block", () => {
     const altered = structuredClone(ds);
-    const route = routeOf(altered, "nl-hsm-30plus");
-    const sponsor = routeStatements(route).find((s) => s.id === "employer-must-be-a-recognised-sponsor")!;
-    sponsor.except!.text = "a & b <em>c</em>";
+    statementOf(altered, "nl-hsm-30plus", "employer-must-be-a-recognised-sponsor").except!.text = "a & b <em>c</em>";
     expect(carveOutOf(turkish, "nl-hsm-30plus", altered)).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
 
@@ -181,9 +170,7 @@ describe("s7 — the other two permits the IND names, and the page that calls th
     expect(page, "no Dutch researcher page was built").toBeDefined();
     expect(page!.html).toContain(WHO_THIS_DOES_NOT_BIND);
     // Its own words, after the condition above it has explained the MVV.
-    const said = (statement: string): string =>
-      routeStatements(routeOf(ds, "nl-researcher")).find((s) => s.id === statement)!.except!.text;
-    expect(page!.html).toContain(said("mvv-needed"));
-    expect(page!.html).toContain(said("the-institute-must-be-a-recognised-sponsor"));
+    expect(page!.html).toContain(carveOutText("nl-researcher", "mvv-needed"));
+    expect(page!.html).toContain(carveOutText("nl-researcher", "the-institute-must-be-a-recognised-sponsor"));
   });
 });

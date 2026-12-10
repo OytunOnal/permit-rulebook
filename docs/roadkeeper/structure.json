@@ -4465,6 +4465,11 @@
   },
   {
    "from": "tests/carve-out-on-the-card.test.ts",
+   "to": "tests/route-page-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carve-out-on-the-card.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -6089,6 +6094,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/route-page-at.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-page-dates.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -7050,6 +7060,11 @@
   },
   {
    "from": "tests/s25-dataset.test.ts",
+   "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s25-dataset.test.ts",
    "to": "tests/s25-experience.ts",
    "kind": "dependency"
   },
@@ -7566,6 +7581,11 @@
   {
    "from": "tests/s8.test.ts",
    "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s8.test.ts",
+   "to": "tests/route-page-at.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13102,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "440efcf5dd59e01ecc8139c7adc705412cffb2583cf09cdc14d6b03d4a71fa0b"
+ "digest": "dbf2f58527b5343e23cb7a6bf804fbb2201538dafad58bcc93a986d174f1096f"
 }
