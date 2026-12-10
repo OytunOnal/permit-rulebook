@@ -11,6 +11,7 @@ import { watchState } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { watchStateAt } from "./watch-state-at.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * `/data/`'s fact lists. Two dates sit side by side there, each under a word
@@ -23,8 +24,6 @@ import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 const ds = dataset as unknown as Dataset;
 /** The dataset's facts on the watch's own state. */
 const datasetFactsOf = (d: Dataset) => reckonDatasetFacts(d, watchState);
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
  * "What it holds today", as the reader meets it: three lists, each of one kind,
