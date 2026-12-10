@@ -24,8 +24,12 @@ import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
  * What these assert is which bodies are written, which are refused, and how
  * few requests a refusal costs. The refusals that turn on how an answer was
  * framed over HTTP are `live-site-over-http.test.ts`'s.
+ *
+ * One name over several blocks, each held to the lint's length for a function.
  */
-describe("the carrier carries only what our own previous build attested to", () => {
+const ATTESTED = "the carrier carries only what our own previous build attested to";
+
+describe(ATTESTED, () => {
   it("publishes the digest list this build's assets will be checked against", async () => {
     // Even when the live site has no deploy at all: the list is for the next
     // deploy, whatever this one finds.
@@ -50,7 +54,9 @@ describe("the carrier carries only what our own previous build attested to", () 
     // This build's own asset, and not the one it carried a moment later.
     expect(build.besidePage.get(DIGESTS)).toBe(`${HEADER}\n${sha256(JS)}  ${JS_NAME}\n`);
   });
+});
 
+describe(ATTESTED, () => {
   it("carries nothing when the live deploy published no digest list", async () => {
     // A live deploy with no list is one this carries nothing from; it still
     // publishes the list the deploy after it will read.
@@ -76,7 +82,9 @@ describe("the carrier carries only what our own previous build attested to", () 
     // On the cut line, and not on the clock. See `expectRefusedOver`.
     expectRefusedOver(run.out, "is not a sha256 and a name", "reading the list far enough to fail on a line");
   });
+});
 
+describe(ATTESTED, () => {
   it("refuses the whole run when the list describes none of the names the page needs", async () => {
     // A proxy holding one and not the other, or a deploy that landed between
     // the two fetches: the page names a generation the list does not describe
@@ -112,7 +120,9 @@ describe("the carrier carries only what our own previous build attested to", () 
     expect(asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`]);
     expect(run.out).toContain("pwn.css");
   });
+});
 
+describe(ATTESTED, () => {
   it("holds the list to the same rule for a name as the carrier does", async () => {
     // One rule, spelled once, in `generation/asset-names.mjs`: the carrier's plain name
     // and the list's line pattern are the same pattern.
@@ -142,7 +152,9 @@ describe("the carrier carries only what our own previous build attested to", () 
       expectRefusedOver(run.out, "is not a sha256 and a name", "reading the list and refusing the name it holds");
     } finally { live.close(); }
   });
+});
 
+describe(ATTESTED, () => {
   it("refuses an empty body even when the list attests to exactly those nought bytes", async () => {
     // A 0-byte file published under the previous generation's name answers
     // 200 with nothing — worse than the 404 this step exists to fix, and
