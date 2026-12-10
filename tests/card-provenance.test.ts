@@ -84,7 +84,7 @@ function* generatedCards(seed: number, runs: number, answerProb = 0.7) {
   }
 }
 
-describe("s5e — nothing reaches the screen in quotation marks without provenance beside it", () => {
+describe("nothing reaches the screen in quotation marks without provenance beside it", () => {
   it("holds over generated profiles, on the rendered card and not on the schema", () => {
     // Every run of words the card puts between quotation marks has to BE
     // something: a sentence the source is shown to have written, or a sentence
@@ -118,9 +118,9 @@ describe("s5e — nothing reaches the screen in quotation marks without provenan
   });
 });
 
-describe("s5e — what is ours says so, in words a stranger understands", () => {
-  const withReadings = () => routes().filter((r) => routeReadings(r).length > 0);
+const withReadings = () => routes().filter((r) => routeReadings(r).length > 0);
 
+describe("what is ours says so, in words a stranger understands", () => {
   it("some routes carry our own reading, and it renders under its own heading", () => {
     expect(withReadings().length).toBeGreaterThan(0);
     const html = readingOf(blankCard(withReadings()[0].id));
@@ -158,7 +158,9 @@ describe("s5e — what is ours says so, in words a stranger understands", () => 
       for (const s of routeStatements(r))
         expect(["precondition", "caveat"], `${r.id}:${s.id}`).toContain(s.kind);
   });
+});
 
+describe("what is ours reaches the page as text, on every card layout", () => {
   it("dataset prose reaches the page as text, never as markup", () => {
     const route: Route = {
       ...routeOf(ds, "de-blue-card-general"),
@@ -189,25 +191,25 @@ describe("s5e — what is ours says so, in words a stranger understands", () => 
   });
 });
 
-describe("s5e — the card's source list grew without burying the verdict", () => {
-  /** The all-unknown weak profile, in all four countries and across them. */
-  const weak = (destination: string): Profile => {
-    const p: Profile = { destination };
-    for (const def of ds.fields) {
-      if (def.id === "destination") continue;
-      const unknown = fieldOptions(ds, def.id).find((o) => o.is_unknown);
-      if (unknown) p[def.id] = unknown.value;
-    }
-    return p;
-  };
-  /** The cards of the routes the rules scored for these answers: every group
-   * but the routes the authority closes to the passport, which carry their
-   * closing sentence and no source list. */
-  const scoredCardsOf = (answers: Profile) => {
-    const verdict = verdictFor(answers);
-    return groupsIn(verdict).filter((g) => g.kind !== "closed").flatMap((g) => drawnRoutesIn(verdict, g));
-  };
+/** The all-unknown weak profile, in all four countries and across them. */
+const weak = (destination: string): Profile => {
+  const p: Profile = { destination };
+  for (const def of ds.fields) {
+    if (def.id === "destination") continue;
+    const unknown = fieldOptions(ds, def.id).find((o) => o.is_unknown);
+    if (unknown) p[def.id] = unknown.value;
+  }
+  return p;
+};
+/** The cards of the routes the rules scored for these answers: every group
+ * but the routes the authority closes to the passport, which carry their
+ * closing sentence and no source list. */
+const scoredCardsOf = (answers: Profile) => {
+  const verdict = verdictFor(answers);
+  return groupsIn(verdict).filter((g) => g.kind !== "closed").flatMap((g) => drawnRoutesIn(verdict, g));
+};
 
+describe("the card's source list grew without burying the verdict", () => {
   it("no card shows an empty source block", () => {
     for (const destination of ["de", "fr", "es", "nl", "all"])
       for (const card of scoredCardsOf(weak(destination))) {
@@ -278,7 +280,9 @@ describe("s5e — the card's source list grew without burying the verdict", () =
     for (const { r, html } of generatedCards(4826, 30))
       expect(sourceLines(html).length, r.route.id).toBeLessThanOrEqual(11);
   });
+});
 
+describe("each source line holds what it says it holds", () => {
   it("the \"no numeric value\" honesty line still appears where it did", () => {
     // Routes that decide nothing on a number. Their conditions now carry
     // quotes, so the list is no longer empty — but silence about the absence
