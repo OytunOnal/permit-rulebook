@@ -70,7 +70,7 @@
     "scripts/carry-assets/live-deploy/ceilings.mjs",
     "scripts/carry-assets/live-deploy/live-digests.mjs",
     "scripts/carry-assets/live-deploy/live-page.mjs",
-    "scripts/carry-assets/outcome/outcome-lines.mjs"
+    "scripts/carry-assets/outcome/outcome.mjs"
    ]
   },
   {
@@ -412,9 +412,10 @@
   "scripts/carry-assets/live-deploy/ceilings.mjs": "domain",
   "scripts/carry-assets/live-deploy/live-digests.mjs": "application",
   "scripts/carry-assets/live-deploy/live-page.mjs": "application",
-  "scripts/carry-assets/outcome/outcome-lines.mjs": "domain presentation",
+  "scripts/carry-assets/outcome/outcome.mjs": "domain",
   "scripts/check-base.mjs": "infrastructure",
   "scripts/child-env.mjs": "infrastructure",
+  "scripts/cli-carry-assets.mjs": "presentation",
   "scripts/cli-check-base.mjs": "presentation",
   "scripts/cli-deploy-finding.mjs": "presentation",
   "scripts/cli-refresh-traffic-counter-copy.mjs": "presentation",
@@ -828,7 +829,12 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/carry-assets/outcome/outcome-lines.mjs",
+   "to": "scripts/carry-assets/outcome/outcome.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/carry.mjs",
+   "to": "scripts/cli-carry-assets.mjs",
    "kind": "dependency"
   },
   {
@@ -887,13 +893,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/outcome/outcome-lines.mjs",
-   "to": "scripts/log-wording.mjs",
+   "from": "scripts/check-base.mjs",
+   "to": "scripts/child-env.mjs",
    "kind": "dependency"
   },
   {
-   "from": "scripts/check-base.mjs",
-   "to": "scripts/child-env.mjs",
+   "from": "scripts/cli-carry-assets.mjs",
+   "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
   {
@@ -9301,6 +9307,18 @@
     "exported": true
    }
   ],
+  "scripts/cli-carry-assets.mjs": [
+   {
+    "name": "logLinesOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "verdictLinesOf",
+    "kind": "fn",
+    "exported": false
+   }
+  ],
   "scripts/cli-check-base.mjs": [
    {
     "name": "SHOWN_PROBLEMS",
@@ -9458,6 +9476,11 @@
   "scripts/log-wording.mjs": [
    {
     "name": "boundedList",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "wordForCount",
     "kind": "fn",
     "exported": true
    },
@@ -12873,6 +12896,7 @@
   "scripts/carry-assets.mjs",
   "scripts/check-base.mjs",
   "scripts/child-env.mjs",
+  "scripts/cli-carry-assets.mjs",
   "scripts/cli-check-base.mjs",
   "scripts/cli-deploy-finding.mjs",
   "scripts/cli-refresh-traffic-counter-copy.mjs",
@@ -12950,5 +12974,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c88551bedd3b3ca4813b059e2359a523157ef1709aa2f9de0b5f78815058d29f"
+ "digest": "f17935b701445ffcc150c628beadfde8c3ad4fb069a740154ac2b280d531755b"
 }
