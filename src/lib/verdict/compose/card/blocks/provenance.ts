@@ -2,7 +2,7 @@
 import {
   forEachCriterion, periodOf, resultProvenance, thresholdsUnder, type Dataset, type Route, type RouteResult,
 } from "permit-rulebook-data";
-import { esc } from "../../../../reason.js";
+import { escapeHtml } from "../../../../escape-html.js";
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
 } from "../../../../copy/verdict.js";
@@ -26,8 +26,8 @@ function decidesOnANumber(route: Route): boolean {
 function appliesMarkHtml(applied: boolean | undefined): string {
   if (applied === undefined) return "";
   return applied
-    ? ` · <b class="applies">${esc(APPLIES_TO_YOU)}</b>`
-    : ` · <span class="applies-not">${esc(DOES_NOT_APPLY_TO_YOU)}</span>`;
+    ? ` · <b class="applies">${escapeHtml(APPLIES_TO_YOU)}</b>`
+    : ` · <span class="applies-not">${escapeHtml(DOES_NOT_APPLY_TO_YOU)}</span>`;
 }
 
 /** One value a route rests on, as `resultProvenance` lists it. */
@@ -48,7 +48,7 @@ function amountPeriodHtml(ds: Dataset, route: Route, amount: number | undefined)
   // At any depth: NL ICT states its thresholds inside a choice of paths.
   const criterion = route.criteria.flatMap(thresholdsUnder).find((x) => x.threshold.amount === amount);
   const period = criterion ? periodOf(ds, criterion.field) : undefined;
-  return period ? ` · ${esc(perPeriod(period))}` : "";
+  return period ? ` · ${escapeHtml(perPeriod(period))}` : "";
 }
 
 /** What a card adds to one value's quote line: the period its amount is
@@ -156,7 +156,7 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
   const behind = lines.slice(FIRST_QUOTES_IN_VIEW);
   return [
     ...lines.slice(0, FIRST_QUOTES_IN_VIEW),
-    `<details class="more-quotes"><summary>${esc(moreQuotes(behind.length))}</summary>`
+    `<details class="more-quotes"><summary>${escapeHtml(moreQuotes(behind.length))}</summary>`
     + `<div class="more-quotes-body">${behind.join("")}</div></details>`,
   ];
 }
@@ -197,6 +197,6 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   // longer a substitute for an empty list — it says the one thing the list
   // cannot: there is no threshold here to be short of.
   if (!decidesOnANumber(r.route))
-    lines.push(`<div class="src nosrc">${esc(NO_THRESHOLD_ON_ROUTE)}</div>`);
+    lines.push(`<div class="src nosrc">${escapeHtml(NO_THRESHOLD_ON_ROUTE)}</div>`);
   return `<div class="srcs">${lines.join("")}</div>`;
 }

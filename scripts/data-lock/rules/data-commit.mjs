@@ -25,11 +25,15 @@ import { isFullSha, LOCKED_SHA_REFUSAL, lockedShaOf } from "./lock-text.mjs";
 /** A data folder the build may check out into and work in: the shape the manifest's folder has always had. */
 const PLAIN_FOLDER = /^[a-z0-9-]+$/;
 
-/** Why no data commit is chosen, by the value of the wrong shape. A refusal names the rule, never the value. */
+/**
+ * Why no data commit is chosen, by the value of the wrong shape, each a code:
+ * a manifest naming no plain data folder, a lock naming no single 40-hex sha,
+ * a chosen commit not 40 hex. A refusal names the rule, never the value.
+ */
 export const CHOOSE_COMMIT_REFUSALS = Object.freeze({
-  dataFolder: "the manifest names no plain folder for the data",
+  dataFolder: "data-folder-not-plain",
   lock: LOCKED_SHA_REFUSAL,
-  chosenCommit: "the run chose no 40-hex data commit",
+  chosenCommit: "chosen-commit-not-a-sha",
 });
 
 /** The folder the data is checked out into: the last part of the manifest's path for the data package, refused unless a plain name. */

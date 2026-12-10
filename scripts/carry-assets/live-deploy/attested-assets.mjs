@@ -1,5 +1,5 @@
 // @level application
-import { boundedList, sentenceOfError, short } from "../../log-wording.mjs";
+import { boundedList, sentenceOfError, shortenForLog } from "../../log-wording.mjs";
 import { MAX_ASSETS, MAX_ASSET_BYTES } from "./ceilings.mjs";
 
 /**
@@ -51,11 +51,11 @@ export async function carryAttestedAssets(page, digests, run) {
  * The bytes the origin answers at `url`, once its status, its type, its length
  * and its digest have all passed, with that digest — or why they did not.
  *
- * `short` on the type for the same reason as on every reference, one
+ * `shortenForLog` on the type for the same reason as on every reference, one
  * population over: a `content-type` is a string the ORIGIN chose and this
  * step did not write, bounded by nothing but Node's header limit and reachable
  * once per asset, twenty times a run. `oneLine` already means it cannot start
- * a line of its own, so what `short` saves is a deploy log somebody can read.
+ * a line of its own, so what `shortenForLog` saves is a deploy log somebody can read.
  *
  * A 0-byte file would publish a 200 that answers nothing under a name the
  * deploy swears by — the defect this step exists to fix, with no console error
@@ -67,7 +67,7 @@ async function attestedAssetOf(url, recordedDigest, { answerWithinBudget, digest
   if (!asset.ok) return { ok: false, why: asset.why };
   if (asset.status !== 200) return { ok: false, why: `answered ${asset.status}` };
   const type = asset.contentType.split(";")[0].trim().toLowerCase();
-  if (!CARRIABLE.test(type)) return { ok: false, why: `answered 200 as ${type ? short(type) : "no content type"}` };
+  if (!CARRIABLE.test(type)) return { ok: false, why: `answered 200 as ${type ? shortenForLog(type) : "no content type"}` };
   const body = await asset.readBody();
   if (!body.ok) return { ok: false, why: `its body ${body.why}` };
   if (body.bytes.length === 0) return { ok: false, why: "answered 200 with an empty body" };

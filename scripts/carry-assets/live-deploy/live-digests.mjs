@@ -1,6 +1,6 @@
 // @level application
 import { DIGESTS_HEADER, DIGESTS_NAME, readAssetDigests } from "../generation/digest-list.mjs";
-import { boundedList } from "../../log-wording.mjs";
+import { boundedList, wordForCount } from "../../log-wording.mjs";
 import { MAX_LIST_BYTES } from "./ceilings.mjs";
 
 /**
@@ -64,7 +64,7 @@ export async function readLiveDigestsMatchingPage(page, run) {
   const unlisted = page.needed.filter((name) => !list.digests.has(name));
   if (unlisted.length) {
     problems.push(
-      `${boundedList(unlisted)}: ${DIGESTS_NAME} does not name ${unlisted.length === 1 ? "it" : "them"},`
+      `${boundedList(unlisted)}: ${DIGESTS_NAME} does not name ${wordForCount(unlisted.length, "it", "them")},`
       + " so there is nothing to check those bytes against",
     );
   }
