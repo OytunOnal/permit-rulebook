@@ -5,7 +5,7 @@ import { glossed } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/scope.js";
 import { plainTextOf } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 
 /**
@@ -51,14 +51,14 @@ describe("two answers that cannot both be true, from the verdict", () => {
 });
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE INTERVIEW WAS NOT WALKED: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE INTERVIEW", skipped);
+
+/** In the page: the help under the question, and its link's address, as JSON. */
+function readQuestionHelpInPage(): string {
+  const help = document.querySelector(".qlearn");
+  const link = document.querySelector<HTMLAnchorElement>(".qlearn a");
+  return JSON.stringify({ help: help ? help.textContent!.trim() : null, href: link ? link.href : null });
+}
 
 /** Checks the German recognition question carries its Anabin lookup at the question itself. */
 async function expectLookupAtTheRecognitionQuestion() {
@@ -73,11 +73,7 @@ async function expectLookupAtTheRecognitionQuestion() {
     });
     await interview.open();
     const { question } = await interview.readScreen();
-    return { question, ...JSON.parse(await site.page.evaluate(
-      'JSON.stringify({'
-      + ' help: document.querySelector(".qlearn") ? document.querySelector(".qlearn").textContent.trim() : null,'
-      + ' href: document.querySelector(".qlearn a") ? document.querySelector(".qlearn a").href : null })',
-    )) };
+    return { question, ...JSON.parse(await site.page.evaluate(`(${readQuestionHelpInPage})()`)) };
   }, { viewport: { width: 1100, height: 900 }, mobile: false }) as
     { question: string; help: string | null; href: string | null };
 
@@ -132,12 +128,9 @@ async function expectShortageHelpInTheDatasetsWords() {
     });
     await interview.open();
     const { question } = await interview.readScreen();
-    return { question, ...JSON.parse(await site.page.evaluate(
-      'JSON.stringify({'
-      + ' help: document.querySelector(".qlearn") ? document.querySelector(".qlearn").textContent.trim() : null })',
-    )) };
+    return { question, ...JSON.parse(await site.page.evaluate(`(${readQuestionHelpInPage})()`)) };
   }, { viewport: { width: 1100, height: 900 }, mobile: false }) as
-    { question: string; help: string | null };
+    { question: string; help: string | null; href: string | null };
 
   expect(seen.question.toLowerCase()).toContain("shortage");
   expect(seen.help, "the shortage question offers no help at all").toBeTruthy();
