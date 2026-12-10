@@ -7,7 +7,7 @@ import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
-import { readText, stepWithId } from "./workflow-text.js";
+import { pagesYaml as pages, readText, stepWithId } from "./workflow-text.js";
 
 /**
  * The deploy's write of the lock and the report's read of it, each the run
@@ -46,11 +46,11 @@ function runLockStep(step: string, folder: string, { lock, env }: { lock: string
 
 /** The pin job's write run on a site holding `lock` (the site's own by default), its BUILT and VERSION laid over the good ones. */
 const runPinBuilt = (folder: string, env: Record<string, string> = {}, lock = lockText): LockStepRun =>
-  runLockStep(stepWithId("pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
+  runLockStep(stepWithId(pages, "pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
 
 /** `report`'s lock read run on a site holding `lock`. */
 const runReadLockedCommit = (folder: string, lock: string, env: Record<string, string> = {}): LockStepRun =>
-  runLockStep(stepWithId("report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
+  runLockStep(stepWithId(pages, "report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
 
 /** The JSON lines a run printed, parsed. */
 const jsonLinesOf = (printed: string): Record<string, string>[] =>

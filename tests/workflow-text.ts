@@ -77,9 +77,9 @@ export const jobConditionOf = (job: string): string => keyExpressionOf(job, 4, "
 /** Each step of a job, as its text from after its `- `. */
 export const stepsOf = (job: string): string[] => job.split(/^ {6}- /m).slice(1);
 
-/** A job's one step with `id: <id>`; a failure when it has none, or more than one. */
-export function stepWithId(job: string, id: string): string {
-  const steps = stepsOf(jobOf(pagesYaml, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
+/** A workflow's job's one step with `id: <id>`; a failure when it has none, or more than one. */
+export function stepWithId(yaml: string, job: string, id: string): string {
+  const steps = stepsOf(jobOf(yaml, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
   expect(steps, `${job} has no step, or more than one, with id: ${id}`).toHaveLength(1);
   return steps[0]!;
 }
