@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 
 const dataset = rawDataset as unknown as Dataset;
@@ -133,7 +133,7 @@ describe("the reason column reads as prose, as rendered", () => {
   });
 
   it("dataset prose reaches the screen as text, never as markup", () => {
-    expect(esc(`<b>o'</b> & "x"`)).toBe(`&lt;b&gt;o'&lt;/b&gt; &amp; "x"`);
+    expect(escapeHtml(`<b>o'</b> & "x"`)).toBe(`&lt;b&gt;o'&lt;/b&gt; &amp; "x"`);
     const smuggled: string[] = [];
     for (const [where, html] of rendered)
       for (const phrase of phrasesOf(html))

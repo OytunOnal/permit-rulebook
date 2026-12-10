@@ -8,7 +8,7 @@ import {
   EXPLORE_ONE_COUNTRY, NOTHING_OPEN_HEADLINE, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL, STEPS_HEADING, WOULD_BE_MET,
   arrangedLine, nearestLine, orAbove, stepsWouldChangeHeadline, writeJobOfferLine,
 } from "../src/lib/copy/verdict.js";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import {
   verdictHtml, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
@@ -99,7 +99,7 @@ describe("#175 — an arranged answer is never a step", () => {
       drawn++;
       expect(line?.answers, section.country).toEqual(expected);
       expect(line?.country).toBe(section.country);
-      expect(verdictHtml(verdict)).toContain(esc(arrangedLine(arrangedWordsOf(line!))));
+      expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
       // Nothing is open anywhere, and here a different situation would open a
       // route: the section opens on it, as it did on the steps (critique #4).
       expect(section.open, section.country).toBe(true);
@@ -118,7 +118,7 @@ describe("#175 — an arranged answer is never a step", () => {
     expect(kinds.indexOf("arranged")).toBe(kinds.indexOf("steps") + 1);
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(DENIZ, "DE"));
-    expect(verdictHtml(verdict)).toContain(esc(arrangedLine(arrangedWordsOf(line!))));
+    expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
   });
 });
 
@@ -128,7 +128,7 @@ describe("#175 — where only an arranged answer would open something", () => {
     expect(unlocks(ds, SPAIN_JOB_OFFER).every((u) => u.option.is_arranged)).toBe(true);
     const verdict = verdictFor(SPAIN_JOB_OFFER);
     const { headline, subline } = verdict.action.masthead;
-    expect(headline).toBe(esc(NOTHING_OPEN_HEADLINE));
+    expect(headline).toBe(escapeHtml(NOTHING_OPEN_HEADLINE));
     expect(subline).toContain(EXPLORE_ONE_COUNTRY);
     expect(nearestIn(verdict, arrangedTitles(SPAIN_JOB_OFFER))).toBeUndefined();
     const groups = groupsIn(verdict);
@@ -136,8 +136,8 @@ describe("#175 — where only an arranged answer would open something", () => {
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(SPAIN_JOB_OFFER, "ES"));
     const html = verdictHtml(verdict);
-    expect(html).toContain(esc(arrangedLine(arrangedWordsOf(line!))));
-    expect(html).not.toContain(esc(STEPS_HEADING));
+    expect(html).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+    expect(html).not.toContain(escapeHtml(STEPS_HEADING));
   });
 });
 
@@ -156,7 +156,7 @@ describe("#175 — the job offer line", () => {
       });
       // The line is drawn in the dataset's words — the job offer's phrase, the
       // country's, each open field by its subject — and before any step card of its block.
-      const line = esc(writeJobOfferLine({
+      const line = escapeHtml(writeJobOfferLine({
         jobOffer: JOB_OFFER, country: phraseOf(here.country), routes: here.routes.length,
         fields: here.fieldsLeftOpen.map((f) => subjectOf(ds, f)),
       }));
@@ -180,7 +180,7 @@ describe("#175 — the job offer line", () => {
       expect(verdict.action.masthead.subline).not.toContain(line);
     }
     const titles = [...new Set(stepsIn(verdict).map((s) => s.title))];
-    expect(verdict.action.masthead.headline).toBe(esc(stepsWouldChangeHeadline(titles.length)));
+    expect(verdict.action.masthead.headline).toBe(escapeHtml(stepsWouldChangeHeadline(titles.length)));
     expect(nearestIn(verdict, titles)).toBe(titles[0]);
   });
 
@@ -191,8 +191,8 @@ describe("#175 — the job offer line", () => {
     const block = groupOf(groupsIn(verdict), "steps");
     expect(block?.steps).toEqual([]);
     const html = verdictHtml(verdict);
-    expect(html.indexOf(esc(STEPS_HEADING))).toBeGreaterThan(-1);
-    expect(html.indexOf(esc(STEPS_HEADING))).toBeLessThan(html.indexOf(esc(writeJobOfferLine(jobOfferWordsOf(block!.jobOfferLine!)))));
+    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
+    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(writeJobOfferLine(jobOfferWordsOf(block!.jobOfferLine!)))));
   });
 
   it("a freed route's open field with no subject is refused, not named by its id", () => {

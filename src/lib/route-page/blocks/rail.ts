@@ -2,7 +2,7 @@
 import {
   forEachCriterion, formatEURPer, periodOf, type Country, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../../escape-html.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { RAIL_LABEL, anotherRouteRow, otherRoutesRow, thisRouteRow } from "../../copy/route-page.js";
 
 // ---------------------------------------------------------------------------
@@ -64,8 +64,8 @@ export function railHtml(page: RailPage, own: ThresholdCriterion): string {
   return `<div class="rail" aria-hidden="true">${
     rows.map((r) => `<span class="tick" style="left:${pct(r.amount).toFixed(1)}%"></span>`).join("")
   }</div>
-      <ul class="rail-list" aria-label="${escAttr(RAIL_LABEL)}">${
-    rows.map((r) => `<li><span>${r.own ? "<strong>" : ""}${esc(formatEURPer(r.amount, period))}${
-      r.own ? "</strong>" : ""}</span><span>${esc(r.text)}</span></li>`).join("")
+      <ul class="rail-list" aria-label="${escapeAttribute(RAIL_LABEL)}">${
+    rows.map((r) => `<li><span>${r.own ? "<strong>" : ""}${escapeHtml(formatEURPer(r.amount, period))}${
+      r.own ? "</strong>" : ""}</span><span>${escapeHtml(r.text)}</span></li>`).join("")
   }</ul>`;
 }

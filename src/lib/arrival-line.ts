@@ -6,7 +6,7 @@ import {
   startingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
 import { type Glossary, glossSection } from "./gloss.js";
-import { esc } from "./escape-html.js";
+import { escapeHtml } from "./escape-html.js";
 import type { ArrivalFacts } from "./scope.js";
 
 /**
@@ -20,7 +20,7 @@ import type { ArrivalFacts } from "./scope.js";
  */
 export function arrivalLineHtml(dataset: Dataset, facts: ArrivalFacts, glossary: Glossary): string {
   const route = facts.route ? glossSection(facts.route.name, glossary) : null;
-  return `<p class="recorded" role="status">${esc(arrivalSentence(dataset, { ...facts, route }))}</p>`;
+  return `<p class="recorded" role="status">${escapeHtml(arrivalSentence(dataset, { ...facts, route }))}</p>`;
 }
 
 /**

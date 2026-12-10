@@ -1,6 +1,6 @@
 // @level presentation
 import { reasonFor, type Dataset, type Profile, type RouteResult } from "permit-rulebook-data";
-import { esc, escAttr } from "../../../../escape-html.js";
+import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 
 /**
  * The reason column, rendered.
@@ -16,13 +16,13 @@ import { esc, escAttr } from "../../../../escape-html.js";
 
 /** The one line a card leads with. */
 export function whyHtml(dataset: Dataset, r: RouteResult, profile: Profile): string {
-  return esc(reasonFor(dataset, r, profile).line);
+  return escapeHtml(reasonFor(dataset, r, profile).line);
 }
 
 /** The same reason unfolded: one sentence per criterion, so a one-line reason
  * always opens into something concrete. The row's class is the engine's own
  * `kind` — the page names no verdict of its own. */
 export function failDetailHtml(dataset: Dataset, r: RouteResult, profile: Profile): string {
-  const rows = reasonFor(dataset, r, profile).rows.map((row) => `<li class="${escAttr(row.kind)}">${esc(row.text)}</li>`);
+  const rows = reasonFor(dataset, r, profile).rows.map((row) => `<li class="${escapeAttribute(row.kind)}">${escapeHtml(row.text)}</li>`);
   return rows.length ? `<ul class="faildetail">${rows.join("")}</ul>` : "";
 }

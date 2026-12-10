@@ -1,5 +1,5 @@
 // @level presentation
-import { escAttr } from "./escape-html.js";
+import { escapeAttribute } from "./escape-html.js";
 
 // ---------------------------------------------------------------------------
 // The ways an interactive element reaches the tap floor
@@ -21,5 +21,5 @@ import { escAttr } from "./escape-html.js";
  */
 export const TAP_CLASSES = ["tap", "tap-min", "route-link"] as const;
 
-export const tapMin = (extra = ""): string => `class="${escAttr(extra ? `${extra} ` : "")}tap-min"`;
-export const tapInline = (extra = ""): string => `class="${escAttr(extra ? `${extra} ` : "")}tap"`;
+export const tapMin = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap-min"`;
+export const tapInline = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap"`;

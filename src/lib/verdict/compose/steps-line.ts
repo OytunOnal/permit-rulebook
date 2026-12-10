@@ -1,7 +1,7 @@
 // @level presentation
 import { phraseOf } from "permit-rulebook-data";
 import { STEPS_LINE_LEAD, stepsCountIn, stepsThatWouldUnlockMore } from "../../copy/verdict.js";
-import { esc, escAttr } from "../../escape-html.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { ComparedLayout } from "../reckon/reckon-verdict.js";
 
 /** The id a country's steps heading carries, which the Steps line links to. */
@@ -9,7 +9,7 @@ export const stepsAnchorOf = (country: string): string => `steps-${country.toLow
 
 /** A link on the Steps line to one country's steps. */
 const stepsLinkHtml = (country: string, words: string): string =>
-  `<a href="#${escAttr(stepsAnchorOf(country))}">${esc(words)}</a>`;
+  `<a href="#${escapeAttribute(stepsAnchorOf(country))}">${escapeHtml(words)}</a>`;
 
 /**
  * The Steps line, first under the masthead where the layout counts steps
@@ -26,5 +26,5 @@ export function stepsLineHtml(layout: ComparedLayout): string {
   const holdings = layout.stepsLineHoldings;
   if (!holdings.length) return "";
   const links = holdings.map((holding) => stepsLinkHtml(holding.country, stepsCountIn(holding.steps, phraseOf(holding.country))));
-  return `<p class="steps-line">${esc(STEPS_LINE_LEAD)} ${links.join(" · ")}</p>`;
+  return `<p class="steps-line">${escapeHtml(STEPS_LINE_LEAD)} ${links.join(" · ")}</p>`;
 }

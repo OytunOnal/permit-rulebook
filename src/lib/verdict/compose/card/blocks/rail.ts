@@ -1,6 +1,6 @@
 // @level presentation
 import type { Band, Dataset } from "permit-rulebook-data";
-import { esc, escAttr } from "../../../../escape-html.js";
+import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import {
   ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, RAIL_ROWS_LABEL, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, upToShort,
 } from "../../../../copy/verdict.js";
@@ -89,16 +89,16 @@ export function railHtml(ds: Dataset, measuredOn: MeasuredOn | null): string {
   const gapSaid = (gap: number): string => amountAsPrinted(ds, field, gap);
   const rows = [
     ...thresholds.map(({ criterion: c, bandStands }) => {
-      const label = c.threshold_label ? ` — ${esc(c.threshold_label)}` : "";
-      return `<li><span class="sw sw-asks"></span><b>${esc(amountAsPrinted(ds, field, c.threshold.amount))}</b>` +
-        `<span>${esc(WHAT_THIS_ROUTE_ASKS)}${label} · ${esc(bandStandsSaid(bandStands, gapSaid))}</span></li>`;
+      const label = c.threshold_label ? ` — ${escapeHtml(c.threshold_label)}` : "";
+      return `<li><span class="sw sw-asks"></span><b>${escapeHtml(amountAsPrinted(ds, field, c.threshold.amount))}</b>` +
+        `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(bandStandsSaid(bandStands, gapSaid))}</span></li>`;
     }),
-    `<li><span class="sw sw-you"></span><b>${esc(band.label)}</b><span>${esc(YOUR_ANSWER)}</span></li>`,
+    `<li><span class="sw sw-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
   ].join("");
 
   return `
         <div class="rail">
           <div class="bar" aria-hidden="true">${answerMarkHtml(band, scale)}${ticks}</div>
-          <ul class="rail-rows" aria-label="${escAttr(RAIL_ROWS_LABEL)}">${rows}</ul>
+          <ul class="rail-rows" aria-label="${escapeAttribute(RAIL_ROWS_LABEL)}">${rows}</ul>
         </div>`;
 }

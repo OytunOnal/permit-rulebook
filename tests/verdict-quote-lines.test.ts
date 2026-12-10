@@ -4,7 +4,7 @@ import {
   closedBy, deriveBands, evaluate, noticeSources, notices, resultProvenance,
   type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../src/lib/escape-html.js";
+import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
@@ -47,7 +47,7 @@ function quoteLinesIn(html: string): QuoteLine[] {
  * the line shows, whole or, where a long one is trimmed, on its title. */
 function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
   const printed = candidates
-    .filter((c) => line.html.includes(esc(c.quote)) || line.html.includes(`title="${escAttr(c.quote)}"`))
+    .filter((c) => line.html.includes(escapeHtml(c.quote)) || line.html.includes(`title="${escapeAttribute(c.quote)}"`))
     .sort((a, b) => b.quote.length - a.quote.length);
   if (!printed.length) throw new Error(`no candidate quote is printed on ${line.html.slice(0, 160)}`);
   return printed[0]!;
@@ -57,7 +57,7 @@ function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
 function linesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
   return quoteLinesIn(html).flatMap((line) => {
     const { source_url } = quotedOn(line, candidates);
-    const linksItsSource = line.href === escAttr(source_url) && line.text === `${esc(linkLabelOf(source_url))} &#8599;`;
+    const linksItsSource = line.href === escapeAttribute(source_url) && line.text === `${escapeHtml(linkLabelOf(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
   });
 }
@@ -107,7 +107,7 @@ const NOTICE_READERS: Profile[] = [ALGERIAN, { ...ALGERIAN, citizenship: "eu_eea
  * other than once on the screen fails the case. */
 function noticeArticleOf(html: string, n: Notice): string {
   const articles = (html.match(/<article class="notice[\s\S]*?<\/article>/g) ?? [])
-    .filter((a) => a.startsWith(`<article class="notice ${escAttr(n.kind)}">`));
+    .filter((a) => a.startsWith(`<article class="notice ${escapeAttribute(n.kind)}">`));
   if (articles.length !== 1) throw new Error(`${n.id}: ${articles.length} notices of its kind on the screen`);
   return articles[0]!;
 }
@@ -168,7 +168,7 @@ describe(NOTICE_FOOT, () => {
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
     for (const { n, article } of withPage)
       expect(footLinksOf(article), n.id).toEqual([
-        { href: escAttr(n.learn!.url), text: esc(glossedLearnLinkText(n.learn!, new Set())) },
+        { href: escapeAttribute(n.learn!.url), text: escapeHtml(glossedLearnLinkText(n.learn!, new Set())) },
       ]);
   });
 });
@@ -266,9 +266,9 @@ describe(KEPT, () => {
     const html = verdictFor(ALGERIAN).notices;
     const shown = html.replace(/ title="[^"]*"/g, "");
     for (const q of long) {
-      expect(html, q.source_url).toContain(`title="${escAttr(q.quote)}"`);
-      expect(shown, q.source_url).toContain(esc(q.quote.slice(0, 40)));
-      expect(shown, q.source_url).not.toContain(esc(q.quote));
+      expect(html, q.source_url).toContain(`title="${escapeAttribute(q.quote)}"`);
+      expect(shown, q.source_url).toContain(escapeHtml(q.quote.slice(0, 40)));
+      expect(shown, q.source_url).not.toContain(escapeHtml(q.quote));
     }
   });
 });

@@ -1,7 +1,7 @@
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, type Dataset, type Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { plainTextOf } from "./reader-pages.js";
 import {
   verdictHtml, verdictOf, type CountrySection, type HeadlineLayout, type RouteStanding, type StepCard, type Tally,
@@ -138,7 +138,7 @@ export function sectionNamed(verdict: Verdict, name: string): CountrySection {
 /** The words a country's summary row prints after its name, as markup: its
  * counts, or the s19 sentence that stands in its not-yet count. */
 export function summaryRowOf(verdict: Verdict, name: string): string {
-  const row = new RegExp(`<span class="cname">${esc(name)}</span> <span class="tally[^"]*">([\\s\\S]*?)</span></summary>`)
+  const row = new RegExp(`<span class="cname">${escapeHtml(name)}</span> <span class="tally[^"]*">([\\s\\S]*?)</span></summary>`)
     .exec(verdict.body);
   if (!row) throw new Error(`no summary row for ${name} on this verdict`);
   return row[1]!;
@@ -333,7 +333,7 @@ export const PAINTED_AS_COMPOSED = { headline: true, subline: true, stepsLine: t
 export function withoutGlosses(html: string): string {
   let out = html;
   for (const [token, words] of ABBREVIATIONS)
-    for (const said of [words, esc(words)])
+    for (const said of [words, escapeHtml(words)])
       out = out.split(` (${said})`).join("").split(`; ${token} = ${said}`).join("");
   return out;
 }

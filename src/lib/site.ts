@@ -4,7 +4,7 @@ import type { WatchState } from "permit-rulebook-data";
 // repository, not about the dataset, and it is the only date on this site that
 // moves without a person (devils-advocate, 2026-09-08).
 import watchStateJson from "permit-rulebook-data/watch/state.json";
-import { escAttr } from "./escape-html.js";
+import { escapeAttribute } from "./escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
 /**
  * Where this build believes it lives, and where the data behind it lives.
@@ -175,8 +175,8 @@ export const TRAFFIC_COUNTER_REPORTS = "https://cloudflareinsights.com/cdn-cgi/r
  * traffic counter may never be in front of the product.
  */
 export const renderTrafficCounterTag = (): string =>
-  `<script type="module" src="${escAttr(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escAttr(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
+  `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
+    escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
 
 /** The dataset licence, linked rather than stated as unlinked text (the mock's
  * P4: a door with no handle). */
@@ -210,20 +210,20 @@ export function headMeta(o: {
 }): string {
   const preview = o.preview ?? `${TAGLINE} ${o.description}`;
   return [
-    `<meta name="description" content="${escAttr(o.description)}">`,
-    `<link rel="canonical" href="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:site_name" content="${escAttr(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escAttr(o.title)}">`,
-    `<meta property="og:description" content="${escAttr(preview)}">`,
-    `<meta property="og:type" content="${escAttr(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escAttr(absolute(o.path))}">`,
-    `<meta property="og:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="description" content="${escapeAttribute(o.description)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
+    `<meta property="og:title" content="${escapeAttribute(o.title)}">`,
+    `<meta property="og:description" content="${escapeAttribute(preview)}">`,
+    `<meta property="og:type" content="${escapeAttribute(o.kind ?? "website")}">`,
+    `<meta property="og:url" content="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(o.title)}">`,
-    `<meta name="twitter:description" content="${escAttr(preview)}">`,
-    `<meta name="twitter:image" content="${escAttr(absolute(SOCIAL_CARD_PATH))}">`,
+    `<meta name="twitter:title" content="${escapeAttribute(o.title)}">`,
+    `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
+    `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
   ].join(String.fromCharCode(10));
 }
 

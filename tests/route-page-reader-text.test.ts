@@ -7,7 +7,7 @@ import {
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { audienceSentence } from "../src/lib/route-lines.js";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { stringPagesSheet, styleIn } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
@@ -329,7 +329,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const { path, field } of pathQuestions) {
       const page = pages.find((p) => p.path === path);
       expect(page, `no page at ${path}`).toBeDefined();
-      const listed = `<li>${esc(ds.fields.find((f) => f.id === field)!.label)}</li>`;
+      const listed = `<li>${escapeHtml(ds.fields.find((f) => f.id === field)!.label)}</li>`;
       const asking = [...page!.html.matchAll(/<article class="rule">([\s\S]*?)<\/article>/g)]
         .map((m) => m[1])
         .filter((card) => (/<div class="asks">([\s\S]*?)<\/div>/.exec(card)?.[1] ?? "").includes(listed));

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
-import { esc, escAttr } from "../src/lib/escape-html.js";
+import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { questionCardHtml, setAsideHtml } from "../src/lib/question.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
@@ -24,7 +24,7 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 /**
  * A value going into an attribute has to be escaped for an attribute.
  *
- * `esc` leaves quotation marks alone — right in text, wrong between quotes: a
+ * `escapeHtml` leaves quotation marks alone — right in text, wrong between quotes: a
  * name or a URL carrying a `"` closes the attribute and everything after it
  * becomes markup. The route page was fixed for this once (Standards review,
  * 2026-09-07) and the interview was not: eleven positions, the newest of them
@@ -57,7 +57,7 @@ const ATTRIBUTE_INTERPOLATION = new RegExp(
   "=([" + String.fromCharCode(34) + String.fromCharCode(39) + "])\\u0024\\{[\\s]*([A-Za-z_\\u0024][\\w\\u0024]*)?", "gs");
 
 /** The two that escape for an attribute. Anything else is a finding. */
-const SAFE_HELPERS = ["escAttr", "escXml"];
+const SAFE_HELPERS = ["escapeAttribute", "escXml"];
 
 /** Checks no attribute on `pages` runs into markup, which is what an unescaped
  * quote produces: nothing in a value may open a tag. */
@@ -68,12 +68,12 @@ function expectNoBrokenAttribute(pages: ReaderPage[]): void {
 }
 
 describe("nothing reaches an attribute unescaped", () => {
-  it("every interpolated attribute value goes through escAttr, in every file that emits markup", () => {
+  it("every interpolated attribute value goes through escapeAttribute, in every file that emits markup", () => {
     const offenders: string[] = [];
     for (const file of emitters(src)) {
       const text = read(file);
       // An interpolation that opens immediately after `="` is an attribute
-      // value; `esc` there is the defect this case exists for.
+      // value; `escapeHtml` there is the defect this case exists for.
       // The whole file, not line by line: a template wraps, and the helper
       // often sits on the line after the `${` that opens the attribute.
       for (const opened of text.matchAll(ATTRIBUTE_INTERPOLATION)) {
@@ -88,10 +88,10 @@ describe("nothing reaches an attribute unescaped", () => {
 
   it("escapes the character that closes an attribute", () => {
     const hostile = 'https://example.org/a"b?q=\'c\'&d=1';
-    expect(escAttr(hostile)).not.toContain('"');
-    expect(escAttr(hostile)).toContain("&quot;");
-    expect(escAttr(hostile)).toContain("&#39;");
-    expect(escAttr(hostile)).toContain("&amp;");
+    expect(escapeAttribute(hostile)).not.toContain('"');
+    expect(escapeAttribute(hostile)).toContain("&quot;");
+    expect(escapeAttribute(hostile)).toContain("&#39;");
+    expect(escapeAttribute(hostile)).toContain("&amp;");
   });
 
   it("a hostile value survives a rendered page without escaping the attribute", () => {
@@ -214,7 +214,7 @@ const BERLIN_JOB_OFFER: Profile = {
 const paintedOf = (seen: Dataset, answers: Profile): string => {
   const verdict = verdictOf(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
   const m = verdict.action.masthead;
-  return [m.headline, m.sublineHtml ?? esc(m.subline), verdictHtml(verdict)].join("");
+  return [m.headline, m.sublineHtml ?? escapeHtml(m.subline), verdictHtml(verdict)].join("");
 };
 
 describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
@@ -275,13 +275,13 @@ describe("nothing from the dataset reaches a card's path line, badge or gap sent
     const lowest = paintedOf(seen, { ...PERSONA_A, salary_eur_year: "band_0" });
     const pathLines = [...lowest.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => m[0]).join("");
     const badges = [...lowest.matchAll(/<span class="st [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
-    expect(pathLines).toContain(esc(`the IT-specialist path ${TAG}`));
-    expect(badges).toContain(esc(shortOn([figureOn(seen, "salary_eur_year")])));
+    expect(pathLines).toContain(escapeHtml(`the IT-specialist path ${TAG}`));
+    expect(badges).toContain(escapeHtml(shortOn([figureOn(seen, "salary_eur_year")])));
     const priya = paintedOf(seen, PRIYA);
     const gap = figureGapSentence({
       kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: figureOn(seen, "salary_eur_month"),
     });
-    expect(priya).toContain(esc(gap));
+    expect(priya).toContain(escapeHtml(gap));
     expect(lowest + priya).not.toContain("<img");
   });
 });

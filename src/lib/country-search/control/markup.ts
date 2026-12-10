@@ -1,7 +1,7 @@
 // @level presentation
 import type { FieldOption, Question } from "permit-rulebook-data";
 import { ANSWER_ON_FILE, PASSPORT_CLASSES_HINT, SEARCH_BOX_LABEL, SEARCH_BOX_PLACEHOLDER } from "../../copy/interview.js";
-import { esc, escAttr } from "../../escape-html.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { QUERY_MAX_LENGTH } from "./listbox.js";
 
 /** Whether this question's options carry a country class. The card says so
@@ -17,16 +17,16 @@ export const COUNTRY_SEARCH_IDS = { box: "cfilter", list: "clist" } as const;
  * so the card reads the same whichever file drew it.
  */
 export function countrySearchHtml(question: Question, declared: FieldOption | undefined): string {
-  const hint = hasClasses(question) ? `<p class="hint">${esc(PASSPORT_CLASSES_HINT)}</p>` : "";
+  const hint = hasClasses(question) ? `<p class="hint">${escapeHtml(PASSPORT_CLASSES_HINT)}</p>` : "";
   return `
             <div class="csearch">
               <span class="mag" aria-hidden="true">⌕</span>
-              <input type="text" id="${escAttr(COUNTRY_SEARCH_IDS.box)}" autocomplete="off" spellcheck="false" maxlength="${escAttr(String(QUERY_MAX_LENGTH))}"
+              <input type="text" id="${escapeAttribute(COUNTRY_SEARCH_IDS.box)}" autocomplete="off" spellcheck="false" maxlength="${escapeAttribute(String(QUERY_MAX_LENGTH))}"
                 role="combobox" aria-expanded="false" aria-autocomplete="list"
-                aria-label="${escAttr(SEARCH_BOX_LABEL)}" aria-controls="${escAttr(COUNTRY_SEARCH_IDS.list)}" placeholder="${escAttr(SEARCH_BOX_PLACEHOLDER)}"
-                value="${escAttr(declared?.label ?? "")}">
+                aria-label="${escapeAttribute(SEARCH_BOX_LABEL)}" aria-controls="${escapeAttribute(COUNTRY_SEARCH_IDS.list)}" placeholder="${escapeAttribute(SEARCH_BOX_PLACEHOLDER)}"
+                value="${escapeAttribute(declared?.label ?? "")}">
             </div>
-            <div class="clist" id="${escAttr(COUNTRY_SEARCH_IDS.list)}" role="listbox" aria-label="${escAttr(question.label)}"></div>
-            <p class="recorded" id="crecorded"${declared ? "" : " hidden"}>${esc(ANSWER_ON_FILE)} <b>${esc(declared?.label ?? "")}</b></p>
+            <div class="clist" id="${escapeAttribute(COUNTRY_SEARCH_IDS.list)}" role="listbox" aria-label="${escapeAttribute(question.label)}"></div>
+            <p class="recorded" id="crecorded"${declared ? "" : " hidden"}>${escapeHtml(ANSWER_ON_FILE)} <b>${escapeHtml(declared?.label ?? "")}</b></p>
             ${hint}`;
 }

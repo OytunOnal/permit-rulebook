@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, routeProvenance, routeStatements, type Dataset, type DisjunctionPath, type Profile, type Route } from "permit-rulebook-data";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { DOES_NOT_APPLY_TO_YOU, moreQuotes } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import {
@@ -83,10 +83,10 @@ describe("a card reads each sentence once", () => {
 
   it("fr-talent-qualifie's card prints \"Avoir un contrat de travail de plus de 3 mois\" once, inside the salary line", () => {
     const card = drawnRouteOn(verdictFor(FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie");
-    const carrying = printedQuotesOf(card).filter((q) => q.sentence.includes(esc("Avoir un contrat de travail de plus de 3 mois")));
+    const carrying = printedQuotesOf(card).filter((q) => q.sentence.includes(escapeHtml("Avoir un contrat de travail de plus de 3 mois")));
     const salary = routeProvenance(routeOf(ds, "fr-talent-qualifie")).find((e) => e.amount !== undefined);
     expect(salary, "precondition: the route quotes its salary threshold").toBeDefined();
-    expect(carrying.map((q) => q.sentence)).toEqual([esc(salary!.value.quote)]);
+    expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(salary!.value.quote)]);
   });
 
   it("a shorter quote ending on its full stop is still contained in a longer one whose sentence runs on, on a written dataset", () => {
@@ -96,8 +96,8 @@ describe("a card reads each sentence once", () => {
     expect(shorter.length, "precondition: values quoting the salary sentence's opening words").toBeGreaterThan(0);
     for (const entry of shorter) entry.value.quote = `${opening}.`;
     const carrying = printedQuotesOf(drawnRouteOn(verdictOn(written, FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie"))
-      .filter((q) => q.sentence.includes(esc(opening)));
-    expect(carrying.map((q) => q.sentence)).toEqual([esc(routeProvenance(routeOf(written, "fr-talent-qualifie")).find((e) => e.amount !== undefined)!.value.quote)]);
+      .filter((q) => q.sentence.includes(escapeHtml(opening)));
+    expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(routeProvenance(routeOf(written, "fr-talent-qualifie")).find((e) => e.amount !== undefined)!.value.quote)]);
   });
 });
 
@@ -188,7 +188,7 @@ function withOwnSentenceInsideNotTaken(): { written: Dataset; own: string } {
 describe("a card's first quotes are the ones its route was met through", () => {
   it("the met shortage Blue Card, recognised-degree path: that path's quotes first, the IT path's after, each dimmed and marked \"does not apply to you\"", () => {
     const quotes = printedQuotesOf(drawnRouteOn(verdictFor(RECOGNISED_A), SHORTAGE_ROUTE_ID));
-    const itPath = itPathSentences().map(esc);
+    const itPath = itPathSentences().map(escapeHtml);
     expect(itPath.length, "precondition: the IT path quotes sentences").toBeGreaterThan(0);
     const firstNotTaken = quotes.findIndex((q) => itPath.includes(q.sentence));
     expect(firstNotTaken, "the card prints the IT path's quotes").not.toBe(-1);
@@ -208,10 +208,10 @@ describe("a card's first quotes are the ones its route was met through", () => {
   it("a line of the reader's own path is never dropped for a dimmed line of a path not taken that contains its sentence, on a written dataset", () => {
     const { written, own } = withOwnSentenceInsideNotTaken();
     const quotes = printedQuotesOf(drawnRouteOn(verdictOn(written, RECOGNISED_A), SHORTAGE_ROUTE_ID));
-    const containing = quotes.filter((q) => q.sentence !== esc(own) && q.sentence.includes(esc(own)));
+    const containing = quotes.filter((q) => q.sentence !== escapeHtml(own) && q.sentence.includes(escapeHtml(own)));
     expect(containing.map((q) => q.html.startsWith('<div class="src unapplied"')), "precondition: one dimmed line contains the sentence")
       .toEqual([true]);
-    const ownLines = quotes.filter((q) => q.sentence === esc(own));
+    const ownLines = quotes.filter((q) => q.sentence === escapeHtml(own));
     expect(ownLines.map((q) => q.html.startsWith('<div class="src"'))).toEqual([true]);
   });
 });

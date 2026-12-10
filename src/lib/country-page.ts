@@ -6,7 +6,7 @@ import {
   countedWords, phraseOf, phraseAtStartOf, isScored, joinAnd, scopeLine,
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "./escape-html.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import {
   countryFactsOf, reckonDatasetFacts, routeFactsOf, type CountryFacts, type DatasetFacts,
@@ -95,11 +95,11 @@ function routeCard(context: CountryCardContext, route: Route): string {
   const { printed, stamp } = routeFactsOf(facts, route);
   const figure = isScored(route) ? routeFigure(dataset, route, printed) : undefined;
   return `
-      <li><a class="card tap-min" href="${escAttr(url(routePath(country, route)))}"><span class="name">${
-    esc(glossSection(route.name, seen))}</span><p class="gist">${esc(glossed(gist(route), seen))}</p><p class="meta">${
-    figure ? `<span>${esc(figure.label)}${figure.value ? ` <b>${esc(figure.value)}</b>` : ""}</span>` : ""}<span>${
-    esc(scopeLine(route, { reader: "not-answered" }))}</span><span class="read"><time datetime="${
-    escAttr(stamp)}">${esc(readOn(stamp))}</time></span></p></a></li>`;
+      <li><a class="card tap-min" href="${escapeAttribute(url(routePath(country, route)))}"><span class="name">${
+    escapeHtml(glossSection(route.name, seen))}</span><p class="gist">${escapeHtml(glossed(gist(route), seen))}</p><p class="meta">${
+    figure ? `<span>${escapeHtml(figure.label)}${figure.value ? ` <b>${escapeHtml(figure.value)}</b>` : ""}</span>` : ""}<span>${
+    escapeHtml(scopeLine(route, { reader: "not-answered" }))}</span><span class="read"><time datetime="${
+    escapeAttribute(stamp)}">${escapeHtml(readOn(stamp))}</time></span></p></a></li>`;
 }
 
 /**
@@ -118,14 +118,14 @@ function listedRoutesOf(country: Country): ListedRoutes {
 
 /** A link to the list of what the dataset leaves out, in the lede's inline link style. */
 const exclusionsLinkHtml = (label: string): string =>
-  `<a class="tap" href="${escAttr(EXCLUSIONS_URL)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  `<a class="tap" href="${escapeAttribute(EXCLUSIONS_URL)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 
 /** The lede under the headline: whom the routes are for, then where the ones not asked about went. */
 function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
   const leftOut = quotedOnlyCount
-    ? notAskedBelowLine(esc(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
+    ? notAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
     : discretionLeftOutLine(exclusionsLinkHtml(LISTED_WITH_THEIR_REASONS));
-  return `${esc(countryLedeOpen(phraseOf(country.code)))} ${esc(audienceSentence(country))} ${leftOut}`;
+  return `${escapeHtml(countryLedeOpen(phraseOf(country.code)))} ${escapeHtml(audienceSentence(country))} ${leftOut}`;
 }
 
 /**
@@ -146,7 +146,7 @@ function countryMastheadHtml(country: Country, countryFacts: CountryFacts): stri
   const headline = countryHeadline(phraseAtStartOf(country.code), counts.total, counts.scored);
   return `<div class="masthead-with-stamps">
     <div>
-      <h1>${esc(headline)} <em>${esc(TAGLINE)}</em></h1>
+      <h1>${escapeHtml(headline)} <em>${escapeHtml(TAGLINE)}</em></h1>
       <p class="lede">${countryLedeHtml(country, counts.quotedOnly)}</p>
     </div>
     ${rulesRead(stamp)}
@@ -157,9 +157,9 @@ function countryMastheadHtml(country: Country, countryFacts: CountryFacts): stri
 function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[]): string {
   const count = countryFactsOf(context.facts, context.country).counts.quotedOnly;
   return `<section class="quoted-only" aria-labelledby="quoted-only-h">
-      <h2 class="label" id="quoted-only-h">${esc(QUOTED_ONLY_HEADING)}</h2>
-      <p class="lede">${esc(notAskedLede(capitalise(countedWords(count, "route")), count))}</p>
-      <ul class="routes" aria-label="${escAttr(notAskedRoutesLabel(phraseOf(context.country.code)))}">${
+      <h2 class="label" id="quoted-only-h">${escapeHtml(QUOTED_ONLY_HEADING)}</h2>
+      <p class="lede">${escapeHtml(notAskedLede(capitalise(countedWords(count, "route")), count))}</p>
+      <ul class="routes" aria-label="${escapeAttribute(notAskedRoutesLabel(phraseOf(context.country.code)))}">${
     quotedOnly.map((route) => routeCard(context, route)).join("")}
       </ul>
     </section>`;
@@ -168,8 +168,8 @@ function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[])
 /** The way on: the interview, scoped to this country, and what its result names. */
 function countryCtaHtml(country: Country, quotedOnlyCount: number): string {
   return `<div class="cta cta-country">
-      <a class="btn tap-min" href="${escAttr(url(countryCheckPath(country)))}">${esc(checkYoursFor(country.name))}</a>
-      <span class="note">${esc(ANSWERED_ON_THIS_DEVICE)} ${quotedOnlyCount
+      <a class="btn tap-min" href="${escapeAttribute(url(countryCheckPath(country)))}">${escapeHtml(checkYoursFor(country.name))}</a>
+      <span class="note">${escapeHtml(ANSWERED_ON_THIS_DEVICE)} ${quotedOnlyCount
     ? RESULT_NAMES_ASKED_ROUTES
     : RESULT_NAMES_FITTING_ROUTES}</span>
     </div>`;
@@ -183,7 +183,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
   // "§" here as readily as on a route page — this is a landing page too.
   const cardContext: CountryCardContext = { dataset, facts, country, seen: new Set() };
   return `<main>
-    <ul class="routes" aria-label="${escAttr(askedRoutesLabel(phraseOf(country.code)))}">${
+    <ul class="routes" aria-label="${escapeAttribute(askedRoutesLabel(phraseOf(country.code)))}">${
     scored.map((route) => routeCard(cardContext, route)).join("")}
     </ul>${quotedOnlyCount ? `
 

@@ -11936,12 +11936,12 @@
   ],
   "src/lib/escape-html.ts": [
    {
-    "name": "esc",
+    "name": "escapeHtml",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "escAttr",
+    "name": "escapeAttribute",
     "kind": "fn",
     "exported": true
    },
@@ -13081,5 +13081,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "73a859ad5bb55cf54f6f6d2899dbce1351038a87bb0dcf08ba90d7e6849a5397"
+ "digest": "a4c35fe9ffe90772e540f18768e487c5b9019b315e63e18156123c38be44fbba"
 }

@@ -5,7 +5,7 @@ import {
   type Dataset, type Profile, type RouteStatement,
 } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, STATUS_LABEL, askedHeading } from "../src/lib/copy/verdict.js";
-import { esc } from "../src/lib/escape-html.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   PAINTED_AS_COMPOSED, drawnRouteOn, everyDrawnRouteIn, paintedAsComposedScript, placed, verdictOn, withoutGlosses,
@@ -165,7 +165,7 @@ function expectOnlyTheElevenDrawAskedBlocks(): void {
     const { asked } = blocksOf(withoutGlosses(drawnRoute.html));
     expect(asked.length, drawnRoute.route).toBe(new Set(decided.map((d) => d.field)).size);
     for (const d of decided)
-      expect(asked.join(" "), `${drawnRoute.route}: ${d.statement}`).toContain(esc(statementOf(ds, d.route, d.statement).text));
+      expect(asked.join(" "), `${drawnRoute.route}: ${d.statement}`).toContain(escapeHtml(statementOf(ds, d.route, d.statement).text));
   }
 }
 
