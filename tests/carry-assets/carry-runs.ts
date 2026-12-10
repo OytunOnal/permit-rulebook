@@ -1,10 +1,12 @@
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expect } from "vitest";
 import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
 import { carryLogLinesOf } from "../../scripts/cli-carry-assets.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
-import { liveAnswerFor } from "./live-site-in-memory.js";
+import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
+import { liveAnswerFor, liveSiteInMemory, type Answer } from "./live-site-in-memory.js";
 
 /**
  * One run of the carry, as its tests read it: its status and what it printed.
@@ -43,6 +45,25 @@ export async function flowRunInProcess(
   } catch (e) {
     return { status: 1, out: String(e) };
   }
+}
+
+/**
+ * The flow run in this process against an in-memory live site answering
+ * `answers`, into an in-memory build already holding `have`: the run held to
+ * status 0, and the site closed whatever the run did. It hands back the run,
+ * every path the site was asked for, and the build the flow filled.
+ */
+export async function flowRunOnSiteInMemory(
+  answers: Record<string, Answer>,
+  have: Record<string, Buffer> = {},
+): Promise<{ run: CarryRun; asked: string[]; build: BuildInMemory }> {
+  const live = liveSiteInMemory(answers);
+  const build = openBuildDirectoryInMemory(have);
+  try {
+    const run = await flowRunInProcess(live.url, build);
+    expect(run.status, run.out).toBe(0);
+    return { run, asked: live.asked, build };
+  } finally { live.close(); }
 }
 
 /**
