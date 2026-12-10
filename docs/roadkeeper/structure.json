@@ -717,6 +717,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/browser/walk/traffic-counter/traffic-counter.mjs",
+   "to": "src/lib/traffic-counter.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/browser/walk/walk-site.mjs",
    "to": "scripts/browser/static-server/static-server.mjs",
    "kind": "dependency"
@@ -13088,5 +13093,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2c4a8264d1d57e06130e4ba12a3a9436662e66cbd9204c6ed9395f265b70f253"
+ "digest": "f88d1d3f266d87f90f0bd79cb969db959ccfbc976e93c5ccd0953f75dc38192f"
 }

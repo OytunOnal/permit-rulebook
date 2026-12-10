@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite } from "../scripts/browser/browser.mjs";
+import { PHONE, walkSite } from "../scripts/browser/browser.mjs";
 import * as site from "../src/lib/site.js";
 import * as counter from "../src/lib/traffic-counter.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
@@ -349,13 +349,6 @@ describe.skipIf(skipped !== null)("the browser walk's requests a page drops", ()
     const counts = errorsByAddress(walked.errors.filter((e) => e.address.startsWith(walked.returned)));
     expect(counts.size, "no outside request reached the walk to be refused").toBeGreaterThan(0);
     expect([...counts.values()].filter((count) => count > 1), JSON.stringify(walked.errors)).toEqual([]);
-  });
-});
-
-describe("the traffic counter's addresses", () => {
-  it("the harness answers the same two addresses every page loads the counter from and reports to", () => {
-    expect(TRAFFIC_COUNTER_SCRIPT).toBe(counter.TRAFFIC_COUNTER_SCRIPT);
-    expect(TRAFFIC_COUNTER_REPORTS).toBe(counter.TRAFFIC_COUNTER_REPORTS);
   });
 });
 
