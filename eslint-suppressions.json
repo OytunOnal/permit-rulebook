@@ -343,11 +343,6 @@
       "count": 3
     }
   },
-  "tests/s16.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/s5e.test.ts": {
     "max-lines-per-function": {
       "count": 2
@@ -396,6 +391,11 @@
     }
   },
   "tests/wire.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "tests/wrong-value-door.test.ts": {
     "max-lines-per-function": {
       "count": 1
     }
