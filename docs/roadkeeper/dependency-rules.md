@@ -8,6 +8,7 @@
 - `scripts/carry-assets`
 - `scripts/data-lock`
 - `scripts/data-lock-run`
+- `scripts/data-lock-run/pin-built`
 - `scripts/interview-page`
 - `scripts/smoke`
 - `scripts/tap-check`
