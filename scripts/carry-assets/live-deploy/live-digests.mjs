@@ -1,10 +1,25 @@
 // @level application
 import { DIGESTS_NAME, readAssetDigests } from "../generation/digest-list.mjs";
-import { boundedList, wordForCount } from "../../log-wording.mjs";
 import { MAX_LIST_BYTES } from "./ceilings.mjs";
 
 /**
- * The live deploy's digest list, or the reason this run will carry nothing.
+ * Why the live deploy's digest list gives this run nothing to check a byte
+ * against, each a code: no answer for it (`why`, the port's), an answer that
+ * is not 200 (`status`), a body that could not be read (`why`), a list that
+ * does not parse (`why`, `digest-list.mjs`'s refusal), and a list naming none
+ * of the page's references (`names`, the page's). The carry words them.
+ */
+export const LIST_REFUSALS = Object.freeze({
+  unanswered: "list-unanswered",
+  notPublished: "list-not-published",
+  bodyUnread: "list-body-unread",
+  unreadable: "list-unreadable",
+  otherDeploy: "list-from-another-deploy",
+});
+
+/**
+ * The live deploy's digest list, or the refusal saying why this run will
+ * carry nothing.
  *
  * One request, and only when there is something to carry: a deploy that
  * changed neither asset has nothing to check, and spending a request to learn
@@ -12,20 +27,19 @@ import { MAX_LIST_BYTES } from "./ceilings.mjs";
  */
 async function liveAssetDigests(answerWithinBudget, url) {
   const answer = await answerWithinBudget(url, MAX_LIST_BYTES);
-  if (!answer.ok) return { ok: false, why: `${DIGESTS_NAME}: ${answer.why}` };
-  if (answer.status !== 200)
-    return { ok: false, why: `${DIGESTS_NAME}: answered ${answer.status} — the live deploy published no digest list for this one to check bytes against` };
+  if (!answer.ok) return { ok: false, refusal: { code: LIST_REFUSALS.unanswered, why: answer.why } };
+  if (answer.status !== 200) return { ok: false, refusal: { code: LIST_REFUSALS.notPublished, status: answer.status } };
   const body = await answer.readBody();
-  if (!body.ok) return { ok: false, why: `${DIGESTS_NAME}: its body ${body.why}` };
+  if (!body.ok) return { ok: false, refusal: { code: LIST_REFUSALS.bodyUnread, why: body.why } };
   const list = readAssetDigests(body.bytes.toString("utf8"));
-  return list.ok ? list : { ok: false, why: `${DIGESTS_NAME}: it ${list.why}` };
+  return list.ok ? list : { ok: false, refusal: { code: LIST_REFUSALS.unreadable, why: list.why } };
 }
 
 /**
  * The phase that reads the digest list beside the live `page`: its digests,
- * when the list describes that page, with `problems` naming the needed names
- * it does not carry — or null, with `problems` saying why there is nothing to
- * check a byte against.
+ * when the list describes that page, with `unlisted` the needed names it does
+ * not carry — or null, with `refusal` saying why there is nothing to check a
+ * byte against.
  *
  * Two questions, asked of two different sets. Whether the page and the list
  * describe the same deploy is asked of the page's WHOLE reference set: they
@@ -46,20 +60,10 @@ async function liveAssetDigests(answerWithinBudget, url) {
  */
 export async function readLiveDigestsMatchingPage(page, run) {
   const list = await liveAssetDigests(run.answerWithinBudget, new URL(DIGESTS_NAME, page.from).href);
-  if (!list.ok) return { digests: null, problems: [`anything: ${list.why}`] };
+  if (!list.ok) return { digests: null, refusal: list.refusal };
   const { names } = page;
-  if (!names.some((name) => list.digests.has(name))) {
-    const problem = `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${boundedList(names)})`
-      + " — the page and the list are from different deploys, so there is nothing to check these bytes against";
-    return { digests: null, problems: [problem] };
-  }
-  const problems = [];
+  if (!names.some((name) => list.digests.has(name)))
+    return { digests: null, refusal: { code: LIST_REFUSALS.otherDeploy, names } };
   const unlisted = page.needed.filter((name) => !list.digests.has(name));
-  if (unlisted.length) {
-    problems.push(
-      `${boundedList(unlisted)}: ${DIGESTS_NAME} does not name ${wordForCount(unlisted.length, "it", "them")},`
-      + " so there is nothing to check those bytes against",
-    );
-  }
-  return { digests: list.digests, problems };
+  return { digests: list.digests, unlisted };
 }

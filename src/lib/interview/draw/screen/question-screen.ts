@@ -10,7 +10,7 @@ import {
   COUNTRY_SEARCH_IDS, countrySearchOf, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
 import type { Glossary } from "../../../gloss.js";
-import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../question.js";
+import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
@@ -24,7 +24,7 @@ type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
  * Hangs a question card's listeners: its answers, "Keep this answer" and
  * "← Back". `chosen` is the answer on file for it, if any.
  */
-function wireQuestion(surface: DrawingSurface, q: Question, chosen: string | undefined): void {
+function wireQuestion(surface: DrawingSurface, question: Question, chosen: string | undefined): void {
   const { main } = surface.els;
   const { hands } = surface;
   /** The card's one door for a commit, shut for the beat. `recordedAs` is the
@@ -33,9 +33,9 @@ function wireQuestion(surface: DrawingSurface, q: Question, chosen: string | und
   const answer = (value: string, recordedAs?: string) => {
     if (!surface.beat.inside()) hands.makeGesture({ kind: "answered", value, recordedAs });
   };
-  if (isLongList(q)) {
-    const classed = hasClasses(q) ? { dataset: surface.ds, field: q.field } : null;
-    mountCountrySearch(main, countrySearchOf(q.options, { chosen, classed }, answer));
+  if (isLongList(question)) {
+    const classed = hasClasses(question) ? { dataset: surface.ds, field: question.field } : null;
+    mountCountrySearch(main, countrySearchOf(question.options, { chosen, classed }, answer));
   } else {
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
       btn.addEventListener("click", () => answer(btn.dataset.value!)));
@@ -68,7 +68,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function cardHtml(surface: DrawingSurface, step: InterviewStep, { q, backTo }: { q: Question; backTo: string | null }): string {
+function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
@@ -76,7 +76,7 @@ function cardHtml(surface: DrawingSurface, step: InterviewStep, { q, backTo }: {
   const remaining = remainingQuestions(surface.ds, state.answers);
   const arrival = lines.arrival ? arrivalLineHtml(surface.ds, lines.arrival, glossary) : "";
   return questionCardHtml({
-    dataset: surface.ds, question: q, answers: state.answers, asked: state.asked, editing: state.editing,
+    dataset: surface.ds, question, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
   });
@@ -90,7 +90,7 @@ export function renderQuestion(
   const { app, main } = surface.els;
   const { answers } = step.state;
   // A question a still-alive route cares about, or the one on the record.
-  const q = remainingQuestions(surface.ds, answers).find((x) => x.field === screen.field)
+  const question = remainingQuestions(surface.ds, answers).find((x) => x.field === screen.field)
     ?? surface.questions.find((x) => x.field === screen.field)!;
   // A question drawn over the verdict takes the stamp back to the rules' date.
   if (app.dataset.state !== "questions") {
@@ -99,8 +99,8 @@ export function renderQuestion(
   }
   writeMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
   announce("");
-  renderDeclaration(surface, step, q.field);
-  paint(main, cardHtml(surface, step, { q, backTo }), () => wireQuestion(surface, q, answers[q.field]));
+  renderDeclaration(surface, step, question.field);
+  paint(main, cardHtml(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   meetQuestion(surface, step);
 }

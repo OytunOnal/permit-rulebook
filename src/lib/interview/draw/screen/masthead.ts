@@ -33,12 +33,12 @@ export function setStamp(surface: DrawingSurface, kind: "rules-read" | "record")
  * on every other screen.
  */
 export function writeMasthead(
-  surface: DrawingSurface, m: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
+  surface: DrawingSurface, masthead: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
   standing: "started" | "fresh" | null,
 ): void {
   const { headline, subline, stepsLine, root } = surface.els;
-  draw(headline, m.headline);
-  draw(stepsLine, m.stepsLineHtml ?? "");
+  draw(headline, masthead.headline);
+  draw(stepsLine, masthead.stepsLineHtml ?? "");
   // The build painted both standing promises and the pre-paint script seeded
   // which one shows, so a question screen sets the same attribute rather than
   // writing the text. A verdict's subline counts what was compared, so it is
@@ -50,6 +50,6 @@ export function writeMasthead(
   }
   // The one subline that carries a link, the door to the quoted route, is
   // drawn as the markup the verdict composed; every other is written as text.
-  if (m.sublineHtml !== undefined) draw(subline, m.sublineHtml);
-  else say(subline, m.subline);
+  if (masthead.sublineHtml !== undefined) draw(subline, masthead.sublineHtml);
+  else say(subline, masthead.subline);
 }

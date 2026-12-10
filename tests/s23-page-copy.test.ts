@@ -9,7 +9,7 @@ import { proseProvenanceCounts } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
 import { questionCounter } from "../src/lib/copy/interview.js";
 import { glossSection, glossed } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/question.js";
+import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
