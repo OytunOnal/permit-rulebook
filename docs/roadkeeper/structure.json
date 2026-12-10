@@ -9882,7 +9882,7 @@
   ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
-    "name": "reportTheRefresh",
+    "name": "refreshReportOf",
     "kind": "fn",
     "exported": true
    }
@@ -13456,5 +13456,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "78bf5419e74b52d911c990ab0c1ca03fd75aaa5f2dcd9e0445fc70723c280167"
+ "digest": "03d880e10ed86846b48cbde2908bb2fe99327e0110ad5886466e8fa997449319"
 }
