@@ -3,8 +3,10 @@ import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { annotationsOf, fixedClock, flowRunInProcess } from "./carry-runs.js";
-import { CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListBytesOf, liveDeployAnswers } from "./deploy-fixtures.js";
-import { pageOf, pageOfSize } from "./live-page.js";
+import {
+  CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListAnswer, digestListBytesOf, liveDeployAnswers, pageAnswer,
+} from "./deploy-fixtures.js";
+import { pageOfSize } from "./live-page.js";
 import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
@@ -58,7 +60,7 @@ describe("the carrier cannot fail the deploy", () => {
     // put as many 400-character lines in a deploy's log as it can name
     // references. A log nobody can read is the same as no log.
     const long = `https://evil.example/_astro/${"a".repeat(400)}.js`;
-    const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf([long]) } });
+    const live = liveSiteInMemory({ "/": pageAnswer([long]) });
     const build = openBuildDirectoryInMemory();
     try {
       const run = await flowRunInProcess(live.url, build);
@@ -193,7 +195,7 @@ describe("the step says which of the three things happened", () => {
 
   it("names the references past the ceiling it declined unread as one line", async () => {
     const offHost = Array.from({ length: 25 }, (_, i) => `https://elsewhere.example/_astro/x${i}.css`);
-    const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf(offHost) } });
+    const live = liveSiteInMemory({ "/": pageAnswer(offHost) });
     try {
       const run = await flowRunInProcess(live.url, openBuildDirectoryInMemory());
       expect(run.status, run.out).toBe(0);
@@ -254,7 +256,7 @@ describe("the step says which of the three things happened", () => {
     const stale = "index.STALE001.css";
     const shared = "index.SHARED02.js";
     const answers = liveDeployAnswers({ [stale]: CSS, [shared]: JS });
-    answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [shared]: JS }) };
+    answers[`/${DIGESTS}`] = digestListAnswer(digestListBytesOf({ [shared]: JS }));
     const live = liveSiteInMemory(answers);
     const build = openBuildDirectoryInMemory();
     try {
@@ -275,10 +277,7 @@ describe("the step says which of the three things happened", () => {
     // that changed neither asset, both real names are already built, so one
     // stray reference would otherwise be the whole of what is needed.
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-    answers["/"] = {
-      type: "text/html; charset=utf-8",
-      body: pageOf([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]),
-    };
+    answers["/"] = pageAnswer([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]);
     const live = liveSiteInMemory(answers);
     const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     try {

@@ -33,24 +33,23 @@ export const digestListBytesOf = (assets: Record<string, Buffer>): Buffer => Buf
   "utf8",
 );
 
-/**
- * The live page, naming its assets the way Astro writes them — root-absolute,
- * under the base the site is served from.
- */
-export const pageNaming = (names: string | string[], base = ""): Buffer => pageOf(
-  [names].flat().map((n) => `${base}/_astro/${n}`),
-);
+/** The live page's answer, its references written exactly as given. */
+export const pageAnswer = (references: string[]): Answer => ({ type: "text/html; charset=utf-8", body: pageOf(references) });
+
+/** The digest list's answer, holding these bytes: a case that wants a broken list hands its own. */
+export const digestListAnswer = (bytes: Buffer): Answer => ({ type: "text/plain; charset=utf-8", body: bytes });
 
 /**
- * A whole live deploy: the page naming these assets, the digest list the build
- * that published that page wrote beside it, and the assets themselves. The
- * three travel together because on the live host they were published together
- * — a case that wants them to disagree says so by hand.
+ * A whole live deploy: the page naming these assets the way Astro writes them
+ * (root-absolute, under the base the site is served from), the digest list the
+ * build that published that page wrote beside it, and the assets themselves.
+ * The three travel together because on the live host they were published
+ * together — a case that wants them to disagree says so by hand.
  */
 export function liveDeployAnswers(assets: Record<string, Buffer>, base = ""): Record<string, Answer> {
   const answers: Record<string, Answer> = {
-    [`${base}/`]: { type: "text/html; charset=utf-8", body: pageNaming(Object.keys(assets), base) },
-    [`${base}/${DIGESTS}`]: { type: "text/plain; charset=utf-8", body: digestListBytesOf(assets) },
+    [`${base}/`]: pageAnswer(Object.keys(assets).map((name) => `${base}/_astro/${name}`)),
+    [`${base}/${DIGESTS}`]: digestListAnswer(digestListBytesOf(assets)),
   };
   for (const [name, bytes] of Object.entries(assets))
     answers[`${base}/_astro/${name}`] = { type: name.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8", body: bytes };

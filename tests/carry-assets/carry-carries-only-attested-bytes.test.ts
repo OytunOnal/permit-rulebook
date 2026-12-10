@@ -4,9 +4,9 @@ import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock, flowRunInProcess, flowRunOnSiteInMemory } from "./carry-runs.js";
 import {
-  CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, digestListBytesOf, expectRefusedOver, liveDeployAnswers, sha256,
+  CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, digestListAnswer, digestListBytesOf, expectRefusedOver, liveDeployAnswers,
+  pageAnswer, sha256,
 } from "./deploy-fixtures.js";
-import { pageOf } from "./live-page.js";
 import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
@@ -76,7 +76,7 @@ describe(ATTESTED, () => {
   it("carries nothing when the digest list does not parse", async () => {
     // A list cut mid-line — a proxy that truncated it, a half-written file.
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
-    answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [CSS_NAME]: CSS }).subarray(0, HEADER.length + 20) };
+    answers[`/${DIGESTS}`] = digestListAnswer(digestListBytesOf({ [CSS_NAME]: CSS }).subarray(0, HEADER.length + 20));
     const { run, asked, build } = await flowRunOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([]);
     expect(asked).toEqual(["/", `/${DIGESTS}`]);
@@ -93,7 +93,7 @@ describe(ATTESTED, () => {
     // The measurement is the decision, not the wording: it spent no request on
     // an asset, and it named what it could not check.
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
-    answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ "index.ZZZZZZZZ.css": CSS }) };
+    answers[`/${DIGESTS}`] = digestListAnswer(digestListBytesOf({ "index.ZZZZZZZZ.css": CSS }));
     const { run, asked, build } = await flowRunOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([]);
     expect(asked).toEqual(["/", `/${DIGESTS}`]);
@@ -111,10 +111,7 @@ describe(ATTESTED, () => {
     // third is never requested, and the line that names it is not the line
     // that refuses a run.
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-    answers["/"] = {
-      type: "text/html; charset=utf-8",
-      body: pageOf([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]),
-    };
+    answers["/"] = pageAnswer([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]);
     const { run, asked, build } = await flowRunOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
     // `pwn.css` cost no request: it is named in a line, not fetched.
@@ -130,16 +127,13 @@ describe(ATTESTED, () => {
     //
     // Measured from both ends of the same name: the page's reader refuses it,
     // and so does the list's, which fails the list whole.
-    const naming = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageOf(["/_astro/.."]) } });
+    const naming = liveSiteInMemory({ "/": pageAnswer(["/_astro/.."]) });
     try {
       const record = await carryAssets({ origin: naming.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
       expect([...record.alreadyBuilt, ...record.needed], "the page's reader took `..` as a name").toEqual([]);
     } finally { naming.close(); }
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
-    answers[`/${DIGESTS}`] = {
-      type: "text/plain; charset=utf-8",
-      body: Buffer.from(`${HEADER}\n${sha256(CSS)}  ..\n${sha256(CSS)}  ${CSS_NAME}\n`, "utf8"),
-    };
+    answers[`/${DIGESTS}`] = digestListAnswer(Buffer.from(`${HEADER}\n${sha256(CSS)}  ..\n${sha256(CSS)}  ${CSS_NAME}\n`, "utf8"));
     const live = liveSiteInMemory(answers);
     const build = openBuildDirectoryInMemory();
     try {
@@ -168,7 +162,7 @@ describe(ATTESTED, () => {
     // still not written.
     const empty = Buffer.alloc(0);
     const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
-    answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: digestListBytesOf({ [CSS_NAME]: empty }) };
+    answers[`/${DIGESTS}`] = digestListAnswer(digestListBytesOf({ [CSS_NAME]: empty }));
     answers[`/_astro/${CSS_NAME}`] = { type: "text/css", body: empty };
     const { run, asked, build } = await flowRunOnSiteInMemory(answers);
     // It went all the way to the asset and came back with nothing written.
