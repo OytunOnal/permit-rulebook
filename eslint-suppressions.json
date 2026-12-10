@@ -338,11 +338,6 @@
       "count": 1
     }
   },
-  "tests/data-page-facts.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
   "tests/s16.test.ts": {
     "max-lines-per-function": {
       "count": 1
