@@ -203,11 +203,6 @@
       "count": 1
     }
   },
-  "tests/card.test.ts": {
-    "max-lines-per-function": {
-      "count": 4
-    }
-  },
   "tests/carry-assets/asset-names.test.ts": {
     "max-lines-per-function": {
       "count": 1
