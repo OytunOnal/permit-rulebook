@@ -4999,6 +4999,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/footer.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/frame-alone.ts",
    "to": "src/lib/country-page.ts",
    "kind": "dependency"
@@ -6335,6 +6340,11 @@
   },
   {
    "from": "tests/s12.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s12.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -6584,6 +6594,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/s16.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/s17.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -6596,6 +6611,11 @@
   {
    "from": "tests/s17.test.ts",
    "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s17.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -7931,6 +7951,11 @@
   {
    "from": "tests/unread-sources-said.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13107,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "096e1d6495b2b199a7071821ef048e9978cf377cb9e299a3dde236e8be418929"
+ "digest": "e3554a73de0abf368bc0f94315570c7ecff6f7aeb3a31bca930f2c1dc47ae2da"
 }

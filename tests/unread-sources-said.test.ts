@@ -14,6 +14,7 @@ import {
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
 import { watchStateAt } from "./watch-state-at.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * s11 — a partial run says so.
@@ -39,8 +40,6 @@ import { watchStateAt } from "./watch-state-at.js";
 const ds = dataset as unknown as Dataset;
 /** The run the watch's state records, and what it left unread. */
 const stateRun = (): WatchRun => reckonDatasetFacts(ds, watchState).watchRun;
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** Spain's salary-threshold PDF: five dataset values rest on it. */
 const UMBRAL = "https://www.inclusion.gob.es/documents/d/unidadgrandesempresas/umbral-salarial.pdf";

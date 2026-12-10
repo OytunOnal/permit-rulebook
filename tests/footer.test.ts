@@ -18,6 +18,7 @@ import { withSite, skipReason } from "./browser-walk.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * One footer under every page.
@@ -45,9 +46,6 @@ const footerOf = (html: string): string => {
  */
 /** The read range's words before its first day, as the copy says them. */
 const READ_RANGE_OPENING = readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!;
-
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
  * What the footer's parenthesis says on the day the site is built against —
