@@ -144,7 +144,9 @@ describe("Back on a restored record", () => {
     // From there nothing of ours is behind in the browser, so its Back leaves.
     expect(tab.browserBack().path).toBe("/data/");
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * The navigation's type cannot carry this: an outside entrance that is then
    * reloaded, or left and returned to, still holds only the screen it opened
@@ -164,7 +166,9 @@ describe("Back on a restored record", () => {
     expect([afterReturn.path, afterReturn.question], "after a return the screen's Back left the site")
       .toEqual(["/", asks(2)]);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * Two tabs on one origin share the record and nothing else. Tab A opens `/`
    * onto three answers; tab B answers two more; tab A reloads and rebuilds a
@@ -189,7 +193,9 @@ describe("Back on a restored record", () => {
     expect(back.question).toBe(inB[1]!.question);
     expect(back.length, "stepping back in place pushed an entry").toBe(reloaded.length);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * The Security axis's shrinks and the review's own model (s37 delta round
    * 2): tab A opens onto a stored record and answers on, tab B starts over
@@ -221,7 +227,9 @@ describe("Back on a restored record", () => {
     const change: Change = { entrance: 2, answeredInA: 2, restart: true, answers: 4 };
     expectScreenBackWalksTheList(changedThenBack(change, SCREEN_BACK), change);
   });
+});
 
+describe("Back on a restored record", () => {
   /**
    * After a reload onto a record changed in another tab the two Backs part,
    * and each keeps its own promise. The screen's Back steps back through the
@@ -242,7 +250,9 @@ describe("Back on a restored record", () => {
       expectBrowserBackWalksItsOwnEntries(changedThenBack(change, BROWSER_BACK));
     });
   }
+});
 
+describe("Back on a restored record", () => {
   /**
    * After an outside entrance, a screen reached by answering in this tab is
    * one the two Backs agree on — straight after the entrance, and after a
