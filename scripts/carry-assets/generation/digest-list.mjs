@@ -41,6 +41,7 @@ import { NAME_PATTERN, PLAIN_NAME } from "./asset-names.mjs";
  * refuses to take at face value.
  */
 export const DIGESTS_NAME = "asset-digests.txt";
+// The fixed first line, so an error page, a proxy's notice or a cut transfer is never read as a list.
 const DIGESTS_HEADER = "permit-rulebook asset digests v1";
 
 /** One line of the list: a sha256, two spaces, a name — `sha256sum`'s shape. */

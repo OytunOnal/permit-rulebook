@@ -15,9 +15,6 @@
     }
   },
   "scripts/carry-assets/generation/digest-list.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    },
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
