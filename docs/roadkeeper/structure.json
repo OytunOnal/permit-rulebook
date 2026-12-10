@@ -7550,46 +7550,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s32.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "tests/copy-of-dataset.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s32.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s5e.test.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -7972,6 +7932,46 @@
   {
    "from": "tests/start-over.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/statement-field-decides-asked.test.ts",
+   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13356,5 +13356,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "01bae57495110f10b8ade40a9d32272b1a2ecad7e8cb8e1a81337c6ee20e2f82"
+ "digest": "829f5c121108d675970371cb6d13165bae0b4dbad5512bff1d3c7ce607ded60b"
 }
