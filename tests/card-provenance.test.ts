@@ -11,7 +11,7 @@ import {
 } from "./verdict-cards.js";
 import { OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
 import { routeOf } from "./route-of.js";
-import { lcg } from "./seeded-random.js";
+import { seededRandom } from "./seeded-random.js";
 
 const ds = dataset as unknown as Dataset;
 const routes = (): Route[] => ds.countries.flatMap((c) => c.routes);
@@ -72,7 +72,7 @@ const optionValues = (def: FieldDef): string[] =>
     : fieldOptions(ds, def.id).map((o) => o.value);
 
 function* generatedCards(seed: number, runs: number, answerProb = 0.7) {
-  const rand = lcg(seed);
+  const rand = seededRandom(seed);
   for (let i = 0; i < runs; i++) {
     const p: Profile = {};
     for (const def of ds.fields)

@@ -16,7 +16,7 @@ import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { lcg as seededRandom } from "./seeded-random.js";
+import { seededRandom } from "./seeded-random.js";
 
 const ds = dataset as unknown as Dataset;
 

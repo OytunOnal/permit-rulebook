@@ -4,7 +4,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { lcg } from "./seeded-random.js";
+import { seededRandom } from "./seeded-random.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const countries = fieldOptions(dataset, "citizenship");
@@ -43,7 +43,7 @@ function drive(query: string, keys: string[]) {
 
 describe("invariant: the committed country equals the highlighted option", () => {
   it("holds over random typed prefixes and arrow-key sequences", () => {
-    const rand = lcg(1861);
+    const rand = seededRandom(1861);
     const keys = ["ArrowDown", "ArrowUp", "ArrowDown", "Home", "End", "ArrowUp"];
     for (let i = 0; i < 400; i++) {
       // A needle a person would plausibly type: a prefix of some country name.
@@ -95,7 +95,7 @@ describe("invariant: the committed country equals the highlighted option", () =>
   });
 
   it("the highlight never runs off either end of the list", () => {
-    const rand = lcg(4242);
+    const rand = seededRandom(4242);
     for (let i = 0; i < 200; i++) {
       const { search, press } = searchKeepingCommits();
       let view = search.typeQuery("an");
