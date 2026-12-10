@@ -4799,6 +4799,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/record.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/scope.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "tests/s25-experience.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/fake-browser-history.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "implements"
@@ -6996,41 +7031,6 @@
   {
    "from": "tests/s24.test.ts",
    "to": "tests/workflow-text.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/record.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "src/lib/scope.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "tests/s25-experience.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-dataset.test.ts",
-   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13082,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "b49653b9b4390d6be982ec6cf6ea9d2c235ebf4d43f1e210dc16a52cd223781e"
 }

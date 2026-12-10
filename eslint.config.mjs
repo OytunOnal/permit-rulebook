@@ -187,7 +187,7 @@ const SPELLED_KEY = String.raw`/permit-rulebook\.record\.v1/`;
 /**
  * The question card's selectors (Q396) and the search's own markup, its list, its rows and its live region's id
  * (Q446), each as a whole name. Only CSS forms and the id are read: an HTML form in a markup builder's own unit
- * test (`tests/listbox.test.ts`, `tests/s25-dataset.test.ts`) is the markup's test, which goes red when the markup
+ * test (`tests/listbox.test.ts`, `tests/experience-questions.test.ts`) is the markup's test, which goes red when the markup
  * changes, not drift (Q447).
  */
 const CARD_SELECTORS =
