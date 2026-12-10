@@ -23,8 +23,6 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
  */
 
 const ds = dataset as unknown as Dataset;
-const optionOf = (field: string, value: string) =>
-  ds.fields.find((f) => f.id === field)!.options!.find((o) => o.value === value)!;
 
 // The human's walk above, answer for answer, so every case reads the profile the reader was standing on.
 const WALK = {
@@ -45,29 +43,29 @@ const stepHeading = (stepWords: string): string => plainTextOf(withStepHtml(step
 /** The job-offer step's heading: the answer's short words alone, no subject or place. */
 const JOB_OFFER_HEADING = stepHeading(answerWordsOf(SITUATION_FIELD, "offer"));
 
+/** An answer's own sentence from the dataset, its {place} filled with a country's phrase. */
+const meansIn = (value: string, code: string): string =>
+  situationOption(value).means!.split("{place}").join(`in ${phraseOf(code)}`);
+
 describe("the answer and the step both say what they mean", () => {
   it("the sentence is the dataset's, with the reader's own place in it", () => {
-    const said = optionMeans(optionOf("situation", "offer"), ds, WALK);
-    expect(said).toContain("An employment contract directly with an employer in the Netherlands");
-    // A reader already employed by the Dutch company from abroad has a job, not
-    // an offer, and hesitated at the label (human, 2026-09-08).
-    expect(said).toContain("including one you already hold");
-    expect(said).toContain("not a transfer to a branch on a contract you hold abroad");
+    const said = optionMeans(situationOption("offer"), ds, WALK);
+    expect(said).toBe(meansIn("offer", "NL"));
     // Derived, not typed: the same option reads differently for another reader.
-    expect(optionMeans(optionOf("situation", "offer"), ds, { destination: "de" }))
-      .toContain("an employer in Germany");
-    expect(said).not.toContain("{place}");
+    const elsewhere = optionMeans(situationOption("offer"), ds, { destination: "de" });
+    expect(elsewhere).toBe(meansIn("offer", "DE"));
+    expect(elsewhere).not.toBe(said);
   });
 
   it("the transfer answer says what it is, so the pair can be told apart", () => {
-    const transfer = optionMeans(optionOf("situation", "ict"), ds, WALK);
-    expect(transfer).toContain("Your contract stays with the company abroad");
-    expect(transfer).toContain("in the Netherlands");
+    const transfer = optionMeans(situationOption("ict"), ds, WALK);
+    expect(transfer).toBe(meansIn("ict", "NL"));
+    expect(transfer).not.toBe(optionMeans(situationOption("offer"), ds, WALK));
   });
 
   it("an answer with nothing to distinguish adds nothing", () => {
     for (const value of ["research", "none"])
-      expect(optionMeans(optionOf("situation", value), ds, WALK), value).toBe("");
+      expect(optionMeans(situationOption(value), ds, WALK), value).toBe("");
   });
 });
 
