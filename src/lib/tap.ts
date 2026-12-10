@@ -1,5 +1,5 @@
 // @level presentation
-import { escapeAttribute } from "./escape-html.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 
 // ---------------------------------------------------------------------------
 // The ways an interactive element reaches the tap floor
@@ -23,3 +23,7 @@ export const TAP_CLASSES = ["tap", "tap-min", "route-link"] as const;
 
 export const tapMin = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap-min"`;
 export const tapInline = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap"`;
+
+/** A link that leaves the site, the way every outbound link on it does: in a new tab, marked `out`. */
+export const outboundLinkHtml = (href: string, label: string): string =>
+  `<a ${tapMin("out")} href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;

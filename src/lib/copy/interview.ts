@@ -85,7 +85,7 @@ export const resumedLine = (kept: number): string =>
 
 /** The ledger's heading, and its one control, which takes the record away. */
 export const YOU_DECLARED = "You declared";
-export const START_OVER = "Start over";
+export const START_OVER = "Start over"; // the ledger's control, also moved into the resumed line
 export const CHANGE_THIS_ANSWER = "Change this answer"; // an answered row's title: a tap on it reopens its question
 
 /** On a phone the ledger collapses to this one line; on a wide screen the
@@ -116,7 +116,7 @@ export const askedForRouteHtml = (routeNameHtml: string, countryHtml: string): s
 export const askedForFirstCount = (routes: number, place: string): string =>
   `${counted(routes, "route")} in ${place}`;
 export const askedForNextCount = (routes: number, place: string): string => `${routes} in ${place}`;
-export const ASKED_FOR_COUNTS_JOIN = ", ";
+export const ASKED_FOR_COUNTS_JOIN = ", "; // between the per-country counts
 
 /**
  * Over a question reopened with the pencil. It promises only what happens: a
@@ -133,7 +133,7 @@ export const EDIT_LINE = "Your answer — pick another to change it; answers you
  */
 export const backToLine = (label: string): string => `← Back to ${label}`;
 export const keepNextLine = (label: string): string => `Keep this answer — next: ${label}`;
-export const keepToResultLine = "Keep this answer — see your result";
+export const KEEP_TO_RESULT_LINE = "Keep this answer — see your result"; // Keep on the last question: the result is next
 
 /**
  * What opens the set-aside line: the answers a change left without a route
@@ -171,7 +171,7 @@ export const justRecordedLineHtml = (labelHtml: string, answerHtml: string): str
  * line without a route is for a situation nothing quoted carries either.
  */
 export const notCheckedLine = (country: string): string => `Not checked for ${country} yet.`;
-export const READ_IT_HERE = "read it here";
+export const READ_IT_HERE = "read it here"; // the mark's last three words, the link to the quoted route's page
 /** What is said of the quoted route, after its name — here and on the
  * four-country result's line (s21): one clause, so the two cannot drift. */
 export const IS_QUOTED_NOT_CHECKED = "is quoted, not checked";
@@ -191,7 +191,7 @@ export const questionCounter = (n: number, about: number): string => `Question $
  * search, and the shorter words the live region reads.
  */
 export const NO_COUNTRY_MATCHES = "No country matches. Try fewer letters, or the country's own name.";
-export const NO_COUNTRY_MATCHES_STATUS = "No country matches";
+export const NO_COUNTRY_MATCHES_STATUS = "No country matches"; // the live region's shorter words
 
 /**
  * The same line when what was typed is a dependent territory, which is no row
@@ -213,12 +213,12 @@ export const territoryLine = (
 export const countriesToSearchLine = (countries: number): string =>
   `${countries} countries — the name you grew up with works too.`;
 export const matchesHighlightedLine = (matches: number, highlighted: string | undefined): string =>
-  `${matches} match${matches === 1 ? "" : "es"}`
+  counted(matches, "match", "matches")
   + (highlighted === undefined ? "" : `. ${highlighted} highlighted — press Enter to record it`);
 export const moreMatchesLine = (more: number): string => `${more} more — keep typing to narrow the list`;
 /** The box's name for a screen reader, and what it shows while empty. */
 export const SEARCH_BOX_LABEL = "Search the list";
-export const SEARCH_BOX_PLACEHOLDER = "Start typing…";
+export const SEARCH_BOX_PLACEHOLDER = "Start typing…"; // what the empty box shows
 /** What leads the passport already on the record, under the box. */
 export const ANSWER_ON_FILE = "Your answer on file:";
 /** Under a list whose options carry a country class: the class decides no
@@ -240,7 +240,7 @@ export const NOTE_APPLIES_HINT = "a note applies to this passport";
  * break the line.
  */
 export const INTRO_HEADLINE = "Which work-permit routes could fit? <em>A few quick questions.</em>";
-export const INTRO_SUBLINE =
+export const INTRO_SUBLINE = // the promise, in full, before the first answer
   "Your answers are compared against published rules — every value shows its official quote and the " +
   "date we read it from the source. Your answers stay on this device. At the end: which routes look open, " +
   "how close the near-misses are, and which single step would unlock more.";

@@ -31,6 +31,12 @@ export interface ScreenHistory {
 /** What the browser's history does for one screen: add an entry, or rewrite the one stood on. */
 export type HistoryWrite = "push" | "replace";
 
+/** A history with one more screen recorded, and the write the browser makes for it. */
+export interface RecordedScreen {
+  history: ScreenHistory;
+  write: HistoryWrite;
+}
+
 export const emptyHistory = (): ScreenHistory => ({ entries: [], current: -1, firstHeld: 0 });
 
 /**
@@ -38,12 +44,11 @@ export const emptyHistory = (): ScreenHistory => ({ entries: [], current: -1, fi
  * browser's own forward stack does. The first screen — of the page, or after
  * "Start over" — rewrites the entry the reader stands on instead.
  */
-export function recordAdvance(history: ScreenHistory, field: string | null): HistoryWrite {
+export function recordAdvance(history: ScreenHistory, field: string | null): RecordedScreen {
   if (history.current < 0) return recordInPlace(history, field);
-  history.current += 1;
-  history.entries.length = history.current;
-  history.entries.push({ field });
-  return "push";
+  const current = history.current + 1;
+  const entries = [...history.entries.slice(0, current), { field }];
+  return { history: { ...history, entries, current }, write: "push" };
 }
 
 /**
@@ -51,13 +56,13 @@ export function recordAdvance(history: ScreenHistory, field: string | null): His
  * starting over — rewrites the entry it stands on. The first screen rewrites
  * the entry the browser holds, so the steps counted from it are all held.
  */
-export function recordInPlace(history: ScreenHistory, field: string | null): HistoryWrite {
-  if (history.current < 0) {
-    history.current = 0;
-    history.firstHeld = 0;
-  }
-  history.entries[history.current] = { field };
-  return "replace";
+export function recordInPlace(history: ScreenHistory, field: string | null): RecordedScreen {
+  const first = history.current < 0;
+  const current = first ? 0 : history.current;
+  const firstHeld = first ? 0 : history.firstHeld;
+  const entries = [...history.entries];
+  entries[current] = { field };
+  return { history: { entries, current, firstHeld }, write: "replace" };
 }
 
 /** The screen an entry names, or nothing where it is not ours to restore. */
