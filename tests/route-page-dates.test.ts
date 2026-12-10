@@ -12,11 +12,12 @@ import { datasetLd } from "../src/lib/dataset-ld.js";
 import { sitemapEntries } from "../src/lib/sitemap.js";
 import { ANSWER_SOURCED } from "../src/lib/copy/route-page.js";
 import { datasetDay } from "../src/lib/copy/frame.js";
-import { DATA_PATH, FEEDBACK_PATH, watchState } from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { textOf } from "./text-of.js";
 import { footerIn } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
@@ -24,7 +25,7 @@ import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /** The read dates of the quotes a page prints, in page order. */
 const quoteDatesOf = (html: string): string[] =>
@@ -37,7 +38,7 @@ const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/se
 describe("s6 — one page per route, generated from the dataset", () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       // Never a second date format beside it.
@@ -82,7 +83,7 @@ const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(ds);
 const audience = noPermitNeededNoticeOf(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
-const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: routePage(bent, a) }));
+const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: routePage(bent, a, PINNED_WATCH_STATE) }));
 
 /**
  * A page without the footer every page shares. The footer's read range is the
@@ -99,26 +100,26 @@ describe(DATES_WHAT_IT_PRINTS, () => {
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
     }
-    for (const page of countryPages(bent)) expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
+    for (const page of countryPages(bent, PINNED_WATCH_STATE)) expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
   });
 
   it("a site-wide page dates the whole dataset, the sentences only the results card prints included", () => {
     const stampOf = (html: string): string | undefined =>
       /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html)?.[1];
-    expect(stampOf(dataPage(bent).html), "/data/").toBe(NEVER_PRINTED);
-    expect(stampOf(feedbackPage(bent).html), "/feedback/").toBe(NEVER_PRINTED);
-    expect(stampOf(notFoundPage(bent).html), "404").toBe(NEVER_PRINTED);
-    expect(JSON.parse(datasetLd(bent, DATA_PATH)).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
-    const lastmod = new Map(sitemapEntries(bent).map((e) => [e.path, e.lastmod]));
+    expect(stampOf(dataPage(bent, PINNED_WATCH_STATE).html), "/data/").toBe(NEVER_PRINTED);
+    expect(stampOf(feedbackPage(bent, PINNED_WATCH_STATE).html), "/feedback/").toBe(NEVER_PRINTED);
+    expect(stampOf(notFoundPage(bent, PINNED_WATCH_STATE).html), "404").toBe(NEVER_PRINTED);
+    expect(JSON.parse(datasetLd(bent, DATA_PATH, reckonDatasetFacts(bent, PINNED_WATCH_STATE))).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
+    const lastmod = new Map(sitemapEntries(bent, PINNED_WATCH_STATE).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NEVER_PRINTED);
     // A route page and a country page still date only what they print.
     for (const address of [...routeAddresses(bent), ...countryAddresses(bent)])
       expect(lastmod.get(address.path), address.path).not.toBe(NEVER_PRINTED);
-    for (const page of countryPages(bent)) expect(stampOf(page.html), page.path).not.toBe(NEVER_PRINTED);
+    for (const page of countryPages(bent, PINNED_WATCH_STATE)) expect(stampOf(page.html), page.path).not.toBe(NEVER_PRINTED);
   });
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
-    const bentFacts = reckonDatasetFacts(bent, watchState);
+    const bentFacts = reckonDatasetFacts(bent, PINNED_WATCH_STATE);
     const figureOf = (route: Route): string => routeFigure(bent, route, routeFactsOf(bentFacts, route).printed).value;
     const without = bentPages.filter(({ route }) => isScored(route) && !figureOf(route));
     expect(without.length, "no scored route is left without a figure").toBeGreaterThan(0);
@@ -146,7 +147,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
       figures.push({ amount: c.threshold.amount, day });
     });
     expect(figures.length, "the route no longer carries two figures").toBe(2);
-    const page = routePage(moved, routeAddresses(moved).find((a) => a.route.id === route.id)!);
+    const page = routePage(moved, routeAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
     const lines = answerOf(page.html).split("<br>");
     for (const { amount, day } of figures) {
       const line = lines.find((l) => l.includes(formatEUR(amount)));

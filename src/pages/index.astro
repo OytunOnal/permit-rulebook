@@ -6,6 +6,8 @@ import "../../tokens.css";
 // stamp are the same drawing and cannot drift (human, 2026-09-08).
 import "../../identity.css";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
 import { datasetMeta } from "permit-rulebook-data";
 import { interviewPage } from "../lib/interview-page.js";
@@ -17,7 +19,7 @@ const meta = datasetMeta(dataset);
 // the stylesheet links in this <head> and the client script where it is
 // declared (#496, Q515). A document drawn whole from strings came out with
 // no stylesheet link at all.
-const page = interviewPage(dataset);
+const page = interviewPage(dataset, watchState);
 console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundary", ...meta }));
 ---
 <!doctype html>

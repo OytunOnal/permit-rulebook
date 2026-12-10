@@ -9,6 +9,7 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { builtPages, builtSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * The site's one narrow/wide breakpoint is written once (#388, ruling 5 on
@@ -98,10 +99,10 @@ describe(WRITTEN_ONCE, () => {
     // own and the route, country, data and feedback pages' rules.
     const pages = {
       frame: frameAlone(ds),
-      route: routePage(ds, routeAddresses(ds)[0]!).html,
-      country: countryPages(ds)[0]!.html,
-      data: dataPage(ds).html,
-      feedback: feedbackPage(ds).html,
+      route: routePage(ds, routeAddresses(ds)[0]!, PINNED_WATCH_STATE).html,
+      country: countryPages(ds, PINNED_WATCH_STATE)[0]!.html,
+      data: dataPage(ds, PINNED_WATCH_STATE).html,
+      feedback: feedbackPage(ds, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
       const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");

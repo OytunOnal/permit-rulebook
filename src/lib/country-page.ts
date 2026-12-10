@@ -21,7 +21,7 @@ import {
   countryPageTitle, discretionLeftOutLine, notAskedBelowLine, notAskedLede, notAskedRoutesLabel,
 } from "./copy/country-page.js";
 import { readOn } from "./copy/quotes.js";
-import { EXCLUSIONS_URL, url, watchState } from "./site.js";
+import { EXCLUSIONS_URL, url } from "./site.js";
 import { countryAddresses, countryCheckPath, routePath, type CountryAddress } from "./slug.js";
 // One set of elements for the identity, and one memory of what a page has
 // already explained: a country page is a crawl landing page like any other
@@ -198,7 +198,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
  * the dataset's facts, which the footer prints too: the live state, which is
  * what the build does, or a copy that carries another run.
  */
-export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState = watchState): CountryPage {
+export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState): CountryPage {
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = countryFactsOf(facts, country);
@@ -215,6 +215,6 @@ export function countryPage(dataset: Dataset, address: CountryAddress, state: Wa
 }
 
 /** Every country page this dataset produces. */
-export function countryPages(dataset: Dataset, state: WatchState = watchState): CountryPage[] {
+export function countryPages(dataset: Dataset, state: WatchState): CountryPage[] {
   return countryAddresses(dataset).map((address) => countryPage(dataset, address, state));
 }

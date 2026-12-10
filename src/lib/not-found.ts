@@ -8,7 +8,7 @@ import {
   NOT_FOUND_COUNTRIES_HEADING, NOT_FOUND_HEADLINE, NOT_FOUND_LEDE, NOT_FOUND_START, NOT_FOUND_START_NOTE, NOT_FOUND_TITLE,
 } from "./copy/not-found.js";
 import { CHECK_YOUR_OWN_SITUATION, TAGLINE } from "./copy/frame.js";
-import { url, watchState } from "./site.js";
+import { url } from "./site.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "./identity.js";
 
@@ -46,7 +46,7 @@ export interface NotFoundPage {
 }
 
 /** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts. */
-export function notFoundPage(dataset: Dataset, state: WatchState = watchState): NotFoundPage {
+export function notFoundPage(dataset: Dataset, state: WatchState): NotFoundPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = NOT_FOUND_TITLE;
   const read = facts.readRange.newest;

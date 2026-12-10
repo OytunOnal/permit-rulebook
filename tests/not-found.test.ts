@@ -9,6 +9,7 @@ import { countryLinks } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * B4 — a wrong URL landed the visitor on GitHub's own error page.
@@ -27,7 +28,7 @@ import { whyNoBuild } from "./why-no-build.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const page = notFoundPage(ds);
+const page = notFoundPage(ds, PINNED_WATCH_STATE);
 /** The frame's own stylesheet, the one every page built as a string opens with. */
 const frameSheet = styleIn(frameAlone(ds));
 /** The built error page, from the project's root, as GitHub Pages serves it. */

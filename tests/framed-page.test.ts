@@ -9,6 +9,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { countryPath, routeAddresses } from "../src/lib/slug.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone, styleIn } from "./frame-alone.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * The frame's entry: what every page built as a string wears around its own
@@ -26,12 +27,12 @@ afterEach(() => { vi.unstubAllEnvs(); });
 
 /** One page of each kind the frame draws, by name. */
 const pagesOfEachKind = (): [string, string][] => [
-  ["a route page", routePages(ds)[0]!.html],
-  ["a country page", countryPages(ds)[0]!.html],
-  ["the data page", dataPage(ds).html],
-  ["the feedback page", feedbackPage(ds).html],
-  ["the 404", notFoundPage(ds).html],
-  ["the status page", statusAlias(ds).html],
+  ["a route page", routePages(ds, PINNED_WATCH_STATE)[0]!.html],
+  ["a country page", countryPages(ds, PINNED_WATCH_STATE)[0]!.html],
+  ["the data page", dataPage(ds, PINNED_WATCH_STATE).html],
+  ["the feedback page", feedbackPage(ds, PINNED_WATCH_STATE).html],
+  ["the 404", notFoundPage(ds, PINNED_WATCH_STATE).html],
+  ["the status page", statusAlias(ds, PINNED_WATCH_STATE).html],
 ];
 
 describe("the frame, at its entry", () => {
@@ -76,16 +77,16 @@ const headerMarksOf = (header: string): string[] =>
 describe("the header marks the page it is on", () => {
   it("marks each header destination on its own page, a route page's country as its section, and nothing else", () => {
     const address = routeAddresses(ds)[0]!;
-    const countries = countryPages(ds);
+    const countries = countryPages(ds, PINNED_WATCH_STATE);
     expect(countries.length, "precondition: a page for each country").toBe(ds.countries.length);
     const marksOn: [string, string, string[]][] = [
       ["the interview", interviewFrameAlone(ds).header, [`${url("/")} page`]],
-      ["the data page", headerIn(dataPage(ds).html), [`${url(DATA_PATH)} page`]],
-      ["the feedback page", headerIn(feedbackPage(ds).html), [`${url(FEEDBACK_PATH)} page`]],
+      ["the data page", headerIn(dataPage(ds, PINNED_WATCH_STATE).html), [`${url(DATA_PATH)} page`]],
+      ["the feedback page", headerIn(feedbackPage(ds, PINNED_WATCH_STATE).html), [`${url(FEEDBACK_PATH)} page`]],
       ...countries.map((page): [string, string, string[]] => [page.path, headerIn(page.html), [`${url(page.path)} page`]]),
-      ["a route page", headerIn(routePage(ds, address).html), [`${url(countryPath(address.country))} true`]],
-      ["the 404", headerIn(notFoundPage(ds).html), []],
-      ["the status page", headerIn(statusAlias(ds).html), []],
+      ["a route page", headerIn(routePage(ds, address, PINNED_WATCH_STATE).html), [`${url(countryPath(address.country))} true`]],
+      ["the 404", headerIn(notFoundPage(ds, PINNED_WATCH_STATE).html), []],
+      ["the status page", headerIn(statusAlias(ds, PINNED_WATCH_STATE).html), []],
     ];
     for (const [where, header, marks] of marksOn) {
       expect(header, `precondition: ${where} has a header`).toContain('<header class="site-head">');

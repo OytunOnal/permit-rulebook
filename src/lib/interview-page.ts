@@ -25,7 +25,6 @@ import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { esc, escAttr } from "./reason.js";
-import { watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
 /**
@@ -44,7 +43,7 @@ export interface InterviewDocument {
  * the watch's state the page is built on: the live one, which is what the
  * build does, or a frozen copy, so a render is about the run it is handed.
  */
-export function interviewPage(dataset: Dataset, state: WatchState = watchState): InterviewDocument {
+export function interviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(dataset, state);
   const frame = interviewFrameOf(dataset, facts);

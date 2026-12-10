@@ -275,7 +275,7 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
 describe("s19 — the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = countryAddresses(ds).find((a) => a.country.code === "FR")!;
-    const page = countryPage(ds, address);
+    const page = countryPage(ds, address, PINNED_WATCH_STATE);
     expect(page.html).toContain(`<h1>${esc(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
     const researcher = routePages(ds, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
@@ -292,7 +292,7 @@ describe("s19 — the quoted route, the counts and the data page follow", () => 
     // 0.8.5 is ruling 28's on #310, an answer a reader can reach by acting
     // (`is_attainable`); 0.8.6 is #408's, a Passport-only statement
     // (`bindsOnly`).
-    const text = textOf(dataPage(ds).html);
+    const text = textOf(dataPage(ds, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");

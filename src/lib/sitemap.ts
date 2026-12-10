@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { countryFactsOf, reckonDatasetFacts, routeFactsOf } from "./dataset-facts/reckon-dataset-facts.js";
-import { DATA_PATH, FEEDBACK_PATH, absolute, watchState } from "./site.js";
+import { DATA_PATH, FEEDBACK_PATH, absolute } from "./site.js";
 import { countryAddresses, routeAddresses } from "./slug.js";
 
 /**
@@ -20,20 +20,21 @@ import { countryAddresses, routeAddresses } from "./slug.js";
  * to something emitted.
  */
 
-/** Every page the build emits, including the one no crawler should index. */
-export function builtPaths(dataset: Dataset): string[] {
+/** Every page the build emits on `state`, including the one no crawler should index. */
+export function builtPaths(dataset: Dataset, state: WatchState): string[] {
   // Everything the build emits: the indexed pages, the error page nobody is
   // invited to, and the old address of the data page.
-  return [...indexedPaths(dataset), "/404", "/status"];
+  return [...indexedPaths(dataset, state), "/404", "/status"];
 }
 
 /**
- * The pages a crawler is offered: the interview, the status page, one page per
- * country, one page per route. The error page is built and deliberately absent
- * — a sitemap is an invitation, and nobody should be invited to a 404.
+ * The pages a crawler is offered on `state`: the interview, the status page,
+ * one page per country, one page per route. The error page is built and
+ * deliberately absent — a sitemap is an invitation, and nobody should be
+ * invited to a 404.
  */
-export function indexedPaths(dataset: Dataset): string[] {
-  return sitemapEntries(dataset).map((e) => e.path);
+export function indexedPaths(dataset: Dataset, state: WatchState): string[] {
+  return sitemapEntries(dataset, state).map((e) => e.path);
 }
 
 export interface SitemapEntry {
@@ -49,7 +50,7 @@ export interface SitemapEntry {
  * `state`'s reckoning of the dataset's facts, as the pages themselves print
  * them.
  */
-export function sitemapEntries(dataset: Dataset, state: WatchState = watchState): SitemapEntry[] {
+export function sitemapEntries(dataset: Dataset, state: WatchState): SitemapEntry[] {
   const facts = reckonDatasetFacts(dataset, state);
   const newest = facts.readRange.newest;
   return [
@@ -86,10 +87,10 @@ export const escXml = (value: string): string =>
 /**
  * The sitemap itself. Absolute, because a sitemap that is not is ignored, and
  * through `absolute()` so a build under a subpath names its own pages rather
- * than the domain root's.
+ * than the domain root's. Each page's date is the one it prints on `state`.
  */
-export function sitemapXml(dataset: Dataset): string {
-  const urls = sitemapEntries(dataset).map((e) =>
+export function sitemapXml(dataset: Dataset, state: WatchState): string {
+  const urls = sitemapEntries(dataset, state).map((e) =>
     `  <url>\n    <loc>${escXml(absolute(e.path))}</loc>\n    <lastmod>${escXml(e.lastmod)}</lastmod>\n  </url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

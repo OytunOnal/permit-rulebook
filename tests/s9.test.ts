@@ -12,7 +12,7 @@ import {
   NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, countryHeadline,
 } from "../src/lib/copy/country-page.js";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 const pages = routePages(ds, watchStateAt("2026-09-10"));
@@ -146,7 +146,7 @@ describe("s9 — a route page that quotes the rules and offers no verdict", () =
       expect(html, a.route.id).toContain("last run");
       expect(page.readDate, a.route.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.json.route, a.route.id).toEqual(a.route);
-      expect(indexedPaths(ds), a.route.id).toContain(a.path);
+      expect(indexedPaths(ds, PINNED_WATCH_STATE), a.route.id).toContain(a.path);
     }
   });
 });
@@ -158,7 +158,7 @@ describe("s9 — a route page that quotes the rules and offers no verdict", () =
 describe("s9 — a country page lists them, below the ones it scores", () => {
   const pageFor = (code: string) => {
     const address = countryAddresses(ds).find((a) => a.country.code === code)!;
-    return { address, page: countryPage(ds, address) };
+    return { address, page: countryPage(ds, address, PINNED_WATCH_STATE) };
   };
 
   it("lists 23 scored routes and six that are quoted and not scored", () => {
@@ -221,7 +221,7 @@ describe("s9 — a country page lists them, below the ones it scores", () => {
 
 /** Step 6: `/data` counts them for what they are. */
 describe("s9 — the data page states both counts", () => {
-  const page = dataPage(ds);
+  const page = dataPage(ds, PINNED_WATCH_STATE);
   const text = textOf(page.html);
 
   it("says both counts, in the words the reader gets", () => {

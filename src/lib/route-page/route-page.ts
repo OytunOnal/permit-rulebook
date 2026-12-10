@@ -12,7 +12,7 @@ import { rulesRead } from "../identity.js";
 import { framedPageHtml } from "../frame/framed-page.js";
 import { esc, escAttr } from "../reason.js";
 import {
-  FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
+  FEEDBACK_PATH, REPO_DATA, absolute, url,
 } from "../site.js";
 import {
   reckonDatasetFacts, routeFactsOf, type PrintedQuotes, type RouteFacts, type RuleCardKind,
@@ -126,7 +126,7 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
  * reached through the dispatch (CI 2026-09-09). A render about another run is
  * handed a copy of the state that carries that run.
  */
-export function routePage(dataset: Dataset, address: RouteAddress, state: WatchState = watchState): RoutePage {
+export function routePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
   const facts = reckonDatasetFacts(dataset, state);
   const { country, route } = address;
   const routeFacts = routeFactsOf(facts, route);
@@ -157,7 +157,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
 }
 
 /** Every route page this dataset produces. 23 at launch. */
-export function routePages(dataset: Dataset, state: WatchState = watchState): RoutePage[] {
+export function routePages(dataset: Dataset, state: WatchState): RoutePage[] {
   return routeAddresses(dataset).map((a) => routePage(dataset, a, state));
 }
 

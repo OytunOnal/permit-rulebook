@@ -7,9 +7,7 @@ import {
 import { countryLinks } from "../src/lib/slug.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
-import {
-  DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url, watchState,
-} from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import type { Dataset } from "permit-rulebook-data";
@@ -18,6 +16,7 @@ import { withSite, skipReason } from "./browser-walk.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * One footer under every page.
@@ -57,7 +56,7 @@ const readerSees = (html: string): string =>
  * kind of day it was.
  */
 function today(): { run: string; unread: number; parenthesis: string; day: string } {
-  const { lastRun: run, unread } = reckonDatasetFacts(ds, watchState).watchRun;
+  const { lastRun: run, unread } = reckonDatasetFacts(ds, PINNED_WATCH_STATE).watchRun;
   return {
     run,
     unread: unread.length,
@@ -97,14 +96,14 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
     const footer = footerOf(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
-  for (const route of routePages(ds)) {
+  for (const route of routePages(ds, PINNED_WATCH_STATE)) {
     const footer = footerOf(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
     expect(footer, route.path).toContain(`href="${url(`${route.path}.json`)}"`);
   }
-  const routePaths = new Set(routePages(ds).map((r) => r.path));
+  const routePaths = new Set(routePages(ds, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
     expect(footerOf(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
@@ -113,7 +112,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
     ...countryLinks(ds).map((l) => url(l.path)),
-    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(ds).map((r) => url(`${r.path}.json`)),
+    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(ds, PINNED_WATCH_STATE).map((r) => url(`${r.path}.json`)),
   ]);
   // The tracker's two links left the footer for /feedback/ in s13, where they
   // are named as the option for a reader with an account; the footer's own
@@ -144,7 +143,7 @@ function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
 
 /** Checks the data line states the read range, the last run and the dataset day, from the dataset and the watch. */
 function expectDataLineStatesTheReadSpan() {
-  const read = reckonDatasetFacts(ds, watchState).readRange;
+  const read = reckonDatasetFacts(ds, PINNED_WATCH_STATE).readRange;
   const footer = footerIn(frameAlone(ds));
   expect(footer).toContain(`${READ_RANGE_OPENING}<b><time datetime="${read.oldest}">`);
   // "Re-read daily" is a claim, so the day it last happened is printed with
@@ -162,8 +161,8 @@ function expectDataLineStatesTheReadSpan() {
 }
 
 describe("one footer, every page", () => {
-  // On the watch's live state, the one the build draws on: the footer is compared with the frame's own on it.
-  const pages = drawnPages(watchState);
+  // On the pinned state the frame draws its own footer on, so the two compare.
+  const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("every page carries it, and it is the same block on all of them", () => expectOneFooterOnEveryPage(pages));
 
@@ -355,8 +354,8 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
-    const html = dataPage(ds).html;
-    const run = reckonDatasetFacts(ds, watchState).watchRun.lastRun;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
+    const run = reckonDatasetFacts(ds, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);
     // And it no longer claims a mechanism that does not exist.
@@ -368,8 +367,8 @@ describe("what the site says about the daily check is what the watch recorded", 
 
   it("the same day, in the footer, on every page", () => {
     const state = today();
-    // On the watch's live state, the one the build draws on: `today` reads the run off it.
-    for (const page of drawnPages(watchState))
+    // On the pinned state, the one `today` reads the run off.
+    for (const page of drawnPages(PINNED_WATCH_STATE))
       expect(readerSees(footerOf(page.html)), `${page.where} on ${state.day}`)
         .toContain(`${READ_DAILY} ${state.parenthesis}`);
   });

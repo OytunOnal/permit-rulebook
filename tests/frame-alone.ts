@@ -6,8 +6,8 @@ import {
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
-import { watchState } from "../src/lib/site.js";
 import { routeAddresses } from "../src/lib/slug.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * What the cases read of the frame, through its entry: the header, the footer
@@ -17,14 +17,14 @@ import { routeAddresses } from "../src/lib/slug.js";
 
 /**
  * A page with nothing of its own in the frame, but for what `page` hands it: the frame alone, as a document.
- * Its facts are the dataset's on the watch's live state, unless `page` hands its own.
+ * Its facts are the dataset's on the pinned watch state, unless `page` hands its own.
  */
 export const frameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
-  framedPageHtml(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, watchState), ...page });
+  framedPageHtml(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
 
-/** The interview page's frame, on the dataset's facts on the watch's live state. */
+/** The interview page's frame, on the dataset's facts on the pinned watch state. */
 export const interviewFrameAlone = (dataset: Dataset): InterviewFrame =>
-  interviewFrameOf(dataset, reckonDatasetFacts(dataset, watchState));
+  interviewFrameOf(dataset, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
 
 /** The part of `html` from `open` to the end of the first `close` after it. Throws, naming the tag, where either is missing. */
 function partOf(html: string, open: string, close: string): string {
@@ -50,6 +50,6 @@ export const styleIn = (html: string): string => partOf(html, "<style>", "</styl
  * about what those pages draw between them.
  */
 export function stringPagesSheet(dataset: Dataset): string {
-  const pages = [routePage(dataset, routeAddresses(dataset)[0]!), countryPages(dataset)[0]!, dataPage(dataset)];
+  const pages = [routePage(dataset, routeAddresses(dataset)[0]!, PINNED_WATCH_STATE), countryPages(dataset, PINNED_WATCH_STATE)[0]!, dataPage(dataset, PINNED_WATCH_STATE)];
   return [...new Set(pages.flatMap((page) => styleIn(page.html).split("\n")))].join("\n");
 }

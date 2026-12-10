@@ -8,6 +8,7 @@ import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { stringPagesSheet, styleIn } from "./frame-alone.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * A route page in its frame: the head a pasted link renders, the header, the
@@ -16,7 +17,7 @@ import { stringPagesSheet, styleIn } from "./frame-alone.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
 const controlsOf = (html: string): string[][] =>

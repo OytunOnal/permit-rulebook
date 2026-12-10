@@ -1,6 +1,8 @@
 ---
 // @level presentation
 import rawDataset from "permit-rulebook-data/data/dataset.json";
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
 import { routeAddresses } from "../../lib/slug.js";
 import { routePage } from "../../lib/route-page/route-page.js";
@@ -17,7 +19,7 @@ export async function getStaticPaths() {
   const dataset = assertValidDataset(rawDataset);
   return routeAddresses(dataset).map((address) => ({
     params: { country: address.countrySlug, route: address.routeSlug },
-    props: { html: routePage(dataset, address).html },
+    props: { html: routePage(dataset, address, watchState).html },
   }));
 }
 

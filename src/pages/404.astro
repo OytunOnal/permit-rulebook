@@ -1,6 +1,8 @@
 ---
 // @level presentation
 import rawDataset from "permit-rulebook-data/data/dataset.json";
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
 import { notFoundPage } from "../lib/not-found.js";
 
@@ -10,6 +12,6 @@ import { notFoundPage } from "../lib/not-found.js";
  * another company's branding, with no way back (product critique B4).
  */
 const dataset = assertValidDataset(rawDataset);
-const { html } = notFoundPage(dataset);
+const { html } = notFoundPage(dataset, watchState);
 ---
 <Fragment set:html={html} />

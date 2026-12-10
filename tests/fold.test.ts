@@ -4,6 +4,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { isScored, type Dataset } from "permit-rulebook-data";
 import { withSite, skipReason } from "./browser-walk.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -21,7 +22,7 @@ const ds = dataset as unknown as Dataset;
  */
 
 describe("the answer is above the fold", () => {
-  const pages = routePages(ds);
+  const pages = routePages(ds, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
   const scoredPages = () => {
     const unscored = new Set(routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path));

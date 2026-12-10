@@ -1,9 +1,4 @@
 // @level presentation
-import type { WatchState } from "permit-rulebook-data";
-// The watch's own record of when it last ran. It is a fact about the data
-// repository, not about the dataset, and it is the only date on this site that
-// moves without a person (devils-advocate, 2026-09-08).
-import watchStateJson from "permit-rulebook-data/watch/state.json";
 /**
  * Where this build believes it lives, and where the data behind it lives.
  *
@@ -158,10 +153,3 @@ export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
 /** The social card, rendered at 1200×630 and committed under `public/`. */
 export const SOCIAL_CARD_PATH = "/social-card.png";
-
-/**
- * The watch's own record: when it last ran, and what that run could not read.
- * The one read of it the site makes; whoever builds a page hands it to the
- * reckoning of the dataset's facts, which reads no file.
- */
-export const watchState: WatchState = watchStateJson as WatchState;

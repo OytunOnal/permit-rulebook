@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
-import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { REPO_DATA, absolute, watchState } from "./site.js";
+import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { REPO_DATA, absolute } from "./site.js";
 import { DATA_LICENCE_NAME, OWNER } from "./copy/frame.js";
 import {
   COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, datasetDescription, datasetName, wholeDatasetDownloadName,
@@ -65,9 +65,7 @@ function datasetDownloads(): Record<string, string>[] {
  * reckoning of the dataset's facts, so the block and the page print one day
  * and one count.
  */
-export function datasetLd(
-  dataset: Dataset, path: string, facts: DatasetFacts = reckonDatasetFacts(dataset, watchState),
-): string {
+export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): string {
   // The end of the read range: the day the page's "Rules read" stamp prints.
   const read = facts.readRange.newest;
   const countries = dataset.countries.map((c) => c.name);

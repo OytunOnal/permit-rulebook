@@ -12,7 +12,8 @@ import {
 import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/frame.js";
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
-import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/lib/site.js";
+import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url } from "../src/lib/site.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s16 — `/data/` in the reader's words, and the last two tracker doors.
@@ -61,7 +62,7 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
 const feedbackDoor = { href: url(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
 
 describe("/data/ in the reader's words", () => {
-  const html = dataPage(ds).html;
+  const html = dataPage(ds, PINNED_WATCH_STATE).html;
 
   it("counts our sentences in words that stand on their own", () => {
     // The number is derived, as it was; only the words beside it move.
@@ -92,12 +93,12 @@ describe("/data/ in the reader's words", () => {
   });
 
   it("describes itself to a search result without the door it no longer offers", () => {
-    const { scored, quotedOnly } = reckonDatasetFacts(ds, watchState).counts;
+    const { scored, quotedOnly } = reckonDatasetFacts(ds, PINNED_WATCH_STATE).counts;
     const desc = dataMetaDescription(scored, quotedOnly, ds.countries.length);
     expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
       quotedOnly} quoted and dated but not scored, across ${ds.countries.length} countries, every value carrying `
       + "its source and the day it was read — with the downloads and the checks.");
-    expect(dataPage(ds).description).toBe(desc);
+    expect(dataPage(ds, PINNED_WATCH_STATE).description).toBe(desc);
     expect(html).toContain(`<meta name="description" content="${desc}">`);
   });
 
@@ -161,7 +162,7 @@ describe("/data/ in the reader's words", () => {
 });
 
 describe("every route page's data door", () => {
-  const pages = routePages(ds);
+  const pages = routePages(ds, PINNED_WATCH_STATE);
 
   it("is the site's door, in the site's words, and never the tracker", () => {
     expect(pages.length).toBeGreaterThan(20);

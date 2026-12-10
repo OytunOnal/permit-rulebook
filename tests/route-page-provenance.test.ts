@@ -17,6 +17,7 @@ import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * A route page holds the dataset's figures and sentences, each as the dataset
@@ -24,7 +25,7 @@ import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /** The notices the dataset says are about `route`. */
 const noticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
@@ -57,7 +58,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every amount and every quote on every page is the dataset's", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const text = textOf(page.html);
       const route = address.route;
       let checked = 0;
@@ -94,7 +95,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     if (salary.op !== "gte") throw new Error("unreachable");
     salary.threshold.amount = 51234;
     const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = textOf(routePage(moved, address).html);
+    const text = textOf(routePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -131,7 +132,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const body = page.html.slice(page.html.indexOf("</style>"));
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
@@ -168,7 +169,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every quoted sentence on a page is a quote the dataset holds for it", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
@@ -243,7 +244,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const gte = route.criteria.find((c) => c.op === "gte");
     // On a listed host: a source's host is on a list, or the data gate refuses it (#158).
     if (gte && gte.op === "gte") gte.threshold.source_url = 'https://www.bamf.de/a"b';
-    const page = routePage(hostile, routeAddresses(hostile)[0]);
+    const page = routePage(hostile, routeAddresses(hostile)[0], PINNED_WATCH_STATE);
     // The name reaches the attributes escaped, and no bare quote survives inside one.
     for (const attr of [...page.html.matchAll(/(?:href|content|title|aria-label)="([^"]*)"/g)])
       expect(attr[1], attr[0]).not.toContain("<");

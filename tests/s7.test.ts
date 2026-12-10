@@ -9,6 +9,7 @@ import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from 
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -17,7 +18,7 @@ const resultOf = (answers: Profile, id: string): RouteResult =>
 
 /** The rendered route page, by the address a person reads it at. */
 const pageAt = (address: string): string =>
-  routePages(ds).find((p) => p.path.includes(address))!.html;
+  routePages(ds, PINNED_WATCH_STATE).find((p) => p.path.includes(address))!.html;
 
 /** A statement as the dataset writes it. A card explains a shorthand on its
  * first use on the screen (#156), so the blocks below are read without the
@@ -177,7 +178,7 @@ describe("s7 — the other two permits the IND names, and the page that calls th
   });
 
   it("a route page shows who the provisional residence permit does not bind", () => {
-    const page = routePages(ds).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
+    const page = routePages(ds, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
     expect(page, "no Dutch researcher page was built").toBeDefined();
     expect(page!.html).toContain(WHO_THIS_DOES_NOT_BIND);
     // Its own words, after the condition above it has explained the MVV.

@@ -8,12 +8,11 @@ import { dailyCheck } from "../src/lib/copy/route-page.js";
 import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages, type RoutePage } from "../src/lib/route-page/route-page.js";
-import { watchState } from "../src/lib/site.js";
 import {
   reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * s11 — a partial run says so.
@@ -38,7 +37,7 @@ import { watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 /** The run the watch's state records, and what it left unread. */
-const stateRun = (): WatchRun => reckonDatasetFacts(ds, watchState).watchRun;
+const stateRun = (): WatchRun => reckonDatasetFacts(ds, PINNED_WATCH_STATE).watchRun;
 const readerSees = (html: string): string =>
   html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
@@ -53,7 +52,7 @@ const BAMF = "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDritts
 const spain = { id: "es-uge-umbral-pdf", url: UMBRAL };
 const netherlands = { id: "nl-ind-orientation-year", url: ORIENTATION };
 /** The day the state's reading of a source was taken: the day a sentence about it unread names. */
-const stateReadingDayOf = (source: { id: string }): string => watchState.entries[source.id]!.retrieved_at;
+const stateReadingDayOf = (source: { id: string }): string => PINNED_WATCH_STATE.entries[source.id]!.retrieved_at;
 /** The footer of a page that hands the frame its facts on `state`. */
 const footerOn = (state: WatchState): string => footerIn(frameAlone(ds, { facts: reckonDatasetFacts(ds, state) }));
 
@@ -137,7 +136,7 @@ describe("the state this site is built against", () => {
    * urls that failed; every date comes off the file.
    */
   const AS_RECORDED: WatchState = {
-    ...watchState,
+    ...PINNED_WATCH_STATE,
     unread: [{ id: "es-uge-umbral-pdf", url: UMBRAL }, { id: "es-uge-index", url: UGE_INDEX }],
   };
 
@@ -146,14 +145,14 @@ describe("the state this site is built against", () => {
     // The sentinel backs no dataset value, so one source is named, not two —
     // and the date is the PDF's, which is the date the approved sentence gives.
     expect(unread.map((u) => u.id)).toEqual(["es-uge-umbral-pdf"]);
-    const since = watchState.entries["es-uge-umbral-pdf"]!.retrieved_at;
+    const since = PINNED_WATCH_STATE.entries["es-uge-umbral-pdf"]!.retrieved_at;
     expect(since, "the shipped state has lost the reading the sentence dates from").toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(readerSees(dataPage(ds, AS_RECORDED).html)).toContain(
       `A Spanish source did not answer on the last run; the values it backs were read on ${since}.`);
   });
 
   it("and the date it names is marked up like every other date on the site", () => {
-    const since = watchState.entries["es-uge-umbral-pdf"]!.retrieved_at;
+    const since = PINNED_WATCH_STATE.entries["es-uge-umbral-pdf"]!.retrieved_at;
     expect(dataPage(ds, AS_RECORDED).html)
       .toContain(`were read on <b><time datetime="${since}">${since}</time></b>.`);
   });
@@ -173,7 +172,7 @@ describe("the state this site is built against", () => {
    */
   it("no surface asserts the unqualified claim in the footer while a source is unread; the route sentence names its own", () => {
     const facts = reckonDatasetFacts(ds, AS_RECORDED);
-    const run = watchState.last_run!;
+    const run = PINNED_WATCH_STATE.last_run!;
     const routes = routePages(ds, AS_RECORDED);
     const pages = [
       ...routes.map((p) => ({ path: p.path, html: p.html })),
@@ -248,11 +247,11 @@ describe("the state this site is built against", () => {
    * with no arguments is the one the build ships, so it is the one asked.
    */
   it("every surface says what the state says today — clean or not", () => {
-    everySurfaceSays(reckonDatasetFacts(ds, watchState), routePages(ds), dataPage(ds).html);
+    everySurfaceSays(reckonDatasetFacts(ds, PINNED_WATCH_STATE), routePages(ds, PINNED_WATCH_STATE), dataPage(ds, PINNED_WATCH_STATE).html);
   });
 
   it("a fabricated clean run: the plain thing on every surface", () => {
-    const state = watchStateAt(watchState.last_run!);
+    const state = watchStateAt(PINNED_WATCH_STATE.last_run!);
     const facts = reckonDatasetFacts(ds, state);
     expect(facts.watchRun.unread).toEqual([]);
     everySurfaceSays(facts, routePages(ds, state), dataPage(ds, state).html);
@@ -265,11 +264,11 @@ describe("the state this site is built against", () => {
    * against a sentence a person approved, not only against themselves.
    */
   it("a fabricated run that missed one German source: the short form and the clause", () => {
-    const run = watchState.last_run!;
+    const run = PINNED_WATCH_STATE.last_run!;
     const state = watchStateAt(run, [{ id: "bamf-hochschulabsolvent", url: BAMF }]);
     const facts = reckonDatasetFacts(ds, state);
     expect(facts.watchRun.unread.map((u) => [u.id, u.countries])).toEqual([["bamf-hochschulabsolvent", ["DE"]]]);
-    const since = watchState.entries["bamf-hochschulabsolvent"]!.retrieved_at;
+    const since = PINNED_WATCH_STATE.entries["bamf-hochschulabsolvent"]!.retrieved_at;
     everySurfaceSays(facts, routePages(ds, state), dataPage(ds, state).html);
     expect(readerSees(dataPage(ds, state).html)).toContain(
       `A German source did not answer on the last run; the values it backs were read on ${since}.`);

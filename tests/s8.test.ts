@@ -13,6 +13,7 @@ import {
 import { verdictHtml, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
 import { drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -38,7 +39,7 @@ const resultOf = (answers: Profile, id: string): RouteResult =>
 
 /** The rendered route page, by the address a person reads it at. */
 const pageAt = (address: string): string =>
-  routePages(ds).find((p) => p.path.includes(address))!.html;
+  routePages(ds, PINNED_WATCH_STATE).find((p) => p.path.includes(address))!.html;
 
 /** The four French talent pages, by the address a person reads them at. */
 const TALENT_PAGES = [
@@ -210,7 +211,7 @@ describe("s8 — a page is never quieter than a card", () => {
     const bent = structuredClone(ds);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
-    for (const built of routePages(bent))
+    for (const built of routePages(bent, PINNED_WATCH_STATE))
       expect(built.readDate === REREAD, built.path).toBe(TALENT_PAGES.includes(built.path));
   });
 });

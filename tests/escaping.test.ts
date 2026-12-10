@@ -10,7 +10,6 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { watchState } from "../src/lib/site.js";
 import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
@@ -102,7 +101,7 @@ describe("nothing reaches an attribute unescaped", () => {
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
-    const html = routePage(wrecked, routeAddresses(wrecked)[0]!).html;
+    const html = routePage(wrecked, routeAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
     for (const attr of html.matchAll(/(?:href|src|content|title|value|aria-label|datetime)="([^"]*)"/g))
       expect(attr[1], attr[0]).not.toContain("<");
     expect(html).not.toContain('href="https://example.org/a"b"');
@@ -305,7 +304,7 @@ describe("nothing from the dataset reaches the social card's markup (#25)", () =
   it("a country's name with a tag in it is drawn as text", () => {
     const wrecked = JSON.parse(JSON.stringify(ds)) as Dataset;
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
-    const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, watchState), {
+    const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, PINNED_WATCH_STATE), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,
     }), "");
     expect(html).not.toContain("<img");

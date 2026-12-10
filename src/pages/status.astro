@@ -1,6 +1,8 @@
 ---
 // @level presentation
 import rawDataset from "permit-rulebook-data/data/dataset.json";
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { assertValidDataset } from "permit-rulebook-data/validate";
 import { statusAlias } from "../lib/data-page.js";
 
@@ -9,6 +11,6 @@ import { statusAlias } from "../lib/data-page.js";
  * where the page went, links there, and sends a browser after it: a URL that
  * has been shared is a promise (human, 2026-09-08).
  */
-const { html } = statusAlias(assertValidDataset(rawDataset));
+const { html } = statusAlias(assertValidDataset(rawDataset), watchState);
 ---
 <Fragment set:html={html} />

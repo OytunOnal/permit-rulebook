@@ -35,8 +35,8 @@ import { interviewPage } from "../src/lib/interview-page.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const routes = routePages(ds);
-const countries = countryPages(ds);
+const routes = routePages(ds, PINNED_WATCH_STATE);
+const countries = countryPages(ds, PINNED_WATCH_STATE);
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Every href a page ships, in the order it ships them. */
@@ -81,8 +81,8 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   for (const loc of locs) expect(loc.startsWith(`${SITE_URL}/`), loc).toBe(true);
 
   // The error page is built and is deliberately not offered to a crawler.
-  expect(builtPaths(ds)).toContain("/404");
-  expect(indexedPaths(ds)).not.toContain("/404");
+  expect(builtPaths(ds, PINNED_WATCH_STATE)).toContain("/404");
+  expect(indexedPaths(ds, PINNED_WATCH_STATE)).not.toContain("/404");
   expect(xml).not.toContain("/404");
 }
 
@@ -109,7 +109,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  * sitemap that names twenty-two of twenty-three pages is the invisible half.
  */
 function expectSitemapNamesEveryBuiltPage(): void {
-  const xml = sitemapXml(ds);
+  const xml = sitemapXml(ds, PINNED_WATCH_STATE);
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
@@ -221,7 +221,7 @@ function expectCountryPagesHoldTheirParts(): void {
   expect(countries.length).toBe(ds.countries.length);
   for (const address of countryAddresses(ds)) {
     const country = address.country;
-    const page = countryPage(ds, address);
+    const page = countryPage(ds, address, PINNED_WATCH_STATE);
     const text = textOf(page.html);
     expect(page.path).toBe(countryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
@@ -350,7 +350,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = [...sitemapXml(ds).matchAll(/<loc>([^<]*)<[/]loc>/g)].map((m) => m[1]!);
+      const locs = [...sitemapXml(ds, PINNED_WATCH_STATE).matchAll(/<loc>([^<]*)<[/]loc>/g)].map((m) => m[1]!);
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;
