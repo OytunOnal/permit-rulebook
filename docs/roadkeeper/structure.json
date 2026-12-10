@@ -476,6 +476,7 @@
   "scripts/find-option-value.mjs": "presentation",
   "scripts/interview-page/interview-page.mjs": "infrastructure",
   "scripts/interview-page/probes/question-card-probes.mjs": "infrastructure",
+  "scripts/list-files-under.mjs": "infrastructure",
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
@@ -910,6 +911,11 @@
   {
    "from": "scripts/check-base.mjs",
    "to": "scripts/child-env.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/check-base.mjs",
+   "to": "scripts/list-files-under.mjs",
    "kind": "dependency"
   },
   {
@@ -1430,6 +1436,11 @@
   {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
    "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/list-files-under.mjs",
    "kind": "dependency"
   },
   {
@@ -9726,11 +9737,6 @@
     "exported": false
    },
    {
-    "name": "listEmittedFiles",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "nameOf",
     "kind": "fn",
     "exported": false
@@ -9984,6 +9990,13 @@
    },
    {
     "name": "findOptionValue",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "scripts/list-files-under.mjs": [
+   {
+    "name": "listFilesUnder",
     "kind": "fn",
     "exported": true
    }
@@ -13372,6 +13385,7 @@
   "scripts/deploy-finding.mjs",
   "scripts/find-on-path.mjs",
   "scripts/find-option-value.mjs",
+  "scripts/list-files-under.mjs",
   "scripts/live-site-over-http.mjs",
   "scripts/log-wording.mjs",
   "scripts/main-check-base.mjs",
@@ -13442,5 +13456,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "43a858410a0584b978c16c35697efc511595bd549522130dcf776f4f41db1728"
+ "digest": "23ef4735a87ba08b4860feb48bbe61a7a35d535a3989b0a411cdfa461ab90869"
 }
