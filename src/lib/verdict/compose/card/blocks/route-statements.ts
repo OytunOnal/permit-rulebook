@@ -100,15 +100,13 @@ function isDeclared(dataset: Dataset, field: string, value: string | undefined):
  * The statements this reader is actually told about.
  *
  * A condition the authority itself sets aside for the passport they named is
- * not one of the conditions stated to them — the product asked which passport
- * a reader would apply with and then listed the recognised-sponsor rule to a
- * Turkish reader the IND's carve-out releases from it (human walk on the live site, s7).
+ * not one of the conditions stated to them: a Turkish reader the IND's
+ * carve-out releases from the recognised-sponsor rule is not told that rule.
  * Every block below reads this rather than the raw array, so a carve-out
  * cannot be honoured on one heading and forgotten on the next.
  */
 // No default for `answers`: a call site that forgets the reader would render
-// every condition to everyone, which is the defect s7 exists to end
-// (Standards review, 2026-09-10). A page with no reader passes {} and says so.
+// every condition to everyone. A page with no reader passes {} and says so.
 const statementsBindingReader = (route: Route, answers: Profile): RouteStatement[] =>
   routeStatements(route).filter((s) => bindsReader(s, answers));
 
@@ -163,12 +161,10 @@ interface StatementBlock {
 }
 
 /**
- * One block of route statements under one heading. The three blocks below were
- * three structural copies of the same six lines, differing only in which
- * sentences they select, what class they carry and what the heading claims
- * about who said them (review 2026-09-07) — and the heading is the only part
- * that matters, because it is the part that tells the reader whose words these
- * are. Parameterising it puts those three claims side by side in one place.
+ * One block of route statements under one heading. The blocks differ only in
+ * which sentences they select, what class they carry and what the heading
+ * claims about who said them — and the heading matters most, because it tells
+ * the reader whose words these are.
  */
 function statementBlockHtml(block: StatementBlock): string {
   const { className, heading, items, join = " " } = block;
@@ -220,9 +216,8 @@ function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
 
 /**
  * Every caveat of a card, each under the heading its provenance earns. One
- * call, because which blocks a card shows is a rendering decision and the page
- * was making it — gluing the two together at the call site, which is exactly
- * what the seam above exists to stop (review 2026-09-07).
+ * call, because which blocks a card shows is a rendering decision, kept here
+ * and not glued together at the call site.
  */
 export function caveatHtml(screen: CardScreen, route: Route): string {
   return sourcedCaveatHtml(screen, route) + unsourcedCaveatHtml(screen, route);
