@@ -5,7 +5,6 @@ import {
 import {
   otherPathNeedsLine, otherPathUnknownLine, pathTakenLine, type PathTakenFrame, type UnmetRule,
 } from "../../../../copy/verdict.js";
-import { glossed } from "../../../../gloss.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { CardScreen } from "./card-screen.js";
 
@@ -97,10 +96,10 @@ function otherPathSentences(screen: CardScreen, path: string, results: Criterion
 /** The path lines of a full card, in the frame its badge sets, glossed on the
  * screen's memory like the rest of the card's words. */
 export function pathLinesHtml(screen: CardScreen, routeResult: RouteResult, frame: PathTakenFrame): string {
-  const seen = screen.glossary;
+  const glossary = screen.glossary;
   return decidedNamedPathsOf(routeResult.criteria).map((decided) => {
     const others = decided.others.flatMap((path) => otherPathSentences(screen, path.subject, path.results));
     const pathLine = [pathTakenLine(frame, decided.taken), ...others].join(" ");
-    return `<div class="path">${escapeHtml(glossed(pathLine, seen))}</div>`;
+    return `<div class="path">${escapeHtml(glossary.prose(pathLine))}</div>`;
   }).join("");
 }

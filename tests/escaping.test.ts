@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { questionCardHtml, setAsideHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
@@ -106,7 +107,7 @@ const germanyJobOffer = (seen: Dataset): Profile => ({
 function askedForLineOf(seen: Dataset): string {
   const question = deriveQuestions(seen).find((q) => q.field === "funds_eur_month")!;
   const html = questionCardHtml({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: new Set(),
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
   });
   return /<p class="asked-for"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
 }
@@ -303,7 +304,7 @@ function screensDrawnOn(seen: Dataset): ReaderPage[] {
     ...countryPages(seen, PINNED_WATCH_STATE), ...routePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
   ];
   const cards = deriveQuestions(seen).map((question) => questionCardHtml({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: new Set(),
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }));
   return [
     { where: "/", html: head + body + closing },

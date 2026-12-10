@@ -2,7 +2,7 @@
 import { optionMeans, type Question } from "permit-rulebook-data";
 import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../../copy/interview.js";
 import { countrySearchHtml } from "../../country-search/country-search.js";
-import { type Glossary, glossed } from "../../gloss.js";
+import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
@@ -49,7 +49,7 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
               return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(option.value)}"${
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
-                means ? `<small class="opt-means">${escapeHtml(glossed(means, glossary))}</small>` : ""}</button>${
+                means ? `<small class="opt-means">${escapeHtml(glossary.prose(means))}</small>` : ""}</button>${
                 mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${writtenStateMarkHtml(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;

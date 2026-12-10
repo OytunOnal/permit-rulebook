@@ -9,7 +9,7 @@ import {
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
-import { glossed } from "../src/lib/gloss.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -324,7 +324,7 @@ export const failuresOf = (screens: DrawnScreen[]): string[] =>
 /** Whether `heading` is `notice`'s title as a card draws it: bare, or glossed
  * where the screen glosses it first. */
 const isHeadingOf = (notice: Notice, heading: string): boolean =>
-  heading === notice.title || heading === glossed(notice.title, new Set());
+  heading === notice.title || heading === pageGlossary().prose(notice.title);
 
 /** The id of each Notice in the dataset that no screen of `screens` draws. */
 export const noticesDrawnOnNone = (screens: DrawnScreen[]): string[] =>

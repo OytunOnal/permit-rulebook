@@ -27,7 +27,7 @@ import { countryAddresses, countryCheckPath, routePath, type CountryAddress } fr
 // already explained: a country page is a crawl landing page like any other
 // (Standards and Spec review, 2026-09-08).
 import { rulesRead } from "./identity.js";
-import { type Glossary, glossSection, glossed } from "./gloss.js";
+import { type Glossary, pageGlossary } from "./gloss.js";
 import COUNTRY_PAGE_RULES from "./country-page.css?raw";
 
 /**
@@ -73,7 +73,7 @@ interface CountryCardContext {
   dataset: Dataset;
   facts: DatasetFacts;
   country: Country;
-  seen: Glossary;
+  glossary: Glossary;
 }
 
 /**
@@ -84,12 +84,12 @@ interface CountryCardContext {
  * about the route something that is a fact about our dataset (s9).
  */
 function routeCard(context: CountryCardContext, route: Route): string {
-  const { dataset, facts, country, seen } = context;
+  const { dataset, facts, country, glossary } = context;
   const { printed, stamp } = routeFactsOf(facts, route);
   const figure = isScored(route) ? routeFigure(dataset, route, printed) : undefined;
   return `
       <li><a class="card tap-min" href="${escapeAttribute(url(routePath(country, route)))}"><span class="name">${
-    escapeHtml(glossSection(route.name, seen))}</span><p class="gist">${escapeHtml(glossed(gist(route), seen))}</p><p class="meta">${
+    escapeHtml(glossary.section(route.name))}</span><p class="gist">${escapeHtml(glossary.prose(gist(route)))}</p><p class="meta">${
     figure ? `<span>${escapeHtml(figure.label)}${figure.value ? ` <b>${escapeHtml(figure.value)}</b>` : ""}</span>` : ""}<span>${
     escapeHtml(scopeLine(route, { reader: "not-answered" }))}</span><span class="read"><time datetime="${
     escapeAttribute(stamp)}">${escapeHtml(readOn(stamp))}</time></span></p></a></li>`;
@@ -174,7 +174,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
   const quotedOnlyCount = countryFactsOf(facts, country).counts.quotedOnly;
   // One page, one memory of what it has already explained. A stranger meets
   // "§" here as readily as on a route page — this is a landing page too.
-  const cardContext: CountryCardContext = { dataset, facts, country, seen: new Set() };
+  const cardContext: CountryCardContext = { dataset, facts, country, glossary: pageGlossary() };
   return `<main>
     <ul class="routes" aria-label="${escapeAttribute(askedRoutesLabel(phraseOf(country.code)))}">${
     scored.map((route) => routeCard(cardContext, route)).join("")}

@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { arrivalOf, type ArrivalFacts } from "../src/lib/arrival.js";
 import { arrivalLineHtml } from "../src/lib/arrival-line.js";
-import { ABBREVIATIONS, type Glossary } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
 import {
   comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
 } from "../src/lib/copy/interview.js";
@@ -189,7 +189,7 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const lineText = (facts: ArrivalFacts): string => plainTextOf(arrivalLineHtml(ds, facts, new Set()));
+const lineText = (facts: ArrivalFacts): string => plainTextOf(arrivalLineHtml(ds, facts, pageGlossary()));
 /** A complete record for one country, every question answered. */
 const fullRecordFor = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
@@ -236,7 +236,7 @@ describe("the arrival line says what actually happens next", () => {
   it("is one status line, with the dataset's words escaped", () => {
     const facts = arrivalOf(ds, "?route=de-blue-card-general", noRecord).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
-    const html = arrivalLineHtml(ds, { ...facts, route }, new Set());
+    const html = arrivalLineHtml(ds, { ...facts, route }, pageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
     expect(plainTextOf(html)).toContain(route.name);
   });
@@ -324,7 +324,7 @@ function expectRouteNameGlossedOnce() {
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-  const glossary: Glossary = new Set();
+  const glossary = pageGlossary();
   expect(plainTextOf(arrivalLineHtml(ds, { ...facts, route }, glossary))).toContain(words);
   expect(plainTextOf(arrivalLineHtml(ds, { ...facts, route }, glossary))).not.toContain(words);
 }

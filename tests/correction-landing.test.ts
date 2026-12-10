@@ -5,6 +5,7 @@ import { START_OVER, resumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
@@ -55,7 +56,7 @@ describe("the resumed line, as copy and as markup", () => {
     const question = remainingQuestions(ds, halfDone)[0];
     const asked = Object.keys(halfDone);
     const base = {
-      dataset: ds, question, answers: halfDone, asked, editing: null, total: 8, glossary: new Set<string>(),
+      dataset: ds, question, answers: halfDone, asked, editing: null, total: 8, glossary: pageGlossary(),
     };
     const plain = questionCardHtml(base);
     expect(plain).not.toContain("Continuing where you left off");

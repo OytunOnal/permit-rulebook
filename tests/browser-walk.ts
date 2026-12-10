@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, fillRouteSlots, type Dataset, type Profile } from "permit-rulebook-data";
-import { glossed } from "../src/lib/gloss.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { chromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { whyNoBuild } from "./why-no-build.js";
@@ -128,7 +128,7 @@ export async function answer(page: AnsweringPage, field: string, value: string):
  * with any route it names said in full (#159). */
 export async function fieldOnScreen(page: BrowserPage): Promise<string> {
   const label = (await new InterviewPage({ page }).readScreen()).question;
-  const field = ds.fields.find((f) => glossed(fillRouteSlots(f.label, ds), new Set()) === label)?.id;
+  const field = ds.fields.find((f) => pageGlossary().prose(fillRouteSlots(f.label, ds)) === label)?.id;
   if (!field) throw new Error(`no field for the question "${label}"`);
   return field;
 }
