@@ -5,12 +5,12 @@ import type { Glossary } from "../../../../gloss.js";
 /**
  * The screen a card's blocks are drawn on, which every block takes whole: the
  * dataset, the reader's answers, and the screen's memory of what it has
- * already explained. A block drawn without a memory is a screen of its own.
+ * already explained.
  */
 export interface CardScreen {
-  ds: Dataset;
+  dataset: Dataset;
   answers: Profile;
-  glossary?: Glossary;
+  glossary: Glossary;
 }
 
 /**
@@ -20,6 +20,5 @@ export interface CardScreen {
  * after it do not.
  */
 export type VerdictScreen = CardScreen & {
-  glossary: Glossary;
   cameFrom: string | null;
 };

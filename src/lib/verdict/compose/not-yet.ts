@@ -13,19 +13,19 @@ import type { AnswerRef, Fold } from "../reckon/reckon-verdict.js";
 /** The path answers a fold's rows ask for, named by the dataset, each name
  * once. Fixed copy ("a job offer, transfer or hosting agreement") told a user
  * who had declared a transfer that they needed one (review). */
-const pathAnswersNamed = (ds: Dataset, answers: AnswerRef[]): string[] =>
-  [...new Set(answers.map((a) => phraseOfAnswerRef(ds, a)))];
+const pathAnswersNamed = (dataset: Dataset, answers: AnswerRef[]): string[] =>
+  [...new Set(answers.map((a) => phraseOfAnswerRef(dataset, a)))];
 
-function needsPathAnswersSummary(ds: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
-  const pathAnswers = joinOr(pathAnswersNamed(ds, fold.pathAnswers));
+function needsPathAnswersSummary(dataset: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
+  const pathAnswers = joinOr(pathAnswersNamed(dataset, fold.pathAnswers));
   return fold.pointsUp ? routesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : routesNeed(fold.routes.length, pathAnswers);
 }
 
 /** The rows placed in another country, said by the country's name and, where
  * the reader declared one, the place they told us. */
 function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "elsewhere" }>): string {
-  const told = declaredPlace(screen.ds, screen.answers) ?? null;
-  const country = countryOf(screen.ds, fold.country).name;
+  const told = declaredPlace(screen.dataset, screen.answers) ?? null;
+  const country = countryOf(screen.dataset, fold.country).name;
   return told
     ? routesInCountryWhereYouToldUs(fold.routes.length, country, told)
     : routesInCountryYouAreNotLookingAt(fold.routes.length, country);
@@ -34,7 +34,7 @@ function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "el
 function foldHtml(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
   if (fold.kind === "needs-path-answers")
     return `<details class="hold-group"${fold.open ? " open" : ""}>
-          <summary>${escapeHtml(needsPathAnswersSummary(screen.ds, fold))}</summary>
+          <summary>${escapeHtml(needsPathAnswersSummary(screen.dataset, fold))}</summary>
           <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
         </details>`;
   return `<details class="hold-group">

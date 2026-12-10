@@ -46,10 +46,10 @@ const headedGroupHtml = (head: { title: string; cls: string }, inner: string, co
 
 /** A field as running text names it: its `subject`. A field with none is
  * refused rather than named by its id. */
-function nameFieldBySubject(ds: Dataset, field: string): string {
-  if (ds.fields.find((f) => f.id === field)?.subject === undefined)
+function nameFieldBySubject(dataset: Dataset, field: string): string {
+  if (dataset.fields.find((f) => f.id === field)?.subject === undefined)
     throw new Error(`"${field}" has no subject for the job offer line to name it by`);
-  return subjectOf(ds, field);
+  return subjectOf(dataset, field);
 }
 
 /**
@@ -57,17 +57,17 @@ function nameFieldBySubject(ds: Dataset, field: string): string {
  * phrase, the country by its in-sentence phrase, and the questions the freed
  * routes would ask next by their subjects.
  */
-const jobOfferLineHtml = (ds: Dataset, line: JobOfferLine): string =>
+const jobOfferLineHtml = (dataset: Dataset, line: JobOfferLine): string =>
   `<p class="job-offer-line">${escapeHtml(writeJobOfferLine({
-    jobOffer: phraseOfAnswer(findJobOfferAnswer(ds)), country: phraseOf(line.country), routes: line.routes,
-    fields: line.fields.map((f) => nameFieldBySubject(ds, f)),
+    jobOffer: phraseOfAnswer(findJobOfferAnswer(dataset)), country: phraseOf(line.country), routes: line.routes,
+    fields: line.fields.map((f) => nameFieldBySubject(dataset, f)),
   }))}</p>`;
 
 /** One country's arranged line, in the dataset's words: each answer by its
  * phrase, the country by its in-sentence phrase. A paragraph of its own, not
  * a step card, under no heading. */
-function arrangedLineHtml(ds: Dataset, line: ArrangedLine): string {
-  const answers = line.answers.map((answer) => ({ answer: phraseOfAnswerRef(ds, answer), routes: answer.routes }));
+function arrangedLineHtml(dataset: Dataset, line: ArrangedLine): string {
+  const answers = line.answers.map((answer) => ({ answer: phraseOfAnswerRef(dataset, answer), routes: answer.routes }));
   return `<p class="arranged-line">${escapeHtml(arrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
 }
 
@@ -92,14 +92,14 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
   const { screen, cards } = drawing;
   switch (group.kind) {
     case "steps": {
-      const line = group.jobOfferLine ? jobOfferLineHtml(screen.ds, group.jobOfferLine) : "";
+      const line = group.jobOfferLine ? jobOfferLineHtml(screen.dataset, group.jobOfferLine) : "";
       const steps = group.steps.map((s) => drawnStepCard(cards, s.id).html).join("");
       return additions.stepsHeading + line + steps + (group.hint ? SEEK_HINT_HTML : "");
     }
     case "open":
       return headedGroupHtml(HEAD.open, (additions.drawsChoiceLine ? CHOICE_LINE_HTML : "") + drawnRoutesHtml(cards, group.routes), group.routes.length);
     case "arranged":
-      return arrangedLineHtml(screen.ds, group);
+      return arrangedLineHtml(screen.dataset, group);
     case "not-yet":
       return headedGroupHtml(HEAD["not-yet"], notYetItemsHtml(screen, group.items, cards), group.count);
     case "unsettled":
@@ -129,7 +129,7 @@ function stripHtml(strip: Strip): string {
 function writtenStateTallyHtml(screen: VerdictScreen, mark: WrittenStateMark): string {
   const situation = screen.answers[SITUATION_FIELD];
   if (situation === undefined) throw new Error(`the layout marks ${mark.country} for a situation the answers do not declare`);
-  return writtenStateTally(screen.ds, mark, situation).html;
+  return writtenStateTally(screen.dataset, mark, situation).html;
 }
 
 /** A country's not-yet count, or the s19 sentence that stands in its place
@@ -162,7 +162,7 @@ const stepsHeadingHtml = (country: string, words: string): string =>
 
 function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): string {
   const said = section.tally.mark !== null;
-  const name = countryOf(drawing.screen.ds, section.country).name;
+  const name = countryOf(drawing.screen.dataset, section.country).name;
   // A section's open group never carries the Choice line: on this result it
   // stands once, above the sections.
   const additions: SectionAdditions = {
