@@ -4769,6 +4769,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/contrast.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/correction-landing.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -13501,5 +13506,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "69868d1c2dd43d1176ddef1d3fa760f3a1c359e3f3aed2d8cf2d8dbe92bda7af"
+ "digest": "ee773256fcc275f1a3ac804f033f17c8ec06e7a53e65c638139e23132c26f184"
 }

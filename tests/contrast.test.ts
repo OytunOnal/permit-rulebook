@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { readText } from "./read-text.js";
 
 /**
  * The lowest-contrast text on the results page was the disclosure that stops a
@@ -13,7 +14,7 @@ import { readFileSync } from "node:fs";
  * front of a reader.
  */
 
-const tokens = readFileSync(new URL("../tokens.css", import.meta.url), "utf8").split("\r\n").join("\n");
+const tokens = readText(fileURLToPath(new URL("../tokens.css", import.meta.url)));
 
 const valueOf = (name: string): string => {
   const found = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(tokens);
