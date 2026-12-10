@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { sendBody } from "./html-in-pieces.mjs";
 import { closeOnExit } from "../exit-register/close-on-exit.mjs";
-import { at, siteBase } from "../../site-base.mjs";
+import { makeSiteAddress, siteBase } from "../../site-base.mjs";
 
 // The content type of each kind of file the built site holds, by extension; any other goes as bytes.
 const TYPES = {
@@ -93,5 +93,5 @@ export async function serve(dir, { base = siteBase(), delayJsMs = 0, htmlInPiece
   });
   const close = closeOnExit(() => { server.closeAllConnections?.(); server.close(); });
   const origin = `http://127.0.0.1:${port}`;
-  return { port, origin, base, url: (path) => at(origin, base, path), close };
+  return { port, origin, base, url: (path) => makeSiteAddress(origin, base, path), close };
 }

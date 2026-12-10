@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { childEnv } from "../../child-env.mjs";
-import { at, siteBase } from "../../site-base.mjs";
+import { makeSiteAddress, siteBase } from "../../site-base.mjs";
 
 /**
  * `astro dev`, owned by this process and proved before it is used.
@@ -166,7 +166,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
   // The dev server serves ONLY under its base, so the readiness probe asks
   // under the base: the bare origin answers 404 however long it is up.
   const base = siteBase();
-  const home = at(origin, base, "/");
+  const home = makeSiteAddress(origin, base, "/");
   const dev = spawnAstroDev(port);
   const close = closerOf(dev.child);
 
@@ -174,7 +174,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
     await waitUntilAnswering(dev, home, timeoutMs);
     // Answering is not the same as serving this project.
     await assertServingThisProject(dev, home);
-    return { origin, base, url: (path) => at(origin, base, path), close };
+    return { origin, base, url: (path) => makeSiteAddress(origin, base, path), close };
   } catch (e) {
     close();
     throw e;

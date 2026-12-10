@@ -7842,6 +7842,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/site-base.test.ts",
+   "to": "scripts/site-base.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/site-index.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -10345,7 +10350,7 @@
     "exported": true
    },
    {
-    "name": "at",
+    "name": "makeSiteAddress",
     "kind": "fn",
     "exported": true
    }
@@ -13449,5 +13454,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "f52fe99fd59cefeea035752d4a174ae7d9e6de1c2924e45313883690116bcc14"
+ "digest": "35a5c6008f68c87dfb61ea06e8448b134b2cf2470f8fbc8803503343197f8ec7"
 }
