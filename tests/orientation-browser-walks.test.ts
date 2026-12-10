@@ -24,6 +24,9 @@ if (skipped)
     "",
   ].join(String.fromCharCode(10)));
 
+/** The menu's state as a step reads it; `onButton` only where the read asked for the focus. */
+type MenuState = { expanded: string; menuShown: boolean; navShown: boolean; focused: string; columns: string; onButton?: boolean };
+
 /**
  * In the page, as JSON: the menu's state, read the same way at every step of the walks so the steps compare,
  * and with `withFocusOnButton` whether the focus is on the Menu button.
@@ -70,8 +73,7 @@ async function expectNavFoldedAt(width: number, folded: boolean) {
   const seen = JSON.parse(await withSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     return page.evaluate(STATE);
-  }, { viewport: { width, height: 900 }, mobile: false }) as string) as
-    { menuShown: boolean; navShown: boolean };
+  }, { viewport: { width, height: 900 }, mobile: false }) as string) as MenuState;
   expect(seen.menuShown, `the Menu button is ${seen.menuShown ? "shown" : "hidden"} at ${width}`).toBe(folded);
   expect(seen.navShown, `the row is ${seen.navShown ? "shown" : "hidden"} at ${width}`).toBe(!folded);
 }
@@ -99,12 +101,7 @@ async function menuStatesAtPhoneWidth() {
     await page.evaluate(`(${chooseACountryHeldInPage})()`);
     const chosen = JSON.parse(await page.evaluate(STATE));
     return { closed, open, escaped, chosen };
-  }, PHONE) as {
-    closed: { expanded: string; navShown: boolean };
-    open: { expanded: string; navShown: boolean; focused: string; columns: string };
-    escaped: { expanded: string; navShown: boolean; onButton: boolean };
-    chosen: { expanded: string; navShown: boolean };
-  };
+  }, PHONE) as { closed: MenuState; open: MenuState; escaped: MenuState; chosen: MenuState };
 }
 
 /** Checks the menu at phone width opens into one column, takes the focus, and closes on Escape and on a choice. */
@@ -130,28 +127,21 @@ async function expectMenuOpensAndCloses() {
 /** Checks Escape pressed outside the menu, and a tap outside it, both close it. */
 async function expectEscapeAndTapOutsideClose() {
   const seen = await withSite(async ({ page, url: addressOf }) => {
-    const state = async () => JSON.parse(await page.evaluate(STATE)) as
-      { expanded: string; navShown: boolean };
+    const state = async () => JSON.parse(await page.evaluate(STATE)) as MenuState;
     await page.goto(addressOf("/germany/"));
     // Escape pressed on the document, with the focus nowhere near the menu.
     await page.evaluate(CLICK_MENU);
     const opened = await state();
     await page.evaluate(`(${focusInPage})("h1")`);
     await page.evaluate(`(${pressEscapeInPage})("body")`);
-    const afterEscape = JSON.parse(await page.evaluate(STATE_WITH_FOCUS)) as
-      { expanded: string; navShown: boolean; onButton: boolean };
+    const afterEscape = JSON.parse(await page.evaluate(STATE_WITH_FOCUS)) as MenuState;
     // And a tap on the page outside it.
     await page.evaluate(CLICK_MENU);
     const reopened = await state();
     await page.evaluate(`(${clickInPage})("main")`);
     const afterOutside = await state();
     return { opened, afterEscape, reopened, afterOutside };
-  }, PHONE) as {
-    opened: { expanded: string; navShown: boolean };
-    afterEscape: { expanded: string; navShown: boolean; onButton: boolean };
-    reopened: { expanded: string; navShown: boolean };
-    afterOutside: { expanded: string; navShown: boolean };
-  };
+  }, PHONE) as { opened: MenuState; afterEscape: MenuState; reopened: MenuState; afterOutside: MenuState };
 
   expect(seen.opened.expanded).toBe("true");
   expect(seen.afterEscape.expanded, "Escape from outside the menu did nothing").toBe("false");
