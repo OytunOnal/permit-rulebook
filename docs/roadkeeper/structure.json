@@ -9193,7 +9193,7 @@
     "exported": true
    },
    {
-    "name": "renderStandInsOverQuestionOne",
+    "name": "standInsOverQuestionOneHtml",
     "kind": "fn",
     "exported": true
    },
@@ -12828,32 +12828,32 @@
     "exported": true
    },
    {
-    "name": "drawHead",
+    "name": "interviewHeadHtml",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "drawBody",
+    "name": "interviewBodyHtml",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "drawMasthead",
+    "name": "interviewMastheadHtml",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "drawBoxAndLedger",
+    "name": "boxAndLedgerHtml",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "drawFirstScreen",
+    "name": "firstScreenHtml",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "drawLedger",
+    "name": "ledgerHtml",
     "kind": "fn",
     "exported": false
    }
@@ -13167,7 +13167,7 @@
     "exported": true
    },
    {
-    "name": "renderTrafficCounterTag",
+    "name": "trafficCounterTagHtml",
     "kind": "fn",
     "exported": true
    },
@@ -13616,5 +13616,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "be7c52fb941fe67261a9805561ede86c81ffd9ed0f85958ccc250a99a144273e"
+ "digest": "83446749da4ec364d50c51c961a9d3a189c60475e7fb980ef3d35352fbf3d3ca"
 }

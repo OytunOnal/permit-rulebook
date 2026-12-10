@@ -10,8 +10,8 @@ import { resumedLineHtml } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
-import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
-import { setStamp, writeMasthead } from "./masthead.js";
+import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
+import { drawStamp, drawMasthead } from "./masthead.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { announce, unwire } from "./paint.js";
 
@@ -31,7 +31,7 @@ function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verd
   return arrivalLineHtml(surface.dataset, arrival, glossary);
 }
 
-export function renderResults(surface: DrawingSurface, step: InterviewStep): void {
+export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep): void {
   const { app, main } = surface.elements;
   // A verdict that replaces a question is brought to its headline; one drawn
   // over a result the reader is still reading is not moved under them (s20).
@@ -39,12 +39,12 @@ export function renderResults(surface: DrawingSurface, step: InterviewStep): voi
   // The verdict writes the box itself and hangs its own listeners, so what
   // `paint` remembers about the box stops being true here.
   unwire(main);
-  renderDeclaration(surface, step, null);
+  drawLedger(surface, step, null);
   app.dataset.state = "results";
-  setStamp(surface, "record");
+  drawStamp(surface, "record");
   const { answers, asked, arrivalRouteId } = step.state;
   const verdict = verdictOf(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
-  writeMasthead(surface, verdict.action.masthead, null);
+  drawMasthead(surface, verdict.action.masthead, null);
   main.innerHTML = lineAboveVerdictHtml(surface, step, verdict) + verdictHtml(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   announce(verdict.action.masthead.announced);

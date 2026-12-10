@@ -162,7 +162,7 @@ export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): str
  * A reader with no script never sees either — no cover is ever written — and gets
  * question one and the line that says why they cannot answer it.
  */
-export const renderStandInsOverQuestionOne = (): string =>
+export const standInsOverQuestionOneHtml = (): string =>
   `<p class="stand-in ${escapeAttribute(COVERS.record.uncovers.standIn)}">${escapeHtml(RETURNING_LINE)}</p>`
   + `<p class="stand-in ${escapeAttribute(COVERS.link.uncovers.standIn)}">${escapeHtml(LINK_ARRIVAL_LINE)}</p>`;
 

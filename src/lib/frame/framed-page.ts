@@ -4,7 +4,7 @@ import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
 import { RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
-import { headMeta, renderTrafficCounterTag } from "../site.js";
+import { headMeta, trafficCounterTagHtml } from "../site.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
 import { countryLinks } from "../slug.js";
 import { contentSecurityPolicy } from "./head/csp.js";
@@ -81,7 +81,7 @@ function headerAndFooterOf(dataset: Dataset, place: PagePlace, facts: DatasetFac
 function bodyOf(dataset: Dataset, page: PageInFrame): string {
   const { header, footer } = headerAndFooterOf(dataset, page.place ?? {}, page.facts);
   const scripts = [MENU_SCRIPT, ...(page.scripts ?? [])].map((source) => `<script>${source}</script>\n`).join("");
-  return `<div class="wrap">\n\n  ${header}\n\n  ${page.content}\n\n  ${footer}\n\n</div>\n${scripts}${renderTrafficCounterTag()}`;
+  return `<div class="wrap">\n\n  ${header}\n\n  ${page.content}\n\n  ${footer}\n\n</div>\n${scripts}${trafficCounterTagHtml()}`;
 }
 
 /** A page built as a string, in the frame: the whole document. */

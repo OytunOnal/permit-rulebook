@@ -129,7 +129,7 @@ const PAGES = {
 for (let i = 0; i < ${ERRORS_LOGGED}; i++) console.error("logged error " + i);
 window.__logged = true;
 </script></body></html>`,
-  "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${site.renderTrafficCounterTag()}</body></html>`,
+  "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${site.trafficCounterTagHtml()}</body></html>`,
   "aborts.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>aborts its requests</p><script>
 (${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(counter.TRAFFIC_COUNTER_REPORTS)});
 </script></body></html>`,

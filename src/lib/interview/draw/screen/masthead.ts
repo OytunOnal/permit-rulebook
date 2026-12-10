@@ -16,7 +16,7 @@ import { draw, say } from "./paint.js";
  * verdict, the day this record was made, in local time, the day the person in
  * front of it is having. ISO, like every date the product prints (decision 12).
  */
-export function setStamp(surface: DrawingSurface, kind: "rules-read" | "record"): void {
+export function drawStamp(surface: DrawingSurface, kind: "rules-read" | "record"): void {
   const { stampLabel, stampDate, stampTime } = surface.elements;
   const record = kind === "record";
   stampLabel.textContent = record ? RECORD_GENERATED : RULES_READ;
@@ -32,7 +32,7 @@ export function setStamp(surface: DrawingSurface, kind: "rules-read" | "record")
  * the masthead holds a verdict's Steps line where it has one, and is emptied
  * on every other screen.
  */
-export function writeMasthead(
+export function drawMasthead(
   surface: DrawingSurface, masthead: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
   standing: "started" | "fresh" | null,
 ): void {

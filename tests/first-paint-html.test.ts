@@ -4,7 +4,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { questionCardHtml, renderStandInsOverQuestionOne } from "../src/lib/interview-screen/interview-screen.js";
+import { questionCardHtml, standInsOverQuestionOneHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -28,7 +28,7 @@ function expectTheRenderersMarkup(dataset: Dataset, inMain: string): void {
   expect(inMain).toBe(questionCardHtml({
     dataset, question: questions[0], answers: {}, asked: [], editing: null,
     total: questions.length,
-  }) + renderStandInsOverQuestionOne());
+  }) + standInsOverQuestionOneHtml());
 }
 
 /** Checks the noscript box ships the product's one sentence saying JavaScript is missing. */

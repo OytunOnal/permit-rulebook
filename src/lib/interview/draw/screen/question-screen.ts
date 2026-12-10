@@ -13,8 +13,8 @@ import type { Glossary } from "../../../gloss.js";
 import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
-import { lendRestartToResumedLine, renderDeclaration } from "./ledger.js";
-import { setStamp, writeMasthead } from "./masthead.js";
+import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
+import { drawStamp, drawMasthead } from "./masthead.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { announce, paint } from "./paint.js";
 
@@ -55,7 +55,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
   // The box a long list is asked through, where the card drew one.
   const search = main.querySelector<HTMLInputElement>(`#${COUNTRY_SEARCH_IDS.box}`);
   if (search) {
-    // Every render of a search question puts the caret in it with its text
+    // Every drawing of a search question puts the caret in it with its text
     // selected, so a correction starts by replacing, not by prepending
     // (product-critique v0.7, F3).
     search.focus({ preventScroll: true });
@@ -84,7 +84,7 @@ function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, back
 
 /** Draws the question screen a step leads to, then meets the reader there.
  * `backTo` is the question the history says the screen's Back goes to. */
-export function renderQuestion(
+export function drawQuestionScreen(
   surface: DrawingSurface, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
 ): void {
   const { app, main } = surface.elements;
@@ -94,12 +94,12 @@ export function renderQuestion(
     ?? surface.questions.find((x) => x.field === screen.field)!;
   // A question drawn over the verdict takes the stamp back to the rules' date.
   if (app.dataset.state !== "questions") {
-    setStamp(surface, "rules-read");
+    drawStamp(surface, "rules-read");
     app.dataset.state = "questions";
   }
-  writeMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
+  drawMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
   announce("");
-  renderDeclaration(surface, step, question.field);
+  drawLedger(surface, step, question.field);
   paint(main, cardHtml(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   meetQuestion(surface, step);

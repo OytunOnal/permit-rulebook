@@ -7,7 +7,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // client alike, so "Start over" cannot leave a stale claim on question 1
 // (product-critique v0.7, B4).
 import {
-  declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, renderStandInsOverQuestionOne,
+  declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, standInsOverQuestionOneHtml,
 } from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
@@ -26,7 +26,7 @@ import {
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { headMeta, renderTrafficCounterTag, watchState } from "./site.js";
+import { headMeta, trafficCounterTagHtml, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
 /**
@@ -50,14 +50,14 @@ export function interviewPage(dataset: Dataset, state: WatchState = watchState):
   const facts = reckonDatasetFacts(dataset, state);
   const frame = interviewFrameOf(dataset, facts);
   return {
-    head: drawHead(frame, facts),
-    body: drawBody(dataset, frame),
-    closing: renderTrafficCounterTag(),
+    head: interviewHeadHtml(frame, facts),
+    body: interviewBodyHtml(dataset, frame),
+    closing: trafficCounterTagHtml(),
   };
 }
 
 /** Everything inside the head: the policy, the first paint, the title, the icons and the preview. */
-function drawHead(frame: InterviewFrame, facts: DatasetFacts): string {
+function interviewHeadHtml(frame: InterviewFrame, facts: DatasetFacts): string {
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${
     frame.policy}<script>${FIRST_PAINT_SCRIPT}</script><style>${FIRST_PAINT_STYLE}</style><title>${
     escapeHtml(HOME_TITLE)}</title>${frame.icons}${headMeta({
@@ -70,12 +70,12 @@ function drawHead(frame: InterviewFrame, facts: DatasetFacts): string {
 }
 
 /** The body up to the client script: the frame around the masthead and the box, then the menu's script. */
-function drawBody(dataset: Dataset, frame: InterviewFrame): string {
+function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
   // A verdict's Steps line sits under the masthead's rule and before the
   // declarations and the notices, so it is on a phone's first screen (ruling
   // 24 on #420). Empty on every other screen.
-  return `<div class="wrap">${frame.header}${drawMasthead(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
-    drawBoxAndLedger(dataset)}${frame.footer}</div>`
+  return `<div class="wrap">${frame.header}${interviewMastheadHtml(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
+    boxAndLedgerHtml(dataset)}${frame.footer}</div>`
     + "<!-- The header's menu, from the same source the generated pages inline. -->"
     + `<script>${frame.menuScript}</script>`;
 }
@@ -98,7 +98,7 @@ function drawBody(dataset: Dataset, frame: InterviewFrame): string {
  * the results it becomes the record's own date (human, 2026-09-08). The box
  * never moves: only the words and the date inside it change.
  */
-function drawMasthead(frame: InterviewFrame): string {
+function interviewMastheadHtml(frame: InterviewFrame): string {
   const intro = questionMastheadOf({ kind: "question", started: false });
   const started = questionMastheadOf({ kind: "question", started: true });
   return `<header class="masthead-with-stamps"><div><div class="brand">${escapeHtml(TAGLINE)}</div>${
@@ -117,10 +117,10 @@ function drawMasthead(frame: InterviewFrame): string {
  * ledger (product-critique v0.7, F8); on a wide screen the grid puts the
  * ledger back on the left.
  */
-function drawBoxAndLedger(dataset: Dataset): string {
+function boxAndLedgerHtml(dataset: Dataset): string {
   const firstQuestions = remainingQuestions(dataset, {});
   return `<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.app)}" class="cols" data-state="questions"><main id="${
-    escapeAttribute(INTERVIEW_PAGE_IDS.main)}">${drawFirstScreen(dataset, firstQuestions)}</main>`
+    escapeAttribute(INTERVIEW_PAGE_IDS.main)}">${firstScreenHtml(dataset, firstQuestions)}</main>`
     + `<!--
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
@@ -128,7 +128,7 @@ function drawBoxAndLedger(dataset: Dataset): string {
       dies with that card (Standards and Spec reviews, 2026-09-08).
     -->`
     + `<p class="visually-hidden" id="${escapeAttribute(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
-      drawLedger(dataset, firstQuestions[0])}</div>`;
+      ledgerHtml(dataset, firstQuestions[0])}</div>`;
 }
 
 /**
@@ -142,15 +142,15 @@ function drawBoxAndLedger(dataset: Dataset): string {
  * reader is never shown a question they have already answered while the
  * interview loads (human's walk, 2026-09-15).
  */
-function drawFirstScreen(dataset: Dataset, firstQuestions: Question[]): string {
+function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
   return questionCardHtml({
     dataset, question: firstQuestions[0], answers: {}, asked: [], editing: null,
     total: firstQuestions.length,
-  }) + renderStandInsOverQuestionOne();
+  }) + standInsOverQuestionOneHtml();
 }
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
-function drawLedger(dataset: Dataset, first: Question): string {
+function ledgerHtml(dataset: Dataset, first: Question): string {
   return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledger)}" open><summary><span class="decl-title">${
     escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledgerCount)}">${
     escapeHtml(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${

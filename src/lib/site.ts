@@ -169,7 +169,7 @@ export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
  * late and the smoke check found no question on the screen (2026-09-08). A
  * traffic counter may never be in front of the product.
  */
-export const renderTrafficCounterTag = (): string =>
+export const trafficCounterTagHtml = (): string =>
   `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
     escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
 
