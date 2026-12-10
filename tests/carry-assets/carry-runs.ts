@@ -104,3 +104,6 @@ export function entryRunAsChildProcess(origin: string, args: string[] = [], cwd?
  * more than one way at once and each way sends the reader somewhere else.
  */
 export const annotationsOf = (out: string): string => out.split("\n").filter((line) => line.startsWith("::warning::")).join("\n");
+
+/** Every line the run printed, in order, with no empty one after the last. */
+export const logLinesOf = (out: string): string[] => out.trim().split("\n");

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { annotationsOf, fixedClock, flowRunInProcess } from "./carry-runs.js";
+import { annotationsOf, fixedClock, flowRunInProcess, logLinesOf } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListBytesOf, liveDeployAnswers } from "./deploy-fixtures.js";
 import { pageOf, pageOfSize } from "./live-page.js";
 import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
@@ -22,7 +22,8 @@ import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
  * Every case runs the flow in this process (`flowRunInProcess`).
  */
 
-const lastLine = (out: string): string => out.trim().split("\n").at(-1) ?? "";
+const lastLine = (out: string): string => logLinesOf(out).at(-1) ?? "";
+const longestLine = (out: string): number => Math.max(...logLinesOf(out).map((line) => line.length));
 
 /**
  * What an origin cannot make this step do to the deploy. Two kinds of case,
@@ -64,8 +65,7 @@ describe("the carrier cannot fail the deploy", () => {
       const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked, "a refused reference cost a request").toEqual(["/"]);
-      const longest = Math.max(...run.out.trim().split("\n").map((line) => line.length));
-      expect(longest, run.out).toBeLessThan(200);
+      expect(longestLine(run.out), run.out).toBeLessThan(200);
       // Still reported, and still recognisable as the reference it refused.
       expect(run.out).toContain("evil.example");
     } finally { live.close(); }
@@ -86,8 +86,7 @@ describe("the carrier cannot fail the deploy", () => {
       const run = await flowRunInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([]);
-      const longest = Math.max(...run.out.trim().split("\n").map((line) => line.length));
-      expect(longest, run.out).toBeLessThan(200);
+      expect(longestLine(run.out), run.out).toBeLessThan(200);
       // Still reported, and still recognisable as the type it refused.
       expect(run.out, run.out).toContain("answered 200 as x-aaa");
     } finally { live.close(); }
@@ -163,8 +162,7 @@ describe("the carrier cannot fail the deploy", () => {
       expect(build.assetNames()).toEqual([]);
       // One line per request it spent, one for the rest, one summary — not one
       // line per reference a stranger's page happened to name.
-      const lines = run.out.trim().split("\n");
-      expect(lines.length, run.out).toBeLessThanOrEqual(25);
+      expect(logLinesOf(run.out).length, run.out).toBeLessThanOrEqual(25);
     } finally { live.close(); }
   });
 });
