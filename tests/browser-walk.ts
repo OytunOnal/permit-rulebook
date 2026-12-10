@@ -1,17 +1,16 @@
 import { fileURLToPath } from "node:url";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, fillRouteSlots, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveBands, fillRouteSlots, type Profile } from "permit-rulebook-data";
 import { glossed } from "../src/lib/gloss.js";
 import { chromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { whyNoBuild } from "./why-no-build.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The interview walked in headless Chrome over the built page: what the
  * browser suites that answer it question by question share, so a walk is
  * written once and every suite walks it the same way.
  */
-const ds = rawDataset as unknown as Dataset;
 
 /** The built site the walks are served from. */
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
@@ -104,12 +103,12 @@ export async function tapPencil(page: Pick<BrowserPage, "evaluate">, field: stri
 
 /** A band in the middle of a money field's ladder, for a reader who knows. */
 export const middleBandOf = (field: string): string => {
-  const bands = deriveBands(ds, field);
+  const bands = deriveBands(SHIPPED_DATASET, field);
   return bands[Math.floor(bands.length / 2)]!.id;
 };
 /** A money field's top band. */
 export const topBandOf = (field: string): string => {
-  const bands = deriveBands(ds, field);
+  const bands = deriveBands(SHIPPED_DATASET, field);
   return bands[bands.length - 1]!.id;
 };
 
@@ -118,7 +117,7 @@ export const topBandOf = (field: string): string => {
  * with any route it names said in full (#159). */
 export async function fieldOnScreen(page: BrowserPage): Promise<string> {
   const label = (await new InterviewPage({ page }).readScreen()).question;
-  const field = ds.fields.find((f) => glossed(fillRouteSlots(f.label, ds), new Set()) === label)?.id;
+  const field = SHIPPED_DATASET.fields.find((f) => glossed(fillRouteSlots(f.label, SHIPPED_DATASET), new Set()) === label)?.id;
   if (!field) throw new Error(`no field for the question "${label}"`);
   return field;
 }

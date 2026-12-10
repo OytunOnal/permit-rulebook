@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, withSite } from "./browser-walk.js";
@@ -9,6 +8,7 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { watchState } from "../src/lib/site.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * And the drawing lands in the same place on both screens. A shared stylesheet
@@ -293,7 +293,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
       { viewport: { width: 1100, height: 1000 }, mobile: false },
     ) as Record<string, Measure>;
 
-    const newest = reckonDatasetFacts(dataset as unknown as Dataset, watchState).readRange.newest;
+    const newest = reckonDatasetFacts(SHIPPED_DATASET, watchState).readRange.newest;
     // The questions stand on the end of the read range, the dataset's one newest read day (ruling 1 on #323).
     expect(seen.first.text).toBe(`${RULES_READ} ${newest}`);
     expect(seen.first.datetime).toBe(newest);

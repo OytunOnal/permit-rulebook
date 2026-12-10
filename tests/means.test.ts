@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Profile } from "permit-rulebook-data";
 import { withStepHtml } from "../src/lib/copy/verdict.js";
 import { plainTextOf } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, answerWordsOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
 import { findLabel } from "./interview-on-site.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The human's walk, 2026-09-08.
@@ -22,8 +22,6 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
  * names a country — the place comes from what he declared.
  */
 
-const ds = dataset as unknown as Dataset;
-
 // The human's walk above, answer for answer, so every case reads the profile the reader was standing on.
 const WALK = {
   destination: "nl", citizenship: "TR", situation: "ict", salary_eur_month: "band_6",
@@ -32,7 +30,7 @@ const WALK = {
 
 /** One of the situation question's answers, as the dataset holds it. */
 const situationOption = (value: string) => {
-  const option = fieldOptions(ds, SITUATION_FIELD).find((o) => o.value === value);
+  const option = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).find((o) => o.value === value);
   if (!option) throw new Error(`${SITUATION_FIELD} offers no answer ${value}`);
   return option;
 };
@@ -49,23 +47,23 @@ const meansIn = (value: string, code: string): string =>
 
 describe("the answer and the step both say what they mean", () => {
   it("the sentence is the dataset's, with the reader's own place in it", () => {
-    const said = optionMeans(situationOption("offer"), ds, WALK);
+    const said = optionMeans(situationOption("offer"), SHIPPED_DATASET, WALK);
     expect(said).toBe(meansIn("offer", "NL"));
     // Derived, not typed: the same option reads differently for another reader.
-    const elsewhere = optionMeans(situationOption("offer"), ds, { destination: "de" });
+    const elsewhere = optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "de" });
     expect(elsewhere).toBe(meansIn("offer", "DE"));
     expect(elsewhere).not.toBe(said);
   });
 
   it("the transfer answer says what it is, so the pair can be told apart", () => {
-    const transfer = optionMeans(situationOption("ict"), ds, WALK);
+    const transfer = optionMeans(situationOption("ict"), SHIPPED_DATASET, WALK);
     expect(transfer).toBe(meansIn("ict", "NL"));
-    expect(transfer).not.toBe(optionMeans(situationOption("offer"), ds, WALK));
+    expect(transfer).not.toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, WALK));
   });
 
   it("an answer with nothing to distinguish adds nothing", () => {
     for (const value of ["research", "none"])
-      expect(optionMeans(situationOption(value), ds, WALK), value).toBe("");
+      expect(optionMeans(situationOption(value), SHIPPED_DATASET, WALK), value).toBe("");
   });
 });
 
@@ -94,7 +92,7 @@ describe("the step says what it means, from the verdict", () => {
     expect(step, "the walk's leverage row is gone").toBeDefined();
     expect(step!.head, "the row is still scanned by its short step").toBe(JOB_OFFER_HEADING);
     // The offer answer's own sentence, in the place the reader declared.
-    expect(step!.means).toBe(optionMeans(situationOption("offer"), ds, { destination: "nl" }));
+    expect(step!.means).toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "nl" }));
     // A step with nothing to distinguish stays one line; a hosting agreement
     // is an arranged answer, no step card at all (#175).
     expect(rows.filter((r) => r !== step).filter((r) => r.means !== null)).toEqual([]);
@@ -114,9 +112,9 @@ describe("the step says what it means, from the verdict", () => {
     const german = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING) && r.head.includes(germany));
     expect(german, "the German fork of the job-offer step is gone").toBeDefined();
     expect(german!.head).toBe(stepHeading(`${answerWordsOf(SITUATION_FIELD, "offer")} in ${germany}`));
-    expect(german!.means).toBe(optionMeans(situationOption("offer"), ds, { destination: "de" }));
+    expect(german!.means).toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "de" }));
     // The offer country's answers are subjects, written to follow "Needs".
-    const subjects = fieldOptions(ds, "situation_country").map((o) => o.short!);
+    const subjects = fieldOptions(SHIPPED_DATASET, "situation_country").map((o) => o.short!);
     for (const r of rows) {
       for (const subject of subjects)
         expect(r.head, "a heading is carrying a field's subject text").not.toContain(subject);
@@ -171,7 +169,7 @@ describe.skipIf(skipped !== null)("the page shows it where the reader was standi
     // Each answer's line is its own sentence with the declared place filled
     // in, and an answer with nothing to settle carries none.
     expect(seen.options).toEqual(values.map((value) => ({
-      value, means: optionMeans(situationOption(value), ds, { destination: "nl" }) || null,
+      value, means: optionMeans(situationOption(value), SHIPPED_DATASET, { destination: "nl" }) || null,
     })));
 
     // Beside the step: what the step says is the verdict's ("the step says

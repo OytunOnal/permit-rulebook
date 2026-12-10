@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
@@ -9,6 +7,7 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { builtPages, builtSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The site's one narrow/wide breakpoint is written once (#388, ruling 5 on
@@ -70,17 +69,15 @@ function breakpointOf(css: string): { namesLeft: string[]; sidesAtFirstPaint: st
   };
 }
 
-const ds = dataset as unknown as Dataset;
-
 // The title these cases sit under; every block below repeats it, so each case keeps its id.
 const WRITTEN_ONCE = "the breakpoint is written once";
 
 describe(WRITTEN_ONCE, () => {
   it("every built page's narrow/wide queries carry the first paint's width, with no name left", () => {
     const pages = builtPages();
-    const routes = ds.countries.flatMap((country) => country.routes).length;
+    const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
-      .toBeGreaterThan(routes + ds.countries.length);
+      .toBeGreaterThan(routes + SHIPPED_DATASET.countries.length);
     for (const page of pages) {
       const breakpoint = breakpointOf(builtSheetsOf(page));
       expect(breakpoint.namesLeft, `${page}: a breakpoint name the build left`).toEqual([]);
@@ -97,11 +94,11 @@ describe(WRITTEN_ONCE, () => {
     // each page that inlines a sheet with a breakpoint is drawn here: the frame's
     // own and the route, country, data and feedback pages' rules.
     const pages = {
-      frame: frameAlone(ds),
-      route: routePage(ds, routeAddresses(ds)[0]!).html,
-      country: countryPages(ds)[0]!.html,
-      data: dataPage(ds).html,
-      feedback: feedbackPage(ds).html,
+      frame: frameAlone(SHIPPED_DATASET),
+      route: routePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET)[0]!).html,
+      country: countryPages(SHIPPED_DATASET)[0]!.html,
+      data: dataPage(SHIPPED_DATASET).html,
+      feedback: feedbackPage(SHIPPED_DATASET).html,
     };
     for (const [page, html] of Object.entries(pages)) {
       const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");

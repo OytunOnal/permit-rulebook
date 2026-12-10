@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fieldOptions, matchOptions, remainingQuestions, type Dataset } from "permit-rulebook-data";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
+import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-data";
 import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const dataset = rawDataset as unknown as Dataset;
-const countries = fieldOptions(dataset, "citizenship");
+const countries = fieldOptions(SHIPPED_DATASET, "citizenship");
 
 function lcg(seed: number) {
   let s = seed >>> 0;
@@ -219,8 +218,8 @@ describe("the search is bounded by length (#25)", () => {
   });
 
   it("the box takes no more than the cap", () => {
-    const question = remainingQuestions(dataset, {}).find((q) => q.field === "citizenship")!;
-    const html = questionCardHtml({ dataset, question, answers: {}, asked: [], editing: null, total: 12 });
+    const question = remainingQuestions(SHIPPED_DATASET, {}).find((q) => q.field === "citizenship")!;
+    const html = questionCardHtml({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 12 });
     expect(html).toMatch(new RegExp(`id="cfilter"[^>]*maxlength="${QUERY_MAX_LENGTH}"`));
   });
 });

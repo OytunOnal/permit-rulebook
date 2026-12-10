@@ -11,7 +11,8 @@ import {
   PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, paintedAsComposedScript, placed, verdictFor,
 } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { FIVE, JOB_OFFER, SEVEN, textOf, withExperience } from "./s25-experience.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s25 — the experience ladder is two questions (v1.1 critique F2).
@@ -47,7 +48,7 @@ const walkedTo = (five: string, seven: string): Profile =>
 
 /** The § 6 BeschV sentence the five-year rule quotes. */
 const FIVE_YEAR_QUOTE = (() => {
-  const route = routeOf(ds, "de-experienced-worker");
+  const route = routeOf(SHIPPED_DATASET, "de-experienced-worker");
   const rule = route.criteria.find((c) => "field" in c && c.field === FIVE) as { source?: { quote: string } };
   return rule.source!.quote;
 })();
@@ -98,7 +99,7 @@ async function walk(site: PageOnSite, profile: Profile, painted: string): Promis
   const interview = new InterviewPage(site);
   // Each label as its card draws it: the first words on the card, glossed
   // (#156), with any route it names said in full (#159).
-  const byLabel = new Map(ds.fields.map((f) => [glossed(fillRouteSlots(f.label, ds), new Set()), f.id]));
+  const byLabel = new Map(SHIPPED_DATASET.fields.map((f) => [glossed(fillRouteSlots(f.label, SHIPPED_DATASET), new Set()), f.id]));
   const asked: string[] = [];
   for (let i = 0; i < 24; i++) {
     const { screen, question } = await interview.readScreen();
@@ -132,7 +133,7 @@ describe.skipIf(skipped !== null)("s25 — in the browser", () => {
       }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
         { resumed: string; first: string; asked: string[]; painted: typeof PAINTED_AS_COMPOSED };
       expect(seen.resumed).toContain(resumedLine(Object.keys(SEEDED).length));
-      expect(seen.first).toBe(ds.fields.find((f) => f.id === FIVE)!.label);
+      expect(seen.first).toBe(SHIPPED_DATASET.fields.find((f) => f.id === FIVE)!.label);
       expect(seen.asked.slice(0, 2)).toEqual([FIVE, SEVEN]);
       // Where the experienced worker stands, its quote and the Opportunity
       // Card's tally are the verdict's ("s25 — the walked results, from the
@@ -154,7 +155,7 @@ describe.skipIf(skipped !== null)("s25 — in the browser", () => {
     }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
       { resumed: string; first: string; rows: string };
     expect(seen.resumed).toContain(resumedLine(Object.keys(SEEDED).length));
-    expect(seen.first).toBe(ds.fields.find((f) => f.id === FIVE)!.label);
+    expect(seen.first).toBe(SHIPPED_DATASET.fields.find((f) => f.id === FIVE)!.label);
     expect(seen.rows.split(",")).toEqual(Object.keys(SEEDED));
   }, 120_000);
 });

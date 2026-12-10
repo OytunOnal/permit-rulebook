@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { routeStatements, type Dataset, type Profile, type Route } from "permit-rulebook-data";
+import { routeStatements, type Profile, type Route } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { routeOf } from "./route-of.js";
 import { drawnRouteOn, verdictFor, withoutGlosses } from "./verdict-cards.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 // The route whose caveat the IND writes about Turkish passports alone.
 const ORIENTATION_YEAR = "nl-orientation-year";
@@ -13,7 +11,7 @@ const ORIENTATION_YEAR = "nl-orientation-year";
 /** The orientation year's caveat about Turkish passports, as the dataset
  * writes it. */
 const turkishCaveat = (): string =>
-  routeStatements(routeOf(ds, ORIENTATION_YEAR))
+  routeStatements(routeOf(SHIPPED_DATASET, ORIENTATION_YEAR))
     .find((s) => s.id === "turkish-citizens-differ")!.text;
 
 /** A graduate of a Dutch university looking for work in the Netherlands,
@@ -48,7 +46,7 @@ describe("the orientation year's caveat about Turkish passports", () => {
   });
 
   it("is on the orientation-year route page", () => {
-    const pages = routePages(ds).filter((p) => (p.json.route as Route).id === ORIENTATION_YEAR);
+    const pages = routePages(SHIPPED_DATASET).filter((p) => (p.json.route as Route).id === ORIENTATION_YEAR);
     expect(pages.length).toBe(1);
     expect(withoutGlosses(pages[0]!.html)).toContain(turkishCaveat());
   });

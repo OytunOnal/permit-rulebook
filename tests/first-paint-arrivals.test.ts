@@ -1,6 +1,4 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { replayRecord } from "../src/lib/arrival.js";
@@ -11,6 +9,7 @@ import {
   ARRIVALS, HELD_MODULE, LANDS_ON, VIEWPORTS, detail, readAtFirstPaint, readMeasured, skipped,
   type AtFirstPaint, type Measured,
 } from "./first-paint-measure.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The first paint, measured the way the field measures it.
@@ -48,9 +47,6 @@ import {
  * the frame — the header, the tagline and the line under the eyebrow — and
  * the page appears where it stays.
  */
-// The dataset as the interview reads it, to replay a seeded record the way the module does.
-const DATASET = rawDataset as unknown as Dataset;
-
 /** One of the screens the page is measured at. */
 type Screen = (typeof VIEWPORTS)[number];
 /** One of the ways a reader arrives. */
@@ -153,7 +149,7 @@ function expectResumedLineExactlyOnResume(screen: Screen, arrival: Arrival): voi
   // page, not on an arrival that narrates itself.
   const measured = measuredAt(screen, arrival);
   const kept = arrival.record
-    ? replayRecord(DATASET, arrival.record.answers, [...arrival.record.history])
+    ? replayRecord(SHIPPED_DATASET, arrival.record.answers, [...arrival.record.history])
     : { answers: {}, order: [] };
   const resumes = (arrival.shape === "record" || arrival.shape === "verdict") && kept.order.length > 0;
   expect(measured.resumed, `the resumed line is ${measured.resumed ? "there" : "missing"}`).toBe(resumes);

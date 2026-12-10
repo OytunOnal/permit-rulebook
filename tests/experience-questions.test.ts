@@ -12,8 +12,9 @@ import { resumedLine } from "../src/lib/copy/interview.js";
 import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { FIVE, JOB_OFFER, SEVEN, textOf, withExperience } from "./s25-experience.js";
 import { resultOf } from "./route-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
@@ -37,10 +38,10 @@ const tallyFor = (profile: Profile): string =>
 /** The titles of the steps the verdict for these answers offers. */
 const stepTitles = (data: Dataset, answers: Profile): string[] => stepsIn(verdictOn(data, answers)).map((s) => s.title);
 /** The short label the dataset gives this field. */
-const shortLabelOfField = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
+const shortLabelOfField = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.short_label!;
 /** The label the dataset gives this answer to this field. */
 const optionLabelOf = (field: string, value: string): string =>
-  fieldOptions(ds, field).find((o) => o.value === value)!.label;
+  fieldOptions(SHIPPED_DATASET, field).find((o) => o.value === value)!.label;
 
 describe("no literal of the old ladder survives in the site", () => {
   const files: string[] = [];
@@ -65,19 +66,19 @@ describe("no literal of the old ladder survives in the site", () => {
   });
 
   it("the dataset itself carries the two fields and not the old one", () => {
-    expect(ds.fields.map((f) => f.id)).not.toContain("experience");
-    expect(fieldOptions(ds, FIVE).map((o) => o.value)).toEqual(["lt2", "2plus"]);
-    expect(fieldOptions(ds, SEVEN).map((o) => o.value)).toEqual(["lt3", "3to5", "5plus"]);
+    expect(SHIPPED_DATASET.fields.map((f) => f.id)).not.toContain("experience");
+    expect(fieldOptions(SHIPPED_DATASET, FIVE).map((o) => o.value)).toEqual(["lt2", "2plus"]);
+    expect(fieldOptions(SHIPPED_DATASET, SEVEN).map((o) => o.value)).toEqual(["lt3", "3to5", "5plus"]);
   });
 });
 
 /** Checks each experience question's card draws its label and its options as the dataset wrote them. */
 function expectEachCardDrawsTheDatasetsLabelAndOptions(): void {
   for (const field of [FIVE, SEVEN]) {
-    const def = ds.fields.find((f) => f.id === field)!;
-    const question = deriveQuestions(ds).find((q) => q.field === field)!;
+    const def = SHIPPED_DATASET.fields.find((f) => f.id === field)!;
+    const question = deriveQuestions(SHIPPED_DATASET).find((q) => q.field === field)!;
     const html = questionCardHtml({
-      dataset: ds, question, answers: {}, asked: [], editing: null, total: 10,
+      dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     });
     expect(html).toContain(`<h2 class="qlabel">${def.label}</h2>`);
     const buttons = [...html.matchAll(/<button class="opt" data-value="([^"]+)"[^>]*><span class="opt-label">([^<]+)</g)]
@@ -88,7 +89,7 @@ function expectEachCardDrawsTheDatasetsLabelAndOptions(): void {
 
 describe("the two questions are asked from the dataset, in order, after recognition", () => {
   it("derive right after recognition_de, five years then seven", () => {
-    const order = deriveQuestions(ds).map((q) => q.field);
+    const order = deriveQuestions(SHIPPED_DATASET).map((q) => q.field);
     const at = order.indexOf("recognition_de");
     expect(at).toBeGreaterThan(-1);
     expect(order.slice(at, at + 3)).toEqual(["recognition_de", FIVE, SEVEN]);
@@ -102,8 +103,8 @@ describe("the two questions are asked from the dataset, in order, after recognit
     // the reader has answered it too.
     const asked = ["destination", "situation", "qualification", "citizenship", "recognition_de", "occupation_it"];
     const partial: Profile = Object.fromEntries(asked.map((f) => [f, JOB_OFFER[f]!]));
-    expect(remainingQuestions(ds, partial)[0]!.field).toBe(FIVE);
-    expect(remainingQuestions(ds, { ...partial, [FIVE]: "2plus" })[0]!.field).toBe(SEVEN);
+    expect(remainingQuestions(SHIPPED_DATASET, partial)[0]!.field).toBe(FIVE);
+    expect(remainingQuestions(SHIPPED_DATASET, { ...partial, [FIVE]: "2plus" })[0]!.field).toBe(SEVEN);
   });
 
   it("each renders its label and its options as the dataset wrote them", () => {
@@ -112,7 +113,7 @@ describe("the two questions are asked from the dataset, in order, after recognit
 
   it("the declared rows carry the short labels and the chosen labels", () => {
     const answers = withExperience("2plus", "3to5");
-    const html = declarationHtml(ds, { answers, asked: [FIVE, SEVEN], currentField: null });
+    const html = declarationHtml(SHIPPED_DATASET, { answers, asked: [FIVE, SEVEN], currentField: null });
     expect(textOf(html)).toContain(`${shortLabelOfField(FIVE)} ${optionLabelOf(FIVE, "2plus")}`);
     expect(textOf(html)).toContain(`${shortLabelOfField(SEVEN)} ${optionLabelOf(SEVEN, "3to5")}`);
   });
@@ -129,21 +130,21 @@ function expectTheOldLaddersStillFold(explorer: Profile): void {
   // form's reading is held by the case below.
   // The fields the fold knew before still read the same: the German rungs
   // fold into one step, and the two recognition answers stay two.
-  const raw = unlocks(ds, explorer);
-  const steps = stepTitles(ds, explorer);
+  const raw = unlocks(SHIPPED_DATASET, explorer);
+  const steps = stepTitles(SHIPPED_DATASET, explorer);
   const german = raw.filter((u) => u.field === "german");
   expect(german.length).toBeGreaterThan(1);
-  expect(steps).toContain(orAbove(unlockTitleOf(ds, german[0]!, explorer)));
+  expect(steps).toContain(orAbove(unlockTitleOf(SHIPPED_DATASET, german[0]!, explorer)));
   const recognition = raw.filter((u) => u.field === "recognition_de");
   expect(recognition).toHaveLength(2);
-  for (const u of recognition) expect(steps).toContain(unlockTitleOf(ds, u, explorer));
+  for (const u of recognition) expect(steps).toContain(unlockTitleOf(SHIPPED_DATASET, u, explorer));
 }
 
 /** A one-route dataset whose points item, in the rows form, pays field x's
  * bottom rung more than its top: a descending table. */
 function descendingRowsDataset(): Dataset {
   // A page on a host the product lists: the card links its route's page.
-  const page = ds.countries[0]!.routes[0]!.info_url;
+  const page = SHIPPED_DATASET.countries[0]!.routes[0]!.info_url;
   return {
     schema_version: "0.8.1", dataset_version: "2026.01.01", notices: [], contradictions: [],
     fields: [{
@@ -197,12 +198,12 @@ function expectDescendingRowsBreakTheLadder(): void {
 function expectEachOpeningRungKeepsItsStep(spain: Profile): void {
   // Spain, no qualification: three years opens the highly-qualified permit;
   // five opens the Blue Card as well — two steps, neither titled "or above".
-  const raw = unlocks(ds, spain);
+  const raw = unlocks(SHIPPED_DATASET, spain);
   expect(raw.filter((u) => u.field === SEVEN).map((u) => u.option.value)).toEqual(["3to5", "5plus"]);
-  const titles = stepTitles(ds, spain);
+  const titles = stepTitles(SHIPPED_DATASET, spain);
   for (const u of raw.filter((x) => x.field === SEVEN)) {
-    expect(titles).toContain(unlockTitleOf(ds, u, spain));
-    expect(titles).not.toContain(orAbove(unlockTitleOf(ds, u, spain)));
+    expect(titles).toContain(unlockTitleOf(SHIPPED_DATASET, u, spain));
+    expect(titles).not.toContain(orAbove(unlockTitleOf(SHIPPED_DATASET, u, spain)));
   }
 }
 
@@ -237,7 +238,7 @@ describe("the ladder fold reads a two-field points item through its rows", () =>
 describe("the Opportunity Card's tally names the winning row's field", () => {
   it("2 years or more / 3 to under 5: experienced worker met, +2 for the five-year row", () => {
     const profile = withExperience("2plus", "3to5");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
+    expect(resultOf(SHIPPED_DATASET, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(5, 6));
     expect(line).toContain(`${shortLabelOfField(FIVE)} +2`);
@@ -246,7 +247,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
 
   it("under 2 years / 3 to under 5: experienced worker not yet, no experience in the tally", () => {
     const profile = withExperience("lt2", "3to5");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("hold");
+    expect(resultOf(SHIPPED_DATASET, profile, "de-experienced-worker").status).toBe("hold");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(3, 6));
     expect(line).not.toContain(shortLabelOfField(FIVE));
@@ -255,7 +256,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
 
   it("2 years or more / 5 years or more: +3 for the seven-year row, never 2 + 3", () => {
     const profile = withExperience("2plus", "5plus");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
+    expect(resultOf(SHIPPED_DATASET, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
     expect(line).toContain(pointsOfNeeded(6, 6));
     expect(line).toContain(`${shortLabelOfField(SEVEN)} +3`);
@@ -268,7 +269,7 @@ describe("a record from before this slice loses its experience answers", () => {
     destination: "de", situation: "offer", qualification: "vocational", citizenship: "TR",
     recognition_de: "not_assessed", experience: "y3in7", experience_7y: "yes",
   };
-  const known = deriveQuestions(ds);
+  const known = deriveQuestions(SHIPPED_DATASET);
 
   it("the retired field is dropped, and so is the retired answer on the field that stayed", () => {
     const kept = restore(serialize(old, Object.keys(old)), known);
@@ -280,15 +281,15 @@ describe("a record from before this slice loses its experience answers", () => {
 
   it("the interview asks the two questions again, and the resumed line counts the kept answers", () => {
     const kept = restore(serialize(old, Object.keys(old)), known);
-    const replayed = replayRecord(ds, kept.answers, kept.history);
+    const replayed = replayRecord(SHIPPED_DATASET, kept.answers, kept.history);
     expect(replayed.order).toHaveLength(5);
     expect(resumedLine(replayed.order.length)).toBe(resumedLine(5));
     // Both are asked again. Germany asks `occupation_it` before them since the
     // shortage Blue Card's IT path reads it (#134): once it is answered, the
     // five-year question is next.
-    const ahead = remainingQuestions(ds, replayed.answers).map((q) => q.field);
+    const ahead = remainingQuestions(SHIPPED_DATASET, replayed.answers).map((q) => q.field);
     expect(ahead).toContain(FIVE);
     expect(ahead).toContain(SEVEN);
-    expect(remainingQuestions(ds, { ...replayed.answers, occupation_it: JOB_OFFER.occupation_it! })[0]!.field).toBe(FIVE);
+    expect(remainingQuestions(SHIPPED_DATASET, { ...replayed.answers, occupation_it: JOB_OFFER.occupation_it! })[0]!.field).toBe(FIVE);
   });
 });

@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { runInNewContext } from "node:vm";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { COVERS, FIRST_PAINT_SCRIPT, takeCoversOff } from "../src/lib/first-paint.js";
 import { RECORD_MAX_LENGTH, serialize } from "../src/lib/record.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The first paint: the page as the build wrote it must already be the reader's
  * page, so who the reader is — fresh, returning, arriving by a link, owed a
  * verdict — is decided in <head> before anything is painted (s10, s22).
  */
-// The dataset the page is built from, whose names the head script must never carry.
-const DATASET = rawDataset as unknown as Dataset;
-
 interface Reader { search?: string; stored?: string | null; throws?: boolean; narrow?: boolean }
 /** What the head script writes on `<html>` for this reader. */
 const written = (o: Reader): Record<string, string> => {
@@ -112,9 +108,9 @@ function expectAnsweredSeedForRecordsAndLinks(): void {
 function expectNoDatasetNameInTheScript(): void {
   // It is inlined into the page, where nothing checks a name against the
   // dataset: the only words it knows are the four readers and the key.
-  for (const c of DATASET.countries)
+  for (const c of SHIPPED_DATASET.countries)
     expect(FIRST_PAINT_SCRIPT, c.code).not.toMatch(new RegExp(`\\b${c.code}\\b`, "i"));
-  for (const c of DATASET.countries)
+  for (const c of SHIPPED_DATASET.countries)
     for (const r of c.routes) expect(FIRST_PAINT_SCRIPT, r.id).not.toContain(r.id);
 }
 

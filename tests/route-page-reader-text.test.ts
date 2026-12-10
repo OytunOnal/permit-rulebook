@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/copy/route-page.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion, type Dataset,
+  criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { audienceSentence } from "../src/lib/route-lines.js";
@@ -11,6 +10,7 @@ import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { stringPagesSheet, styleIn } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -18,8 +18,7 @@ import { textOf } from "./text-of.js";
  * in the reader's words.
  */
 
-const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(SHIPPED_DATASET);
 
 /**
  * The pages for routes the product states and does not score. They are route
@@ -27,7 +26,7 @@ const pages = routePages(ds);
  * results-shaped furniture they deliberately lack (s9).
  */
 const unscoredPaths = new Set(
-  routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path),
+  routeAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path),
 );
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
@@ -69,8 +68,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // The two uses the tokens define for every screen, and nothing else. The
     // first mock framed a badge in --color-met and the critique called it a
     // verdict delivered without a verdict word (B3).
-    const met = [...stringPagesSheet(ds).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    const near = [...stringPagesSheet(ds).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
+    const met = [...stringPagesSheet(SHIPPED_DATASET).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
+    const near = [...stringPagesSheet(SHIPPED_DATASET).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
     // One declaration each, in the token block's own definitions plus the one
     // place the page uses it.
     // Four uses now, and every one of them is a read date: the quote's own
@@ -84,11 +83,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // And they belong to the read-date emphasis and the hero accent — the
     // accent shared by the H1's em and, on a route page, the tagline line
     // under the H1 (s27): one declaration, two selectors.
-    expect(stringPagesSheet(ds)).toContain(".src b { color: var(--color-met);");
-    expect(stringPagesSheet(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
+    expect(stringPagesSheet(SHIPPED_DATASET)).toContain(".src b { color: var(--color-met);");
+    expect(stringPagesSheet(SHIPPED_DATASET)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {
-      const uses = [...stringPagesSheet(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
+      const uses = [...stringPagesSheet(SHIPPED_DATASET).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
       expect(uses.length, token).toBe(0);
     }
     // Nor are their hex values, anywhere in a page.
@@ -108,7 +107,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every page states its scope in plain words, ink on card", () => {
     for (const page of pages) {
       const text = textOf(page.html);
-      const route = routeAddresses(ds).find((a) => a.path === page.path)!.route;
+      const route = routeAddresses(SHIPPED_DATASET).find((a) => a.path === page.path)!.route;
       // The reader's words, counted for this route, in the form for a page
       // with no answers (#151).
       expect(text, page.path).toContain(scopeLine(route, { reader: "not-answered" }));
@@ -122,8 +121,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   });
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address);
       const ctas = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
@@ -135,8 +134,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address);
       const text = textOf(page.html);
       const audience = audienceSentence(address.country);
       expect(text, page.path).toContain(audience);
@@ -177,15 +176,15 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       thresholdsUnder(c).length > 0 || ("field" in c && c.field === "citizenship");
     let figures = 0;
     const unlisted: string[] = [];
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
-        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));
+        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(SHIPPED_DATASET, field)));
         figures += 1;
       }
       for (const unlistedCriterion of address.route.criteria.filter(isUnlisted)) {
-        const phrase = criterionPhrase(ds, unlistedCriterion).toLowerCase();
+        const phrase = criterionPhrase(SHIPPED_DATASET, unlistedCriterion).toLowerCase();
         expect(page.description.toLowerCase(), `${page.path}: "${phrase}"`).not.toContain(phrase);
         unlisted.push(`${page.path} ${unlistedCriterion.op}`);
       }
@@ -329,7 +328,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const { path, field } of pathQuestions) {
       const page = pages.find((p) => p.path === path);
       expect(page, `no page at ${path}`).toBeDefined();
-      const listed = `<li>${escapeHtml(ds.fields.find((f) => f.id === field)!.label)}</li>`;
+      const listed = `<li>${escapeHtml(SHIPPED_DATASET.fields.find((f) => f.id === field)!.label)}</li>`;
       const asking = [...page!.html.matchAll(/<article class="rule">([\s\S]*?)<\/article>/g)]
         .map((m) => m[1])
         .filter((card) => (/<div class="asks">([\s\S]*?)<\/div>/.exec(card)?.[1] ?? "").includes(listed));

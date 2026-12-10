@@ -1,4 +1,3 @@
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, type Dataset, type Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
@@ -7,8 +6,7 @@ import {
   verdictHtml, verdictOf, type CountrySection, type HeadlineLayout, type RouteStanding, type StepCard, type Tally,
   type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The verdict a reader with these answers is shown on a dataset — the shipped
@@ -23,13 +21,13 @@ export const verdictOn = (data: Dataset, answers: Profile, cameFrom: string | nu
 export const quoteEndingOn = (amount: string): string => `${amount}</q>`;
 
 /** The verdict on the shipped dataset, with no route page behind it. */
-export const verdictFor = (answers: Profile): Verdict => verdictOn(ds, answers);
+export const verdictFor = (answers: Profile): Verdict => verdictOn(SHIPPED_DATASET, answers);
 
 /** The words a sentence names an answer by, from the shipped dataset: the
  * option's short phrase, or its label where it has none; an answer the
  * question does not offer fails the case. */
 export function answerWordsOf(field: string, value: string): string {
-  const option = fieldOptions(ds, field).find((o) => o.value === value);
+  const option = fieldOptions(SHIPPED_DATASET, field).find((o) => o.value === value);
   if (!option) throw new Error(`${field} offers no answer ${value}`);
   return option.short ?? option.label;
 }
@@ -115,14 +113,14 @@ export const hintsIn = (verdict: Verdict): string =>
 
 /** A country's name, by its code; a code the shipped dataset lacks fails the case. */
 export function countryNamed(code: string): string {
-  const country = ds.countries.find((c) => c.code === code);
+  const country = SHIPPED_DATASET.countries.find((c) => c.code === code);
   if (!country) throw new Error(`no country ${code} in the dataset`);
   return country.name;
 }
 
 /** A country's code, by its name; a name the shipped dataset lacks fails the case. */
 export function codeOfCountry(name: string): string {
-  const country = ds.countries.find((c) => c.name === name);
+  const country = SHIPPED_DATASET.countries.find((c) => c.name === name);
   if (!country) throw new Error(`no country named ${name} in the dataset`);
   return country.code;
 }

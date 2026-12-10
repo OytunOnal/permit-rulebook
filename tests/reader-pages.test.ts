@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { phraseOf, phraseAtStartOf, countryVocabulary, type Dataset, type Notice } from "permit-rulebook-data";
+import { phraseOf, phraseAtStartOf, countryVocabulary, type Notice } from "permit-rulebook-data";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
@@ -16,6 +15,7 @@ import {
 import { printedLinkScript, type PrintedLink } from "./printed-address.js";
 import { distanceBetween, inksOnGroundAt, inksOnGroundIn, type InkOnGround } from "./screenshot-ink.js";
 import { widenedFailuresOf, widenedScreens } from "./widened-screen.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A country's name opens a sentence with a capital (#152; #151, ruling 6).
@@ -25,8 +25,6 @@ import { widenedFailuresOf, widenedScreens } from "./widened-screen.js";
  * "The Netherlands"). No heading and no sentence on any page the reader meets
  * may open with the first.
  */
-
-const ds = rawDataset as unknown as Dataset;
 
 // The phrases no heading or sentence may open with: the in-sentence form of each name that changes at a sentence's start.
 const LOWER_OPENINGS =countryVocabulary.countries
@@ -72,17 +70,17 @@ describe("the walk's own precondition", () => {
   });
 
   it("names each Notice no screen draws, so the phone case's precondition can fail", () => {
-    const ids = (ds.notices ?? []).map((n) => n.id);
+    const ids = (SHIPPED_DATASET.notices ?? []).map((n) => n.id);
     expect(ids.length).toBeGreaterThan(1);
     expect(noticesDrawnOnNone([])).toEqual(ids);
     const first = {
-      where: "a screen", html: "", noticeHeadings: [ds.notices![0]!.title], footLinks: [], authorityLinks: [], learnLinks: [], failure: null,
+      where: "a screen", html: "", noticeHeadings: [SHIPPED_DATASET.notices![0]!.title], footLinks: [], authorityLinks: [], learnLinks: [], failure: null,
     };
     expect(noticesDrawnOnNone([first])).toEqual(ids.slice(1));
   });
 
   it("walks every interview a reader can give, for every destination answer", () => {
-    expect(new Set(walks().map((w) => w.answers["destination"])).size).toBe(ds.countries.length + 1);
+    expect(new Set(walks().map((w) => w.answers["destination"])).size).toBe(SHIPPED_DATASET.countries.length + 1);
   });
 });
 
@@ -94,8 +92,8 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
     const where = new Set(builtPages().map((p) => p.where));
     const expected = [
       "/index.html", "/data/index.html",
-      ...countryAddresses(ds).map((a) => `${a.path}/index.html`),
-      ...routeAddresses(ds).map((a) => `${a.path}/index.html`),
+      ...countryAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
+      ...routeAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
     ];
     for (const path of expected) expect(where, path).toContain(path);
   });
@@ -144,7 +142,7 @@ const ALGERIAN_PASSPORT = "DZ";
 /** The Notice that names `passport`, read from the dataset so its title and
  * label stay the data's. Throws where none does. */
 function noticeNaming(passport: string): Notice {
-  const notice = (ds.notices ?? []).find((n) => n.when.value === passport);
+  const notice = (SHIPPED_DATASET.notices ?? []).find((n) => n.when.value === passport);
   if (!notice) throw new Error(`precondition: a Notice names the passport ${passport}`);
   return notice;
 }
@@ -322,7 +320,7 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
 
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("draws a route page's link to its authority's route page in a card's door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
+    const routePage = routeAddresses(SHIPPED_DATASET)[0]!.path;
     const seen = await inksInEachScheme(async (site) => {
       await openWithRecord(site, routePage, null);
       const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
@@ -334,7 +332,7 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
 
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("prints a link to an authority's route page with its address after its words, once, on a full result card and on a route page", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
+    const routePage = routeAddresses(SHIPPED_DATASET)[0]!.path;
     const read = await withSite(async (site) => {
       await site.page.emulatePrint();
       await openOnAFullCard(site, CARD_AUTHORITY_LINK);

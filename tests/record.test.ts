@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset } from "permit-rulebook-data";
+import { deriveQuestions } from "permit-rulebook-data";
 import { RECORD_MAX_LENGTH, RECORD_VERSION,
   clearRecord, loadRecord, restore, saveRecord, serialize, LEGACY_STORAGE_KEY, STORAGE_KEY,
   type RecordStore,
 } from "../src/lib/record.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const dataset = rawDataset as unknown as Dataset;
-const known = deriveQuestions(dataset);
+const known = deriveQuestions(SHIPPED_DATASET);
 
 /** Checks a record longer than the page ever writes restores as no record at all. */
 function expectOverlongRecordIsNone() {

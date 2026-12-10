@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
@@ -176,7 +175,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(flowed(data, "README.md")).toContain("Permit Rulebook");
   expect(flowed(data, "README.md")).toContain("Every route, quoted and dated.");
   // The route pages, which the suite renders without a build.
-  const page = routePages(dataset as unknown as Dataset)[0];
+  const page = routePages(SHIPPED_DATASET)[0];
   expect(page.title).toContain(PRODUCT_NAME);
   expect(page.html).not.toMatch(WORKING_NAME);
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");

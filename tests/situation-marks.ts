@@ -1,14 +1,12 @@
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { SITUATION_FIELD, remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { SITUATION_FIELD, remainingQuestions, type Profile } from "permit-rulebook-data";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The situation question's marks and the written state they lead to, as the
  * s19 cases and the mark's markup guard read them (ruling 22 on #312).
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** The written state as a reader meets it: the headline, the subline as
  * text, and the words of the subline that are its door, with where it goes. */
@@ -30,12 +28,12 @@ export function unscoredOf(answers: Profile): WrittenState | undefined {
   return { headline: m.announced, subline: m.subline, ...(door ? { door: { text: door[2]!, href: door[1]! } } : {}) };
 }
 
-const situationQuestion = () => remainingQuestions(ds, { destination: "fr" }).find((q) => q.field === SITUATION_FIELD)!;
+const situationQuestion = () => remainingQuestions(SHIPPED_DATASET, { destination: "fr" }).find((q) => q.field === SITUATION_FIELD)!;
 
 /** The situation screen, drawn by the one renderer, for a reader who declared this destination. */
 export const situationScreen = (destination: string): string =>
   questionCardHtml({
-    dataset: ds, question: situationQuestion(), answers: { destination }, asked: ["destination"],
+    dataset: SHIPPED_DATASET, question: situationQuestion(), answers: { destination }, asked: ["destination"],
     editing: null, total: 12,
   });
 

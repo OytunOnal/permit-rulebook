@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { countryPages } from "../src/lib/country-page.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
@@ -15,7 +14,7 @@ import { interviewPage } from "../src/lib/interview-page.js";
 import { frameAlone, headerIn } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
-import type { Dataset } from "permit-rulebook-data";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The Orientation lens (RUBRIC 1.3), which the site map's own birth demanded.
@@ -28,7 +27,6 @@ import type { Dataset } from "permit-rulebook-data";
  * ships the identical header markup.
  */
 
-const ds = dataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
@@ -57,7 +55,7 @@ describe("one header, every page", () => {
 
   it("every page carries the header, and it is the same markup on all of them", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-    const reference = unmarked(headerIn(frameAlone(ds)));
+    const reference = unmarked(headerIn(frameAlone(SHIPPED_DATASET)));
     for (const page of pages) {
       const header = headerOf(page.html);
       expect(header, `${page.where} has no site header`).not.toBe("");
@@ -68,17 +66,17 @@ describe("one header, every page", () => {
   it("the country a page belongs to is the one marked, and only that one", expectOnlyItsOwnCountryMarked);
 
   it("the interview and the data page mark their own word, and the 404 and the old data address nothing", () => {
-    expect(headerOf(dataPage(ds).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
-    for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
+    expect(headerOf(dataPage(SHIPPED_DATASET).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
+    for (const html of [statusAlias(SHIPPED_DATASET).html, notFoundPage(SHIPPED_DATASET).html])
       expect(headerOf(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
-    const home = interviewPage(ds, PINNED_WATCH_STATE).body;
+    const home = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
     expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
       .toEqual([`${url("/")} page`]);
   });
 
   it("from every page, the other three countries, the checker and the data page are one link away", () => {
-    const wanted = [...countryLinks(ds).map((l) => url(l.path)), url("/"), url(DATA_PATH)];
+    const wanted = [...countryLinks(SHIPPED_DATASET).map((l) => url(l.path)), url("/"), url(DATA_PATH)];
     for (const page of pages) {
       const hrefs = new Set([...page.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!));
       for (const want of wanted)
@@ -89,20 +87,20 @@ describe("one header, every page", () => {
 
 /** Checks a country page marks its own country as the page, and a route page its country as where it sits. */
 function expectOnlyItsOwnCountryMarked() {
-  for (const page of countryPages(ds)) {
+  for (const page of countryPages(SHIPPED_DATASET)) {
     const header = headerOf(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     expect(marks, page.path).toEqual(["page"]);
     const link = new RegExp(`href="${url(page.path)}" aria-current="page"`);
     expect(header, `${page.path} marks a country that is not its own`).toMatch(link);
   }
-  for (const page of routePages(ds)) {
+  for (const page of routePages(SHIPPED_DATASET)) {
     const header = headerOf(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
     expect(marks, page.path).toEqual(["true"]);
     const segment = page.path.split("/")[1];
-    const country = countryLinks(ds).find((l) => l.path === `/${segment}`);
+    const country = countryLinks(SHIPPED_DATASET).find((l) => l.path === `/${segment}`);
     expect(country, `${page.path} sits under no country`).toBeDefined();
     expect(header, page.path).toContain(`href="${url(country!.path)}" aria-current="true"`);
   }
@@ -123,7 +121,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
     const page = pages.find((p) => url(p.where) === href);
     if (page) for (const next of hrefsOf(page.html)) second.add(next);
   }
-  for (const route of routePages(ds))
+  for (const route of routePages(SHIPPED_DATASET))
     expect(second.has(url(route.path)), `${route.path} is more than two clicks from the interview`).toBe(true);
 }
 
@@ -136,23 +134,23 @@ describe("everything is reachable, and not only from a footer", () => {
     // Every country page, the data page and the feedback page are in the
     // header, which is above the fold on every screen: the footer is a second
     // way, never the only one.
-    const header = headerIn(frameAlone(ds));
-    for (const link of [...countryLinks(ds).map((l) => l.path), "/", DATA_PATH, FEEDBACK_PATH])
+    const header = headerIn(frameAlone(SHIPPED_DATASET));
+    for (const link of [...countryLinks(SHIPPED_DATASET).map((l) => l.path), "/", DATA_PATH, FEEDBACK_PATH])
       expect(header, `${link} is only reachable from a footer`).toContain(`href="${url(link)}"`);
   });
 
   it("the sitemap invites a crawler to the country pages and to the data page", () => {
-    const xml = sitemapXml(ds);
-    for (const link of countryLinks(ds)) expect(xml).toContain(`<loc>${absolute(link.path)}</loc>`);
+    const xml = sitemapXml(SHIPPED_DATASET);
+    for (const link of countryLinks(SHIPPED_DATASET)) expect(xml).toContain(`<loc>${absolute(link.path)}</loc>`);
     expect(xml).toContain(`<loc>${absolute(DATA_PATH)}</loc>`);
-    expect(indexedPaths(ds)).toContain(DATA_PATH);
+    expect(indexedPaths(SHIPPED_DATASET)).toContain(DATA_PATH);
     // And not to the error page, or to the data page's old address.
     expect(xml).not.toContain(`<loc>${absolute("/404")}</loc>`);
     expect(xml).not.toContain(`<loc>${absolute("/status")}</loc>`);
   });
 
   it("the old data address still answers, and says where the page went", () => {
-    const alias = statusAlias(ds);
+    const alias = statusAlias(SHIPPED_DATASET);
     expect(alias.path).toBe("/status");
     expect(alias.html).toContain(`content="0; url=${url(DATA_PATH)}"`);
     expect(alias.html).toContain(`href="${url(DATA_PATH)}"`);
@@ -173,7 +171,7 @@ describe("everything is reachable, and not only from a footer", () => {
  */
 describe("the translation policy is stated where the data answers for itself", () => {
   it("stands beside the counter sentence on the data page, in the product's own register", () => {
-    const html = dataPage(ds).html;
+    const html = dataPage(SHIPPED_DATASET).html;
     expect(html).toContain(TRANSLATION_POLICY);
     // Beside the counter sentence, not somewhere else on the page.
     const counter = html.indexOf(TRAFFIC_COUNTER_NOTE);
@@ -184,11 +182,11 @@ describe("the translation policy is stated where the data answers for itself", (
 
   it("passes the prose gate as ours: nothing on the page is in quotation marks without its source", () => {
     // What a reader sees: the stylesheet and the scripts are not prose.
-    const text = dataPage(ds).html
+    const text = dataPage(SHIPPED_DATASET).html
       .replace(/<style[^]*?<[/]style>/g, " ").replace(/<script[^]*?<[/]script>/g, " ")
       .replace(/<[^>]*>/g, " ").split(/\s+/).join(" ");
     const said = new Set<string>();
-    for (const country of ds.countries)
+    for (const country of SHIPPED_DATASET.countries)
       for (const route of country.routes)
         for (const p of routeProvenance(route)) said.add(p.value.quote.split(/\s+/).join(" "));
     for (const span of quotedSpans(text))

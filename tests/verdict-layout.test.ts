@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { unlockTitleOf, unlocks, type Dataset, type Profile } from "permit-rulebook-data";
+import { unlockTitleOf, unlocks, type Profile } from "permit-rulebook-data";
 import {
   moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, orAbove, upToTitle,
 } from "../src/lib/copy/verdict.js";
@@ -8,8 +7,7 @@ import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Today's layout, held as data at the verdict's entry (#314, seam 1 of #310):
@@ -32,9 +30,9 @@ const PERSONA_A_LOWEST: Profile = { ...PERSONA_A, salary_eur_year: "band_0" };
 /** The title the dataset gives the step for this answer, for these answers'
  * reader; an answer with no row, or rows titled apart, fails the case. */
 function stepTitleOf(answers: Profile, field: string, value: string): string {
-  const titles = new Set(unlocks(ds, answers)
+  const titles = new Set(unlocks(SHIPPED_DATASET, answers)
     .filter((u) => u.field === field && u.option.value === value)
-    .map((u) => unlockTitleOf(ds, u, answers)));
+    .map((u) => unlockTitleOf(SHIPPED_DATASET, u, answers)));
   if (titles.size !== 1) throw new Error(`${field}=${value} has ${titles.size} step titles for these answers`);
   return [...titles][0]!;
 }

@@ -1,12 +1,10 @@
 /**
  * What both halves of s25's suite (`experience-questions.test.ts`, `s25-walk.test.ts`)
- * read: the shipped dataset, the two experience field ids, the critique's
- * reader and a plain-text reading of drawn HTML.
+ * read: the two experience field ids, the critique's reader and a plain-text
+ * reading of drawn HTML.
  */
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { type Dataset, type Profile } from "permit-rulebook-data";
+import { type Profile } from "permit-rulebook-data";
 
-export const ds = rawDataset as unknown as Dataset;
 /** The text of this HTML, tags and non-breaking spaces read as single spaces. */
 export const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();

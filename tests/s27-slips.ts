@@ -1,15 +1,12 @@
 /**
  * What both halves of s27's suite (`s27.test.ts`, `five-slips-walk.test.ts`) read:
- * the shipped dataset, the 404's sentence as a key, a route page's masthead
- * as its markup carries it, and the two four-country readers the walks draw.
+ * the 404's sentence as a key, a route page's masthead as its markup carries
+ * it, and the two four-country readers the walks draw.
  */
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { glossSection } from "../src/lib/gloss.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-
-export const ds = dataset as unknown as Dataset;
 
 /** The masthead's own markup, from its opening tag to its close. */
 export const mastheadOf = (html: string): string => {

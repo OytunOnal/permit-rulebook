@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  deriveBands, evaluate, formatEURPer, gapCriterionOf, periodOf, shortLabelOf, unlockProfile, unlocks, type Dataset,
+  deriveBands, evaluate, formatEURPer, gapCriterionOf, periodOf, shortLabelOf, unlockProfile, unlocks,
   type Profile, type RouteResult,
 } from "permit-rulebook-data";
 import {
@@ -11,6 +10,7 @@ import {
 import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
 import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A gap is said one way and drawn on every rail (#174; rulings 2, 3 and 11 on
@@ -22,8 +22,6 @@ import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdict
  * line instead. And every rail draws the reader's band: a bar where it has
  * two edges, a point at the rail's edge where it is open at one end.
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** The critique's hostile walk: a Nigerian passport, Germany, a job offer, no
  * completed qualification, IT, two years in the last five. One route stands
@@ -50,17 +48,17 @@ const POINTS_SHORT: Profile = {
 };
 
 const SALARY = "salary_eur_year";
-const bands = deriveBands(ds, SALARY);
+const bands = deriveBands(SHIPPED_DATASET, SALARY);
 const lowest = bands.find((b) => b.min === undefined)!;
 const highest = bands.find((b) => b.max === undefined)!;
-const period = ds.fields.find((f) => f.id === SALARY)!.period;
+const period = SHIPPED_DATASET.fields.find((f) => f.id === SALARY)!.period;
 
 /** The route within reach on a reader's answers, and the threshold it was measured against. */
 function nearOn(answers: Profile) {
-  const near = evaluate(ds, answers).filter((r) => r.status === "near" && r.gap_max !== undefined);
+  const near = evaluate(SHIPPED_DATASET, answers).filter((r) => r.status === "near" && r.gap_max !== undefined);
   expect(near.length, "precondition: one route within reach on a money gap").toBe(1);
   const r = near[0]!;
-  return { route: r.route.id, threshold: gapCriterionOf(ds, r, answers)!.threshold.amount };
+  return { route: r.route.id, threshold: gapCriterionOf(SHIPPED_DATASET, r, answers)!.threshold.amount };
 }
 
 /** The line the hostile walk's one route within reach asks. */
@@ -124,7 +122,7 @@ describe("a band open at the bottom names the line", () => {
     expect(standingOn(verdict, route).shortfall).toEqual({ kind: "open-below", field: SALARY, line: threshold, band: lowest });
     // The words: the card's note says it in the copy's.
     const note = blocksIn(drawnRouteOn(verdict, route), "gapnote");
-    const field = shortLabelOf(ds, SALARY).toLowerCase();
+    const field = shortLabelOf(SHIPPED_DATASET, SALARY).toLowerCase();
     const { lead, rest } = shortfallNote({ kind: "open-below", line, band: lowest.label }, field);
     expect(note).toContain(`<b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}`);
   });
@@ -208,7 +206,7 @@ describe("a step prints the gap it leaves the same way", () => {
   /** The routes the engine's steps bring within reach on a money gap, with the
    * answers as they would stand with each step taken. */
   const moneyReached = (answers: Profile) =>
-    unlocks(ds, answers).flatMap((u) => u.routes
+    unlocks(SHIPPED_DATASET, answers).flatMap((u) => u.routes
       .filter((r) => r.status === "near" && r.gap_max)
       .map((r) => ({ r, taken: unlockProfile(u, answers) })));
 
@@ -219,7 +217,7 @@ describe("a step prints the gap it leaves the same way", () => {
     expect(reached.length, "precondition: a step brings a route within reach on money").toBeGreaterThan(0);
     const printed = leftShortLinesIn(answers);
     for (const { r, taken } of reached) {
-      const measured = gapCriterionOf(ds, r, taken)!;
+      const measured = gapCriterionOf(SHIPPED_DATASET, r, taken)!;
       const exact = formatEURPer(measured.threshold.amount - band.min!, period);
       expect(printsAmong(printed, escapeHtml(exact)), r.route.id).toBe(true);
     }
@@ -232,7 +230,7 @@ describe("a step prints the gap it leaves the same way", () => {
     expect(reached.length, "precondition: a step brings a route within reach on money").toBeGreaterThan(0);
     const printed = leftShortLinesIn(answers);
     for (const { r, taken } of reached) {
-      const line = formatEURPer(gapCriterionOf(ds, r, taken)!.threshold.amount, period);
+      const line = formatEURPer(gapCriterionOf(SHIPPED_DATASET, r, taken)!.threshold.amount, period);
       expect(printsAmong(printed, escapeHtml(asksOrMore(line))), r.route.id).toBe(true);
     }
   });
@@ -240,7 +238,7 @@ describe("a step prints the gap it leaves the same way", () => {
 
 describe("a route within reach on points is said in points (#174)", () => {
   it("the headline says how many points away the route within reach is", () => {
-    const results = evaluate(ds, POINTS_SHORT);
+    const results = evaluate(SHIPPED_DATASET, POINTS_SHORT);
     const near = results.filter((r) => r.status === "near");
     expect(results.some((r) => r.status === "met"), "precondition: a route is open").toBe(true);
     expect(near.length, "precondition: one route within reach").toBe(1);
@@ -278,7 +276,7 @@ const READERS = (): Profile[] => [
 /** Each route a verdict on these answers draws, with its answers and the
  * engine's result for it. */
 function drawnResultsOn(answers: Profile): { answers: Profile; result: RouteResult }[] {
-  const results = new Map(evaluate(ds, answers).map((r) => [r.route.id, r]));
+  const results = new Map(evaluate(SHIPPED_DATASET, answers).map((r) => [r.route.id, r]));
   return everyDrawnRouteIn(verdictFor(answers)).map(({ route }) => {
     const result = results.get(route);
     if (!result) throw new Error(`the verdict draws ${route}, which the engine did not evaluate`);
@@ -306,8 +304,8 @@ interface MeasuredRoute {
 function measuredRoutesOn(answers: Profile): MeasuredRoute[] {
   const verdict = verdictFor(answers);
   return drawnResultsOn(answers).map(({ result }) => {
-    const criterion = gapCriterionOf(ds, result, answers);
-    const band = criterion && deriveBands(ds, criterion.field).find((b) => b.id === answers[criterion.field]);
+    const criterion = gapCriterionOf(SHIPPED_DATASET, result, answers);
+    const band = criterion && deriveBands(SHIPPED_DATASET, criterion.field).find((b) => b.id === answers[criterion.field]);
     return {
       route: result.route.id, measuredOn: standingOn(verdict, result.route.id).measuredOn,
       byTheEngine: criterion ? { criterion, band: band ?? null } : null,
@@ -341,7 +339,7 @@ describe("a route standing carries its money shortfall and what it is measured o
       (rail && measuredOn?.band ? [{ route, rail, criterion: measuredOn.criterion, band: measuredOn.band }] : []));
     expect(railed.length, "precondition: rails are drawn").toBeGreaterThan(1);
     for (const { route, rail, criterion, band } of railed) {
-      expect(rail, route).toContain(`<b>${escapeHtml(formatEURPer(criterion.threshold.amount, periodOf(ds, criterion.field)))}</b>`);
+      expect(rail, route).toContain(`<b>${escapeHtml(formatEURPer(criterion.threshold.amount, periodOf(SHIPPED_DATASET, criterion.field)))}</b>`);
       expect(rail, route).toContain(`<b>${escapeHtml(band.label)}</b>`);
     }
   });

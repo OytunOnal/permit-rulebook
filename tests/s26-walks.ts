@@ -1,13 +1,10 @@
 /**
  * What both halves of s26's suite (`named-country-headline.test.ts`, `s26-walk.test.ts`)
- * read: the shipped dataset, the four-country answers, and the critique's two
- * walks through question 3.
+ * read: the four-country answers, and the critique's two walks through
+ * question 3.
  */
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { DESTINATION_FIELD, SITUATION_FIELD, type Dataset, type Profile } from "permit-rulebook-data";
+import { DESTINATION_FIELD, SITUATION_FIELD, type Profile } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
-
-export const ds = dataset as unknown as Dataset;
 
 /** The four-country answers for a situation and the country the reader named at question 3. */
 export const fourCountry = (situation: string, country: string): Profile =>

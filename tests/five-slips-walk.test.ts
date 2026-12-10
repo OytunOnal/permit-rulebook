@@ -12,7 +12,8 @@ import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verd
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./s27-slips.js";
+import { OPENED, SENTENCE, WALKED_TO_FOUR, headerOf, nameOf } from "./s27-slips.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
@@ -107,12 +108,12 @@ const walkToFour = async (site: PageOnSite): Promise<void> => {
  */
 const ledgerRows = (): string => {
   const rows: string[] = [];
-  for (const field of ds.fields) {
+  for (const field of SHIPPED_DATASET.fields) {
     const values = [
-      ...fieldOptions(ds, field.id).map((o) => o.value),
-      ...(field.type === "money_band" ? deriveBands(ds, field.id).map((b) => b.id) : []),
+      ...fieldOptions(SHIPPED_DATASET, field.id).map((o) => o.value),
+      ...(field.type === "money_band" ? deriveBands(SHIPPED_DATASET, field.id).map((b) => b.id) : []),
     ];
-    for (const value of values) rows.push(declarationHtml(ds, { answers: { [field.id]: value }, asked: [field.id], currentField: null }));
+    for (const value of values) rows.push(declarationHtml(SHIPPED_DATASET, { answers: { [field.id]: value }, asked: [field.id], currentField: null }));
   }
   return rows.join("");
 };
@@ -188,7 +189,7 @@ function readDoor(): string {
 
 /** The route the critique quoted: a name that ends in a bracket. */
 const EXPERIENCED = (() => {
-  const germany = ds.countries.find((c) => c.code === "DE")!;
+  const germany = SHIPPED_DATASET.countries.find((c) => c.code === "DE")!;
   const route = germany.routes.find((r) => r.id === "de-experienced-worker")!;
   return { path: routePath(germany, route), name: nameOf(route) };
 })();
@@ -377,7 +378,7 @@ async function expectDoorDrawnAsADoor(name: string, screen: Screen): Promise<voi
 
 /** Checks every built route page: the H1 is the route's name with no full stop after it, and the tagline element follows. */
 function expectEveryBuiltRoutePageHeadedByItsName(): void {
-  const addresses = routeAddresses(ds);
+  const addresses = routeAddresses(SHIPPED_DATASET);
   expect(addresses.length).toBeGreaterThan(20);
   for (const address of addresses) {
     const built = join(dist, address.path, "index.html");

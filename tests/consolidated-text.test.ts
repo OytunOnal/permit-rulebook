@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   CONSOLIDATED_TEXT_HOSTS, deriveQuestions, isScored, routeStatements, scopeLine,
   type Dataset, type Profile, type Route,
@@ -16,8 +15,7 @@ import { builtPages } from "./reader-pages.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { routeOf } from "./route-of.js";
 import { blocksIn, drawnRouteOn, verdictFor, verdictOn } from "./verdict-cards.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #158 — a link to a consolidated text says so.
@@ -76,8 +74,8 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("every question card", () => {
   it("a learn link to a consolidated text carries that label, and not the authority's", () => {
-    const links = deriveQuestions(ds).flatMap((question) => linksIn(questionCardHtml({
-      dataset: ds, question, answers: {}, asked: [], editing: null, total: 10,
+    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(questionCardHtml({
+      dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     }), question.field));
     // The shortage question's learn link opens the statute at buzer.de.
     expect(checkedConsolidatedLinkCount(links), "no question card links to a consolidated text").toBeGreaterThan(0);
@@ -118,7 +116,7 @@ describe("a card's link to its route's Authority's route page names the site it 
     // Authority's route page does (#401, ruling 2), and never says "Official
     // page".
     const answers: Profile = { destination: "fr", citizenship: "DZ", situation: "ict", situation_country: "fr" };
-    const altered = structuredClone(ds);
+    const altered = structuredClone(SHIPPED_DATASET);
     const authorityRoutePageUrl = `https://${CONSOLIDATED_TEXT_HOSTS[0]}/21_AufenthG.htm`;
     routeOf(altered, "fr-ict").info_url = authorityRoutePageUrl;
     const html = drawnRouteOn(verdictOn(altered, answers), "fr-ict");
@@ -156,7 +154,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
 }
 
 describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
-  const pages = routeAddresses(ds).map((address) => ({ address, html: routePage(ds, address).html }));
+  const pages = routeAddresses(SHIPPED_DATASET).map((address) => ({ address, html: routePage(SHIPPED_DATASET, address).html }));
   const quotingConsolidated = pages.filter(({ html }) => linksIn(html, "").some((l) => consolidatedHostOf(l.href)));
 
   it("a route page that quotes a consolidated text says in its scope paragraph where its quotes come from without 'official'", () => {
@@ -179,7 +177,7 @@ describe("no word claims an official page over a consolidated text (#151's fix r
 
   it("a results card's caveats quoted from a consolidated text are headed without 'official'", () => {
     // A route the checker quotes but does not score is never a results card.
-    const routes = ds.countries.flatMap((c) => c.routes).filter((r) => isScored(r) && consolidatedCaveats(r).length > 0);
+    const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes).filter((r) => isScored(r) && consolidatedCaveats(r).length > 0);
     expect(routes.length, "precondition: a route quotes a caveat from a consolidated text").toBeGreaterThan(0);
     // Each card as the verdict of a reader who has answered nothing draws it.
     const blank = verdictFor({});

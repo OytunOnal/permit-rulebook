@@ -11,7 +11,8 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { OPENED, SENTENCE, WALKED_TO_FOUR, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
@@ -31,8 +32,8 @@ describe("1 — the menu button says what it does", () => {
   it("the two words live in the copy module and reach the button as attributes; the script carries neither", () => {
     expect(MENU).toBe("Menu");
     expect(MENU_CLOSE).toBe("Close");
-    const header = headerIn(frameAlone(ds));
-    const menuScript = interviewFrameAlone(ds).menuScript;
+    const header = headerIn(frameAlone(SHIPPED_DATASET));
+    const menuScript = interviewFrameAlone(SHIPPED_DATASET).menuScript;
     const button = /<button class="menu[^"]*"([^>]*)>([^<]*)<\/button>/.exec(header);
     expect(button, "no menu button in the header").not.toBeNull();
     // Closed at rest, and says so.
@@ -51,7 +52,7 @@ describe("1 — the menu button says what it does", () => {
 
 describe("3 — the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = notFoundPage(ds);
+    const { html } = notFoundPage(SHIPPED_DATASET);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -74,7 +75,7 @@ describe("3 — the 404 says it once", () => {
 
 describe("4 — the pencil never stands alone", () => {
   it("the row binds the pen to the last word of the answer with a space that cannot break", () => {
-    const html = declarationHtml(ds, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
+    const html = declarationHtml(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
     expect(html).toContain(`University degree&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
     expect(textOf(html)).toContain("University degree ✎");
@@ -83,10 +84,10 @@ describe("4 — the pencil never stands alone", () => {
 
 describe("5 — a route's H1 is its name", () => {
   it("on every route page the H1 is the name the data gives it — no full stop after it — and the tagline follows as a line of its own", () => {
-    const addresses = routeAddresses(ds);
+    const addresses = routeAddresses(SHIPPED_DATASET);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = routePage(ds, address);
+      const page = routePage(SHIPPED_DATASET, address);
       const header = headerOf(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(nameOf(address.route));
@@ -97,8 +98,8 @@ describe("5 — a route's H1 is its name", () => {
   });
 
   it("the <title> and the social preview do not move", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);
@@ -115,7 +116,7 @@ describe("7 — the tagline ends in a colon", () => {
 
 describe("8 — the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
-    const address = routeAddresses(ds).find((a) => a.route.id === "de-chancenkarte")!;
+    const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-chancenkarte")!;
     const html = blocksIn(drawnRouteOn(verdictFor(OPENED), "de-chancenkarte"), "scoped");
     const m = /^<div class="scoped">([^<]*)<a class="door route-link" href="([^"]+)">([^<]*)<\/a><\/div>$/.exec(html);
     expect(m, html).not.toBeNull();
@@ -127,7 +128,7 @@ describe("8 — the card's door is a door", () => {
     expect(href!.startsWith("/")).toBe(true);
     expect(html).not.toContain(" · <a");
     // And that card is one the walk below draws: the first whole card on its screen.
-    expect(evaluate(ds, OPENED).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
+    expect(evaluate(SHIPPED_DATASET, OPENED).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
     expect(everyDrawnRouteIn(verdictFor(OPENED)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
   });
 });

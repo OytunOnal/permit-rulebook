@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { glossed } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { plainTextOf } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Two things the interview did not do, walked in a browser.
@@ -19,8 +19,6 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
  * And a verdict arrived on two answers that cannot both be true, with both of
  * them in the sidebar and nothing on the screen noticing (F7).
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** The critique's own hostile walk: no qualification, and a degree from a
  * designated institution. */
@@ -40,7 +38,7 @@ describe("two answers that cannot both be true, from the verdict", () => {
   it("says so when two answers cannot both be true, before any verdict", () => {
     // The dataset's own line for this pair: no qualification, and a degree
     // from a designated institution.
-    const designated = ds.contradictions!.find((c) => c.id === "designated-graduate-without-a-qualification")!;
+    const designated = SHIPPED_DATASET.contradictions!.find((c) => c.id === "designated-graduate-without-a-qualification")!;
     expect(clashesOn(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
     // It says it beside the verdicts, which are still shown: this reports on
     // the answers, it does not withhold the result.
@@ -77,7 +75,7 @@ async function expectLookupAtTheRecognitionQuestion() {
   }, { viewport: { width: 1100, height: 900 }, mobile: false }) as
     { question: string; help: string | null; href: string | null };
 
-  const recognition = ds.fields.find((f) => f.id === "recognition_de")!;
+  const recognition = SHIPPED_DATASET.fields.find((f) => f.id === "recognition_de")!;
   expect(seen.question).toContain(glossed(recognition.label, new Set()));
   expect(seen.help, "the question offers no way to find the answer out").toBeTruthy();
   expect(seen.help!).toContain(glossed(recognition.learn!.label, new Set()));
@@ -90,7 +88,7 @@ async function expectClashPaintedAsComposed() {
   // verdict's ("two answers that cannot both be true, from the verdict");
   // the page paints it, over the record as it restores it.
   const painted = (answers: Profile) =>
-    paintedAsComposedScript(verdictFor(replayRecord(ds, answers, Object.keys(answers)).answers));
+    paintedAsComposedScript(verdictFor(replayRecord(SHIPPED_DATASET, answers, Object.keys(answers)).answers));
   const seen = await withSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
@@ -133,7 +131,7 @@ async function expectShortageHelpInTheDatasetsWords() {
   }, { viewport: { width: 1100, height: 900 }, mobile: false }) as
     { question: string; help: string | null; href: string | null };
 
-  const shortage = ds.fields.find((f) => f.id === "occupation_shortage")!;
+  const shortage = SHIPPED_DATASET.fields.find((f) => f.id === "occupation_shortage")!;
   expect(seen.question).toContain(glossed(shortage.label, new Set()));
   expect(seen.help, "the shortage question offers no help at all").toBeTruthy();
   // The link's text is the label as the data wrote it, whole, glossed on

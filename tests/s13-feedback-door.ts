@@ -1,18 +1,16 @@
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { skipReason } from "./browser-walk.js";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * What the s13 suites (the feedback door) share: the dataset, the built
- * /feedback/ page, the two answered-through records the results line is read
+ * What the s13 suites (the feedback door) share: the built /feedback/
+ * page, the two answered-through records the results line is read
  * on, and whether the browser walks can run here.
  */
 
-export const ds = dataset as unknown as Dataset;
-
 /** The /feedback/ page as the build makes it. */
-export const page = feedbackPage(ds);
+export const page = feedbackPage(SHIPPED_DATASET);
 
 /**
  * The two seeds the browser cases walk with, each ANSWERED THROUGH: a

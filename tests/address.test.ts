@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset, Route } from "permit-rulebook-data";
+import type { Route } from "permit-rulebook-data";
 import { routeAddresses, routeSlug } from "../src/lib/slug.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
-const routes = ds.countries.flatMap((c) => c.routes);
+const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes);
 const byId = (id: string): Route => {
   const route = routes.find((r) => r.id === id);
   if (!route) throw new Error(`no route ${id}`);
@@ -46,8 +45,8 @@ describe("the addresses v1 published", () => {
 
 describe("every page has one address", () => {
   it("no two routes want the same page", () => {
-    expect(() => routeAddresses(ds)).not.toThrow();
-    expect(routeAddresses(ds)).toHaveLength(routes.length);
+    expect(() => routeAddresses(SHIPPED_DATASET)).not.toThrow();
+    expect(routeAddresses(SHIPPED_DATASET)).toHaveLength(routes.length);
   });
 
   it("pinned addresses are readable, lowercase and hyphenated", () => {

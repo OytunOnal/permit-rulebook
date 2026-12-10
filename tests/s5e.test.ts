@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   deriveBands, evaluate, fieldOptions, hasUnbalancedQuotationMark, quotedSpans, resultProvenance,
   routeReadings, routeStatements,
-  type Dataset, type FieldDef, type Profile, type Route, type RouteResult,
+  type FieldDef, type Profile, type Route, type RouteResult,
 } from "permit-rulebook-data";
 import {
   blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, quoteLinesIn, verdictFor, verdictOn,
@@ -11,9 +10,9 @@ import {
 } from "./verdict-cards.js";
 import { OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
 import { routeOf } from "./route-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
-const routes = (): Route[] => ds.countries.flatMap((c) => c.routes);
+const routes = (): Route[] => SHIPPED_DATASET.countries.flatMap((c) => c.routes);
 let blankVerdict: ReturnType<typeof verdictFor> | undefined;
 /** A route's card on the verdict of a reader who has answered nothing. */
 const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdictFor({})), id);
@@ -31,7 +30,7 @@ const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdict
  * takes its place, and the quote list follows the card — so the cards are
  * read as the verdict draws them, never composed here. */
 function* cardsFor(answers: Profile): Generator<{ r: RouteResult; answers: Profile; html: string }> {
-  const results = evaluate(ds, answers);
+  const results = evaluate(SHIPPED_DATASET, answers);
   for (const drawnRoute of everyDrawnRouteIn(verdictFor(answers)))
     yield { r: results.find((x) => x.route.id === drawnRoute.route)!, answers, html: drawnRoute.html };
 }
@@ -62,7 +61,7 @@ const visible = (html: string): string => marksDrawn(html).replace(/<[^>]+>/g, "
  * nothing else.
  */
 const MINE = new Set(
-  ds.fields.flatMap((f) => fieldOptions(ds, f.id).flatMap((o) => [o.label, o.short ?? o.label])),
+  SHIPPED_DATASET.fields.flatMap((f) => fieldOptions(SHIPPED_DATASET, f.id).flatMap((o) => [o.label, o.short ?? o.label])),
 );
 
 function lcg(seed: number) {
@@ -71,14 +70,14 @@ function lcg(seed: number) {
 }
 const optionValues = (def: FieldDef): string[] =>
   def.type === "money_band"
-    ? deriveBands(ds, def.id).map((b) => b.id)
-    : fieldOptions(ds, def.id).map((o) => o.value);
+    ? deriveBands(SHIPPED_DATASET, def.id).map((b) => b.id)
+    : fieldOptions(SHIPPED_DATASET, def.id).map((o) => o.value);
 
 function* generatedCards(seed: number, runs: number, answerProb = 0.7) {
   const rand = lcg(seed);
   for (let i = 0; i < runs; i++) {
     const p: Profile = {};
-    for (const def of ds.fields)
+    for (const def of SHIPPED_DATASET.fields)
       if (rand() < answerProb) {
         const vals = optionValues(def);
         p[def.id] = vals[Math.floor(rand() * vals.length)];
@@ -163,10 +162,10 @@ describe("s5e — what is ours says so, in words a stranger understands", () => 
 
   it("dataset prose reaches the page as text, never as markup", () => {
     const route: Route = {
-      ...routeOf(ds, "de-blue-card-general"),
+      ...routeOf(SHIPPED_DATASET, "de-blue-card-general"),
       readings: [{ id: "x", text: "a & b <em>c</em>" }],
     };
-    const altered = structuredClone(ds);
+    const altered = structuredClone(SHIPPED_DATASET);
     for (const country of altered.countries)
       country.routes = country.routes.map((r) => (r.id === route.id ? route : r));
     expect(readingOf(drawnRouteOn(verdictOn(altered, {}), route.id))).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
@@ -180,7 +179,7 @@ describe("s5e — what is ours says so, in words a stranger understands", () => 
     const answers: Profile = {
       destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
       fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
-      experience_7y: "5plus", salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+      experience_7y: "5plus", salary_eur_year: deriveBands(SHIPPED_DATASET, "salary_eur_year").at(-1)!.id,
     };
     const verdict = verdictFor(answers);
     const card = placed(verdict, "fr-talent-qualifie");
@@ -195,9 +194,9 @@ describe("s5e — the card's source list grew without burying the verdict", () =
   /** The all-unknown weak profile, in all four countries and across them. */
   const weak = (destination: string): Profile => {
     const p: Profile = { destination };
-    for (const def of ds.fields) {
+    for (const def of SHIPPED_DATASET.fields) {
       if (def.id === "destination") continue;
-      const unknown = fieldOptions(ds, def.id).find((o) => o.is_unknown);
+      const unknown = fieldOptions(SHIPPED_DATASET, def.id).find((o) => o.is_unknown);
       if (unknown) p[def.id] = unknown.value;
     }
     return p;
@@ -230,7 +229,7 @@ describe("s5e — the card's source list grew without burying the verdict", () =
     }
     // And the de-duplication is real work on the cards that needed it, not a
     // no-op the test would pass either way.
-    const blueCard = evaluate(ds, { destination: "nl", citizenship: "TR", situation: "offer" })
+    const blueCard = evaluate(SHIPPED_DATASET, { destination: "nl", citizenship: "TR", situation: "offer" })
       .find((x) => x.route.id === "nl-blue-card")!;
     expect(resultProvenance(blueCard, {}).map((e) => e.value.quote))
       .toContain("Your employment contract is valid for at least 6 months.");

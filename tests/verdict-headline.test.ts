@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, phraseOf, type Criterion, type Dataset, type Profile, type Route } from "permit-rulebook-data";
 import { shortByUpToLine, unsettledHeadline } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
@@ -7,8 +6,7 @@ import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./reader-pages.js";
 import { groupsIn, layoutPinOf, verdictFor, verdictOn } from "./verdict-cards.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * What the headline speaks of, read from the layout at the verdict's entry:
@@ -35,14 +33,14 @@ const PRIYA_EVERYWHERE: Profile = {
 };
 
 /** The route a headline's second sentence names, from the layout. */
-const headlineRouteOf = (answers: Profile, data: Dataset = ds): string | null =>
+const headlineRouteOf = (answers: Profile, data: Dataset = SHIPPED_DATASET): string | null =>
   layoutPinOf(verdictOn(data, answers)).headline.route;
 
 /** A copy of the shipped dataset with each named route's criteria rewritten. */
 function datasetWithRewrittenCriteria(rewrites: Record<string, (criteria: Criterion[]) => Criterion[]>): Dataset {
   const routeOf = (route: Route): Route =>
     (rewrites[route.id] ? { ...route, criteria: rewrites[route.id]!(route.criteria) } : route);
-  return { ...ds, countries: ds.countries.map((c) => ({ ...c, routes: c.routes.map(routeOf) })) };
+  return { ...SHIPPED_DATASET, countries: SHIPPED_DATASET.countries.map((c) => ({ ...c, routes: c.routes.map(routeOf) })) };
 }
 
 /** A route's yearly salary threshold moved to another amount. */
@@ -127,7 +125,7 @@ const REFUSAL = "recognition_de=not_recognised";
 function acrossAnswers(base: Profile, fields: string[]): Profile[] {
   let profiles: Profile[] = [base];
   for (const field of fields) {
-    const values = fieldOptions(ds, field).map((o) => o.value);
+    const values = fieldOptions(SHIPPED_DATASET, field).map((o) => o.value);
     profiles = profiles.flatMap((p) => values.map((v) => ({ ...p, [field]: v })));
   }
   return profiles;
@@ -149,7 +147,7 @@ const explorersOnAllFour = (): Profile[] =>
  * answer of a question a reader can improve that the dataset does not mark as
  * one a reader can reach by acting, and every "I don't know" (ruling 28 on
  * #310). */
-const noActionAnswers = (): string[] => ds.fields.flatMap((f) => fieldOptions(ds, f.id)
+const noActionAnswers = (): string[] => SHIPPED_DATASET.fields.flatMap((f) => fieldOptions(SHIPPED_DATASET, f.id)
   .filter((o) => o.is_unknown || (f.kind === "improvable" && !o.is_attainable))
   .map((o) => `${f.id}=${o.value}`));
 

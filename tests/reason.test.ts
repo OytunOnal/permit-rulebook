@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
+import { deriveBands, fieldOptions, type FieldDef, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const dataset = rawDataset as unknown as Dataset;
-const ids = dataset.fields.map((f) => f.id);
+const ids = SHIPPED_DATASET.fields.map((f) => f.id);
 
 function lcg(seed: number) {
   let s = seed >>> 0;
@@ -13,13 +12,13 @@ function lcg(seed: number) {
 }
 
 function optionValues(def: FieldDef): string[] {
-  if (def.type === "money_band") return deriveBands(dataset, def.id).map((b) => b.id);
-  return fieldOptions(dataset, def.id).map((o) => o.value);
+  if (def.type === "money_band") return deriveBands(SHIPPED_DATASET, def.id).map((b) => b.id);
+  return fieldOptions(SHIPPED_DATASET, def.id).map((o) => o.value);
 }
 
 function randomProfile(rand: () => number, answerProb: number): Profile {
   const p: Profile = {};
-  for (const def of dataset.fields)
+  for (const def of SHIPPED_DATASET.fields)
     if (rand() < answerProb) {
       const vals = optionValues(def);
       p[def.id] = vals[Math.floor(rand() * vals.length)];

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveQuestions, type Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./question-landing.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s30 — on a phone the next question comes up to meet the reader.
@@ -29,7 +29,6 @@ import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./que
  * the card the reopened question sat below it and s20's reveal did nothing.
  */
 
-const ds = rawDataset as unknown as Dataset;
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE QUESTION'S LANDING", skipped);
 
@@ -259,7 +258,7 @@ const finished = {
   salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
 };
 /** The first band the salary question offers other than the one the finished reader holds. */
-const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
+const ANOTHER_BAND = deriveQuestions(SHIPPED_DATASET).find((q) => q.field === "salary_eur_year")!
   .options.find((o) => o.value !== finished.salary_eur_year)!.value;
 
 /** The finished reader's verdict, ✎ on the salary row from it, and another band answered: where the reader stood

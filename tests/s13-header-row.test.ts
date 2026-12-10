@@ -4,8 +4,9 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { withSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import { ds, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
+import { skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s13 — the feedback door: the header that carries the word *Feedback*,
@@ -138,7 +139,7 @@ function openedListSeen(): Promise<OpenedListSeen> {
     // word and the shortest word overhangs the most: "Spain" ran 45 px
     // under the separator where "Netherlands" ran 15 (measured, 2026-09-16).
     const words: Record<string, Opened> = {};
-    for (const path of ["/", ...countryLinks(ds).map((l) => `${l.path}/`)]) {
+    for (const path of ["/", ...countryLinks(SHIPPED_DATASET).map((l) => `${l.path}/`)]) {
       await tab.goto(url(path));
       await tab.evaluate(FALLBACK_STACK);
       await tab.waitUntilAtRest();
@@ -182,7 +183,7 @@ async function expectOpenedListCoversNothingAndCloses(): Promise<void> {
 async function expectListClearsSeparatorAt1240(): Promise<void> {
   const seen = await withSite(async ({ page: tab, url }) => {
     const words: Record<string, unknown> = {};
-    for (const path of ["/", ...countryLinks(ds).map((l) => `${l.path}/`)]) {
+    for (const path of ["/", ...countryLinks(SHIPPED_DATASET).map((l) => `${l.path}/`)]) {
       await tab.goto(url(path));
       await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
       words[path] = JSON.parse(await tab.evaluate(OPEN_LIST));
@@ -239,7 +240,7 @@ async function expectPhoneMenuAt390(): Promise<void> {
   // heading is always the word.
   expect(seen.summaryShown, "the disclosure's word is shown twice on the phone").toBe(false);
   expect(seen.rows).toEqual([
-    ...countryLinks(ds).map((l) => l.name), CHECK_YOURS, THE_DATA, FEEDBACK,
+    ...countryLinks(SHIPPED_DATASET).map((l) => l.name), CHECK_YOURS, THE_DATA, FEEDBACK,
   ]);
   for (const [i, tap] of seen.taps.entries())
     expect(tap, `"${seen.rows[i]}" is ${tap} px`).toBeGreaterThanOrEqual(44);

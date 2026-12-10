@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { countryPage, countryPages } from "../src/lib/country-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { builtPaths, indexedPaths, robotsTxt, sitemapXml } from "../src/lib/sitemap.js";
@@ -19,6 +17,7 @@ import {
   UNSETTLED_HEADING, WOULD_BE_MET,
 } from "../src/lib/copy/verdict.js";
 import TOKENS from "../tokens.css?raw";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The site can be indexed and browsed: the sitemap, the crawl directive, the
@@ -30,9 +29,8 @@ import TOKENS from "../tokens.css?raw";
  * page stops being linked.
  */
 
-const ds = dataset as unknown as Dataset;
-const routes = routePages(ds);
-const countries = countryPages(ds);
+const routes = routePages(SHIPPED_DATASET);
+const countries = countryPages(SHIPPED_DATASET);
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
@@ -76,7 +74,7 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
     absolute("/"),
     absolute(DATA_PATH),
     absolute(FEEDBACK_PATH),
-    ...ds.countries.map((c) => absolute(countryPath(c))),
+    ...SHIPPED_DATASET.countries.map((c) => absolute(countryPath(c))),
     ...routes.map((p) => absolute(p.path)),
   ];
   expect(locs.length).toBe(expected.length);
@@ -84,14 +82,14 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   expect(new Set(locs)).toEqual(new Set(expected));
   // The three single pages (interview, data, feedback), then one per country
   // and one per route.
-  expect(locs.length).toBe(3 + ds.countries.length + routes.length);
+  expect(locs.length).toBe(3 + SHIPPED_DATASET.countries.length + routes.length);
 
   // Absolute, every one of them, and under this build's own origin.
   for (const loc of locs) expect(loc.startsWith(`${SITE_URL}/`), loc).toBe(true);
 
   // The error page is built and is deliberately not offered to a crawler.
-  expect(builtPaths(ds)).toContain("/404");
-  expect(indexedPaths(ds)).not.toContain("/404");
+  expect(builtPaths(SHIPPED_DATASET)).toContain("/404");
+  expect(indexedPaths(SHIPPED_DATASET)).not.toContain("/404");
   expect(xml).not.toContain("/404");
 }
 
@@ -117,7 +115,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  * hand: a sitemap that names all but one page hides that page from a crawler.
  */
 function expectSitemapNamesEveryBuiltPage(): void {
-  const xml = sitemapXml(ds);
+  const xml = sitemapXml(SHIPPED_DATASET);
   const locs = locsOf(xml);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
@@ -148,8 +146,8 @@ function expectRobotsInvitesEveryCrawler(): void {
 function expectEveryRoutePageWithinTwoClicks(): void {
   // Click one: what the home page's footer offers. The nav renders exactly
   // `countryLinks(dataset)`, which the case below reads off the page source.
-  const firstClicks = countryLinks(ds).map((link) => url(link.path));
-  expect(firstClicks.length).toBe(ds.countries.length);
+  const firstClicks = countryLinks(SHIPPED_DATASET).map((link) => url(link.path));
+  expect(firstClicks.length).toBe(SHIPPED_DATASET.countries.length);
 
   const built = new Map(countries.map((page) => [url(page.path), page.html]));
   const reached = new Set<string>();
@@ -174,13 +172,13 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
   // reader the day a fifth country lands.
-  const home = interviewPage(ds, PINNED_WATCH_STATE).body;
+  const home = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
   const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
   expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
-  for (const link of countryLinks(ds))
+  for (const link of countryLinks(SHIPPED_DATASET))
     expect(footer, `the footer does not link ${link.path}`).toContain(`href="${url(link.path)}"`);
   // And every country link in it is one the build actually emitted.
-  const countryPaths = new Set(countryLinks(ds).map((l) => url(l.path)));
+  const countryPaths = new Set(countryLinks(SHIPPED_DATASET).map((l) => url(l.path)));
   // The footer also carries the data page, the feedback page and the
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
@@ -195,7 +193,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
 /** Checks every route page's country crumb links its country page. */
 function expectRouteCrumbsLinkTheirCountry(): void {
   for (const page of routes) {
-    const country = ds.countries.find((c) => page.path.startsWith(`${countryPath(c)}/`))!;
+    const country = SHIPPED_DATASET.countries.find((c) => page.path.startsWith(`${countryPath(c)}/`))!;
     expect(page.html, page.path).toContain(`href="${url(countryPath(country))}"`);
   }
 }
@@ -221,10 +219,10 @@ function expectCountryPagesNeverRule(): void {
 
 /** Checks each country page carries its heading, its routes with their gists, and the way on. */
 function expectCountryPagesHoldTheirParts(): void {
-  expect(countries.length).toBe(ds.countries.length);
-  for (const address of countryAddresses(ds)) {
+  expect(countries.length).toBe(SHIPPED_DATASET.countries.length);
+  for (const address of countryAddresses(SHIPPED_DATASET)) {
     const country = address.country;
-    const page = countryPage(ds, address);
+    const page = countryPage(SHIPPED_DATASET, address);
     const text = textOf(page.html);
     expect(page.path).toBe(countryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
@@ -249,7 +247,7 @@ function expectCountryPagesHoldTheirParts(): void {
     expect(page.html, page.path).toContain(`href="${url("/")}"`);
     expect(text, page.path).toContain(DISCLAIMER);
     // The page's stylesheet opens with the frame's, not a second copy of it.
-    expect(page.html, page.path).toContain(`<style>${styleIn(frameAlone(ds))}`);
+    expect(page.html, page.path).toContain(`<style>${styleIn(frameAlone(SHIPPED_DATASET))}`);
   }
 }
 
@@ -328,11 +326,11 @@ describe("a country page prints the section sign bare", () => {
     // What may close a citation's bracket: nothing, or the gloss list's words
     // for an act it names.
     const bracketEnds = [")", ...ABBREVIATIONS.map(([token, words]) => `; ${token} = ${words})`)];
-    const citing = countryAddresses(ds).flatMap((address) =>
+    const citing = countryAddresses(SHIPPED_DATASET).flatMap((address) =>
       address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
     expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
     for (const { address, route } of citing) {
-      const text = textOf(countryPage(ds, address).html);
+      const text = textOf(countryPage(SHIPPED_DATASET, address).html);
       const cited = route.name.slice(0, route.name.lastIndexOf(")"));
       expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
     }
@@ -354,7 +352,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = locsOf(sitemapXml(ds));
+      const locs = locsOf(sitemapXml(SHIPPED_DATASET));
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;
@@ -372,4 +370,3 @@ describe("every address the site publishes is the address it serves", () => {
     }
   }, 180000);
 });
-

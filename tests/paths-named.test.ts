@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   criterionPhrase, evaluate, isLocalization,
-  type Criterion, type Dataset, type Profile, type Route,
+  type Criterion, type Profile, type Route,
 } from "permit-rulebook-data";
 import { ANY_PATH, EITHER_PATH } from "../src/lib/copy/route-page.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
@@ -12,6 +11,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { walkFrom } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #155 (rulings 12–13 of #92): a criterion with paths is named by its own
@@ -20,7 +20,6 @@ import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdic
  * label. The labels are the dataset's; the lead-in is the copy module's.
  */
 
-const ds = dataset as unknown as Dataset;
 type Disjunction = Extract<Criterion, { op: "any" }>;
 
 // The shortage Blue Card, whose card carries the degree-or-IT criterion with paths.
@@ -54,9 +53,9 @@ function ruleCards(html: string): { heading: string; html: string }[] {
 }
 
 const pageOf = (routeId: string): string => {
-  const address = routeAddresses(ds).find((a) => a.route.id === routeId);
+  const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === routeId);
   if (!address) throw new Error(`precondition: ${routeId} has a page`);
-  return routePage(ds, address).html;
+  return routePage(SHIPPED_DATASET, address).html;
 };
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
@@ -65,7 +64,7 @@ const ON_ITS_ROUTE_PAGE = "#155 a criterion with paths on its route page";
 describe(ON_ITS_ROUTE_PAGE, () => {
   it("every such card is headed by the criterion's label, capitalised, where it names no figure", () => {
     let seen = 0;
-    for (const { route } of routeAddresses(ds))
+    for (const { route } of routeAddresses(SHIPPED_DATASET))
       for (const c of criteriaWithPathsOf(route).filter((x) => !statesFigure(x))) {
         seen++;
         const headings = ruleCards(pageOf(route.id)).map((card) => card.heading);
@@ -75,7 +74,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
   });
 
   it("the shortage route's card is headed by its label and lists one line per path under the path's label", () => {
-    const route = routeAddresses(ds).find((a) => a.route.id === SHORTAGE)!.route;
+    const route = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === SHORTAGE)!.route;
     const [choice] = criteriaWithPathsOf(route).filter((c) => !statesFigure(c));
     expect(choice, "precondition: the shortage route carries its degree-or-IT criterion").toBeDefined();
     const card = ruleCards(pageOf(SHORTAGE)).find((x) => x.heading === capitalised(choice!.label));
@@ -86,7 +85,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
     expect(lines).toHaveLength(choice!.paths.length);
     choice!.paths.forEach((path, i) => {
       expect(lines[i]!.startsWith(`${capitalised(path.label)}: `), lines[i]).toBe(true);
-      for (const pc of path.criteria) expect(lines[i]).toContain(criterionPhrase(ds, pc));
+      for (const pc of path.criteria) expect(lines[i]).toContain(criterionPhrase(SHIPPED_DATASET, pc));
     });
   });
 });
@@ -94,7 +93,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
 describe(ON_ITS_ROUTE_PAGE, () => {
   it("a criterion with more than two paths is not introduced as 'either'", () => {
     let seen = 0;
-    for (const { route } of routeAddresses(ds))
+    for (const { route } of routeAddresses(SHIPPED_DATASET))
       for (const c of criteriaWithPathsOf(route).filter((x) => x.paths.length > 2)) {
         seen++;
         const card = ruleCards(pageOf(route.id)).find((x) => x.html.includes('<ul class="paths">') &&
@@ -119,7 +118,7 @@ function readerFailingEveryPath(): Profile {
 describe("#155 a results card names a failed criterion with paths by its label, from the verdict", () => {
   it("the shortage card's verdict line, for a reader no path is open to, says the criterion's label", () => {
     const reader = readerFailingEveryPath();
-    const result = evaluate(ds, reader).find((r) => r.route.id === SHORTAGE)!;
+    const result = evaluate(SHIPPED_DATASET, reader).find((r) => r.route.id === SHORTAGE)!;
     const choice = result.criteria.find((cr) => cr.criterion.op === "any" && !isLocalization(cr.criterion))!;
     expect(choice.outcome, "precondition: the criterion fails").toBe("fail");
     expect(choice.path, "precondition: no path decided it").toBeUndefined();

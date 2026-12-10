@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
 import { glossed } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -16,8 +15,7 @@ import {
   verdictOn,
 } from "./verdict-cards.js";
 import { watchStateAt } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A learn link says what the reader does there (v1.2 fix from the
@@ -57,8 +55,8 @@ const firstUseLink = (door: { label: string; url: string }): string =>
 /** The dataset with one door's label swapped: the decision is about the
  * renderer, not about the words the data ships today. */
 const withLabel = (field: string, label: string): Dataset => ({
-  ...ds,
-  fields: ds.fields.map((f) => (f.id === field && f.learn ? { ...f, learn: { ...f.learn, label } } : f)),
+  ...SHIPPED_DATASET,
+  fields: SHIPPED_DATASET.fields.map((f) => (f.id === field && f.learn ? { ...f, learn: { ...f.learn, label } } : f)),
 });
 
 /** Deniz with the shortage question answered "I don't know": the box on the
@@ -138,8 +136,8 @@ type FieldDoor = NonNullable<Dataset["fields"][number]["learn"]> & { field: stri
 /** Checks the door's question line, and every route page block that asks its
  * question, carry the one label and the one href. */
 function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: string; html: string }[]): void {
-  const question = deriveQuestions(ds).find((q) => q.field === door.field)!;
-  const qhtml = questionCardHtml({ dataset: ds, question, answers: {}, asked: [], editing: null, total: 10 });
+  const question = deriveQuestions(SHIPPED_DATASET).find((q) => q.field === door.field)!;
+  const qhtml = questionCardHtml({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10 });
   const qline = /<p class="qlearn">([\s\S]*?)<\/p>/.exec(qhtml)![1];
   // Each surface is a screen of its own, and nothing before the door on
   // any of them uses its shorthand: each prints the label's first use.
@@ -151,7 +149,7 @@ function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: s
   // 2026-09-17). Where it is drawn, it agrees — label and href both. A
   // block is found by the question it lists, never by the href it is
   // then held to.
-  const asked = `<li>${escapeHtml(ds.fields.find((f) => f.id === door.field)!.label)}</li>`;
+  const asked = `<li>${escapeHtml(SHIPPED_DATASET.fields.find((f) => f.id === door.field)!.label)}</li>`;
   for (const b of asks.filter((b) => b.html.includes(asked))) {
     // The route page draws its own external mark after the label.
     const links = anchorsOf(b.html).map((a) => ({ href: a.href, text: a.text.replace(/\s*&#8599;$/, "") }));
@@ -162,23 +160,23 @@ function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: s
 
 /** Checks the shortage door's href is in the asks block of the shortage Blue Card's page and no other. */
 function expectOnlyTheShortageBlueCardPageAsksTheShortageDoor(asks: { path: string; html: string }[]): void {
-  const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
+  const door = SHIPPED_DATASET.fields.find((f) => f.id === SHORTAGE)!.learn!;
   const on = asks.filter((b) => b.html.includes(`href="${escapeAttribute(door.url)}"`)).map((b) => b.path);
   expect(on).toEqual(["/germany/eu-blue-card-shortage-occupation"]);
 }
 
 /** Checks the route is on hold for this profile and the box on its card carries the field's door. */
 function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: Profile): void {
-  const result = evaluate(ds, profile).find((r) => r.route.id === route)!;
+  const result = evaluate(SHIPPED_DATASET, profile).find((r) => r.route.id === route)!;
   expect(result.status, `${route} is not on hold`).toBe("hold");
-  const door = ds.fields.find((f) => f.id === field)!.learn!;
+  const door = SHIPPED_DATASET.fields.find((f) => f.id === field)!.learn!;
   const box = blocksIn(drawnRouteOn(verdictFor(profile), route), "learn");
   expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
 }
 
 describe("the three surfaces agree", () => {
-  const doors = ds.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
-  const pages = routePages(ds, watchStateAt("1970-01-01"));
+  const doors = SHIPPED_DATASET.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
+  const pages = routePages(SHIPPED_DATASET, watchStateAt("1970-01-01"));
 
   it("there are doors to agree on", () => {
     expect(doors.length).toBeGreaterThan(0);
@@ -230,7 +228,7 @@ function walked(): Profile {
 
 describe("the walk's result, from the verdict", () => {
   it("one box, on the card the unknown still binds, drawn open: the sentence as one link, no act around it", () => {
-    const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
+    const door = SHIPPED_DATASET.fields.find((f) => f.id === SHORTAGE)!.learn!;
     const answers = walked();
     expect(answers[SHORTAGE], "the walk did not answer the shortage question unsure").toBe("unknown");
     const verdict = verdictFor(answers);
@@ -253,14 +251,14 @@ describe("a route standing carries its live unknowns and whether its row opens (
   const route = "de-blue-card-shortage";
 
   it("an unknown on a hard-failed route is not live", () => {
-    const result = evaluate(ds, NO_OFFER).find((r) => r.route.id === route)!;
+    const result = evaluate(SHIPPED_DATASET, NO_OFFER).find((r) => r.route.id === route)!;
     expect(result.hard_fail, `${route} is not hard-failed`).toBe(true);
     expect(result.unknown_fields, `${route} leaves the shortage answer unknown`).toContain(SHORTAGE);
     expect(standingOn(verdictFor(NO_OFFER), route).liveUnknowns).toEqual([]);
   });
 
   it("the route the reader came from opens with no live unknown", () => {
-    const standing = standingOn(verdictOn(ds, NO_OFFER, route), route);
+    const standing = standingOn(verdictOn(SHIPPED_DATASET, NO_OFFER, route), route);
     expect(standing.liveUnknowns).toEqual([]);
     expect(standing.rowOpens).toBe(true);
     expect(standingOn(verdictFor(NO_OFFER), route).rowOpens, "it opens with no arrival behind it").toBe(false);
@@ -306,7 +304,7 @@ interface Walk {
 
 describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("Germany → offer → degree → Türkiye → not sure on the shortage list → … : the box is the sentence as one link; the route page says the same", async () => {
-    const door = ds.fields.find((f) => f.id === SHORTAGE)!.learn!;
+    const door = SHIPPED_DATASET.fields.find((f) => f.id === SHORTAGE)!.learn!;
     const seen = await withSite(async (site) => {
       const { page, url } = site;
       const interview = new InterviewPage(site);

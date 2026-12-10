@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { seal, stamps } from "../src/lib/identity.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -9,8 +7,7 @@ import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The identity pair is one drawing, used twice.
@@ -71,7 +68,7 @@ describe(ONE_DEFINITION, () => {
   });
 
   it("the route page inlines that file rather than a copy of it", () => {
-    expect(styleIn(frameAlone(ds))).toContain(identity);
+    expect(styleIn(frameAlone(SHIPPED_DATASET))).toContain(identity);
   });
 });
 
@@ -89,7 +86,7 @@ describe(ONE_DEFINITION, () => {
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
+    expect(interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
       expect(drawnHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
@@ -139,10 +136,10 @@ describe(ONE_DEFINITION, () => {
       ownProperties.set(rule.selector, new Set([...ownProperties.get(rule.selector) ?? [], ...rule.properties]));
     expect(drawingsOf(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
     const pages = builtPages();
-    const routes = ds.countries.flatMap((country) => country.routes).length;
+    const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
     expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
-      .toBe(SITE_PAGES.length + routes + ds.countries.length);
+      .toBe(SITE_PAGES.length + routes + SHIPPED_DATASET.countries.length);
     for (const page of pages) {
       const css = withoutPrint(builtSheetsOf(page));
       expect(drawingsOf(css), `${page} draws the pair as often as identity.css does`).toBe(drawingsOf(own));

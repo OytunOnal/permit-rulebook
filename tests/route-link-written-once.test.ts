@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { warnNotWalked } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
 import { builtPages, builtSheetsOf } from "./built-sheets.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { blocksIn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A link about the route itself, the door to its page here and its link to
@@ -15,8 +14,6 @@ import { blocksIn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
  * draws it again. Read from the sheets each built page carries, as the
  * browser receives them.
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** The class every link about the route wears for its look. */
 const ROUTE_LINK_CLASS = "route-link";
@@ -46,10 +43,10 @@ const SITE_PAGES = ["dist/index.html", "dist/404.html", "dist/data/index.html", 
  * country. */
 function everyBuiltPage(): string[] {
   const pages = builtPages();
-  const routes = ds.countries.flatMap((country) => country.routes).length;
+  const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
-    .toBeGreaterThan(routes + ds.countries.length);
+    .toBeGreaterThan(routes + SHIPPED_DATASET.countries.length);
   return pages;
 }
 

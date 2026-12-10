@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset } from "permit-rulebook-data";
+import { deriveQuestions } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -9,6 +8,7 @@ import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason, tapPencil } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s31 — the hold state says where it is, and two small things.
@@ -33,7 +33,6 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * held back where the hold state is the question, and with the platform's
  * scrollbars drawn where the gutter is.
  */
-const ds = rawDataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 const { PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
@@ -130,7 +129,7 @@ interface Hold {
  * read off the HTML, so emptying it or moving it turns this red.
  */
 describe("the hold line ships in the masthead", () => {
-  const { body } = interviewPage(ds, PINNED_WATCH_STATE);
+  const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 
   it("is a sentence, the record line's own, under the eyebrow and above the headline", () => {
@@ -259,7 +258,7 @@ interface Focus {
 
 /** The walk's last step: the first band the salary question offers other than the one held, so the verdict it
  * returns to is a new one. */
-const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
+const ANOTHER_BAND = deriveQuestions(SHIPPED_DATASET).find((q) => q.field === "salary_eur_year")!
   .options.find((o) => o.value !== finished.salary_eur_year)!.value;
 
 describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {

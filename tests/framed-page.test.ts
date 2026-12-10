@@ -1,6 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
@@ -9,6 +7,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { DATA_PATH, FEEDBACK_PATH, renderTrafficCounterTag, url } from "../src/lib/site.js";
 import { countryPath, routeAddresses } from "../src/lib/slug.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone, styleIn } from "./frame-alone.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The frame's entry: what every page built as a string wears around its own
@@ -17,8 +16,6 @@ import { footerIn, frameAlone, headerIn, interviewFrameAlone, styleIn } from "./
  * page's own head lines, rules and scripts land where the interface puts them.
  */
 
-const ds = dataset as unknown as Dataset;
-
 // The policy is left out under `astro dev`, and a test process is one: the
 // cases render as the build does.
 beforeEach(() => { vi.stubEnv("DEV", false); });
@@ -26,17 +23,17 @@ afterEach(() => { vi.unstubAllEnvs(); });
 
 /** One page of each kind the frame draws, by name. */
 const pagesOfEachKind = (): [string, string][] => [
-  ["a route page", routePages(ds)[0]!.html],
-  ["a country page", countryPages(ds)[0]!.html],
-  ["the data page", dataPage(ds).html],
-  ["the feedback page", feedbackPage(ds).html],
-  ["the 404", notFoundPage(ds).html],
-  ["the status page", statusAlias(ds).html],
+  ["a route page", routePages(SHIPPED_DATASET)[0]!.html],
+  ["a country page", countryPages(SHIPPED_DATASET)[0]!.html],
+  ["the data page", dataPage(SHIPPED_DATASET).html],
+  ["the feedback page", feedbackPage(SHIPPED_DATASET).html],
+  ["the 404", notFoundPage(SHIPPED_DATASET).html],
+  ["the status page", statusAlias(SHIPPED_DATASET).html],
 ];
 
 describe("the frame, at its entry", () => {
   it("draws the policy, the icon links, the header, the footer and the menu on every page", () => {
-    const frame = interviewFrameAlone(ds);
+    const frame = interviewFrameAlone(SHIPPED_DATASET);
     expect(frame.policy, "precondition: the policy is rendered").toContain('http-equiv="Content-Security-Policy"');
     expect(frame.icons, "precondition: the icon links are rendered").toContain('rel="apple-touch-icon"');
     const pages = pagesOfEachKind();
@@ -51,8 +48,8 @@ describe("the frame, at its entry", () => {
   });
 
   it("gives the interview the same pieces it draws around a page", () => {
-    const frame = interviewFrameAlone(ds);
-    const html = frameAlone(ds, { place: { here: "/" } });
+    const frame = interviewFrameAlone(SHIPPED_DATASET);
+    const html = frameAlone(SHIPPED_DATASET, { place: { here: "/" } });
     expect(headerIn(html)).toBe(frame.header);
     expect(footerIn(html)).toBe(frame.footer);
   });
@@ -75,17 +72,17 @@ const headerMarksOf = (header: string): string[] =>
 
 describe("the header marks the page it is on", () => {
   it("marks each header destination on its own page, a route page's country as its section, and nothing else", () => {
-    const address = routeAddresses(ds)[0]!;
-    const countries = countryPages(ds);
-    expect(countries.length, "precondition: a page for each country").toBe(ds.countries.length);
+    const address = routeAddresses(SHIPPED_DATASET)[0]!;
+    const countries = countryPages(SHIPPED_DATASET);
+    expect(countries.length, "precondition: a page for each country").toBe(SHIPPED_DATASET.countries.length);
     const marksOn: [string, string, string[]][] = [
-      ["the interview", interviewFrameAlone(ds).header, [`${url("/")} page`]],
-      ["the data page", headerIn(dataPage(ds).html), [`${url(DATA_PATH)} page`]],
-      ["the feedback page", headerIn(feedbackPage(ds).html), [`${url(FEEDBACK_PATH)} page`]],
+      ["the interview", interviewFrameAlone(SHIPPED_DATASET).header, [`${url("/")} page`]],
+      ["the data page", headerIn(dataPage(SHIPPED_DATASET).html), [`${url(DATA_PATH)} page`]],
+      ["the feedback page", headerIn(feedbackPage(SHIPPED_DATASET).html), [`${url(FEEDBACK_PATH)} page`]],
       ...countries.map((page): [string, string, string[]] => [page.path, headerIn(page.html), [`${url(page.path)} page`]]),
-      ["a route page", headerIn(routePage(ds, address).html), [`${url(countryPath(address.country))} true`]],
-      ["the 404", headerIn(notFoundPage(ds).html), []],
-      ["the status page", headerIn(statusAlias(ds).html), []],
+      ["a route page", headerIn(routePage(SHIPPED_DATASET, address).html), [`${url(countryPath(address.country))} true`]],
+      ["the 404", headerIn(notFoundPage(SHIPPED_DATASET).html), []],
+      ["the status page", headerIn(statusAlias(SHIPPED_DATASET).html), []],
     ];
     for (const [where, header, marks] of marksOn) {
       expect(header, `precondition: ${where} has a header`).toContain('<header class="site-head">');
@@ -96,27 +93,27 @@ describe("the header marks the page it is on", () => {
 
 describe("what a page hands the frame lands where the interface puts it", () => {
   it("puts a page's own head lines right after the policy, before the icon links", () => {
-    const frame = interviewFrameAlone(ds);
-    const html = frameAlone(ds, { headTags: ['<meta name="robots" content="noindex">', '<link rel="x" href="/y">'] });
+    const frame = interviewFrameAlone(SHIPPED_DATASET);
+    const html = frameAlone(SHIPPED_DATASET, { headTags: ['<meta name="robots" content="noindex">', '<link rel="x" href="/y">'] });
     expect(html).toContain(`${frame.policy}\n<meta name="robots" content="noindex">\n<link rel="x" href="/y">\n${frame.icons}`);
   });
 
   it("adds a page's own rules after the frame's, in the one stylesheet", () => {
     const own = "\n.own-rule { color: var(--color-ink); }\n";
-    const framed = styleIn(frameAlone(ds, { css: own }));
-    const alone = styleIn(frameAlone(ds));
+    const framed = styleIn(frameAlone(SHIPPED_DATASET, { css: own }));
+    const alone = styleIn(frameAlone(SHIPPED_DATASET));
     expect(alone, "precondition: the frame has rules of its own").toContain(".wrap {");
     expect(framed).toBe(`${alone}${own}`);
   });
 
   it("runs a page's own scripts after the menu and before the counter", () => {
-    const frame = interviewFrameAlone(ds);
-    const html = frameAlone(ds, { scripts: ["window.ownScript = 1;"] });
+    const frame = interviewFrameAlone(SHIPPED_DATASET);
+    const html = frameAlone(SHIPPED_DATASET, { scripts: ["window.ownScript = 1;"] });
     expect(html).toContain(`<script>${frame.menuScript}</script>\n<script>window.ownScript = 1;</script>\n${renderTrafficCounterTag()}`);
   });
 
   it("places the content between the header and the footer", () => {
-    const html = frameAlone(ds, { content: '<main id="own-content"></main>' });
+    const html = frameAlone(SHIPPED_DATASET, { content: '<main id="own-content"></main>' });
     const header = html.indexOf("</header>");
     const content = html.indexOf('<main id="own-content">');
     const footer = html.indexOf('<footer class="site-foot">');
@@ -127,7 +124,7 @@ describe("what a page hands the frame lands where the interface puts it", () => 
 
   it("writes a link preview only for a page that hands one over", () => {
     const meta = { description: "A page.", path: "/own", kind: "website" as const };
-    expect(frameAlone(ds, { title: "Own" })).not.toContain('property="og:title"');
-    expect(frameAlone(ds, { title: "Own", meta })).toContain('<meta property="og:title" content="Own">');
+    expect(frameAlone(SHIPPED_DATASET, { title: "Own" })).not.toContain('property="og:title"');
+    expect(frameAlone(SHIPPED_DATASET, { title: "Own", meta })).toContain('<meta property="og:title" content="Own">');
   });
 });

@@ -1,5 +1,5 @@
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveBands, type Profile } from "permit-rulebook-data";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The readers the verdict's tests walk, each written once: the v1.2.2
@@ -11,7 +11,7 @@ export const NO_AMOUNT = "unknown";
 
 /** The id of the shipped dataset's band of `field` that holds `amount`. */
 export function bandFor(field: string, amount: number): string {
-  return deriveBands(dataset as unknown as Dataset, field).find(
+  return deriveBands(SHIPPED_DATASET, field).find(
     (b) => (b.min === undefined || amount >= b.min) && (b.max === undefined || amount < b.max),
   )!.id;
 }

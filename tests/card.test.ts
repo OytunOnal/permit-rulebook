@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   LANGUAGE_NAMES, evaluate, forEachCriterion,
   type Dataset, type Profile, type Route, type RouteStatement, type ThresholdCriterion,
@@ -15,21 +14,20 @@ import {
 } from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
 import { routeOf } from "./route-of.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The card or row a route is drawn with on the verdict these answers read. */
-const drawnRouteFor = (answers: Profile, id: string, data: Dataset = ds): string => drawnRouteOn(verdictOn(data, answers), id);
+const drawnRouteFor = (answers: Profile, id: string, data: Dataset = SHIPPED_DATASET): string => drawnRouteOn(verdictOn(data, answers), id);
 
 /** The verdict of a reader who has answered nothing: every route of every
  * country on the screen, each card drawn for no reader in particular. */
 let blankVerdict: ReturnType<typeof verdictOn> | undefined;
-const blankVerdictOnce = (): ReturnType<typeof verdictOn> => (blankVerdict ??= verdictOn(ds, {}));
+const blankVerdictOnce = (): ReturnType<typeof verdictOn> => (blankVerdict ??= verdictOn(SHIPPED_DATASET, {}));
 const blankDrawnRoute = (id: string): string => drawnRouteOn(blankVerdictOnce(), id);
 
 /** The status the engine gives a route on these answers. */
 const statusOf = (answers: Profile, id: string): string => {
-  const result = evaluate(ds, answers).find((r) => r.route.id === id);
+  const result = evaluate(SHIPPED_DATASET, answers).find((r) => r.route.id === id);
   if (!result) throw new Error(`${id} is not scored on these answers`);
   return result.status;
 };
@@ -64,7 +62,7 @@ const sourcesOf = (card: string): string => blocksIn(card, "srcs");
 /** The shipped dataset with one route replaced, so a card can carry what no
  * shipped route does. */
 const withRoute = (route: Route): Dataset => {
-  const altered = structuredClone(ds);
+  const altered = structuredClone(SHIPPED_DATASET);
   for (const country of altered.countries)
     country.routes = country.routes.map((r) => (r.id === route.id ? route : r));
   return altered;
@@ -73,12 +71,12 @@ const withRoute = (route: Route): Dataset => {
 /** The amounts a route's rail asks of a reader with these answers, as its
  * route standing carries them; none where it is measured on no band. */
 const amountsTheRailAsks = (answers: Profile, id: string): number[] =>
-  standingOn(verdictOn(ds, answers), id).measuredOn?.thresholds.map((t) => t.criterion.threshold.amount) ?? [];
+  standingOn(verdictOn(SHIPPED_DATASET, answers), id).measuredOn?.thresholds.map((t) => t.criterion.threshold.amount) ?? [];
 
 /** A threshold of a shipped route, by the field it measures and its amount. */
 function thresholdOf(id: string, field: string, amount: number): ThresholdCriterion {
   let found: ThresholdCriterion | undefined;
-  forEachCriterion(routeOf(ds, id).criteria, (c) => {
+  forEachCriterion(routeOf(SHIPPED_DATASET, id).criteria, (c) => {
     if (c.op !== "gte") return;
     const isThisOne = c.field === field && c.threshold.amount === amount;
     if (isThisOne) found = c;
@@ -115,11 +113,11 @@ function statementOf(route: Route, id: string): RouteStatement {
 }
 
 /** A shipped route's statement as a card prints it. */
-const statementTextOf = (route: string, id: string): string => escapeHtml(statementOf(routeOf(ds, route), id).text);
+const statementTextOf = (route: string, id: string): string => escapeHtml(statementOf(routeOf(SHIPPED_DATASET, route), id).text);
 
 /** A shipped route's caveats as a card prints them. */
 const caveatTextsOf = (route: string): string[] =>
-  (routeOf(ds, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
+  (routeOf(SHIPPED_DATASET, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
 
 /** A recent Dutch graduate who already has a job offer. */
 const GRADUATE_WITH_OFFER: Profile = {
@@ -129,7 +127,7 @@ const GRADUATE_WITH_OFFER: Profile = {
 
 /** The orientation year with markup in its prose, which a card must print as text. */
 const MARKUP_IN_PROSE: Route = {
-  ...routeOf(ds, "nl-orientation-year"),
+  ...routeOf(SHIPPED_DATASET, "nl-orientation-year"),
   preconditions: ["<script>alert(1)</script>"],
   statements: [{
     id: "x", kind: "caveat", text: "a & b <em>c</em>",
@@ -215,7 +213,7 @@ const UNDECIDED: Profile = {
  * nobody has decided, the Opportunity Card's living-costs threshold: no shipped
  * route has two, and the mark is decided per entry, not per card. */
 function sourcesWithAnUndecidedChoice(): string {
-  const twoChoices = structuredClone(ds);
+  const twoChoices = structuredClone(SHIPPED_DATASET);
   routeOf(twoChoices, "nl-hsm-under30").criteria.push({
     op: "any", label: "living costs", paths: [{ label: "the living-costs threshold", criteria: [FUNDS] }],
   });
@@ -275,7 +273,7 @@ describe("the source list says which quote applied to this reader", () => {
  * exception exists, so the card has to render it honestly; the text is a real
  * caveat's, so what a reader would see is what is under test. */
 const unsourcedRoute = (): Route => ({
-  ...routeOf(ds, "es-blue-card"),
+  ...routeOf(SHIPPED_DATASET, "es-blue-card"),
   statements: [{
     id: "reduced-also-for-shortage-occupations",
     kind: "caveat",
@@ -306,7 +304,7 @@ const CARRIERS = ["nl-hsm-30plus", "nl-hsm-under30", "de-experienced-worker", "e
 describe("nothing that says \"you may qualify for less\" renders as a requirement", () => {
   it("no caveat text ever appears under the \"Also required\" heading", () => {
     const drawnRoutes = everyDrawnRouteIn(blankVerdictOnce());
-    expect(drawnRoutes.length, "every scored route is on this screen, so every one is read").toBe(evaluate(ds, {}).length);
+    expect(drawnRoutes.length, "every scored route is on this screen, so every one is read").toBe(evaluate(SHIPPED_DATASET, {}).length);
     for (const { route, html } of drawnRoutes)
       for (const caveat of caveatTextsOf(route)) expect(withoutGlosses(precondOf(html)), route).not.toContain(caveat);
   });

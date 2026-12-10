@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { proseProvenance, type Dataset } from "permit-rulebook-data";
+import { proseProvenance } from "permit-rulebook-data";
 import { dataPage } from "../src/lib/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
@@ -13,6 +12,7 @@ import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/fram
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/lib/site.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * `/data/` in the reader's words, naming no tracker, and the door for a wrong
@@ -21,7 +21,6 @@ import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/l
  * The contributor's door, the dataset on GitHub, stays beside it.
  */
 
-const ds = dataset as unknown as Dataset;
 const readerSees = (html: string): string =>
   html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
@@ -51,7 +50,7 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
 const feedbackDoor = { href: url(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
 
 function expectOursCountedInPlainWords(html: string): void {
-  const ours = proseProvenance(ds).ours;
+  const ours = proseProvenance(SHIPPED_DATASET).ours;
   expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
   expect(bodyText(html)).not.toContain("declared and shown as ours");
   // The gate's own line further down keeps its own vocabulary.
@@ -69,12 +68,12 @@ function expectFreshnessSentenceWithoutTracker(html: string): void {
 }
 
 function expectMetaDescriptionWithoutTheDoor(html: string): void {
-  const { scored, quotedOnly } = reckonDatasetFacts(ds, watchState).counts;
-  const desc = dataMetaDescription(scored, quotedOnly, ds.countries.length);
+  const { scored, quotedOnly } = reckonDatasetFacts(SHIPPED_DATASET, watchState).counts;
+  const desc = dataMetaDescription(scored, quotedOnly, SHIPPED_DATASET.countries.length);
   expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
-    quotedOnly} quoted and dated but not scored, across ${ds.countries.length} countries, every value carrying `
+    quotedOnly} quoted and dated but not scored, across ${SHIPPED_DATASET.countries.length} countries, every value carrying `
     + "its source and the day it was read — with the downloads and the checks.");
-  expect(dataPage(ds).description).toBe(desc);
+  expect(dataPage(SHIPPED_DATASET).description).toBe(desc);
   expect(html).toContain(`<meta name="description" content="${desc}">`);
 }
 
@@ -120,7 +119,7 @@ function expectLedeClosingOnTheDoor(html: string): void {
 }
 
 describe("/data/ in the reader's words", () => {
-  const html = dataPage(ds).html;
+  const html = dataPage(SHIPPED_DATASET).html;
 
   it("counts our sentences in words that stand on their own", () => expectOursCountedInPlainWords(html));
 
@@ -147,7 +146,7 @@ describe("/data/ in the reader's words", () => {
 });
 
 describe("every route page's data door", () => {
-  const pages = routePages(ds);
+  const pages = routePages(SHIPPED_DATASET);
 
   it("is the site's door, in the site's words, and never the tracker", () => {
     expect(pages.length).toBeGreaterThan(20);

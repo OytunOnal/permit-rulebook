@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { remainingQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { remainingQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
 import { EDIT_LINE } from "../src/lib/copy/interview.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";
 import { shiftScoreSince } from "./layout-shifts.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #137 — a change of country names the answers it set aside.
@@ -19,7 +19,6 @@ import { shiftScoreSince } from "./layout-shifts.js";
  * The walks are France records, found by running the replay on the real
  * dataset: Spain asks neither the French degree nor the innovative employer.
  */
-const ds = rawDataset as unknown as Dataset;
 
 interface Walk { answers: Profile; order: string[] }
 
@@ -50,30 +49,30 @@ const NOTHING_SET_ASIDE: Walk = {
 describe("the replay reports what it set aside", () => {
   it("France → Spain: the answers only France reads, in asked order, and none it kept", () => {
     const { answers, order } = TO_A_QUESTION;
-    const replayed = replayRecord(ds, { ...answers, destination: "es" }, order);
+    const replayed = replayRecord(SHIPPED_DATASET, { ...answers, destination: "es" }, order);
     expect(replayed.setAside).toEqual(["fr_degree", "fr_innovative_employer"]);
     expect(replayed.setAside.filter((f) => replayed.order.includes(f))).toEqual([]);
   });
 
   it("a change the new scope reads all of sets nothing aside", () => {
     const { answers, order } = NOTHING_SET_ASIDE;
-    expect(replayRecord(ds, { ...answers, destination: "es" }, order).setAside).toEqual([]);
+    expect(replayRecord(SHIPPED_DATASET, { ...answers, destination: "es" }, order).setAside).toEqual([]);
   });
 
   it("the walks are what their names say", () => {
-    const after = (w: Walk) => replayRecord(ds, { ...w.answers, destination: "es" }, w.order).answers;
+    const after = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
     for (const w of [TO_A_QUESTION, TO_THE_RESULT, NOTHING_SET_ASIDE])
-      expect(remainingQuestions(ds, w.answers), "the France record is not finished").toEqual([]);
-    expect(remainingQuestions(ds, after(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
-    expect(remainingQuestions(ds, after(TO_THE_RESULT))).toEqual([]);
-    expect(remainingQuestions(ds, after(NOTHING_SET_ASIDE))).toEqual([]);
+      expect(remainingQuestions(SHIPPED_DATASET, w.answers), "the France record is not finished").toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, after(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
+    expect(remainingQuestions(SHIPPED_DATASET, after(TO_THE_RESULT))).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, after(NOTHING_SET_ASIDE))).toEqual([]);
   });
 });
 
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE SET-ASIDE LINE", skipped);
 
-const fieldByLabel = new Map(ds.fields.map((f) => [f.label, f.id]));
+const fieldByLabel = new Map(SHIPPED_DATASET.fields.map((f) => [f.label, f.id]));
 
 /** In the page: what a screen shows beside its question card: the panel, and
  * each answer the set-aside line shows, with the name it shows, as JSON. */
@@ -129,7 +128,7 @@ async function tapAnswerAndRead(site: PageOnSite, field: string, value: string):
   await new InterviewPage(site).answer(field, value, { by: "hand" });
   return readSeenScreen(site.page);
 }
-const nameEach = (fields: string[]) => fields.map((field) => ({ field, name: shortLabelOf(ds, field) }));
+const nameEach = (fields: string[]) => fields.map((field) => ({ field, name: shortLabelOf(SHIPPED_DATASET, field) }));
 
 /** Seed the walk's record and open on its verdict. */
 async function openOnVerdict(site: PageOnSite, walk: Walk): Promise<Seen> {

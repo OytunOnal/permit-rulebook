@@ -3,13 +3,12 @@ import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * B4 — a wrong URL landed the visitor on GitHub's own error page.
@@ -27,10 +26,9 @@ import { whyNoBuild } from "./why-no-build.js";
  * so out loud, and CI may not skip it.
  */
 
-const ds = dataset as unknown as Dataset;
-const page = notFoundPage(ds);
+const page = notFoundPage(SHIPPED_DATASET);
 /** The frame's own stylesheet, the one every page built as a string opens with. */
-const frameSheet = styleIn(frameAlone(ds));
+const frameSheet = styleIn(frameAlone(SHIPPED_DATASET));
 /** The built error page, from the project's root, as GitHub Pages serves it. */
 const BUILT_ERROR_PAGE = "dist/404.html";
 const built = fileURLToPath(new URL(`../${BUILT_ERROR_PAGE}`, import.meta.url));
@@ -72,7 +70,7 @@ function expectMastheadFromTheSharedRule(): void {
 function expectTheInterviewAndEveryCountryOffered(): void {
   const hrefs = [...page.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
   expect(hrefs).toContain(url("/"));
-  for (const link of countryLinks(ds))
+  for (const link of countryLinks(SHIPPED_DATASET))
     expect(hrefs, `no way to ${link.name}`).toContain(url(link.path));
   // Every control reaches the tap floor, by the same two classes every
   // generated page uses.
@@ -112,7 +110,7 @@ describe("a wrong URL lands on a page of this product's own", () => {
     expect(html).toContain('<div class="stamps">');
     expect(html).toContain(NOT_FOUND_HEADLINE);
     expect(html).toContain(`href="${url("/")}"`);
-    for (const link of countryLinks(ds))
+    for (const link of countryLinks(SHIPPED_DATASET))
       expect(html, `the built error page does not link ${link.path}`)
         .toContain(`href="${url(link.path)}"`);
   });

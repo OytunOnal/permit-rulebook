@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import {
   middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
 } from "./browser-walk.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #136 — a money question answered with its open unknown (the field's
@@ -21,7 +21,6 @@ import {
  * is in the panel before it reads the row's state, and reads the state, never
  * the answer's words.
  */
-const ds = rawDataset as unknown as Dataset;
 
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE MONEY ROWS", skipped);
@@ -29,7 +28,7 @@ if (skipped) warnNotWalked("THE MONEY ROWS", skipped);
 /** The open unknown on a money question: the answer that is not a band, the
  * option the question marks `is_unknown`. Its value is what the record holds. */
 const UNKNOWN = (() => {
-  const money = deriveQuestions(ds).filter((q) => ds.fields.find((f) => f.id === q.field)?.type === "money_band");
+  const money = deriveQuestions(SHIPPED_DATASET).filter((q) => SHIPPED_DATASET.fields.find((f) => f.id === q.field)?.type === "money_band");
   const values = new Set(money.map((q) => q.options.find((o) => o.is_unknown)?.value));
   const isOneOpenUnknown = money.length > 0 && values.size === 1 && !values.has(undefined);
   if (!isOneOpenUnknown)
@@ -90,7 +89,7 @@ interface Row { field: string | null; editable: boolean; pencil: boolean; unansw
 
 /** The declared panel's row for a field, and what state it is drawn in. */
 const rowOf = async (page: BrowserPage, field: string): Promise<Row | null> =>
-  JSON.parse(await page.evaluate(`(${readRow})(${JSON.stringify(shortLabelOf(ds, field))})`)) as Row | null;
+  JSON.parse(await page.evaluate(`(${readRow})(${JSON.stringify(shortLabelOf(SHIPPED_DATASET, field))})`)) as Row | null;
 
 /** The precondition, then the state: the row is in the panel, answered, with
  * its pencil, and it is the row the page wires as an edit point. */
@@ -151,7 +150,7 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
         };
       }, DESK) as { before: Row | null; reopened: string; chosen: string; recorded: string; after: Row | null };
       expectAnsweredWithItsPencil(seen.before, field);
-      expect(seen.reopened, "the pencil did not reopen the question").toBe(ds.fields.find((f) => f.id === field)!.label);
+      expect(seen.reopened, "the pencil did not reopen the question").toBe(SHIPPED_DATASET.fields.find((f) => f.id === field)!.label);
       expect(seen.chosen, "the reopened question does not hold the answer on file").toBe(UNKNOWN);
       expect(seen.recorded, "another answer did not replace the open unknown").toBe(band);
       expectAnsweredWithItsPencil(seen.after, field);
