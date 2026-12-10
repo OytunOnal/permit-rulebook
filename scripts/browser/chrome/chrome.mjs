@@ -5,9 +5,9 @@ import { findOnPath } from "../../find-on-path.mjs";
 /**
  * Where Chrome is, asked once.
  *
- * Two scripts needed it and each carried its own list of six paths (Standards
- * review, 2026-09-07). A browser found in one and missed in the other is the
- * kind of difference nobody notices until CI behaves unlike a laptop.
+ * One list, so every caller finds the same Chrome. A browser found by one
+ * caller and missed by another is the kind of difference nobody notices until
+ * CI behaves unlike a laptop.
  */
 const CANDIDATES = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -34,7 +34,7 @@ const ON_PATH = [
  * undefined. A relative folder is skipped: it names wherever the run happens
  * to stand. No shell is asked.
  */
-function fromPath() {
+function findChromeOnPath() {
   for (const name of ON_PATH) {
     const found = findOnPath(name);
     if (found) return found;
@@ -51,7 +51,7 @@ export function chromePath() {
     if (!existsSync(told)) throw new Error(`CHROME_PATH is set to ${told}, and there is nothing there`);
     return told;
   }
-  const found = CANDIDATES.find((p) => existsSync(p)) ?? fromPath();
+  const found = CANDIDATES.find((p) => existsSync(p)) ?? findChromeOnPath();
   if (!found)
     throw new Error(
       "no Chrome found. Set CHROME_PATH, or install Chrome or Chromium. Looked at: " +
