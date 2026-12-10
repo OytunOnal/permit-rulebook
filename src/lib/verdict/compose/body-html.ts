@@ -113,8 +113,12 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
 const groupsHtml = (drawing: BodyDrawing, groups: VerdictGroup[], additions: SectionAdditions): string =>
   groups.map((g) => groupHtml(drawing, g, additions)).join("");
 
+/** The not-yet count's words, naming its open unknowns where it has any. */
+const notYetWords = (notYet: number, openUnknowns: number): string =>
+  openUnknowns ? notYetWithUnknowns(notYet, openUnknowns) : notYetCount(notYet);
+
 function stripHtml(strip: Strip): string {
-  const hold = strip.openUnknowns ? notYetWithUnknowns(strip.notYet, strip.openUnknowns) : notYetCount(strip.notYet);
+  const hold = notYetWords(strip.notYet, strip.openUnknowns);
   return `<div class="strip" aria-label="${escapeAttribute(SUMMARY_LABEL)}">
           <span class="s-met">${escapeHtml(openCount(strip.open))}</span>
           <span class="s-near">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
@@ -138,7 +142,7 @@ function notYetPart(screen: VerdictScreen, section: CountrySection): string {
   const { tally } = section;
   if (tally.mark) return situationNotTakenHtml(screen, tally.mark);
   if (!tally.notYet) return "";
-  return escapeHtml(tally.openUnknowns ? notYetWithUnknowns(tally.notYet, tally.openUnknowns) : notYetCount(tally.notYet));
+  return escapeHtml(notYetWords(tally.notYet, tally.openUnknowns));
 }
 
 function tallyHtml(screen: VerdictScreen, section: CountrySection): string {
