@@ -47,14 +47,7 @@ export interface FooterFacts {
   licenceUrl: string;
   licenceName: string;
   repository: string;
-  /**
-   * The tracker's two links are no longer facts the footer needs: they left it
-   * for `/feedback/`, where they are named as the option for a reader who has
-   * an account and wants the public record (s13). The address is not here
-   * either: the column carried it for a day and the human took it out on the
-   * walk ("kaldir", 2026-09-16) — it lives on `/feedback/` only, in plain
-   * text beside the doors, and the footer's row is the way there.
-   */
+  /** The sponsor link, in the feedback column. */
   sponsor: string;
   owner: string;
   year: string;
@@ -66,7 +59,7 @@ export interface FooterFacts {
  * after it: the data line breaks at its separators before it breaks anywhere
  * else, and nothing that cannot break is ever wider than its column.
  */
-const SEP = String.fromCharCode(160, 183) + " ";
+const SEP = "\u00a0\u00b7 ";
 
 /**
  * The one break the last-run parenthesis may take, and where: at its

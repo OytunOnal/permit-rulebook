@@ -205,11 +205,6 @@
       "count": 4
     }
   },
-  "tests/carry-assets/digest-list.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/carry-assets/live-site-over-http-bounds.test.ts": {
     "max-lines-per-function": {
       "count": 1

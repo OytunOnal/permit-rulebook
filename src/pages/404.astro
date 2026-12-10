@@ -6,8 +6,8 @@ import { notFoundPage } from "../lib/not-found.js";
 
 /**
  * `dist/404.html` — the file GitHub Pages serves for any address the site does
- * not have. Without it a mistyped URL landed on GitHub's own error page, under
- * another company's branding, with no way back (product critique B4).
+ * not have, in place of GitHub's own error page, which carries another
+ * company's branding and no way back to the site.
  */
 const dataset = assertValidDataset(rawDataset);
 const { html } = notFoundPage(dataset);
