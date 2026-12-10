@@ -78,17 +78,15 @@ function readRow(short: string): string {
     .find((r) => (r.querySelector("dt")?.textContent || "").trim() === short);
   if (!row) return JSON.stringify(null);
   row.scrollIntoView({ block: "center" });
-  const box = row.getBoundingClientRect();
   return JSON.stringify({
     field: row.dataset.field ?? null,
     editable: row.getAttribute("role") === "button" && row.tabIndex === 0,
     pencil: !!row.querySelector(".pen"),
     unanswered: !!row.querySelector(".pending"),
-    at: { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) },
   });
 }
 
-interface Row { field: string | null; editable: boolean; pencil: boolean; unanswered: boolean; at: { x: number; y: number } }
+interface Row { field: string | null; editable: boolean; pencil: boolean; unanswered: boolean }
 
 /** The declared panel's row for a field, and what state it is drawn in. */
 const rowOf = async (page: BrowserPage, field: string): Promise<Row | null> =>
@@ -140,10 +138,10 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
         const before = await rowOf(page, field);
         // A row with no pencil is no edit point: the case stops on its
         // state rather than on a click that reopens nothing.
-        if (!before?.pencil) return { before, reopened: "", chosen: "", recorded: "", after: null };
+        if (!before?.pencil || before.field === null) return { before, reopened: "", chosen: "", recorded: "", after: null };
         const interview = new InterviewPage(site);
         const next = await interview.readScreen();
-        await page.clickAt(before.at.x, before.at.y);
+        await page.tapOn(`#decl-list > div[data-field="${before.field}"]`);
         const reopened = await questionAfter(site, next);
         const { chosen } = await interview.readScreen();
         await interview.answer(field, band);

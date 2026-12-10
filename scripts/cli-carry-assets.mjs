@@ -4,8 +4,8 @@
  * `carry-assets/carry.mjs`, which decides and hands back data. The command,
  * `carry-assets.mjs`, prints what this returns.
  */
-import { DIGESTS_NAME } from "./carry-assets/carry.mjs";
-import { boundedList, oneLine, sentenceOfError, wordForCount } from "./log-wording.mjs";
+import { DECLINED, DIGESTS_NAME, MAX_NAME } from "./carry-assets/carry.mjs";
+import { boundedList, oneLine, sentenceOfError, shortenForLog, wordForCount } from "./log-wording.mjs";
 
 /**
  * Every line the step prints about one run, in order: whether this build's
@@ -55,6 +55,7 @@ function logLinesOf(record, outcome, { dryRun }) {
   for (const { name, bytes, sha256 } of record.carried) {
     lines.push(oneLine(`${dryRun ? "would carry" : "carried"} ${name}  ${bytes} bytes  sha256:${sha256}`));
   }
+  for (const declined of record.declined) lines.push(oneLine(`could not carry ${declinedLineOf(declined)}`));
   for (const problem of record.problems) lines.push(oneLine(`could not carry ${problem}`));
   // Where the page came from, and only ever the parse: `where` is `from` — set
   // the moment `new URL` succeeds — whenever there is one, so this names a host
@@ -64,9 +65,33 @@ function logLinesOf(record, outcome, { dryRun }) {
   lines.push(oneLine(
     `${record.carried.length} asset(s) ${dryRun ? "would be carried" : "carried"} `
     + `from ${record.where}, `
-    + `${record.alreadyBuilt.length} already in this build, ${record.problems.length} left behind`,
+    + `${record.alreadyBuilt.length} already in this build, ${record.declined.length + record.problems.length} left behind`,
   ));
   return [...lines, ...verdictLinesOf(outcome)];
+}
+
+/**
+ * The reference a declined one is shown as: the file name when that is what
+ * was too long, else the reference. Every value a declined reference's line
+ * prints is BOUNDED by `shortenForLog`, never whole: a page names strings of
+ * its own choosing, and a log line is the deploy's.
+ */
+function shownReferenceOf(declined) {
+  return shortenForLog(declined.reason === DECLINED.nameTooLong ? declined.name : declined.ref);
+}
+
+/** What a declined reference is, after "it", by its reason code. */
+const WHY_DECLINED = {
+  [DECLINED.notAUrl]: () => "is not a URL",
+  [DECLINED.foreignOrigin]: ({ origin }) => `names ${shortenForLog(origin)}, which is not this site`,
+  [DECLINED.nameTooLong]: () => `is longer than ${MAX_NAME} characters, so this deploy publishes nothing under it`,
+  [DECLINED.notPlainName]: () => "is not a plain file name, so this deploy publishes nothing under it",
+  [DECLINED.offPath]: ({ path, target }) => `resolves to ${shortenForLog(path)}, not to this deploy's ${shortenForLog(target)}`,
+};
+
+/** The line one declined reference gets: what it is shown as, and why it is not carried. */
+function declinedLineOf(declined) {
+  return `${shownReferenceOf(declined)}: it ${WHY_DECLINED[declined.reason](declined)}`;
 }
 
 /** The annotations that say which of the three outcomes happened; none on the quiet one. */
@@ -95,7 +120,7 @@ function verdictLinesOf(outcome) {
   if (unserved.length) {
     const count = unserved.length;
     lines.push(oneLine(
-      `::warning::the live page references ${boundedList(unserved)}, which ${wordForCount(count, "does", "do")} not resolve to this deploy's assets`
+      `::warning::the live page references ${boundedList(unserved.map(shownReferenceOf))}, which ${wordForCount(count, "does", "do")} not resolve to this deploy's assets`
       + ` — a reader holding that page asks for ${wordForCount(count, "that URL", "those URLs")} and gets a 404, and this step does not carry ${wordForCount(count, "it", "them")}`,
     ));
   }

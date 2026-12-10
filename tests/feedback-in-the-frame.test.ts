@@ -18,9 +18,9 @@ import { LAYOUTS, allRecord, ds, frRecord, page } from "./s13-feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
- * s13 — the feedback door, where the frame and the verdict offer it.
+ * The feedback door, where the frame and the verdict offer it.
  *
- * The door moves to where it can be seen: one word, *Feedback*, in the header,
+ * The door is where it can be seen: one word, *Feedback*, in the header,
  * under the verdict and in the footer, all leading to `/feedback/`. The cases
  * below read the header, the footer, the site map and the results line, built
  * without a browser.
@@ -112,8 +112,7 @@ describe("the footer's Feedback column", () => {
   const footer = footerIn(frameAlone(ds));
 
   it("is exactly two rows: the page, then the sponsorship", () => {
-    // The address was a third row for a day; the human took it out on the
-    // walk ("kaldir", 2026-09-16). It lives on /feedback/ only.
+    // The mail address is no row here: it lives on /feedback/ only.
     const column = /<h3>Feedback<\/h3>\s*<ul>([\s\S]*?)<\/ul>/.exec(footer)?.[1] ?? "";
     expect(column, "no Feedback column").not.toBe("");
     const rows = [...column.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.trim());
