@@ -11564,12 +11564,12 @@
     "exported": true
    },
    {
-    "name": "unscoredClaim",
+    "name": "writtenStateClaim",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "unscoredHeadline",
+    "name": "writtenStateHeadline",
     "kind": "fn",
     "exported": true
    },
@@ -11579,7 +11579,7 @@
     "exported": true
    },
    {
-    "name": "unscoredRouteLine",
+    "name": "writtenStateRouteLine",
     "kind": "fn",
     "exported": true
    },
@@ -11589,17 +11589,17 @@
     "exported": false
    },
    {
-    "name": "unscoredRestLine",
+    "name": "writtenStateRestLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "unscoredNamedRestLine",
+    "name": "writtenStateNamedRestLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "unscoredTallyLine",
+    "name": "writtenStateTallyLine",
     "kind": "fn",
     "exported": true
    },
@@ -12914,7 +12914,7 @@
   ],
   "src/lib/situations.ts": [
    {
-    "name": "NotScoredMark",
+    "name": "WrittenStateMark",
     "kind": "type",
     "exported": true
    },
@@ -12924,7 +12924,7 @@
     "exported": false
    },
    {
-    "name": "notScoredFor",
+    "name": "writtenStateMarkFor",
     "kind": "fn",
     "exported": true
    },
@@ -13287,5 +13287,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bd8103ae329ef70d287b71f887eaa510cb472b6808c439a70f31ff3e95a19845"
+ "digest": "5d41f5a88606bf945078e91e701eaebcf98f992db04dbfb7559209ae31d90abe"
 }

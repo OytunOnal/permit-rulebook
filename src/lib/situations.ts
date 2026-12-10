@@ -29,7 +29,7 @@ import {
  * round — the situation is on the record, the option is the country — and
  * the same mark is drawn under France there (s21, v1.1 gate critique N1).
  */
-export interface NotScoredMark {
+export interface WrittenStateMark {
   /** The country's phrase within a sentence, the data package's. */
   country: string;
   /** The quoted route that carries this situation, when one does, and its
@@ -45,7 +45,7 @@ const countryOf = (ds: Dataset, destination: string) =>
  * where a scored route takes it, where the destination is not one country,
  * or where the answer is the fallback.
  */
-export function notScoredFor(ds: Dataset, destination: string | undefined, situation: string): NotScoredMark | null {
+export function writtenStateMarkFor(ds: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
   if (destination === undefined) return null;
   const option = fieldOptions(ds, SITUATION_FIELD).find((o) => o.value === situation);
   if (!option || option.is_fallback || option.is_unknown) return null;
@@ -82,12 +82,12 @@ export interface QuestionOption {
  * situation is declared. One derivation either way; the renderer asks this
  * and never chooses a key itself.
  */
-export function markUnder(ds: Dataset, option: QuestionOption, answers: Profile): NotScoredMark | null {
+export function markUnder(ds: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
   const { field, value } = option;
-  if (field === SITUATION_FIELD) return notScoredFor(ds, answers[DESTINATION_FIELD], value);
+  if (field === SITUATION_FIELD) return writtenStateMarkFor(ds, answers[DESTINATION_FIELD], value);
   if (field === SITUATION_COUNTRY_FIELD) {
     const situation = answers[SITUATION_FIELD];
-    return situation === undefined ? null : notScoredFor(ds, value, situation);
+    return situation === undefined ? null : writtenStateMarkFor(ds, value, situation);
   }
   return null;
 }

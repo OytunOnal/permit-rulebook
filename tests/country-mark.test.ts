@@ -3,10 +3,10 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions, situationsAsked, type Country, type Dataset,
 } from "permit-rulebook-data";
-import { notScoredMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { SITUATION_COUNTRY_FIELD, markUnder, notScoredFor } from "../src/lib/situations.js";
+import { writtenStateMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
-import { unscoredHeadline, unscoredTallyLine } from "../src/lib/copy/verdict.js";
+import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countryNamed, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
 import { countryQuestion } from "./s21-country-question.js";
@@ -72,7 +72,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("the mark's link is internal and says so: no out class", () => {
-    expect(notScoredMarkHtml(notScoredFor(ds, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
+    expect(writtenStateMarkHtml(writtenStateMarkFor(ds, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
     expect(countryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
@@ -80,11 +80,11 @@ describe("question 3 marks a country the declared situation cannot use", () => {
 /** Checks that question 3's mark and question 2's come from the one derivation, each keyed its own way. */
 function expectOneDerivationKeyedEitherWay(): void {
   const answers = { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" };
-  expect(markUnder(ds, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers)).toEqual(notScoredFor(ds, "fr", "research"));
+  expect(markUnder(ds, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers)).toEqual(writtenStateMarkFor(ds, "fr", "research"));
   expect(markUnder(ds, { field: SITUATION_COUNTRY_FIELD, value: "de" }, answers)).toBeNull();
   // Question 2 keeps its own key: the option is the situation, the destination is declared.
   expect(markUnder(ds, { field: SITUATION_FIELD, value: "research" }, { [DESTINATION_FIELD]: "fr" }))
-    .toEqual(notScoredFor(ds, "fr", "research"));
+    .toEqual(writtenStateMarkFor(ds, "fr", "research"));
   // With no situation on the record there is nothing to mark a country against.
   expect(markUnder(ds, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, { [DESTINATION_FIELD]: "all" })).toBeNull();
   // And no other question is ever marked.
@@ -177,11 +177,11 @@ function expectFranceLineSaysHeadlineThenLink(): void {
 
 /** Checks the tally line is the not-scored headline and the quoted clause, from the copy module. */
 function expectTallyLineIsTheNotScoredSentence(): void {
-  expect(unscoredTallyLine("France", "a research hosting agreement", "Talent — researcher (chercheur)")).toBe(
-    `${unscoredHeadline("France", "a research hosting agreement").replace(/\.$/, "")} — Talent — researcher (chercheur) ${IS_QUOTED_NOT_CHECKED}.`,
+  expect(writtenStateTallyLine("France", "a research hosting agreement", "Talent — researcher (chercheur)")).toBe(
+    `${writtenStateHeadline("France", "a research hosting agreement").replace(/\.$/, "")} — Talent — researcher (chercheur) ${IS_QUOTED_NOT_CHECKED}.`,
   );
   // Without a quoted route the line is the headline alone.
-  expect(unscoredTallyLine("France", "a research hosting agreement")).toBe(unscoredHeadline("France", "a research hosting agreement"));
+  expect(writtenStateTallyLine("France", "a research hosting agreement")).toBe(writtenStateHeadline("France", "a research hosting agreement"));
   // The question-2 mark reads the same clause.
   expect(notCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
 }

@@ -3,12 +3,12 @@ import {
   SITUATION_FIELD, fieldOptions, joinOr, possessiveAtStartOf, situationsAsked, type Dataset,
 } from "permit-rulebook-data";
 import {
-  READ_ITS_RULES, unscoredHeadline, unscoredNamedRestLine, unscoredRestLine, unscoredRouteLine, unscoredTallyLine,
+  READ_ITS_RULES, writtenStateHeadline, writtenStateNamedRestLine, writtenStateRestLine, writtenStateRouteLine, writtenStateTallyLine,
 } from "../../copy/verdict.js";
 import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
-import type { NotScoredMark } from "../../situations.js";
+import type { WrittenStateMark } from "../../situations.js";
 import { phraseOfAnswer } from "./answer-phrase.js";
 import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
@@ -25,7 +25,7 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
 /** Where the quoted route's page is: the mark names the route and its
  * country, and the verdict builds the address (ruling 19). */
-const quotedHref = (quoted: NonNullable<NotScoredMark["quoted"]>): string => url(routePath(quoted.country, quoted.route));
+const quotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => url(routePath(quoted.country, quoted.route));
 
 /** The situation option's `short`, the words a sentence reads it in. */
 const situationPhrase = (ds: Dataset, value: string): string => {
@@ -47,13 +47,13 @@ const situationPhrase = (ds: Dataset, value: string): string => {
  * written state when nothing is (s26) — the line is the section's tally,
  * and a reader who skips the masthead lands on it.
  */
-export interface UnscoredTally {
+export interface WrittenStateTally {
   text: string;
   html: string;
 }
 
-export function unscoredTally(ds: Dataset, mark: NotScoredMark, situation: string): UnscoredTally {
-  const text = unscoredTallyLine(mark.country, situationPhrase(ds, situation), mark.quoted?.route.name);
+export function writtenStateTally(ds: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
+  const text = writtenStateTallyLine(mark.country, situationPhrase(ds, situation), mark.quoted?.route.name);
   const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
@@ -63,7 +63,7 @@ export function unscoredTally(ds: Dataset, mark: NotScoredMark, situation: strin
  * marked for the declared destination (s19): its headline, and its subline
  * with the one door in it.
  */
-export interface UnscoredVerdict {
+export interface WrittenState {
   headline: string;
   /** The whole subline, as text — what the live region announces. */
   subline: string;
@@ -91,7 +91,7 @@ export interface UnscoredVerdict {
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.
  */
-export function unscoredVerdict(ds: Dataset, keyed: WrittenStateKey): UnscoredVerdict {
+export function writtenStateOf(ds: Dataset, keyed: WrittenStateKey): WrittenState {
   const { key, named, mark, situation } = keyed;
   const asked = situationsAsked(ds).get(key) ?? new Set<string>();
   const steps = joinOr(fieldOptions(ds, SITUATION_FIELD)
@@ -99,10 +99,10 @@ export function unscoredVerdict(ds: Dataset, keyed: WrittenStateKey): UnscoredVe
     .map(phraseOfAnswer));
   const phrase = situationPhrase(ds, situation);
   const opening = possessiveAtStartOf(key.toUpperCase());
-  const rest = named ? unscoredNamedRestLine(opening, steps) : unscoredRestLine(steps);
+  const rest = named ? writtenStateNamedRestLine(opening, steps) : writtenStateRestLine(steps);
   return {
-    headline: unscoredHeadline(mark.country, phrase),
-    subline: mark.quoted ? `${unscoredRouteLine(opening, phrase, mark.quoted.route.name)} ${rest}` : rest,
+    headline: writtenStateHeadline(mark.country, phrase),
+    subline: mark.quoted ? `${writtenStateRouteLine(opening, phrase, mark.quoted.route.name)} ${rest}` : rest,
     ...(mark.quoted ? { door: { text: READ_ITS_RULES, href: quotedHref(mark.quoted) } } : {}),
   };
 }
