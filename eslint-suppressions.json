@@ -152,11 +152,6 @@
       "count": 1
     }
   },
-  "tests/history.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
   "tests/interview.test.ts": {
     "max-lines-per-function": {
       "count": 1
