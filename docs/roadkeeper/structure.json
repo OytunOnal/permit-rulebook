@@ -5628,6 +5628,11 @@
   },
   {
    "from": "tests/fold.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/fold.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
@@ -13773,5 +13778,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "182f5c370b6954ce69966ab7afcf00427a795df4367fcf521aea359a4842392c"
+ "digest": "6e61370ea8d78d0c0d36630c3613206861068be7de9240b0515e56e2641d6203"
 }
