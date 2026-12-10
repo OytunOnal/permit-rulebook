@@ -104,7 +104,7 @@ const markPage = (size) => `<!doctype html><meta charset="utf-8"><style>
 
 /** An .ico is a six-byte header, one sixteen-byte entry per size, and the PNGs
  * themselves. A size of 256 is written as 0; ours are all smaller. */
-function ico(images) {
+function encodeIco(images) {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
   header.writeUInt16LE(1, 2);
@@ -148,7 +148,7 @@ export function renderAssets({ facts, cardHtml, outDir: askedDir = publicDir }) 
   const outDir = resolve(askedDir);
   mkdirSync(outDir, { recursive: true });
   const icons = drawIcons(outDir);
-  writeFileSync(join(outDir, "favicon.ico"), ico(icons.filter(({ size }) => ICO_SIZES.includes(size))));
+  writeFileSync(join(outDir, "favicon.ico"), encodeIco(icons.filter(({ size }) => ICO_SIZES.includes(size))));
   drawCard(cardHtml, outDir);
   writeFileSync(join(outDir, SIDECAR), `${JSON.stringify(facts, null, 2)}\n`, "utf8");
   return { files: RENDERED };

@@ -10182,7 +10182,7 @@
     "exported": false
    },
    {
-    "name": "ico",
+    "name": "encodeIco",
     "kind": "fn",
     "exported": false
    },
@@ -13390,5 +13390,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "a7892fca1cc7e2bf2e119c20bfa4fa0254b9c6b5ce9477c07f7999ba60007c13"
 }
