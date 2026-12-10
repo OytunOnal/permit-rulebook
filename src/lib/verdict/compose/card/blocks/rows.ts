@@ -10,7 +10,7 @@ import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-stat
 import { figureGapSentence } from "../../../../copy/verdict.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
-import { esc, failDetailHtml, whyHtml } from "../../../../reason.js";
+import { esc, failDetailHtml, firstReasonHtml } from "../../../../reason.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 
 /**
@@ -33,7 +33,7 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
 export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
   const { ds, answers, glossary } = screen;
   const { result: routeResult, routeStanding } = route;
-  const short = `${gapFirstHtml(screen, routeStanding)}${whyHtml(ds, routeResult, answers).split(". ")[0].replace(/\.$/, "")}`;
+  const short = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(ds, routeResult, answers)}`;
   return `
         <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
           <summary><span class="country">${esc(routeResult.country)}</span><span class="hold-name">${esc(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>

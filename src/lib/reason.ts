@@ -48,6 +48,12 @@ export function whyHtml(dataset: Dataset, r: RouteResult, profile: Profile): str
   return esc(reasonFor(dataset, r, profile).line);
 }
 
+/** The first sentence of that line, without its full stop: what a not-yet
+ * row's summary says. Cut from the reason's prose, before it is markup. */
+export function firstReasonHtml(dataset: Dataset, routeResult: RouteResult, profile: Profile): string {
+  return esc(reasonFor(dataset, routeResult, profile).line.split(". ")[0].replace(/\.$/, ""));
+}
+
 /** The same reason unfolded: one sentence per criterion, so a one-line reason
  * always opens into something concrete. The row's class is the engine's own
  * `kind` — the page names no verdict of its own. */
