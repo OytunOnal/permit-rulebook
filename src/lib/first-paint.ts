@@ -50,12 +50,15 @@ import { RECORD_MAX_LENGTH, STORAGE_KEY } from "./record.js";
  * its place (`breakpoint-widths.ts`).
  */
 export const WIDE_FROM_PX = 761;
+// The wide side as a media query, so a script's matchMedia and a sheet's `(--wide)` split at the one width.
 export const WIDE_QUERY = `(min-width: ${WIDE_FROM_PX}px)`;
-const NARROW_MEDIA = `(max-width:${WIDE_FROM_PX - 1}px)`;
+// The narrow side as a media query: the pixel below the wide side, so the two sides never overlap or leave a gap.
+export const NARROW_QUERY = `(max-width: ${WIDE_FROM_PX - 1}px)`;
 
 /** How a cover hides a part: in place, keeping its room; out of the flow,
  * taking none; or, for the masthead, only the rule it draws under itself. */
 type Hiding = "in place" | "no room" | "its rule";
+// Each way of hiding as the one declaration that does it, so every cover hides a part the same way.
 const HIDING: Record<Hiding, string> = {
   "in place": "visibility:hidden",
   "no room": "display:none",
@@ -246,7 +249,7 @@ export const FIRST_PAINT_STYLE = [
   `[data-promise="started"] .sub-started{visibility:visible}`,
   `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > :not(summary){display:none}`,
   `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > summary{margin-bottom:0}`,
-  `@media ${NARROW_MEDIA}{[data-answered] .decl{order:0}}`,
+  `@media ${NARROW_QUERY}{[data-answered] .decl{order:0}}`,
 ].join("\n");
 
 /**

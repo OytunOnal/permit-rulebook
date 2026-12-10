@@ -12448,9 +12448,9 @@
     "exported": true
    },
    {
-    "name": "NARROW_MEDIA",
+    "name": "NARROW_QUERY",
     "kind": "const",
-    "exported": false
+    "exported": true
    },
    {
     "name": "Hiding",
@@ -13361,5 +13361,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e46740d1be120c992c2c280f3a61e61aa8053b95a6e2f4bccfeec1057b4be3e9"
+ "digest": "82ddd109fed3708788a58d41c1640f165c8c2c3891cc232b1a8a82933ee43c55"
 }

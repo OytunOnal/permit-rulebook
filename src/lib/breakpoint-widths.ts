@@ -1,5 +1,5 @@
 // @level presentation
-import { WIDE_FROM_PX, WIDE_QUERY } from "./first-paint.js";
+import { NARROW_QUERY, WIDE_QUERY } from "./first-paint.js";
 
 /**
  * The site's one narrow/wide breakpoint, written once (#388).
@@ -12,7 +12,7 @@ import { WIDE_FROM_PX, WIDE_QUERY } from "./first-paint.js";
  * reads the sheet.
  */
 const QUERY_OF_NAME: Readonly<Record<string, string>> = {
-  "(--narrow)": `(max-width: ${WIDE_FROM_PX - 1}px)`,
+  "(--narrow)": NARROW_QUERY,
   "(--wide)": WIDE_QUERY,
 };
 

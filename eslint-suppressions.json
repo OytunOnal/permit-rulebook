@@ -89,11 +89,6 @@
       "count": 1
     }
   },
-  "src/lib/first-paint.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 3
-    }
-  },
   "src/lib/interview-history/list/entry-state.ts": {
     "roadkeeper/named-condition": {
       "count": 1
