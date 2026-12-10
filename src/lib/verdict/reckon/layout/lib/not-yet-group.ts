@@ -25,9 +25,9 @@ function pathAnswersAskedBy(ds: Dataset, criterion: Criterion): AnswerRef[] {
 }
 
 /** The path answers a set of gated rows actually asks for, arranged ones
- * included, each once, in the order the rows first ask them. Fixed copy ("a
- * job offer, transfer or hosting agreement") told a user who had declared a
- * transfer that they needed one (review). */
+ * included, each once, in the order the rows first ask them: a fixed list of
+ * every path answer would tell a reader who declared a transfer that they
+ * need one. */
 function pathAnswersNamedFor(ds: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
@@ -67,9 +67,8 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
   if (gated.length < 3) items.push(...routeIdsOf(gated));
   else {
     const pathAnswers = pathAnswersNamedFor(answeredDataset.ds, gated);
-    // Open when it is the only thing on screen: a collapsed group was the
-    // whole result for the emptiest profile, and every quote and read date
-    // the product exists to show was folded away inside it (F7).
+    // Open when it is the only thing on screen: collapsed, it would fold away
+    // every quote and read date the product exists to show.
     const alone = individual.length === 0 && elsewhere.length === 0 && standingAbove === 0;
     items.push({ kind: "needs-path-answers", pathAnswers, pointsUp: standingAbove > 0, open: alone, routes: routeIdsOf(gated) });
   }

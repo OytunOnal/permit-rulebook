@@ -18,14 +18,11 @@ import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
  * are made where they are drawn (#183).
  *
  * The engine's `unlocks` answers "what would each other answer open", in
- * dataset order, one row per answer. Read straight onto the screen that put
- * a transfer and a hosting agreement above the one step an offer-holder
- * could actually take, named a transfer as the nearest step to a reader with
- * no employer, and offered three German levels as three steps to the same
- * card (v1.1 gate critique, F1, F4). What the screen does with the rows is
- * decided here, inside the verdict, so a test reads it through the verdict's
- * entry — and derived from the dataset's own shape, never from a list of
- * fields.
+ * dataset order, one row per answer: arranged answers among them, and each
+ * rung of a ladder as a row of its own, so the rows are not the steps. What
+ * the screen does with the rows is decided here, inside the verdict, so a
+ * test reads it through the verdict's entry — and derived from the dataset's
+ * own shape, never from a list of fields.
  */
 
 /** One step as the screen offers it: the row, and the rungs above it folded into it. */
@@ -122,15 +119,14 @@ function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
  * step that is a different situation than the one they declared — a path
  * answer such as a job offer. Within a group, a step that meets a route beats
  * one that only brings routes within reach, then the one that opens more,
- * then the engine's order — the rank the hero's "Nearest" has always used, so
+ * then the engine's order — the rank the hero's "Nearest" uses, so
  * the nearest step is the first card.
  *
  * A ladder: of the rows on one ladder field, the lowest rung that changes a
- * verdict is the step, and every rung above it that
- * opened nothing more is folded into it — the way a money ladder's rungs
- * became one step in v1 (isolated v1-gate critique, B3), derived here from
- * the field being a ladder rather than from its type. A higher rung that
- * opens a route the lower one does not keeps its own row.
+ * verdict is the step, and every rung above it that opens nothing more is
+ * folded into it, read from the field being a ladder rather than from its
+ * type. A higher rung that opens a route the lower one does not keeps its
+ * own row.
  */
 export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
   const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(ds, u));
