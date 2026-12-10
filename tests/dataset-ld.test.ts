@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
+import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { datasetLd } from "../src/lib/dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -27,14 +27,14 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  * URLs must be files the build actually emits, and the date must be the date
  * the page itself prints.
  */
-const ds = dataset as Dataset;
-const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const dataset = rawDataset as Dataset;
+const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads", noBuild);
 
 describe("the data page's Dataset block", () => {
-  const raw = datasetLd(ds, DATA_PATH);
+  const raw = datasetLd(dataset,DATA_PATH);
   const ld = JSON.parse(raw) as Record<string, unknown>;
 
   it("is valid JSON that cannot close its own script element", () => {
@@ -54,12 +54,12 @@ describe("the data page's Dataset block", () => {
   });
 
   it.skipIf(noBuild !== null)("promises no download the build does not emit", () => {
-    const dist = ld.distribution as { contentUrl: string; encodingFormat: string }[];
-    expect(dist.length).toBeGreaterThan(0);
-    for (const d of dist) {
-      expect(d.encodingFormat).toBe("application/json");
-      const path = new URL(d.contentUrl).pathname;
-      expect(existsSync(root(`dist${path}`)), `${d.contentUrl} is offered but not built`).toBe(true);
+    const distributions = ld.distribution as { contentUrl: string; encodingFormat: string }[];
+    expect(distributions.length).toBeGreaterThan(0);
+    for (const distribution of distributions) {
+      expect(distribution.encodingFormat).toBe("application/json");
+      const path = new URL(distribution.contentUrl).pathname;
+      expect(existsSync(root(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
       JSON.parse(readFileSync(root(`dist${path}`), "utf8")); // and it is JSON
     }
   });
@@ -78,8 +78,8 @@ describe("the data page's Dataset block", () => {
   });
 
   it("states the same day and the same version as the page", () => {
-    expect(ld.dateModified).toBe(reckonDatasetFacts(ds, watchState).readRange.newest);
-    expect(ld.version).toBe(ds.dataset_version);
+    expect(ld.dateModified).toBe(reckonDatasetFacts(dataset,watchState).readRange.newest);
+    expect(ld.version).toBe(dataset.dataset_version);
   });
 
   /**
@@ -94,12 +94,12 @@ describe("the data page's Dataset block", () => {
    */
   it("covers the same countries as the page, each a Place — the type Google's parser reads", () => {
     const places = ld.spatialCoverage as { "@type": string; name: string }[];
-    expect(places).toEqual(ds.countries.map((c) => ({ "@type": "Place", name: c.name })));
-    for (const p of places) expect(p["@type"], `${p.name} is typed ${p["@type"]}`).not.toBe("Country");
+    expect(places).toEqual(dataset.countries.map((country) => ({ "@type": "Place", name: country.name })));
+    for (const place of places) expect(place["@type"], `${place.name} is typed ${place["@type"]}`).not.toBe("Country");
   });
 
   it("is in the data page, as JSON", () => {
-    const html = dataPage(ds, PINNED_WATCH_STATE).html;
+    const html = dataPage(dataset,PINNED_WATCH_STATE).html;
     const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(block, "the data page carries no Dataset block").not.toBeNull();
     JSON.parse(block![1]!);
@@ -108,8 +108,8 @@ describe("the data page's Dataset block", () => {
   it("is on the data page and nowhere else", () => {
     const pages = {
       "/": drawnHomeDocument(PINNED_WATCH_STATE),
-      "/germany": countryPages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
-      "/germany/eu-blue-card-general": routePages(ds, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+      "/germany": countryPages(dataset,PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
+      "/germany/eu-blue-card-general": routePages(dataset,PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
     };
     for (const [page, html] of Object.entries(pages))
       expect(html, page).not.toContain("application/ld+json");
