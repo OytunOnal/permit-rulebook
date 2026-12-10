@@ -31,8 +31,8 @@ import { whyNoBuild } from "./why-no-build.js";
 const ds = rawDataset as unknown as Dataset;
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
-/** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
-export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
+/** The policy's tag, its content captured, which the frame writes only in a build: a builder under the suite writes none. */
+export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 /** A structured-data block, its JSON captured: the first on a page; with the `g` flag added, each. */
 export const LD_JSON_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i;
 

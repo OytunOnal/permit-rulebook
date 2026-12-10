@@ -4695,6 +4695,11 @@
   },
   {
    "from": "tests/checked-words.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/checked-words.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -4875,7 +4880,17 @@
   },
   {
    "from": "tests/csp.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/csp.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/csp.test.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
@@ -5126,6 +5141,11 @@
   {
    "from": "tests/escaping.test.ts",
    "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -13506,5 +13526,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ee773256fcc275f1a3ac804f033f17c8ec06e7a53e65c638139e23132c26f184"
+ "digest": "960705b7029b2ffc76d4b3748a45e3bd5e1d3ddcc4f3d9684ab1816f92cd7f94"
 }

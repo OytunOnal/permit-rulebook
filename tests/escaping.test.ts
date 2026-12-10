@@ -17,6 +17,7 @@ import {
 import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
 import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -71,14 +72,14 @@ describe("nothing reaches an attribute unescaped", () => {
 
   it("and no page carries a broken attribute", () => {
     const pages = drawnPages(PINNED_WATCH_STATE);
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expectNoBrokenAttribute(pages);
   });
 
   // The policy, the stylesheet links and the client script's tag are written by the build alone.
   it.skipIf(noBuild !== null)("and the build writes no broken attribute into a built page", () => {
     const pages = builtPages();
-    expect(pages.length, "the build wrote too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the build wrote too few pages");
     expectNoBrokenAttribute(pages);
   });
 });
