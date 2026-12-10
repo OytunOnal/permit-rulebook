@@ -335,6 +335,7 @@
     "src/lib/verdict/compose/steps-line.ts",
     "src/lib/verdict/compose/types.ts",
     "src/lib/verdict/compose/unscored.ts",
+    "src/lib/verdict/lib/field-of.ts",
     "src/lib/verdict/verdict.css",
     "src/lib/verdict/verdict.ts"
    ]
@@ -608,6 +609,7 @@
   "src/lib/verdict/compose/steps-line.ts": "presentation",
   "src/lib/verdict/compose/types.ts": "presentation",
   "src/lib/verdict/compose/unscored.ts": "presentation",
+  "src/lib/verdict/lib/field-of.ts": "domain",
   "src/lib/verdict/reckon/layout/layout.ts": "application",
   "src/lib/verdict/reckon/layout/lib/headline.ts": "application",
   "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": "application",
@@ -3140,6 +3142,11 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/verdict/compose/card/blocks/route-statements.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -3361,6 +3368,11 @@
   },
   {
    "from": "src/lib/verdict/compose/html.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/html.ts",
    "to": "src/lib/verdict/reckon/reckon-verdict.ts",
    "kind": "type-only"
   },
@@ -3566,6 +3578,11 @@
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
    "to": "src/lib/verdict/reckon/lib/in-view.ts",
    "kind": "dependency"
   },
@@ -3608,6 +3625,11 @@
    "from": "src/lib/verdict/reckon/lib/in-view.ts",
    "to": "src/lib/verdict/reckon/lib/steps.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/lib/field-of.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
@@ -13356,5 +13378,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "04182d3ef7a27a6c320ae5132cec3120c4e06f8432e766fdbde7525f99d22c89"
+ "digest": "7c699bcc614cb51fbdc73a4bb2bf49d27a8d034b7169004410626096226c0f38"
 }

@@ -10,6 +10,7 @@ import {
 } from "../../../../copy/verdict.js";
 import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../../../copy/quotes.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
+import { fieldOf } from "../../../lib/field-of.js";
 import type { CardScreen } from "./card-screen.js";
 
 /** Whether a statement is a precondition linked to a path the card's route did not take. */
@@ -90,7 +91,7 @@ function askedFieldOf(ds: Dataset, s: RouteStatement, answers: Profile): string 
  * not the money question's door for a figure no band fits. */
 function isDeclared(ds: Dataset, field: string, value: string | undefined): boolean {
   if (value === undefined) return false;
-  if (ds.fields.find((f) => f.id === field)?.type === "money_band")
+  if (fieldOf(ds, field)?.type === "money_band")
     return deriveBands(ds, field).some((b) => b.id === value);
   const option = fieldOptions(ds, field).find((o) => o.value === value);
   return option !== undefined && option.is_unknown !== true;

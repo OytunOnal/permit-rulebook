@@ -3,6 +3,7 @@ import {
   SITUATION_FIELD, fieldOptions, forEachCriterion, itemRows, routesAJobOfferFrees, unlockProfile,
   type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
+import { fieldOf } from "../../lib/field-of.js";
 import { figureGapsOf } from "./figure-gaps.js";
 import { bandOf } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
@@ -57,7 +58,7 @@ function isLadder(ds: Dataset, field: string): boolean {
   const known = cached.get(field);
   if (known !== undefined) return known;
 
-  const def = ds.fields.find((f) => f.id === field);
+  const def = fieldOf(ds, field);
   const rungs = def?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const at = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
@@ -95,7 +96,7 @@ const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
 function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
-  const kind = ds.fields.find((f) => f.id === unlock.field)?.kind;
+  const kind = fieldOf(ds, unlock.field)?.kind;
   return kind !== "improvable" || unlock.option.is_attainable === true;
 }
 
@@ -145,7 +146,7 @@ export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
     }
     steps.push(step);
   }
-  const kindOf = (unlock: Unlock) => ds.fields.find((f) => f.id === unlock.field)?.kind;
+  const kindOf = (unlock: Unlock) => fieldOf(ds, unlock.field)?.kind;
   const rank = (step: Step) =>
     (kindOf(step.unlock) === "path" ? 0 : 1e9)
     + (step.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
@@ -167,7 +168,7 @@ export const nearestStep = (steps: Step[]): Step | undefined => steps[0];
 export function titlesABoundedGap(answeredDataset: AnsweredDataset, step: Step): boolean {
   const { ds, answers } = answeredDataset;
   const { field } = step.unlock;
-  if (ds.fields.find((f) => f.id === field)?.type !== "money_band") return false;
+  if (fieldOf(ds, field)?.type !== "money_band") return false;
   const fromFloor = bandOf(ds, field, answers)?.min !== undefined;
   return fromFloor && bandOf(ds, field, unlockProfile(step.unlock, answers))?.min !== undefined;
 }

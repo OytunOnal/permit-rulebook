@@ -2,6 +2,7 @@
 import {
   fieldOptions, isPlacedElsewhere, isStepGated, type Criterion, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
+import { fieldOf } from "../../../lib/field-of.js";
 import { routeIdsOf } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
@@ -15,7 +16,7 @@ function wantedValues(criterion: Criterion): string[] {
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
 function pathAnswersAskedBy(ds: Dataset, criterion: Criterion): AnswerRef[] {
-  if (!("field" in criterion) || ds.fields.find((f) => f.id === criterion.field)?.kind !== "path") return [];
+  if (!("field" in criterion) || fieldOf(ds, criterion.field)?.kind !== "path") return [];
   const options = fieldOptions(ds, criterion.field);
   return wantedValues(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
