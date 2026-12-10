@@ -52,14 +52,14 @@ export interface Step {
  * five and three for five in the last seven (schema 0.8.1, s25). Only the
  * rows on THIS field say whether the table climbs it.
  */
-function isLadder(ds: Dataset, field: string): boolean {
-  let cached = ladderCache.get(ds);
-  if (!cached) ladderCache.set(ds, (cached = new Map()));
+function isLadder(dataset: Dataset, field: string): boolean {
+  let cached = ladderCache.get(dataset);
+  if (!cached) ladderCache.set(dataset, (cached = new Map()));
   const known = cached.get(field);
   if (known !== undefined) return known;
 
-  const def = ds.fields.find((f) => f.id === field);
-  const rungs = def?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
+  const def = dataset.fields.find((f) => f.id === field);
+  const rungs = def?.type === "enum" ? fieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const at = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
     const from = Math.min(...values.map(at));
@@ -67,7 +67,7 @@ function isLadder(ds: Dataset, field: string): boolean {
   };
   let ladder = rungs.length > 1;
   let read = false;
-  for (const country of ds.countries)
+  for (const country of dataset.countries)
     for (const route of country.routes)
       forEachCriterion(route.criteria, (criterion) => {
         if (criterion.op === "points") {
@@ -95,8 +95,8 @@ const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
 /** Whether a row's answer, on a question the reader can improve, is one the
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
-function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
-  const kind = ds.fields.find((f) => f.id === unlock.field)?.kind;
+function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean {
+  const kind = dataset.fields.find((f) => f.id === unlock.field)?.kind;
   return kind !== "improvable" || unlock.option.is_attainable === true;
 }
 
@@ -127,10 +127,10 @@ function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
  * the field being a ladder rather than from its type. A higher rung that
  * opens a route the lower one does not keeps its own row.
  */
-export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
-  const rungOf = (unlock: Unlock) => fieldOptions(ds, unlock.field).findIndex((o) => o.value === unlock.option.value);
+export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {
+  const rungOf = (unlock: Unlock) => fieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
   const ids = (unlock: Unlock) => new Set(unlock.routes.map((r) => r.route.id));
-  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(ds, u));
+  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(dataset, u));
   // A higher rung on the same ladder that opens nothing the lower one does not.
   const foldsInto = (above: Unlock, below: Unlock): boolean =>
     above !== below && above.field === below.field && !above.qualifier && rungOf(above) > rungOf(below)
@@ -140,13 +140,13 @@ export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
   for (const unlock of stepRows) {
     if (folded.has(unlock)) continue;
     const step: Step = { unlock, folded: [] };
-    if (!unlock.qualifier && isLadder(ds, unlock.field)) {
+    if (!unlock.qualifier && isLadder(dataset, unlock.field)) {
       step.folded = stepRows.filter((above) => foldsInto(above, unlock));
       step.folded.forEach((above) => folded.add(above));
     }
     steps.push(step);
   }
-  const kindOf = (unlock: Unlock) => ds.fields.find((f) => f.id === unlock.field)?.kind;
+  const kindOf = (unlock: Unlock) => dataset.fields.find((f) => f.id === unlock.field)?.kind;
   const rank = (step: Step) =>
     (kindOf(step.unlock) === "path" ? 0 : 1e9)
     + (step.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
@@ -166,11 +166,11 @@ export const nearestStep = (steps: Step[]): Step | undefined => steps[0];
  * distance is a bound. From a band open at the bottom the title is the line
  * itself, "at least €45,630/year", and no distance. */
 export function titlesABoundedGap(answeredDataset: AnsweredDataset, step: Step): boolean {
-  const { ds, answers } = answeredDataset;
+  const { dataset, answers } = answeredDataset;
   const { field } = step.unlock;
-  if (ds.fields.find((f) => f.id === field)?.type !== "money_band") return false;
-  const fromFloor = bandOf(ds, field, answers)?.min !== undefined;
-  return fromFloor && bandOf(ds, field, unlockProfile(step.unlock, answers))?.min !== undefined;
+  if (dataset.fields.find((f) => f.id === field)?.type !== "money_band") return false;
+  const fromFloor = bandOf(dataset, field, answers)?.min !== undefined;
+  return fromFloor && bandOf(dataset, field, unlockProfile(step.unlock, answers))?.min !== undefined;
 }
 
 /** A route a step opens, as it would stand with the step taken: met, or short
@@ -181,8 +181,8 @@ export function reckonRouteWithStepTaken(
   answeredDataset: AnsweredDataset, step: Step, resultWithStepTaken: RouteResult,
 ): RouteWithStepTaken {
   if (resultWithStepTaken.status === "met") return { kind: "met" };
-  const { ds, answers } = answeredDataset;
-  const figureGaps = figureGapsOf(ds, resultWithStepTaken, unlockProfile(step.unlock, answers));
+  const { dataset, answers } = answeredDataset;
+  const figureGaps = figureGapsOf(dataset, resultWithStepTaken, unlockProfile(step.unlock, answers));
   if (!figureGaps.length)
     throw new Error(`a step lists ${resultWithStepTaken.route.id}, which it neither meets nor leaves short on a figure`);
   return { kind: "short", figureGaps };
@@ -217,15 +217,15 @@ export function countRoutesOpenedByArrangedAnswers(arranged: Unlock[], code: str
 
 /** Whether the reader is exploring: their situation answer is the one the
  * dataset marks as the fallback — no offer, transfer or hosting agreement. */
-export function isExploring(ds: Dataset, answers: Profile): boolean {
-  const fallback = fieldOptions(ds, SITUATION_FIELD).find((o) => o.is_fallback)?.value;
+export function isExploring(dataset: Dataset, answers: Profile): boolean {
+  const fallback = fieldOptions(dataset, SITUATION_FIELD).find((o) => o.is_fallback)?.value;
   return fallback !== undefined && answers[SITUATION_FIELD] === fallback;
 }
 
 /** What a job offer would free, per country, from the engine — for an
  * explorer only: an offer-holder is never told to get what they have. */
-export const routesAJobOfferFreesFor = (ds: Dataset, answers: Profile): RoutesFreedByAJobOffer[] =>
-  isExploring(ds, answers) ? routesAJobOfferFrees(ds, answers) : [];
+export const routesAJobOfferFreesFor = (dataset: Dataset, answers: Profile): RoutesFreedByAJobOffer[] =>
+  isExploring(dataset, answers) ? routesAJobOfferFrees(dataset, answers) : [];
 
 /** A step's key among the screen's steps: the answer its row is for, and
  * the answer it is qualified by, where it is. */

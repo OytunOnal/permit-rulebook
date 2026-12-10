@@ -69,7 +69,7 @@ function answerMarkHtml(band: Band, scale: RailScale): string {
  * there, and each threshold the route asks with where the band stands against
  * it; with no band, no rail.
  */
-export function railHtml(ds: Dataset, measuredOn: MeasuredOn | null): string {
+export function railHtml(dataset: Dataset, measuredOn: MeasuredOn | null): string {
   if (!measuredOn?.band) return "";
   const { band, thresholds } = measuredOn;
   const { field } = measuredOn.criterion;
@@ -86,11 +86,11 @@ export function railHtml(ds: Dataset, measuredOn: MeasuredOn | null): string {
     .map((a) => `<span class="rail-tick" style="left:${scale.at(a)}"></span>`)
     .join("");
 
-  const gapSaid = (gap: number): string => amountAsPrinted(ds, field, gap);
+  const gapSaid = (gap: number): string => amountAsPrinted(dataset, field, gap);
   const rows = [
     ...thresholds.map(({ criterion: c, bandStands }) => {
       const label = c.threshold_label ? ` — ${escapeHtml(c.threshold_label)}` : "";
-      return `<li><span class="sw sw-asks"></span><b>${escapeHtml(amountAsPrinted(ds, field, c.threshold.amount))}</b>` +
+      return `<li><span class="sw sw-asks"></span><b>${escapeHtml(amountAsPrinted(dataset, field, c.threshold.amount))}</b>` +
         `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(bandStandsSaid(bandStands, gapSaid))}</span></li>`;
     }),
     `<li><span class="sw sw-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
