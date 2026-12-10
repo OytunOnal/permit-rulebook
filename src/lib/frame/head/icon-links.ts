@@ -11,5 +11,5 @@ export function iconLinks(): string {
     // for a square that is a multiple of 48px, and the .ico's largest is 64.
     `<link rel="icon" href="${escapeAttribute(url("/favicon-96.png"))}" type="image/png" sizes="96x96">`,
     `<link rel="apple-touch-icon" href="${escapeAttribute(url("/favicon-180.png"))}">`,
-  ].join(String.fromCharCode(10));
+  ].join("\n");
 }

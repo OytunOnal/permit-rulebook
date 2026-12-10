@@ -7,6 +7,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
+import { counted } from "./counted.ts";
 
 export const PRODUCT_NAME = "Permit Rulebook";
 
@@ -60,7 +61,7 @@ export const DISCLAIMER =
 
 /** The footer, which has room for the count and no more — a label, so figures. */
 export const unreadLabel = (unread: number): string =>
-  unread === 0 ? "" : `${unread} source${unread === 1 ? "" : "s"} unread`;
+  unread === 0 ? "" : `${counted(unread, "source")} unread`;
 
 /** The two words the identity is set in, wherever the seal is drawn. */
 export const SEAL_LETTERS = "PR";

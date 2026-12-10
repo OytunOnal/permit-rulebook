@@ -8,12 +8,12 @@ import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { whyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
-import { pagesYaml as pages, readText } from "../workflow-text.js";
+import { pagesYaml, readText } from "../workflow-text.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 /**
- * s33 — the step that carries the previous generation's assets forward. Why it
+ * The step that carries the previous generation's assets forward. Why it
  * exists is written in `scripts/carry-assets/carry.mjs`'s own header; what is
  * pinned here is what the step has to cover and where it sits in the job.
  *
@@ -28,7 +28,7 @@ const missing = whyNoBuild("dist/");
  * The carrier reads ONE live page, so the whole exposure has to be one page.
  * The day a second page gains a bundle of its own this case goes red, and the
  * step has to widen to read that page too — which is the point of pinning it
- * rather than assuming it (s33, point 4).
+ * rather than assuming it.
  */
 function expectOneBuiltPageReferencingAstro(): void {
   const htmlPages: string[] = [];
@@ -44,23 +44,22 @@ function expectOneBuiltPageReferencingAstro(): void {
 }
 
 /**
- * The other half of the same assumption, and the one nothing was watching.
+ * The other half of the same assumption.
  *
  * The carrier reads references out of HTML with a pattern, not with a
  * browser, and `scripts/carry-assets/generation/asset-names.mjs`'s "What shapes this
  * reads" writes down why: honouring what a browser resolves means
  * `<base href>`, character references, `srcset` and CSS `url()`, and half a
  * browser reads strings no reader asks for while still missing the ones it
- * cannot parse. So the pattern reads what Astro emits — measured, round 7,
- * it is blind to `/_ASTRO/x.css`, `/_astro%2Fx.css`, a bare relative
+ * cannot parse. So the pattern reads what Astro emits, and it is blind to `/_ASTRO/x.css`, `/_astro%2Fx.css`, a bare relative
  * `_astro/x.css`, `/_astro\x.css` and a reference with a tab in it, and
  * three of those five a browser resolves to one of this deploy's real
  * assets.
  *
  * What that costs the day Astro emits one of them is the step reading fewer
  * names than the page holds and saying NOTHING about it — no request, no
- * problem line, no annotation, which is the silent window s33 exists to
- * close. A comment cannot notice that; this can. Every file the build put in
+ * problem line, no annotation, which is the silent window this step exists
+ * to close. A comment cannot notice that; this can. Every file the build put in
  * `_astro/` is a file the page references, so the reader finding all of them
  * is the check, and it goes red on the shape as well as on the count.
  */
@@ -89,25 +88,21 @@ async function expectReaderFindsEveryBuiltAsset(): Promise<void> {
 }
 
 /**
- * All three of point 4's clauses, as one verbatim block.
+ * Every clause the step has to hold, as one verbatim block.
  *
- * This used to read the step through a hand-written YAML parser, which is a
- * second thing to be wrong: it only ever saw keys at exactly eight spaces,
- * so a nested `env:` under this step — `SITE_URL: https://evil.example/` —
- * passed every assertion while the step fetched a foreign host, and its `|`
- * branch was unreachable, so five of this job's fifteen steps parsed as
- * `{"run":"|"}` (Standards and Security review, round 3). Pinning the block
- * as text deletes the parser, its dead branch and its blind spot together.
+ * The block is pinned as text, not read through a YAML parser: a parser is a
+ * second thing to be wrong, and one that misses a nested key (an `env:`
+ * under this step pointing the carrier at a foreign host) passes every
+ * assertion while the step does something else.
  *
- * Over-pinning a deploy step is the trade this case wants. Every clause of
- * point 4 falls out of the one string, including the two that a reading of
- * the step's keys could not carry: that the step's exit code is the
- * carrier's own — one command, no `&&`, no `||`, no second line, no
- * `continue-on-error`, nothing appended (appending
- * `&& test -f dist/_astro/index.css` took the deploy down while every other
- * test stayed green — Spec review, 2026-09-23) — and that it is the last
- * thing before the artifact is sealed, because the block ends where the
- * upload begins. An edit to this step then goes through a deliberate edit
+ * Over-pinning a deploy step is the trade this case wants. Every clause
+ * falls out of the one string, including the two that a reading of the
+ * step's keys could not carry: that the step's exit code is the carrier's
+ * own — one command, no `&&`, no `||`, no second line, no
+ * `continue-on-error`, nothing appended (an appended
+ * `&& test -f dist/_astro/index.css` takes the deploy down while every other
+ * test stays green) — and that it is the last thing before the artifact is
+ * sealed, because the block ends where the upload begins. An edit to this step then goes through a deliberate edit
  * here, which is the point of a step nobody may quietly change.
  *
  * The `run:` takes NO arguments, and that clause is load-bearing: the script
@@ -121,21 +116,20 @@ function expectCarryVerbatimLastBeforeUpload(): void {
   // The build job's own text: the carrier has to be in THIS job, where
   // `dist/` is on disk and the artifact is made. Both ends are asserted
   // before the slice, because `slice(i, -1)` is a legal call that spans to
-  // the end of the file: renaming the `pin:` job used to make the end index
-  // `-1`, and this case went on passing while it no longer checked the one
-  // thing its name claims (Standards review, round 4 — the one mutation of
-  // thirteen that stayed green).
-  const from = pages.indexOf(`${LF}  build:${LF}`);
-  const to = pages.indexOf(`${LF}  pin:${LF}`);
+  // the end of the file: a renamed `pin:` job makes the end index `-1`, and
+  // without the check this case would go on passing while it no longer
+  // checks the one thing its name claims.
+  const from = pagesYaml.indexOf(`${LF}  build:${LF}`);
+  const to = pagesYaml.indexOf(`${LF}  pin:${LF}`);
   expect(from, "the build job is not where it was").toBeGreaterThanOrEqual(0);
   expect(to, "the pin job is not where it was, so this case can no longer tell which job the carrier is in")
     .toBeGreaterThan(from);
-  const build = pages.slice(from, to);
+  const build = pagesYaml.slice(from, to);
   // Why it sits here rather than anywhere else is the comment beside it in
   // `pages.yml`, which owns that reason.
   expect(
     build,
-    "the carrier step in pages.yml is not the block this case pins. Every clause of point 4 is in that"
+    "the carrier step in pages.yml is not the block this case pins. Every clause the step must hold is in that"
     + " one string, so a diff of a 200-character literal is the wrong place to read this: compare the step"
     + " in pages.yml with the literal below, line by line. Its name, its working directory, the origin"
     + " arriving as an environment value rather than as argv, a `run:` of one command with nothing"

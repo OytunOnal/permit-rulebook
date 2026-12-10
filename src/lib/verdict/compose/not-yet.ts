@@ -33,13 +33,13 @@ function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "el
 
 function foldHtml(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
   if (fold.kind === "needs-path-answers")
-    return `<details class="hold-group"${fold.open ? " open" : ""}>
+    return `<details class="fold"${fold.open ? " open" : ""}>
           <summary>${escapeHtml(needsPathAnswersSummary(screen.dataset, fold))}</summary>
-          <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
+          <div class="fold-body">${drawnRoutesHtml(cards, fold.routes)}</div>
         </details>`;
-  return `<details class="hold-group">
+  return `<details class="fold">
             <summary>${escapeHtml(elsewhereSummary(screen, fold))}</summary>
-            <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
+            <div class="fold-body">${drawnRoutesHtml(cards, fold.routes)}</div>
           </details>`;
 }
 

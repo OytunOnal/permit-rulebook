@@ -509,6 +509,7 @@
   "src/lib/breakpoint-widths.ts": "presentation",
   "src/lib/browser-history.ts": "infrastructure",
   "src/lib/clipboard.ts": "presentation",
+  "src/lib/copy/counted.ts": "presentation",
   "src/lib/copy/country-page.ts": "presentation",
   "src/lib/copy/data-page.ts": "presentation",
   "src/lib/copy/feedback.ts": "presentation",
@@ -1525,6 +1526,16 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/copy/frame.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/interview.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/copy/not-found.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -1532,6 +1543,11 @@
   {
    "from": "src/lib/copy/route-page.ts",
    "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/verdict.ts",
+   "to": "src/lib/copy/counted.ts",
    "kind": "dependency"
   },
   {
@@ -10421,6 +10437,13 @@
     "exported": true
    }
   ],
+  "src/lib/copy/counted.ts": [
+   {
+    "name": "counted",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/copy/country-page.ts": [
    {
     "name": "countryHeadline",
@@ -12174,7 +12197,7 @@
     "exported": true
    },
    {
-    "name": "writeJobOfferLine",
+    "name": "jobOfferLineWords",
     "kind": "fn",
     "exported": true
    },
@@ -13059,6 +13082,11 @@
     "exported": true
    },
    {
+    "name": "routeCheckPath",
+    "kind": "fn",
+    "exported": true
+   },
+   {
     "name": "CountryAddress",
     "kind": "type",
     "exported": true
@@ -13315,6 +13343,7 @@
   "src/lib/breakpoint-widths.ts",
   "src/lib/browser-history.ts",
   "src/lib/clipboard.ts",
+  "src/lib/copy/counted.ts",
   "src/lib/copy/country-page.ts",
   "src/lib/copy/data-page.ts",
   "src/lib/copy/feedback.ts",
@@ -13361,5 +13390,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3eac2cb03fa842e05114b30fe5004edfa74fcc55d08bbcf2e4ccb96aca4bac0b"
+ "digest": "6f6f6e53f944d45a1f3a829322d3294fdc501a1f015ee4d0c99379b9c90e20e1"
 }

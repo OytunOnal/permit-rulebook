@@ -137,15 +137,15 @@ details.route-hold summary::-webkit-details-marker{display:none}
 .caveat.carveout{border-left-color:var(--color-met);color:var(--color-ink)}
 .caveat.carveout b{color:var(--color-met)}
 /* The situation-gated rows, said once. */
-details.hold-group{margin-top:.1rem}
+details.fold{margin-top:.1rem}
 /* The Fold's header is a control: at least the tap floor, its text centred. */
-details.hold-group > summary{cursor:pointer;list-style:none;font:600 .82rem var(--font-sans);color:var(--color-muted);
+details.fold > summary{cursor:pointer;list-style:none;font:600 .82rem var(--font-sans);color:var(--color-muted);
   background:var(--color-card);border:var(--rule-soft);border-left:3px solid var(--color-hold);padding:.55rem .9rem;
   min-height:var(--tap-min);align-content:center}
-details.hold-group > summary::-webkit-details-marker{display:none}
-details.hold-group > summary::before{content:"▸ ";color:var(--color-muted)}
-details.hold-group[open] > summary::before{content:"▾ "}
-.hold-group-body{display:grid;gap:var(--gap-cards);padding:.5rem 0 .2rem .9rem}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary::before{content:"▸ ";color:var(--color-muted)}
+details.fold[open] > summary::before{content:"▾ "}
+.fold-body{display:grid;gap:var(--gap-cards);padding:.5rem 0 .2rem .9rem}
 /* The passport that needs no permit. */
 .notice{background:var(--color-card);border:var(--rule-soft);border-top:var(--rule-card-top);border-left:3px solid var(--color-met);
   padding:var(--pad-card);margin-bottom:var(--gap-cards)}

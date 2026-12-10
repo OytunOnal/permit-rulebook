@@ -43,10 +43,7 @@ export interface FooterFacts {
   licenceUrl: string;
   licenceName: string;
   repository: string;
-  /**
-   * The tracker's links and the feedback address are not footer facts: they
-   * live on `/feedback/`, and the footer's row is the way there.
-   */
+  /** The sponsor link, in the feedback column. */
   sponsor: string;
   owner: string;
   year: string;
@@ -61,7 +58,7 @@ const out = (href: string, label: string): string =>
  * after it: the data line breaks at its separators before it breaks anywhere
  * else, and nothing that cannot break is ever wider than its column.
  */
-const SEP = String.fromCharCode(160, 183) + " ";
+const SEP = "\u00a0\u00b7 ";
 
 /**
  * The one break the last-run parenthesis may take, and where: at its

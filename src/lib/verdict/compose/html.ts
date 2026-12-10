@@ -5,7 +5,7 @@ import {
   STEPS_HEADING_TAIL, STEPS_HERE_HEADING, SUMMARY_LABEL, UNSETTLED_HEADING, UNSETTLED_SECTION_LINE,
   arrangedLine, moreWithDifferentSituationCount, moreWithJobOfferCount, notOpenToPassportCount, notYetCount,
   notYetWithUnknowns, openCount, resultFeedbackLine, shortOnAFigureCount, unlockingSteps, unsettledCount,
-  writeJobOfferLine,
+  jobOfferLineWords,
 } from "../../copy/verdict.js";
 import { FEEDBACK } from "../../copy/frame.js";
 import { countryOf } from "../../countries.js";
@@ -57,7 +57,7 @@ function nameFieldBySubject(dataset: Dataset, field: string): string {
  * routes would ask next by their subjects.
  */
 const jobOfferLineHtml = (dataset: Dataset, line: JobOfferLine): string =>
-  `<p class="job-offer-line">${escapeHtml(writeJobOfferLine({
+  `<p class="job-offer-line">${escapeHtml(jobOfferLineWords({
     jobOffer: phraseOfAnswer(findJobOfferAnswer(dataset)), country: phraseOf(line.country), routes: line.routes,
     fields: line.fields.map((f) => nameFieldBySubject(dataset, f)),
   }))}</p>`;
