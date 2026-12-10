@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEPLOY_FINDING_WORDS, deployFindingOf } from "../scripts/deploy-finding.mjs";
+import { runFindingOf } from "../scripts/cli-deploy-finding.mjs";
+import { deployFindingOf } from "../scripts/deploy-finding.mjs";
 import { jobNeedsOf, jobOf, pagesYaml as pages } from "./workflow-text.js";
 
 /**
  * The deploy's finding (#117, decision 13; site seam 7): what a scheduled or
  * dispatched run tells `deploy run failed`, from the results of the jobs the
- * report waits on.
+ * report waits on. `deployFindingOf` decides it as data; `runFindingOf` words
+ * it as the kept-issue CLI's finding.
  */
 
 const RUN_URL = "https://github.com/OytunOnal/permit-rulebook/actions/runs/123";
@@ -25,25 +27,19 @@ describe("the cases follow the workflow", () => {
   });
 });
 
-/** The red finding's body, or a failure saying the finding was not red. */
-function redBodyOf(results: string): string {
+/** The red finding of these results, or a failure saying the finding was not red. */
+function redFindingOf(results: string) {
   const finding = deployFindingOf(results, RUN_URL);
-  expect(finding.kind, "the finding is not red").toBe("red");
-  return finding.kind === "red" ? finding.body : "";
+  if (finding.kind !== "red") expect.fail(`the finding is ${finding.kind}, not red`);
+  return finding;
 }
 
-/** The jobs the body's own line names, as `name (result)` after its declared lead. */
-function jobsNamedIn(body: string): string[] {
-  const line = body.split("\n").find((l) => l.startsWith(DEPLOY_FINDING_WORDS.jobsNotPassed));
-  expect(line, "the body has no line naming the jobs").toBeDefined();
-  return line!.slice(DEPLOY_FINDING_WORDS.jobsNotPassed.length).split(", ").map((named) => named.split(" (")[0]!);
-}
+/** The jobs a red finding names as not passed, in its order. */
+const jobsNotPassedOf = (results: string): string[] => redFindingOf(results).jobsNotPassed.map(({ job }) => job);
 
 describe("a green deploy closes the issue", () => {
-  it("green when every job passed, its closing line linking the run", () => {
-    const finding = deployFindingOf(resultsOf(ALL_PASSED), RUN_URL);
-    expect(finding.kind).toBe("green");
-    expect(finding.kind === "green" && finding.closing).toContain(RUN_URL);
+  it("green when every job passed, linking the run", () => {
+    expect(deployFindingOf(resultsOf(ALL_PASSED), RUN_URL)).toEqual({ kind: "green", runUrl: RUN_URL });
   });
 
   // `pin` is skipped whenever the run built the data commit the lock already names.
@@ -53,28 +49,28 @@ describe("a green deploy closes the issue", () => {
 });
 
 describe("a red deploy names what went red", () => {
-  it.each(Object.keys(ALL_PASSED))("red when %s failed, naming it alone, the run linked", (job) => {
-    const body = redBodyOf(resultsOf({ ...ALL_PASSED, [job]: "failure" }));
-    expect(jobsNamedIn(body)).toEqual([job]);
-    expect(body).toContain(RUN_URL);
+  it.each(Object.keys(ALL_PASSED))("red when %s failed, naming it alone with its result, the run linked", (job) => {
+    const finding = redFindingOf(resultsOf({ ...ALL_PASSED, [job]: "failure" }));
+    expect(finding.jobsNotPassed).toEqual([{ job, result: "failure" }]);
+    expect(finding.runUrl).toBe(RUN_URL);
   });
 
   it("red when a job was cancelled", () => {
-    expect(jobsNamedIn(redBodyOf(resultsOf({ ...ALL_PASSED, audit: "cancelled" })))).toEqual(["audit"]);
+    expect(jobsNotPassedOf(resultsOf({ ...ALL_PASSED, audit: "cancelled" }))).toEqual(["audit"]);
   });
 
   // A failed build skips the deploy and the pin behind it: the deploy did not
   // run, which the issue says; the pin's skip is its own design.
   it("names every job that did not pass, a deploy skipped behind a red build among them", () => {
-    const body = redBodyOf(resultsOf({ ...ALL_PASSED, build: "failure", deploy: "skipped", pin: "skipped", audit: "failure" }));
-    expect(jobsNamedIn(body)).toEqual(["build", "deploy", "audit"]);
+    expect(jobsNotPassedOf(resultsOf({ ...ALL_PASSED, build: "failure", deploy: "skipped", pin: "skipped", audit: "failure" })))
+      .toEqual(["build", "deploy", "audit"]);
   });
 
   // A red choice of the data commit skips every job that reads it.
   it("names a red data-commit and the jobs skipped behind it, in the run's order", () => {
     const skippedBehind = { "data-check": "skipped", build: "skipped", deploy: "skipped", pin: "skipped" };
-    const body = redBodyOf(resultsOf({ ...ALL_PASSED, "data-commit": "failure", ...skippedBehind }));
-    expect(jobsNamedIn(body)).toEqual(["data-commit", "data-check", "build", "deploy"]);
+    expect(jobsNotPassedOf(resultsOf({ ...ALL_PASSED, "data-commit": "failure", ...skippedBehind })))
+      .toEqual(["data-commit", "data-check", "build", "deploy"]);
   });
 });
 
@@ -83,49 +79,103 @@ describe("a red deploy names what went red", () => {
  * before they are believed: what cannot be read is never green (#117,
  * decision 13; Security).
  */
-describe("results the report cannot read give red, never green", () => {
+describe("results the report cannot read give unread, never green", () => {
   it.each([
-    ["not JSON", "{build: success"],
-    ["JSON that is not an object", "[\"success\"]"],
-    ["null", "null"],
-    ["a job missing", resultsOf({ deploy: "success", pin: "success", audit: "success" })],
-    ["the data check missing", resultsOf(Object.fromEntries(Object.entries(ALL_PASSED).filter(([job]) => job !== "data-check")))],
-    ["an unknown result", resultsOf({ ...ALL_PASSED, deploy: "neutral" })],
-    ["a result that is not text", JSON.stringify({ ...ALL_PASSED, audit: 0 })],
-    ["text far longer than every job's result", resultsOf({ ...ALL_PASSED, padding: "x".repeat(10_000) })],
-  ])("%s", (_case, results) => {
-    const body = redBodyOf(results);
-    expect(body.split("\n").some((line) => line.startsWith(DEPLOY_FINDING_WORDS.unread)), "the body does not say the results were unread")
-      .toBe(true);
-    expect(body).toContain(RUN_URL);
+    ["not JSON", "{build: success", { code: "notJson" }],
+    ["JSON that is not an object", "[\"success\"]", { code: "notAnObject" }],
+    ["null", "null", { code: "notAnObject" }],
+    ["a job missing", resultsOf({ deploy: "success", pin: "success", audit: "success" }), { code: "noKnownResult", job: "data-commit" }],
+    ["the data check missing", resultsOf(Object.fromEntries(Object.entries(ALL_PASSED).filter(([job]) => job !== "data-check"))),
+      { code: "noKnownResult", job: "data-check" }],
+    ["an unknown result", resultsOf({ ...ALL_PASSED, deploy: "neutral" }), { code: "noKnownResult", job: "deploy" }],
+    ["a result that is not text", JSON.stringify({ ...ALL_PASSED, audit: 0 }), { code: "noKnownResult", job: "audit" }],
+    ["text far longer than every job's result", resultsOf({ ...ALL_PASSED, padding: "x".repeat(10_000) }), { code: "tooLong" }],
+  ])("%s", (_case, results, reason) => {
+    expect(deployFindingOf(results, RUN_URL)).toEqual({ kind: "unread", reason, runUrl: RUN_URL });
   });
 });
 
-describe("a run the report cannot link gives red, never a green that links nothing", () => {
+describe("a run the report cannot link gives unread, never a green that links nothing", () => {
   it("an empty run address, though every job passed", () => {
-    const finding = deployFindingOf(resultsOf(ALL_PASSED), "");
-    expect(finding.kind, "the finding is not red").toBe("red");
-    const body: string = finding.kind === "red" ? finding.body : "";
-    expect(body.split("\n").some((line) => line.startsWith(DEPLOY_FINDING_WORDS.unread)), "the body does not say what was unread")
-      .toBe(true);
+    expect(deployFindingOf(resultsOf(ALL_PASSED), "")).toEqual({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" });
   });
 });
 
 describe("a red deploy says whether today's page was published, by the deploy job's result", () => {
-  /** Which of the two declared lines the body says; both or neither fails. */
-  function publishedLineOf(body: string): "published" | "notPublished" {
-    const lines = body.split("\n");
-    const says = (["published", "notPublished"] as const).filter((key) => lines.includes(DEPLOY_FINDING_WORDS[key]));
-    expect(says, "the body says neither or both of the published lines").toHaveLength(1);
-    return says[0]!;
-  }
-
   it("published when the deploy job passed and another went red", () => {
-    expect(publishedLineOf(redBodyOf(resultsOf({ ...ALL_PASSED, audit: "failure" })))).toBe("published");
-    expect(publishedLineOf(redBodyOf(resultsOf({ ...ALL_PASSED, pin: "failure" })))).toBe("published");
+    expect(redFindingOf(resultsOf({ ...ALL_PASSED, audit: "failure" })).published).toBe(true);
+    expect(redFindingOf(resultsOf({ ...ALL_PASSED, pin: "failure" })).published).toBe(true);
   });
 
   it.each(["failure", "cancelled", "skipped"])("not published when the deploy job ended %s", (result) => {
-    expect(publishedLineOf(redBodyOf(resultsOf({ ...ALL_PASSED, deploy: result })))).toBe("notPublished");
+    expect(redFindingOf(resultsOf({ ...ALL_PASSED, deploy: result })).published).toBe(false);
+  });
+});
+
+/**
+ * The words of `deploy run failed`, from the finding the run made. The
+ * expected bodies are written out, so a change to the issue's wording is
+ * read here once.
+ */
+describe("the kept issue's words for a green or a red", () => {
+  it("a green closes with the closing line and the run", () => {
+    expect(runFindingOf({ kind: "green", runUrl: RUN_URL })).toEqual({
+      kind: "green",
+      closing: `Closed by a green scheduled or dispatched deploy. Run: ${RUN_URL}`,
+    });
+  });
+
+  it("a red names each job with its result, whether today's page was published, and the run", () => {
+    const finding = { kind: "red", jobsNotPassed: [{ job: "build", result: "failure" }, { job: "deploy", result: "skipped" }], published: false, runUrl: RUN_URL } as const;
+    expect(runFindingOf(finding)).toEqual({
+      kind: "red",
+      body: [
+        "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
+        "Jobs that did not pass: build (failure), deploy (skipped)",
+        "Today's page was not published.",
+        `Run: ${RUN_URL}`,
+      ].join("\n"),
+    });
+  });
+
+  it("a red whose deploy passed says today's page was published", () => {
+    const finding = { kind: "red", jobsNotPassed: [{ job: "audit", result: "failure" }], published: true, runUrl: RUN_URL } as const;
+    expect(runFindingOf(finding)).toEqual({
+      kind: "red",
+      body: [
+        "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
+        "Jobs that did not pass: audit (failure)",
+        "Today's page was published.",
+        `Run: ${RUN_URL}`,
+      ].join("\n"),
+    });
+  });
+});
+
+describe("the kept issue's words when the run could not be read", () => {
+  it.each([
+    [{ code: "tooLong" }, "the jobs' results are longer than 1024 characters"],
+    [{ code: "notJson" }, "the jobs' results are not JSON"],
+    [{ code: "notAnObject" }, "the jobs' results are not an object"],
+    [{ code: "noKnownResult", job: "audit" }, "the job audit has no known result"],
+  ] as const)("unread %j is red, says why, and links the run", (reason, why) => {
+    expect(runFindingOf({ kind: "unread", reason, runUrl: RUN_URL })).toEqual({
+      kind: "red",
+      body: [
+        "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
+        `The report could not read what the run found, so it cannot say the deploy is green: ${why}.`,
+        `Run: ${RUN_URL}`,
+      ].join("\n"),
+    });
+  });
+
+  it("a run with no address is red, saying so, with no run line", () => {
+    expect(runFindingOf({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" })).toEqual({
+      kind: "red",
+      body: [
+        "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
+        "The report could not read what the run found, so it cannot say the deploy is green: the run's address is empty.",
+      ].join("\n"),
+    });
   });
 });

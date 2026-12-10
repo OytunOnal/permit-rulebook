@@ -399,6 +399,7 @@
   "scripts/check-base.mjs": "infrastructure",
   "scripts/child-env.mjs": "infrastructure",
   "scripts/cli-check-base.mjs": "presentation",
+  "scripts/cli-deploy-finding.mjs": "presentation",
   "scripts/cli-refresh-traffic-counter-copy.mjs": "presentation",
   "scripts/cli-render-assets.mjs": "presentation",
   "scripts/cli-shot.mjs": "presentation",
@@ -430,7 +431,7 @@
   "scripts/data-lock/rules/lock-text.mjs": "domain",
   "scripts/data-lock/rules/shortfall.mjs": "domain",
   "scripts/decode-png-size.mjs": "domain",
-  "scripts/deploy-finding.mjs": "domain presentation",
+  "scripts/deploy-finding.mjs": "domain",
   "scripts/dev-server.mjs": "infrastructure",
   "scripts/find-on-path.mjs": "infrastructure",
   "scripts/find-option-value.mjs": "presentation",
@@ -439,7 +440,7 @@
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
-  "scripts/main-deploy-finding.mjs": "presentation",
+  "scripts/main-deploy-finding.mjs": "main",
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
@@ -878,6 +879,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/cli-deploy-finding.mjs",
+   "to": "scripts/deploy-finding.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/cli-render-assets.mjs",
    "to": "scripts/find-option-value.mjs",
    "kind": "dependency"
@@ -1185,6 +1191,11 @@
   {
    "from": "scripts/main-check-base.mjs",
    "to": "scripts/print-report.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/cli-deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -4385,6 +4396,11 @@
   {
    "from": "tests/dataset-ld.test.ts",
    "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/deploy-finding.test.ts",
+   "to": "scripts/cli-deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -9267,6 +9283,28 @@
     "exported": true
    }
   ],
+  "scripts/cli-deploy-finding.mjs": [
+   {
+    "name": "DEPLOY_FINDING_WORDS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "runFindingOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "redBodyOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "unreadReasonWordsOf",
+    "kind": "fn",
+    "exported": false
+   }
+  ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
     "name": "reportTheRefresh",
@@ -9381,27 +9419,12 @@
    {
     "name": "JOB_RESULTS_LIMIT",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "DEPLOY_FINDING_WORDS",
-    "kind": "const",
     "exported": true
    },
    {
     "name": "deployFindingOf",
     "kind": "fn",
     "exported": true
-   },
-   {
-    "name": "redFindingOf",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "unreadLineOf",
-    "kind": "fn",
-    "exported": false
    },
    {
     "name": "hasPassed",
@@ -9546,7 +9569,13 @@
     "exported": false
    }
   ],
-  "scripts/main-deploy-finding.mjs": [],
+  "scripts/main-deploy-finding.mjs": [
+   {
+    "name": "finding",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-measure-taps.mjs": [
    {
     "name": "measured",
@@ -13041,6 +13070,7 @@
   "scripts/check-base.mjs",
   "scripts/child-env.mjs",
   "scripts/cli-check-base.mjs",
+  "scripts/cli-deploy-finding.mjs",
   "scripts/cli-refresh-traffic-counter-copy.mjs",
   "scripts/cli-render-assets.mjs",
   "scripts/cli-shot.mjs",
@@ -13121,5 +13151,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ee5193530c1828f259d8b4f4d4132f4dd5d2f77e9fb66295d49a6bfe20b5f1a8"
+ "digest": "33b13717c21316a69d8d7344f0a5f52e87c1f7c605f3fc100bdb9290539adde2"
 }
