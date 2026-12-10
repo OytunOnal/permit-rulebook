@@ -39,12 +39,18 @@ const FINISHED: Profile = {
   nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35",
 };
 
-/** In the page: what the stamp says, and where its box is, as JSON. */
-function readStampStateInPage(): string {
+/** In the page: the words `stamp` shows, its markup dropped and its runs of
+ * space joined into one. Handed into the probes, which run in the page alone. */
+function readStampTextInPage(stamp: Element): string {
+  return stamp.innerHTML.replace(/<[^>]*>/g, " ").split(/[^!-~]+/).filter(Boolean).join(" ");
+}
+
+/** In the page: what the stamp says, read by `readStampText`, and where its box is, as JSON. */
+function readStampStateInPage(readStampText: typeof readStampTextInPage): string {
   const box = document.querySelector(".stamps")!;
   const b = box.getBoundingClientRect();
   return JSON.stringify({
-    text: box.querySelector(".stamp")!.innerHTML.replace(/<[^>]*>/g, " ").split(/[^!-~]+/).filter(Boolean).join(" "),
+    text: readStampText(box.querySelector(".stamp")!),
     datetime: box.querySelector("time")!.getAttribute("datetime"),
     left: Math.round(b.left), top: Math.round(b.top),
     width: Math.round(b.width), height: Math.round(b.height),
@@ -106,9 +112,10 @@ function readPlacementInPage(): string {
 /**
  * In the page, as JSON: a corner of an element after its own transform. `getBoundingClientRect` gives
  * the axis-aligned box of a rotated element, which is not the corner — so the
- * transform matrix is applied to the untransformed corner by hand.
+ * transform matrix is applied to the untransformed corner by hand. The stamp's
+ * words are read by `readStampText`.
  */
-function readPairDrawingInPage(): string {
+function readPairDrawingInPage(readStampText: typeof readStampTextInPage): string {
   const box = document.querySelector(".stamps");
   if (!box) return JSON.stringify({ missing: true });
   box.removeAttribute("hidden");
@@ -128,7 +135,7 @@ function readPairDrawingInPage(): string {
     markW: mark.offsetWidth, markH: mark.offsetHeight,
     stampH: stamp.offsetHeight, boxW: Math.round(b.width), boxH: Math.round(b.height),
     markTransform: getComputedStyle(mark).transform,
-    text: stamp.innerHTML.replace(/<[^>]*>/g, " ").split(/[^!-~]+/).filter(Boolean).join(" "),
+    text: readStampText(stamp),
   });
 }
 
@@ -142,7 +149,7 @@ async function readStampOnScreensOpenedBy(
 ): Promise<Record<string, Measure>> {
   const { page } = site;
   const interview = new InterviewPage(site);
-  const read = async () => JSON.parse(await page.evaluate(`(${readStampStateInPage})()`)) as Measure;
+  const read = async () => JSON.parse(await page.evaluate(`(${readStampStateInPage})(${readStampTextInPage})`)) as Measure;
   await openTheInterview(interview);
   const first = await read();
   // Question one's first option.
@@ -173,9 +180,9 @@ const readStampOnEveryScreenInTheFallbackStack = (site: PageOnSite) =>
     await site.page.evaluate(FALLBACK_STACK);
   });
 
-/** What `probe` reads in the page on the results page and on a route page, on a screen of `viewport`'s size, in `fonts`. */
+/** What `probe`, handed `readStampTextInPage`, reads in the page on the results page and on a route page, on a screen of `viewport`'s size, in `fonts`. */
 async function measureBothScreens(
-  probe: () => string, viewport: { width: number; height: number }, fonts: (typeof STACKS)[number],
+  probe: (readStampText: typeof readStampTextInPage) => string, viewport: { width: number; height: number }, fonts: (typeof STACKS)[number],
 ): Promise<Record<string, Measure>> {
   return await withSite(async (site) => {
     const { page, url } = site;
@@ -192,7 +199,7 @@ async function measureBothScreens(
         await openAtRest(interview, page);
         if (fonts.force) await page.evaluate(FALLBACK_STACK);
       }
-      out[path] = JSON.parse(await page.evaluate(`(${probe})()`)) as Measure;
+      out[path] = JSON.parse(await page.evaluate(`(${probe})(${readStampTextInPage})`)) as Measure;
     }
     return out;
   }, { viewport, mobile: viewport.width < 800 }) as Record<string, Measure>;
