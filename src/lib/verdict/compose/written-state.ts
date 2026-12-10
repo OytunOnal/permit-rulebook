@@ -9,7 +9,7 @@ import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
 import type { WrittenStateMark } from "../../situations.js";
-import { phraseOfAnswer } from "./answer-phrase.js";
+import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
 import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
 /**
@@ -26,12 +26,6 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 /** Where the quoted route's page is: the mark names the route and its
  * country, and the verdict builds the address (ruling 19). */
 const quotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => url(routePath(quoted.country, quoted.route));
-
-/** The situation option's `short`, the words a sentence reads it in. */
-const situationPhrase = (ds: Dataset, value: string): string => {
-  const option = fieldOptions(ds, SITUATION_FIELD).find((x) => x.value === value);
-  return option ? phraseOfAnswer(option) : value;
-};
 
 /**
  * One country's summary line on the four-country result, when the declared
@@ -53,7 +47,8 @@ export interface WrittenStateTally {
 }
 
 export function writtenStateTally(ds: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
-  const text = writtenStateTallyLine(mark.country, situationPhrase(ds, situation), mark.quoted?.route.name);
+  const phrase = phraseOfAnswerRef(ds, { field: SITUATION_FIELD, value: situation });
+  const text = writtenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
   const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
@@ -97,7 +92,7 @@ export function writtenStateOf(ds: Dataset, keyed: WrittenStateKey): WrittenStat
   const steps = joinOr(fieldOptions(ds, SITUATION_FIELD)
     .filter((o) => asked.has(o.value) && !o.is_fallback && !o.is_unknown)
     .map(phraseOfAnswer));
-  const phrase = situationPhrase(ds, situation);
+  const phrase = phraseOfAnswerRef(ds, { field: SITUATION_FIELD, value: situation });
   const opening = possessiveAtStartOf(key.toUpperCase());
   const rest = named ? writtenStateNamedRestLine(opening, steps) : writtenStateRestLine(steps);
   return {
