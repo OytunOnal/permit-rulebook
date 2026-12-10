@@ -1,14 +1,13 @@
 ---
 // @level presentation
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { statusAlias } from "../lib/data-page.js";
+import { dataset } from "../lib/valid-dataset.js";
 
 /**
  * `/status` — the address the data page used to live at, kept working. It says
  * where the page went, links there, and sends a browser after it: a URL that
  * has been shared is a promise (human, 2026-09-08).
  */
-const { html } = statusAlias(assertValidDataset(rawDataset));
+const { html } = statusAlias(dataset);
 ---
 <Fragment set:html={html} />

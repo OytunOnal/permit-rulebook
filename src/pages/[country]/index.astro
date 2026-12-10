@@ -1,9 +1,8 @@
 ---
 // @level presentation
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { countryPage } from "../../lib/country-page.js";
 import { countryAddresses } from "../../lib/slug.js";
+import { dataset } from "../../lib/valid-dataset.js";
 
 /**
  * One page per country, at `/germany/` and its like: the only entry point the
@@ -15,7 +14,6 @@ import { countryAddresses } from "../../lib/slug.js";
  * invariants check.
  */
 export async function getStaticPaths() {
-  const dataset = assertValidDataset(rawDataset);
   return countryAddresses(dataset).map((address) => ({
     params: { country: address.slug },
     props: { html: countryPage(dataset, address).html },

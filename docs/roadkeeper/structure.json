@@ -590,6 +590,7 @@
   "src/lib/social-card.ts": "presentation",
   "src/lib/tap.ts": "presentation",
   "src/lib/traffic-counter.ts": "domain",
+  "src/lib/valid-dataset.ts": "presentation",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-parts.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
@@ -3842,6 +3843,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/404.astro",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/[country]/[route].astro",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -3849,6 +3855,11 @@
   {
    "from": "src/pages/[country]/[route].astro",
    "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/[country]/[route].astro",
+   "to": "src/lib/valid-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -3867,6 +3878,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/[country]/[route].json.ts",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/[country]/index.astro",
    "to": "src/lib/country-page.ts",
    "kind": "dependency"
@@ -3874,6 +3890,11 @@
   {
    "from": "src/pages/[country]/index.astro",
    "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/[country]/index.astro",
+   "to": "src/lib/valid-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -3892,13 +3913,28 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/data.astro",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/dataset.json.ts",
    "to": "src/lib/json-response.ts",
    "kind": "dependency"
   },
   {
+   "from": "src/pages/dataset.json.ts",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/feedback.astro",
    "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/feedback.astro",
+   "to": "src/lib/valid-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -3923,6 +3959,11 @@
   },
   {
    "from": "src/pages/index.astro",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/index.astro",
    "to": "tokens.css",
    "kind": "dependency"
   },
@@ -3937,8 +3978,18 @@
    "kind": "dependency"
   },
   {
+   "from": "src/pages/sitemap.xml.ts",
+   "to": "src/lib/valid-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/pages/status.astro",
    "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/status.astro",
+   "to": "src/lib/valid-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -13333,12 +13384,14 @@
     "exported": true
    }
   ],
-  "src/pages/404.astro": [
+  "src/lib/valid-dataset.ts": [
    {
     "name": "dataset",
     "kind": "const",
-    "exported": false
-   },
+    "exported": true
+   }
+  ],
+  "src/pages/404.astro": [
    {
     "name": "html",
     "kind": "const",
@@ -13410,11 +13463,6 @@
    }
   ],
   "src/pages/index.astro": [
-   {
-    "name": "dataset",
-    "kind": "const",
-    "exported": false
-   },
    {
     "name": "meta",
     "kind": "const",
@@ -13538,6 +13586,7 @@
   "src/lib/social-card.ts",
   "src/lib/tap.ts",
   "src/lib/traffic-counter.ts",
+  "src/lib/valid-dataset.ts",
   "src/pages/404.astro",
   "src/pages/[country]/[route].astro",
   "src/pages/[country]/[route].json.ts",
@@ -13552,5 +13601,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "07c6eb3e5719e0203f3c0663e2707a9a0f338bbdd945caf0b82879d9967f48f5"
+ "digest": "19014d978a779c74d562fec92e211dadfe63ec0b825126e6d53b6cb0afd032d1"
 }

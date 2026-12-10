@@ -1,15 +1,13 @@
 ---
 // @level presentation
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { notFoundPage } from "../lib/not-found.js";
+import { dataset } from "../lib/valid-dataset.js";
 
 /**
  * `dist/404.html` — the file GitHub Pages serves for any address the site does
  * not have, in place of GitHub's own error page, which carries another
  * company's branding and no way back to the site.
  */
-const dataset = assertValidDataset(rawDataset);
 const { html } = notFoundPage(dataset);
 ---
 <Fragment set:html={html} />

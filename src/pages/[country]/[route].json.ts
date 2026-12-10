@@ -1,10 +1,9 @@
 // @level presentation
 import type { APIRoute } from "astro";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { routeAddresses } from "../../lib/slug.js";
 import { routePage } from "../../lib/route-page/route-page.js";
 import { jsonResponse } from "../../lib/json-response.js";
+import { dataset } from "../../lib/valid-dataset.js";
 
 /**
  * The data door, one route wide.
@@ -14,7 +13,6 @@ import { jsonResponse } from "../../lib/json-response.js";
  * can consume the record the route page draws.
  */
 export async function getStaticPaths() {
-  const dataset = assertValidDataset(rawDataset);
   return routeAddresses(dataset).map((address) => ({
     params: { country: address.countrySlug, route: address.routeSlug },
     props: { json: routePage(dataset, address).json },

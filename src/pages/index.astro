@@ -5,13 +5,10 @@ import "../../tokens.css";
 // route page inlines, so the "Record generated" stamp and the "Rules read"
 // stamp are the same drawing and cannot drift.
 import "../../identity.css";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { assertValidDataset } from "permit-rulebook-data/validate";
 import { datasetMeta } from "permit-rulebook-data";
 import { interviewPage } from "../lib/interview-page.js";
+import { dataset } from "../lib/valid-dataset.js";
 
-// Boundary validation: an invalid dataset must kill the build, loudly.
-const dataset = assertValidDataset(rawDataset);
 const meta = datasetMeta(dataset);
 // The skeleton stays here, the builder's parts inside it: the build places
 // the stylesheet links only in a <head> written in this file, and the client
@@ -35,14 +32,18 @@ console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundar
     /**
      * The browser's own store, if it has one. Reading the property itself
      * throws where site data is blocked (private mode, blocked cookies); the
-     * interview then works without surviving the tab, so the error is
-     * dropped. What is kept, what is dropped and what "Start over" takes is
+     * interview then works without surviving the tab, the refusal logged.
+     * What is kept, what is dropped and what "Start over" takes is
      * `record.ts`'s.
      */
     const store: InterviewPorts["store"] = (() => {
       try {
         return window.localStorage;
-      } catch { return null; }
+      } catch (error) {
+        const name = error instanceof Error ? error.name : String(error);
+        console.warn(JSON.stringify({ level: "warn", msg: "local storage refused", name }));
+        return null;
+      }
     })();
 
     startInterview({ browserHistory: browserHistoryOf(window), store });
