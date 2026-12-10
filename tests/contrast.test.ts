@@ -2,15 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 /**
- * The lowest-contrast text on the results page was the disclosure that stops a
- * reader over-reading "criteria met" (isolated v1-gate critique, 2026-09-08,
- * F8). `--color-hold` measured 4.21 against the card and 3.82 against the page
- * on eight elements, "Also required — not checked here:" among them.
- *
- * `--color-muted` was raised once for exactly this reason and `--color-hold` was
- * not. This is the case that keeps them both above the line: the tokens are
- * read from the stylesheet, so lightening one again fails here rather than in
- * front of a reader.
+ * Body text must clear WCAG AA (4.5:1) on every ground it is set on, the
+ * lighter `--color-hold` and `--color-muted` included: `--color-hold` sets the
+ * disclosure that stops a reader over-reading "criteria met" ("Also required —
+ * not checked here:"). The tokens are read from the stylesheet, so lightening
+ * one below the line fails here rather than in front of a reader.
  */
 
 const tokens = readFileSync(new URL("../tokens.css", import.meta.url), "utf8").split("\r\n").join("\n");
@@ -22,17 +18,17 @@ const valueOf = (name: string): string => {
 };
 
 /** WCAG 2.1 relative luminance and contrast ratio. */
-const channel = (c: number): number => {
-  const s = c / 255;
-  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+const channel = (channelValue: number): number => {
+  const fraction = channelValue / 255;
+  return fraction <= 0.03928 ? fraction / 12.92 : ((fraction + 0.055) / 1.055) ** 2.4;
 };
 const luminance = (hex: string): number => {
-  const n = parseInt(hex.slice(1), 16);
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  const rgb = parseInt(hex.slice(1), 16);
+  return 0.2126 * channel((rgb >> 16) & 255) + 0.7152 * channel((rgb >> 8) & 255) + 0.0722 * channel(rgb & 255);
 };
-const contrast = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi! + 0.05) / (lo! + 0.05);
+const contrast = (inkHex: string, groundHex: string): number => {
+  const [lighter, darker] = [luminance(inkHex), luminance(groundHex)].sort((x, y) => y - x);
+  return (lighter! + 0.05) / (darker! + 0.05);
 };
 
 /** Every ground body text is set on. */
