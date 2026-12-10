@@ -21,7 +21,7 @@ import {
 import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
 import { readOn } from "./copy/quotes.js";
 import {
-  DATA_PATH, FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
+  DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url, watchState,
 } from "./site.js";
 import {
   reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
@@ -263,7 +263,7 @@ export function statusAlias(dataset: Dataset, state: WatchState = watchState): D
     '<meta name="robots" content="noindex, follow">',
   ];
   return {
-    path: "/status",
+    path: STATUS_PATH,
     title,
     description: statusAliasDescription(absolute(DATA_PATH)),
     html: framedPageHtml(dataset, { title, headTags, facts, content }),
