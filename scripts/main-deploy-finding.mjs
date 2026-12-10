@@ -5,7 +5,7 @@
  * data package's kept-issue CLI (`--finding-file`). Everything it decides is
  * `deploy-finding.mjs`'s.
  *
- *   JOB_RESULTS='{"build":"success",...}' RUN_URL=<url> node scripts/cli-deploy-finding.mjs
+ *   JOB_RESULTS='{"build":"success",...}' RUN_URL=<url> node scripts/main-deploy-finding.mjs
  *
  * Both arrive as environment values, never as argv or in a script's body. A
  * missing value is read as empty, and `deployFindingOf` turns either one

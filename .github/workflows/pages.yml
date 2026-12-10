@@ -569,7 +569,7 @@ jobs:
         env:
           JOB_RESULTS: '{"data-commit":"${{ needs.data-commit.result }}","data-check":"${{ needs.data-check.result }}","build":"${{ needs.build.result }}","deploy":"${{ needs.deploy.result }}","pin":"${{ needs.pin.result }}","audit":"${{ needs.audit.result }}"}'
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: node scripts/cli-deploy-finding.mjs > "$RUNNER_TEMP/deploy-finding.json"
+        run: node scripts/main-deploy-finding.mjs >"$RUNNER_TEMP/deploy-finding.json"
 
       - name: Keep deploy run failed
         env:

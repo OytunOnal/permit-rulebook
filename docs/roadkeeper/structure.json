@@ -399,7 +399,6 @@
   "scripts/check-base.mjs": "infrastructure",
   "scripts/child-env.mjs": "infrastructure",
   "scripts/cli-check-base.mjs": "presentation",
-  "scripts/cli-deploy-finding.mjs": "presentation",
   "scripts/cli-refresh-traffic-counter-copy.mjs": "presentation",
   "scripts/cli-render-assets.mjs": "presentation",
   "scripts/cli-shot.mjs": "presentation",
@@ -440,6 +439,7 @@
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
+  "scripts/main-deploy-finding.mjs": "presentation",
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
@@ -878,11 +878,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/cli-deploy-finding.mjs",
-   "to": "scripts/deploy-finding.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/cli-render-assets.mjs",
    "to": "scripts/find-option-value.mjs",
    "kind": "dependency"
@@ -1190,6 +1185,11 @@
   {
    "from": "scripts/main-check-base.mjs",
    "to": "scripts/print-report.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-deploy-finding.mjs",
+   "to": "scripts/deploy-finding.mjs",
    "kind": "dependency"
   },
   {
@@ -9267,7 +9267,6 @@
     "exported": true
    }
   ],
-  "scripts/cli-deploy-finding.mjs": [],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
     "name": "reportTheRefresh",
@@ -9547,6 +9546,7 @@
     "exported": false
    }
   ],
+  "scripts/main-deploy-finding.mjs": [],
   "scripts/main-measure-taps.mjs": [
    {
     "name": "measured",
@@ -13041,7 +13041,6 @@
   "scripts/check-base.mjs",
   "scripts/child-env.mjs",
   "scripts/cli-check-base.mjs",
-  "scripts/cli-deploy-finding.mjs",
   "scripts/cli-refresh-traffic-counter-copy.mjs",
   "scripts/cli-render-assets.mjs",
   "scripts/cli-shot.mjs",
@@ -13054,6 +13053,7 @@
   "scripts/live-site-over-http.mjs",
   "scripts/log-wording.mjs",
   "scripts/main-check-base.mjs",
+  "scripts/main-deploy-finding.mjs",
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
@@ -13121,5 +13121,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "58a66cd848a3c802d26146a196c45e8a0ade6900727c09781e82df472d2c5b0d"
+ "digest": "ee5193530c1828f259d8b4f4d4132f4dd5d2f77e9fb66295d49a6bfe20b5f1a8"
 }
