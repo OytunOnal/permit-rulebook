@@ -509,6 +509,7 @@
   "src/lib/breakpoint-widths.ts": "presentation",
   "src/lib/browser-history.ts": "infrastructure",
   "src/lib/clipboard.ts": "presentation",
+  "src/lib/copy/counted.ts": "presentation",
   "src/lib/copy/country-page.ts": "presentation",
   "src/lib/copy/data-page.ts": "presentation",
   "src/lib/copy/feedback.ts": "presentation",
@@ -1525,6 +1526,16 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/copy/frame.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/interview.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/copy/not-found.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -1532,6 +1543,11 @@
   {
    "from": "src/lib/copy/route-page.ts",
    "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/verdict.ts",
+   "to": "src/lib/copy/counted.ts",
    "kind": "dependency"
   },
   {
@@ -10421,6 +10437,13 @@
     "exported": true
    }
   ],
+  "src/lib/copy/counted.ts": [
+   {
+    "name": "counted",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/copy/country-page.ts": [
    {
     "name": "countryHeadline",
@@ -12174,7 +12197,7 @@
     "exported": true
    },
    {
-    "name": "writeJobOfferLine",
+    "name": "jobOfferLineWords",
     "kind": "fn",
     "exported": true
    },
@@ -13320,6 +13343,7 @@
   "src/lib/breakpoint-widths.ts",
   "src/lib/browser-history.ts",
   "src/lib/clipboard.ts",
+  "src/lib/copy/counted.ts",
   "src/lib/copy/country-page.ts",
   "src/lib/copy/data-page.ts",
   "src/lib/copy/feedback.ts",
@@ -13366,5 +13390,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a2343b2a13c5811cd39ae44df3b57d4a047e9407c0a958c1c399f5da55976a19"
+ "digest": "72610af47a106997d96abc1b096fe7b6de9d33c6c7ccd940e8e95253a8e9fbc4"
 }

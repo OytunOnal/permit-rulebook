@@ -8,6 +8,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
+import { counted } from "./counted.js";
 
 /**
  * The arrival line's sentences (`lib/arrival-line.ts`): a reader sent from a country's
@@ -26,7 +27,7 @@ export const answersKeptClause = (phrases: string): string => `Your answers abou
 export const UNNAMED_QUESTION_PHRASE = "one more question";
 /** The clause that counts the questions still to come; `place` opens it or follows a clause before it. */
 export const placeAsksMoreClause = (place: string, asks: number): string =>
-  `${place} asks ${asks} more question${asks === 1 ? "" : "s"}`;
+  `${place} asks ${counted(asks, "more question")}`;
 
 /**
  * What a reader without JavaScript is owed.
@@ -80,7 +81,7 @@ export const LINK_ARRIVAL_LINE = "Setting up your questions.";
  * is the ledger's own "Start over", moved into the line rather than copied.
  */
 export const resumedLine = (kept: number): string =>
-  `Continuing where you left off — ${kept} answer${kept === 1 ? "" : "s"} kept.`;
+  `Continuing where you left off — ${counted(kept, "answer")} kept.`;
 
 /** The ledger's heading, and its one control, which takes the record away. */
 export const YOU_DECLARED = "You declared";
@@ -91,7 +92,7 @@ export const CHANGE_THIS_ANSWER = "Change this answer"; // an answered row's tit
  * summary is hidden and the panel is always open. */
 export const declarationCount = (answered: number): string =>
   answered
-    ? `${answered} answer${answered === 1 ? "" : "s"} — tap to review or change`
+    ? `${counted(answered, "answer")} — tap to review or change`
     : "nothing yet";
 
 /** Before a question's own learn link: the reader who does not know the answer is shown where to find it. */
@@ -113,7 +114,7 @@ export const ASKED_FOR = "Asked for:";
 export const askedForRouteHtml = (routeNameHtml: string, countryHtml: string): string =>
   `${routeNameHtml}&nbsp;·&nbsp;${countryHtml}`;
 export const askedForFirstCount = (routes: number, place: string): string =>
-  `${routes} route${routes === 1 ? "" : "s"} in ${place}`;
+  `${counted(routes, "route")} in ${place}`;
 export const askedForNextCount = (routes: number, place: string): string => `${routes} in ${place}`;
 export const ASKED_FOR_COUNTS_JOIN = ", ";
 
