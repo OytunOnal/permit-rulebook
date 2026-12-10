@@ -52,12 +52,7 @@ export interface Step {
  * five and three for five in the last seven (schema 0.8.1, s25). Only the
  * rows on THIS field say whether the table climbs it.
  */
-function isLadder(ds: Dataset, field: string): boolean {
-  let cached = ladderCache.get(ds);
-  if (!cached) ladderCache.set(ds, (cached = new Map()));
-  const known = cached.get(field);
-  if (known !== undefined) return known;
-
+function readsAsLadder(ds: Dataset, field: string): boolean {
   const def = fieldOf(ds, field);
   const rungs = def?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const at = (value: string) => rungs.indexOf(value);
@@ -86,7 +81,17 @@ function isLadder(ds: Dataset, field: string): boolean {
         else if (criterion.op === "eq") { if (at(criterion.value) !== rungs.length - 1) ladder = false; }
         else ladder = false;
       });
-  ladder = ladder && read;
+  return ladder && read;
+}
+
+/** `readsAsLadder`, reckoned once per dataset and field: every criterion of
+ * every route is walked for it. */
+function isLadder(ds: Dataset, field: string): boolean {
+  let cached = ladderCache.get(ds);
+  if (!cached) ladderCache.set(ds, (cached = new Map()));
+  const known = cached.get(field);
+  if (known !== undefined) return known;
+  const ladder = readsAsLadder(ds, field);
   cached.set(field, ladder);
   return ladder;
 }
@@ -128,9 +133,15 @@ function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
  * opens a route the lower one does not keeps its own row.
  */
 export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
+  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(ds, u));
+  return orderSteps(ds, foldLadderRungs(ds, stepRows));
+}
+
+/** The step rows as steps, in the engine's order: each ladder's lowest rung a
+ * step, with the rungs above it that open nothing more folded into it. */
+function foldLadderRungs(ds: Dataset, stepRows: Unlock[]): Step[] {
   const rungOf = (unlock: Unlock) => fieldOptions(ds, unlock.field).findIndex((o) => o.value === unlock.option.value);
   const ids = (unlock: Unlock) => new Set(unlock.routes.map((r) => r.route.id));
-  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(ds, u));
   // A higher rung on the same ladder that opens nothing the lower one does not.
   const foldsInto = (above: Unlock, below: Unlock): boolean =>
     above !== below && above.field === below.field && !above.qualifier && rungOf(above) > rungOf(below)
@@ -146,16 +157,19 @@ export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
     }
     steps.push(step);
   }
-  const kindOf = (unlock: Unlock) => fieldOf(ds, unlock.field)?.kind;
-  const rank = (step: Step) =>
-    (kindOf(step.unlock) === "path" ? 0 : 1e9)
-    + (step.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
-    + step.unlock.routes.length;
-  // A stable sort: ties keep the engine's order.
-  return steps
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => rank(b.s) - rank(a.s) || a.i - b.i)
-    .map(({ s }) => s);
+  return steps;
+}
+
+/** The steps in the screen's order: a step in the reader's own situation
+ * before a path answer, then one that meets a route, then the one that opens
+ * more; `toSorted` is stable, so a tie keeps the engine's order. */
+function orderSteps(ds: Dataset, steps: Step[]): Step[] {
+  const isPathAnswer = (step: Step) => fieldOf(ds, step.unlock.field)?.kind === "path";
+  const meetsARoute = (step: Step) => step.unlock.routes.some((r) => r.status === "met");
+  return steps.toSorted((a, b) =>
+    Number(isPathAnswer(a)) - Number(isPathAnswer(b))
+    || Number(meetsARoute(b)) - Number(meetsARoute(a))
+    || b.unlock.routes.length - a.unlock.routes.length);
 }
 
 /** The step the hero names: the first one, in the order above. */
