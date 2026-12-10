@@ -5805,6 +5805,11 @@
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/quoted-only-routes.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "22930740f5e403ff02698b6e662f20537531844b833a9eb72c26b8d55f9f4c56"
+ "digest": "ecd4602d3a65ed73b8b2d3ea124b83135511ea520a556e56e85865d9e090f2c5"
 }
