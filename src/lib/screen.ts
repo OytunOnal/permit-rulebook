@@ -2,7 +2,7 @@
 /**
  * The screens' shared types. Which screen a gesture lands on is the
  * interview's (`interview/`). No words: a question screen's masthead is
- * written beside the question card (`question.ts`), a verdict's inside the
+ * written beside the question card (`interview-screen/`), a verdict's inside the
  * verdict (`verdict/`).
  *
  * A claim about a comparison can only stand on a screen that has one. The

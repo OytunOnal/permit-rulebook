@@ -132,7 +132,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   const routeFacts = routeFactsOf(facts, route);
   const read = routeFacts.stamp;
   const title = `${route.name} · ${country.name} · ${PRODUCT_NAME}`;
-  const desc = description(dataset, address, routeFacts.printed);
+  const metaDescription = description(dataset, address, routeFacts.printed);
   const path = address.path;
   const jsonPath = routeJsonPath(country, route);
   // One page, one memory of which abbreviations it has already expanded. The
@@ -150,10 +150,10 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   ${asideHtml(page, jsonPath)}
   </div>`;
   const html = framedPageHtml(dataset, {
-    title, meta: { description: desc, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
+    title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
     place: { countryPath: countryPath(country), current: "true", jsonPath, checkPath: countryCheckPath(country) },
   });
-  return { path, jsonPath, title, description: desc, readDate: read, html, json: routeRecord(dataset, address, read) };
+  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: routeRecord(dataset, address, read) };
 }
 
 /** Every route page this dataset produces. 23 at launch. */

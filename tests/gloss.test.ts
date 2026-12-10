@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset, Profile } from "permit-rulebook-data";
 import { type Glossary, glossSection, glossed } from "../src/lib/gloss.js";
-import { declarationHtml } from "../src/lib/question.js";
+import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { plainTextOf } from "./reader-pages.js";

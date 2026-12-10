@@ -56,17 +56,17 @@ function questionPhrase(dataset: Dataset, field: string): string {
  * reader came from the country's own page; `country` is the country's code.
  */
 function arrivalSentence(
-  dataset: Dataset, o: Omit<ArrivalFacts, "route"> & { route: string | null },
+  dataset: Dataset, facts: Omit<ArrivalFacts, "route"> & { route: string | null },
 ): string {
-  const place = phraseOf(o.country);
-  const placeOpening = phraseAtStartOf(o.country);
-  const opening = arrivalOpening(o, { place, placeOpening });
+  const place = phraseOf(facts.country);
+  const placeOpening = phraseAtStartOf(facts.country);
+  const opening = arrivalOpening(facts, { place, placeOpening });
   // A reader who has answered nothing has no answers to account for, and the
   // question counter under this line already says how many are coming.
-  if (!o.movedFromAnotherCountry) return opening;
+  if (!facts.movedFromAnotherCountry) return opening;
   const clauses: string[] = [];
-  if (o.kept.length) clauses.push(answersKeptClause(joinAnd(o.kept.map((f) => questionPhrase(dataset, f)))));
-  if (o.asks > 0) clauses.push(placeAsksMoreClause(clauses.length ? place : placeOpening, o.asks));
+  if (facts.kept.length) clauses.push(answersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
+  if (facts.asks > 0) clauses.push(placeAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
   return clauses.length ? `${opening} ${clauses.join("; ")}.` : opening;
 }
 

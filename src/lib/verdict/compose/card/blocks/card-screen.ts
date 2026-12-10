@@ -12,3 +12,14 @@ export interface CardScreen {
   answers: Profile;
   glossary?: Glossary;
 }
+
+/**
+ * What every card of one verdict is drawn on: the dataset, the answers, the
+ * route the reader came from, and the screen's one memory of which
+ * abbreviations it has explained — a card drawn first explains, the ones
+ * after it do not.
+ */
+export type VerdictScreen = CardScreen & {
+  glossary: Glossary;
+  cameFrom: string | null;
+};
