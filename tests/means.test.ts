@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type Profile } from "permit-rulebook-data";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { withStepHtml } from "../src/lib/copy/verdict.js";
 import { plainTextOf } from "./reader-pages.js";
-import { PAINTED_AS_COMPOSED, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
+import { PAINTED_AS_COMPOSED, answerWordsOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
+import { findLabel } from "./interview-on-site.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 
@@ -25,6 +28,21 @@ const WALK = {
   nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35",
 };
 
+const ds = dataset as unknown as Dataset;
+
+/** One of the situation question's answers, as the dataset holds it. */
+const situationOption = (value: string) => {
+  const option = fieldOptions(ds, SITUATION_FIELD).find((o) => o.value === value);
+  if (!option) throw new Error(`${SITUATION_FIELD} offers no answer ${value}`);
+  return option;
+};
+
+/** A step's heading as a reader reads it, from the step's own words. */
+const stepHeading = (stepWords: string): string => plainTextOf(withStepHtml(stepWords));
+
+/** The job-offer step's heading: the answer's short words alone, no subject or place. */
+const JOB_OFFER_HEADING = stepHeading(answerWordsOf(SITUATION_FIELD, "offer"));
+
 /** Still deciding where to go: every step forks per country, so each row has a
  * place of its own that the reader has not declared. A real passport, since
  * the record keeps only answers a question offers (s25). */
@@ -46,14 +64,16 @@ const stepRowsFor = (answers: Profile): { head: string; means: string | null }[]
 describe("the step says what it means, from the verdict", () => {
   it("beside the step in the results: the walk's job-offer step says it, and no other step says anything", () => {
     const rows = stepRowsFor(WALK);
-    const step = rows.find((r) => r.head.includes("job offer"));
+    const step = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING));
     expect(step, "the walk's leverage row is gone").toBeDefined();
-    expect(step!.head, "the row is still scanned by its short step").toBe("With a job offer");
-    expect(step!.means).toContain("an employer in the Netherlands");
+    expect(step!.head, "the row is still scanned by its short step").toBe(JOB_OFFER_HEADING);
+    // The offer answer's own sentence, in the place the reader declared.
+    expect(step!.means).toBe(optionMeans(situationOption("offer"), ds, { destination: "nl" }));
     // A step with nothing to distinguish stays one line; a hosting agreement
     // is an arranged answer, no step card at all (#175).
     expect(rows.filter((r) => r !== step).filter((r) => r.means !== null)).toEqual([]);
-    expect(rows.find((r) => r.head.includes("hosting agreement"))).toBeUndefined();
+    const hostingHeading = stepHeading(answerWordsOf(SITUATION_FIELD, "research"));
+    expect(rows.find((r) => r.head.startsWith(hostingHeading))).toBeUndefined();
   });
 
   /**
@@ -64,13 +84,16 @@ describe("the step says what it means, from the verdict", () => {
    */
   it("a forked step names its country once, and its sentence says the same one", () => {
     const rows = stepRowsFor(EXPLORER);
-    const german = rows.find((r) => r.head.includes("job offer") && r.head.includes("Germany"));
+    const germany = phraseOf("DE");
+    const german = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING) && r.head.includes(germany));
     expect(german, "the German fork of the job-offer step is gone").toBeDefined();
-    expect(german!.head).toBe("With a job offer in Germany");
-    expect(german!.means).toContain("an employer in Germany");
+    expect(german!.head).toBe(stepHeading(`${answerWordsOf(SITUATION_FIELD, "offer")} in ${germany}`));
+    expect(german!.means).toBe(optionMeans(situationOption("offer"), ds, { destination: "de" }));
+    // The offer country's answers are subjects, written to follow "Needs".
+    const subjects = fieldOptions(ds, "situation_country").map((o) => o.short!);
     for (const r of rows) {
-      expect(r.head, "a heading is carrying a field's subject text").not.toContain(
-        "your offer, transfer or agreement");
+      for (const subject of subjects)
+        expect(r.head, "a heading is carrying a field's subject text").not.toContain(subject);
       if (r.means) expect(r.means, r.head).not.toContain(" there ");
     }
   });
@@ -96,7 +119,7 @@ async function whatThePageShowsWhereTheReaderStood() {
     await interview.seed({ destination: "nl" });
     await interview.open();
     const { question, answers } = await interview.readScreen();
-    const options = answers.map(({ label, means }) => ({ label, means }));
+    const options = answers.map(({ value, means }) => ({ value, means }));
 
     // 2. The results the walk reached: the verdict whose step the case
     // above reads, as painted.
@@ -106,7 +129,7 @@ async function whatThePageShowsWhereTheReaderStood() {
     return { question, options, painted };
   }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as {
     question: string;
-    options: { label: string; means: string | null }[];
+    options: { value: string; means: string | null }[];
     painted: typeof PAINTED_AS_COMPOSED;
   };
 }
@@ -115,15 +138,15 @@ describe.skipIf(skipped !== null)("the page shows it where the reader was standi
   it("under the answer in the interview, and beside the step in the results", async () => {
     const seen = await whatThePageShowsWhereTheReaderStood();
 
-    expect(seen.question).toBe("Which best describes your situation?");
-    const jobOfferAnswer = seen.options.find((o) => o.label.includes("job offer"))!;
-    const transfer = seen.options.find((o) => o.label.includes("transferring"))!;
-    expect(jobOfferAnswer.means, "the job-offer answer says nothing about what it means")
-      .toContain("not a transfer to a branch on a contract you hold abroad");
-    expect(transfer.means, "the transfer answer says nothing about what it means")
-      .toContain("Your contract stays with the company abroad");
-    // Only where there is something to settle.
-    expect(seen.options.filter((o) => o.means).length).toBe(2);
+    expect(seen.question).toBe(findLabel(SITUATION_FIELD));
+    const values = seen.options.map((o) => o.value);
+    expect(values, "the job-offer and transfer answers are not both offered").toEqual(
+      expect.arrayContaining(["offer", "ict"]));
+    // Each answer's line is its own sentence with the declared place filled
+    // in, and an answer with nothing to settle carries none.
+    expect(seen.options).toEqual(values.map((value) => ({
+      value, means: optionMeans(situationOption(value), ds, { destination: "nl" }) || null,
+    })));
 
     // Beside the step: what the step says is the verdict's ("the step says
     // what it means, from the verdict"); the page paints it.

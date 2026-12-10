@@ -5430,7 +5430,17 @@
   },
   {
    "from": "tests/means.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/means.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/means.test.ts",
+   "to": "tests/interview-on-site.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13092,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "248200f2f85e1315b04fc9fce7d817f0b3947254af989180d167f005f72a23de"
+ "digest": "56c148209d8fb9babc37f98d26ec7ff78d60f4a7be95da7502e67b01eb8a2e4a"
 }
