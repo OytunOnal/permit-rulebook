@@ -5095,6 +5095,11 @@
   },
   {
    "from": "tests/footer.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
@@ -13182,5 +13187,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "984f32d6f60cfaf70b2062660c9c9875774878dbecfb1521fe65937b9519da6d"
+ "digest": "92c13cce1ea01b58303b83aed6a75449bf8cec1bc2dbcd3cd9e6494be6c44ef8"
 }
