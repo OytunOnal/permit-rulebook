@@ -4,7 +4,7 @@
  * table, its set-aside line, its count and its "Start over"; its fold on a
  * phone; and its fold for the print.
  */
-import { declarationHtml, setAsideHtml } from "../../../question.js";
+import { declarationHtml, setAsideHtml } from "../../../interview-screen/interview-screen.js";
 import { declarationCount } from "../../../copy/interview.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import type { DrawingSurface } from "./drawing-surface.js";

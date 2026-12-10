@@ -6,7 +6,7 @@ import { deriveBands, fieldOptions } from "permit-rulebook-data";
 import { MENU, MENU_CLOSE } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
-import { declarationHtml } from "../src/lib/question.js";
+import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
