@@ -11,6 +11,7 @@ import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 import { builtPages } from "./reader-pages.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { routeOf } from "./route-of.js";
@@ -87,7 +88,7 @@ describe("a notice that names no page of its own links its source by its kind", 
   /** The shipped dataset with one route's notice quoted from a consolidated
    * text and given no learn link: the label must come from the source's host. */
   const datasetWithConsolidatedNotice = (): { dataset: Dataset; route: string } => {
-    const altered = structuredClone(ds);
+    const altered = copyOfDataset();
     const notice = altered.notices!.find((n) => (n.routes ?? []).length > 0)!;
     notice.source.source_url = `https://${CONSOLIDATED_TEXT_HOSTS[0]}/18g_AufenthG.htm`;
     delete notice.learn;

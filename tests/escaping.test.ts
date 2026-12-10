@@ -16,6 +16,7 @@ import {
 } from "permit-rulebook-data";
 import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
+import { copyOfDataset } from "./copy-of-dataset.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
 import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -57,7 +58,7 @@ describe("nothing reaches an attribute unescaped", () => {
   it("a hostile value survives a rendered page without escaping the attribute", () => {
     // The dataset with a quotation mark in the places a page puts in an
     // attribute: the route's name, and the URL a link points at.
-    const wrecked = structuredClone(ds);
+    const wrecked = copyOfDataset();
     const country = wrecked.countries[0]!;
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
@@ -112,7 +113,7 @@ function askedForLineOf(seen: Dataset): string {
 
 describe("nothing from the dataset reaches the asked-for line's or the set-aside line's markup", () => {
   it("a route's name and a country's name with a tag in them are drawn as text in the asked-for line", () => {
-    const wrecked = structuredClone(ds);
+    const wrecked = copyOfDataset();
     const germany = wrecked.countries.find((c) => c.code === "DE")!;
     germany.name = TAG;
     germany.routes.find((r) => r.id === "de-chancenkarte")!.name = TAG;
@@ -124,7 +125,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
   });
 
   it("a field's short label with a tag in it is drawn as text in the set-aside line", () => {
-    const wrecked = structuredClone(ds);
+    const wrecked = copyOfDataset();
     wrecked.fields.find((f) => f.id === "fr_degree")!.short_label = TAG;
     const html = setAsideHtml(wrecked, ["fr_degree"]);
     expect(html, "no set-aside line drawn").toContain('data-set-aside="fr_degree"');
@@ -140,7 +141,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
  * the fields' subjects, the arranged line the arranged answers.
  */
 function wreckedForTheVerdict(): Dataset {
-  const wrecked = structuredClone(ds);
+  const wrecked = copyOfDataset();
   for (const country of wrecked.countries) {
     country.name = `${country.name} ${TAG}`;
     for (const route of country.routes) route.name = `${route.name} ${TAG}`;
@@ -264,7 +265,7 @@ const figureOn = (seen: Dataset, field: string): string => shortLabelOf(seen, fi
 
 describe("nothing from the dataset reaches the social card's markup (#25)", () => {
   it("a country's name with a tag in it is drawn as text", () => {
-    const wrecked = structuredClone(ds);
+    const wrecked = copyOfDataset();
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
     const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, watchState), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,

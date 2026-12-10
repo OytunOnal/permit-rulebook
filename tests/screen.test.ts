@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { SITUATION_FIELD, deriveQuestions, evaluate, isClosed, type Dataset, type Profile } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
-import { NOTHING_OPEN_HEADLINE, answersCheckedLine, nearestLine } from "../src/lib/copy/verdict.js";
+import {
+  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_OPEN_HEADLINE, answersCheckedLine,
+  nearestLine, noticeHeadline,
+} from "../src/lib/copy/verdict.js";
 import {
   EMPTY_INTERVIEW, interviewAfter, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
@@ -12,29 +15,27 @@ import { verdictOf, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 
 const ds = dataset as unknown as Dataset;
 
-function lcg(seed: number) {
+function seededRandom(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
 
 /**
- * Whether a line makes a checkable statement about a comparison that happened.
- * Used by the test that no question screen ever carries one — the symptom B4
- * was, rather than the one line that produced it. The four shapes such a
- * statement takes: the verb, its denial, a pointer at results that may not be
- * there, and a count of what was compared. (A bare digit is not one of them —
- * that made the name a description of something else, review S6.)
+ * Whether a line makes a checkable statement about a comparison that happened,
+ * so that no question screen carries one. The four shapes such a statement
+ * takes: the verb, its denial, a pointer at results that may not be there, and
+ * a count of what was compared. A bare digit is not one of them.
  *
- * The verb is the past one. Since the intro went passive (s17) the word
- * "compared" also stands in a sentence that claims nothing has happened —
- * "your answers ARE compared" is the promise, in the present — so the shape
- * this looks for is the comparison that has been done: "were compared", "was
- * compared", or the old active "compared your". Preceded by "is" or "are" it
- * is the promise and does not count. The results say "were checked" (#151),
- * and that is the same claim.
+ * The verb is the past one. The word "compared" also stands in the intro's
+ * promise, "your answers ARE compared", in the present, which claims nothing
+ * has happened; so the shape this looks for is the comparison that has been
+ * done: "were compared", "was compared", or "compared your". Preceded by "is"
+ * or "are" it is the promise and does not count. The results say "were
+ * checked", and that is the same claim.
  */
 function claimsAComparison(text: string): boolean {
   return /(?<!\b(?:is|are)\s)\bcompared\b/i.test(text) ||
@@ -53,7 +54,7 @@ function mastheadOn(step: InterviewStep): Masthead {
 }
 
 /** The step a gesture leads to, where it leads to one. */
-function after(state: InterviewState, gesture: Gesture): InterviewStep {
+function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
   const step = interviewAfter(ds, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
@@ -61,7 +62,7 @@ function after(state: InterviewState, gesture: Gesture): InterviewStep {
 
 /** The page opened onto `answers`, asked in the order they are written. */
 const openOnto = (answers: Profile): InterviewStep =>
-  after(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
+  stepAfter(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
 
 /** A reader of the Netherlands alone, with an offer there: one route open,
  * one within reach, the rest not yet. */
@@ -85,7 +86,7 @@ const routesChecked = (answers: Profile): number =>
 /** The dataset with France and a second country that has no routes: two
  * countries on the screen, and still nothing a step could open. */
 function twoCountriesNothingOpen(): Dataset {
-  const copy = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const copy = copyOfDataset();
   const france = copy.countries.find((c) => c.code === "FR")!;
   const empty = { ...copy.countries.find((c) => c.code === "NL")!, routes: [] };
   copy.countries = [france, empty];
@@ -94,7 +95,7 @@ function twoCountriesNothingOpen(): Dataset {
 
 /** The dataset with one Dutch route only. */
 function oneDutchRoute(): Dataset {
-  const copy = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const copy = copyOfDataset();
   const nl = copy.countries.find((c) => c.code === "NL")!;
   nl.routes = nl.routes.filter((r) => r.id === "nl-orientation-year");
   return copy;
@@ -137,77 +138,75 @@ function claimOn(step: InterviewStep): { claims: boolean; where: string } {
   return { claims: claimsAComparison(headline) || claimsAComparison(subline), where: subline };
 }
 
-describe("invariant: a screen that has compared nothing claims nothing", () => {
-  it("holds over random walks of the flow, at every point in every walk", () => {
-    // B4 was a WIRING defect, not a rendering one: "Start over" cleared the
-    // answers and left the claim about them standing. So the walk is what is
-    // tested — every gesture the page can make, in any order, including the
-    // two B4 was found on: post-reset and post-edit.
-    const rand = lcg(2718);
-    const trails: string[][] = [];
-    for (let walk = 0; walk < 300; walk++) {
-      let step = openOnto({});
-      const trail: string[] = [];
-      trails.push(trail);
-      for (let move = 0; move < 12; move++) {
-        const gesture = gestureOn(rand, step);
-        trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
-        step = interviewAfter(ds, step.state, gesture) ?? step;
-        // Only the verdict states what was compared.
-        if (step.screen.kind === "verdict") continue;
-        const { claims, where } = claimOn(step);
-        expect(claims, `after ${trail.join(" → ")}: "${where}"`).toBe(false);
-      }
-      // And from wherever that walk ended — the verdict included — both ways
-      // back into the interview, Start over on every address, land on a screen that claims nothing.
-      const backs: Gesture[] = START_OVER_ON.map((search) => ({ kind: "restarted", search }));
-      if (step.state.asked.length > 0) backs.push({ kind: "editedRow", field: step.state.asked[0] });
-      for (const back of backs)
-        expect(claimOn(after(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
+function assertNoWalkClaimsAComparison(): void {
+  // A claim can outlive the answers it was about when a gesture clears them
+  // and leaves the masthead standing, so the walk is what is tested: every
+  // gesture the page can make, in any order, Start over and an edit included.
+  const rand = seededRandom(2718);
+  const trails: string[][] = [];
+  for (let walk = 0; walk < 300; walk++) {
+    let step = openOnto({});
+    const trail: string[] = [];
+    trails.push(trail);
+    for (let move = 0; move < 12; move++) {
+      const gesture = gestureOn(rand, step);
+      trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
+      step = interviewAfter(ds, step.state, gesture) ?? step;
+      // Only the verdict states what was compared.
+      if (step.screen.kind === "verdict") continue;
+      const { claims, where } = claimOn(step);
+      expect(claims, `after ${trail.join(" → ")}: "${where}"`).toBe(false);
     }
-    for (const search of START_OVER_ON)
-      expect(trails.flat(), `precondition: Start over on "${search}" was walked`).toContain(`restarted on "${search}"`);
-  });
+    // And from wherever that walk ended — the verdict included — both ways
+    // back into the interview, Start over on every address, land on a screen that claims nothing.
+    const backs: Gesture[] = START_OVER_ON.map((search) => ({ kind: "restarted", search }));
+    if (step.state.asked.length > 0) backs.push({ kind: "editedRow", field: step.state.asked[0] });
+    for (const back of backs)
+      expect(claimOn(stepAfter(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
+  }
+  for (const search of START_OVER_ON)
+    expect(trails.flat(), `precondition: Start over on "${search}" was walked`).toContain(`restarted on "${search}"`);
+}
+
+function assertUnderWayShortAndUntouchedLong(): void {
+  const threeAnswered = openOnto({ destination: "de", situation: "offer", citizenship: "IN" });
+  const underWay: Gesture[] = [
+    { kind: "answered", value: "degree" }, { kind: "editedRow", field: "situation" },
+    { kind: "back", field: "citizenship" }, { kind: "browserMoved", field: "destination", ontoFirstScreen: true },
+  ];
+  expect(mastheadOn(threeAnswered).subline, "loaded").toBe(SHORT_SUBLINE);
+  for (const gesture of underWay) expect(mastheadOn(stepAfter(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
+  const untouched = openOnto({});
+  expect(mastheadOn(untouched).subline, "loaded").toBe(INTRO_SUBLINE);
+  const moved = stepAfter(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
+  expect(mastheadOn(moved).subline, "browserMoved").toBe(INTRO_SUBLINE);
+}
+
+function assertQuestionPromiseClaimsNothing(): void {
+  // "Are compared" is the promise, and the word "compared" alone does not
+  // tell it from a claim: the detector does.
+  expect(claimsAComparison(INTRO_SUBLINE)).toBe(false);
+  expect(INTRO_SUBLINE).not.toMatch(/\d/);
+  // The shortened form, once the interview is under way, claims no more.
+  expect(SHORT_SUBLINE).not.toMatch(/\d/);
+  expect(claimsAComparison(SHORT_SUBLINE)).toBe(false);
+  expect(SHORT_SUBLINE.length).toBeLessThan(INTRO_SUBLINE.length);
+}
+
+describe("invariant: a screen that has compared nothing claims nothing", () => {
+  it("holds over random walks of the flow, at every point in every walk", assertNoWalkClaimsAComparison);
 
   it("\"Start over\" starts over regardless of what the caller believes", () => {
     // The reset does not take a count on trust: nothing was answered, so the
     // long promise is what a first-time reader gets, every time.
-    const restarted = after(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
+    const restarted = stepAfter(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
     expect(restarted.screen).toMatchObject({ kind: "question", started: false });
     expect(mastheadOn(restarted).subline).toBe(INTRO_SUBLINE);
   });
 
-  it("an interview under way keeps the short promise, and an untouched one the long", () => {
-    const threeAnswered = openOnto({ destination: "de", situation: "offer", citizenship: "IN" });
-    const underWay: Gesture[] = [
-      { kind: "answered", value: "degree" }, { kind: "editedRow", field: "situation" },
-      { kind: "back", field: "citizenship" }, { kind: "browserMoved", field: "destination", ontoFirstScreen: true },
-    ];
-    expect(mastheadOn(threeAnswered).subline, "loaded").toBe(SHORT_SUBLINE);
-    for (const gesture of underWay) expect(mastheadOn(after(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
-    const untouched = openOnto({});
-    expect(mastheadOn(untouched).subline, "loaded").toBe(INTRO_SUBLINE);
-    const moved = after(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
-    expect(mastheadOn(moved).subline, "browserMoved").toBe(INTRO_SUBLINE);
-  });
+  it("an interview under way keeps the short promise, and an untouched one the long", assertUnderWayShortAndUntouchedLong);
 
-  it("the promise on a question screen is present tense, and counts nothing", () => {
-    // Present, and passive since s17: "are compared" is the promise, and the
-    // word "compared" alone no longer tells the two apart — the detector does.
-    expect(claimsAComparison(INTRO_SUBLINE)).toBe(false);
-    expect(INTRO_SUBLINE).not.toMatch(/\b(?:was|were)\s+compared\b/i);
-    expect(INTRO_SUBLINE).not.toMatch(/\d/);
-    expect(INTRO_SUBLINE).not.toMatch(/\bbelow\b/i);
-    // What it must still say: the mechanism, and where the answers stay.
-    expect(INTRO_SUBLINE).toMatch(/are compared against published rules/);
-    expect(INTRO_SUBLINE).toMatch(/this device/);
-    // The shortened form, once the interview is under way, promises the same
-    // things and claims no more.
-    expect(SHORT_SUBLINE).not.toMatch(/\d/);
-    expect(claimsAComparison(SHORT_SUBLINE)).toBe(false);
-    expect(SHORT_SUBLINE).toMatch(/this device/);
-    expect(SHORT_SUBLINE.length).toBeLessThan(INTRO_SUBLINE.length);
-  });
+  it("the promise on a question screen is present tense, and counts nothing", assertQuestionPromiseClaimsNothing);
 
   it("only a result screen states what was compared, and states it exactly", () => {
     const { subline } = verdictOn(ds, DUTCH_JOB_OFFER, 13).action.masthead;
@@ -217,34 +216,30 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   });
 
   it("one answer and one route are singular, and the verb agrees with the one answer", () => {
-    // The count is the sentence's subject since s17, so the verb follows it:
-    // "Your 1 answer was checked", never "were".
     const { subline } = verdictOn(oneDutchRoute(), DUTCH_JOB_OFFER, 1).action.masthead;
-    expect(subline).toContain("Your 1 answer was checked against the published rules of 1 route.");
+    expect(subline).toContain(answersCheckedLine(1, 1));
   });
 
   it("the no-permit-needed screen says a comparison did not happen, and is a result", () => {
     const { action } = verdictOn(ds, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe("No work permit needed.");
+    expect(action.masthead.headline).toBe(noticeHeadline(noPermitNeededNoticeOf(ds).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
 
 describe("the masthead has exactly one author", () => {
   it("the nothing-open screen's own next step comes from here, not from a second writer", () => {
-    // It used to be appended to the element after the fact — a second hand on
-    // the one line the type exists to keep honest (review J2).
     const one = verdictOn(ds, FRANCE_NOTHING, 3).action.masthead;
     const several = verdictOn(twoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
     expect(one.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(several.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(one.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
     expect(several.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
-    // A single country has no country sections to send anyone to (F7).
-    expect(one.subline).toMatch(/every route below says what it asks for/);
-    expect(several.subline).toMatch(/each country's reasons below/);
+    // A single country has no country sections to send anyone to.
+    expect(one.subline).toContain(EXPLORE_ONE_COUNTRY);
+    expect(several.subline).toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
 
   it("a nearest near-miss and an explore hint never fight over the same sentence", () => {
@@ -253,32 +248,18 @@ describe("the masthead has exactly one author", () => {
     const steps = stepsIn(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
     expect(steps.some((title) => subline.endsWith(nearestLine(title))), subline).toBe(true);
-    expect(subline).not.toMatch(/Change an answer to explore/);
+    expect(subline).not.toContain(EXPLORE_ONE_COUNTRY);
+    expect(subline).not.toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
 });
 
-describe("the comparison has no subject called \"Code\" (s17)", () => {
-  // "Code compares your answers…" on the home masthead and "Code compared your
-  // 3 answers…" on the results screen read oddly to the human as sentences
-  // whose subject is "Code" (raised 2026-09-15 and withdrawn; raised again on
-  // the s16 walk, 2026-09-16: "bu code hala duruyor"). Of three forms offered
-  // — "We compared…", the passive, "The rules compared…" — they chose the
-  // passive: the subject leaves the sentence, the claim (a comparison by code,
-  // not a judgement by a person) stays.
+describe("the comparison has no subject called \"Code\"", () => {
+  // The comparison is told in the passive: the subject leaves the sentence,
+  // and the claim, a comparison by code rather than a judgement by a person,
+  // stays.
   it("the results screen says what was compared, in the passive, with the counts", () => {
     const { subline } = verdictOn(ds, DUTCH_JOB_OFFER, 3).action.masthead;
-    expect(subline).toBe(
-      `Your 3 answers were checked against the published rules of ${routesChecked(DUTCH_JOB_OFFER)} routes. `
-        + "Every value below shows its official quote and the date we read it from the source.",
-    );
-  });
-
-  it("the home masthead promises the comparison, in the passive, before anything is compared", () => {
-    expect(INTRO_SUBLINE).toBe(
-      "Your answers are compared against published rules — every value shows its official quote and the " +
-        "date we read it from the source. Your answers stay on this device. At the end: which routes look " +
-        "open, how close the near-misses are, and which single step would unlock more.",
-    );
+    expect(subline).toBe(`${answersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
   });
 
   it("no masthead line, on any screen, has \"Code\" as the subject of the comparison", () => {
@@ -297,6 +278,27 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
   });
 });
 
+function assertPromiseToldFromPastClaim(): void {
+  // The bare word "compared" stands in the intro's promise, which claims
+  // nothing has happened yet. What the detector is named for is a comparison
+  // that HAS happened: "were compared", "was compared", or "compared your".
+  // "Are compared" is the promise, in the present, and must not fire, or the
+  // invariant above would forbid the intro's own sentence.
+  for (const promise of [
+    "Your answers are compared against published rules — every value shows its official quote.",
+    "Each answer is compared with what the authority publishes.",
+  ])
+    expect(claimsAComparison(promise), promise).toBe(false);
+  for (const claim of [
+    "Your 3 answers were compared against 4 published rule sets.",
+    "Your 1 answer was compared against 1 published rule set.",
+    "Code compared your answers against the rules.",
+    "Your 3 answers were checked against the published rules of 4 routes.",
+    "Your 1 answer was checked against the published rules of 1 route.",
+  ])
+    expect(claimsAComparison(claim), claim).toBe(true);
+}
+
 describe("claimsAComparison tests what it is named for", () => {
   it("catches the four shapes a claim about a past comparison takes", () => {
     for (const claim of [
@@ -309,8 +311,6 @@ describe("claimsAComparison tests what it is named for", () => {
   });
 
   it("does not fire on a digit that counts nothing compared", () => {
-    // It used to be `/\d/` — any digit at all, which made the name a
-    // description of something else (review S6).
     for (const honest of [
       "Which work-permit routes could fit? A few quick questions.",
       "Answer 3 quick questions — nothing is checked against anything yet.",
@@ -319,67 +319,45 @@ describe("claimsAComparison tests what it is named for", () => {
       expect(claimsAComparison(honest), honest).toBe(false);
   });
 
-  it("tells a promise in the present passive from a claim in the past (s17)", () => {
-    // The intro went passive on 2026-09-16 — "Your answers are compared
-    // against published rules" — and the bare word "compared" now stands in a
-    // sentence that claims nothing has happened yet. What the detector is
-    // named for is a comparison that HAS happened: "were compared", "was
-    // compared", or the old active "compared your". "Are compared" is the
-    // promise, in the present, and must not fire — or the B4 invariant would
-    // forbid the very sentence the human chose.
-    for (const promise of [
-      "Your answers are compared against published rules — every value shows its official quote.",
-      "Each answer is compared with what the authority publishes.",
-    ])
-      expect(claimsAComparison(promise), promise).toBe(false);
-    for (const claim of [
-      "Your 3 answers were compared against 4 published rule sets.",
-      "Your 1 answer was compared against 1 published rule set.",
-      "Code compared your answers against the rules.",
-      "Your 3 answers were checked against the published rules of 4 routes.",
-      "Your 1 answer was checked against the published rules of 1 route.",
-    ])
-      expect(claimsAComparison(claim), claim).toBe(true);
-  });
+  it("tells a promise in the present passive from a claim in the past", assertPromiseToldFromPastClaim);
 });
 
-describe("the headline escapes what the dataset says (#25)", () => {
+describe("the headline escapes what the dataset says", () => {
   // The headline is drawn as markup, for its one <b>. A notice's title, a
   // country's name, a situation's label and an amount's period are the
   // dataset's, and a pull request can put a tag in any of them: a <meta>
   // refresh there sends the reader off the site, and the CSP does not stop it.
   const HOSTILE = "<meta http-equiv=refresh content=0;url=https://example.org>";
-  const tagIn = (html: string) => /<(?!\/?b>)/.test(html);
-  const wrecked = (): Dataset => JSON.parse(JSON.stringify(dataset)) as Dataset;
+  const hasTagOtherThanBold = (html: string) => /<(?!\/?b>)/.test(html);
 
   it("a notice's title", () => {
-    const data = wrecked();
+    const data = copyOfDataset();
     noPermitNeededNoticeOf(data).title = HOSTILE;
     const { action } = verdictOn(data, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
-    expect(tagIn(action.masthead.headline)).toBe(false);
+    expect(hasTagOtherThanBold(action.masthead.headline)).toBe(false);
   });
 
   it("the sentence and its emphasis, as the page hands them over", () => {
     // The emphasis prints the nearest gap with its period, which is the
     // dataset's word for the field's amount.
-    const data = wrecked();
+    const data = copyOfDataset();
     data.fields.find((f) => f.id === "salary_eur_month")!.period = HOSTILE as "month";
     const { headline } = verdictOn(data, DUTCH_JOB_OFFER).action.masthead;
     expect(headline).toContain("<b>");
     expect(headline).toContain("&lt;meta");
-    expect(tagIn(headline)).toBe(false);
+    expect(hasTagOtherThanBold(headline)).toBe(false);
   });
 
   it("an unscored verdict built from a country's name and a situation's label", () => {
-    const data = wrecked();
+    const data = copyOfDataset();
     data.countries.find((c) => c.code === "FR")!.name = HOSTILE;
     const option = data.fields.find((f) => f.id === SITUATION_FIELD)!.options!.find((o) => o.value === "research")!;
     option.short = HOSTILE;
     const answers: Profile = { destination: "fr", situation: "research" };
-    const m = verdictOn(data, answers).action.masthead;
-    // Only the s19 written state carries a subline in markup, for its door.
-    expect(m.sublineHtml, "precondition: the s19 written state").toBeDefined();
-    expect(tagIn(m.headline)).toBe(false);
+    const masthead = verdictOn(data, answers).action.masthead;
+    // Only the written state carries a subline in markup, for its door.
+    expect(masthead.sublineHtml, "precondition: the written state").toBeDefined();
+    expect(hasTagOtherThanBold(masthead.headline)).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import { consolidatedTextOn } from "../src/lib/copy/quotes.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 import { builtPages, headingsOf, questionCards } from "./reader-pages.js";
 import { blocksIn, drawnRouteOn, verdictOn } from "./verdict-cards.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
@@ -81,7 +82,7 @@ const SHORTAGE = "occupation_shortage";
 const SLOT =`${SLOT_OPENING}de-chancenkarte}`;
 
 function datasetWithShortageSlots(): Dataset {
-  const slotted = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const slotted = copyOfDataset();
   const field = slotted.fields.find((f) => f.id === SHORTAGE)!;
   field.label = `Is your occupation on the shortage list, which ${SLOT} does not read?`;
   field.learn!.label = `Check the shortage groups, which ${SLOT} does not read`;
