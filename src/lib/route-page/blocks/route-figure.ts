@@ -1,6 +1,6 @@
 // @level presentation
 import { formatEURPer, periodOf, type Dataset, type Route } from "permit-rulebook-data";
-import { esc } from "../../reason.js";
+import { escapeHtml } from "../../escape-html.js";
 import {
   ANSWER_HEADING, ANSWER_SOURCED, NO_FIGURE, NO_FIGURE_LABEL, POINTS_FIGURE_LABEL, pointsFigure,
 } from "../../copy/route-page.js";
@@ -15,11 +15,11 @@ import { readDateTime } from "../../quote.js";
 function headlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
   const { amounts, points } = figuresOf(route, printed);
   if (amounts.length)
-    return amounts.map((c) => `<b>${esc(formatEURPer(c.threshold.amount, periodOf(dataset, c.field)))}</b>${
-      c.threshold_label ? ` <span class="answer-label">— ${esc(c.threshold_label)}</span>` : ""} · ${
+    return amounts.map((c) => `<b>${escapeHtml(formatEURPer(c.threshold.amount, periodOf(dataset, c.field)))}</b>${
+      c.threshold_label ? ` <span class="answer-label">— ${escapeHtml(c.threshold_label)}</span>` : ""} · ${
       readDateTime(c.threshold.retrieved_at)}`).join("<br>");
   if (!points) return "";
-  return `<b>${esc(pointsFigure(points.required.value))}</b> <span class="answer-label">${esc(POINTS_FIGURE_LABEL)}</span> · ${
+  return `<b>${escapeHtml(pointsFigure(points.required.value))}</b> <span class="answer-label">${escapeHtml(POINTS_FIGURE_LABEL)}</span> · ${
     readDateTime(points.required.retrieved_at)}`;
 }
 
@@ -33,9 +33,9 @@ export function answerBlock(dataset: Dataset, route: Route, printed: PrintedQuot
   const figures = headlineFigures(dataset, route, printed);
   return `
   <section class="answer" aria-labelledby="answer-h">
-    <h2 class="label" id="answer-h">${esc(ANSWER_HEADING)}</h2>${figures ? `
+    <h2 class="label" id="answer-h">${escapeHtml(ANSWER_HEADING)}</h2>${figures ? `
     <p class="answer-figure">${figures}</p>
-    <p class="answer-read">${esc(ANSWER_SOURCED)}</p>` : `
-    <p class="answer-figure"><b>${esc(NO_FIGURE)}</b> <span class="answer-label">${esc(NO_FIGURE_LABEL)}</span></p>`}
+    <p class="answer-read">${escapeHtml(ANSWER_SOURCED)}</p>` : `
+    <p class="answer-figure"><b>${escapeHtml(NO_FIGURE)}</b> <span class="answer-label">${escapeHtml(NO_FIGURE_LABEL)}</span></p>`}
   </section>`;
 }

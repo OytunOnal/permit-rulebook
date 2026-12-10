@@ -9,7 +9,7 @@ import { type Glossary, glossed } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently (2026-09-08).
 import { glossedLearnLinkText, quoteLineHtml } from "../../quote.js";
-import { esc, escAttr } from "../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
 import {
   ANY_PATH, CONDITION_KIND, EITHER_PATH, FIND_OUT_YOURSELF, FOR_KIND, NOT_FOR_KIND, POINTS_KIND, THRESHOLD_KIND,
@@ -66,28 +66,28 @@ const KIND_LABELS: Record<RuleCardKind["name"], string> = {
 
 function rulePlain(dataset: Dataset, card: PrintedCard): string {
   const { criterion, kind } = card;
-  const asksForHtml = (): string => esc(asksFor(criterionPhrase(dataset, criterion)));
+  const asksForHtml = (): string => escapeHtml(asksFor(criterionPhrase(dataset, criterion)));
   switch (kind.name) {
     case "not-for":
       // The dataset's own sentence, and only it. A not-for card is the one
       // whose plain line cannot be composed from the answers it names —
       // composing it produces "This route asks for Algeria" (s8).
-      return esc(kind.text);
+      return escapeHtml(kind.text);
     case "threshold": {
       // The fact the number measures comes from the field, not from a guess at
       // its id: "The offer must pay at least ..." is true of a salary and false
       // of the funds a job-search stay asks you to evidence.
       const { field, threshold } = kind.thresholdCriterion;
-      return asksAtLeastHtml(esc(formatEURPer(threshold.amount, periodOf(dataset, field))), esc(subjectOf(dataset, field)));
+      return asksAtLeastHtml(escapeHtml(formatEURPer(threshold.amount, periodOf(dataset, field))), escapeHtml(subjectOf(dataset, field)));
     }
     case "points":
-      return esc(countsPointsLine(kind.required));
+      return escapeHtml(countsPointsLine(kind.required));
     case "for":
       // The lede has already said who the page is for, three lines above; saying
       // it again word for word at the top of the first rule reads as a stutter.
       // What this card adds is the authority's own answer for everyone else, in
       // its words, with its quote below: borrowed only with that quote.
-      return kind.borrowed ? esc(kind.borrowed.body) : asksForHtml();
+      return kind.borrowed ? escapeHtml(kind.borrowed.body) : asksForHtml();
     case "condition":
       return asksForHtml();
   }
@@ -102,8 +102,8 @@ function plainHtml(dataset: Dataset, card: PrintedCard): string {
   const { criterion } = card;
   if (criterion.op !== "any") return `<p class="plain">${rulePlain(dataset, card)}</p>`;
   const lines = criterion.paths.map((p) =>
-    `<li>${esc(capitalise(p.label))}: ${esc(joinAnd(p.criteria.map((pc) => criterionPhrase(dataset, pc))))}</li>`);
-  return `<p class="plain">${esc(criterion.paths.length > 2 ? ANY_PATH : EITHER_PATH)}</p>
+    `<li>${escapeHtml(capitalise(p.label))}: ${escapeHtml(joinAnd(p.criteria.map((pc) => criterionPhrase(dataset, pc))))}</li>`);
+  return `<p class="plain">${escapeHtml(criterion.paths.length > 2 ? ANY_PATH : EITHER_PATH)}</p>
         <ul class="paths">${lines.join("")}</ul>`;
 }
 
@@ -124,11 +124,11 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): str
   // A question's words with any route they name said in full (#159).
   const learn = fields.flatMap((f) => learnLinkOf(dataset, f.id) ?? []);
   return `
-        <div class="asks"><b>${esc(WHAT_THE_CHECKER_ASKS)}</b><ul>${
-    fields.map((f) => `<li>${esc(glossed(fillRouteSlots(f.label, dataset), seen))}</li>`).join("")}</ul>${
-    learn.map((l) => `<p>${esc(FIND_OUT_YOURSELF)} <a ${tapInline()} href="${
-      escAttr(l.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(l, seen))} &#8599;</a></p>`).join("")}</div>`;
+        <div class="asks"><b>${escapeHtml(WHAT_THE_CHECKER_ASKS)}</b><ul>${
+    fields.map((f) => `<li>${escapeHtml(glossed(fillRouteSlots(f.label, dataset), seen))}</li>`).join("")}</ul>${
+    learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${tapInline()} href="${
+      escapeAttribute(l.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(l, seen))} &#8599;</a></p>`).join("")}</div>`;
 }
 
 /**
@@ -143,8 +143,8 @@ export function ruleCard(page: RulePage, card: PrintedCard): string {
   const asks = asksBlock(dataset, card.unquoted, seen);
   return `
       <article class="rule">
-        <div class="top"><h2>${esc(ruleHeading(dataset, card))}</h2><span class="kind">${
-    esc(KIND_LABELS[kind.name])}${year ? ` · ${esc(year)}` : ""}</span></div>
+        <div class="top"><h2>${escapeHtml(ruleHeading(dataset, card))}</h2><span class="kind">${
+    escapeHtml(KIND_LABELS[kind.name])}${year ? ` · ${escapeHtml(year)}` : ""}</span></div>
         ${plainHtml(dataset, card)}${
     thresholdCriterion ? `
       ${railHtml(page, thresholdCriterion)}` : ""}${asks}${
