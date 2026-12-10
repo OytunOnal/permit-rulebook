@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +7,7 @@ import { dataClonePath, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scr
 import { reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
+import { type CommandRun, runNode, scriptArgumentsOf } from "./script-run.js";
 import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } from "./throwaway-folder.js";
 
 /**
@@ -46,35 +46,6 @@ function chromeMissingReason(): string | null {
 }
 const renderSkipReason = chromeMissingReason();
 if (renderSkipReason) warnNotWalked("THE ASSETS' RENDER", renderSkipReason);
-
-type CommandRun = { status: number; out: string };
-
-/** What `npm run <name>` hands node: the script's words after `node`. */
-function scriptArgumentsOf(name: string): string[] {
-  const scripts = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts;
-  const words = String(scripts[name] ?? "").split(" ").filter(Boolean);
-  expect(words[0], `package.json's script ${name} is not a node command`).toBe("node");
-  return words.slice(1);
-}
-
-/** A child's exit code from execFile's error: 0 for none, 1 when it never gave a number (not started, killed). */
-function exitCodeOf(error: Error | null): number {
-  if (!error) return 0;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "number" ? code : 1;
-}
-
-/**
- * node run on `args` from the site's root, its exit code and everything it
- * printed. Asynchronous, so a run that takes minutes holds no event loop.
- */
-function runNode(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<CommandRun> {
-  return new Promise((resolve) => {
-    execFile(process.execPath, args, { cwd: root, encoding: "utf8", env, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
-      resolve({ status: exitCodeOf(error), out: `${stdout}${stderr}` });
-    });
-  });
-}
 
 /** When each file of the site's `folder` was last written, so a case can say none was. */
 const writtenTimesIn = (folder: string): Record<string, number> =>
