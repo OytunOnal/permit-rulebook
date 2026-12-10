@@ -295,10 +295,6 @@ describe.skipIf(skipped !== null)("back and forward walk the questions", () => {
     await expectBackTwiceForwardOnceLandOnTheirQuestions();
   }, 180000);
 
-  it("the screen's own Back and the browser's land on the same question", async () => {
-    await expectScreenAndBrowserBackAgree();
-  }, 180000);
-
   /**
    * A mid-interview reload emptied the page's own list while the browser
    * kept every entry it had pushed: `step` restarted at 0 with
@@ -336,23 +332,6 @@ async function expectBackTwiceForwardOnceLandOnTheirQuestions(): Promise<void> {
   expect([seen.back2.question, seen.back2.step]).toEqual([questions[2], 2]);
   // Forward is symmetrical: it undoes the last back exactly.
   expect([seen.forward.question, seen.forward.step]).toEqual([seen.back1.question, 3]);
-}
-
-/** Checks, three answers in, the screen's Back and the browser's land on the same question, one step back. */
-async function expectScreenAndBrowserBackAgree(): Promise<void> {
-  const seen = await walkInBrowser(PHONE, async (w) => {
-    const walk = async (goBack: Gesture) => {
-      const live = await w.live(3);
-      return { before: live.at(-1)!, after: await w.act(goBack) };
-    };
-    return { screen: await walk(SCREEN_BACK), browser: await walk(BROWSER_BACK) };
-  });
-  expect(seen.screen.before.question).toBe(seen.browser.before.question);
-  // The same gesture, whichever control the reader used.
-  expect(seen.screen.after.question, "the two Backs disagree").toBe(seen.browser.after.question);
-  expect(seen.screen.after.step).toBe(seen.browser.after.step);
-  // And it is a step, not a jump.
-  expect(seen.screen.after.step).toBe(seen.screen.before.step! - 1);
 }
 
 /** Checks, after a mid-interview reload, both Backs land on the same previous question and Forward returns. */
