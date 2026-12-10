@@ -6989,46 +6989,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s16.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s17.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -8366,6 +8326,46 @@
   {
    "from": "tests/wire.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
@@ -13207,5 +13207,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "24e1e289e29ee5fb14cc99ed38a5675ea4b87451c04067fc71c2b94ac7f20c89"
+ "digest": "ef02bcf0984b20afaf30ebe7997533d6616dc399ad305b6cbf9f19f4ddad5f76"
 }
