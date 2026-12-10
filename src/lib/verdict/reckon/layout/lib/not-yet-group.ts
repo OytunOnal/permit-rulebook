@@ -5,6 +5,13 @@ import {
 import { routeIdsOf } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
+/** The fewest step-gated rows that fold into one line (the Fold's floor): one
+ * "needs a job offer" row per country was information, sixteen were noise. */
+const FOLD_MIN_GATED_ROWS = 3;
+/** The fewest rows placed in another country that fold into one line: one
+ * such route keeps its own row. */
+const ELSEWHERE_FOLD_MIN_ROWS = 2;
+
 /** The answers a criterion asks for, where it asks for named ones. */
 function wantedValues(criterion: Criterion): string[] {
   if (criterion.op === "eq") return [criterion.value];
@@ -40,7 +47,7 @@ function pathAnswersNamedFor(dataset: Dataset, rows: RouteResult[]): AnswerRef[]
  * fact they gave us themselves. One such route keeps its own row.
  */
 function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
-  if (rows.length < 2) return routeIdsOf(rows);
+  if (rows.length < ELSEWHERE_FOLD_MIN_ROWS) return routeIdsOf(rows);
   return [{ kind: "elsewhere", country: rows[0]!.country, routes: routeIdsOf(rows) }];
 }
 
@@ -63,7 +70,7 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
     else individual.push(routeResult);
   }
   const items: (string | Fold)[] = routeIdsOf(individual);
-  if (gated.length < 3) items.push(...routeIdsOf(gated));
+  if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...routeIdsOf(gated));
   else {
     const pathAnswers = pathAnswersNamedFor(answeredDataset.dataset, gated);
     // Open when it is the only thing on screen: a collapsed group was the

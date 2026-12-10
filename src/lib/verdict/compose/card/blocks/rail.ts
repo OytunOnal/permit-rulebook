@@ -15,6 +15,15 @@ function bandStandsSaid(stands: BandAgainstThreshold, gapSaid: (gap: number) => 
   return stands.kind === "below" ? BELOW_THE_AMOUNT : upToShort(gapSaid(stands.gap));
 }
 
+/** The scale's low end, as a share of the lowest mark's amount: the lowest
+ * tick sits clear of the rail's left edge, where a band open below draws its
+ * point. */
+const RAIL_LOW_MARGIN = 0.94;
+/** The scale's high end, as a share of the highest mark's amount: the highest
+ * tick sits clear of the rail's right edge, where a band open above draws its
+ * point. */
+const RAIL_HIGH_MARGIN = 1.04;
+
 /** One scale and one rounding for everything on the bar. */
 interface RailScale {
   /** Where an amount sits, as a left offset. */
@@ -33,8 +42,8 @@ interface RailScale {
  */
 function railScale(amounts: number[], band: Band): RailScale {
   const edges = band.min !== undefined && band.max !== undefined ? [band.min, band.max] : [];
-  const low = Math.min(...amounts, ...edges) * 0.94;
-  const high = Math.max(...amounts, ...edges) * 1.04;
+  const low = Math.min(...amounts, ...edges) * RAIL_LOW_MARGIN;
+  const high = Math.max(...amounts, ...edges) * RAIL_HIGH_MARGIN;
   const at = (amount: number): string => `${Math.max(0, Math.min(100, ((amount - low) / (high - low)) * 100)).toFixed(2)}%`;
   const span = (from: number, to: number): string =>
     `${(Number.parseFloat(at(to)) - Number.parseFloat(at(from))).toFixed(2)}%`;
