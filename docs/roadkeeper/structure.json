@@ -4709,6 +4709,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/dataset-ld.test.ts",
    "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
@@ -6820,41 +6855,6 @@
   },
   {
    "from": "tests/s11.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
-   "to": "tests/no-permit-needed-notice.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s12.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -9622,6 +9622,16 @@
    },
    {
     "name": "declinedLineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "LIVE_PAGE_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "sentenceOfProblem",
     "kind": "fn",
     "exported": false
    },
@@ -13197,5 +13207,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "01b4e5f8ae70ee53cb0d59e7289d8976f296b7d3ff99ee6a97d525d0f17b0aee"
+ "digest": "ef6bcb252c711b76d7da44cde41d6251c28e6a6af0333411998fc5b693a48043"
 }
