@@ -88,9 +88,9 @@ describe.skipIf(skipped !== null)("answer(field, value, { by: \"hand\" }) and se
   }, 120000);
 });
 
-/** In the page, as a reader's read would be: the sum of `a` and `b`. */
-function addInPage(a: number, b: number): number {
-  return a + b;
+/** In the page, as a reader's read would be: the sum of `first` and `second`. */
+function addInPage(first: number, second: number): number {
+  return first + second;
 }
 
 /** Answers whatever is offered first on a button card and on the search, reading the record after each. */
