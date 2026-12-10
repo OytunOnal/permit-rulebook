@@ -10,7 +10,7 @@
 /* Two answers that cannot both be true, said before the verdicts. */
 .clash{font-size:.9rem;color:var(--color-ink);background:var(--color-near-soft);border-left:3px solid var(--color-near);padding:.6rem .8rem;margin:0 0 .8rem}
 
-/* Result summary + groups (s3). The counters are one plain line, with no
+/* Result summary + groups (s3). The Strip is one plain line, with no
    pill, border or ground: bordered, they read as tabs and did nothing when
    pressed (F4). Each count keeps its status colour. The dot follows its
    part, so a line the Strip wraps ends on a dot and the next starts with a
