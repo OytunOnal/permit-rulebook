@@ -1,5 +1,7 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { builtPages as builtReaderPages } from "./reader-pages.js";
 
 /**
  * The built site read as text: every page under `dist/`, and the stylesheets
@@ -13,14 +15,9 @@ export const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.
 /** A file under the repository's root, its line ends read as LF. */
 export const read = (p: string) => readFileSync(root(p), "utf8").split("\r\n").join("\n");
 
-/** Every built page under `dist/`, by its path from the root. */
-export function builtPages(dir = "dist", out: string[] = []): string[] {
-  for (const name of readdirSync(root(dir))) {
-    const path = `${dir}/${name}`;
-    if (statSync(root(path)).isDirectory()) builtPages(path, out);
-    else if (name.endsWith(".html")) out.push(path);
-  }
-  return out;
+/** Every built page under `dist/`, by its path from the root. Throws where there is no build. */
+export function builtPages(): string[] {
+  return builtReaderPages().map((page) => `dist${page.where}`);
 }
 
 /** The text of every `<style>` element in a page's HTML, in order. */
@@ -32,6 +29,25 @@ export function builtSheetsOf(page: string): string {
   const html = read(page);
   const inline = inlineSheetsOf(html);
   const linked = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
-    .map((m) => read(`dist/${m[1]!.replace(/^.*\/_astro\//, "_astro/")}`));
+    .map((m) => linkedSheet(m[1]!));
   return [...inline, ...linked].join("\n");
+}
+
+/** The sheet a page links at `href`, read from `dist/`, its line ends read as
+ * LF. Throws unless its real path, every link followed, stays inside `dist/`'s
+ * and names a plain file: the path is built from page text. */
+function linkedSheet(href: string): string {
+  const dist = realpathSync(root("dist"));
+  const named = resolve(dist, `./${decodeURIComponent(href.replace(/^.*\/_astro\//, "_astro/"))}`);
+  let real: string;
+  try {
+    real = realpathSync(named);
+  } catch {
+    throw new Error(`a built page links a sheet at ${href}, which names no file under dist/`);
+  }
+  const fromDist = relative(dist, real);
+  const leavesDist = fromDist === "" || fromDist === ".." || fromDist.startsWith(`..${sep}`) || isAbsolute(fromDist);
+  if (leavesDist) throw new Error(`a built page links a sheet at ${href}, which leaves dist/`);
+  if (!statSync(real).isFile()) throw new Error(`a built page links a sheet at ${href}, which is no plain file`);
+  return readFileSync(real, "utf8").split("\r\n").join("\n");
 }

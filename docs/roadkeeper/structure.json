@@ -4362,6 +4362,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/built-sheets.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/card-path.test.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
@@ -13763,5 +13768,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "108d20e1011fad8b520190934eb835e6b025a28ab373e0a1b49e1583287af0a3"
+ "digest": "6deb6265f5274359b243360378ae763eb1497528e62e1be1fc23afdb29fce3ee"
 }
