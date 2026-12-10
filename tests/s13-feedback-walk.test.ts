@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COPIED, FEEDBACK_DOORS } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_ADDRESS, FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
-import { replayRecord } from "../src/lib/scope.js";
+import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite } from "./browser-walk.js";
 import { LAYOUTS, ds, frRecord, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";

@@ -505,6 +505,7 @@
   "scripts/tap-check/lib/tap-report.mjs": "presentation",
   "scripts/tap-check/tap-check.mjs": "main",
   "src/lib/arrival-line.ts": "presentation",
+  "src/lib/arrival.ts": "application",
   "src/lib/breakpoint-widths.ts": "presentation",
   "src/lib/browser-history.ts": "infrastructure",
   "src/lib/clipboard.ts": "presentation",
@@ -576,7 +577,6 @@
   "src/lib/route-page/blocks/rule-card.ts": "presentation",
   "src/lib/route-page/blocks/stated-blocks.ts": "presentation",
   "src/lib/route-page/route-page.ts": "presentation",
-  "src/lib/scope.ts": "application",
   "src/lib/screen.ts": "application",
   "src/lib/site.ts": "presentation",
   "src/lib/sitemap.ts": "presentation",
@@ -1481,6 +1481,11 @@
   },
   {
    "from": "src/lib/arrival-line.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/arrival-line.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
@@ -1493,11 +1498,6 @@
    "from": "src/lib/arrival-line.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
-  },
-  {
-   "from": "src/lib/arrival-line.ts",
-   "to": "src/lib/scope.ts",
-   "kind": "type-only"
   },
   {
    "from": "src/lib/breakpoint-widths.ts",
@@ -2516,6 +2516,11 @@
   },
   {
    "from": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/flow/interview-after.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
   },
@@ -2523,11 +2528,6 @@
    "from": "src/lib/interview/flow/interview-after.ts",
    "to": "src/lib/record.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview/flow/interview-after.ts",
-   "to": "src/lib/scope.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/start-interview.ts",
@@ -3601,7 +3601,7 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/in-view.ts",
-   "to": "src/lib/scope.ts",
+   "to": "src/lib/arrival.ts",
    "kind": "dependency"
   },
   {
@@ -3846,12 +3846,12 @@
   },
   {
    "from": "tests/answers.test.ts",
-   "to": "src/lib/gloss.ts",
+   "to": "src/lib/arrival.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/answers.test.ts",
-   "to": "src/lib/scope.ts",
+   "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
@@ -3886,6 +3886,11 @@
   },
   {
    "from": "tests/arrival.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/arrival.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
@@ -3902,11 +3907,6 @@
   {
    "from": "tests/arrival.test.ts",
    "to": "src/lib/record.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/arrival.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -4711,17 +4711,17 @@
   },
   {
    "from": "tests/correction-landing.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/correction-landing.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/correction-landing.test.ts",
    "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/correction-landing.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -5071,6 +5071,11 @@
   },
   {
    "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
@@ -5087,11 +5092,6 @@
   {
    "from": "tests/experience-questions.test.ts",
    "to": "src/lib/record.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/experience-questions.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -5206,17 +5206,17 @@
   },
   {
    "from": "tests/first-paint-arrivals.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-arrivals.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/first-paint-arrivals.test.ts",
    "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/first-paint-arrivals.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -5521,17 +5521,17 @@
   },
   {
    "from": "tests/gloss.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/gloss.test.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/gloss.test.ts",
    "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/gloss.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -5796,12 +5796,12 @@
   },
   {
    "from": "tests/interview-page-card.test.ts",
-   "to": "src/lib/copy/interview.ts",
+   "to": "src/lib/arrival.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/interview-page-card.test.ts",
-   "to": "src/lib/scope.ts",
+   "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
   {
@@ -6506,6 +6506,11 @@
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/quoted-only-routes.test.ts",
    "to": "src/lib/copy/country-page.ts",
    "kind": "dependency"
   },
@@ -6537,11 +6542,6 @@
   {
    "from": "tests/quoted-only-routes.test.ts",
    "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/quoted-only-routes.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -7181,17 +7181,17 @@
   },
   {
    "from": "tests/s13-feedback-walk.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s13-feedback-walk.test.ts",
    "to": "src/lib/copy/feedback.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s13-feedback-walk.test.ts",
    "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -7601,6 +7601,11 @@
   },
   {
    "from": "tests/s6-edges.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s6-edges.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
@@ -7622,11 +7627,6 @@
   {
    "from": "tests/s6-edges.test.ts",
    "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/scope.ts",
    "kind": "dependency"
   },
   {
@@ -7771,12 +7771,12 @@
   },
   {
    "from": "tests/set-aside.test.ts",
-   "to": "src/lib/copy/interview.ts",
+   "to": "src/lib/arrival.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/set-aside.test.ts",
-   "to": "src/lib/scope.ts",
+   "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
   {
@@ -10308,6 +10308,68 @@
     "exported": false
    }
   ],
+  "src/lib/arrival.ts": [
+   {
+    "name": "RouteArrival",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "arrivalFrom",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "findRouteById",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "destinationAnswerOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "sortArrivalRouteFirst",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "countryArrivalFrom",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "replayRecord",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "RecordOnArrival",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "arrivalPlan",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "ArrivalFacts",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "Arrival",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "arrivalOf",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/breakpoint-widths.ts": [
    {
     "name": "QUERY_OF_NAME",
@@ -12757,68 +12819,6 @@
     "exported": true
    }
   ],
-  "src/lib/scope.ts": [
-   {
-    "name": "ScopedArrival",
-    "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "arrivalFrom",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "destinationFor",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "scopedFirst",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "countryArrivalFrom",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "destinationForCountry",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "replayRecord",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "RecordOnArrival",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "arrivalPlan",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "ArrivalFacts",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "Arrival",
-    "kind": "type",
-    "exported": true
-   },
-   {
-    "name": "arrivalOf",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "src/lib/screen.ts": [
    {
     "name": "Screen",
@@ -13301,6 +13301,7 @@
   "scripts/shot.mjs",
   "scripts/site-base.mjs",
   "src/lib/arrival-line.ts",
+  "src/lib/arrival.ts",
   "src/lib/breakpoint-widths.ts",
   "src/lib/browser-history.ts",
   "src/lib/clipboard.ts",
@@ -13328,7 +13329,6 @@
   "src/lib/quote.ts",
   "src/lib/record.ts",
   "src/lib/route-lines.ts",
-  "src/lib/scope.ts",
   "src/lib/screen.ts",
   "src/lib/site.ts",
   "src/lib/sitemap.ts",
@@ -13351,5 +13351,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "9108d8340eeca1b985290c6cf9ed044995286706caa9a9d83338596a9183a178"
+ "digest": "d690ff4ebaed9688038f7249d285f526c8f6f883aa3d2d3493911faa651bf089"
 }

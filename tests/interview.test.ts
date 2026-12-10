@@ -68,8 +68,8 @@ describe("interviewAfter: loaded", () => {
   });
 
   it("loaded from a route's address: that route sorts first in every verdict after", () => {
-    expect(openOnto(NO_RECORD, "?route=de-blue-card-general").state.scopedRouteId).toBe("de-blue-card-general");
-    expect(openOnto(NO_RECORD, "").state.scopedRouteId).toBeNull();
+    expect(openOnto(NO_RECORD, "?route=de-blue-card-general").state.arrivalRouteId).toBe("de-blue-card-general");
+    expect(openOnto(NO_RECORD, "").state.arrivalRouteId).toBeNull();
   });
 
   it("loaded onto a finished record: the verdict, with the resumed line counting the answers kept, and no history move", () => {
@@ -220,7 +220,7 @@ describe("interviewAfter: restarted", () => {
 
   it("restarted on ?country=de: Germany back on the record, the arrival line, the question after the destination", () => {
     const step = after(openOnto(GERMAN_FIVE, "?country=de").state, { kind: "restarted", search: "?country=de" });
-    expect(step.state).toEqual({ answers: { destination: "de" }, asked: ["destination"], editing: null, scopedRouteId: null });
+    expect(step.state).toEqual({ answers: { destination: "de" }, asked: ["destination"], editing: null, arrivalRouteId: null });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });
     expect(step.lines.arrival?.country).toBe("DE");
     expect(step.lines.resumed).toBeNull();
@@ -234,7 +234,7 @@ describe("interviewAfter: restarted", () => {
 
   it("restarted on a route's address: that route sorts first again, its country on the record with the arrival line", () => {
     const step = after(EMPTY_INTERVIEW, { kind: "restarted", search: "?route=de-blue-card-general" });
-    expect(step.state.scopedRouteId).toBe("de-blue-card-general");
+    expect(step.state.arrivalRouteId).toBe("de-blue-card-general");
     expect(step.state.answers).toEqual({ destination: "de" });
     expect(step.lines.arrival?.route?.id).toBe("de-blue-card-general");
     expect(step.save).toBe("clear");
