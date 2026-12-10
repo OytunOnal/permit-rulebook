@@ -2,8 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite } from "../scripts/browser/browser.mjs";
+import { PHONE, walkSite } from "../scripts/browser/browser.mjs";
 import * as site from "../src/lib/site.js";
+import * as counter from "../src/lib/traffic-counter.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { MOVES_EARLY_AND_ON_A_TAP, tapAndWaitUntilAtRest, waitUntilItsEarlyMoveIsReported } from "./layout-shifts.js";
 
@@ -41,7 +42,7 @@ function readAnswerStatusesInPage(address: string): string {
     .filter((e) => e.name === address).map((e) => e.responseStatus));
 }
 /** The statuses the page's reports to the counter were answered with, read in the page. */
-const REPORT_ANSWERS = `(${readAnswerStatusesInPage})(${JSON.stringify(site.TRAFFIC_COUNTER_REPORTS)})`;
+const REPORT_ANSWERS = `(${readAnswerStatusesInPage})(${JSON.stringify(counter.TRAFFIC_COUNTER_REPORTS)})`;
 
 /** How many requests a page aborts on each path to its own origin and the counter: the race between a page dropping a request and the walk answering it showed in 114 of 300. */
 const ABORTED = 300;
@@ -130,7 +131,7 @@ window.__logged = true;
 </script></body></html>`,
   "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${site.renderTrafficCounterTag()}</body></html>`,
   "aborts.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>aborts its requests</p><script>
-(${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(site.TRAFFIC_COUNTER_REPORTS)});
+(${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(counter.TRAFFIC_COUNTER_REPORTS)});
 </script></body></html>`,
   // An abort can come before its request leaves the page, so the walk never
   // sees it: the requests sent one at a time, each aborted twice as late as the
@@ -271,10 +272,10 @@ describe.skipIf(skipped !== null)("the browser walk's traffic counter", () => {
       return { ran: await page.evaluate(COUNTER_RAN), answers, sent: page.requests() };
     });
     expect(returned.ran, "the copy of Cloudflare's script did not run").toBe(true);
-    const reports = returned.sent.filter((r) => r.url === site.TRAFFIC_COUNTER_REPORTS && r.method === "POST");
+    const reports = returned.sent.filter((r) => r.url === counter.TRAFFIC_COUNTER_REPORTS && r.method === "POST");
     expect(reports.length, "the copy sent no report").toBeGreaterThan(0);
     const report = JSON.parse(reports[0]!.postData) as { siteToken?: unknown };
-    expect(report.siteToken, "the report does not count this site").toBe(site.TRAFFIC_COUNTER_TOKEN);
+    expect(report.siteToken, "the report does not count this site").toBe(counter.TRAFFIC_COUNTER_TOKEN);
     expect(returned.answers, "the report was not answered inside the browser").toContain(204);
   });
 });
@@ -348,13 +349,6 @@ describe.skipIf(skipped !== null)("the browser walk's requests a page drops", ()
     const counts = errorsByAddress(walked.errors.filter((e) => e.address.startsWith(walked.returned)));
     expect(counts.size, "no outside request reached the walk to be refused").toBeGreaterThan(0);
     expect([...counts.values()].filter((count) => count > 1), JSON.stringify(walked.errors)).toEqual([]);
-  });
-});
-
-describe("the traffic counter's addresses", () => {
-  it("the harness answers the same two addresses every page loads the counter from and reports to", () => {
-    expect(TRAFFIC_COUNTER_SCRIPT).toBe(site.TRAFFIC_COUNTER_SCRIPT);
-    expect(TRAFFIC_COUNTER_REPORTS).toBe(site.TRAFFIC_COUNTER_REPORTS);
   });
 });
 

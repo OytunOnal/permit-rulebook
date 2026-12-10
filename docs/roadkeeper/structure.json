@@ -108,8 +108,6 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
-    "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
-    "scripts/data-lock-run/pin-built/run-pin-built.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -119,6 +117,19 @@
     "scripts/data-lock-run/refusal/cli-refusal.mjs",
     "scripts/data-lock-run/refusal/run-refusals.mjs",
     "scripts/data-lock-run/step-report/step-report.mjs"
+   ]
+  },
+  {
+   "path": "scripts/data-lock-run/pin-built",
+   "entries": [
+    {
+     "file": "scripts/data-lock-run/pin-built/run-pin-built.mjs",
+     "level": "main"
+    }
+   ],
+   "files": [
+    "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
+    "scripts/data-lock-run/pin-built/run-pin-built.mjs"
    ]
   },
   {
@@ -403,7 +414,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
-  "scripts/data-lock-run/pin-built/cli-pin-built.mjs": "presentation",
+  "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
   "scripts/data-lock-run/pin/run-pin.mjs": "main",
@@ -532,6 +543,7 @@
   "src/lib/slug.ts": "presentation",
   "src/lib/social-card.ts": "presentation",
   "src/lib/tap.ts": "presentation",
+  "src/lib/traffic-counter.ts": "domain",
   "src/lib/verdict/compose/answer-phrase.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-parts.ts": "presentation",
   "src/lib/verdict/compose/card/blocks/card-screen.ts": "presentation",
@@ -723,6 +735,11 @@
   {
    "from": "scripts/browser/walk/open-browser/open-browser.mjs",
    "to": "scripts/browser/walk/walk-log/walk-log.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/browser/walk/traffic-counter/traffic-counter.mjs",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -976,13 +993,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
+   "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/pin-built/run-pin-built.mjs",
-   "to": "scripts/data-lock-run/pin-built/cli-pin-built.mjs",
+   "to": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "kind": "dependency"
   },
   {
@@ -1972,7 +1989,7 @@
   },
   {
    "from": "src/lib/frame/head/csp.ts",
-   "to": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -2693,6 +2710,11 @@
   {
    "from": "src/lib/site.ts",
    "to": "src/lib/reason.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -4392,7 +4414,7 @@
   },
   {
    "from": "tests/csp.test.ts",
-   "to": "src/lib/site.ts",
+   "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
@@ -8062,6 +8084,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "src/lib/traffic-counter.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -8311,6 +8338,18 @@
     "name": "reportOfRun",
     "kind": "fn",
     "exported": false
+   }
+  ],
+  "scripts/data-lock-run/pin-built/run-pin-built.mjs": [
+   {
+    "name": "PIN_BUILT_REFUSALS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "runPinBuilt",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "scripts/interview-page/interview-page.mjs": [
@@ -9500,7 +9539,12 @@
     "exported": true
    },
    {
-    "name": "short",
+    "name": "MAX_LOGGED_LENGTH",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "shortenForLog",
     "kind": "fn",
     "exported": true
    },
@@ -12661,21 +12705,6 @@
     "exported": true
    },
    {
-    "name": "TRAFFIC_COUNTER_TOKEN",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "TRAFFIC_COUNTER_SCRIPT",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "TRAFFIC_COUNTER_REPORTS",
-    "kind": "const",
-    "exported": true
-   },
-   {
     "name": "renderTrafficCounterTag",
     "kind": "fn",
     "exported": true
@@ -12878,6 +12907,23 @@
    {
     "name": "tapInline",
     "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/traffic-counter.ts": [
+   {
+    "name": "TRAFFIC_COUNTER_TOKEN",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "TRAFFIC_COUNTER_SCRIPT",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "TRAFFIC_COUNTER_REPORTS",
+    "kind": "const",
     "exported": true
    }
   ],
@@ -13084,6 +13130,7 @@
   "src/lib/slug.ts",
   "src/lib/social-card.ts",
   "src/lib/tap.ts",
+  "src/lib/traffic-counter.ts",
   "src/pages/404.astro",
   "src/pages/[country]/[route].astro",
   "src/pages/[country]/[route].json.ts",
@@ -13098,5 +13145,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "94460544edabb0ced8d6aa5d8590cb5b9759b2c4b07e6f224002d5d65e785fb6"
+ "digest": "e4d23a3303ba119b1add19ab6096925c8ae593cbfb22d932b235fc88494c1af7"
 }

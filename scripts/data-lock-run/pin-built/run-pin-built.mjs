@@ -9,7 +9,7 @@
  * does, in shell.
  */
 import { PIN_REFUSALS, pinBuiltCommit } from "../../data-lock/data-lock.mjs";
-import { pinBuiltOptionsOf, pinBuiltReportOf } from "./cli-pin-built.mjs";
+import { pinBuiltOptionsOf, pinBuiltReportOf } from "./lib/cli-pin-built.mjs";
 
 /** Why the deploy's write of the lock is refused: the reasons a pinned lock is refused for, a value unset by the workflow included, since "" has neither shape. */
 export const PIN_BUILT_REFUSALS = PIN_REFUSALS;
