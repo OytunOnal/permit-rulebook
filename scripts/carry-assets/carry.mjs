@@ -235,10 +235,10 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  *
  * `from` is the page this run actually read, once there is one: what was
  * parsed, not what was handed in. `where` is what the counted line names where
- * a page would be, when there is no page. `pageUrlOf` decides it AT THE BAIL
- * that ends the run, because that is the only place that knows which bail it
- * was: three phrases reach the counted line with no page read, and only two of
- * them are about the origin. Nothing of an unparsed value ever enters it.
+ * a page would be, when there is no page. It is decided AT THE BAIL that ends
+ * the run, because that is the only place that knows which bail it was: three
+ * phrases reach the counted line with no page read, the two `pageUrlOf` chooses
+ * about the origin and the one below about the build. Nothing of an unparsed value ever enters it.
  */
 async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRun }) {
   const deadline = now() + BUDGET_MS;
@@ -254,8 +254,15 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
   // What every phase in `live-deploy/` is handed.
   const run = { buildDirectory, now, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
 
-  const address = pageUrlOf(origin, buildDirectory);
+  const address = pageUrlOf(origin);
   if (!address.pageUrl) return carryRecordOf(address);
+  // A build to fill, checked before a request is spent on a page whose assets
+  // there is nowhere to put. The one bail that is not about the origin, so the
+  // counted line says so rather than naming a variable nothing was wrong with.
+  if (!buildDirectory) {
+    const where = "nowhere — no build directory was given, so no page was asked for";
+    return carryRecordOf({ problems: ["anything: no build directory was given"], where });
+  }
   const page = await assetNamesOfLivePage(address.pageUrl, run);
   if (page.needed.length === 0) return carryRecordOf(page);
   const list = await readLiveDigestsMatchingPage(page, run);
@@ -276,10 +283,9 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
 /**
  * The address to read the live page from, parsed, in `pageUrl` — or "" there,
  * with `problems` saying why there is none and `where` the phrase the counted
- * line names in its place. The origin has to be given, has to be an address rather than
- * something that merely arrived in the variable that holds one, and needs a
- * build to fill, checked before a request is spent on a build there is
- * nowhere to put.
+ * line names in its place. The origin has to be given, and has to be an
+ * address rather than something that merely arrived in the variable that
+ * holds one.
  *
  * No origin is the whole of what "no origin" means: there is no built-in
  * address to fall back to, so a build somewhere else never quietly carries
@@ -316,7 +322,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * it: whitespace, a line break and a fragment all end here rather than in a
  * request or in a log line.
  */
-function pageUrlOf(origin, buildDirectory) {
+function pageUrlOf(origin) {
   // The two parse failures say nothing of the value, so they share one phrase.
   const unparsed = `a ${ORIGIN_VAR} no page could be read from`;
   if (typeof origin !== "string" || origin.trim() === "")
@@ -325,12 +331,6 @@ function pageUrlOf(origin, buildDirectory) {
   if (!/^https?:\/\//i.test(given)) {
     const problem = `anything: ${ORIGIN_VAR} is not an absolute http(s) address, so it is not somewhere to read a page from`;
     return { pageUrl: "", problems: [problem], where: unparsed };
-  }
-  if (!buildDirectory) {
-    // The one bail here that is not about the origin, and the counted line
-    // says so rather than naming a variable nothing was wrong with.
-    const where = "nowhere — no build directory was given, so no page was asked for";
-    return { pageUrl: "", problems: ["anything: no build directory was given"], where };
   }
   let home;
   try { home = new URL(given); } catch {
