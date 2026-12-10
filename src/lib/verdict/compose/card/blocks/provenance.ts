@@ -174,7 +174,7 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
  */
 export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: QuotesShownAndDropped): string {
   const { quotesInView, notTaken = new Set() } = shown;
-  const { dataset, answers, glossary: seen = new Set() } = screen;
+  const { dataset, answers, glossary: seen } = screen;
   const entries = inReadingOrder(dropContainedSentences(
     resultProvenance({ ...r, route: routeAsStated(r.route, notTaken) }, answers)));
   // A lone threshold needs no telling apart from anything, and a losing path

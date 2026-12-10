@@ -68,7 +68,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
  * cannot be composed from the answers it names, so it carries its own sentence
  * and this prints it (s8).
  */
-export function closedRowHtml(routeResult: RouteResult, seen: Glossary = new Set()): string {
+export function closedRowHtml(routeResult: RouteResult, seen: Glossary): string {
   const closures = closedBy(routeResult);
   if (!closures.length) return "";
   return `

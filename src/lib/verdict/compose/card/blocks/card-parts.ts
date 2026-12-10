@@ -9,7 +9,7 @@ import { countryOf } from "../../../../countries.js";
 // A symbol a stranger cannot read is explained the first time a screen uses
 // it, on the screen's own memory: the card's citations, statements, readings
 // and learn labels are glossed as the route page's are (#151, ruling 8). Each
-// block takes the screen's memory; one drawn alone is a screen of its own.
+// block takes the screen's memory.
 import { glossSection } from "../../../../gloss.js";
 import { glossedLearnLinkText } from "../../../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
@@ -105,7 +105,7 @@ export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): stri
  * (#158). Any route the label names is said in full (#159).
  */
 export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string {
-  const { dataset, glossary: seen = new Set() } = screen;
+  const { dataset, glossary: seen } = screen;
   const links = routeStanding.liveUnknowns
     .map((field) => learnLinkOf(dataset, field))
     .filter((link): link is { label: string; url: string } => !!link);
