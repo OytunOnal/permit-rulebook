@@ -1,5 +1,5 @@
 /**
- * What both halves of s26's suite (`s26-headline.test.ts`, `s26-walk.test.ts`)
+ * What both halves of s26's suite (`named-country-headline.test.ts`, `s26-walk.test.ts`)
  * read: the shipped dataset, the four-country answers, and the critique's two
  * walks through question 3.
  */
