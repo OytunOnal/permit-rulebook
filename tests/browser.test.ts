@@ -33,6 +33,11 @@ async function onSite<T>(run: (page: BrowserPage, url: (path: string) => string)
   return returned;
 }
 
+/** What `promise` failed with: its error's message, or "" once it resolves. */
+function failureOf(promise: Promise<unknown>): Promise<string> {
+  return promise.then(() => "", (e: Error) => e.message);
+}
+
 describe("the harness's waits, in a real browser", () => {
   it("never lets a pipeline skip them", () => {
     if (skipped) expect(process.env.CI, `CI cannot skip: ${skipped}`).toBeFalsy();
@@ -82,7 +87,7 @@ describe.skipIf(skipped !== null)("the harness's waitUntil", () => {
   it("waitUntil throws after the backstop, naming what never came", async () => {
     const failure = await onSite(async (page, url) => {
       await page.goto(url("/404.html"));
-      return page.waitUntil("false", "the condition that never holds").then(() => "held", (e: Error) => e.message);
+      return failureOf(page.waitUntil("false", "the condition that never holds"));
     });
     expect(failure).toContain("the condition that never holds");
   }, 60000);
@@ -90,8 +95,7 @@ describe.skipIf(skipped !== null)("the harness's waitUntil", () => {
   it("waitUntil throws at once on an error that is not a replaced page, naming the condition and Chrome's message", async () => {
     const seen = await onSite(async (page, url) => {
       await page.goto(url("/404.html"));
-      const failure = await page.waitUntil("(window.__reads = (window.__reads || 0) + 1, notDefinedHere.held)", "a broken condition")
-        .then(() => "held", (e: Error) => e.message);
+      const failure = await failureOf(page.waitUntil("(window.__reads = (window.__reads || 0) + 1, notDefinedHere.held)", "a broken condition"));
       return { failure, reads: await page.evaluate("window.__reads") };
     });
     expect(seen.failure).toContain("notDefinedHere.held");
@@ -212,7 +216,7 @@ describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, after a smooth
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start" }), "there")');
       await page.waitUntilAtRest();
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start", behavior: "smooth" }), "asked for")');
-      return page.waitUntilAtRest().then(() => "", (e: Error) => e.message);
+      return failureOf(page.waitUntilAtRest());
     });
     expect(failure).toBe("");
   }, 60000);
@@ -226,7 +230,7 @@ describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, on a Chrome wi
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start" }), "there")');
       await page.waitUntilAtRest();
       const returned = await page.evaluate(withoutTheScrollPromise(scrollWhereItStandsSmoothlyInPage));
-      return { returned, failure: await page.waitUntilAtRest().then(() => "", (e: Error) => e.message) };
+      return { returned, failure: await failureOf(page.waitUntilAtRest()) };
     });
     expect(seen.returned, "scrollTo still gave a promise, so nothing here plays a Chrome without one").toBe("undefined");
     expect(seen.failure).toBe("");
@@ -284,7 +288,7 @@ describe.skipIf(skipped !== null)("the harness's gestures, waited on until the p
       await page.goto(url("/404.html"));
       await page.evaluate(LINK_OVER_THE_PAGE);
       await page.clickAt(100, 100);
-      const failure = await page.waitUntilNewDocumentDrawn().then(() => "", (e: Error) => e.message);
+      const failure = await failureOf(page.waitUntilNewDocumentDrawn());
       return { failure, path: await page.evaluate("location.pathname") };
     });
     expect(seen.failure, "waitUntilNewDocumentDrawn waited for a document other than the one the click loaded").toBe("");
