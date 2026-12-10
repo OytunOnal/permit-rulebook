@@ -12888,6 +12888,16 @@
     "exported": true
    },
    {
+    "name": "STATUS_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOT_FOUND_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "FEEDBACK_PATH",
     "kind": "const",
     "exported": true
@@ -13361,5 +13371,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4c51bf5c8dae7e13eefd7017589525db672e5679e6b1d1631d2f7d343f5c96ae"
+ "digest": "c265debdb6999b43c2c6fe6c360d8e8e0e2bbe3e66f76094ce64a7b1b24be8e4"
 }

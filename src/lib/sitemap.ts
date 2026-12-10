@@ -2,7 +2,7 @@
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { countryFactsOf, reckonDatasetFacts, routeFactsOf } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeAttribute } from "./escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, absolute, watchState } from "./site.js";
+import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, absolute, watchState } from "./site.js";
 import { countryAddresses, routeAddresses } from "./slug.js";
 
 /**
@@ -25,7 +25,7 @@ import { countryAddresses, routeAddresses } from "./slug.js";
 export function builtPaths(dataset: Dataset): string[] {
   // Everything the build emits: the indexed pages, the error page nobody is
   // invited to, and the old address of the data page.
-  return [...indexedPaths(dataset), "/404", "/status"];
+  return [...indexedPaths(dataset), NOT_FOUND_PATH, STATUS_PATH];
 }
 
 /**

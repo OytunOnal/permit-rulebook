@@ -70,6 +70,12 @@ export const absolute = (path: string): string => `${ORIGIN}${url(path)}`;
 /** The on-site data page — the header's destination and the footer's. */
 export const DATA_PATH = "/data";
 
+/** The data page's old address, kept as a sign pointing at it. */
+export const STATUS_PATH = "/status";
+
+/** The page a wrong address lands on. */
+export const NOT_FOUND_PATH = "/404";
+
 /** The page that holds the feedback door: the header's word, the footer's row
  * and the results line all lead here (s13). */
 export const FEEDBACK_PATH = "/feedback";
