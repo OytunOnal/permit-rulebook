@@ -69,7 +69,7 @@ const pathLinesOf = (html: string): string[] =>
   [...html.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => plainTextOf(m[0]));
 
 /** The "Also required" blocks of a card, as text. */
-const alsoRequiredOf = (html: string): string => plainTextOf(blocksIn(html, "precond", "precond asked"));
+const alsoRequiredOf = (html: string): string => plainTextOf(blocksIn(html, "preconditions", "preconditions asked"));
 
 /** The shipped dataset with a third path on the shortage Blue Card's degree-or-IT criterion. */
 function withThirdShortagePath(): Dataset {
@@ -168,7 +168,7 @@ describe("an \"Also required\" item linked to a path shows only when that path d
 /** A card's scope line, as text. */
 const scopeOf = (card: string): string => plainTextOf(blocksIn(card, "scoped"));
 /** A card's source list, as text. */
-const sourcesOf = (card: string): string => plainTextOf(blocksIn(card, "srcs"));
+const sourcesOf = (card: string): string => plainTextOf(blocksIn(card, "sources"));
 
 describe("an item a card drops is gone from its scope line's count and its source list too (ruling 5)", () => {
   const shortage = routeOf(ds, SHORTAGE);

@@ -138,7 +138,7 @@ export function sectionNamed(verdict: Verdict, name: string): CountrySection {
 /** The words a country's summary row prints after its name, as markup: its
  * counts, or the s19 sentence that stands in its not-yet count. */
 export function summaryRowOf(verdict: Verdict, name: string): string {
-  const row = new RegExp(`<span class="cname">${escapeHtml(name)}</span> <span class="tally[^"]*">([\\s\\S]*?)</span></summary>`)
+  const row = new RegExp(`<span class="country-name">${escapeHtml(name)}</span> <span class="tally[^"]*">([\\s\\S]*?)</span></summary>`)
     .exec(verdict.body);
   if (!row) throw new Error(`no summary row for ${name} on this verdict`);
   return row[1]!;
@@ -146,7 +146,7 @@ export function summaryRowOf(verdict: Verdict, name: string): string {
 
 /** The headings of a verdict's route groups, as text, in the order drawn. */
 export const groupHeadingsIn = (verdict: Verdict): string[] =>
-  [...verdict.body.matchAll(/<h2 class="ghead[^"]*"><b>([\s\S]*?)<\/b>/g)].map((m) => plainTextOf(m[1]!));
+  [...verdict.body.matchAll(/<h2 class="group-heading[^"]*"><b>([\s\S]*?)<\/b>/g)].map((m) => plainTextOf(m[1]!));
 
 /** The strip under the notices, as text. */
 export function stripTextOf(verdict: Verdict): string {
@@ -157,7 +157,7 @@ export function stripTextOf(verdict: Verdict): string {
 
 /** The badge a full card wears, as text; a card with none fails the case. */
 export function badgeOf(card: string): string {
-  const badge = /<span class="st [^"]*">([\s\S]*?)<\/span>/.exec(card);
+  const badge = /<span class="badge [^"]*">([\s\S]*?)<\/span>/.exec(card);
   if (!badge) throw new Error("this card wears no badge");
   return plainTextOf(badge[1]!);
 }
@@ -291,7 +291,7 @@ export interface QuoteLine {
  * no threshold quotes nothing and is left out; a line with no quote fails the
  * case. */
 export function quoteLinesIn(html: string): QuoteLine[] {
-  return [...html.matchAll(/<div class="src(?: (?!nosrc)[^"]*)?"[^>]*>[\s\S]*?<\/div>/g)].map((m) => {
+  return [...html.matchAll(/<div class="source(?: (?!no-source)[^"]*)?"[^>]*>[\s\S]*?<\/div>/g)].map((m) => {
     const line = m[0];
     const title = /^<div[^>]*\btitle="([^"]*)"/.exec(line)?.[1];
     const shown = /<q\b[^>]*>([\s\S]*?)<\/q>/.exec(line)?.[1];

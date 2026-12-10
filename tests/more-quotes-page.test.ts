@@ -82,7 +82,7 @@ function readLaidOutCard(findCard: typeof findRouteCard, name: string): string {
     const { left, top, width, height } = range.getBoundingClientRect();
     return { left, top, width, height };
   };
-  const lines = [...card.querySelectorAll(".srcs .src:not(.nosrc)")].map((line) => {
+  const lines = [...card.querySelectorAll(".sources .source:not(.no-source)")].map((line) => {
     const quote = line.querySelector("q")!;
     // A closed fold's content keeps a box but is not rendered: Chrome hides
     // it by content-visibility, which checkVisibility reads.
@@ -107,7 +107,7 @@ function readLaidOutCard(findCard: typeof findRouteCard, name: string): string {
 
 /** In the page: the `i`th quote of the card `findCard` finds by `name`, scrolled to the screen's middle. */
 function scrollQuoteToMiddle(findCard: typeof findRouteCard, name: string, i: number): void {
-  findCard(name)!.querySelectorAll(".srcs .src:not(.nosrc) q")[i]!.scrollIntoView({ block: "center" });
+  findCard(name)!.querySelectorAll(".sources .source:not(.no-source) q")[i]!.scrollIntoView({ block: "center" });
 }
 
 /** In the page: the More quotes control of the card `findCard` finds by `name`, scrolled to the screen's middle,

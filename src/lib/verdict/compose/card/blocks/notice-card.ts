@@ -30,7 +30,7 @@ export function noticeHtml(notice: Notice, glossary: Glossary): string {
           <h3>${title}</h3>
           <p class="why">${body}</p>
           <div class="foot">
-            <div class="srcs">${sources}</div>
+            <div class="sources">${sources}</div>
             ${learnLinkHtml}
           </div>
         </article>`;

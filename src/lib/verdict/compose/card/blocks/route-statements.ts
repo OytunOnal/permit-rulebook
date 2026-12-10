@@ -54,11 +54,11 @@ export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: Re
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
   return statementBlockHtml({
-    className: "precond", heading: NOT_CHECKED_HEADING,
+    className: "preconditions", heading: NOT_CHECKED_HEADING,
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossary.prose(t))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => statementBlockHtml({
-    className: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
+    className: "preconditions asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossary.prose(s.text))),
     join: " · ",
   })).join("");
@@ -200,7 +200,7 @@ function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
 function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary } = screen;
   return statementBlockHtml({
-    className: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
+    className: "caveat no-source", heading: NO_OFFICIAL_WORDING_HEADING,
     items: statementsBindingReader(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
       .map((s) => `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>`),

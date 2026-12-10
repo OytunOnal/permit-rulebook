@@ -42,7 +42,7 @@ const GROUP_HEADINGS: Record<"open" | "unsettled" | "within-reach" | "not-yet" |
 /** A group under its heading. A heading, not a styled div, so a reader moving
  * by headings finds each group. */
 const headedGroupHtml = (head: { title: string; className: string }, inner: string, count: number): string =>
-  `<h2 class="ghead ${head.className}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
+  `<h2 class="group-heading ${head.className}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
 
 /** A field as running text names it: its `subject`. A field with none is
  * refused rather than named by its id. */
@@ -116,11 +116,11 @@ const groupsHtml = (drawing: BodyDrawing, groups: VerdictGroup[], additions: Sec
 function stripHtml(strip: Strip): string {
   const hold = strip.openUnknowns ? notYetWithUnknowns(strip.notYet, strip.openUnknowns) : notYetCount(strip.notYet);
   return `<div class="strip" aria-label="${escapeAttribute(SUMMARY_LABEL)}">
-          <span class="s-met">${escapeHtml(openCount(strip.open))}</span>
-          <span class="s-near">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
-          ${strip.unsettled ? `<span class="s-unsettled">${escapeHtml(unsettledCount(strip.unsettled))}</span>` : ""}
-          ${strip.closed ? `<span class="s-closed">${escapeHtml(notOpenToPassportCount(strip.closed))}</span>` : ""}
-          <span class="s-hold">${escapeHtml(hold)}</span>
+          <span class="strip-open">${escapeHtml(openCount(strip.open))}</span>
+          <span class="strip-within-reach">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
+          ${strip.unsettled ? `<span class="strip-unsettled">${escapeHtml(unsettledCount(strip.unsettled))}</span>` : ""}
+          ${strip.closed ? `<span class="strip-closed">${escapeHtml(notOpenToPassportCount(strip.closed))}</span>` : ""}
+          <span class="strip-not-yet">${escapeHtml(hold)}</span>
         </div>`;
 }
 
@@ -158,7 +158,7 @@ function tallyHtml(screen: VerdictScreen, section: CountrySection): string {
 /** A country's steps heading, its words markup already escaped, carrying the
  * id the Steps line links to. */
 const stepsHeadingHtml = (country: string, words: string): string =>
-  `<h2 class="ghead unlockh" id="${escapeAttribute(stepsAnchorOf(country))}">${words}</h2>`;
+  `<h2 class="group-heading steps-heading" id="${escapeAttribute(stepsAnchorOf(country))}">${words}</h2>`;
 
 function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): string {
   const hasWrittenState = section.tally.mark !== null;
@@ -169,8 +169,8 @@ function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): stri
     stepsHeading: stepsHeadingHtml(section.country, `<b>${escapeHtml(STEPS_HERE_HEADING)}</b>`), drawsChoiceLine: false,
   };
   return `<details class="country-sec"${section.isOpen ? " open" : ""}>
-            <summary${hasWrittenState ? ` class="said"` : ""}><span class="cname">${escapeHtml(name)}</span> <span class="tally${hasWrittenState ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
-            <div class="cbody">${groupsHtml(drawing, section.groups, additions)}</div>
+            <summary${hasWrittenState ? ` class="said"` : ""}><span class="country-name">${escapeHtml(name)}</span> <span class="tally${hasWrittenState ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
+            <div class="country-body">${groupsHtml(drawing, section.groups, additions)}</div>
           </details>`;
 }
 

@@ -38,7 +38,7 @@ const READERS: [string, Profile][] = [
 ];
 
 /** The quote lines of a card's source list, in order. */
-const printedQuotesOf = (card: string): QuoteLine[] => quoteLinesIn(blocksIn(card, "srcs"));
+const printedQuotesOf = (card: string): QuoteLine[] => quoteLinesIn(blocksIn(card, "sources"));
 
 /** Each drawn route of every reader, named for a failure. */
 const everyCard = (): { where: string; quotes: QuoteLine[] }[] =>
@@ -95,9 +95,9 @@ interface QuotesAsMet {
 
 /** The quote lines of a card's source list, split at its More quotes control. */
 function quotesAsMetOf(card: string): QuotesAsMet {
-  const sources = blocksIn(card, "srcs");
+  const sources = blocksIn(card, "sources");
   const fold = /<details class="more-quotes">\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/.exec(sources);
-  const sentencesIn = (html: string) => printedQuotesOf(`<div class="srcs">${html}</div>`).map((q) => q.sentence);
+  const sentencesIn = (html: string) => printedQuotesOf(`<div class="sources">${html}</div>`).map((q) => q.sentence);
   if (!fold) return { inView: sentencesIn(sources), control: null, behind: [] };
   return {
     inView: sentencesIn(sources.slice(0, fold.index)),
@@ -180,11 +180,11 @@ describe("a card's first quotes are the ones its route was met through", () => {
     const [taken, notTaken] = [quotes.slice(0, firstNotTaken), quotes.slice(firstNotTaken)];
     expect(notTaken.map((q) => q.sentence)).toEqual(itPath);
     for (const q of notTaken) {
-      expect(q.html.startsWith('<div class="src unapplied"'), q.sentence).toBe(true);
+      expect(q.html.startsWith('<div class="source unapplied"'), q.sentence).toBe(true);
       expect(q.html, q.sentence).toContain(DOES_NOT_APPLY_TO_YOU);
     }
     for (const q of taken) {
-      expect(q.html.startsWith('<div class="src"'), q.sentence).toBe(true);
+      expect(q.html.startsWith('<div class="source"'), q.sentence).toBe(true);
       expect(q.html, q.sentence).not.toContain(DOES_NOT_APPLY_TO_YOU);
     }
   });
@@ -193,9 +193,9 @@ describe("a card's first quotes are the ones its route was met through", () => {
     const { written, own } = withOwnSentenceInsideNotTaken();
     const quotes = printedQuotesOf(drawnRouteOn(verdictOn(written, RECOGNISED_A), SHORTAGE_ROUTE_ID));
     const containing = quotes.filter((q) => q.sentence !== escapeHtml(own) && q.sentence.includes(escapeHtml(own)));
-    expect(containing.map((q) => q.html.startsWith('<div class="src unapplied"')), "precondition: one dimmed line contains the sentence")
+    expect(containing.map((q) => q.html.startsWith('<div class="source unapplied"')), "precondition: one dimmed line contains the sentence")
       .toEqual([true]);
     const ownLines = quotes.filter((q) => q.sentence === escapeHtml(own));
-    expect(ownLines.map((q) => q.html.startsWith('<div class="src"'))).toEqual([true]);
+    expect(ownLines.map((q) => q.html.startsWith('<div class="source"'))).toEqual([true]);
   });
 });

@@ -256,7 +256,7 @@ describe("both layouts of the results screen partition the same way", () => {
     // found by the human, an hour after the heading was fixed.
     for (const [name, verdict] of layouts) {
       const html = placed(verdict, UNSETTLED[0])!.html;
-      expect(html, name).toContain(`<span class="st unsettled">${RULES_MET}</span>`);
+      expect(html, name).toContain(`<span class="badge unsettled">${RULES_MET}</span>`);
       expect(html, name).not.toContain(STATUS_LABEL.met);
     }
   });

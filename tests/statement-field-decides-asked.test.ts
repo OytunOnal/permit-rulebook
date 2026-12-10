@@ -25,9 +25,9 @@ const cardFor = (d: Dataset, answers: Profile, route: string): string =>
 /** The blocks a card's precondition markup draws: the not-checked list and
  * every asked block, each as its text. */
 function blocksOf(html: string): { notChecked: string | null; asked: string[] } {
-  const notChecked = html.match(new RegExp(`<div class="precond"><b>${NOT_CHECKED_HEADING}</b>([\\s\\S]*?)</div>`))?.[1] ?? null;
+  const notChecked = html.match(new RegExp(`<div class="preconditions"><b>${NOT_CHECKED_HEADING}</b>([\\s\\S]*?)</div>`))?.[1] ?? null;
   const asked: string[] = [];
-  const re = /<div class="precond asked"><b>([\s\S]*?)<\/b>([\s\S]*?)<\/div>/g;
+  const re = /<div class="preconditions asked"><b>([\s\S]*?)<\/b>([\s\S]*?)<\/div>/g;
   for (let m = re.exec(html); m; m = re.exec(html)) asked.push(`${m[1]} ${m[2]}`);
   return { notChecked, asked };
 }
@@ -177,10 +177,10 @@ describe("the transferee's ICT card, from the verdict", () => {
     const verdict = verdictOn(ds, transferee);
     const ict = placed(verdict, "de-ict-card");
     expect(ict?.kind).toBe("open");
-    expect(ict!.html).toContain(`<span class="st met">${STATUS_LABEL.met}</span>`);
+    expect(ict!.html).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
     const card = withoutGlosses(ict!.html);
     const tenure = statementOf(ds, "de-ict-card", "six-months-with-the-company-before-the-transfer").text;
-    expect(card.match(/<div class="precond">/g) ?? []).toHaveLength(1);
+    expect(card.match(/<div class="preconditions">/g) ?? []).toHaveLength(1);
     const { notChecked, asked } = blocksOf(card);
     expect(notChecked).toContain(tenure);
     expect(asked).toEqual([]);

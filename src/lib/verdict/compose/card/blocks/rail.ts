@@ -93,10 +93,10 @@ export function railHtml(dataset: Dataset, measuredOn: MeasuredOn | null): strin
   const rows = [
     ...thresholds.map(({ criterion: c, bandStands }) => {
       const label = c.threshold_label ? ` — ${escapeHtml(c.threshold_label)}` : "";
-      return `<li><span class="sw sw-asks"></span><b>${escapeHtml(amountAsPrinted(dataset, field, c.threshold.amount))}</b>` +
+      return `<li><span class="swatch swatch-asks"></span><b>${escapeHtml(amountAsPrinted(dataset, field, c.threshold.amount))}</b>` +
         `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(bandStandsSaid(bandStands, gapSaid))}</span></li>`;
     }),
-    `<li><span class="sw sw-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
+    `<li><span class="swatch swatch-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
   ].join("");
 
   return `

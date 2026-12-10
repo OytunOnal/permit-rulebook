@@ -59,8 +59,8 @@ describe("the rail draws only what it names", () => {
     expect(rows[1]).toContain(YOUR_ANSWER);
     expect(rows[1]).toContain("€5,942 or more");
     // A swatch per row, matching the bar's own colours.
-    expect((html.match(/class="sw sw-asks"/g) ?? []).length).toBe(ticksOf(html).length);
-    expect((html.match(/class="sw sw-you"/g) ?? []).length).toBe(1);
+    expect((html.match(/class="swatch swatch-asks"/g) ?? []).length).toBe(ticksOf(html).length);
+    expect((html.match(/class="swatch swatch-you"/g) ?? []).length).toBe(1);
     // Nothing is positioned over the bar any more.
     expect(html).not.toContain('class="lbl');
     expect(html).not.toContain("translateX(-50%)");

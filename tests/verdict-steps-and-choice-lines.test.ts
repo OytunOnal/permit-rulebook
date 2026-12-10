@@ -53,7 +53,7 @@ const linksOn = (line: string): { text: string; href: string }[] =>
 
 /** A country section's markup on the four-country result, by the country's name. */
 function sectionMarkupOf(verdict: Verdict, name: string): string {
-  const section = verdict.body.split(`<details class="country-sec"`).find((s) => s.includes(`<span class="cname">${name}</span>`));
+  const section = verdict.body.split(`<details class="country-sec"`).find((s) => s.includes(`<span class="country-name">${name}</span>`));
   if (section === undefined) throw new Error(`no section named ${name}`);
   return section;
 }
@@ -118,7 +118,7 @@ describe("where no Steps line is drawn", () => {
 describe("the Choice line", () => {
   /** The markup from the open group's heading to the end of its stack. */
   const openGroupOf = (markup: string): string => {
-    const at = markup.indexOf(`<h2 class="ghead "><b>${OPEN_HEADING}</b>`);
+    const at = markup.indexOf(`<h2 class="group-heading "><b>${OPEN_HEADING}</b>`);
     expect(at, "the result draws an open group").toBeGreaterThan(-1);
     return markup.slice(at);
   };

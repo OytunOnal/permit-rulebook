@@ -162,7 +162,7 @@ describe("a rule with limbs is one sentence", () => {
 
 describe("the curator's note stays in the data", () => {
   it("no card and no page carries it", () => {
-    expect(blocksIn(drawnRouteOn(verdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "srcs")).not.toContain("times out");
+    expect(blocksIn(drawnRouteOn(verdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "sources")).not.toContain("times out");
     for (const { path, text } of pagesAsText()) expect(text, path).not.toContain("times out");
   });
 });

@@ -192,6 +192,6 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   // carry quotes, so the line is not a substitute for an empty list — it says
   // the one thing the list cannot: there is no threshold here to be short of.
   if (!decidesOnANumber(r.route))
-    lines.push(`<div class="src nosrc">${escapeHtml(NO_THRESHOLD_ON_ROUTE)}</div>`);
-  return `<div class="srcs">${lines.join("")}</div>`;
+    lines.push(`<div class="source no-source">${escapeHtml(NO_THRESHOLD_ON_ROUTE)}</div>`);
+  return `<div class="sources">${lines.join("")}</div>`;
 }

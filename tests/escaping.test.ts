@@ -237,7 +237,7 @@ describe("nothing from the dataset reaches a card's path line, badge or gap sent
     const seen = wreckedWithPathWords();
     const lowest = paintedOf(seen, { ...PERSONA_A, salary_eur_year: "band_0" });
     const pathLines = [...lowest.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => m[0]).join("");
-    const badges = [...lowest.matchAll(/<span class="st [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
+    const badges = [...lowest.matchAll(/<span class="badge [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
     expect(pathLines).toContain(escapeHtml(`the IT-specialist path ${TAG}`));
     expect(badges).toContain(escapeHtml(shortOn([figureOn(seen, "salary_eur_year")])));
     const priya = paintedOf(seen, PRIYA);

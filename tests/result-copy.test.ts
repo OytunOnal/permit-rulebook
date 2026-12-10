@@ -164,23 +164,23 @@ function expectNoStepWhereOnlyArrangedAnswersOpenMore(): void {
 
 /** The points tally on the Opportunity Card the verdict for these answers draws. */
 const tallyFor = (answers: Profile): string =>
-  blocksIn(drawnRouteOn(verdictFor(answers), "de-chancenkarte"), "ptsline met", "ptsline short");
+  blocksIn(drawnRouteOn(verdictFor(answers), "de-chancenkarte"), "points-line met", "points-line short");
 
 /** Checks the not-yet Opportunity Card carries the open card's tally line, from the same scorer, in its own colour. */
 function expectNotYetCardCarriesTheTally(): void {
   expect(evaluate(ds, PRIYA_EXPLORING_ALL).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("hold");
   expect(textOf(tallyFor(PRIYA_EXPLORING_ALL))).toContain(pointsOfNeeded(5, 6));
   // A count, not a verdict: the not-yet tally never wears the met colour.
-  expect(tallyFor(PRIYA_EXPLORING_ALL)).toContain('class="ptsline short"');
+  expect(tallyFor(PRIYA_EXPLORING_ALL)).toContain('class="points-line short"');
   // Open through the points path: a partial recognition scores, where a
   // full one takes the direct path and counts nothing.
   const partial: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "partial", occupation_shortage: "yes" };
   const card = evaluate(ds, partial).find((r) => r.route.id === "de-chancenkarte")!;
   expect(card.status).toBe("met");
   expect(textOf(tallyFor(partial)).startsWith(`${pointsOfNeeded(card.points!.scored, 6)} · `)).toBe(true);
-  expect(tallyFor(partial)).toContain('class="ptsline met"');
+  expect(tallyFor(partial)).toContain('class="points-line met"');
   // A route that scores no points has no line.
-  expect(blocksIn(drawnRouteOn(verdictFor(DENIZ), "de-experienced-worker"), "ptsline met", "ptsline short")).toBe("");
+  expect(blocksIn(drawnRouteOn(verdictFor(DENIZ), "de-experienced-worker"), "points-line met", "points-line short")).toBe("");
 }
 
 /** Checks Priya's German rungs A2, B1 and B2 fold into one "German at A2 … or above" step, and nothing else folds. */

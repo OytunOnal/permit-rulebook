@@ -93,7 +93,7 @@ function readLook(): string {
     cards: [...document.querySelectorAll("#app article.route")].map((card) => {
       const title = card.querySelector("h3")!;
       const chip = card.querySelector(".country");
-      return { title: box(title), titleLines: lines(title), badge: box(card.querySelector(".st")!), chip: chip ? box(chip) : null };
+      return { title: box(title), titleLines: lines(title), badge: box(card.querySelector(".badge")!), chip: chip ? box(chip) : null };
     }),
     steps: [...document.querySelectorAll("#app article.unlock h3")].map((h) => ({
       heading: getComputedStyle(h).color, name: getComputedStyle(h.querySelector("b")!).color,

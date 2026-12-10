@@ -52,7 +52,7 @@ function reasonsOf(route: string, html: string): Array<[string, string]> {
   if (html.includes('<details class="route-hold"'))
     return [
       [`${route} why`, firstMatchIn(html, /<span class="hold-why">[\s\S]*?<\/span>/)],
-      [`${route} detail`, firstMatchIn(html, /<ul class="faildetail">[\s\S]*?<\/ul>/)],
+      [`${route} detail`, firstMatchIn(html, /<ul class="fail-detail">[\s\S]*?<\/ul>/)],
     ];
   if (html.includes('<article class="route"')) return [[`${route} why`, firstMatchIn(html, /<p class="why">[\s\S]*?<\/p>/)]];
   return [];

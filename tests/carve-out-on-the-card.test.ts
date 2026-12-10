@@ -28,7 +28,7 @@ const cardFor = (answers: Profile, route: string, data: Dataset = ds): string =>
 /** What else the card says is required, and what it says the passport is not
  * required to do — each read without the explainers. */
 const precondOf = (answers: Profile, route: string): string =>
-  withoutGlosses(blocksIn(cardFor(answers, route), "precond", "precond asked"));
+  withoutGlosses(blocksIn(cardFor(answers, route), "preconditions", "preconditions asked"));
 const carveOutOf = (answers: Profile, route: string, data: Dataset = ds): string =>
   withoutGlosses(blocksIn(cardFor(answers, route, data), "caveat carveout"));
 
@@ -89,7 +89,7 @@ describe("the carve-out block on the Dutch highly skilled migrant route's card",
     expect(html).toContain(NOT_REQUIRED_FOR_YOUR_PASSPORT);
     expect(html).toContain(carveOutText("nl-hsm-30plus", SPONSOR_ID));
     // The quote itself goes where every quote on a card goes.
-    const quotes = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "srcs");
+    const quotes = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "sources");
     expect(quotes).toContain(escapeHtml(SPONSOR_CARVE_OUT.source.quote));
     expect(quotes).toContain(readOn(SPONSOR_CARVE_OUT.source.retrieved_at));
   });
