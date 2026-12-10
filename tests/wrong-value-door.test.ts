@@ -60,98 +60,110 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
 /** The site's own door, exactly as it stands on `/feedback/`. */
 const feedbackDoor = { href: url(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
 
+function expectOursCountedInPlainWords(html: string): void {
+  // The number is derived, as it was; only the words beside it move.
+  const ours = proseProvenance(ds).ours;
+  expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
+  expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, written by us and marked as ours`]);
+  expect(bodyText(html)).not.toContain("declared and shown as ours");
+  // The gate's own line further down keeps its own vocabulary.
+  expect(bodyText(html)).toContain("and what is ours is declared ours");
+}
+
+function expectFreshnessSentenceWithoutTracker(html: string): void {
+  // Through the constant, and spelled out once so the constant cannot drift
+  // without this case knowing.
+  expect(bodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
+  expect(FRESHNESS_HUMAN_HAND).toBe(
+    "A source that has moved raises a flag and a person reads it within two days: the values on this site, and the dates beside "
+    + "them, change when a person changes them, never on their own.");
+  // The exception clause before it is s11's and is untouched: the sentence
+  // still opens with the claim and the run, on the same line.
+  expect(bodyText(html)).toMatch(new RegExp(
+    `${DAILY_CHECK_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
+  expect(bodyText(html)).not.toContain("files an issue in the tracker");
+  // Nowhere in the document, the head's descriptions included: the meta
+  // description said "the downloads, the checks and the tracker" for a day
+  // after the page had stopped offering one (the s16 build's own finding).
+  expect(wholeDocument(html).toLowerCase()).not.toContain("tracker");
+}
+
+function expectMetaDescriptionWithoutTheDoor(html: string): void {
+  const { scored, quotedOnly } = reckonDatasetFacts(ds, watchState).counts;
+  const desc = dataMetaDescription(scored, quotedOnly, ds.countries.length);
+  expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
+    quotedOnly} quoted and dated but not scored, across ${ds.countries.length} countries, every value carrying `
+    + "its source and the day it was read — with the downloads and the checks.");
+  expect(dataPage(ds).description).toBe(desc);
+  expect(html).toContain(`<meta name="description" content="${desc}">`);
+}
+
+function expectTakeItDoors(html: string): void {
+  const doors = doorsOf(html, DOWNLOADS_LABEL);
+  const door = doors.find((d) => d.text === feedbackDoor.text);
+  expect(door, `no "${feedbackDoor.text}" link in Take it`).toBeTruthy();
+  expect(door!.href).toBe(feedbackDoor.href);
+  expect(door!.href).toBe("/feedback/");
+  // Internal, and said so: no new tab, no referrer policy, no outbound mark.
+  expect(door!.tag).not.toContain("target=");
+  expect(door!.tag).not.toContain("rel=");
+  expect(door!.tag).not.toMatch(/class="[^"]*\bout\b/);
+  expect(door!.tag).toMatch(/class="[^"]*\btap-min\b/);
+  expect(doors.map((d) => d.text)).not.toContain("Report a wrong value");
+  // The dataset on GitHub is the contributor's door and belongs here.
+  const repo = doors.find((d) => d.text === DATASET_ON_GITHUB);
+  expect(repo?.href).toBe(REPO_DATA);
+  expect(doors.map((d) => d.text)).toEqual([
+    WHOLE_DATASET_AS_JSON, COUNTRIES_JSON_LINK, DATASET_ON_GITHUB, feedbackDoor.text,
+  ]);
+}
+
+/**
+ * The masthead's lede ended "Take it, check it, or tell us it is wrong." —
+ * as plain text with no door, which the human's walk of the preview found
+ * (2026-09-16); and once the door was there, the human's read found the
+ * sentence presupposed a wrong ("1" of three, the same day). So it ends
+ * "Take it, check it, and if something is wrong, tell us." with the door on
+ * the last two words. Composed in the copy module the way the results line
+ * is: the words arrive already wrapped, and the copy closes the sentence.
+ */
+function expectLedeClosingOnTheDoor(html: string): void {
+  const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)![1]!;
+  expect(readerSees(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
+  expect(readerSees(lede)).not.toContain("tell us it is wrong");
+  expect(readerSees(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
+  const link = /<a ([^>]*)>([^<]*)<\/a>/.exec(lede);
+  expect(link, "the lede has no link").toBeTruthy();
+  expect(link![2]).toBe("tell us");
+  expect(link![1]).toContain(`href="${feedbackDoor.href}"`);
+  expect(link![1]).not.toContain("target=");
+  expect(link![1]).not.toContain("rel=");
+  // Prose, so the inline tap class and not the button's.
+  expect(link![1]).toMatch(/class="tap"/);
+  expect(lede.endsWith(dataLedeClose(link![0]))).toBe(true);
+  expect(dataLedeClose("X")).toBe("Take it, check it, and if something is wrong, X.");
+  expect(DATA_LEDE_CLOSE_TAIL).toBe("tell us");
+}
+
 describe("/data/ in the reader's words", () => {
   const html = dataPage(ds).html;
 
-  it("counts our sentences in words that stand on their own", () => {
-    // The number is derived, as it was; only the words beside it move.
-    const ours = proseProvenance(ds).ours;
-    expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
-    expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, written by us and marked as ours`]);
-    expect(bodyText(html)).not.toContain("declared and shown as ours");
-    // The gate's own line further down keeps its own vocabulary.
-    expect(bodyText(html)).toContain("and what is ours is declared ours");
-  });
+  it("counts our sentences in words that stand on their own", () => expectOursCountedInPlainWords(html));
 
-  it("says what happens when a source moves without naming a tracker", () => {
-    // Through the constant, and spelled out once so the constant cannot drift
-    // without this case knowing.
-    expect(bodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
-    expect(FRESHNESS_HUMAN_HAND).toBe(
-      "A source that has moved raises a flag and a person reads it within two days: the values on this site, and the dates beside "
-      + "them, change when a person changes them, never on their own.");
-    // The exception clause before it is s11's and is untouched: the sentence
-    // still opens with the claim and the run, on the same line.
-    expect(bodyText(html)).toMatch(new RegExp(
-      `${DAILY_CHECK_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
-    expect(bodyText(html)).not.toContain("files an issue in the tracker");
-    // Nowhere in the document, the head's descriptions included: the meta
-    // description said "the downloads, the checks and the tracker" for a day
-    // after the page had stopped offering one (the s16 build's own finding).
-    expect(wholeDocument(html).toLowerCase()).not.toContain("tracker");
-  });
+  it("says what happens when a source moves without naming a tracker", () => expectFreshnessSentenceWithoutTracker(html));
 
-  it("describes itself to a search result without the door it no longer offers", () => {
-    const { scored, quotedOnly } = reckonDatasetFacts(ds, watchState).counts;
-    const desc = dataMetaDescription(scored, quotedOnly, ds.countries.length);
-    expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
-      quotedOnly} quoted and dated but not scored, across ${ds.countries.length} countries, every value carrying `
-      + "its source and the day it was read — with the downloads and the checks.");
-    expect(dataPage(ds).description).toBe(desc);
-    expect(html).toContain(`<meta name="description" content="${desc}">`);
-  });
+  it("describes itself to a search result without the door it no longer offers", () =>
+    expectMetaDescriptionWithoutTheDoor(html));
 
   it("no door on the page opens the tracker", () => {
     expect(html).not.toContain("issues/new");
     expect(html).not.toContain(TRACKER_URL);
   });
 
-  it("Take it: the reader's door is the site's door, and the contributor's door stays", () => {
-    const doors = doorsOf(html, DOWNLOADS_LABEL);
-    const door = doors.find((d) => d.text === feedbackDoor.text);
-    expect(door, `no "${feedbackDoor.text}" link in Take it`).toBeTruthy();
-    expect(door!.href).toBe(feedbackDoor.href);
-    expect(door!.href).toBe("/feedback/");
-    // Internal, and said so: no new tab, no referrer policy, no outbound mark.
-    expect(door!.tag).not.toContain("target=");
-    expect(door!.tag).not.toContain("rel=");
-    expect(door!.tag).not.toMatch(/class="[^"]*\bout\b/);
-    expect(door!.tag).toMatch(/class="[^"]*\btap-min\b/);
-    expect(doors.map((d) => d.text)).not.toContain("Report a wrong value");
-    // The dataset on GitHub is the contributor's door and belongs here.
-    const repo = doors.find((d) => d.text === DATASET_ON_GITHUB);
-    expect(repo?.href).toBe(REPO_DATA);
-    expect(doors.map((d) => d.text)).toEqual([
-      WHOLE_DATASET_AS_JSON, COUNTRIES_JSON_LINK, DATASET_ON_GITHUB, feedbackDoor.text,
-    ]);
-  });
+  it("Take it: the reader's door is the site's door, and the contributor's door stays", () => expectTakeItDoors(html));
 
-  /**
-   * The masthead's lede ended "Take it, check it, or tell us it is wrong." —
-   * as plain text with no door, which the human's walk of the preview found
-   * (2026-09-16); and once the door was there, the human's read found the
-   * sentence presupposed a wrong ("1" of three, the same day). So it ends
-   * "Take it, check it, and if something is wrong, tell us." with the door on
-   * the last two words. Composed in the copy module the way the results line
-   * is: the words arrive already wrapped, and the copy closes the sentence.
-   */
-  it("the lede's last sentence does not presuppose a wrong, and its last words are the door", () => {
-    const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)![1]!;
-    expect(readerSees(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
-    expect(readerSees(lede)).not.toContain("tell us it is wrong");
-    expect(readerSees(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
-    const link = /<a ([^>]*)>([^<]*)<\/a>/.exec(lede);
-    expect(link, "the lede has no link").toBeTruthy();
-    expect(link![2]).toBe("tell us");
-    expect(link![1]).toContain(`href="${feedbackDoor.href}"`);
-    expect(link![1]).not.toContain("target=");
-    expect(link![1]).not.toContain("rel=");
-    // Prose, so the inline tap class and not the button's.
-    expect(link![1]).toMatch(/class="tap"/);
-    expect(lede.endsWith(dataLedeClose(link![0]))).toBe(true);
-    expect(dataLedeClose("X")).toBe("Take it, check it, and if something is wrong, X.");
-    expect(DATA_LEDE_CLOSE_TAIL).toBe("tell us");
-  });
+  it("the lede's last sentence does not presuppose a wrong, and its last words are the door", () =>
+    expectLedeClosingOnTheDoor(html));
 
   it("the two dates stay: Dataset version and Newest value changed are two facts that coincide today", () => {
     const terms = facts(html).map(([t]) => t);
