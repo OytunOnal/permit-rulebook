@@ -2,7 +2,7 @@
 import { noticeSources, type Notice } from "permit-rulebook-data";
 import { type Glossary, glossed } from "../../gloss.js";
 import { glossedLearnLinkText, linkLabelOf, quoteLineHtml } from "../../quote.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
 
 /**

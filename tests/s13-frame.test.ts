@@ -9,7 +9,7 @@ import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { esc, escAttr } from "../src/lib/escape-html.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";

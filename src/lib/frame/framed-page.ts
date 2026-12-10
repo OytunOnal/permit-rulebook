@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
-import { esc } from "../reason.js";
+import { esc } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
 import { RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";

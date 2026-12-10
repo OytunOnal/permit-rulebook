@@ -3,7 +3,7 @@ import { LANGUAGE_NAMES, formatEUR, hostKindOf, quoteLanguage, type Route } from
 import {
   OFFICIAL_PAGE, consolidatedTextOn, languageNote, learnLinkWithKind, readOn, sameNumberNote, thisRouteOn,
 } from "./copy/quotes.js";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 import { type Glossary, glossed } from "./gloss.js";
 import { tapInline } from "./tap.js";
 

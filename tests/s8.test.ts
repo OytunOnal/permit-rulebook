@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOT_FOR_KIND, notOpenTo } from "../src/lib/copy/route-page.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { esc, escAttr } from "../src/lib/escape-html.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   closedBy, deriveBands, evaluate, isClosed, noticeSources, notices,

@@ -2,7 +2,7 @@
 import {
   forEachCriterion, periodOf, resultProvenance, thresholdsUnder, type Dataset, type Route, type RouteResult,
 } from "permit-rulebook-data";
-import { esc } from "../../../../reason.js";
+import { esc } from "../../../../escape-html.js";
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
 } from "../../../../copy/verdict.js";

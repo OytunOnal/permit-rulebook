@@ -7,6 +7,7 @@ import type { CardScreen } from "./blocks/card-screen.js";
 import { pathLinesHtml, pathsNotTakenOf } from "./blocks/path-line.js";
 import { provenanceHtml } from "./blocks/provenance.js";
 import { railHtml } from "./blocks/rail.js";
+import { failDetailHtml, whyHtml } from "./blocks/reason-lines.js";
 import {
   carveOutHtml, caveatHtml, precondHtml, readingHtml, routeAsStated, scopedHtml,
 } from "./blocks/route-statements.js";
@@ -22,7 +23,7 @@ import { countryOf } from "../../../countries.js";
 // block takes the screen's memory; one drawn alone is a screen of its own.
 import { type Glossary, glossSection, glossed } from "../../../gloss.js";
 import { authorityRoutePageLinkHtml, glossedLearnLinkText, quoteLineHtml } from "../../../quote.js";
-import { esc, escAttr, failDetailHtml, whyHtml } from "../../../reason.js";
+import { esc, escAttr } from "../../../escape-html.js";
 import { url } from "../../../site.js";
 import { routePath } from "../../../slug.js";
 import type {

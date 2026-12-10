@@ -3,7 +3,7 @@ import {
   CHECK_YOURS, COUNTRIES, FEEDBACK, MENU, MENU_CLOSE, PRODUCT_NAME, SITE_NAV_LABEL, THE_DATA,
 } from "../../copy/frame.js";
 import { seal } from "../../identity.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
 
 /**

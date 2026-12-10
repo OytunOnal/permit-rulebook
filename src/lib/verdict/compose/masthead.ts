@@ -3,7 +3,7 @@ import {
   EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_TO_COMPARE, answersCheckedLine,
   nearestLine, noticeHeadline,
 } from "../../copy/verdict.js";
-import { esc, sentenceWithLinkHtml } from "../../reason.js";
+import { esc, sentenceWithLinkHtml } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
 import type { UnscoredVerdict } from "./unscored.js";
 import type { Explore } from "../reckon/reckon-verdict.js";

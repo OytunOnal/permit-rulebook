@@ -9,7 +9,7 @@ import { type Glossary, glossed } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently (2026-09-08).
 import { glossedLearnLinkText, quoteLineHtml } from "../../quote.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
 import {
   ANY_PATH, CONDITION_KIND, EITHER_PATH, FIND_OUT_YOURSELF, FOR_KIND, NOT_FOR_KIND, POINTS_KIND, THRESHOLD_KIND,

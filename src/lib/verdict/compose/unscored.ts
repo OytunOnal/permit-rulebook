@@ -5,7 +5,7 @@ import {
 import {
   READ_ITS_RULES, unscoredHeadline, unscoredNamedRestLine, unscoredRestLine, unscoredRouteLine, unscoredTallyLine,
 } from "../../copy/verdict.js";
-import { esc, sentenceWithLinkHtml } from "../../reason.js";
+import { esc, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
 import type { NotScoredMark } from "../../situations.js";

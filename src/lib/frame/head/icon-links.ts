@@ -1,5 +1,5 @@
 // @level presentation
-import { escAttr } from "../../reason.js";
+import { escAttr } from "../../escape-html.js";
 import { url } from "../../site.js";
 
 /** The icon links, identical in every document's head. */

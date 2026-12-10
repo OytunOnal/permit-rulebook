@@ -5,7 +5,7 @@ import {
   REPOSITORY_FOOTER_ROW, ROUTE_AS_JSON, SPONSOR_FOOTER_ROW, THE_DATA, unreadLabel,
 } from "../../copy/frame.js";
 import { seal } from "../../identity.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
 import { countryMarkOf, type HeaderPlace, type NavLink } from "./site-header.js";
 

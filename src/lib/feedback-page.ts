@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {

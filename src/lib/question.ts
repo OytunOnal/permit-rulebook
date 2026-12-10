@@ -11,7 +11,7 @@ import {
 } from "./copy/interview.js";
 import { countryOf } from "./countries.js";
 import { type Glossary, glossSection, glossed } from "./gloss.js";
-import { esc, escAttr, sentenceWithLinkHtml } from "./reason.js";
+import { esc, escAttr, sentenceWithLinkHtml } from "./escape-html.js";
 import { glossedLearnLinkText } from "./quote.js";
 import { countrySearchHtml } from "./country-search/country-search.js";
 import type { Masthead, Screen } from "./screen.js";

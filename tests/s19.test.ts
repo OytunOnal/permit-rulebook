@@ -4,7 +4,7 @@ import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, isScored, phraseAtStartOf, scopeWords, situationsAsked,
   type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { esc } from "../src/lib/reason.js";
+import { esc } from "../src/lib/escape-html.js";
 import { notScoredMarkHtml } from "../src/lib/question.js";
 import { notScoredFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";

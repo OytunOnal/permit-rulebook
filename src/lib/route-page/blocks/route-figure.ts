@@ -1,6 +1,6 @@
 // @level presentation
 import { formatEURPer, periodOf, type Dataset, type Route } from "permit-rulebook-data";
-import { esc } from "../../reason.js";
+import { esc } from "../../escape-html.js";
 import {
   ANSWER_HEADING, ANSWER_SOURCED, NO_FIGURE, NO_FIGURE_LABEL, POINTS_FIGURE_LABEL, pointsFigure,
 } from "../../copy/route-page.js";

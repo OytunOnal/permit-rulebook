@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, evaluate, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
-import { esc, failDetailHtml, whyHtml } from "../src/lib/reason.js";
+import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
+import { esc } from "../src/lib/escape-html.js";
+import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const ids = dataset.fields.map((f) => f.id);
@@ -42,16 +43,29 @@ function phrasesOf(html: string): string[] {
   return (rows ?? [html]).map(textOf).filter((s) => s.length > 0);
 }
 
-/** Every reason column the page can draw, drawn. */
+/** The markup of the first element a pattern finds in a card, or "" where it finds none. */
+const firstMatchIn = (html: string, pattern: RegExp): string => pattern.exec(html)?.[0] ?? "";
+
+/** The reason a drawn route reads with: a full card's lead line, or a not-yet
+ * row's folded line and its unfolded rows. */
+function reasonsOf(route: string, html: string): Array<[string, string]> {
+  if (html.includes('<details class="route-hold"'))
+    return [
+      [`${route} why`, firstMatchIn(html, /<span class="hold-why">[\s\S]*?<\/span>/)],
+      [`${route} detail`, firstMatchIn(html, /<ul class="faildetail">[\s\S]*?<\/ul>/)],
+    ];
+  if (html.includes('<article class="route"')) return [[`${route} why`, firstMatchIn(html, /<p class="why">[\s\S]*?<\/p>/)]];
+  return [];
+}
+
+/** Every reason column the page can draw, drawn: read off the verdicts a run
+ * of readers is shown, the way the page draws them. */
 function renderedReasons(): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   const rand = lcg(4242);
   for (let i = 0; i < 60; i++) {
     const profile = randomProfile(rand, rand() < 0.5 ? 1 : 0.7);
-    for (const r of evaluate(dataset, profile)) {
-      out.push([`${r.route.id} why`, whyHtml(dataset, r, profile)]);
-      out.push([`${r.route.id} detail`, failDetailHtml(dataset, r, profile)]);
-    }
+    for (const { route, html } of everyDrawnRouteIn(verdictFor(profile))) out.push(...reasonsOf(route, html));
   }
   return out;
 }
@@ -112,8 +126,10 @@ describe("the reason column reads as prose, as rendered", () => {
     // ABSENCE of a step, the Opportunity Card having been the last one that
     // did (§ 20a conditions nothing on being offerless). The kind stays: it is
     // the engine's answer whenever a route does, and the page must not invent
-    // its own then either.
-    expect([...kinds].sort()).toEqual(["closed", "needs", "unknown", "where"]);
+    // its own then either. "closed" is never an unfolded row on the screen: a
+    // route the authority closes is drawn as a closed row of its own, in the
+    // dataset's sentence, never as a not-yet row that unfolds.
+    expect([...kinds].sort()).toEqual(["needs", "unknown", "where"]);
   });
 
   it("dataset prose reaches the screen as text, never as markup", () => {

@@ -1,5 +1,5 @@
 // @level presentation
-import { escAttr } from "./reason.js";
+import { escAttr } from "./escape-html.js";
 
 // ---------------------------------------------------------------------------
 // The ways an interactive element reaches the tap floor

@@ -3,7 +3,7 @@ import {
   phraseOf, countryVocabulary, unreadClause,
   type Country, type Dataset, type WatchState,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import {
   CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,

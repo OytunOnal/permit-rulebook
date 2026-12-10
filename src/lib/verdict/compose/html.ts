@@ -9,7 +9,7 @@ import {
 } from "../../copy/verdict.js";
 import { FEEDBACK } from "../../copy/frame.js";
 import { countryOf } from "../../countries.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
 import type { NotScoredMark } from "../../situations.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";

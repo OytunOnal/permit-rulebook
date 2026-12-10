@@ -7,7 +7,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset, Profile } from "permit-rulebook-data";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { glossSection } from "../src/lib/gloss.js";
-import { esc } from "../src/lib/reason.js";
+import { esc } from "../src/lib/escape-html.js";
 
 export const ds = dataset as unknown as Dataset;
 

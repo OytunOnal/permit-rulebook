@@ -1,6 +1,6 @@
 // @level presentation
 import { PRODUCT_NAME, RULES_READ, SEAL_LETTERS } from "./copy/frame.js";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 
 /**
  * The product's identity, in markup, said once.

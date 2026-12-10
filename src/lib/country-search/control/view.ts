@@ -3,7 +3,7 @@ import { countryClasses, matchOptions, notices, type Dataset, type FieldOption }
 import {
   NOTE_APPLIES_HINT, countriesToSearchLine, matchesHighlightedLine, moreMatchesLine,
 } from "../../copy/interview.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { activeOption, composeNoMatchLine, rowId, shownOptions, type ListboxState } from "./listbox.js";
 
 /** The question's field and the dataset its rows' class hints are read from. */

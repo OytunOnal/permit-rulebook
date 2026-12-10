@@ -3,7 +3,7 @@ import {
   answerLabel, bindsReader, carveOutFor, deriveBands, fieldOptions, routeReadings, routeStatements, scopeLine,
   type Dataset, type Profile, type Route, type RouteStatement,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../../../../reason.js";
+import { esc, escAttr } from "../../../../escape-html.js";
 import {
   NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, NO_OFFICIAL_WORDING_HEADING, OUR_READING_HEADING, ROUTE_DOOR,
   askedHeading,

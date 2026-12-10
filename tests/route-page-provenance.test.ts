@@ -6,7 +6,7 @@ import {
   routeStatements, statementSources, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
-import { esc } from "../src/lib/reason.js";
+import { esc } from "../src/lib/escape-html.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.

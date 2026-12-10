@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { FIRST_PAINT_SCRIPT } from "../../first-paint.js";
 import { MENU_SCRIPT } from "../body/menu-script.js";
 import { COPY_SCRIPT } from "../../clipboard.js";
-import { escAttr } from "../../reason.js";
+import { escAttr } from "../../escape-html.js";
 import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../site.js";
 
 /**

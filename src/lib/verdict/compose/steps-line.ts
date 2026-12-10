@@ -1,7 +1,7 @@
 // @level presentation
 import { phraseOf } from "permit-rulebook-data";
 import { STEPS_LINE_LEAD, stepsCountIn, stepsThatWouldUnlockMore } from "../../copy/verdict.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import type { ComparedLayout } from "../reckon/reckon-verdict.js";
 
 /** The id a country's steps heading carries, which the Steps line links to. */

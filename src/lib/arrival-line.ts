@@ -6,7 +6,7 @@ import {
   startingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
 import { type Glossary, glossSection } from "./gloss.js";
-import { esc } from "./reason.js";
+import { esc } from "./escape-html.js";
 import type { ArrivalFacts } from "./scope.js";
 
 /**

@@ -3,7 +3,7 @@ import {
   isScored, routeReadings, routeStatements, type Route, type StatementException, type UnsourcedReason,
 } from "permit-rulebook-data";
 import { type Glossary, glossed } from "../../gloss.js";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../copy/quotes.js";
 import {
   ALSO_REQUIRED_HEADING, AUTHORITY_REQUIRES_HEADING, READINGS_HEADING, UNSOURCED_CAVEATS_HEADING, WHO_THIS_DOES_NOT_BIND,

@@ -13,7 +13,7 @@
  */
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
 import { noticeHtml } from "./compose/card/cards.js";
-import { esc } from "../reason.js";
+import { esc } from "../escape-html.js";
 import { drawnCardsOf } from "./compose/drawn-cards.js";
 import {
   reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,

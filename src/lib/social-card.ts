@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.ts";
-import { esc } from "./reason.ts";
+import { esc } from "./escape-html.ts";
 import { CARD_HEADLINE, CARD_PROMISE, CHECKED_DAILY, RULES_READ, SEAL_LETTERS } from "./copy/frame.ts";
 
 /**

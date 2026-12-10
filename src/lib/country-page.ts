@@ -6,7 +6,7 @@ import {
   countedWords, phraseOf, phraseAtStartOf, isScored, joinAnd, scopeLine,
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 import { framedPageHtml } from "./frame/framed-page.js";
 import {
   countryFactsOf, reckonDatasetFacts, routeFactsOf, type CountryFacts, type DatasetFacts,

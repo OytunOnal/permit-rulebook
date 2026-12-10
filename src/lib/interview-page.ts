@@ -25,7 +25,7 @@ import {
 } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { esc, escAttr } from "./reason.js";
+import { esc, escAttr } from "./escape-html.js";
 import { headMeta, renderTrafficCounterTag, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 

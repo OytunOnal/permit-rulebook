@@ -10,7 +10,7 @@ import { type Glossary, glossSection, glossed } from "../gloss.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "../identity.js";
 import { framedPageHtml } from "../frame/framed-page.js";
-import { esc, escAttr } from "../reason.js";
+import { esc, escAttr } from "../escape-html.js";
 import {
   FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
 } from "../site.js";

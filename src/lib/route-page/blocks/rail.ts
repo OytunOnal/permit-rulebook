@@ -2,7 +2,7 @@
 import {
   forEachCriterion, formatEURPer, periodOf, type Country, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../../reason.js";
+import { esc, escAttr } from "../../escape-html.js";
 import { RAIL_LABEL, anotherRouteRow, otherRoutesRow, thisRouteRow } from "../../copy/route-page.js";
 
 // ---------------------------------------------------------------------------

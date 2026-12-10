@@ -1,6 +1,6 @@
 import { thisRouteOn } from "../src/lib/copy/quotes.js";
 import { hostOf } from "../src/lib/quote.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { esc, escAttr } from "../src/lib/escape-html.js";
 
 /** A link to a route's Authority's route page (GLOSSARY) found in markup:
  * its markup, and where in the markup it starts. */

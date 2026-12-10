@@ -1,7 +1,7 @@
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, type Dataset, type Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
-import { esc } from "../src/lib/reason.js";
+import { esc } from "../src/lib/escape-html.js";
 import { plainTextOf } from "./reader-pages.js";
 import {
   verdictHtml, verdictOf, type CountrySection, type HeadlineLayout, type RouteStanding, type StepCard, type Tally,

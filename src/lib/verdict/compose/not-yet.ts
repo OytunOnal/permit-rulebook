@@ -4,7 +4,7 @@ import {
   routesInCountryWhereYouToldUs, routesInCountryYouAreNotLookingAt, routesNeed, routesNeedSeeStepsAbove,
 } from "../../copy/verdict.js";
 import { countryOf } from "../../countries.js";
-import { esc } from "../../reason.js";
+import { esc } from "../../escape-html.js";
 import { phraseOfAnswerRef } from "./answer-phrase.js";
 import { drawnRouteHtml, drawnRoutesHtml, type DrawnCards } from "./drawn-cards.js";
 import type { VerdictScreen } from "./types.js";

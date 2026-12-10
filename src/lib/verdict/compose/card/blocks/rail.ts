@@ -1,6 +1,6 @@
 // @level presentation
 import type { Band, Dataset } from "permit-rulebook-data";
-import { esc, escAttr } from "../../../../reason.js";
+import { esc, escAttr } from "../../../../escape-html.js";
 import {
   ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, RAIL_ROWS_LABEL, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, upToShort,
 } from "../../../../copy/verdict.js";

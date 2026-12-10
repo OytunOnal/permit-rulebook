@@ -4,7 +4,7 @@ import {
   closedBy, deriveBands, evaluate, noticeSources, notices, resultProvenance,
   type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { esc, escAttr } from "../src/lib/escape-html.js";
 import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";

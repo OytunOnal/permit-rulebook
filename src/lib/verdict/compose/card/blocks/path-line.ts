@@ -6,7 +6,7 @@ import {
   otherPathNeedsLine, otherPathUnknownLine, pathTakenLine, type PathTakenFrame, type UnmetRule,
 } from "../../../../copy/verdict.js";
 import { glossed } from "../../../../gloss.js";
-import { esc } from "../../../../reason.js";
+import { esc } from "../../../../escape-html.js";
 import type { CardScreen } from "./card-screen.js";
 
 /**
