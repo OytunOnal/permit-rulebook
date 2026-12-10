@@ -3,6 +3,7 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, phraseOf, fieldOptions, isScored, situationsAsked, type Country, type Dataset,
   type Profile, type Route,
 } from "permit-rulebook-data";
+import { findCountryByAnswer } from "./countries.js";
 
 /**
  * A situation no scored route in the chosen country takes (s19).
@@ -37,9 +38,6 @@ export interface WrittenStateMark {
   quoted?: { country: Country; route: Route };
 }
 
-const countryOf = (ds: Dataset, destination: string) =>
-  ds.countries.find((c) => c.code.toLowerCase() === destination);
-
 /**
  * The mark for one situation answer under one destination answer, or nothing
  * where a scored route takes it, where the destination is not one country,
@@ -48,10 +46,11 @@ const countryOf = (ds: Dataset, destination: string) =>
 export function writtenStateMarkFor(ds: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
   if (destination === undefined) return null;
   const option = fieldOptions(ds, SITUATION_FIELD).find((o) => o.value === situation);
-  if (!option || option.is_fallback || option.is_unknown) return null;
+  const neverMarked = !option || option.is_fallback || option.is_unknown;
+  if (neverMarked) return null;
   const asked = situationsAsked(ds).get(destination);
   if (!asked || asked.has(situation)) return null;
-  const country = countryOf(ds, destination);
+  const country = findCountryByAnswer(ds, destination);
   if (!country) return null;
   const quoted = country.routes.find((r) => !isScored(r) && r.situations?.includes(situation));
   return {
