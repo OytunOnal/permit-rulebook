@@ -23,10 +23,14 @@ export function builtPages(dir = "dist", out: string[] = []): string[] {
   return out;
 }
 
+/** The text of every `<style>` element in a page's HTML, in order. */
+export const inlineSheetsOf = (html: string): string[] =>
+  [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!);
+
 /** A built page's stylesheets as the browser receives them: the inline ones and the ones it links. */
 export function builtSheetsOf(page: string): string {
   const html = read(page);
-  const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!);
+  const inline = inlineSheetsOf(html);
   const linked = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
     .map((m) => read(`dist/${m[1]!.replace(/^.*\/_astro\//, "_astro/")}`));
   return [...inline, ...linked].join("\n");
