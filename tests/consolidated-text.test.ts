@@ -12,7 +12,7 @@ import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { builtPages } from "./reader-pages.js";
+import { builtPages, plainTextOf } from "./reader-pages.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { routeOf } from "./route-of.js";
 import { blocksIn, drawnRouteOn, verdictFor, verdictOn } from "./verdict-cards.js";
@@ -147,8 +147,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
     const section = /<section class="scope"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
     expect(section, `${address.path}: no scope paragraph`).not.toBe("");
     // Our own words in it: without the route's scope line and its authored reason.
-    const ours = section.replace(/<[^>]*>/g, " ")
-      .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    const ours = plainTextOf(section)
       .split(address.route.scope.reason).join(" ")
       .split(scopeLine(address.route, { reader: "not-answered" })).join(" ");
     expect(ours, address.path).not.toMatch(CLAIMS_OFFICIAL);

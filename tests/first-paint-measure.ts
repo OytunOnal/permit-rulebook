@@ -101,13 +101,13 @@ export async function readMeasured(page: BrowserPage): Promise<Measured> {
 }
 
 /** A distance in pixels with its sign, as a failure message prints it. */
-const signed = (px: number) => `${px >= 0 ? "+" : ""}${px}px`;
+const formatSignedPixels = (px: number) => `${px >= 0 ? "+" : ""}${px}px`;
 /** What was read, for a failure that names what moved and why. */
-export const detail = (m: Measured) =>
+export const describeMeasured = (m: Measured) =>
   `${m.shifts.map((s) => `[${s.value} ${s.sources
-    .map((source) => `${source.node} x${signed(source.dx)} y${signed(source.dy)}`).join(", ")}]`)
+    .map((source) => `${source.node} x${formatSignedPixels(source.dx)} y${formatSignedPixels(source.dy)}`).join(", ")}]`)
     .join(" ") || "(no shift)"}`
-  + ` · footer ${m.footMoved === null ? "had no room at first paint" : signed(m.footMoved)}`
+  + ` · footer ${m.footMoved === null ? "had no room at first paint" : formatSignedPixels(m.footMoved)}`
   + ` · subline ${m.subline}px · ledger ${m.ledgerOpen ? "open" : "closed"}`;
 
 /**
@@ -130,7 +130,7 @@ export async function readAtFirstPaint(page: BrowserPage): Promise<AtFirstPaint>
 }
 
 /** What is on the screen at the first paint, its question aside: the expression the read evaluates. */
-export const AT_FIRST_PAINT = `(${readBuiltPaint})()`;
+const AT_FIRST_PAINT =`(${readBuiltPaint})()`;
 
 /** In the page: what is on the screen at the first paint, its question aside, as JSON, with the box's node and the
  * footer's top left on the window for the read once the module has drawn. */
@@ -141,16 +141,16 @@ function readBuiltPaint(): string {
   const footBox = foot.getClientRects().length > 0;
   marks.__foot = footBox ? foot.getBoundingClientRect().top : null;
   // Null, not false, for an element the page does not draw: the read says so as it always has.
-  const shown = (el: Element | null) => el && getComputedStyle(el).visibility === "visible"
+  const isShown = (el: Element | null) => el && getComputedStyle(el).visibility === "visible"
     && getComputedStyle(el).display !== "none" && !!(el as HTMLElement).offsetParent;
   return JSON.stringify({
     held: !!marks.__built,
     cover: document.documentElement.dataset.cover ?? "",
     box: Math.round(document.getElementById("main")!.getBoundingClientRect().height),
-    standIn: [...document.querySelectorAll(".stand-in")].filter(shown).map((el) => el.textContent),
+    standIn: [...document.querySelectorAll(".stand-in")].filter(isShown).map((el) => el.textContent),
     footBox,
     count: document.getElementById("decl-count")?.textContent ?? "",
-    countShown: shown(document.getElementById("decl-count")),
+    countShown: isShown(document.getElementById("decl-count")),
   });
 }
 
@@ -206,14 +206,9 @@ export const ARRIVALS = [
     // left to ask restores straight to the verdict, and 23 route cards go into
     // the box one question was painted in.
     //
-    // The profile is s20's finished persona — an offer in Germany, a Turkish
-    // passport, every question the interview asks today answered — and the
-    // row asserts below that it LANDS on a verdict. The seed this row carried
-    // until s22 used `education`, `age` and `salary_eur_year: "60000"`, field
-    // names the product no longer writes, so the record replayed as a half
-    // record and the gate measured a question screen while believing it
-    // measured a verdict: the re-score found CLS 0.65 here where this file
-    // said 0 (v1.1 gate critique, N2).
+    // The profile is a finished persona — an offer in Germany, a Turkish
+    // passport, every question the interview asks today answered: a record the
+    // product writes today, asserted to land on a verdict.
     name: "/ with a finished record",
     path: "/",
     shape: "verdict",

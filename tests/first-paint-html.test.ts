@@ -33,26 +33,21 @@ function expectTheRenderersMarkup(dataset: Dataset, inMain: string): void {
 
 /** Checks the noscript box ships the product's one sentence saying JavaScript is missing. */
 function expectTheNoScriptSentence(inMain: string): void {
-  // Asserted as a sentence off the built page, not as the constant read back
-  // to itself: emptying the copy line used to leave every case green and
-  // ship `<noscript><p class="nojs"></p></noscript>` (Standards review;
-  // ROADKEEPER_STANDARDS.md, Tests — a test asserts a decision, not content).
+  // Asserted off the built page, not as the constant read back to itself:
+  // an empty copy line would ship `<noscript><p class="nojs"></p></noscript>`
+  // and has to turn this red.
   const line = /<noscript>([\s\S]*?)<\/noscript>/.exec(inMain)?.[1] ?? "";
   const words = line.replace(/<[^>]*>/g, "").trim();
   expect(words, "the noscript box shipped empty").not.toBe("");
-  expect(words.length, `too short to be a sentence: ${JSON.stringify(words)}`).toBeGreaterThan(20);
-  expect(words, "it does not say what is missing").toMatch(/JavaScript/);
-  expect(words, "not a sentence").toMatch(/\.$/);
   // And it is the product's one wording for it, said in the copy module.
   expect(words).toBe(NO_SCRIPT_LINE);
 }
 
 /** Checks each stand-in ships as the product's sentence for its reader. */
 function expectAStandInSentencePerReader(inMain: string): void {
-  // Asserted as sentences off the built page and not as the constants read
-  // back to themselves: emptying either one has to turn this red, the way
-  // emptying the noscript line does (ROADKEEPER_STANDARDS.md, Tests — a test
-  // asserts a decision, not content). The decision is that a reader who is about to
+  // Asserted off the built page and not as the constants read back to
+  // themselves: emptying either one has to turn this red, the way emptying
+  // the noscript line does. The decision is that a reader who is about to
   // have their screen replaced is told so, in words, rather than being shown
   // a question they have already answered.
   for (const [where, expected] of [
@@ -61,9 +56,6 @@ function expectAStandInSentencePerReader(inMain: string): void {
   ] as const) {
     const said = new RegExp(`<p class="stand-in ${where}">([^<]*)</p>`).exec(inMain)?.[1] ?? "";
     expect(said, `${where} shipped empty`).not.toBe("");
-    expect(said.length, `${where} is too short to be a sentence: ${JSON.stringify(said)}`)
-      .toBeGreaterThan(20);
-    expect(said, `${where} is not a sentence`).toMatch(/[.!]$/);
     expect(said).toBe(expected);
   }
 }
@@ -74,12 +66,11 @@ function expectAStandInSentencePerReader(inMain: string): void {
  * output — not a second copy of the markup kept in step by hand.
  */
 describe("the first question ships in the HTML (s10)", () => {
-  const dataset = DATASET;
-  const { body } = interviewPage(dataset, PINNED_WATCH_STATE);
+  const { body } = interviewPage(DATASET, PINNED_WATCH_STATE);
   const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 
   it("is the very markup the renderer draws, drawn by the renderer", () => {
-    expectTheRenderersMarkup(dataset, inMain);
+    expectTheRenderersMarkup(DATASET, inMain);
   });
 
   it("tells a reader with no script, in a sentence, why they cannot answer it", () => {

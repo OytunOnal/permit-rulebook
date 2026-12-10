@@ -4418,6 +4418,11 @@
   },
   {
    "from": "tests/card.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card.test.ts",
    "to": "tests/route-of.ts",
    "kind": "dependency"
   },
@@ -5619,6 +5624,11 @@
   {
    "from": "tests/five-slips-walk.test.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/fold.test.ts",
+   "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
   {
@@ -13773,5 +13783,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5d4b82c1034245594f53113d460784ea54ebc21ffead01f0eb5cefa198c7b45a"
+ "digest": "f4eafd5fd2e0e8116b62640794875da8ff2fc5bb2b87d804fa6821b570f0379e"
 }

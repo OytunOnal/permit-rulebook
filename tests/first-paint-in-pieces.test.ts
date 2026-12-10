@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { walkSite } from "../scripts/browser/browser.mjs";
 import { ABOVE_THE_BOX, shiftsBeforeAndAfterATap } from "./layout-shifts.js";
 import { openAtRest } from "./browser-walk.js";
-import { HELD_MODULE, VIEWPORTS, detail, dist, readMeasured, skipped } from "./first-paint-measure.js";
+import { HELD_MODULE, VIEWPORTS, describeMeasured, dist, readMeasured, skipped } from "./first-paint-measure.js";
 
 /**
  * The first paint, measured the way the field measures it: the HTML on screen
@@ -29,11 +29,11 @@ describe.skipIf(skipped !== null)("the page arriving in pieces paints where it s
     it(`${screen.name} · /?country=fr, the HTML split before the ledger: nothing moves`, async () => {
       expect(readFileSync(join(dist, "index.html"), "utf8"), "the page has no ledger to split before").toContain(LEDGER);
       const site = { ...HELD_MODULE, htmlInPieces: { before: LEDGER, heldMs: 300 } };
-      const { returned: m } = await walkSite({ site, screen, shiftRegion: ABOVE_THE_BOX }, async ({ page, url: addressOf }) => {
+      const { returned: measured } = await walkSite({ site, screen, shiftRegion: ABOVE_THE_BOX }, async ({ page, url: addressOf }) => {
         await openAtRest(page, addressOf("/?country=fr"));
         return readMeasured(page);
       });
-      expect(m.cls, `CLS ${m.cls} — ${detail(m)}`).toBe(0);
+      expect(measured.cls, `CLS ${measured.cls} — ${describeMeasured(measured)}`).toBe(0);
     }, 120000);
   for (const screen of VIEWPORTS.filter((s) => s.mobile))
     it(`${screen.name} · the measure counts a shift Chrome marks as input until a tap reaches the page`, async () => {
