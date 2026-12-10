@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { bodyWithin } from "../../scripts/live-site-over-http.mjs";
+import { bodyWithin, fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
 import { entryRunAsChildProcess } from "./carry-runs.js";
 import {
   CSS, CSS_NAME, astroFilesIn, distHolding, expectRefusedOver, liveDeployAnswers, sha256, sweepTemporary,
@@ -19,7 +19,9 @@ import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
  * Most cases drive the real entry as a child process (`entryRunAsChildProcess`)
  * against a local stand-in for the live origin (`stand-in-origin.ts`) — the
  * deploy's own command, with the reader it passes — so the exit code is an
- * assertion. The two that reach `bodyWithin` hand it chunks directly. The
+ * assertion. The one that reads a body in several chunks calls the reader the
+ * entry passes, in this process, on a timeout of its own; the one that hands
+ * `bodyWithin` string chunks calls it directly. The
  * bounds an answer over HTTP is held to — the one origin, the ceiling, the
  * budget — are `live-site-over-http-bounds.test.ts`'s. What the carry decides
  * about each answer is the flow's, in the `carry-*.test.ts` files, against an
@@ -77,7 +79,7 @@ async function expectWholeHandFramedAnswerCarried(): Promise<void> {
   // chunk would make this the one case whose client waits idle for an
   // origin on the test worker's own event loop, which a loaded runner can
   // push past the step's 10 s clock. The multi-chunk reassembly is proved
-  // where no clock can reach it, by chunks handed straight to `bodyWithin`.
+  // on a clock the case sets, through the reader the entry passes.
   const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
   answers[`/_astro/${CSS_NAME}`] = {
     raw: { headers: ["content-type: text/css", `content-length: ${CSS.length}`], body: CSS },
@@ -145,23 +147,23 @@ async function expectChunksReassembled(): Promise<void> {
   // too large pads it with zeroes — either way a file of the wrong bytes on
   // disk under a name the deploy swears by.
   //
-  // So the chunks are handed over directly: no server on this worker's event
-  // loop, no socket, no clock, nothing a loaded runner can slow down. Three
-  // of them, of three different lengths and three different fills, so a
-  // reassembly that dropped one, reordered them or mis-counted the total
-  // fails on the bytes rather than on the length alone.
-  const chunks = [Buffer.alloc(65_536, 0x61), Buffer.alloc(38_463, 0x62), Buffer.from("ü\r\n", "utf8")];
-  const whole = Buffer.concat(chunks);
-  const body = await bodyWithin(
-    {
-      headers: { get: (name: string) => (name.toLowerCase() === "content-length" ? String(whole.length) : null) },
-      body: (async function* stream() { for (const chunk of chunks) yield chunk; })(),
-    },
-    4 * 1024 * 1024,
-  );
-  expect(body.ok, JSON.stringify(body)).toBe(true);
-  expect(body.bytes!.length).toBe(whole.length);
-  expect(body.bytes!.equals(whole), "the reassembled body is not the bytes that arrived").toBe(true);
+  // So the body is read through the reader the carry passes, in this process,
+  // on a timeout the case sets rather than the step's 10 s budget a loaded
+  // runner can push past. It is past one socket read, in three runs of three
+  // different lengths and fills, so a reassembly that dropped a chunk,
+  // reordered them or mis-counted the total fails on the bytes rather than on
+  // the length alone.
+  const whole = Buffer.concat([Buffer.alloc(65_536, 0x61), Buffer.alloc(38_463, 0x62), Buffer.from("ü\r\n", "utf8")]);
+  const live = await serveStandInOrigin({ "/chunks.css": { type: "text/css", body: whole } });
+  try {
+    const limits = { byteCeiling: 4 * 1024 * 1024, timeoutMs: 30_000 };
+    const answer = await fetchLiveAnswerOverHttp(`${live.url}/chunks.css`, limits);
+    if (!answer.ok) throw new Error(`no answer: ${answer.why}`);
+    const body = await answer.readBody();
+    if (!body.ok) throw new Error(`no body: ${body.why}`);
+    expect(body.bytes.length).toBe(whole.length);
+    expect(body.bytes.equals(whole), "the reassembled body is not the bytes that arrived").toBe(true);
+  } finally { live.close(); }
 }
 
 /** Gzip bytes under an `identity` header are refused by their digest. */
