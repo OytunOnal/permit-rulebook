@@ -32,8 +32,8 @@ export const EVERY_COUNTRY_ANSWER = "all";
 
 export function resultsInViewOf(ds: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
   const dest = answers[DESTINATION_FIELD];
-  const everyCountry = dest === undefined || dest === EVERY_COUNTRY_ANSWER;
-  const visible = everyCountry ? ds.countries : ds.countries.filter((c) => c.code.toLowerCase() === dest);
+  const asksEveryCountry = dest === undefined || dest === EVERY_COUNTRY_ANSWER;
+  const visible = asksEveryCountry ? ds.countries : ds.countries.filter((c) => c.code.toLowerCase() === dest);
   const codes = new Set(visible.map((c) => c.code));
   const scored = sortArrivalRouteFirst(evaluate(ds, answers).filter((r) => codes.has(r.country)), cameFrom);
   const applicable = notices(ds, answers);

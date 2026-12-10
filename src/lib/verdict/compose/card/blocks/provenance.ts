@@ -16,9 +16,9 @@ import { routeAsStated } from "./route-statements.js";
  * score? A route where nothing does has no threshold to fall short of, and the
  * card says so rather than leaving the absence to be read as a pass. */
 function decidesOnANumber(route: Route): boolean {
-  let found = false;
-  forEachCriterion(route.criteria, (c) => { if (c.op === "gte" || c.op === "points") found = true; });
-  return found;
+  let hasNumberCriterion = false;
+  forEachCriterion(route.criteria, (c) => { if (c.op === "gte" || c.op === "points") hasNumberCriterion = true; });
+  return hasNumberCriterion;
 }
 
 /** Whether a settled amount applies to this reader, said beside its quote;
@@ -38,7 +38,7 @@ type ProvenanceEntry = ReturnType<typeof resultProvenance>[number];
 interface ProvenanceContext {
   ds: Dataset;
   route: Route;
-  contested: boolean;
+  isContested: boolean;
 }
 
 /** The period an amount of this route is stated per, said after its quote;
@@ -60,7 +60,7 @@ function cardLineOptionsOf(context: ProvenanceContext, entry: ProvenanceEntry, c
   // Per entry, not per card: one settled disjunction on a route must not put
   // a ruled-out mark under a second one nobody has decided.
   const ruledOut = applied === false;
-  const takesMark = ruledOut || (context.contested && amount !== undefined);
+  const takesMark = ruledOut || (context.isContested && amount !== undefined);
   return {
     amount, label, citation,
     afterLabelHtml: amountPeriodHtml(context.ds, context.route, amount) + (takesMark ? appliesMarkHtml(applied) : ""),
@@ -184,11 +184,11 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   // undefined, and treating that as "lost" told a reader who had not yet
   // reached the salary question that both of the route's thresholds were
   // against them (review 2026-09-07).
-  const contested = entries.some((e) => e.amount !== undefined && e.applied === false);
+  const isContested = entries.some((e) => e.amount !== undefined && e.applied === false);
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
   const lines = linesInView(distinctProvenanceLines(entries, seen, (entry, citation) =>
-    quoteLineHtml(entry.value, cardLineOptionsOf({ ds, route: r.route, contested }, entry, citation))), quotesInView);
+    quoteLineHtml(entry.value, cardLineOptionsOf({ ds, route: r.route, isContested }, entry, citation))), quotesInView);
 
   // The promise on the first screen is that every value shows its quote and
   // its read date. A route that decides nothing on a number has no AMOUNT to

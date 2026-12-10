@@ -180,7 +180,7 @@ function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   // The one predicate: the named country leads, and it is the only one that does.
   const first = sectionsOf(walk)[0]!;
   expect(ds.countries.map((c) => c.code === first.country)).toEqual([false, true, false, false]);
-  expect(first.open).toBe(true);
+  expect(first.isOpen).toBe(true);
   // Its line keeps s21's sentence and link.
   const { country, situation, route } = frenchResearcherWords;
   expect(saidLineOf(verdictFor(walk), first)!.text).toBe(unscoredTallyLine(country, situation, route));
@@ -204,12 +204,12 @@ describe("the named country's section leads", () => {
     expect(isNothingOpen(opened)).toBe(false);
     expect(findWrittenState(opened)).toBeNull();
     expect(order(opened)).toEqual(["FR", "DE", "ES", "NL"]);
-    expect(sectionsOf(opened)[0]!.open).toBe(true);
+    expect(sectionsOf(opened)[0]!.isOpen).toBe(true);
     // Zero open, no written state for Germany: Germany, named, leads.
     expect(isNothingOpen(readerWithJobOffer)).toBe(true);
     expect(findWrittenState(readerWithJobOffer)).toBeNull();
     expect(order(readerWithJobOffer)).toEqual(["DE", "FR", "ES", "NL"]);
-    expect(sectionsOf(readerWithJobOffer)[0]!.open).toBe(true);
+    expect(sectionsOf(readerWithJobOffer)[0]!.isOpen).toBe(true);
     // The explorer: nothing named, the dataset's order.
     expect(isNothingOpen(explorer)).toBe(true);
     expect(leadOf(explorer)).toBeUndefined();

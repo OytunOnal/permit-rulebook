@@ -102,7 +102,7 @@ describe("#175 — an arranged answer is never a step", () => {
       expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
       // Nothing is open anywhere, and here a different situation would open a
       // route: the section opens on it, as it did on the steps (critique #4).
-      expect(section.open, section.country).toBe(true);
+      expect(section.isOpen, section.country).toBe(true);
     }
     expect(drawn, "no section drew an arranged line").toBeGreaterThan(0);
   });
@@ -244,7 +244,7 @@ describe("#175 — the not-yet fold points up only at something above it", () =>
         const fold = notYet?.items.find((i) => typeof i !== "string" && i.kind === "needs-path-answers");
         if (!fold || typeof fold === "string" || fold.kind !== "needs-path-answers") continue;
         const above = standsAbove(answers, code);
-        expect(fold.pointsUp, `${code} ${JSON.stringify(answers)}`).toBe(above);
+        expect(fold.pointsAtStepsAbove, `${code} ${JSON.stringify(answers)}`).toBe(above);
         seen.add(above);
       }
     expect([...seen].sort(), "the profiles no longer draw a fold both with and without something above").toEqual([false, true]);

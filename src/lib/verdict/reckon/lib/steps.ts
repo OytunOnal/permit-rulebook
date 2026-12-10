@@ -64,30 +64,30 @@ function isLadder(ds: Dataset, field: string): boolean {
     const from = Math.min(...values.map(at));
     return from >= 0 && values.length === rungs.length - from && new Set(values).size === values.length;
   };
-  let ladder = rungs.length > 1;
-  let read = false;
+  let isLadderSoFar = rungs.length > 1;
+  let wasRead = false;
   for (const country of ds.countries)
     for (const route of country.routes)
       forEachCriterion(route.criteria, (criterion) => {
         if (criterion.op === "points") {
           const rows = criterion.table.items.flatMap(itemRows).filter((r) => r.field === field);
           if (!rows.length) return;
-          read = true;
+          wasRead = true;
           const paid = new Map(rows.map((r) => [r.value, r.points]));
           const scored = rungs.filter((v) => paid.has(v)).map((v) => paid.get(v)!);
-          if (rows.some((r) => at(r.value) < 0)) ladder = false;
-          for (let i = 1; i < scored.length; i++) if (scored[i]! <= scored[i - 1]!) ladder = false;
+          if (rows.some((r) => at(r.value) < 0)) isLadderSoFar = false;
+          for (let i = 1; i < scored.length; i++) if (scored[i]! <= scored[i - 1]!) isLadderSoFar = false;
           return;
         }
         if (!("field" in criterion) || criterion.field !== field) return;
-        read = true;
-        if (criterion.op === "in") { if (!isTail(criterion.values)) ladder = false; }
-        else if (criterion.op === "eq") { if (at(criterion.value) !== rungs.length - 1) ladder = false; }
-        else ladder = false;
+        wasRead = true;
+        if (criterion.op === "in") { if (!isTail(criterion.values)) isLadderSoFar = false; }
+        else if (criterion.op === "eq") { if (at(criterion.value) !== rungs.length - 1) isLadderSoFar = false; }
+        else isLadderSoFar = false;
       });
-  ladder = ladder && read;
-  cached.set(field, ladder);
-  return ladder;
+  const isLadderOnField = isLadderSoFar && wasRead;
+  cached.set(field, isLadderOnField);
+  return isLadderOnField;
 }
 const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
 

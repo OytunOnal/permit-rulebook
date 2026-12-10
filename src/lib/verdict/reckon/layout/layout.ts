@@ -53,7 +53,7 @@ function stepsGroup(answeredDataset: AnsweredDataset, section: Section): Verdict
   if (!section.steps.length && !section.jobOfferLine) return null;
   return {
     kind: "steps", jobOfferLine: section.jobOfferLine, steps: section.steps,
-    hint: drawsSeekHint(answeredDataset, section.results),
+    drawsSeekHint: drawsSeekHint(answeredDataset, section.results),
   };
 }
 
@@ -226,8 +226,8 @@ function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWith
     openedByArrangedAnswers: countDistinctRoutesOpenedByArrangedAnswers(compared, code),
     mark: countryMarkOf(answeredDataset.ds, country, answeredDataset.answers[SITUATION_FIELD]),
   };
-  const open = holdsSomethingToActOn(section, tally) || leads(country, lead);
-  return { country: code, open, tally, groups: groupsOf(answeredDataset, section) };
+  const isOpen = holdsSomethingToActOn(section, tally) || leads(country, lead);
+  return { country: code, isOpen, tally, groups: groupsOf(answeredDataset, section) };
 }
 
 /**

@@ -18,7 +18,7 @@ const pathAnswersNamed = (ds: Dataset, answers: AnswerRef[]): string[] =>
 
 function needsPathAnswersSummary(ds: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
   const pathAnswers = joinOr(pathAnswersNamed(ds, fold.pathAnswers));
-  return fold.pointsUp ? routesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : routesNeed(fold.routes.length, pathAnswers);
+  return fold.pointsAtStepsAbove ? routesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : routesNeed(fold.routes.length, pathAnswers);
 }
 
 /** The rows placed in another country, said by the country's name and, where
@@ -33,7 +33,7 @@ function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "el
 
 function foldHtml(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
   if (fold.kind === "needs-path-answers")
-    return `<details class="hold-group"${fold.open ? " open" : ""}>
+    return `<details class="hold-group"${fold.opensByItself ? " open" : ""}>
           <summary>${escapeHtml(needsPathAnswersSummary(screen.ds, fold))}</summary>
           <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
         </details>`;

@@ -69,8 +69,11 @@ export function notYetGroupOf(answeredDataset: AnsweredDataset, rows: RouteResul
     // Open when it is the only thing on screen: a collapsed group was the
     // whole result for the emptiest profile, and every quote and read date
     // the product exists to show was folded away inside it (F7).
-    const alone = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
-    items.push({ kind: "needs-path-answers", pathAnswers, pointsUp: stepsAndLinesAbove > 0, open: alone, routes: routeIdsOf(gated) });
+    const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
+    items.push({
+      kind: "needs-path-answers", pathAnswers, pointsAtStepsAbove: stepsAndLinesAbove > 0,
+      opensByItself: isAloneOnScreen, routes: routeIdsOf(gated),
+    });
   }
   items.push(...elsewhereItems(elsewhere));
   return { kind: "not-yet", items, count: rows.length };

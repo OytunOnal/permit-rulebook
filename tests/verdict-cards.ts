@@ -217,7 +217,7 @@ function pinnedGroupOf(verdict: Verdict, group: VerdictGroup): PinnedGroup {
       kind: group.kind, count: group.count,
       items: group.items.map((i) => (typeof i === "string"
         ? i
-        : { fold: i.kind, open: i.kind === "needs-path-answers" && i.open, routes: i.routes })),
+        : { fold: i.kind, open: i.kind === "needs-path-answers" && i.opensByItself, routes: i.routes })),
     };
     default: return { kind: group.kind, routes: group.routes };
   }
@@ -251,7 +251,7 @@ export function layoutPinOf(verdict: Verdict): LayoutPin {
     kind: layout.kind, strip, headline,
     lead: layout.lead === null ? null : countryNamed(layout.lead),
     sections: layout.sections.map((s) => (
-      { country: countryNamed(s.country), open: s.open, tally: { ...s.tally }, groups: groupsOf(s.groups) }
+      { country: countryNamed(s.country), open: s.isOpen, tally: { ...s.tally }, groups: groupsOf(s.groups) }
     )),
   };
 }
