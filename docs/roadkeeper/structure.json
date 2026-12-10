@@ -8928,6 +8928,11 @@
     "exported": true
    },
    {
+    "name": "record",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "write",
     "kind": "fn",
     "exported": false
@@ -13361,5 +13366,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e46740d1be120c992c2c280f3a61e61aa8053b95a6e2f4bccfeec1057b4be3e9"
+ "digest": "be65d7fab9d7e983ee5d591e83a1a4fd7c0de5bd7d974a393f722aeabf4c8586"
 }
