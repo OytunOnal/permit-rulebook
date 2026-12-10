@@ -17,6 +17,7 @@ import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import {
   LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, screensToOpen,
   walks, type ReaderPage,
@@ -117,7 +118,7 @@ describe("every page its builder draws", () => {
   const page = (where: string) => pages.find((p) => p.where === where)!;
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     // /data/ keeps the model's words, so the avoid-list walk leaves this one page out and checks its terms instead.
     expect(avoidListOffences(pages.filter((p) => p.where !== DATA_PATH))).toEqual([]);
   });
@@ -127,7 +128,7 @@ describe("every page its builder draws", () => {
   });
 
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expect(answeredLinesOn(pages)).toEqual([]);
     for (const { country, path } of countryAddresses(ds)) {
       const text = readerTextOf(page(path).html);
