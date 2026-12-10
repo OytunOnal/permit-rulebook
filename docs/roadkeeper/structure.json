@@ -5249,6 +5249,31 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/indexnow.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
+   "to": "src/lib/sitemap.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
+   "to": "tests/posix-shell.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
+   "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
+   "to": "tests/workflow-text.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/interview-guard.test.ts",
    "to": "tests/code-to-lint.ts",
    "kind": "dependency"
@@ -6971,31 +6996,6 @@
   {
    "from": "tests/s23-result-copy.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s24.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s24.test.ts",
-   "to": "src/lib/sitemap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s24.test.ts",
-   "to": "tests/posix-shell.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s24.test.ts",
-   "to": "tests/why-no-build.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s24.test.ts",
-   "to": "tests/workflow-text.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13082,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "ef5e85b6000b4001e3a9f346344f0c5042db77b922d5e7d3d4e516204a2debf6"
 }
