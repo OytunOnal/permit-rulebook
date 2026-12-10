@@ -42,8 +42,8 @@ export function renderResults(surface: DrawingSurface, step: InterviewStep): voi
   renderDeclaration(surface, step, null);
   app.dataset.state = "results";
   setStamp(surface, "record");
-  const { answers, asked, scopedRouteId } = step.state;
-  const verdict = verdictOf(surface.ds, answers, { cameFrom: scopedRouteId, answered: asked.length });
+  const { answers, asked, arrivalRouteId } = step.state;
+  const verdict = verdictOf(surface.ds, answers, { cameFrom: arrivalRouteId, answered: asked.length });
   writeMasthead(surface, verdict.action.masthead, null);
   main.innerHTML = lineAboveVerdictHtml(surface, step, verdict) + verdictHtml(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);

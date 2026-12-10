@@ -7,7 +7,7 @@ import {
 } from "./copy/interview.js";
 import { type Glossary, glossSection } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
-import type { ArrivalFacts } from "./scope.js";
+import type { ArrivalFacts } from "./arrival.js";
 
 /**
  * The arrival line: what an arrival did, in one sentence, on the first screen
@@ -45,8 +45,8 @@ function questionPhrase(dataset: Dataset, field: string): string {
 }
 
 /**
- * The sentence. `rescoped` is the difference between a reader who told us
- * nothing yet and a reader whose record said another country a moment ago:
+ * The sentence. `movedFromAnotherCountry` is the difference between a reader
+ * who told us nothing yet and a reader whose record said another country a moment ago:
  * the second one is being moved, and the sentence says so rather than
  * describing a record they did not write. Everything after the opening is
  * read forwards — the answers that survived, and the questions that are
@@ -63,7 +63,7 @@ function arrivalSentence(
   const opening = arrivalOpening(facts, { place, placeOpening });
   // A reader who has answered nothing has no answers to account for, and the
   // question counter under this line already says how many are coming.
-  if (!facts.rescoped) return opening;
+  if (!facts.movedFromAnotherCountry) return opening;
   const clauses: string[] = [];
   if (facts.kept.length) clauses.push(answersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
   if (facts.asks > 0) clauses.push(placeAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
@@ -76,9 +76,10 @@ function arrivalSentence(
  * place once. One sent from a route page is told which route.
  */
 function arrivalOpening(
-  { route, rescoped }: { route: string | null; rescoped: boolean },
+  { route, movedFromAnotherCountry }: { route: string | null; movedFromAnotherCountry: boolean },
   names: { place: string; placeOpening: string },
 ): string {
-  if (route === null) return rescoped ? placeOnRecordNowLine(names.placeOpening) : placeOnRecordLine(names.placeOpening);
-  return rescoped ? startingFromRouteLine(route, names.place) : comingFromRouteLine(route, names.place);
+  if (route === null)
+    return movedFromAnotherCountry ? placeOnRecordNowLine(names.placeOpening) : placeOnRecordLine(names.placeOpening);
+  return movedFromAnotherCountry ? startingFromRouteLine(route, names.place) : comingFromRouteLine(route, names.place);
 }

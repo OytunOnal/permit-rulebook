@@ -16,7 +16,7 @@
 import { remainingQuestions, type Dataset, type Profile, type Question } from "permit-rulebook-data";
 import type { BrowserMove } from "../../interview-history/interview-history.js";
 import type { RecordToKeep, StoredRecord } from "../../record.js";
-import { arrivalOf, replayRecord, type ArrivalFacts, type RecordOnArrival } from "../../scope.js";
+import { arrivalOf, replayRecord, type ArrivalFacts, type RecordOnArrival } from "../../arrival.js";
 
 /** Where the interview stands between gestures. */
 export interface InterviewState {
@@ -26,11 +26,11 @@ export interface InterviewState {
   /** The answered field being reconsidered, from a ledger row or from Back. */
   editing: string | null;
   /** What lasts of the arrival: the route that sorts first in every verdict. */
-  scopedRouteId: string | null;
+  arrivalRouteId: string | null;
 }
 
 /** The interview before the record is read. */
-export const EMPTY_INTERVIEW: InterviewState = { answers: {}, asked: [], editing: null, scopedRouteId: null };
+export const EMPTY_INTERVIEW: InterviewState = { answers: {}, asked: [], editing: null, arrivalRouteId: null };
 
 /** The record as the store kept it. */
 export type KeptRecord = Pick<StoredRecord, "answers" | "history">;
@@ -202,7 +202,7 @@ function afterRestart(dataset: Dataset, search: string): InterviewStep {
 function arrivedOn(dataset: Dataset, search: string, record: RecordOnArrival): Required<Onto> {
   const arrival = arrivalOf(dataset, search, record);
   const state: InterviewState = {
-    answers: arrival.record.answers, asked: arrival.record.order, editing: null, scopedRouteId: arrival.scopedRouteId,
+    answers: arrival.record.answers, asked: arrival.record.order, editing: null, arrivalRouteId: arrival.arrivalRouteId,
   };
   return { state, lines: { ...NO_LINES, arrival: arrival.line } };
 }

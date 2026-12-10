@@ -8,7 +8,7 @@ import { countryPage } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { indexedPaths } from "../src/lib/sitemap.js";
 import { countryAddresses, routeAddresses, routePath, type RouteAddress } from "../src/lib/slug.js";
-import { arrivalOf } from "../src/lib/scope.js";
+import { arrivalOf } from "../src/lib/arrival.js";
 import { ANSWER_HEADING, NO_FIGURE, WHERE_DO_YOU_STAND } from "../src/lib/copy/route-page.js";
 import {
   NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, countryHeadline,
@@ -130,14 +130,14 @@ describe("a route page with no verdict invites none", () => {
   it("the interview does not take a scoped arrival from a route it never scores", () => {
     for (const address of unscoredAddresses()) {
       const fromRoute = arrivalAt(`?route=${address.route.id}`);
-      expect(fromRoute.scopedRouteId, address.route.id).toBe(null);
+      expect(fromRoute.arrivalRouteId, address.route.id).toBe(null);
       expect(fromRoute.line?.route, address.route.id).toBe(null);
       // The country arrival the page actually offers still works.
       expect(arrivalAt(`?country=${address.country.code.toLowerCase()}`).line?.country, address.route.id)
         .toBe(address.country.code);
     }
     // And a route it does score is still taken.
-    expect(arrivalAt("?route=de-blue-card-general").scopedRouteId).toBe("de-blue-card-general");
+    expect(arrivalAt("?route=de-blue-card-general").arrivalRouteId).toBe("de-blue-card-general");
   });
 });
 
@@ -254,7 +254,7 @@ describe("the data page states both counts", () => {
 describe("arriving from a route that is not scored", () => {
   it("lands the reader in the route's country, with no route on the record", () => {
     const arrival = arrivalAt("?route=fr-salarie");
-    expect(arrival.scopedRouteId).toBe(null);
+    expect(arrival.arrivalRouteId).toBe(null);
     expect(arrival.line?.route).toBe(null);
     expect(arrival.line?.country).toBe("FR");
     expect(arrival.record.answers["destination"]).toBe("fr");
@@ -262,12 +262,12 @@ describe("arriving from a route that is not scored", () => {
 
   it("still refuses a route that does not exist", () => {
     expect(arrivalAt("?route=nowhere-at-all")).toEqual(
-      { record: { answers: {}, order: [] }, scopedRouteId: null, line: null });
+      { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null });
   });
 
   it("leaves a scored route to the arrival that knows about verdicts", () => {
     const arrival = arrivalAt("?route=fr-ict");
-    expect(arrival.scopedRouteId).toBe("fr-ict");
+    expect(arrival.arrivalRouteId).toBe("fr-ict");
     expect(arrival.line?.route?.id).toBe("fr-ict");
     expect(arrival.record.answers["destination"]).toBe("fr");
   });

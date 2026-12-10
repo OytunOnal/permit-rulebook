@@ -4,14 +4,6 @@
       "count": 1
     }
   },
-  "scripts/carry-assets/generation/digest-list.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    },
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "scripts/carry-assets/live-deploy/ceilings.mjs": {
     "roadkeeper/constant-reason": {
       "count": 3
@@ -125,7 +117,7 @@
       "count": 1
     }
   },
-  "src/lib/scope.ts": {
+  "src/lib/arrival.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 2
     }
@@ -249,11 +241,6 @@
     }
   },
   "tests/carry-assets/live-site-over-http.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "tests/dataset-ld.test.ts": {
     "max-lines-per-function": {
       "count": 1
     }
