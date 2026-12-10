@@ -4545,6 +4545,11 @@
   },
   {
    "from": "tests/consolidated-text.test.ts",
+   "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/consolidated-text.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -4776,6 +4781,11 @@
   {
    "from": "tests/escaping.test.ts",
    "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/copy-of-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -6205,6 +6215,11 @@
   },
   {
    "from": "tests/route-page-provenance.test.ts",
+   "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-provenance.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
    "kind": "dependency"
   },
@@ -6286,6 +6301,11 @@
   {
    "from": "tests/route-slot.test.ts",
    "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-slot.test.ts",
+   "to": "tests/copy-of-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -7430,6 +7450,11 @@
   },
   {
    "from": "tests/s32.test.ts",
+   "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s32.test.ts",
    "to": "tests/route-of.ts",
    "kind": "dependency"
   },
@@ -7666,6 +7691,11 @@
   {
    "from": "tests/screen.test.ts",
    "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/screen.test.ts",
+   "to": "tests/copy-of-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -13082,5 +13112,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "ce4602fcd9037279856b2210e71b7ebb53f87399acdac65c4736d95b27f2399f"
 }

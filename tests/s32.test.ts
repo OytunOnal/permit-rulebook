@@ -12,9 +12,9 @@ import {
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { routeOf } from "./route-of.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 
 const ds = dataset as unknown as Dataset;
-const clone = (): Dataset => JSON.parse(JSON.stringify(dataset)) as Dataset;
 const statementOf = (d: Dataset, route: string, id: string): RouteStatement =>
   routeStatements(routeOf(d, route)).find((s) => s.id === id)!;
 
@@ -133,14 +133,14 @@ function expectTransfereeTenureNotChecked(): void {
 /** Checks the statement's field alone decides asked: a struck quote stays asked, a struck field does not. */
 function expectFieldDecidesWhateverTheSentences(): void {
   // The quote struck: still asked, because the field says so.
-  const reworded = clone();
+  const reworded = copyOfDataset();
   const es = statementOf(reworded, "es-researcher", "hosting-agreement-or-contract-with-the-research-body");
   es.source!.quote = "a sentence no criterion quotes";
   const esHtml = cardFor(reworded, { destination: "es", situation: "research", citizenship: "TR" }, "es-researcher");
   expect(blocksOf(esHtml).asked).toHaveLength(1);
   expect(blocksOf(esHtml).notChecked).toBeNull();
   // The field struck: not asked, though the criterion quotes the very sentence — the old key.
-  const unfielded = clone();
+  const unfielded = copyOfDataset();
   const nl = statementOf(unfielded, "nl-blue-card", "employment-contract-valid-for-six-months");
   let verbatim = false;
   forEachCriterion(routeOf(unfielded, "nl-blue-card").criteria, (c) => {

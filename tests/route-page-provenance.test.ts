@@ -12,6 +12,7 @@ import { routeAddresses, routePath } from "../src/lib/slug.js";
 // one: the results card puts the same words round the same sentence.
 import { separatorNote } from "../src/lib/quote.js";
 import { textOf } from "./text-of.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -87,7 +88,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("a changed threshold changes the page — the test only passes when they agree", () => {
-    const moved = JSON.parse(JSON.stringify(dataset)) as Dataset;
+    const moved = copyOfDataset();
     const germany = moved.countries.find((c) => c.code === "DE")!;
     const route = germany.routes.find((r) => r.id === "de-blue-card-general")!;
     const salary = route.criteria.find((c) => c.op === "gte")!;
@@ -236,7 +237,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * this is pinned before something does.
    */
   it("a quotation mark in a name or a URL cannot break out of an attribute", () => {
-    const hostile = JSON.parse(JSON.stringify(dataset)) as Dataset;
+    const hostile = copyOfDataset();
     const country = hostile.countries[0];
     const route = country.routes[0];
     route.name = 'EU Blue Card "general" <b>';

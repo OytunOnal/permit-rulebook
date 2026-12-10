@@ -12,10 +12,11 @@ import { verdictOf, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { copyOfDataset } from "./copy-of-dataset.js";
 
 const ds = dataset as unknown as Dataset;
 
-function lcg(seed: number) {
+function seededRandom(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
@@ -53,7 +54,7 @@ function mastheadOn(step: InterviewStep): Masthead {
 }
 
 /** The step a gesture leads to, where it leads to one. */
-function after(state: InterviewState, gesture: Gesture): InterviewStep {
+function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
   const step = interviewAfter(ds, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
@@ -61,7 +62,7 @@ function after(state: InterviewState, gesture: Gesture): InterviewStep {
 
 /** The page opened onto `answers`, asked in the order they are written. */
 const openOnto = (answers: Profile): InterviewStep =>
-  after(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
+  stepAfter(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
 
 /** A reader of the Netherlands alone, with an offer there: one route open,
  * one within reach, the rest not yet. */
@@ -85,7 +86,7 @@ const routesChecked = (answers: Profile): number =>
 /** The dataset with France and a second country that has no routes: two
  * countries on the screen, and still nothing a step could open. */
 function twoCountriesNothingOpen(): Dataset {
-  const copy = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const copy = copyOfDataset();
   const france = copy.countries.find((c) => c.code === "FR")!;
   const empty = { ...copy.countries.find((c) => c.code === "NL")!, routes: [] };
   copy.countries = [france, empty];
@@ -94,7 +95,7 @@ function twoCountriesNothingOpen(): Dataset {
 
 /** The dataset with one Dutch route only. */
 function oneDutchRoute(): Dataset {
-  const copy = JSON.parse(JSON.stringify(ds)) as Dataset;
+  const copy = copyOfDataset();
   const nl = copy.countries.find((c) => c.code === "NL")!;
   nl.routes = nl.routes.filter((r) => r.id === "nl-orientation-year");
   return copy;
@@ -143,7 +144,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
     // answers and left the claim about them standing. So the walk is what is
     // tested — every gesture the page can make, in any order, including the
     // two B4 was found on: post-reset and post-edit.
-    const rand = lcg(2718);
+    const rand = seededRandom(2718);
     const trails: string[][] = [];
     for (let walk = 0; walk < 300; walk++) {
       let step = openOnto({});
@@ -163,7 +164,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
       const backs: Gesture[] = START_OVER_ON.map((search) => ({ kind: "restarted", search }));
       if (step.state.asked.length > 0) backs.push({ kind: "editedRow", field: step.state.asked[0] });
       for (const back of backs)
-        expect(claimOn(after(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
+        expect(claimOn(stepAfter(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
     }
     for (const search of START_OVER_ON)
       expect(trails.flat(), `precondition: Start over on "${search}" was walked`).toContain(`restarted on "${search}"`);
@@ -172,7 +173,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   it("\"Start over\" starts over regardless of what the caller believes", () => {
     // The reset does not take a count on trust: nothing was answered, so the
     // long promise is what a first-time reader gets, every time.
-    const restarted = after(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
+    const restarted = stepAfter(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
     expect(restarted.screen).toMatchObject({ kind: "question", started: false });
     expect(mastheadOn(restarted).subline).toBe(INTRO_SUBLINE);
   });
@@ -184,10 +185,10 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
       { kind: "back", field: "citizenship" }, { kind: "browserMoved", field: "destination", ontoFirstScreen: true },
     ];
     expect(mastheadOn(threeAnswered).subline, "loaded").toBe(SHORT_SUBLINE);
-    for (const gesture of underWay) expect(mastheadOn(after(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
+    for (const gesture of underWay) expect(mastheadOn(stepAfter(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
     const untouched = openOnto({});
     expect(mastheadOn(untouched).subline, "loaded").toBe(INTRO_SUBLINE);
-    const moved = after(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
+    const moved = stepAfter(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
     expect(mastheadOn(moved).subline, "browserMoved").toBe(INTRO_SUBLINE);
   });
 
@@ -349,37 +350,36 @@ describe("the headline escapes what the dataset says (#25)", () => {
   // dataset's, and a pull request can put a tag in any of them: a <meta>
   // refresh there sends the reader off the site, and the CSP does not stop it.
   const HOSTILE = "<meta http-equiv=refresh content=0;url=https://example.org>";
-  const tagIn = (html: string) => /<(?!\/?b>)/.test(html);
-  const wrecked = (): Dataset => JSON.parse(JSON.stringify(dataset)) as Dataset;
+  const hasTagOtherThanBold = (html: string) => /<(?!\/?b>)/.test(html);
 
   it("a notice's title", () => {
-    const data = wrecked();
+    const data = copyOfDataset();
     noPermitNeededNoticeOf(data).title = HOSTILE;
     const { action } = verdictOn(data, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
-    expect(tagIn(action.masthead.headline)).toBe(false);
+    expect(hasTagOtherThanBold(action.masthead.headline)).toBe(false);
   });
 
   it("the sentence and its emphasis, as the page hands them over", () => {
     // The emphasis prints the nearest gap with its period, which is the
     // dataset's word for the field's amount.
-    const data = wrecked();
+    const data = copyOfDataset();
     data.fields.find((f) => f.id === "salary_eur_month")!.period = HOSTILE as "month";
     const { headline } = verdictOn(data, DUTCH_JOB_OFFER).action.masthead;
     expect(headline).toContain("<b>");
     expect(headline).toContain("&lt;meta");
-    expect(tagIn(headline)).toBe(false);
+    expect(hasTagOtherThanBold(headline)).toBe(false);
   });
 
   it("an unscored verdict built from a country's name and a situation's label", () => {
-    const data = wrecked();
+    const data = copyOfDataset();
     data.countries.find((c) => c.code === "FR")!.name = HOSTILE;
     const option = data.fields.find((f) => f.id === SITUATION_FIELD)!.options!.find((o) => o.value === "research")!;
     option.short = HOSTILE;
     const answers: Profile = { destination: "fr", situation: "research" };
-    const m = verdictOn(data, answers).action.masthead;
+    const masthead = verdictOn(data, answers).action.masthead;
     // Only the s19 written state carries a subline in markup, for its door.
-    expect(m.sublineHtml, "precondition: the s19 written state").toBeDefined();
-    expect(tagIn(m.headline)).toBe(false);
+    expect(masthead.sublineHtml, "precondition: the s19 written state").toBeDefined();
+    expect(hasTagOtherThanBold(masthead.headline)).toBe(false);
   });
 });
