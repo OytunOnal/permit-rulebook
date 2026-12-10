@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
 import { type Profile } from "permit-rulebook-data";
 import { NOTHING_OPEN_HEADLINE } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
@@ -10,10 +9,8 @@ import {
 import { expectNothingLeft } from "./wire.js";
 import { walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { fieldOnScreen, skipReason } from "./browser-walk.js";
+import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./s26-walks.js";
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /**
  * s26 — one reader, one hierarchy.

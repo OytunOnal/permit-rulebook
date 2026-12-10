@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
 import { PHONE, walkSite, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked } from "./browser-walk.js";
+import { dist, skipReason, warnNotWalked } from "./browser-walk.js";
 
 /**
  * The harness's page object (`scripts/browser/browser.mjs`): each wait returns once
@@ -10,8 +9,6 @@ import { skipReason, warnNotWalked } from "./browser-walk.js";
  * before then reads an unfinished page. A broken page fails naming what never
  * came.
  */
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE HARNESS'S WAITS", skipped);

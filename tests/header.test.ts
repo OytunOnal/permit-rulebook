@@ -1,23 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
-import { withSite, skipReason } from "./browser-walk.js";
+import { dist, withSite, skipReason } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import type { Screen } from "../scripts/browser/browser.mjs";
+import { DESK, PHONE, walkSite, type Screen } from "../scripts/browser/browser.mjs";
 
 /**
  * The site's header is one object, drawn by identity.css on every page, and
  * it holds on a machine with none of our fonts.
  */
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
-
-/**
- * The interview painted the shared header a second way: three page-local rules
- * (`header`, `.wordmark`, `.wordmark .seal`) with their own sizes, so the same
- * header was a different object on the two halves of the product (Standards
- * review, 2026-09-08). identity.css owns it; this measures that it does.
- */
-const { DESK, PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 
 const notMeasured = skipReason();
 
@@ -28,8 +17,8 @@ function readHeaderBoxInPage(): string {
   const mark = document.querySelector(".site-head .wordmark")!;
   const seal = document.querySelector(".site-head .seal")!;
   const measureBox = (el: Element) => {
-    const r = el.getBoundingClientRect();
-    return { height: Math.round(r.height), width: Math.round(r.width) };
+    const rect = el.getBoundingClientRect();
+    return { height: Math.round(rect.height), width: Math.round(rect.width) };
   };
   const font = getComputedStyle(mark);
   return JSON.stringify({
@@ -43,8 +32,8 @@ const HEADER_BOX = `(${readHeaderBoxInPage})()`;
 
 /** In the page: the wordmark's left edge and top, from the page's own top-left corner, as JSON. */
 function readMarkPlaceInPage(): string {
-  const r = document.querySelector(".site-head .wordmark")!.getBoundingClientRect();
-  return JSON.stringify({ left: Math.round(r.left + scrollX), top: Math.round(r.top + scrollY) });
+  const rect = document.querySelector(".site-head .wordmark")!.getBoundingClientRect();
+  return JSON.stringify({ left: Math.round(rect.left + scrollX), top: Math.round(rect.top + scrollY) });
 }
 /** The wordmark's left edge and top, read in the page. */
 const MARK_PLACE = `(${readMarkPlaceInPage})()`;
@@ -77,6 +66,11 @@ async function wordmarkPlacesAt(screen: Screen): Promise<{ interview: MarkPlace;
   return returned;
 }
 
+/**
+ * identity.css owns the shared header: no page paints it again with rules of
+ * its own (`header`, `.wordmark`, `.wordmark .seal`), so it is one object on
+ * the interview and on the generated pages. This measures that it is.
+ */
 describe.skipIf(notMeasured !== null)("the header is one object, measured", () => {
   it("the same box, wordmark and seal on the interview and on a route page", async () => {
     const seen = await withSite(async ({ page, url }) => {
@@ -95,10 +89,10 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
     // the type and the rule. The box's width is the column's, and identity.css
     // draws the one column every page sits in, so it is compared too.
     const owned = (box: unknown) => {
-      const b = box as { head: { height: number; width: number }; mark: unknown; seal: unknown;
+      const header = box as { head: { height: number; width: number }; mark: unknown; seal: unknown;
         family: string; size: string; weight: string; rule: string };
-      return JSON.stringify({ height: b.head.height, width: b.head.width, mark: b.mark, seal: b.seal,
-        family: b.family, size: b.size, weight: b.weight, rule: b.rule });
+      return JSON.stringify({ height: header.head.height, width: header.head.width, mark: header.mark,
+        seal: header.seal, family: header.family, size: header.size, weight: header.weight, rule: header.rule });
     };
     const reference = owned(seen.route);
     for (const [name, box] of Object.entries(seen))
@@ -117,16 +111,6 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
   }, 180000);
 });
 
-/**
- * And it has to hold with fonts this machine has never seen.
- *
- * CI runs on ubuntu, where there is no Segoe UI and no Cambria: the fallback
- * stack is wider, the nav row wrapped onto a second line on the narrower
- * generated pages, and the header measured 59 px on the interview against
- * 123 px on a route page (2026-09-08). The design had about 6% of slack, which
- * is not slack. This forces the generic stack — whatever this machine falls
- * back to — and asks for room to spare on the narrowest page the site builds.
- */
 /** Each page's header row, as `row` reads it, at 1100 px with the generic font stack forced. */
 async function headerRowsOnTheFallbackStack(row: string) {
   return await withSite(async ({ page, url }) => {
@@ -161,12 +145,19 @@ function readHeaderRowInPage(): string {
   });
 }
 
+/**
+ * The header has to hold with fonts this machine has never seen. Where Segoe UI
+ * and Cambria are missing (CI's ubuntu has neither) the fallback stack is
+ * wider, and a nav row that wraps makes the header taller on one page than on
+ * another. This forces the generic stack — whatever this machine falls back
+ * to — and asks for room to spare for a wider stack still, on the narrowest
+ * page the site builds.
+ */
 describe.skipIf(notMeasured !== null)("the header holds on a machine with none of our fonts", () => {
   /**
-   * The row's own items. Since s13 the four countries sit INSIDE a closed
-   * disclosure and are not on the row at all — a hidden link's box is at 0,0,
-   * which read as a second row the first time this probe met one — so what is
-   * counted is the disclosure's word and the links beside it.
+   * The row's own items: the countries sit inside a closed disclosure, off the
+   * row, and a hidden link's box is at 0,0, which would read as a second row;
+   * so what is counted is the disclosure's word and the links beside it.
    */
   const ROW = `(${readHeaderRowInPage})()`;
 
