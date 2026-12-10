@@ -33,7 +33,7 @@ import { WRONG_DOOR_LABEL } from "../copy/feedback.js";
 import {
   countryCheckPath, countryPath, routeAddresses, routeJsonPath, routePath, type RouteAddress,
 } from "../slug.js";
-import { audienceSentence, gist } from "../route-lines.js";
+import { gist, whoRoutesAreForSentence } from "../route-lines.js";
 import { authorityRoutePageLinkHtml } from "../quote.js";
 import { noticeSection } from "./blocks/notices.js";
 import { answerBlock } from "./blocks/route-figure.js";
@@ -179,7 +179,7 @@ function mastheadHtml(page: RulePage, read: string): string {
       <h1>${escapeHtml(heading)}</h1>
       <p class="tagline">${escapeHtml(ROUTE_TAGLINE)}</p>
       <p class="lede">${route.summary ? `${escapeHtml(glossed(route.summary, seen))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
-    escapeHtml(audienceSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
+    escapeHtml(whoRoutesAreForSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
       ${authorityRoutePageLinkHtml(route)}
     </div>
     ${rulesRead(read)}
