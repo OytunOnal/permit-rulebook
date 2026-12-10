@@ -40,8 +40,7 @@ function failureOf(promise: Promise<unknown>): Promise<string> {
 
 describe("the harness's waits, in a real browser", () => {
   it("never lets a pipeline skip them", () => {
-    if (skipped) expect(process.env.CI, `CI cannot skip: ${skipped}`).toBeFalsy();
-    else expect(skipped).toBeNull();
+    expect(skipped !== null && process.env.CI, `CI cannot skip: ${skipped}`).toBeFalsy();
   });
 });
 
