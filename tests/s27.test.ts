@@ -5,7 +5,7 @@ import { NOT_FOUND_START, NOT_FOUND_START_NOTE } from "../src/lib/copy/not-found
 import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { declarationHtml } from "../src/lib/question.js";
+import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";

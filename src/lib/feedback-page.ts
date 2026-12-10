@@ -107,7 +107,7 @@ const out = (href: string, label: string): string =>
 export function feedbackPage(dataset: Dataset, state: WatchState = watchState): FeedbackPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
-  const desc = FEEDBACK_META_DESCRIPTION;
+  const metaDescription = FEEDBACK_META_DESCRIPTION;
   const content = `<div class="masthead-with-stamps">
     <div>
       <p class="label">${escapeHtml(FEEDBACK_EYEBROW)}</p>
@@ -134,8 +134,8 @@ export function feedbackPage(dataset: Dataset, state: WatchState = watchState): 
   </main>`;
 
   const html = framedPageHtml(dataset, {
-    title, meta: { description: desc, path: FEEDBACK_PATH, kind: "website" }, css: FEEDBACK_PAGE_RULES,
+    title, meta: { description: metaDescription, path: FEEDBACK_PATH, kind: "website" }, css: FEEDBACK_PAGE_RULES,
     place: { here: FEEDBACK_PATH }, facts, content, scripts: [COPY_SCRIPT],
   });
-  return { path: FEEDBACK_PATH, title, description: desc, html };
+  return { path: FEEDBACK_PATH, title, description: metaDescription, html };
 }

@@ -15,16 +15,16 @@ import { tapInline } from "../../tap.js";
  * never whichever source it leads with: a reader with an Algerian passport
  * needs their own fiche, not the Conseil d'État (s8).
  */
-export function noticeSection(n: Notice, seen: Glossary): string {
-  const nextUrl = n.learn ? n.learn.url : n.source.source_url;
+export function noticeSection(notice: Notice, seen: Glossary): string {
+  const nextUrl = notice.learn ? notice.learn.url : notice.source.source_url;
   // The link's words are drawn where they are read, after the notice's own:
   // the page explains a token on its first use.
-  const nextLabel = (): string => (n.learn ? glossedLearnLinkText(n.learn, seen) : linkLabelOf(nextUrl));
+  const nextLabel = (): string => (notice.learn ? glossedLearnLinkText(notice.learn, seen) : linkLabelOf(nextUrl));
   return `
-  <section class="notice-block ${escapeAttribute(n.kind)}" aria-labelledby="notice-${escapeAttribute(n.id)}">
-    <h2 id="notice-${escapeAttribute(n.id)}">${escapeHtml(glossed(n.title, seen))}</h2>
-    <p class="plain">${escapeHtml(glossed(n.body, seen))}</p>${
-    noticeSources(n).map((value) => `
+  <section class="notice-block ${escapeAttribute(notice.kind)}" aria-labelledby="notice-${escapeAttribute(notice.id)}">
+    <h2 id="notice-${escapeAttribute(notice.id)}">${escapeHtml(glossed(notice.title, seen))}</h2>
+    <p class="plain">${escapeHtml(glossed(notice.body, seen))}</p>${
+    noticeSources(notice).map((value) => `
       ${quoteLineHtml(value, {}, seen)}`).join("")}
     <p class="notice-next"><a ${tapInline()} href="${escapeAttribute(nextUrl)}" target="_blank" rel="noopener">${
     escapeHtml(nextLabel())} &#8599;</a></p>

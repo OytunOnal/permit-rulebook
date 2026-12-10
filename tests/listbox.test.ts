@@ -3,7 +3,7 @@ import { fieldOptions, matchOptions, remainingQuestions, type Dataset } from "pe
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
-import { questionCardHtml } from "../src/lib/question.js";
+import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const countries = fieldOptions(dataset, "citizenship");
