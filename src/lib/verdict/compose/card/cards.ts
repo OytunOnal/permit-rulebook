@@ -7,6 +7,7 @@ import type { CardScreen } from "./blocks/card-screen.js";
 import { pathLinesHtml, pathsNotTakenOf } from "./blocks/path-line.js";
 import { provenanceHtml } from "./blocks/provenance.js";
 import { railHtml } from "./blocks/rail.js";
+import { failDetailHtml, whyHtml } from "./blocks/reason-lines.js";
 import {
   carveOutHtml, caveatHtml, precondHtml, readingHtml, routeAsStated, scopedHtml,
 } from "./blocks/route-statements.js";
@@ -22,7 +23,7 @@ import { countryOf } from "../../../countries.js";
 // block takes the screen's memory; one drawn alone is a screen of its own.
 import { type Glossary, glossSection, glossed } from "../../../gloss.js";
 import { authorityRoutePageLinkHtml, glossedLearnLinkText, quoteLineHtml } from "../../../quote.js";
-import { esc, escAttr, failDetailHtml, whyHtml } from "../../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../../escape-html.js";
 import { url } from "../../../site.js";
 import { routePath } from "../../../slug.js";
 import type {
@@ -38,8 +39,8 @@ export type { CardScreen } from "./blocks/card-screen.js";
  * required, what the source qualifies, which threshold the person was measured
  * against, and the quotes behind all of it.
  *
- * They live here for the reason `reason.ts` does: what the page renders has to
- * be readable by a test. The orientation year modelled "you have no job offer
+ * They live here for the reason the reason lines do (`blocks/reason-lines.ts`):
+ * what the page renders has to be readable by a test. The orientation year modelled "you have no job offer
  * yet" as a rule and failed people the Dutch immigration service does not fail
  * (2026-09-07); the rail labelled a route met through the €3,122 path with
  * €4,357 and drew the reader's own band below that line, so one card carried a
@@ -66,11 +67,11 @@ const routeName = (screen: VerdictScreen, r: RouteResult): string => glossSectio
  * was reading a moment ago (isolated v1-gate critique, 2026-09-08, B2).
  */
 const cameFromMark = (screen: VerdictScreen, r: RouteResult): string =>
-  r.route.id === screen.cameFrom ? ` data-came-from="${escAttr(r.route.id)}"` : "";
+  r.route.id === screen.cameFrom ? ` data-came-from="${escapeAttribute(r.route.id)}"` : "";
 
 /** The line inside the marked card, in the reader's own trail of thought. */
 const cameFromNote = (screen: VerdictScreen, r: RouteResult): string =>
-  r.route.id === screen.cameFrom ? `<p class="from-here">${esc(CAME_FROM_LINE)}</p>` : "";
+  r.route.id === screen.cameFrom ? `<p class="from-here">${escapeHtml(CAME_FROM_LINE)}</p>` : "";
 
 /**
  * What the interview asks of this route, in the plain words the route page
@@ -101,14 +102,14 @@ function gapNoteHtml(screen: VerdictScreen, routeStanding: RouteStanding): strin
   if (!money) return "";
   const field = shortLabelOf(screen.ds, money.field).toLowerCase();
   const { lead, rest } = shortfallNote(printedShortfallOf(screen.ds, money), field);
-  const hint = money.field === "salary_eur_year" ? ` ${esc(LOWER_THRESHOLD_HINT)}` : "";
-  return `<div class="gapnote"><b>${esc(lead)}</b> ${esc(rest)}${hint}</div>`;
+  const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
+  return `<div class="gapnote"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
 
 /** The same, for a route within reach on points. */
 function pointsNoteHtml(r: RouteResult): string {
   if (r.status !== "near" || !r.gap_points) return "";
-  return `<div class="gapnote"><b>${esc(shortByPoints(r.gap_points))}</b> ${esc(POINTS_TABLE_HINT)}</div>`;
+  return `<div class="gapnote"><b>${escapeHtml(shortByPoints(r.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
 }
 
 /** Each figure gap printed, in the order given. */
@@ -153,7 +154,7 @@ function leadLineHtml(screen: VerdictScreen, { result: r, routeStanding }: Resul
   const { ds, answers } = screen;
   const shortOnMeasuredMoneyAlone = r.gap_points === undefined && routeStanding.measuredOn !== null;
   if (r.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(ds, r, answers);
-  return esc(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
+  return escapeHtml(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
 }
 
 /**
@@ -170,10 +171,10 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
   const notTaken = pathsNotTakenOf(r);
   return `
         <article class="route"${cameFromMark(screen, r)}>
-          <div class="top">${look.chip === "country" ? `<span class="country">${esc(countryOf(ds, r.country).name)}</span>` : ""}
-            <span class="st ${badge.cls}">${esc(badge.words)}</span>
+          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(ds, r.country).name)}</span>` : ""}
+            <span class="st ${badge.cls}">${escapeHtml(badge.words)}</span>
           </div>
-          <h3>${esc(routeName(screen, r))}</h3>
+          <h3>${escapeHtml(routeName(screen, r))}</h3>
           ${pathLinesHtml(screen, r, badge.frame)}
           ${cameFromNote(screen, r)}
           <p class="why">${leadLineHtml(screen, route)}</p>
@@ -200,7 +201,7 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
 function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): string {
   if (!routeStanding.liveUnknowns.length) return "";
   const gaps = printedFigureGapsOf(screen, routeStanding.figureGaps);
-  return gaps.length ? `${esc(gaps.map(figureGapSentence).join(" "))} ` : "";
+  return gaps.length ? `${escapeHtml(gaps.map(figureGapSentence).join(" "))} ` : "";
 }
 
 /**
@@ -215,10 +216,10 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
   const short = `${gapFirstHtml(screen, routeStanding)}${whyHtml(ds, r, answers).split(". ")[0].replace(/\.$/, "")}`;
   return `
         <details class="route-hold"${cameFromMark(screen, r)}${routeStanding.rowOpens ? " open" : ""}>
-          <summary><span class="country">${esc(r.country)}</span><span class="hold-name">${esc(routeName(screen, r))}</span><span class="hold-why">${short}</span></summary>
+          <summary><span class="country">${escapeHtml(r.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, r))}</span><span class="hold-why">${short}</span></summary>
           <div class="hold-body">
             ${cameFromNote(screen, r)}
-            ${r.route.summary ? `<p class="why">${esc(glossed(r.route.summary, glossary))}</p>` : ""}
+            ${r.route.summary ? `<p class="why">${escapeHtml(glossed(r.route.summary, glossary))}</p>` : ""}
             ${scopeFor(screen, r)}
             ${authorityRoutePageLinkHtml(r.route)}
             ${precondHtml(screen, r.route)}
@@ -252,9 +253,9 @@ function findRouteWithStepTaken(place: StepPlace, r: RouteResult): RouteWithStep
  * only on the figures it would still miss by, each as a bound (ruling 9 on
  * #187). */
 function unlockedRouteHtml(screen: VerdictScreen, r: RouteResult, withStepTaken: RouteWithStepTaken): string {
-  if (withStepTaken.kind === "met") return `<li>${esc(routeName(screen, r))} — <b>${esc(WOULD_BE_MET)}</b></li>`;
+  if (withStepTaken.kind === "met") return `<li>${escapeHtml(routeName(screen, r))} — <b>${escapeHtml(WOULD_BE_MET)}</b></li>`;
   const gaps = printedFigureGapsOf(screen, withStepTaken.figureGaps);
-  return `<li>${esc(routeName(screen, r))} — <i>${esc(wouldThenBeShortOnly(gaps))}</i></li>`;
+  return `<li>${escapeHtml(routeName(screen, r))} — <i>${escapeHtml(wouldThenBeShortOnly(gaps))}</i></li>`;
 }
 
 /** A step's title, as its card, the steps group and the headline's Nearest
@@ -273,8 +274,8 @@ export function stepCardHtml(screen: VerdictScreen, placed: StepWithPlace, route
   const means = unlockMeansOf(screen.ds, step.unlock, screen.answers);
   return `
         <article class="unlock">
-          <h3>${withStepHtml(esc(composeStepTitle(screen, placed)))}</h3>
-          ${means ? `<p class="unlock-means">${esc(means)}</p>` : ""}
+          <h3>${withStepHtml(escapeHtml(composeStepTitle(screen, placed)))}</h3>
+          ${means ? `<p class="unlock-means">${escapeHtml(means)}</p>` : ""}
           <ul>${routes.map((r) => unlockedRouteHtml(screen, r, findRouteWithStepTaken(place, r))).join("")}
           </ul>
         </article>`;
@@ -298,12 +299,12 @@ export function closedRowHtml(r: RouteResult, seen: Glossary = new Set()): strin
   if (!closures.length) return "";
   return `
         <article class="closed">
-          <h3><span class="country">${esc(r.country)}</span> ${esc(r.route.name)}</h3>
+          <h3><span class="country">${escapeHtml(r.country)}</span> ${escapeHtml(r.route.name)}</h3>
           ${authorityRoutePageLinkHtml(r.route)}
           ${closures.map((cr) => {
     const c = cr.criterion;
     if (c.op !== "not-in") return "";
-    return `<p class="why">${esc(glossed(c.text, seen))}</p>${quoteLineHtml(c.source, { trimLong: true }, seen)}`;
+    return `<p class="why">${escapeHtml(glossed(c.text, seen))}</p>${quoteLineHtml(c.source, { trimLong: true }, seen)}`;
   }).join("")}
         </article>`;
 }
@@ -322,15 +323,15 @@ export function closedRowHtml(r: RouteResult, seen: Glossary = new Set()): strin
  * links its leading source (#401, ruling 4).
  */
 export function noticeHtml(n: Notice, seen: Glossary = new Set()): string {
-  const title = esc(glossed(n.title, seen));
-  const body = esc(glossed(n.body, seen));
+  const title = escapeHtml(glossed(n.title, seen));
+  const body = escapeHtml(glossed(n.body, seen));
   const sources = noticeSources(n).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
   const next = n.learn
-    ? `<a class="next" href="${escAttr(n.learn.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(n.learn, seen))}</a>`
+    ? `<a class="next" href="${escapeAttribute(n.learn.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(n.learn, seen))}</a>`
     : "";
   return `
-        <article class="notice ${escAttr(n.kind)}">
+        <article class="notice ${escapeAttribute(n.kind)}">
           <h3>${title}</h3>
           <p class="why">${body}</p>
           <div class="foot">
@@ -354,12 +355,12 @@ function pointsLineHtml(ds: Dataset, r: RouteResult): string {
   const p = r.points;
   if (!p) return "";
   const items = p.items.length
-    ? " · " + p.items.map((i) => `${esc(shortLabelOf(ds, i.field))} +${i.points}`).join(" · ")
+    ? " · " + p.items.map((i) => `${escapeHtml(shortLabelOf(ds, i.field))} +${i.points}`).join(" · ")
     : "";
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
   return `<div class="ptsline ${p.scored >= p.required ? "met" : "short"}"><b>${
-    esc(pointsOfNeeded(p.scored, p.required))}</b>${items}</div>`;
+    escapeHtml(pointsOfNeeded(p.scored, p.required))}</b>${items}</div>`;
 }
 
 /**
@@ -387,8 +388,8 @@ function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string 
     .map((f) => learnLinkOf(ds, f))
     .filter((l): l is { label: string; url: string } => !!l);
   if (!links.length) return "";
-  return `<div class="learn">${esc(FIND_OUT_YOURSELF)} ${links
-    .map((l) => `<a href="${escAttr(l.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(l, seen))}</a>`)
+  return `<div class="learn">${escapeHtml(FIND_OUT_YOURSELF)} ${links
+    .map((l) => `<a href="${escapeAttribute(l.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(l, seen))}</a>`)
     .join(" · ")}</div>`;
 }
