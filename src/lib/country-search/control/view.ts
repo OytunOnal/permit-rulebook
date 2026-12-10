@@ -37,8 +37,8 @@ export interface SearchView {
 function classHint({ dataset, field }: ClassedField, option: FieldOption): string {
   const extra = notices(dataset, { [field]: option.value }).find((n) => n.kind === "extra-rights");
   if (extra) return NOTE_APPLIES_HINT;
-  const cls = option.implies?.[0];
-  return cls ? (countryClasses[cls]?.label ?? cls) : "";
+  const className = option.implies?.[0];
+  return className ? (countryClasses[className]?.label ?? className) : "";
 }
 
 /** The options searched, and what their rows mark. */

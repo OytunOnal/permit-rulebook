@@ -203,15 +203,15 @@ export function countryPage(dataset: Dataset, address: CountryAddress, state: Wa
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = countryFactsOf(facts, country);
   const title = countryPageTitle(phraseOf(country.code));
-  const desc = description(country, countryFacts.counts.total);
+  const metaDescription = description(country, countryFacts.counts.total);
   const content = `${countryMastheadHtml(country, countryFacts)}
 
   ${countryMainHtml(dataset, facts, country)}`;
   const html = framedPageHtml(dataset, {
-    title, meta: { description: desc, path, kind: "website" }, css: COUNTRY_PAGE_RULES, facts, content,
+    title, meta: { description: metaDescription, path, kind: "website" }, css: COUNTRY_PAGE_RULES, facts, content,
     place: { countryPath: path, current: "page", checkPath: countryCheckPath(country) },
   });
-  return { path, title, description: desc, html };
+  return { path, title, description: metaDescription, html };
 }
 
 /** Every country page this dataset produces. */

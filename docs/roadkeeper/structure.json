@@ -2397,6 +2397,11 @@
   },
   {
    "from": "src/lib/question.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/question.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
@@ -12238,6 +12243,11 @@
     "exported": false
    },
    {
+    "name": "learnLineHtml",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "questionCardHtml",
     "kind": "fn",
     "exported": true
@@ -13074,5 +13084,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "29220a873ec2848c35044fdf5d06f4f936e0ac56245a29c1b8481137f8110363"
+ "digest": "1f51d0021cf9570f8237f351df5bed7a26be0d6100d4083e35f5513764eae407"
 }

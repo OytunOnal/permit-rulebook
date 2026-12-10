@@ -10,6 +10,7 @@ import {
   resumedLine, setAsideLead, setAsideLineHtml,
 } from "./copy/interview.js";
 import { countryOf } from "./countries.js";
+import { COVERS } from "./first-paint.js";
 import { type Glossary, glossSection, glossed } from "./gloss.js";
 import { esc, escAttr, sentenceWithLinkHtml } from "./reason.js";
 import { glossedLearnLinkText } from "./quote.js";
@@ -172,31 +173,35 @@ function exitsHtml({ dataset, exits }: QuestionScreen): string {
           ${keepTo === null ? "" : `<button class="back" id="${escAttr(EXIT_IDS.keep)}">${esc(keepLine)}</button>`}`;
 }
 
+/**
+ * The learn line: where the answer is a thing a person can look up, the way to
+ * look it up belongs at the question, not three screens later on a result card
+ * that already assumed an answer (isolated v1-gate critique, 2026-09-08, F13).
+ * It is the dataset's own link — the same one the card and the route page
+ * show — and its label is glossed like the rest of the card's words (#151,
+ * ruling 8), followed by what the page is where it is not the authority's
+ * (#158). Any route it names is said in full (#159). Nothing where the field
+ * has no link.
+ */
+function learnLineHtml(dataset: Dataset, field: string, glossary: Glossary): string {
+  const learn = learnLinkOf(dataset, field);
+  return learn
+    ? `<p class="qlearn">${esc(NOT_SURE)} <a href="${escAttr(learn.url)}" target="_blank" rel="noopener">${
+      esc(glossedLearnLinkText(learn, glossary))}</a></p>`
+    : "";
+}
+
 export function questionCardHtml(screen: QuestionScreen): string {
-  const { dataset, question: q } = screen;
+  const { dataset, question } = screen;
   // One card, one memory: the label, the asked-for line, the help and every
   // answer's words spend from it in the order they are drawn.
   const glossary: Glossary = screen.glossary ?? new Set();
   return `
         <section class="qcard">
           ${linesAboveQuestionHtml(screen)}
-          <h2 class="qlabel">${esc(glossed(q.label, glossary))}</h2>
+          <h2 class="qlabel">${esc(glossed(question.label, glossary))}</h2>
           ${askedForLineHtml({ ...screen, glossary })}
-          ${(() => {
-            // Where the answer is a thing a person can look up, the way to look
-            // it up belongs at the question, not three screens later on a
-            // result card that already assumed an answer (isolated v1-gate
-            // critique, 2026-09-08, F13). It is the dataset's own link — the
-            // same one the card and the route page show — and its label is
-            // glossed like the rest of the card's words (#151, ruling 8),
-            // followed by what the page is where it is not the authority's
-            // (#158). Any route it names is said in full (#159).
-            const learn = learnLinkOf(dataset, q.field);
-            return learn
-              ? `<p class="qlearn">${esc(NOT_SURE)} <a href="${escAttr(learn.url)}" target="_blank" rel="noopener">${
-                esc(glossedLearnLinkText(learn, glossary))}</a></p>`
-              : "";
-          })()}
+          ${learnLineHtml(dataset, question.field, glossary)}
           ${optionsHtml({ ...screen, glossary })}
           ${exitsHtml(screen)}
           <noscript><p class="nojs">${esc(NO_SCRIPT_LINE)}</p></noscript>
@@ -205,17 +210,19 @@ export function questionCardHtml(screen: QuestionScreen): string {
 
 /** The answers: a search over a long list, or a button each. */
 function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
-  const { dataset, question: q, answers, glossary } = screen;
-  if (isLongList(q)) return countrySearchHtml(q, q.options.find((o) => o.value === answers[q.field]));
+  const { dataset, question, answers, glossary } = screen;
+  if (isLongList(question)) {
+    return countrySearchHtml(question, question.options.find((option) => option.value === answers[question.field]));
+  }
   return `<div class="opts">
-            ${q.options.map((o) => {
-              const chosen = answers[q.field] === o.value;
+            ${question.options.map((option) => {
+              const chosen = answers[question.field] === option.value;
               // A reader whose employer was moving them to a branch abroad read
               // "a job offer there" as their situation and took a route as open
               // that is not (human walk, 2026-09-08). Where an answer says what
               // it means, it says it here — under the answer, not in a hint at
               // the foot of the question nobody reads before choosing.
-              const means = optionMeans(o, dataset, answers);
+              const means = optionMeans(option, dataset, answers);
               // A situation no scored route in the declared country takes
               // says so under the answer, before it is picked: the reader who
               // took it read "Nothing open" for a route that was merely absent
@@ -226,12 +233,12 @@ function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
               // page, and a link inside a button is not one. The button is
               // described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it (re-score polish).
-              const mark = markUnder(dataset, { field: q.field, value: o.value }, answers);
-              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escAttr(o.value)}"${
-                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escAttr(o.value)}"` : ""}><span class="opt-label">${esc(o.label)}${
+              const mark = markUnder(dataset, { field: question.field, value: option.value }, answers);
+              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escAttr(option.value)}"${
+                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escAttr(option.value)}"` : ""}><span class="opt-label">${esc(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
                 means ? `<small class="opt-means">${esc(glossed(means, glossary))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escAttr(o.value)}" data-for="${escAttr(o.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
+                mark ? `<small class="opt-mark" id="mark-${escAttr(option.value)}" data-for="${escAttr(option.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
@@ -275,11 +282,11 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
   const { answers, asked, currentField } = progress;
   const fields = currentField && !asked.includes(currentField) ? [...asked, currentField] : asked;
   const offered = new Map(deriveQuestions(dataset).map((q) => [q.field, q.options]));
-  return fields.map((f) => {
-    const opt = offered.get(f)?.find((o) => o.value === answers[f]);
-    return opt
-      ? `<div class="done" data-field="${escAttr(f)}" role="button" tabindex="0" title="${escAttr(CHANGE_THIS_ANSWER)}"><dt>${esc(shortLabelOf(dataset, f))}</dt><dd>${esc(opt.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
-      : `<div><dt>${esc(shortLabelOf(dataset, f))}</dt><dd class="pending">—</dd></div>`;
+  return fields.map((field) => {
+    const option = offered.get(field)?.find((o) => o.value === answers[field]);
+    return option
+      ? `<div class="done" data-field="${escAttr(field)}" role="button" tabindex="0" title="${escAttr(CHANGE_THIS_ANSWER)}"><dt>${esc(shortLabelOf(dataset, field))}</dt><dd>${esc(option.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
+      : `<div><dt>${esc(shortLabelOf(dataset, field))}</dt><dd class="pending">—</dd></div>`;
   }).join("");
 }
 
@@ -292,7 +299,7 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
  */
 export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): string {
   if (!setAside.length) return "";
-  const names = setAside.map((f) => `<b data-set-aside="${escAttr(f)}">${esc(shortLabelOf(dataset, f))}</b>`);
+  const names = setAside.map((field) => `<b data-set-aside="${escAttr(field)}">${esc(shortLabelOf(dataset, field))}</b>`);
   return `<span class="set-aside">${setAsideLineHtml(esc(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
 }
 
@@ -312,8 +319,8 @@ export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): str
  * question one and the line that says why they cannot answer it.
  */
 export const renderStandInsOverQuestionOne = (): string =>
-  `<p class="stand-in stand-in-record">${esc(RETURNING_LINE)}</p>`
-  + `<p class="stand-in stand-in-link">${esc(LINK_ARRIVAL_LINE)}</p>`;
+  `<p class="stand-in ${escAttr(COVERS.record.uncovers.standIn)}">${esc(RETURNING_LINE)}</p>`
+  + `<p class="stand-in ${escAttr(COVERS.link.uncovers.standIn)}">${esc(LINK_ARRIVAL_LINE)}</p>`;
 
 /**
  * The same sentence for the reader owed a verdict, in the masthead rather
@@ -329,4 +336,4 @@ export const renderStandInsOverQuestionOne = (): string =>
  * sentence cannot drift from itself.
  */
 export const holdLineHtml = (): string =>
-  `<p class="stand-in stand-in-verdict">${esc(RETURNING_LINE)}</p>`;
+  `<p class="stand-in ${escAttr(COVERS.verdict.uncovers.standIn)}">${esc(RETURNING_LINE)}</p>`;

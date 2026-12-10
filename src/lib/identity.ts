@@ -39,17 +39,17 @@ export function seal(): string {
  * 2026-09-08) — which is what the interview's question screens already did, and
  * is now the rule for the country pages and the 404 as well.
  */
-export function stamps(label: string, date: string, o: { live?: boolean } = {}): string {
-  const mark = `<span class="mark"${o.live ? "" : ' role="img"'} title="${escAttr(PRODUCT_NAME)}"${
-    o.live ? "" : ` aria-label="${escAttr(PRODUCT_NAME)}"`}>${SEAL_LETTERS}</span>`;
+export function stamps(label: string, date: string, options: { live?: boolean } = {}): string {
+  const mark = `<span class="mark"${options.live ? "" : ' role="img"'} title="${escAttr(PRODUCT_NAME)}"${
+    options.live ? "" : ` aria-label="${escAttr(PRODUCT_NAME)}"`}>${SEAL_LETTERS}</span>`;
   // The interview repaints its pair in place: the words and the date change
   // state as the reader moves, so that one carries the ids the interview
   // writes into, and the box itself must not move between them.
-  const inside = o.live
+  const inside = options.live
     ? `<time id="${escAttr(STAMP_IDS.time)}" datetime="${escAttr(date)}"><span id="${escAttr(STAMP_IDS.label)}">${
       esc(label)}</span><br><span id="${escAttr(STAMP_IDS.date)}">${esc(date)}</span></time>`
     : `<time datetime="${escAttr(date)}">${esc(label)}<br>${esc(date)}</time>`;
-  return `<div class="stamps"${o.live ? ` aria-hidden="true" id="${escAttr(STAMP_IDS.pair)}"` : ""}>${
+  return `<div class="stamps"${options.live ? ` aria-hidden="true" id="${escAttr(STAMP_IDS.pair)}"` : ""}>${
     mark}<div class="stamp">${inside}</div></div>`;
 }
 
