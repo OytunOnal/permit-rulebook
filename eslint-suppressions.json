@@ -4,11 +4,6 @@
       "count": 3
     }
   },
-  "scripts/check-base.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "src/lib/copy/country-page.ts": {
     "roadkeeper/constant-reason": {
       "count": 4

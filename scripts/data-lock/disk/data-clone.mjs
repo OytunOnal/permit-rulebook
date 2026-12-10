@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { runGit } from "../../run-git.mjs";
-import { siteRoot } from "./site-root.mjs";
+import { SITE_ROOT } from "../../site-paths.mjs";
 
 /**
  * The site's main checkout: the parent of the git directory every copy of the
@@ -46,7 +46,7 @@ export function dataDependencyPathOf(siteDir) {
  * site's main checkout, the same folder from every worktree of it — never
  * typed twice.
  */
-export function dataClonePath(siteDir = siteRoot) {
+export function dataClonePath(siteDir = SITE_ROOT) {
   return resolve(mainCheckoutOf(siteDir), dataDependencyPathOf(siteDir));
 }
 

@@ -14,14 +14,12 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { walkSite } from "./browser/browser.mjs";
 import { InterviewPage } from "./interview-page/interview-page.mjs";
-
-const root = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
+import { BUILD_DIRECTORY, SITE_ROOT } from "./site-paths.mjs";
 
 /** Today's record in `docs/media/`, dated in its name. */
-const todaysPath = () => join(root, "docs", "media", `results-${new Date().toISOString().slice(0, 10)}.png`);
+const todaysPath = () => join(SITE_ROOT,"docs", "media", `results-${new Date().toISOString().slice(0, 10)}.png`);
 
 /**
  * A German profile with an open route, a threshold that decided it, and a step
@@ -49,7 +47,7 @@ const README_SCREEN = { viewport: { width: 1100, height: 1400 }, mobile: false }
  * a broken page never reaches the picture.
  */
 async function screenshotResultsInChrome() {
-  const walk = { site: { folder: join(root, "dist") }, screen: README_SCREEN };
+  const walk = { site: { folder: BUILD_DIRECTORY }, screen: README_SCREEN };
   const { returned } = await walkSite(walk, async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);

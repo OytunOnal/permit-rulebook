@@ -26,16 +26,13 @@
  * entry, `../smoke.mjs`, offers both, and `scripts/main-smoke.mjs` runs them.
  */
 import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { PHONE, walkSite } from "../../browser/browser.mjs";
 import { startDev } from "./dev-server.mjs";
 import { InterviewPage } from "../../interview-page/interview-page.mjs";
 import { readInPage } from "../../read-in-page.mjs";
 import { siteBase } from "../../site-base.mjs";
+import { BUILD_DIRECTORY } from "../../site-paths.mjs";
 import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./smoke-reasons.mjs";
-
-const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
 // A stamp's date as the pages write it, the whole string: year, month and day, ISO 8601.
 const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
@@ -293,7 +290,7 @@ export const DEFAULT_SURFACES = process.env.CI ? ["dist"] : ["dev", "dist"];
  *
  * @param {FrameWords} frameWords
  */
-export async function smokeAgainst(frameWords, { buildDirectory = dist, surfaces = DEFAULT_SURFACES } = {}) {
+export async function smokeAgainst(frameWords, { buildDirectory = BUILD_DIRECTORY, surfaces = DEFAULT_SURFACES } = {}) {
   const results = [];
   if (surfaces.includes("dev")) {
     const dev = await startDev();

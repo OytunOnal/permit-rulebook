@@ -23,13 +23,18 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { childEnv } from "./child-env.mjs";
 import { listFilesUnder } from "./list-files-under.mjs";
+import { ASTRO_BIN, SITE_ROOT } from "./site-paths.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+// The subpath the site is built under: any path but the root, so a link that escapes it shows.
 const BASE = "/sub";
+// The address the build is told it lives at, a host of no one's under BASE, as GitHub Pages serves a project repository.
 const SITE = `https://example.org${BASE}/`;
+// The fewest pages a whole build holds: it emits 38 today, so a few pages retired pass and a build cut short fails.
+const MIN_PAGES = 25;
+// The fewest JSON endpoints a whole build holds: it emits 32 today, so a few endpoints retired pass and a build cut short fails.
+const MIN_ENDPOINTS = 23;
 
 const nameOf = (dist, file) => relative(dist, file).split(sep).join("/");
 /** Reads `file` and returns each match of `pattern` in it that `isProblem` flags, said as a problem. */
@@ -40,8 +45,8 @@ const readProblemsIn = (dist, file, { pattern, isProblem, problemOf }) =>
 
 /** Builds the site into `dist` under SITE, its environment set as a shell's would be. */
 function buildUnderBase(dist) {
-  execFileSync(process.execPath, [join(root, "node_modules", "astro", "bin", "astro.mjs"), "build", "--outDir", dist], {
-    cwd: root,
+  execFileSync(process.execPath, [ASTRO_BIN, "build", "--outDir", dist], {
+    cwd: SITE_ROOT,
     env: childEnv({ SITE_URL: SITE, ASTRO_TELEMETRY_DISABLED: "1" }),
     stdio: "pipe",
   });
@@ -50,8 +55,8 @@ function buildUnderBase(dist) {
 /** A build too small to be the site: fewer pages or endpoints than it emits. */
 function tooFewProblems(html, json) {
   const problems = [];
-  if (html.length < 25) problems.push(`only ${html.length} pages built`);
-  if (json.length < 23) problems.push(`only ${json.length} JSON endpoints built`);
+  if (html.length < MIN_PAGES) problems.push(`only ${html.length} pages built`);
+  if (json.length < MIN_ENDPOINTS) problems.push(`only ${json.length} JSON endpoints built`);
   return problems;
 }
 
@@ -120,8 +125,8 @@ export function checkBase() {
   // Inside the project, not the OS temp folder: the build moves files from the
   // project into its output with a rename, which cannot cross filesystems, and
   // on GitHub's Ubuntu 26.04 image the temp folder is one of its own (#24).
-  mkdirSync(join(root, ".run"), { recursive: true });
-  const dist = mkdtempSync(join(root, ".run", "base-"));
+  mkdirSync(join(SITE_ROOT, ".run"), { recursive: true });
+  const dist = mkdtempSync(join(SITE_ROOT, ".run", "base-"));
   try {
     buildUnderBase(dist);
     return scanBuild(dist);
