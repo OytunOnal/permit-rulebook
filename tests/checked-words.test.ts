@@ -74,7 +74,7 @@ const scopedLinesOf = (html: string): string[] =>
 /** A screen without its results cards' scope lines. */
 const withoutScopedLines = (html: string): string => html.replace(/<div class="scoped">[^<]*</g, "<");
 
-const asked = routes.filter(isScored).length;
+const scoredRouteCount = routes.filter(isScored).length;
 
 describe("the walk's own precondition", () => {
   it("finds an avoid-list word wherever a reader can read it, and nowhere a reader cannot", () => {
@@ -91,8 +91,8 @@ describe("the social card counts routes as the checker does", () => {
   });
 
   it("says how many routes there are and how many the checker asks about, from the dataset", () => {
-    expect(facts.routesLine).toBe(routesCheckerAsksAbout(routes.length, asked));
-    expect(socialCardHtml(facts, "")).toContain(routesCheckerAsksAbout(routes.length, asked));
+    expect(facts.routesLine).toBe(routesCheckerAsksAbout(routes.length, scoredRouteCount));
+    expect(socialCardHtml(facts, "")).toContain(routesCheckerAsksAbout(routes.length, scoredRouteCount));
   });
 
   it("carries no word on the avoid-list", () => {
@@ -148,7 +148,7 @@ describe("every page its builder draws", () => {
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
     const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
-    expect(text).toContain(promise({ total: routes.length, scored: asked }).toLowerCase());
+    expect(text).toContain(promise({ total: routes.length, scored: scoredRouteCount }).toLowerCase());
   });
 });
 
