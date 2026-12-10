@@ -1,6 +1,6 @@
 // @level presentation
 import type { FieldOption } from "permit-rulebook-data";
-import { onKey, stateFor, type ListboxKey, type ListboxState } from "./listbox.js";
+import { LISTBOX_KEYS, onKey, stateFor, type ListboxKey, type ListboxState } from "./listbox.js";
 import { viewOf, type RowMarks, type SearchView } from "./view.js";
 
 /** A key as the search reads it: an IME's composing Enter is the IME's. */
@@ -21,8 +21,6 @@ export interface CountrySearch {
   pressKey(event: SearchKey): KeyOutcome;
   clickRow(value: string): void;
 }
-
-const LISTBOX_KEYS: readonly ListboxKey[] = ["ArrowDown", "ArrowUp", "Home", "End", "Enter", "Escape"];
 
 /** The list's key this event is, or null when it is the box's. Home and End
  * inside a text box move the caret; they are the list's only once a row is

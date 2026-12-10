@@ -1,7 +1,8 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { countryFactsOf, reckonDatasetFacts, routeFactsOf } from "./dataset-facts/reckon-dataset-facts.js";
-import { DATA_PATH, FEEDBACK_PATH, absolute, watchState } from "./site.js";
+import { escapeAttribute } from "./escape-html.js";
+import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, absolute, watchState } from "./site.js";
 import { countryAddresses, routeAddresses } from "./slug.js";
 
 /**
@@ -24,7 +25,7 @@ import { countryAddresses, routeAddresses } from "./slug.js";
 export function builtPaths(dataset: Dataset): string[] {
   // Everything the build emits: the indexed pages, the error page nobody is
   // invited to, and the old address of the data page.
-  return [...indexedPaths(dataset), "/404", "/status"];
+  return [...indexedPaths(dataset), NOT_FOUND_PATH, STATUS_PATH];
 }
 
 /**
@@ -73,24 +74,20 @@ export function sitemapEntries(dataset: Dataset, state: WatchState = watchState)
 }
 
 /**
- * A URL going inside an element. A slug is lower-case letters and hyphens today
- * and `absolute()` is built from `SITE_URL`, so nothing here carries an
- * ampersand — but a sitemap that becomes invalid XML is dropped silently by
- * every crawler that reads it, and "nothing carries one today" is the reason to
- * escape rather than the reason not to (Standards review, 2026-09-08).
- */
-export const escXml = (value: string): string =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-
-/**
  * The sitemap itself. Absolute, because a sitemap that is not is ignored, and
  * through `absolute()` so a build under a subpath names its own pages rather
  * than the domain root's.
+ *
+ * Each value is escaped. A slug is lower-case letters and hyphens today and
+ * `absolute()` is built from `SITE_URL`, so nothing here carries an ampersand —
+ * but a sitemap that becomes invalid XML is dropped silently by every crawler
+ * that reads it, and "nothing carries one today" is the reason to escape rather
+ * than the reason not to (Standards review, 2026-09-08). The attribute escaper
+ * serves: its five entities are all valid XML.
  */
 export function sitemapXml(dataset: Dataset): string {
   const urls = sitemapEntries(dataset).map((e) =>
-    `  <url>\n    <loc>${escXml(absolute(e.path))}</loc>\n    <lastmod>${escXml(e.lastmod)}</lastmod>\n  </url>`);
+    `  <url>\n    <loc>${escapeAttribute(absolute(e.path))}</loc>\n    <lastmod>${escapeAttribute(e.lastmod)}</lastmod>\n  </url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

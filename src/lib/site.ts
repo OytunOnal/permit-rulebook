@@ -6,6 +6,7 @@ import type { WatchState } from "permit-rulebook-data";
 import watchStateJson from "permit-rulebook-data/watch/state.json";
 import { escapeAttribute } from "./escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
+import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH } from "./social-card.js";
 import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "./traffic-counter.js";
 /**
  * Where this build believes it lives, and where the data behind it lives.
@@ -69,6 +70,12 @@ export const absolute = (path: string): string => `${ORIGIN}${url(path)}`;
 
 /** The on-site data page — the header's destination and the footer's. */
 export const DATA_PATH = "/data";
+
+/** The data page's old address, kept as a sign pointing at it. */
+export const STATUS_PATH = "/status";
+
+/** The page a wrong address lands on. */
+export const NOT_FOUND_PATH = "/404";
 
 /** The page that holds the feedback door: the header's word, the footer's row
  * and the results line all lead here (s13). */
@@ -165,7 +172,7 @@ export const renderTrafficCounterTag = (): string =>
  * P4: a door with no handle). */
 export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
-/** The social card, rendered at 1200×630 and committed under `public/`. */
+/** The social card, rendered at `SOCIAL_CARD_WIDTH`×`SOCIAL_CARD_HEIGHT` and committed under `public/`. */
 export const SOCIAL_CARD_PATH = "/social-card.png";
 
 /**
@@ -201,8 +208,8 @@ export function headMeta(page: {
     `<meta property="og:type" content="${escapeAttribute(page.kind ?? "website")}">`,
     `<meta property="og:url" content="${escapeAttribute(absolute(page.path))}">`,
     `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:width" content="${SOCIAL_CARD_WIDTH}">`,
+    `<meta property="og:image:height" content="${SOCIAL_CARD_HEIGHT}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
     `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,

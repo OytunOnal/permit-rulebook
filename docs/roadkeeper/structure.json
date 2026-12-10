@@ -108,6 +108,7 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
+    "scripts/data-lock-run/options/lock-and-clone-options.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -447,6 +448,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
+  "scripts/data-lock-run/options/lock-and-clone-options.mjs": "presentation",
   "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
@@ -936,13 +938,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/check/cli-data-check.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/check/run-check.mjs",
+   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/check/run-check.mjs",
-   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1021,6 +1023,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
+   "to": "scripts/find-option-value.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
@@ -1036,8 +1043,8 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin/cli-data-pin.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/pin/run-pin.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -2882,12 +2889,22 @@
   },
   {
    "from": "src/lib/site.ts",
+   "to": "src/lib/social-card.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/sitemap.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/sitemap.ts",
+   "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
@@ -12921,6 +12938,16 @@
     "exported": true
    },
    {
+    "name": "STATUS_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOT_FOUND_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "FEEDBACK_PATH",
     "kind": "const",
     "exported": true
@@ -13004,11 +13031,6 @@
    },
    {
     "name": "sitemapEntries",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "escXml",
     "kind": "fn",
     "exported": true
    },
@@ -13146,6 +13168,16 @@
    {
     "name": "socialCardFacts",
     "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "SOCIAL_CARD_WIDTH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "SOCIAL_CARD_HEIGHT",
+    "kind": "const",
     "exported": true
    },
    {
@@ -13410,5 +13442,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "06e5863b41ee05a93aba747194325d8f2f8516f71c3b69e1d28ee3364caeebec"
+ "digest": "c1392de5aab5364f5a805f54e427a416066e63d62eec776efcacae9f202cccd9"
 }
