@@ -1,10 +1,8 @@
 import { expect } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-/** CRLF is a checkout detail on Windows, not a fact about the file. */
-export const readText = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
+import { readText } from "./read-text.js";
 
 /** The workflows, read as text by the tests that hold their decisions. */
 const workflowsDir = fileURLToPath(new URL("../.github/workflows/", import.meta.url));
