@@ -34,11 +34,6 @@
       "count": 4
     }
   },
-  "src/lib/copy/route-page.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 3
-    }
-  },
   "src/lib/countries.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
