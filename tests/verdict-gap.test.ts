@@ -8,7 +8,7 @@ import {
   ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, WOULD_THEN_BE_SHORT_ONLY, asksOrMore, needsOrMoreLine,
   pointsAwayLine, shortByUpTo, shortByUpToLine, shortfallNote, upToShort,
 } from "../src/lib/copy/verdict.js";
-import { esc } from "../src/lib/reason.js";
+import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
 import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdictFor } from "./verdict-cards.js";
 
@@ -113,7 +113,7 @@ describe("a band open at the bottom names the line", () => {
   const line = formatEURPer(threshold, period);
 
   it("the headline names the line the route asks, never an amount short", () => {
-    expect(emphasisOf(answers)).toBe(esc(needsOrMoreLine(line)));
+    expect(emphasisOf(answers)).toBe(escapeHtml(needsOrMoreLine(line)));
     expect(filledIn(shortByUpToLine, emphasisOf(answers))).toBeUndefined();
   });
 
@@ -126,7 +126,7 @@ describe("a band open at the bottom names the line", () => {
     const note = blocksIn(drawnRouteOn(verdict, route), "gapnote");
     const field = shortLabelOf(ds, SALARY).toLowerCase();
     const { lead, rest } = shortfallNote({ kind: "open-below", line, band: lowest.label }, field);
-    expect(note).toContain(`<b>${esc(lead)}</b> ${esc(rest)}`);
+    expect(note).toContain(`<b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}`);
   });
 
   it("every rail says below the amount and draws a point at its left edge", () => {
@@ -169,7 +169,7 @@ describe("a bounded band is short by up to one gap, printed one way", () => {
     const band = bands.find((b) => b.min !== undefined && b.max === threshold)!;
     expect(Math.round((threshold - band.min!) * 100) % 100, "precondition: a gap with cents").not.toBe(0);
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
-    const exact = esc(formatEURPer(threshold - band.min!, period));
+    const exact = escapeHtml(formatEURPer(threshold - band.min!, period));
     expect(printedGaps(answers)).toEqual({ headline: exact, card: exact, rail: exact });
   });
 
@@ -221,7 +221,7 @@ describe("a step prints the gap it leaves the same way", () => {
     for (const { r, taken } of reached) {
       const measured = gapCriterionOf(ds, r, taken)!;
       const exact = formatEURPer(measured.threshold.amount - band.min!, period);
-      expect(printsAmong(printed, esc(exact)), r.route.id).toBe(true);
+      expect(printsAmong(printed, escapeHtml(exact)), r.route.id).toBe(true);
     }
     expect(printed.some((p) => /\.\d\d\//.test(p)), "precondition: a gap with cents").toBe(true);
   });
@@ -233,7 +233,7 @@ describe("a step prints the gap it leaves the same way", () => {
     const printed = leftShortLinesIn(answers);
     for (const { r, taken } of reached) {
       const line = formatEURPer(gapCriterionOf(ds, r, taken)!.threshold.amount, period);
-      expect(printsAmong(printed, esc(asksOrMore(line))), r.route.id).toBe(true);
+      expect(printsAmong(printed, escapeHtml(asksOrMore(line))), r.route.id).toBe(true);
     }
   });
 });
@@ -246,7 +246,7 @@ describe("a route within reach on points is said in points (#174)", () => {
     expect(near.length, "precondition: one route within reach").toBe(1);
     expect(near[0]!.gap_max, "precondition: no money gap").toBeUndefined();
     expect(near[0]!.gap_points, "precondition: a points gap").toBeGreaterThan(0);
-    expect(emphasisOf(POINTS_SHORT)).toBe(esc(pointsAwayLine(near[0]!.gap_points!)));
+    expect(emphasisOf(POINTS_SHORT)).toBe(escapeHtml(pointsAwayLine(near[0]!.gap_points!)));
   });
 });
 
@@ -341,8 +341,8 @@ describe("a route standing carries its money shortfall and what it is measured o
       (rail && measuredOn?.band ? [{ route, rail, criterion: measuredOn.criterion, band: measuredOn.band }] : []));
     expect(railed.length, "precondition: rails are drawn").toBeGreaterThan(1);
     for (const { route, rail, criterion, band } of railed) {
-      expect(rail, route).toContain(`<b>${esc(formatEURPer(criterion.threshold.amount, periodOf(ds, criterion.field)))}</b>`);
-      expect(rail, route).toContain(`<b>${esc(band.label)}</b>`);
+      expect(rail, route).toContain(`<b>${escapeHtml(formatEURPer(criterion.threshold.amount, periodOf(ds, criterion.field)))}</b>`);
+      expect(rail, route).toContain(`<b>${escapeHtml(band.label)}</b>`);
     }
   });
 });

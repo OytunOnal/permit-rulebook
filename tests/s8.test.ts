@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOT_FOR_KIND, notOpenTo } from "../src/lib/copy/route-page.js";
-import { esc, escAttr } from "../src/lib/reason.js";
+import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   closedBy, deriveBands, evaluate, isClosed, noticeSources, notices,
@@ -147,11 +147,11 @@ describe("s8 — the notice carries the open question without answering it", () 
       // element (tracker #5, restored by the Standards review 2026-09-10): the
       // evidence stays complete either way, so the card is read for one or the
       // other and never for neither.
-      if (!html().includes(esc(source.quote))) {
+      if (!html().includes(escapeHtml(source.quote))) {
         expect(html(), `${source.source_url}: the whole passage is not on the element`)
-          .toContain(`title="${escAttr(source.quote)}"`);
+          .toContain(`title="${escapeAttribute(source.quote)}"`);
         expect(html(), `${source.source_url}: the passage is not begun on the card`)
-          .toContain(esc(source.quote.slice(0, 40)));
+          .toContain(escapeHtml(source.quote.slice(0, 40)));
       }
       expect(html(), source.source_url).toContain(source.legal_basis!);
     }

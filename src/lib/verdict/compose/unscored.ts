@@ -5,7 +5,7 @@ import {
 import {
   READ_ITS_RULES, unscoredHeadline, unscoredNamedRestLine, unscoredRestLine, unscoredRouteLine, unscoredTallyLine,
 } from "../../copy/verdict.js";
-import { esc, sentenceWithLinkHtml } from "../../reason.js";
+import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
 import { routePath } from "../../slug.js";
 import type { NotScoredMark } from "../../situations.js";
@@ -54,7 +54,7 @@ export interface UnscoredTally {
 
 export function unscoredTally(ds: Dataset, mark: NotScoredMark, situation: string): UnscoredTally {
   const text = unscoredTallyLine(mark.country, situationPhrase(ds, situation), mark.quoted?.route.name);
-  const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : esc(text);
+  const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, quotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
 

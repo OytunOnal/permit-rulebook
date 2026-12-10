@@ -3,7 +3,7 @@ import { LANGUAGE_NAMES, formatEUR, hostKindOf, quoteLanguage, type Route } from
 import {
   OFFICIAL_PAGE, consolidatedTextOn, languageNote, learnLinkWithKind, readOn, sameNumberNote, thisRouteOn,
 } from "./copy/quotes.js";
-import { esc, escAttr } from "./reason.js";
+import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { type Glossary, glossed } from "./gloss.js";
 import { tapInline } from "./tap.js";
 
@@ -47,8 +47,8 @@ export function linkLabelOf(url: string): string {
  * door's (`route-link`, in quote-line.css), and the sheet puts its ↗ after it.
  */
 export function authorityRoutePageLinkHtml(route: Route): string {
-  return `<a class="route-link authority-route-page" href="${escAttr(route.info_url)}" target="_blank" rel="noopener">${
-    esc(thisRouteOn(hostOf(route.info_url)))}</a>`;
+  return `<a class="route-link authority-route-page" href="${escapeAttribute(route.info_url)}" target="_blank" rel="noopener">${
+    escapeHtml(thisRouteOn(hostOf(route.info_url)))}</a>`;
 }
 
 /**
@@ -125,7 +125,7 @@ export function quoteFrame(
 export const NOTE_SEPARATOR = " · ";
 
 export function noteHtml(note: string): string {
-  return note ? `<span class="note">${NOTE_SEPARATOR}${esc(note)}</span>` : "";
+  return note ? `<span class="note">${NOTE_SEPARATOR}${escapeHtml(note)}</span>` : "";
 }
 
 // ---------------------------------------------------------------------------
@@ -159,7 +159,7 @@ export interface QuoteLineOptions {
 }
 
 /** A read date as a quote and a headline figure both print it. */
-export const readDateTime = (day: string): string => `<time datetime="${escAttr(day)}">${esc(readOn(day))}</time>`;
+export const readDateTime = (day: string): string => `<time datetime="${escapeAttribute(day)}">${escapeHtml(readOn(day))}</time>`;
 
 /**
  * One quote line, wherever a quote is shown: the quote in its own language,
@@ -173,13 +173,13 @@ export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}
   const { lang, host, note } = quoteFrame(value, options.amount);
   const { shown, trimmed } = options.trimLong ? trimmedQuote(value.quote) : { shown: value.quote, trimmed: false };
   const citation = options.citation ?? (value.legal_basis ? glossed(value.legal_basis, seen) : "");
-  return `<div class="src${options.lineClass ? ` ${escAttr(options.lineClass)}` : ""}"${trimmed ? ` title="${escAttr(value.quote)}"` : ""}>
-        <span><q${lang ? ` lang="${escAttr(lang)}"` : ""}>${esc(shown)}</q> · ${esc(host)}${
-    options.label ? ` · ${esc(options.label)}` : ""}${options.afterLabelHtml ?? ""}${
-    citation ? ` · ${esc(citation)}` : ""} · <b>${readDateTime(value.retrieved_at)}</b>${
+  return `<div class="src${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
+        <span><q${lang ? ` lang="${escapeAttribute(lang)}"` : ""}>${escapeHtml(shown)}</q> · ${escapeHtml(host)}${
+    options.label ? ` · ${escapeHtml(options.label)}` : ""}${options.afterLabelHtml ?? ""}${
+    citation ? ` · ${escapeHtml(citation)}` : ""} · <b>${readDateTime(value.retrieved_at)}</b>${
     noteHtml(note)}</span>
-        <a ${tapInline()} href="${escAttr(value.source_url)}" target="_blank" rel="noopener">${
-    esc(linkLabelOf(value.source_url))} &#8599;</a>
+        <a ${tapInline()} href="${escapeAttribute(value.source_url)}" target="_blank" rel="noopener">${
+    escapeHtml(linkLabelOf(value.source_url))} &#8599;</a>
       </div>`;
 }
 
