@@ -4,7 +4,7 @@ import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permi
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import {
-  answer, middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
+  middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
 } from "./browser-walk.js";
 
 /**
@@ -66,7 +66,7 @@ async function recordedFor(page: BrowserPage, field: string): Promise<string> {
  */
 async function walkToUnknown(site: PageOnSite, reader: Profile, target: string): Promise<string[]> {
   const asked = await walkTo(site, reader, target);
-  await answer(site.page, target, UNKNOWN);
+  await new InterviewPage(site).answer(target, UNKNOWN);
   return [...asked, target];
 }
 

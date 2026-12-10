@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  fieldOnScreen, openCold, skipReason, warnNotWalked, withSite,
+  fieldOnScreen, skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
 
 /**
@@ -40,9 +40,9 @@ const answeredOutright: Profile = {
  * Hands back the fields answered, in order. */
 async function walkToTheVerdict(site: PageOnSite, reader: Profile): Promise<string[]> {
   const { page } = site;
-  await openCold(site);
-  const asked: string[] = [];
   const interview = new InterviewPage(site);
+  await interview.open();
+  const asked: string[] = [];
   for (let i = 0; i < 30; i++) {
     if ((await interview.readScreen()).screen === "results") return asked;
     const field = await fieldOnScreen(page);
