@@ -3,14 +3,10 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { lcg } from "./seeded-random.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const ids = dataset.fields.map((f) => f.id);
-
-function lcg(seed: number) {
-  let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-}
 
 function optionValues(def: FieldDef): string[] {
   if (def.type === "money_band") return deriveBands(dataset, def.id).map((b) => b.id);

@@ -16,13 +16,9 @@ import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
+import { lcg as seededRandom } from "./seeded-random.js";
 
 const ds = dataset as unknown as Dataset;
-
-function seededRandom(seed: number) {
-  let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-}
 
 /**
  * Whether a line makes a checkable statement about a comparison that happened,

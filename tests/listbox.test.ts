@@ -4,14 +4,10 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { lcg } from "./seeded-random.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const countries = fieldOptions(dataset, "citizenship");
-
-function lcg(seed: number) {
-  let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-}
 
 /** A search over the passports that keeps what it commits. */
 function searchKeepingCommits() {
