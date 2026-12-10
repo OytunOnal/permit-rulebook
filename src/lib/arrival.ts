@@ -13,7 +13,7 @@ import type { Country, Dataset, Profile, Route } from "permit-rulebook-data";
  * The whole arrival is decided by `arrivalOf`, one call a test drives with the
  * address as a string; the line's words and markup are `arrival-line.ts`'.
  */
-interface ScopedArrival {
+interface RouteArrival {
   route: Route;
   country: Country;
 }
@@ -31,7 +31,7 @@ interface ScopedArrival {
  * results it can never appear in: the screen would promise a verdict on the one
  * route the whole page said it would never reach (s9).
  */
-function arrivalFrom(dataset: Dataset, search: string): ScopedArrival | null {
+function arrivalFrom(dataset: Dataset, search: string): RouteArrival | null {
   const id = new URLSearchParams(search).get("route");
   if (!id) return null;
   for (const country of dataset.countries)
@@ -48,10 +48,10 @@ function arrivalFrom(dataset: Dataset, search: string): ScopedArrival | null {
  * never louder than an answer — left a returning reader who pressed "Check
  * yours — France" looking at her German verdicts with the word France nowhere
  * on the screen (isolated v1-gate critique, 2026-09-08, B2). A stale answer is
- * not louder than the question the reader is asking now; it is re-scoped, and
+ * not louder than the question the reader is asking now; it is moved, and
  * the screen says so.
  */
-function destinationFor(arrival: ScopedArrival | null): string | null {
+function destinationFor(arrival: RouteArrival | null): string | null {
   return arrival ? arrival.country.code.toLowerCase() : null;
 }
 
@@ -59,7 +59,7 @@ function destinationFor(arrival: ScopedArrival | null): string | null {
  * The route the reader came from, first. `sort` is stable, so everything else
  * keeps the order the engine gave it.
  */
-export function scopedFirst<T extends { route: { id: string } }>(rows: T[], routeId: string | null): T[] {
+export function sortArrivalRouteFirst<T extends { route: { id: string } }>(rows: T[], routeId: string | null): T[] {
   if (!routeId) return rows;
   return [...rows].sort((a, b) =>
     Number(b.route.id === routeId) - Number(a.route.id === routeId));
@@ -83,7 +83,7 @@ function countryArrivalFrom(dataset: Dataset, search: string): Country | null {
     return dataset.countries.find((c) => c.code.toLowerCase() === code.toLowerCase()) ?? null;
   // A route this product does not score still stands in a country, and the
   // reader pressed the button on its page. `arrivalFrom` refuses it — rightly,
-  // because there is no verdict to scope to — and without this branch the
+  // because there is no verdict for it to sort first — and without this branch the
   // refusal would throw the country away with it, sending a reader who came
   // from a French permit's page to an interview about nowhere.
   const id = params.get("route");
@@ -193,7 +193,7 @@ function arrivalPlan(
 export interface ArrivalFacts {
   route: Route | null;
   country: string;
-  rescoped: boolean;
+  movedFromAnotherCountry: boolean;
   kept: string[];
   asks: number;
 }
@@ -205,7 +205,7 @@ export interface ArrivalFacts {
  */
 export interface Arrival {
   record: { answers: Profile; order: string[] };
-  scopedRouteId: string | null;
+  arrivalRouteId: string | null;
   line: ArrivalFacts | null;
 }
 
@@ -221,21 +221,21 @@ export interface Arrival {
  */
 export function arrivalOf(dataset: Dataset, search: string, record: RecordOnArrival): Arrival {
   const cameFrom = arrivalFrom(dataset, search);
-  const scopedRouteId = cameFrom ? cameFrom.route.id : null;
+  const arrivalRouteId = cameFrom ? cameFrom.route.id : null;
   const country = cameFrom ? cameFrom.country : countryArrivalFrom(dataset, search);
   const destination = cameFrom ? destinationFor(cameFrom) : destinationForCountry(country);
   const untouched = { answers: record.answers, order: [...record.order] };
-  if (destination === null || !country) return { record: untouched, scopedRouteId, line: null };
+  if (destination === null || !country) return { record: untouched, arrivalRouteId, line: null };
   const plan = arrivalPlan(dataset, record, destination);
   // Nothing moved: the reader is already here, and a line saying so is a line
   // about nothing.
-  if (!plan.changed) return { record: untouched, scopedRouteId, line: null };
+  if (!plan.changed) return { record: untouched, arrivalRouteId, line: null };
   const line: ArrivalFacts = {
     route: cameFrom ? cameFrom.route : null,
     country: country.code,
-    rescoped: record.answers["destination"] !== undefined,
+    movedFromAnotherCountry: record.answers["destination"] !== undefined,
     kept: plan.kept,
     asks: plan.asks,
   };
-  return { record: { answers: plan.answers, order: plan.order }, scopedRouteId, line };
+  return { record: { answers: plan.answers, order: plan.order }, arrivalRouteId, line };
 }

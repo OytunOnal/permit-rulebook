@@ -3,7 +3,7 @@ import { FOR_KIND, asksFor, audienceLine } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { arrivalOf, scopedFirst } from "../src/lib/arrival.js";
+import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
@@ -106,14 +106,14 @@ describe("a route page's card about the passport with a quote of its own", () =>
 describe("s6 step 10 — arriving from a route page's call to action", () => {
   it("puts the route's country on the record and that route first", () => {
     const arrival = arrivalOf(ds, "?route=nl-orientation-year", { answers: {}, order: [] });
-    expect(arrival.scopedRouteId).toBe("nl-orientation-year");
+    expect(arrival.arrivalRouteId).toBe("nl-orientation-year");
     expect(arrival.line?.route?.id).toBe("nl-orientation-year");
     expect(arrival.line?.country).toBe("NL");
     expect(arrival.record.answers["destination"]).toBe("nl");
 
     const answers: Profile = { ...arrival.record.answers, citizenship: "TR" };
     const results = evaluate(ds, answers).filter((r) => r.country === "NL");
-    const ordered = scopedFirst(results, arrival.scopedRouteId);
+    const ordered = sortArrivalRouteFirst(results, arrival.arrivalRouteId);
     expect(ordered[0].route.id).toBe("nl-orientation-year");
     // And nothing else moved: the rest keep the order the engine gave them.
     expect(ordered.slice(1).map((r) => r.route.id))
@@ -128,7 +128,7 @@ describe("s6 step 10 — arriving from a route page's call to action", () => {
     // pressing that page's own button, is asking about that country.
     const dutch: Profile = { destination: "nl", citizenship: "TR", qualification: "degree" };
     const { record, line } = arrivalOf(ds, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
-    expect(line?.rescoped).toBe(true);
+    expect(line?.movedFromAnotherCountry).toBe(true);
     expect(record.answers["destination"]).toBe("de");
     // Her own answers travel with her; only where she is asking has changed.
     expect(record.answers["citizenship"]).toBe("TR");
@@ -136,11 +136,11 @@ describe("s6 step 10 — arriving from a route page's call to action", () => {
   });
 
   it("a route id nothing answers to is ignored, not reported", () => {
-    const untouched = { record: { answers: {}, order: [] }, scopedRouteId: null, line: null };
+    const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null };
     expect(arrivalOf(ds, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
     expect(arrivalOf(ds, "", { answers: {}, order: [] })).toEqual(untouched);
     const rows = [{ route: { id: "a" } }, { route: { id: "b" } }];
-    expect(scopedFirst(rows, null)).toEqual(rows);
+    expect(sortArrivalRouteFirst(rows, null)).toEqual(rows);
   });
 });
 

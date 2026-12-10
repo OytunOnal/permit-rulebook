@@ -125,14 +125,14 @@ describe("s9 — a route page that quotes the rules and offers no verdict", () =
   it("the interview does not take a scoped arrival from a route it never scores", () => {
     for (const a of unscoredAddresses()) {
       const fromRoute = arrivalAt(`?route=${a.route.id}`);
-      expect(fromRoute.scopedRouteId, a.route.id).toBe(null);
+      expect(fromRoute.arrivalRouteId, a.route.id).toBe(null);
       expect(fromRoute.line?.route, a.route.id).toBe(null);
       // The country arrival the page actually offers still works.
       expect(arrivalAt(`?country=${a.country.code.toLowerCase()}`).line?.country, a.route.id)
         .toBe(a.country.code);
     }
     // And a route it does score is still taken.
-    expect(arrivalAt("?route=de-blue-card-general").scopedRouteId).toBe("de-blue-card-general");
+    expect(arrivalAt("?route=de-blue-card-general").arrivalRouteId).toBe("de-blue-card-general");
   });
 
   it("it is the same document every other route page is", () => {
@@ -255,7 +255,7 @@ describe("s9 — the data page states both counts", () => {
 describe("arriving from a route that is not scored", () => {
   it("lands the reader in the route's country, with no route on the record", () => {
     const arrival = arrivalAt("?route=fr-salarie");
-    expect(arrival.scopedRouteId).toBe(null);
+    expect(arrival.arrivalRouteId).toBe(null);
     expect(arrival.line?.route).toBe(null);
     expect(arrival.line?.country).toBe("FR");
     expect(arrival.record.answers["destination"]).toBe("fr");
@@ -263,12 +263,12 @@ describe("arriving from a route that is not scored", () => {
 
   it("still refuses a route that does not exist", () => {
     expect(arrivalAt("?route=nowhere-at-all")).toEqual(
-      { record: { answers: {}, order: [] }, scopedRouteId: null, line: null });
+      { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null });
   });
 
   it("leaves a scored route to the arrival that knows about verdicts", () => {
     const arrival = arrivalAt("?route=fr-ict");
-    expect(arrival.scopedRouteId).toBe("fr-ict");
+    expect(arrival.arrivalRouteId).toBe("fr-ict");
     expect(arrival.line?.route?.id).toBe("fr-ict");
     expect(arrival.record.answers["destination"]).toBe("fr");
   });

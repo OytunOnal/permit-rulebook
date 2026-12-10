@@ -49,7 +49,7 @@ function claimsAComparison(text: string): boolean {
 function mastheadOn(step: InterviewStep): Masthead {
   if (step.screen.kind === "question") return questionMastheadOf(step.screen);
   const { answers, asked } = step.state;
-  return verdictOf(ds, answers, { cameFrom: step.state.scopedRouteId, answered: asked.length }).action.masthead;
+  return verdictOf(ds, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
 }
 
 /** The step a gesture leads to, where it leads to one. */

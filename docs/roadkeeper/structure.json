@@ -9804,7 +9804,7 @@
   ],
   "src/lib/arrival.ts": [
    {
-    "name": "ScopedArrival",
+    "name": "RouteArrival",
     "kind": "type",
     "exported": false
    },
@@ -9819,7 +9819,7 @@
     "exported": false
    },
    {
-    "name": "scopedFirst",
+    "name": "sortArrivalRouteFirst",
     "kind": "fn",
     "exported": true
    },
@@ -12950,5 +12950,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "166f8cd4ca70acc8cd078631ed2e354b795273ab7cd0c49aea48a828afb6eea0"
+ "digest": "0fc300ef02c723e70a5b3dc48492e287aa10a5a7a3ff4ce971e594536105b7da"
 }

@@ -40,13 +40,13 @@ const germanRecord: Profile = {
 /** A reader with nothing on the record. */
 const noRecord = { answers: {}, order: [] };
 /** What an address that names nothing the dataset has does to that reader. */
-const untouched = { record: { answers: {}, order: [] }, scopedRouteId: null, line: null };
+const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null };
 
 /** Checks a German record arriving in France is re-scoped to France, keeping the facts France reads. */
 function expectGermanRecordAnswersAboutFrance() {
   const order = Object.keys(germanRecord);
   const { record, line } = arrivalOf(ds, "?country=fr", { answers: germanRecord, order });
-  expect(line?.rescoped, "the move from Germany is not said as a move").toBe(true);
+  expect(line?.movedFromAnotherCountry, "the move from Germany is not said as a move").toBe(true);
   expect(record.answers["destination"]).toBe("fr");
   // Facts France reads are hers still; facts only Germany reads are gone.
   expect(record.answers["citizenship"]).toBe("IN");
@@ -255,7 +255,7 @@ function expectArrivalLineNamesOnlyWhatComes() {
       const record = fullRecordFor(from.code);
       const { record: after, line } = arrivalOf(ds, `?country=${to.code.toLowerCase()}`, record);
       const where = `${from.code} → ${to.code}`;
-      expect(line?.rescoped, `${where}: the move is not said as a move`).toBe(true);
+      expect(line?.movedFromAnotherCountry, `${where}: the move is not said as a move`).toBe(true);
 
       // Every named answer is one the reader still has on the record.
       for (const field of line!.kept)
@@ -279,7 +279,7 @@ function expectArrivalLineNamesOnlyWhatComes() {
 /** Checks the line names every field by a declared name, in the case the dataset wrote it. */
 function expectArrivalLineUsesDeclaredNames() {
   for (const def of ds.fields) {
-    const text = lineText({ route: null, country: "DE", rescoped: true, kept: [def.id], asks: 0 });
+    const text = lineText({ route: null, country: "DE", movedFromAnotherCountry: true, kept: [def.id], asks: 0 });
     // The subject with any route it names said in full (#159), or the short label.
     const declared = [def.subject && fillRouteSlots(def.subject, ds), def.short_label].filter(Boolean);
     expect(declared.some((name) => text.includes(name!)), `${def.id}: "${text}" names it by no declared name`)
@@ -291,7 +291,7 @@ function expectArrivalLineUsesDeclaredNames() {
   const field = "occupation_it";
   const short = shortLabelOf(ds, field);
   expect(short, "precondition: the short label has a capital to lose").not.toBe(short.toLowerCase());
-  const itWork = lineText({ route: null, country: "DE", rescoped: true, kept: [field], asks: 0 });
+  const itWork = lineText({ route: null, country: "DE", movedFromAnotherCountry: true, kept: [field], asks: 0 });
   expect(itWork).toContain(subjectOf(ds, field));
   expect(itWork).not.toContain(short.toLowerCase());
 }
@@ -300,20 +300,20 @@ function expectArrivalLineUsesDeclaredNames() {
 function expectArrivalLineBuiltAsRuled() {
   // A move from a country's own page: the place on the record now, the
   // answers kept, and what the place still asks, said after them.
-  const moved = lineText({ route: null, country: "FR", rescoped: true, kept: ["citizenship", "german"], asks: 2 });
+  const moved = lineText({ route: null, country: "FR", movedFromAnotherCountry: true, kept: ["citizenship", "german"], asks: 2 });
   expect(moved.startsWith(placeOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
   expect(moved).toContain(`${subjectOf(ds, "citizenship")} and ${subjectOf(ds, "german")}`);
   expect(moved.endsWith(`; ${placeAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
   // Nothing kept: no clause about answers, and the count opens its clause.
-  expect(lineText({ route: null, country: "ES", rescoped: true, kept: [], asks: 1 }))
+  expect(lineText({ route: null, country: "ES", movedFromAnotherCountry: true, kept: [], asks: 1 }))
     .toBe(`${placeOnRecordNowLine(phraseAtStartOf("ES"))} ${placeAsksMoreClause(phraseAtStartOf("ES"), 1)}.`);
   // A first arrival says where the record stands and no more: the reader has
   // answered nothing, and the question counter under the line already states
   // how many are coming.
-  expect(lineText({ route: null, country: "DE", rescoped: false, kept: [], asks: 12 }))
+  expect(lineText({ route: null, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(placeOnRecordLine(phraseAtStartOf("DE")));
   const route = arrivalOf(ds, "?route=de-blue-card-general", noRecord).line!.route!;
-  expect(lineText({ route, country: "DE", rescoped: false, kept: [], asks: 12 }))
+  expect(lineText({ route, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(comingFromRouteLine(route.name, phraseOf("DE")));
 }
 
