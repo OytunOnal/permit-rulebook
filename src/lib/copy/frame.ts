@@ -7,7 +7,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
-import { counted } from "./counted.js";
+import { counted } from "./counted.ts";
 
 export const PRODUCT_NAME = "Permit Rulebook";
 
