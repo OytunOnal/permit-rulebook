@@ -7,7 +7,7 @@ import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { whyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
-import { pagesYaml as pages, readText } from "../workflow-text.js";
+import { pagesYaml, readText } from "../workflow-text.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -123,12 +123,12 @@ function expectCarryVerbatimLastBeforeUpload(): void {
   // `-1`, and this case went on passing while it no longer checked the one
   // thing its name claims (Standards review, round 4 — the one mutation of
   // thirteen that stayed green).
-  const from = pages.indexOf(`${LF}  build:${LF}`);
-  const to = pages.indexOf(`${LF}  pin:${LF}`);
+  const from = pagesYaml.indexOf(`${LF}  build:${LF}`);
+  const to = pagesYaml.indexOf(`${LF}  pin:${LF}`);
   expect(from, "the build job is not where it was").toBeGreaterThanOrEqual(0);
   expect(to, "the pin job is not where it was, so this case can no longer tell which job the carrier is in")
     .toBeGreaterThan(from);
-  const build = pages.slice(from, to);
+  const build = pagesYaml.slice(from, to);
   // Why it sits here rather than anywhere else is the comment beside it in
   // `pages.yml`, which owns that reason.
   expect(
