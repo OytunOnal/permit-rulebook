@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
-import { ESLint } from "eslint";
-import { ARROW, FUNCTION } from "./code-to-lint.js";
+import { ARROW, FUNCTION, projectEslint } from "./code-to-lint.js";
 
 /**
  * The lint keeps the interview's record and question card inside
@@ -10,9 +8,6 @@ import { ARROW, FUNCTION } from "./code-to-lint.js";
  * selectors and an in-page probe written as a string. Read through ESLint's
  * own API with the project's config, so a pattern that stops matching goes red.
  */
-
-const root = fileURLToPath(new URL("..", import.meta.url));
-const eslint = new ESLint({ cwd: root });
 
 /** The rules the guard is made of, which every case reads its messages by. */
 const GUARD_RULES = ["no-restricted-imports", "no-restricted-syntax"];
@@ -33,7 +28,7 @@ const THE_RECORDS_TEST = "tests/record.test.ts";
 
 /** The guard's messages on `code` linted as the file at `filePath`. */
 async function lintForTheGuard(code: string, filePath: string): Promise<string[]> {
-  const [result] = await eslint.lintText(code, { filePath });
+  const [result] = await projectEslint.lintText(code, { filePath });
   return result!.messages.filter((m) => GUARD_RULES.includes(m.ruleId ?? "")).map((m) => m.message);
 }
 
