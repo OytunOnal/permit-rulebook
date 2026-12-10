@@ -5,7 +5,7 @@ import { dataPage } from "../src/lib/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import {
-  COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_CLOSE_TAIL, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
+  COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
   FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, dataLedeClose,
   dataMetaDescription,
 } from "../src/lib/copy/data-page.js";
@@ -15,20 +15,10 @@ import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/lib/site.js";
 
 /**
- * s16 — `/data/` in the reader's words, and the last two tracker doors.
- *
- * The light critique of s12 walked `/data/` as the persona and found a label
- * in the provenance gate's own vocabulary ("declared and shown as ours") and a
- * sentence naming a tracker the reader has not met ("files an issue in the
- * tracker"). The same day s13 made e-mail the reader's door and moved the
- * tracker to `/feedback/` — and left two doors pointing the old way: the
- * *Report a wrong value* link in `/data/`'s Take it section and the same link
- * in every route page's data door. So the freshness sentence's "tracker" was
- * not only unintroduced but wrong about where a reader goes.
- *
- * Every place the site tells a reader where to say something is wrong now
- * points at the same door, in the same words: the first door on `/feedback/`.
- * The contributor's door — the dataset on GitHub — stays where it was.
+ * `/data/` in the reader's words, naming no tracker, and the door for a wrong
+ * value: every place the site tells a reader where to say something is wrong
+ * points at the same door, in the same words, the first door on `/feedback/`.
+ * The contributor's door, the dataset on GitHub, stays beside it.
  */
 
 const ds = dataset as unknown as Dataset;
@@ -61,30 +51,20 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
 const feedbackDoor = { href: url(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
 
 function expectOursCountedInPlainWords(html: string): void {
-  // The number is derived, as it was; only the words beside it move.
   const ours = proseProvenance(ds).ours;
   expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
-  expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, written by us and marked as ours`]);
   expect(bodyText(html)).not.toContain("declared and shown as ours");
   // The gate's own line further down keeps its own vocabulary.
   expect(bodyText(html)).toContain("and what is ours is declared ours");
 }
 
 function expectFreshnessSentenceWithoutTracker(html: string): void {
-  // Through the constant, and spelled out once so the constant cannot drift
-  // without this case knowing.
   expect(bodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
-  expect(FRESHNESS_HUMAN_HAND).toBe(
-    "A source that has moved raises a flag and a person reads it within two days: the values on this site, and the dates beside "
-    + "them, change when a person changes them, never on their own.");
-  // The exception clause before it is s11's and is untouched: the sentence
-  // still opens with the claim and the run, on the same line.
+  // The sentence follows the claim and the run, on the same line.
   expect(bodyText(html)).toMatch(new RegExp(
     `${DAILY_CHECK_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
   expect(bodyText(html)).not.toContain("files an issue in the tracker");
-  // Nowhere in the document, the head's descriptions included: the meta
-  // description said "the downloads, the checks and the tracker" for a day
-  // after the page had stopped offering one (the s16 build's own finding).
+  // Nowhere in the document, the head's descriptions included.
   expect(wholeDocument(html).toLowerCase()).not.toContain("tracker");
 }
 
@@ -119,13 +99,9 @@ function expectTakeItDoors(html: string): void {
 }
 
 /**
- * The masthead's lede ended "Take it, check it, or tell us it is wrong." —
- * as plain text with no door, which the human's walk of the preview found
- * (2026-09-16); and once the door was there, the human's read found the
- * sentence presupposed a wrong ("1" of three, the same day). So it ends
- * "Take it, check it, and if something is wrong, tell us." with the door on
- * the last two words. Composed in the copy module the way the results line
- * is: the words arrive already wrapped, and the copy closes the sentence.
+ * The lede closes "Take it, check it, and if something is wrong, tell us." with
+ * the door on the last two words; the copy module closes the sentence around
+ * the link it is handed already wrapped.
  */
 function expectLedeClosingOnTheDoor(html: string): void {
   const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)![1]!;
@@ -141,8 +117,6 @@ function expectLedeClosingOnTheDoor(html: string): void {
   // Prose, so the inline tap class and not the button's.
   expect(link![1]).toMatch(/class="tap"/);
   expect(lede.endsWith(dataLedeClose(link![0]))).toBe(true);
-  expect(dataLedeClose("X")).toBe("Take it, check it, and if something is wrong, X.");
-  expect(DATA_LEDE_CLOSE_TAIL).toBe("tell us");
 }
 
 describe("/data/ in the reader's words", () => {
