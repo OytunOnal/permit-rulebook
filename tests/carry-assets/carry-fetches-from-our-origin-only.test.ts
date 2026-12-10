@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { annotationsOf, flowRunInProcess } from "./carry-runs.js";
+import { annotationsOf, flowRunInProcess, logLinesOf } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, liveDeployAnswers, pageNaming } from "./deploy-fixtures.js";
 import { pageOf } from "./live-page.js";
 import { liveSiteInMemory } from "./live-site-in-memory.js";
@@ -13,7 +13,7 @@ import { liveSiteInMemory } from "./live-site-in-memory.js";
  */
 
 /** The run's counted line, wherever the annotations after it leave it. */
-const findSummaryLine = (out: string): string => out.split("\n").find((line) => line.includes("left behind")) ?? "";
+const findSummaryLine = (out: string): string => logLinesOf(out).find((line) => line.includes("left behind")) ?? "";
 
 /** The password a credential case hides in `CARRY_ORIGIN`. */
 const SECRET = "s3cr3tPW";
@@ -266,8 +266,7 @@ async function expectFourHundredForeignRefusedQuietly(): Promise<void> {
     expect(run.status, run.out).toBe(0);
     expect(live.asked).toEqual(["/"]);
     expect(build.assetNames()).toEqual([]);
-    const lines = run.out.trim().split("\n");
-    expect(lines.length, run.out).toBeLessThanOrEqual(25);
+    expect(logLinesOf(run.out).length, run.out).toBeLessThanOrEqual(25);
   } finally { live.close(); }
 }
 
