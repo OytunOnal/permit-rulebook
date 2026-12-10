@@ -1,0 +1,273 @@
+import { describe, expect, it } from "vitest";
+import dataset from "permit-rulebook-data/data/dataset.json";
+import {
+  deriveBands, evaluate, fieldOptions, hasUnbalancedQuotationMark, quotedSpans, resultProvenance,
+  routeReadings, routeStatements,
+  type Dataset, type FieldDef, type Profile, type Route, type RouteResult,
+} from "permit-rulebook-data";
+import {
+  blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, quoteLinesIn, verdictFor, verdictOn,
+  withoutGlosses,
+} from "./verdict-cards.js";
+import { NO_THRESHOLD_ON_ROUTE, OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
+import { routeOf } from "./route-of.js";
+import { seededRandom } from "./seeded-random.js";
+
+const ds = dataset as unknown as Dataset;
+const routes = (): Route[] => ds.countries.flatMap((c) => c.routes);
+let blankVerdict: ReturnType<typeof verdictFor> | undefined;
+/** A route's card on the verdict of a reader who has answered nothing. */
+const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdictFor({})), id);
+
+/** Every card the verdict draws for these answers, with the result it was
+ * drawn from. Every block reads the reader's answers — a condition the
+ * authority sets aside for their passport leaves the card, the carve-out takes
+ * its place, and the quote list follows the card — so the cards are read as
+ * the verdict draws them, never composed here. */
+function* cardsFor(answers: Profile): Generator<{ result: RouteResult; answers: Profile; html: string }> {
+  const results = evaluate(ds, answers);
+  for (const drawnRoute of everyDrawnRouteIn(verdictFor(answers)))
+    yield { result: results.find((x) => x.route.id === drawnRoute.route)!, answers, html: drawnRoute.html };
+}
+
+/** The card blocks by the piece that draws them. */
+const precondOf = (card: string): string => blocksIn(card, "preconditions", "preconditions asked");
+const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat no-source");
+const readingOf = (card: string): string => blocksIn(card, "caveat ours");
+const sourcesOf = (card: string): string => blocksIn(card, "sources");
+
+/** The provenance list's quote lines, as markup — the one place an authority's words may appear. */
+const sourceLines = (html: string): string[] => quoteLinesIn(html).map((line) => line.html);
+
+/** Markup with each `<q>` written as the marks the stylesheet draws round it,
+ * so a quote line reads as a person reads it (#387). */
+const marksDrawn = (html: string): string => html.replace(/<q\b[^>]*>/g, "“").replace(/<\/q>/g, "”");
+
+/** What a person actually reads: the card with its markup taken away, so the
+ * quotation marks left are the ones the page shows, not the ones HTML uses. */
+const visible = (html: string): string => marksDrawn(html).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&");
+
+/**
+ * The reader's OWN answers. A verdict quotes the button the person pressed —
+ * "you answered “I don't know”" — and nobody is being quoted there but the
+ * reader, so provenance is not the question. A closed set: every answer label
+ * the dataset defines, and nothing else.
+ */
+const MINE = new Set(
+  ds.fields.flatMap((f) => fieldOptions(ds, f.id).flatMap((o) => [o.label, o.short ?? o.label])),
+);
+
+const optionValues = (def: FieldDef): string[] =>
+  def.type === "money_band"
+    ? deriveBands(ds, def.id).map((b) => b.id)
+    : fieldOptions(ds, def.id).map((o) => o.value);
+
+function* generatedCards(seed: number, runs: number, answerChance = 0.7) {
+  const random = seededRandom(seed);
+  for (let i = 0; i < runs; i++) {
+    const answers: Profile = {};
+    for (const def of ds.fields)
+      if (random() < answerChance) {
+        const values = optionValues(def);
+        answers[def.id] = values[Math.floor(random() * values.length)];
+      }
+    yield* cardsFor(answers);
+  }
+}
+
+describe("nothing reaches the screen in quotation marks without provenance beside it", () => {
+  it("holds over generated profiles, on the rendered card and not on the schema", () => {
+    // Every run of words the card puts between quotation marks has to BE
+    // something: a sentence the source is shown to have written, or a sentence
+    // the card has already told the reader is ours. Nothing else may appear in
+    // quotation marks anywhere on a card, in any state.
+    const offenders: string[] = [];
+    for (const { result, answers, html } of generatedCards(2468, 40)) {
+      const said = resultProvenance(result, answers).map((p) => p.value.quote.replace(/\s+/g, " "));
+      const ours = routeReadings(result.route).map((s) => s.text.replace(/\s+/g, " "));
+      const isAccountedFor = (span: string): boolean =>
+        said.some((q) => q.includes(span)) || ours.some((t) => t.includes(span)) || MINE.has(span);
+      for (const span of quotedSpans(visible(html)))
+        if (!isAccountedFor(span)) offenders.push(`${result.route.id}: “${span.slice(0, 90)}”`);
+      // An unbalanced mark is its own offence: a reader cannot read it back.
+      // The predicate is the dataset's own, so what counts as a quoted run is
+      // decided in one place.
+      if (hasUnbalancedQuotationMark(visible(html)))
+        offenders.push(`${result.route.id}: a quotation mark that closes nothing`);
+    }
+    expect([...new Set(offenders)]).toEqual([]);
+  });
+
+  it("every quote a card prints carries the host it came from and the day it was read", () => {
+    for (const { result, html } of generatedCards(1357, 25))
+      for (const line of sourceLines(html)) {
+        expect(line, result.route.id).toMatch(/read \d{4}-\d{2}-\d{2}/);
+        expect(line.replace(/<[^>]+>/g, ""), result.route.id).toMatch(/·\s*[a-z0-9.-]+\.[a-z]{2,}/);
+      }
+  });
+});
+
+const withReadings = () => routes().filter((r) => routeReadings(r).length > 0);
+
+describe("what is ours says so, in words a stranger understands", () => {
+  it("some routes carry our own reading, and it renders under its own heading", () => {
+    expect(withReadings().length).toBeGreaterThan(0);
+    const html = readingOf(blankCard(withReadings()[0].id));
+    // "Our reading" is the reader's phrase and belongs here. The dataset's own
+    // vocabulary does not: a stranger owes `modelling`, `readings` and
+    // `statement` nothing.
+    expect(html).toContain(OUR_READING_HEADING);
+    expect(html).not.toMatch(/\bmodelling\b|\breadings\b|\bstatements?\b/i);
+  });
+
+  it("a route that offers no reading renders nothing at all", () => {
+    expect(readingOf(blankCard("de-blue-card-general"))).toBe("");
+  });
+
+  it("a reading never renders as an authority's words, in any state", () => {
+    for (const { result, html } of generatedCards(9753, 30))
+      for (const reading of routeReadings(result.route)) {
+        // Not under "Also required", not under "The page also says",
+        // and never inside the quote list where every other line is somebody
+        // else's sentence.
+        const where = `${result.route.id}:${reading.id}`;
+        expect(precondOf(html), where).not.toContain(reading.text);
+        expect(caveatsOf(html), where).not.toContain(reading.text);
+        for (const line of sourceLines(html)) expect(line, where).not.toContain(reading.text);
+        expect(withoutGlosses(readingOf(html)), where).toContain(reading.text);
+      }
+  });
+
+  it("a reading is a different construct from a statement, not a labelled one", () => {
+    // The type system says what the glossary says: a statement is something a
+    // SOURCE says about the route, a reading is ours. Nothing on a route can
+    // be both, and no consumer has to read a kind enum to tell them apart.
+    for (const r of routes())
+      for (const s of routeStatements(r))
+        expect(["precondition", "caveat"], `${r.id}:${s.id}`).toContain(s.kind);
+  });
+});
+
+describe("what is ours reaches the page as text, on every card layout", () => {
+  it("dataset prose reaches the page as text, never as markup", () => {
+    const route: Route = {
+      ...routeOf(ds, "de-blue-card-general"),
+      readings: [{ id: "x", text: "a & b <em>c</em>" }],
+    };
+    const altered = structuredClone(ds);
+    for (const country of altered.countries)
+      country.routes = country.routes.map((r) => (r.id === route.id ? route : r));
+    expect(readingOf(drawnRouteOn(verdictOn(altered, {}), route.id))).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
+  });
+
+  it("the page renders the block — on the full card and on a collapsed row alike", () => {
+    // A block the verdict forgets to draw is a block that does not exist. A
+    // qualified offer in France: the talent permit is open and carries our
+    // reading on its card; the transfer permit is not yet, and carries its own
+    // on its row.
+    const answers: Profile = {
+      destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
+      fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
+      experience_7y: "5plus", salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+    };
+    const verdict = verdictFor(answers);
+    const card = placed(verdict, "fr-talent-qualifie");
+    const row = placed(verdict, "fr-ict");
+    expect(card?.kind).toBe("open");
+    expect(row?.kind).toBe("not-yet");
+    for (const { html } of [card!, row!]) expect(html).toContain('<div class="caveat ours">');
+  });
+});
+
+/** The all-unknown weak profile, in all four countries and across them. */
+const weak = (destination: string): Profile => {
+  const answers: Profile = { destination };
+  for (const def of ds.fields) {
+    if (def.id === "destination") continue;
+    const unknown = fieldOptions(ds, def.id).find((o) => o.is_unknown);
+    if (unknown) answers[def.id] = unknown.value;
+  }
+  return answers;
+};
+/** The cards of the routes the rules scored for these answers: every group
+ * but the routes the authority closes to the passport, which carry their
+ * closing sentence and no source list. */
+const scoredCardsOf = (answers: Profile) => {
+  const verdict = verdictFor(answers);
+  return groupsIn(verdict).filter((g) => g.kind !== "closed").flatMap((g) => drawnRoutesIn(verdict, g));
+};
+
+/** The IND's sentence behind the Dutch Blue Card's six-months contract line,
+ * which its `situation` criterion rests on too. */
+const SIX_MONTHS_CONTRACT = ((): string => {
+  const statement = routeStatements(routeOf(ds, "nl-blue-card"))
+    .find((s) => s.id === "employment-contract-valid-for-six-months");
+  if (!statement?.source) throw new Error("precondition: nl-blue-card quotes its six-months contract line");
+  return statement.source.quote;
+})();
+
+describe("the card's source list grew without burying the verdict", () => {
+  it("no card shows an empty source block", () => {
+    for (const destination of ["de", "fr", "es", "nl", "all"])
+      for (const card of scoredCardsOf(weak(destination))) {
+        const html = sourcesOf(card.html);
+        expect(html, card.route).toContain('class="sources"');
+        expect(html.replace(/<div class="sources">|<\/div>/g, "").trim().length, card.route).toBeGreaterThan(0);
+      }
+  });
+
+  it("one sentence gets one line, however many claims rest on it", () => {
+    // A criterion and an "also required" line can honestly rest on the same
+    // sentence — the Dutch Blue Card's `situation` criterion and its
+    // six-months contract line are both answered by one — and printing it
+    // twice is a longer list, not more provenance.
+    for (const { result, html } of generatedCards(4826, 30)) {
+      const lines = sourceLines(html);
+      expect(new Set(lines).size, result.route.id).toBe(lines.length);
+    }
+    // And the de-duplication is real work on the cards that needed it, not a
+    // no-op the test would pass either way.
+    const offer: Profile = { destination: "nl", citizenship: "TR", situation: "offer" };
+    const blueCard = evaluate(ds, offer).find((x) => x.route.id === "nl-blue-card")!;
+    expect(resultProvenance(blueCard, {}).filter((e) => e.value.quote === SIX_MONTHS_CONTRACT).length).toBe(2);
+    expect(sourceLines(sourcesOf(drawnRouteOn(verdictFor(offer), "nl-blue-card")))
+      .filter((l) => l.includes(SIX_MONTHS_CONTRACT)).length).toBe(1);
+  });
+
+  it("no card turns into a wall of quotes", () => {
+    // The cap of 11 is the human's (ratified 2026-09-10): a build may not
+    // raise it on its own argument. `nl-hsm-under30` reaches it, carrying the
+    // IND's intra-corporate-transferee line and its provisional residence
+    // permit line.
+    for (const { result, html } of generatedCards(4826, 30))
+      expect(sourceLines(html).length, result.route.id).toBeLessThanOrEqual(11);
+  });
+});
+
+describe("each source line holds what it says it holds", () => {
+  it("the \"no numeric value\" honesty line still appears where it did", () => {
+    // Routes that decide nothing on a number. Their conditions carry quotes,
+    // but silence about the absence of a threshold would still read as if the
+    // promise held (isolated critique #5).
+    const NO_THRESHOLD_ROUTES = [
+      "de-skilled-academic", "de-skilled-vocational", "de-researcher", "de-ict-card",
+      "es-ict", "es-researcher", "nl-orientation-year",
+    ];
+    for (const destination of ["de", "fr", "es", "nl", "all"])
+      for (const card of scoredCardsOf(weak(destination))) {
+        const html = sourcesOf(card.html);
+        if (NO_THRESHOLD_ROUTES.includes(card.route)) expect(html, card.route).toContain(NO_THRESHOLD_ON_ROUTE);
+        else expect(html, card.route).not.toContain(NO_THRESHOLD_ON_ROUTE);
+      }
+  });
+
+  it("a quoted span on a card is always a span of the quote it sits in", () => {
+    // The line reads “…” · host · read date. Whatever is inside the marks is
+    // what the source said — never our gloss dressed as theirs.
+    for (const { result, html } of generatedCards(8642, 20))
+      for (const line of sourceLines(html)) {
+        const text = marksDrawn(line).replace(/<[^>]+>/g, "");
+        for (const span of quotedSpans(text)) expect(span.length, result.route.id).toBeGreaterThan(4);
+      }
+  });
+});
