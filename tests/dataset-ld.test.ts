@@ -31,7 +31,7 @@ const dataset = rawDataset as Dataset;
 const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
-if (noBuild) warnBuildNotTested("the built downloads", noBuild);
+if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
 const blockText = datasetLd(dataset, DATA_PATH);
 const block = JSON.parse(blockText) as Record<string, unknown>;
 
@@ -136,6 +136,21 @@ describe("the data page's Dataset block", () => {
 
   it("is in the data page, as JSON", () => {
     expectTheBlockInTheDataPage();
+  });
+
+  /**
+   * The block is a data block, not a program: the parser never prepares it and
+   * `script-src` never sees it (measured — see `tests/csp.test.ts`). So the
+   * policy this page ships is the same policy every other page ships, and that
+   * is what is asserted here: structured data did not fork the site's one
+   * security policy into two. Read off the build, the one place the policy is
+   * written: the suite draws none.
+   */
+  it.skipIf(noBuild !== null)("the built data page ships the same policy as the built home page", () => {
+    const policyOf = (page: string) =>
+      readFileSync(root(page), "utf8").match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
+    expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
   });
 
   it("is on the data page and nowhere else", () => {
