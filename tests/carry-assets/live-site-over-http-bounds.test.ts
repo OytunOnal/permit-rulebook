@@ -17,8 +17,8 @@ import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
  *
  * Most cases drive the real entry as a child process (`entryRunAsChildProcess`)
  * against a local stand-in for the live origin (`stand-in-origin.ts`), so the
- * exit code is an assertion. The one that holds a budget it is handed calls
- * the flow with this reader. What the bytes of an answer over HTTP are taken
+ * exit code is an assertion. The one that holds the run's budget calls the
+ * flow with this reader, on a clock of its own. What the bytes of an answer over HTTP are taken
  * to be is `live-site-over-http.test.ts`'s.
  */
 
@@ -133,8 +133,9 @@ describe("the live site's answers, read over HTTP", () => {
     // The budget is a ceiling the flow sets, not a knob: there is no
     // `--budget-ms`, and the deploy passes no argv at all, so nothing
     // reachable from `pages.yml` can shrink it to 1 and turn the step into a
-    // silent no-op. It is the exported flow that takes it, with the reader the
-    // entry passes, and that is what this case drives.
+    // silent no-op. Nor can a caller of the flow: it takes a clock and no
+    // budget, so this case drives the flow with the reader the entry passes,
+    // on a clock that has already spent all but half a second of it.
     //
     // What it bounds is waiting on the network, which is what this case
     // measures: a host that has stopped answering. It does not bound the
@@ -145,10 +146,15 @@ describe("the live site's answers, read over HTTP", () => {
     const out = openBuildDirectoryInMemory();
     try {
       const began = Date.now();
-      // The real clock, as the entry passes it: the budget is measured against
-      // a host that is really silent.
+      // The real clock, as the entry passes it, so the budget is measured
+      // against a host that is really silent — but read once at the run's
+      // start, where the flow sets its deadline, and 59.5 s later on every
+      // read after: half a second is what is left of the run's 60 s budget
+      // for every request this run makes.
+      let reads = 0;
+      const lateClock = (): number => Date.now() + (reads++ === 0 ? 0 : 59_500);
       const result = await carryAssets({
-        origin: live.url, buildDirectory: out, liveAnswerFor: fetchLiveAnswerOverHttp, now: Date.now, budgetMs: 500,
+        origin: live.url, buildDirectory: out, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock,
       });
       const took = Date.now() - began;
       expect(result.carried).toEqual([]);
