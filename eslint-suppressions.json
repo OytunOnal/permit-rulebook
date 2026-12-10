@@ -332,7 +332,7 @@
   },
   "tests/unread-sources-said.test.ts": {
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     },
     "roadkeeper/constant-reason": {
       "count": 1

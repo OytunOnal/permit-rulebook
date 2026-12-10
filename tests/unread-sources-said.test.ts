@@ -74,7 +74,9 @@ describe("what /data/ says on a day something went unread", () => {
     expect(seen).not.toContain("es-uge-umbral-pdf");
     expect(seen).not.toContain("were read on 2026-09-15");
   });
+});
 
+describe("what /data/ says on a day something went unread", () => {
   /**
    * The case that would have caught the defect, on the two sources that caused
    * it: the ids and pages the run of 2026-09-11 to 2026-09-15 could not read.
@@ -122,24 +124,56 @@ describe("the footer's short form", () => {
   });
 });
 
-describe("the state this site is built against", () => {
-  /**
-   * The case named for the real state, and it has to bite on the real state.
-   *
-   * Its first version asked whether the page said "has not answered" when the
-   * derivation was non-empty — and with a shipped state that records no unread
-   * list, both sides were false and it passed over a page that still made the
-   * unqualified claim (Spec review, 2026-09-15). This one takes the shipped
-   * state as it is, with its real snapshots and their real dates, and puts back
-   * the one thing the run of 2026-09-15 failed to write down: that it could not
-   * read Spain's two UGE sources. Nothing here is typed except the two ids and
-   * urls that failed; every date comes off the file.
-   */
-  const AS_RECORDED: WatchState = {
-    ...watchState,
-    unread: [{ id: "es-uge-umbral-pdf", url: UMBRAL }, { id: "es-uge-index", url: UGE_INDEX }],
-  };
+/**
+ * The case named for the real state, and it has to bite on the real state.
+ *
+ * Its first version asked whether the page said "has not answered" when the
+ * derivation was non-empty — and with a shipped state that records no unread
+ * list, both sides were false and it passed over a page that still made the
+ * unqualified claim (Spec review, 2026-09-15). This one takes the shipped
+ * state as it is, with its real snapshots and their real dates, and puts back
+ * the one thing the run of 2026-09-15 failed to write down: that it could not
+ * read Spain's two UGE sources. Nothing here is typed except the two ids and
+ * urls that failed; every date comes off the file.
+ */
+const AS_RECORDED: WatchState = {
+  ...watchState,
+  unread: [{ id: "es-uge-umbral-pdf", url: UMBRAL }, { id: "es-uge-index", url: UGE_INDEX }],
+};
 
+/**
+ * What every surface must say for a run and the list it left unread — the
+ * plain thing on a clean day, the qualified thing on any other. One
+ * function, both branches, so the real state and the two fabricated runs
+ * below are held to the same words, and the branch taken is in every
+ * message: a reader of a red run knows which day it was (s15).
+ *
+ * The words come from the helpers the pages render with — `dailyCheck`,
+ * `unreadLabel`, `unreadSentence` — never retyped; the cases above pin the
+ * words themselves, on lists they chose. The route sentence is asked with
+ * the page's own count (s23, F3) and the footer with the whole list (s11).
+ */
+function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
+  const { lastRun: run, unread } = facts.watchRun;
+  const day = unread.length
+    ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
+    : `a clean day, ${run}`;
+  const parenthesis = `${READ_DAILY} (${LAST_RUN} ${run}${unread.length ? ` · ${unreadLabel(unread.length)}` : ""})`;
+  expect(routes.length, day).toBeGreaterThan(20);
+  for (const page of routes) {
+    const seen = readerSees(page.html);
+    expect(seen, `${page.path} on ${day}`).toContain(`${dailyCheck(routeFactsOf(facts, page.json.route as Route).unread.length)}.`);
+    expect(seen, `${page.path} on ${day}`).toContain(parenthesis);
+    if (!unread.length) expect(seen, `${page.path} on ${day}`).not.toContain("unread");
+  }
+  const seen = readerSees(data);
+  expect(seen, `/data/ on ${day}`).toContain(
+    `${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.${unread.length ? ` ${unreadSentence(unread)}` : ""} A source that has moved`);
+  expect(seen, `/data/ on ${day}`).toContain(parenthesis);
+  if (!unread.length) expect(seen, `/data/ on ${day}`).not.toContain("unread");
+}
+
+describe("the state this site is built against", () => {
   it("names Spain, on the shipped state's own dates", () => {
     const unread = unreadSources(ds, AS_RECORDED);
     // The sentinel backs no dataset value, so one source is named, not two —
@@ -156,7 +190,9 @@ describe("the state this site is built against", () => {
     expect(dataPage(ds, AS_RECORDED).html)
       .toContain(`were read on <b><time datetime="${since}">${since}</time></b>.`);
   });
+});
 
+describe("the state this site is built against", () => {
   /**
    * One fact, three surfaces. The route page typed its own copy of the claim
    * and went on making it unqualified on 28 pages while `/data/` and the footer
@@ -196,7 +232,9 @@ describe("the state this site is built against", () => {
       }
     }
   });
+});
 
+describe("the state this site is built against", () => {
   it("and every surface says the plain thing again the moment nothing is unread", () => {
     // Rendered over an empty list on purpose: the render with no list reads
     // the real state, and the first unread day (2026-09-16, run 35098352421)
@@ -209,38 +247,6 @@ describe("the state this site is built against", () => {
     }
     expect(readerSees(dataPage(ds, watchStateAt(run)).html)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.`);
   });
-
-  /**
-   * What every surface must say for a run and the list it left unread — the
-   * plain thing on a clean day, the qualified thing on any other. One
-   * function, both branches, so the real state and the two fabricated runs
-   * below are held to the same words, and the branch taken is in every
-   * message: a reader of a red run knows which day it was (s15).
-   *
-   * The words come from the helpers the pages render with — `dailyCheck`,
-   * `unreadLabel`, `unreadSentence` — never retyped; the cases above pin the
-   * words themselves, on lists they chose. The route sentence is asked with
-   * the page's own count (s23, F3) and the footer with the whole list (s11).
-   */
-  function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
-    const { lastRun: run, unread } = facts.watchRun;
-    const day = unread.length
-      ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
-      : `a clean day, ${run}`;
-    const parenthesis = `${READ_DAILY} (${LAST_RUN} ${run}${unread.length ? ` · ${unreadLabel(unread.length)}` : ""})`;
-    expect(routes.length, day).toBeGreaterThan(20);
-    for (const page of routes) {
-      const seen = readerSees(page.html);
-      expect(seen, `${page.path} on ${day}`).toContain(`${dailyCheck(routeFactsOf(facts, page.json.route as Route).unread.length)}.`);
-      expect(seen, `${page.path} on ${day}`).toContain(parenthesis);
-      if (!unread.length) expect(seen, `${page.path} on ${day}`).not.toContain("unread");
-    }
-    const seen = readerSees(data);
-    expect(seen, `/data/ on ${day}`).toContain(
-      `${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.${unread.length ? ` ${unreadSentence(unread)}` : ""} A source that has moved`);
-    expect(seen, `/data/ on ${day}`).toContain(parenthesis);
-    if (!unread.length) expect(seen, `/data/ on ${day}`).not.toContain("unread");
-  }
 
   /**
    * The state this site is built against, whatever it says today. The render
@@ -256,7 +262,9 @@ describe("the state this site is built against", () => {
     expect(facts.watchRun.unread).toEqual([]);
     everySurfaceSays(facts, routePages(ds, state), dataPage(ds, state).html);
   });
+});
 
+describe("the state this site is built against", () => {
   /**
    * The first unread day as it was recorded: BAMF's graduate page, fetch
    * failed on 2026-09-16, last read 2026-09-07. The date comes off the shipped
@@ -285,7 +293,9 @@ describe("the state this site is built against", () => {
   it("a render asked about another run carries no count, so the frozen build cannot move", () => {
     for (const page of routePages(ds, watchStateAt("1970-01-01"))) expect(page.html).not.toContain("unread");
   });
+});
 
+describe("the state this site is built against", () => {
   /**
    * `/data/`'s clean day, pinned against a fingerprint and not against this
    * build's own output — which is what the first version of this case compared,
