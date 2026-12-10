@@ -36,11 +36,11 @@ describe("the live site's answers, read over HTTP", () => {
     // digest list is — but it is what makes the file on disk the file rather
     // than an archive of it.
     const live = await serveStandInOrigin(liveDeployAnswers({ [CSS_NAME]: CSS }));
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([CSS_NAME]);
+      expect(astroFilesIn(dist)).toEqual([CSS_NAME]);
       expect(live.acceptEncoding).toEqual(["identity", "identity", "identity"]);
     } finally { live.close(); }
   });
@@ -52,11 +52,11 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
     answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: asset, gzip: true };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // Refused unread, on the encoding it declared — 104,000 bytes of 'a'
       // compress to 342 on the wire, so this case holds the attack's size
@@ -81,14 +81,14 @@ describe("the live site's answers, read over HTTP", () => {
       raw: { headers: ["content-type: text/css", `content-length: ${CSS.length}`], body: CSS },
     };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
       // With the step's own reason, because the only interesting way for a
       // hand-framed answer to fail is one the step will have printed.
-      expect(astroFilesIn(out), run.out).toEqual([CSS_NAME]);
-      expect(readFileSync(join(out, "_astro", CSS_NAME)).equals(CSS), run.out).toBe(true);
+      expect(astroFilesIn(dist), run.out).toEqual([CSS_NAME]);
+      expect(readFileSync(join(dist, "_astro", CSS_NAME)).equals(CSS), run.out).toBe(true);
     } finally { live.close(); }
   });
 
@@ -100,11 +100,11 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
     answers[`/_astro/${CSS_NAME}`] = { raw: { headers: ["content-type: text/css"], body: asset.subarray(0, 5_000) } };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // The 104,000 bytes this case is named for live in the digest, not on the
       // wire: 5,000 of them are sent, and the step's verdict is that they are
@@ -121,11 +121,11 @@ describe("the live site's answers, read over HTTP", () => {
     const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
     answers[`/_astro/${CSS_NAME}`] = { raw: { headers: ["content-type: text/css", "content-length: 5000"], body: asset } };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // The origin writes all 104,000; the client stops at the 5,000 it was
       // promised and never waits on the rest, which is why this case can hold
@@ -193,11 +193,11 @@ describe("the live site's answers, read over HTTP", () => {
       raw: { headers: ["content-type: text/css", "content-encoding: identity"], body: gzipSync(CSS) },
     };
     const live = await serveStandInOrigin(answers);
-    const out = distHolding();
+    const dist = distHolding();
     try {
-      const run = await entryRunAsChildProcess(live.url, ["--dist", out]);
+      const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
       expect(run.status, run.out).toBe(0);
-      expect(astroFilesIn(out)).toEqual([]);
+      expect(astroFilesIn(dist)).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
       // By the digest — the point of the case is that nothing else could have
       // caught it, so the digest is the verdict to assert. See `expectRefusedOver`.
