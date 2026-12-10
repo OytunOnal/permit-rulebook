@@ -70,7 +70,7 @@ function changedThenBack(change: Change, gesture: (tab: InterviewTab) => Where):
   const store = newStore();
   const tabA = new InterviewTab(store);
   const inA = change.entrance === "live"
-    ? tabA.live(change.answeredInA) : [tabA.openFromOutside(change.entrance)];
+    ? tabA.openFreshAndAnswer(change.answeredInA) : [tabA.openFromOutside(change.entrance)];
   if (change.entrance !== "live") for (let i = 0; i < change.answeredInA; i++) inA.push(tabA.answer());
   const tabB = new InterviewTab(store);
   const inB = [tabB.open()];
