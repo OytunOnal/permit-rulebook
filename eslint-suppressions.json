@@ -147,11 +147,6 @@
       "count": 1
     }
   },
-  "tests/history.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
   "tests/interview.test.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -179,14 +174,6 @@
     }
   },
   "tests/rebuild-trigger.test.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
-  "tests/s11.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    },
     "roadkeeper/constant-reason": {
       "count": 1
     }

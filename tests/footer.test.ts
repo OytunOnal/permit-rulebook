@@ -19,6 +19,7 @@ import { withSite, skipReason } from "./browser-walk.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * One footer under every page, the same block on each, so the way out of the
@@ -33,14 +34,6 @@ const ISO_DAY = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
 
 /** The read range's words before its first day, as the copy says them. */
 const READ_RANGE_OPENING = readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!;
-
-/**
- * What a reader sees, with the markup taken out. The data line holds its
- * unbreakable tokens in their own elements, so its sentences live across tags
- * and only the rendered text can be asserted whole.
- */
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
  * What the footer's parenthesis says on the day the site is built against —

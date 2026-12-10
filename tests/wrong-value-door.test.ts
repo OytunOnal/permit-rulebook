@@ -13,6 +13,7 @@ import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/fram
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/lib/site.js";
+import { readerSees } from "./text-of.js";
 
 /**
  * `/data/` in the reader's words, naming no tracker, and the door for a wrong
@@ -22,8 +23,6 @@ import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url, watchState } from "../src/l
  */
 
 const ds = dataset as unknown as Dataset;
-const readerSees = (html: string): string =>
-  html.replace(/<[^>]*>/g, "").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** The page as a reader meets it: the body, without its styles and scripts. */
 const bodyText = (html: string): string =>
