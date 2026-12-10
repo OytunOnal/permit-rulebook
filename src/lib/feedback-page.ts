@@ -14,6 +14,7 @@ import {
 } from "./site.js";
 import { rulesRead } from "./identity.js";
 import { COPY_SCRIPT } from "./clipboard.js";
+import { outboundLinkHtml } from "./tap.js";
 import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
 
 /**
@@ -89,10 +90,6 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
   + '<rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>'
   + '<rect x="3" y="3" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>';
 
-/** A link that leaves the site, the way every other one on it does. */
-const out = (href: string, label: string): string =>
-  `<a class="out tap-min" href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-
 /**
  * The page itself — the one page on the site that IS the door.
  *
@@ -128,8 +125,8 @@ export function feedbackPage(dataset: Dataset, state: WatchState = watchState): 
     <section class="gh" aria-labelledby="gh-h">
       <h2 id="gh-h">${escapeHtml(FEEDBACK_GITHUB_HEADING)}</h2>
       <p>${escapeHtml(FEEDBACK_GITHUB_LINE)}</p>
-      ${out(TRACKER_URL, TRACKER_WRONG_VALUE)}
-      ${out(NEW_NEED_URL, TRACKER_NEW_NEED)}
+      ${outboundLinkHtml(TRACKER_URL, TRACKER_WRONG_VALUE)}
+      ${outboundLinkHtml(NEW_NEED_URL, TRACKER_NEW_NEED)}
     </section>
   </main>`;
 

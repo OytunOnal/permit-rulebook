@@ -1865,6 +1865,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/feedback-page.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/first-paint.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
@@ -1937,6 +1942,11 @@
   {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/site-footer.ts",
+   "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
@@ -12426,11 +12436,6 @@
     "exported": false
    },
    {
-    "name": "out",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "feedbackPage",
     "kind": "fn",
     "exported": true
@@ -13126,6 +13131,11 @@
     "name": "tapInline",
     "kind": "fn",
     "exported": true
+   },
+   {
+    "name": "outboundLinkHtml",
+    "kind": "fn",
+    "exported": true
    }
   ],
   "src/lib/traffic-counter.ts": [
@@ -13361,5 +13371,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e46740d1be120c992c2c280f3a61e61aa8053b95a6e2f4bccfeec1057b4be3e9"
+ "digest": "62b67b924a45f395d93b80b8075f86ca58ab20ec5286760071f1a8f3e790537b"
 }
