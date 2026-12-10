@@ -8,6 +8,7 @@ import type { VerdictScreen } from "./card-screen.js";
 import { pathLinesHtml, pathsNotTakenOf } from "./path-line.js";
 import { provenanceHtml } from "./provenance.js";
 import { railHtml } from "./rail.js";
+import { whyHtml } from "./reason-lines.js";
 import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
 import {
   LOWER_THRESHOLD_HINT, POINTS_FIGURE, POINTS_TABLE_HINT, RULES_MET, STATUS_LABEL,
@@ -15,7 +16,7 @@ import {
 } from "../../../../copy/verdict.js";
 import { countryOf } from "../../../../countries.js";
 import { authorityRoutePageLinkHtml } from "../../../../quote.js";
-import { esc, whyHtml } from "../../../../reason.js";
+import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 import { printedShortfallOf } from "../../printed-shortfall.js";
 
@@ -40,14 +41,14 @@ function gapNoteHtml(screen: VerdictScreen, routeStanding: RouteStanding): strin
   if (!money) return "";
   const field = shortLabelOf(screen.ds, money.field).toLowerCase();
   const { lead, rest } = shortfallNote(printedShortfallOf(screen.ds, money), field);
-  const hint = money.field === "salary_eur_year" ? ` ${esc(LOWER_THRESHOLD_HINT)}` : "";
-  return `<div class="gapnote"><b>${esc(lead)}</b> ${esc(rest)}${hint}</div>`;
+  const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
+  return `<div class="gapnote"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
 
 /** The same, for a route within reach on points. */
 function pointsNoteHtml(routeResult: RouteResult): string {
   if (routeResult.status !== "near" || !routeResult.gap_points) return "";
-  return `<div class="gapnote"><b>${esc(shortByPoints(routeResult.gap_points))}</b> ${esc(POINTS_TABLE_HINT)}</div>`;
+  return `<div class="gapnote"><b>${escapeHtml(shortByPoints(routeResult.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
 }
 
 /** What a route within reach is short on, as its badge names it: each amount
@@ -88,7 +89,7 @@ function leadLineHtml(screen: VerdictScreen, { result: routeResult, routeStandin
   const { ds, answers } = screen;
   const shortOnMeasuredMoneyAlone = routeResult.gap_points === undefined && routeStanding.measuredOn !== null;
   if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return whyHtml(ds, routeResult, answers);
-  return esc(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
+  return escapeHtml(printedFigureGapsOf(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
 }
 
 /**
@@ -105,10 +106,10 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
   const notTaken = pathsNotTakenOf(routeResult);
   return `
         <article class="route"${cameFromMark(screen, routeResult)}>
-          <div class="top">${look.chip === "country" ? `<span class="country">${esc(countryOf(ds, routeResult.country).name)}</span>` : ""}
-            <span class="st ${badge.cls}">${esc(badge.words)}</span>
+          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(ds, routeResult.country).name)}</span>` : ""}
+            <span class="st ${badge.cls}">${escapeHtml(badge.words)}</span>
           </div>
-          <h3>${esc(routeName(screen, routeResult))}</h3>
+          <h3>${escapeHtml(routeName(screen, routeResult))}</h3>
           ${pathLinesHtml(screen, routeResult, badge.frame)}
           ${cameFromNote(screen, routeResult)}
           <p class="why">${leadLineHtml(screen, route)}</p>

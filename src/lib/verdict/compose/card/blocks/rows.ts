@@ -6,11 +6,12 @@ import {
 } from "./card-parts.js";
 import type { VerdictScreen } from "./card-screen.js";
 import { provenanceHtml } from "./provenance.js";
+import { failDetailHtml, firstReasonHtml } from "./reason-lines.js";
 import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
 import { figureGapSentence } from "../../../../copy/verdict.js";
 import { type Glossary, glossed } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
-import { esc, failDetailHtml, firstReasonHtml } from "../../../../reason.js";
+import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 
 /**
@@ -21,7 +22,7 @@ import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): string {
   if (!routeStanding.liveUnknowns.length) return "";
   const gaps = printedFigureGapsOf(screen, routeStanding.figureGaps);
-  return gaps.length ? `${esc(gaps.map(figureGapSentence).join(" "))} ` : "";
+  return gaps.length ? `${escapeHtml(gaps.map(figureGapSentence).join(" "))} ` : "";
 }
 
 /**
@@ -36,10 +37,10 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
   const short = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(ds, routeResult, answers)}`;
   return `
         <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
-          <summary><span class="country">${esc(routeResult.country)}</span><span class="hold-name">${esc(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
+          <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
           <div class="hold-body">
             ${cameFromNote(screen, routeResult)}
-            ${routeResult.route.summary ? `<p class="why">${esc(glossed(routeResult.route.summary, glossary))}</p>` : ""}
+            ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossed(routeResult.route.summary, glossary))}</p>` : ""}
             ${scopeFor(screen, routeResult)}
             ${authorityRoutePageLinkHtml(routeResult.route)}
             ${precondHtml(screen, routeResult.route)}
@@ -72,12 +73,12 @@ export function closedRowHtml(routeResult: RouteResult, seen: Glossary = new Set
   if (!closures.length) return "";
   return `
         <article class="closed">
-          <h3><span class="country">${esc(routeResult.country)}</span> ${esc(routeResult.route.name)}</h3>
+          <h3><span class="country">${escapeHtml(routeResult.country)}</span> ${escapeHtml(routeResult.route.name)}</h3>
           ${authorityRoutePageLinkHtml(routeResult.route)}
           ${closures.map((cr) => {
     const criterion = cr.criterion;
     if (criterion.op !== "not-in") return "";
-    return `<p class="why">${esc(glossed(criterion.text, seen))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, seen)}`;
+    return `<p class="why">${escapeHtml(glossed(criterion.text, seen))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, seen)}`;
   }).join("")}
         </article>`;
 }

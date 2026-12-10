@@ -3,7 +3,7 @@ import {
   answerLabel, bindsReader, carveOutFor, deriveBands, fieldOptions, routeReadings, routeStatements, scopeLine,
   type Dataset, type Profile, type Route, type RouteStatement,
 } from "permit-rulebook-data";
-import { esc, escAttr } from "../../../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import {
   NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, NO_OFFICIAL_WORDING_HEADING, OUR_READING_HEADING, ROUTE_DOOR,
   askedHeading,
@@ -54,11 +54,11 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
   }
   return proseBlock({
     cls: "precond", heading: NOT_CHECKED_HEADING,
-    items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => esc(glossed(t, seen))),
+    items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => proseBlock({
-    cls: "precond asked", heading: esc(askedHeading(answerLabel(ds, field, answers[field]))),
-    items: ss.map((s) => esc(glossed(s.text, seen))),
+    cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(ds, field, answers[field]))),
+    items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
     join: " · ",
   })).join("");
 }
@@ -128,7 +128,7 @@ export function carveOutHtml(screen: CardScreen, route: Route): string {
     cls: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
     items: routeStatements(route).flatMap((s) => {
       const except = carveOutFor(s, answers);
-      return except ? [esc(glossed(except.text, seen))] : [];
+      return except ? [escapeHtml(glossed(except.text, seen))] : [];
     }),
     join: " · ",
   });
@@ -149,8 +149,8 @@ export function scopedHtml(route: Route, answers: Profile, href: string): string
   // a third item after a separator (s27, point 8). Its look is a link about
   // the route's, shared with the link to the authority's route page (#401,
   // ruling 7).
-  return `<div class="scoped">${esc(scopeLine(route, { reader: "answered", profile: answers }))}<a class="door route-link" href="${
-    escAttr(href)}">${esc(ROUTE_DOOR)}</a></div>`;
+  return `<div class="scoped">${escapeHtml(scopeLine(route, { reader: "answered", profile: answers }))}<a class="door route-link" href="${
+    escapeAttribute(href)}">${escapeHtml(ROUTE_DOOR)}</a></div>`;
 }
 
 /** A prose block's class, heading and items, and the separator its items are
@@ -173,7 +173,7 @@ interface ProseBlock {
 function proseBlock(block: ProseBlock): string {
   const { cls, heading, items, join = " " } = block;
   if (!items.length) return "";
-  return `<div class="${escAttr(cls)}"><b>${heading}</b> ${items.join(join)}</div>`;
+  return `<div class="${escapeAttribute(cls)}"><b>${heading}</b> ${items.join(join)}</div>`;
 }
 
 /**
@@ -189,7 +189,7 @@ function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen = new Set() } = screen;
   return proseBlock({
     cls: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
-    items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => esc(glossed(s.text, seen))),
+    items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossed(s.text, seen))),
   });
 }
 
@@ -214,7 +214,7 @@ function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
     cls: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
     items: binding(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
-      .map((s) => `${esc(glossed(s.text, seen))} <i>${esc(unsourcedSaid(s))}</i>`),
+      .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
   });
 }
 
@@ -246,6 +246,6 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
 export function readingHtml(route: Route, seen: Glossary = new Set()): string {
   return proseBlock({
     cls: "caveat ours", heading: OUR_READING_HEADING,
-    items: routeReadings(route).map((r) => esc(glossed(r.text, seen))),
+    items: routeReadings(route).map((r) => escapeHtml(glossed(r.text, seen))),
   });
 }

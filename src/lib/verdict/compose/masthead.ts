@@ -3,7 +3,7 @@ import {
   EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_TO_COMPARE, answersCheckedLine,
   nearestLine, noticeHeadline,
 } from "../../copy/verdict.js";
-import { esc, sentenceWithLinkHtml } from "../../reason.js";
+import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
 import type { UnscoredVerdict } from "./unscored.js";
 import type { Explore } from "../reckon/reckon-verdict.js";
@@ -28,7 +28,7 @@ const EXPLORE_SENTENCE: Record<Explore, string> = {
 };
 
 const headlineHtml = ({ headline, emphasis }: Headline): string =>
-  emphasis ? `${esc(headline)} <b>${esc(emphasis)}</b>` : esc(headline);
+  emphasis ? `${escapeHtml(headline)} <b>${escapeHtml(emphasis)}</b>` : escapeHtml(headline);
 
 /**
  * The sentence is written once, in words; the emphasis is markup laid over
@@ -42,7 +42,7 @@ const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `$
  * a link only in the HTML form, so what is announced is what is read. */
 function unscoredMasthead(headline: Headline, unscored: UnscoredVerdict): VerdictMasthead {
   const { subline, door } = unscored;
-  const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : esc(subline);
+  const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : escapeHtml(subline);
   return { headline: headlineHtml(headline), subline, sublineHtml, announced: announcedOf(headline) };
 }
 
@@ -63,5 +63,5 @@ export function comparedMastheadOf(headline: Headline, answered: number, routes:
  * compared. */
 export function noticeMastheadOf(title: string): VerdictMasthead {
   const headline = noticeHeadline(title);
-  return { headline: esc(headline), subline: NOTHING_TO_COMPARE, announced: headline };
+  return { headline: escapeHtml(headline), subline: NOTHING_TO_COMPARE, announced: headline };
 }

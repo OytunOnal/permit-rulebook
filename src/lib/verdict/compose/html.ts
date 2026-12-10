@@ -9,7 +9,7 @@ import {
 } from "../../copy/verdict.js";
 import { FEEDBACK } from "../../copy/frame.js";
 import { countryOf } from "../../countries.js";
-import { esc, escAttr } from "../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
 import type { NotScoredMark } from "../../situations.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
@@ -42,7 +42,7 @@ const HEAD: Record<"open" | "unsettled" | "within-reach" | "not-yet" | "closed",
  * headings to move could find no section while the results had none above
  * H3 (critique F16). */
 const headedGroupHtml = (head: { title: string; cls: string }, inner: string, count: number): string =>
-  `<h2 class="ghead ${head.cls}"><b>${esc(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
+  `<h2 class="ghead ${head.cls}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
 
 /** A field as running text names it: its `subject`. A field with none is
  * refused rather than named by its id. */
@@ -58,7 +58,7 @@ function nameFieldBySubject(ds: Dataset, field: string): string {
  * routes would ask next by their subjects.
  */
 const jobOfferLineHtml = (ds: Dataset, line: JobOfferLine): string =>
-  `<p class="job-offer-line">${esc(writeJobOfferLine({
+  `<p class="job-offer-line">${escapeHtml(writeJobOfferLine({
     jobOffer: phraseOfAnswer(findJobOfferAnswer(ds)), country: phraseOf(line.country), routes: line.routes,
     fields: line.fields.map((f) => nameFieldBySubject(ds, f)),
   }))}</p>`;
@@ -68,11 +68,11 @@ const jobOfferLineHtml = (ds: Dataset, line: JobOfferLine): string =>
  * a step card, under no heading. */
 function arrangedLineHtml(ds: Dataset, line: ArrangedLine): string {
   const answers = line.answers.map((answer) => ({ answer: phraseOfAnswerRef(ds, answer), routes: answer.routes }));
-  return `<p class="arranged-line">${esc(arrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
+  return `<p class="arranged-line">${escapeHtml(arrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
 }
 
 /** The job-search sentence under the steps, where the layout stands it (s23, F1a). */
-const SEEK_HINT_HTML = `<p class="unlock-hint">${esc(SEEK_HINT)}</p>`;
+const SEEK_HINT_HTML = `<p class="unlock-hint">${escapeHtml(SEEK_HINT)}</p>`;
 
 /** What one section's groups are drawn with besides their own: the steps
  * group's heading, which the layout words, and whether the Choice line stands
@@ -85,7 +85,7 @@ interface SectionAdditions {
 /** The Choice line: the open group's first line on a one-country result, and
  * once above the country sections on the four-country result (ruling 8 on
  * #362, ruling 26 on #420). */
-const CHOICE_LINE_HTML = `<p class="choice-line">${esc(CHOICE_LINE)}</p>`;
+const CHOICE_LINE_HTML = `<p class="choice-line">${escapeHtml(CHOICE_LINE)}</p>`;
 
 /** One group's markup. */
 function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: SectionAdditions): string {
@@ -104,7 +104,7 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
       return headedGroupHtml(HEAD["not-yet"], notYetItemsHtml(screen, group.items, cards), group.count);
     case "unsettled":
       // The line names no country and no passport: the notice above does.
-      return headedGroupHtml(HEAD.unsettled, `<p class="why">${esc(UNSETTLED_SECTION_LINE)}</p>${drawnRoutesHtml(cards, group.routes)}`, group.routes.length);
+      return headedGroupHtml(HEAD.unsettled, `<p class="why">${escapeHtml(UNSETTLED_SECTION_LINE)}</p>${drawnRoutesHtml(cards, group.routes)}`, group.routes.length);
     default:
       return headedGroupHtml(HEAD[group.kind], drawnRoutesHtml(cards, group.routes), group.routes.length);
   }
@@ -115,12 +115,12 @@ const groupsHtml = (drawing: BodyDrawing, groups: VerdictGroup[], additions: Sec
 
 function stripHtml(strip: Strip): string {
   const hold = strip.openUnknowns ? notYetWithUnknowns(strip.notYet, strip.openUnknowns) : notYetCount(strip.notYet);
-  return `<div class="strip" aria-label="${escAttr(SUMMARY_LABEL)}">
-          <span class="s-met">${esc(openCount(strip.open))}</span>
-          <span class="s-near">${esc(shortOnAFigureCount(strip.withinReach))}</span>
-          ${strip.unsettled ? `<span class="s-unsettled">${esc(unsettledCount(strip.unsettled))}</span>` : ""}
-          ${strip.closed ? `<span class="s-closed">${esc(notOpenToPassportCount(strip.closed))}</span>` : ""}
-          <span class="s-hold">${esc(hold)}</span>
+  return `<div class="strip" aria-label="${escapeAttribute(SUMMARY_LABEL)}">
+          <span class="s-met">${escapeHtml(openCount(strip.open))}</span>
+          <span class="s-near">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
+          ${strip.unsettled ? `<span class="s-unsettled">${escapeHtml(unsettledCount(strip.unsettled))}</span>` : ""}
+          ${strip.closed ? `<span class="s-closed">${escapeHtml(notOpenToPassportCount(strip.closed))}</span>` : ""}
+          <span class="s-hold">${escapeHtml(hold)}</span>
         </div>`;
 }
 
@@ -138,27 +138,27 @@ function notYetPart(screen: VerdictScreen, section: CountrySection): string {
   const { tally } = section;
   if (tally.mark) return situationNotTakenHtml(screen, tally.mark);
   if (!tally.notYet) return "";
-  return esc(tally.openUnknowns ? notYetWithUnknowns(tally.notYet, tally.openUnknowns) : notYetCount(tally.notYet));
+  return escapeHtml(tally.openUnknowns ? notYetWithUnknowns(tally.notYet, tally.openUnknowns) : notYetCount(tally.notYet));
 }
 
 function tallyHtml(screen: VerdictScreen, section: CountrySection): string {
   const tally: Tally = section.tally;
   return [
-    tally.open ? esc(openCount(tally.open)) : "",
-    tally.unsettled ? esc(unsettledCount(tally.unsettled)) : "",
-    tally.withinReach ? esc(shortOnAFigureCount(tally.withinReach)) : "",
+    tally.open ? escapeHtml(openCount(tally.open)) : "",
+    tally.unsettled ? escapeHtml(unsettledCount(tally.unsettled)) : "",
+    tally.withinReach ? escapeHtml(shortOnAFigureCount(tally.withinReach)) : "",
     notYetPart(screen, section),
-    tally.closed ? esc(notOpenToPassportCount(tally.closed)) : "",
-    tally.steps ? `<i>${esc(unlockingSteps(tally.steps))}</i>` : "",
-    tally.checkedWithJobOffer ? `<i>${esc(moreWithJobOfferCount(tally.checkedWithJobOffer))}</i>` : "",
-    tally.openedByArrangedAnswers ? `<i>${esc(moreWithDifferentSituationCount(tally.openedByArrangedAnswers))}</i>` : "",
+    tally.closed ? escapeHtml(notOpenToPassportCount(tally.closed)) : "",
+    tally.steps ? `<i>${escapeHtml(unlockingSteps(tally.steps))}</i>` : "",
+    tally.checkedWithJobOffer ? `<i>${escapeHtml(moreWithJobOfferCount(tally.checkedWithJobOffer))}</i>` : "",
+    tally.openedByArrangedAnswers ? `<i>${escapeHtml(moreWithDifferentSituationCount(tally.openedByArrangedAnswers))}</i>` : "",
   ].filter(Boolean).join(" · ");
 }
 
 /** A country's steps heading, its words markup already escaped, carrying the
  * id the Steps line links to. */
 const stepsHeadingHtml = (country: string, words: string): string =>
-  `<h2 class="ghead unlockh" id="${escAttr(stepsAnchorOf(country))}">${words}</h2>`;
+  `<h2 class="ghead unlockh" id="${escapeAttribute(stepsAnchorOf(country))}">${words}</h2>`;
 
 function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): string {
   const said = section.tally.mark !== null;
@@ -166,10 +166,10 @@ function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): stri
   // A section's open group never carries the Choice line: on this result it
   // stands once, above the sections.
   const additions: SectionAdditions = {
-    stepsHeading: stepsHeadingHtml(section.country, `<b>${esc(STEPS_HERE_HEADING)}</b>`), drawsChoiceLine: false,
+    stepsHeading: stepsHeadingHtml(section.country, `<b>${escapeHtml(STEPS_HERE_HEADING)}</b>`), drawsChoiceLine: false,
   };
   return `<details class="country-sec"${section.open ? " open" : ""}>
-            <summary${said ? ` class="said"` : ""}><span class="cname">${esc(name)}</span> <span class="tally${said ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
+            <summary${said ? ` class="said"` : ""}><span class="cname">${escapeHtml(name)}</span> <span class="tally${said ? " said" : ""}">${tallyHtml(drawing.screen, section)}</span></summary>
             <div class="cbody">${groupsHtml(drawing, section.groups, additions)}</div>
           </details>`;
 }
@@ -177,7 +177,7 @@ function countrySectionHtml(drawing: BodyDrawing, section: CountrySection): stri
 /** The one-country layout's groups, its steps heading with the tail the flat
  * layout adds. */
 const flatAdditionsOf = (layout: ComparedLayout & { kind: "one-country" }): SectionAdditions => ({
-  stepsHeading: stepsHeadingHtml(layout.country, `<b>${esc(STEPS_HEADING)}</b> — ${esc(STEPS_HEADING_TAIL)}`),
+  stepsHeading: stepsHeadingHtml(layout.country, `<b>${escapeHtml(STEPS_HEADING)}</b> — ${escapeHtml(STEPS_HEADING_TAIL)}`),
   drawsChoiceLine: layout.drawsChoiceLine,
 });
 
@@ -190,7 +190,7 @@ const flatAdditionsOf = (layout: ComparedLayout & { kind: "one-country" }): Sect
  * results screen's own, so it never reaches a question screen.
  */
 const feedbackLineHtml = (): string =>
-  `<p class="say">${resultFeedbackLine(`<a href="${escAttr(url(FEEDBACK_PATH))}">${esc(FEEDBACK)}</a>`)}</p>`;
+  `<p class="say">${resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`)}</p>`;
 
 /** The body under the notices, drawn from the layout and the cards drawn for
  * it: the strip, the flat groups or the Choice line where drawn and a section

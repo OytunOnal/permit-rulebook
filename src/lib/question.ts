@@ -11,7 +11,7 @@ import {
 } from "./copy/interview.js";
 import { countryOf } from "./countries.js";
 import { type Glossary, glossSection, glossed } from "./gloss.js";
-import { esc, escAttr, sentenceWithLinkHtml } from "./reason.js";
+import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "./escape-html.js";
 import { glossedLearnLinkText } from "./quote.js";
 import { countrySearchHtml } from "./country-search/country-search.js";
 import type { Masthead, Screen } from "./screen.js";
@@ -116,15 +116,15 @@ function askedForLineHtml({ dataset, answers, question, glossary }: QuestionScre
   const body = askedFor.length <= NAMED_UP_TO
     ? namedRoutesHtml(dataset, askedFor, glossary ?? new Set())
     : countedRoutesHtml(askedFor);
-  return `<p class="asked-for" data-asked-for>${esc(ASKED_FOR)} ${body}</p>`;
+  return `<p class="asked-for" data-asked-for>${escapeHtml(ASKED_FOR)} ${body}</p>`;
 }
 
 /** Each route by its card's name, through the screen's "§" expansion, and
  * its country's name; each name carries its route's mark. */
 function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
   return joinAnd(routes.map(({ route, country }) => askedForRouteHtml(
-    `<span data-route="${escAttr(route.id)}" data-country="${escAttr(country)}">${esc(glossSection(route.name, glossary))}</span>`,
-    esc(countryOf(dataset, country).name),
+    `<span data-route="${escapeAttribute(route.id)}" data-country="${escapeAttribute(country)}">${escapeHtml(glossSection(route.name, glossary))}</span>`,
+    escapeHtml(countryOf(dataset, country).name),
   )));
 }
 
@@ -136,13 +136,13 @@ function countedRoutesHtml(routes: OpenRoute[]): string {
   return [...perCountry].map(([country, count], i) => {
     const place = phraseOf(country);
     const words = i === 0 ? askedForFirstCount(count, place) : askedForNextCount(count, place);
-    return `<span data-country="${escAttr(country)}" data-routes="${escAttr(String(count))}">${esc(words)}</span>`;
+    return `<span data-country="${escapeAttribute(country)}" data-routes="${escapeAttribute(String(count))}">${escapeHtml(words)}</span>`;
   }).join(ASKED_FOR_COUNTS_JOIN);
 }
 
 /** The resumed line's sentence, for the first screen of a return onto a kept
  * record of `kept` answers: over the question, or over the verdict's body. */
-export const resumedLineHtml = (kept: number): string => `<p class="resumed">${esc(resumedLine(kept))}</p>`;
+export const resumedLineHtml = (kept: number): string => `<p class="resumed">${escapeHtml(resumedLine(kept))}</p>`;
 
 /** The lines above the question: the resumed line, the arrival line, what
  * the country picker just recorded, and where the interview stands. */
@@ -152,9 +152,9 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
   return `${screen.resumed ? resumedLineHtml(screen.resumed) : ""}
           ${screen.arrival ?? ""}
           ${justRecorded ? `<p class="recorded" role="status">${
-            justRecordedLineHtml(esc(shortLabelOf(dataset, justRecorded.field)), esc(justRecorded.label))}</p>` : ""}
+            justRecordedLineHtml(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
           <div class="qmeta" role="status" aria-live="polite">${
-            esc(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
+            escapeHtml(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
           }</div>`;
 }
 
@@ -167,9 +167,9 @@ function exitsHtml({ dataset, exits }: QuestionScreen): string {
   const backTo = exits?.backTo ?? null;
   const keepTo = exits?.keepTo ?? null;
   const keepLine = keepTo?.kind === "question" ? keepNextLine(shortLabelOf(dataset, keepTo.field)) : keepToResultLine;
-  return `${backTo === null ? "" : `<button class="back" id="${escAttr(EXIT_IDS.back)}">${
-    esc(backToLine(shortLabelOf(dataset, backTo)))}</button>`}
-          ${keepTo === null ? "" : `<button class="back" id="${escAttr(EXIT_IDS.keep)}">${esc(keepLine)}</button>`}`;
+  return `${backTo === null ? "" : `<button class="back" id="${escapeAttribute(EXIT_IDS.back)}">${
+    escapeHtml(backToLine(shortLabelOf(dataset, backTo)))}</button>`}
+          ${keepTo === null ? "" : `<button class="back" id="${escapeAttribute(EXIT_IDS.keep)}">${escapeHtml(keepLine)}</button>`}`;
 }
 
 export function questionCardHtml(screen: QuestionScreen): string {
@@ -180,7 +180,7 @@ export function questionCardHtml(screen: QuestionScreen): string {
   return `
         <section class="qcard">
           ${linesAboveQuestionHtml(screen)}
-          <h2 class="qlabel">${esc(glossed(q.label, glossary))}</h2>
+          <h2 class="qlabel">${escapeHtml(glossed(q.label, glossary))}</h2>
           ${askedForLineHtml({ ...screen, glossary })}
           ${(() => {
             // Where the answer is a thing a person can look up, the way to look
@@ -193,13 +193,13 @@ export function questionCardHtml(screen: QuestionScreen): string {
             // (#158). Any route it names is said in full (#159).
             const learn = learnLinkOf(dataset, q.field);
             return learn
-              ? `<p class="qlearn">${esc(NOT_SURE)} <a href="${escAttr(learn.url)}" target="_blank" rel="noopener">${
-                esc(glossedLearnLinkText(learn, glossary))}</a></p>`
+              ? `<p class="qlearn">${escapeHtml(NOT_SURE)} <a href="${escapeAttribute(learn.url)}" target="_blank" rel="noopener">${
+                escapeHtml(glossedLearnLinkText(learn, glossary))}</a></p>`
               : "";
           })()}
           ${optionsHtml({ ...screen, glossary })}
           ${exitsHtml(screen)}
-          <noscript><p class="nojs">${esc(NO_SCRIPT_LINE)}</p></noscript>
+          <noscript><p class="nojs">${escapeHtml(NO_SCRIPT_LINE)}</p></noscript>
         </section>`;
 }
 
@@ -227,11 +227,11 @@ function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
               // described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it (re-score polish).
               const mark = markUnder(dataset, { field: q.field, value: o.value }, answers);
-              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escAttr(o.value)}"${
-                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escAttr(o.value)}"` : ""}><span class="opt-label">${esc(o.label)}${
+              return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(o.value)}"${
+                chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(o.value)}"` : ""}><span class="opt-label">${escapeHtml(o.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
-                means ? `<small class="opt-means">${esc(glossed(means, glossary))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escAttr(o.value)}" data-for="${escAttr(o.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
+                means ? `<small class="opt-means">${escapeHtml(glossed(means, glossary))}</small>` : ""}</button>${
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(o.value)}" data-for="${escapeAttribute(o.value)}">${notScoredMarkHtml(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
@@ -239,7 +239,7 @@ function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
 export function notScoredMarkHtml(mark: NotScoredMark): string {
-  if (!mark.quoted) return esc(notCheckedLine(mark.country));
+  if (!mark.quoted) return escapeHtml(notCheckedLine(mark.country));
   const { country, route } = mark.quoted;
   return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
 }
@@ -278,8 +278,8 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
   return fields.map((f) => {
     const opt = offered.get(f)?.find((o) => o.value === answers[f]);
     return opt
-      ? `<div class="done" data-field="${escAttr(f)}" role="button" tabindex="0" title="${escAttr(CHANGE_THIS_ANSWER)}"><dt>${esc(shortLabelOf(dataset, f))}</dt><dd>${esc(opt.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
-      : `<div><dt>${esc(shortLabelOf(dataset, f))}</dt><dd class="pending">—</dd></div>`;
+      ? `<div class="done" data-field="${escapeAttribute(f)}" role="button" tabindex="0" title="${escapeAttribute(CHANGE_THIS_ANSWER)}"><dt>${escapeHtml(shortLabelOf(dataset, f))}</dt><dd>${escapeHtml(opt.label)}&nbsp;<span class="pen" aria-hidden="true">✎</span></dd></div>`
+      : `<div><dt>${escapeHtml(shortLabelOf(dataset, f))}</dt><dd class="pending">—</dd></div>`;
   }).join("");
 }
 
@@ -292,8 +292,8 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
  */
 export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): string {
   if (!setAside.length) return "";
-  const names = setAside.map((f) => `<b data-set-aside="${escAttr(f)}">${esc(shortLabelOf(dataset, f))}</b>`);
-  return `<span class="set-aside">${setAsideLineHtml(esc(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
+  const names = setAside.map((f) => `<b data-set-aside="${escapeAttribute(f)}">${escapeHtml(shortLabelOf(dataset, f))}</b>`);
+  return `<span class="set-aside">${setAsideLineHtml(escapeHtml(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
 }
 
 /**
@@ -312,8 +312,8 @@ export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): str
  * question one and the line that says why they cannot answer it.
  */
 export const renderStandInsOverQuestionOne = (): string =>
-  `<p class="stand-in stand-in-record">${esc(RETURNING_LINE)}</p>`
-  + `<p class="stand-in stand-in-link">${esc(LINK_ARRIVAL_LINE)}</p>`;
+  `<p class="stand-in stand-in-record">${escapeHtml(RETURNING_LINE)}</p>`
+  + `<p class="stand-in stand-in-link">${escapeHtml(LINK_ARRIVAL_LINE)}</p>`;
 
 /**
  * The same sentence for the reader owed a verdict, in the masthead rather
@@ -329,4 +329,4 @@ export const renderStandInsOverQuestionOne = (): string =>
  * sentence cannot drift from itself.
  */
 export const holdLineHtml = (): string =>
-  `<p class="stand-in stand-in-verdict">${esc(RETURNING_LINE)}</p>`;
+  `<p class="stand-in stand-in-verdict">${escapeHtml(RETURNING_LINE)}</p>`;

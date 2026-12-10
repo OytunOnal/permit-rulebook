@@ -5,7 +5,7 @@ import type { VerdictScreen } from "./card-screen.js";
 import {
   WOULD_BE_MET, orAbove, upToTitle, withStepHtml, wouldThenBeShortOnly,
 } from "../../../../copy/verdict.js";
-import { esc } from "../../../../reason.js";
+import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteWithStepTaken, Step, StepPlace } from "../../../reckon/reckon-verdict.js";
 
 /** A step as its card is drawn: the screen's step, and its place in the
@@ -27,9 +27,9 @@ function findRouteWithStepTaken(place: StepPlace, routeResult: RouteResult): Rou
  * only on the figures it would still miss by, each as a bound (ruling 9 on
  * #187). */
 function unlockedRouteHtml(screen: VerdictScreen, routeResult: RouteResult, withStepTaken: RouteWithStepTaken): string {
-  if (withStepTaken.kind === "met") return `<li>${esc(routeName(screen, routeResult))} — <b>${esc(WOULD_BE_MET)}</b></li>`;
+  if (withStepTaken.kind === "met") return `<li>${escapeHtml(routeName(screen, routeResult))} — <b>${escapeHtml(WOULD_BE_MET)}</b></li>`;
   const gaps = printedFigureGapsOf(screen, withStepTaken.figureGaps);
-  return `<li>${esc(routeName(screen, routeResult))} — <i>${esc(wouldThenBeShortOnly(gaps))}</i></li>`;
+  return `<li>${escapeHtml(routeName(screen, routeResult))} — <i>${escapeHtml(wouldThenBeShortOnly(gaps))}</i></li>`;
 }
 
 /** A step's title, as its card, the steps group and the headline's Nearest
@@ -48,8 +48,8 @@ export function stepCardHtml(screen: VerdictScreen, placed: StepWithPlace, route
   const means = unlockMeansOf(screen.ds, step.unlock, screen.answers);
   return `
         <article class="unlock">
-          <h3>${withStepHtml(esc(composeStepTitle(screen, placed)))}</h3>
-          ${means ? `<p class="unlock-means">${esc(means)}</p>` : ""}
+          <h3>${withStepHtml(escapeHtml(composeStepTitle(screen, placed)))}</h3>
+          ${means ? `<p class="unlock-means">${escapeHtml(means)}</p>` : ""}
           <ul>${routes.map((routeResult) => unlockedRouteHtml(screen, routeResult, findRouteWithStepTaken(place, routeResult))).join("")}
           </ul>
         </article>`;

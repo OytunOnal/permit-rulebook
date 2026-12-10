@@ -6,7 +6,7 @@ import {
   otherPathNeedsLine, otherPathUnknownLine, pathTakenLine, type PathTakenFrame, type UnmetRule,
 } from "../../../../copy/verdict.js";
 import { glossed } from "../../../../gloss.js";
-import { esc } from "../../../../reason.js";
+import { escapeHtml } from "../../../../escape-html.js";
 import type { CardScreen } from "./card-screen.js";
 
 /**
@@ -101,6 +101,6 @@ export function pathLinesHtml(screen: CardScreen, routeResult: RouteResult, fram
   return decidedNamedPathsOf(routeResult.criteria).map((decided) => {
     const others = decided.others.flatMap((path) => otherPathSentences(screen, path.subject, path.results));
     const said = [pathTakenLine(frame, decided.taken), ...others].join(" ");
-    return `<div class="path">${esc(glossed(said, seen))}</div>`;
+    return `<div class="path">${escapeHtml(glossed(said, seen))}</div>`;
   }).join("");
 }

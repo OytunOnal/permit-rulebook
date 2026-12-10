@@ -2,7 +2,7 @@
 import { noticeSources, type Notice } from "permit-rulebook-data";
 import { type Glossary, glossed } from "../../../../gloss.js";
 import { glossedLearnLinkText, quoteLineHtml } from "../../../../quote.js";
-import { esc, escAttr } from "../../../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 
 /**
  * A notice, on the results screen.
@@ -18,15 +18,15 @@ import { esc, escAttr } from "../../../../reason.js";
  * links its leading source (#401, ruling 4).
  */
 export function noticeHtml(notice: Notice, seen: Glossary = new Set()): string {
-  const title = esc(glossed(notice.title, seen));
-  const body = esc(glossed(notice.body, seen));
+  const title = escapeHtml(glossed(notice.title, seen));
+  const body = escapeHtml(glossed(notice.body, seen));
   const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
   const next = notice.learn
-    ? `<a class="next" href="${escAttr(notice.learn.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(notice.learn, seen))}</a>`
+    ? `<a class="next" href="${escapeAttribute(notice.learn.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(notice.learn, seen))}</a>`
     : "";
   return `
-        <article class="notice ${escAttr(notice.kind)}">
+        <article class="notice ${escapeAttribute(notice.kind)}">
           <h3>${title}</h3>
           <p class="why">${body}</p>
           <div class="foot">

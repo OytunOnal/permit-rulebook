@@ -12,7 +12,7 @@ import { countryOf } from "../../../../countries.js";
 // block takes the screen's memory; one drawn alone is a screen of its own.
 import { glossSection } from "../../../../gloss.js";
 import { glossedLearnLinkText } from "../../../../quote.js";
-import { esc, escAttr } from "../../../../reason.js";
+import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import { url } from "../../../../site.js";
 import { routePath } from "../../../../slug.js";
 import type { FigureGap, RouteStanding } from "../../../reckon/reckon-verdict.js";
@@ -35,11 +35,11 @@ export const routeName = (screen: VerdictScreen, routeResult: RouteResult): stri
  * was reading a moment ago (isolated v1-gate critique, 2026-09-08, B2).
  */
 export const cameFromMark = (screen: VerdictScreen, routeResult: RouteResult): string =>
-  routeResult.route.id === screen.cameFrom ? ` data-came-from="${escAttr(routeResult.route.id)}"` : "";
+  routeResult.route.id === screen.cameFrom ? ` data-came-from="${escapeAttribute(routeResult.route.id)}"` : "";
 
 /** The line inside the marked card, in the reader's own trail of thought. */
 export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): string =>
-  routeResult.route.id === screen.cameFrom ? `<p class="from-here">${esc(CAME_FROM_LINE)}</p>` : "";
+  routeResult.route.id === screen.cameFrom ? `<p class="from-here">${escapeHtml(CAME_FROM_LINE)}</p>` : "";
 
 /**
  * What the interview asks of this route, in the plain words the route page
@@ -77,12 +77,12 @@ export function pointsLineHtml(ds: Dataset, routeResult: RouteResult): string {
   const points = routeResult.points;
   if (!points) return "";
   const items = points.items.length
-    ? " · " + points.items.map((item) => `${esc(shortLabelOf(ds, item.field))} +${item.points}`).join(" · ")
+    ? " · " + points.items.map((item) => `${escapeHtml(shortLabelOf(ds, item.field))} +${item.points}`).join(" · ")
     : "";
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
   return `<div class="ptsline ${points.scored >= points.required ? "met" : "short"}"><b>${
-    esc(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
+    escapeHtml(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
 }
 
 /**
@@ -110,8 +110,8 @@ export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): 
     .map((field) => learnLinkOf(ds, field))
     .filter((link): link is { label: string; url: string } => !!link);
   if (!links.length) return "";
-  return `<div class="learn">${esc(FIND_OUT_YOURSELF)} ${links
-    .map((link) => `<a href="${escAttr(link.url)}" target="_blank" rel="noopener">${
-      esc(glossedLearnLinkText(link, seen))}</a>`)
+  return `<div class="learn">${escapeHtml(FIND_OUT_YOURSELF)} ${links
+    .map((link) => `<a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener">${
+      escapeHtml(glossedLearnLinkText(link, seen))}</a>`)
     .join(" · ")}</div>`;
 }

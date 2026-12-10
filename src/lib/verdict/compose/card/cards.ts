@@ -4,8 +4,8 @@
  * required, what the source qualifies, which threshold the person was measured
  * against, and the quotes behind all of it.
  *
- * They live here for the reason `reason.ts` does: what the page renders has to
- * be readable by a test. The orientation year modelled "you have no job offer
+ * They live here for the reason the reason lines do (`blocks/reason-lines.ts`):
+ * what the page renders has to be readable by a test. The orientation year modelled "you have no job offer
  * yet" as a rule and failed people the Dutch immigration service does not fail
  * (2026-09-07); the rail labelled a route met through the €3,122 path with
  * €4,357 and drew the reader's own band below that line, so one card carried a

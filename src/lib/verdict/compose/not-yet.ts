@@ -4,7 +4,7 @@ import {
   routesInCountryWhereYouToldUs, routesInCountryYouAreNotLookingAt, routesNeed, routesNeedSeeStepsAbove,
 } from "../../copy/verdict.js";
 import { countryOf } from "../../countries.js";
-import { esc } from "../../reason.js";
+import { escapeHtml } from "../../escape-html.js";
 import { phraseOfAnswerRef } from "./answer-phrase.js";
 import type { VerdictScreen } from "./card/cards.js";
 import { drawnRouteHtml, drawnRoutesHtml, type DrawnCards } from "./drawn-cards.js";
@@ -34,11 +34,11 @@ function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "el
 function foldHtml(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
   if (fold.kind === "needs-path-answers")
     return `<details class="hold-group"${fold.open ? " open" : ""}>
-          <summary>${esc(needsPathAnswersSummary(screen.ds, fold))}</summary>
+          <summary>${escapeHtml(needsPathAnswersSummary(screen.ds, fold))}</summary>
           <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
         </details>`;
   return `<details class="hold-group">
-            <summary>${esc(elsewhereSummary(screen, fold))}</summary>
+            <summary>${escapeHtml(elsewhereSummary(screen, fold))}</summary>
             <div class="hold-group-body">${drawnRoutesHtml(cards, fold.routes)}</div>
           </details>`;
 }
