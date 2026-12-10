@@ -12421,6 +12421,11 @@
     "exported": true
    },
    {
+    "name": "bodyQuery",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "feedbackGmail",
     "kind": "fn",
     "exported": true
@@ -13371,5 +13376,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "62b67b924a45f395d93b80b8075f86ca58ab20ec5286760071f1a8f3e790537b"
+ "digest": "32979082ee5b56476e615a164fe933f1bed0a0e29a4c7ba3a3c704d9497c32b4"
 }

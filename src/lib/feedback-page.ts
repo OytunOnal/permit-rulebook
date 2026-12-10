@@ -50,8 +50,12 @@ export interface FeedbackPage {
  * requirement is said before the click" when the door stopped being GitHub.
  */
 export const feedbackMailto = (door: FeedbackDoor): string =>
-  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${
-    door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : ""}`;
+  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${bodyQuery(door)}`;
+
+/** The door's headings as a `&body=` query part, one per line; nothing where the door has none. */
+function bodyQuery(door: FeedbackDoor): string {
+  return door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : "";
+}
 
 /**
  * The same door, opened in Gmail: the button's link since the human's walk
@@ -63,8 +67,7 @@ export const feedbackMailto = (door: FeedbackDoor): string =>
  */
 export const feedbackGmail = (door: FeedbackDoor): string =>
   `${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=${
-    encodeURIComponent(door.subject)}${
-    door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : ""}`;
+    encodeURIComponent(door.subject)}${bodyQuery(door)}`;
 
 /**
  * One door: what it is for, the button that opens it in Gmail, and — under
