@@ -73,7 +73,7 @@ describe(LINKED, () => {
       for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
         const result = results.find((r) => r.route.id === drawn.route)!;
         const quoted = resultProvenance(result, answers).map((e) => e.value);
-        const sources = blocksIn(drawn.html, "srcs");
+        const sources = blocksIn(drawn.html, "sources");
         if (new Set(quoteLinesIn(sources).map((l) => quotedOn(l, quoted).source_url)).size > 1) severalSources++;
         offenders.push(...linesWithoutTheirSource(sources, quoted, `${name}: ${drawn.route}`));
       }
@@ -99,7 +99,7 @@ function noticeArticleOf(html: string, notice: Notice): string {
 }
 
 /** A foot's markup with its quote lines taken out: what it carries beside them. */
-const besideQuoteLines = (foot: string): string => foot.replace(blocksIn(foot, "srcs"), "");
+const besideQuoteLines = (foot: string): string => foot.replace(blocksIn(foot, "sources"), "");
 
 /** Each link a notice's foot carries beside its quote lines: its address and its words. */
 function footLinksOf(article: string): { href: string; text: string }[] {
@@ -162,7 +162,7 @@ describe(NOTICE_FOOT, () => {
 /** The line on the graduate's under-30 card whose quote ends on this amount:
  * the amount's own quote, not a statement that also names it in passing. */
 function graduateLineQuoting(amount: string): QuoteLine {
-  const lines = quoteLinesIn(blocksIn(drawnRouteOn(verdictFor(DUTCH_GRADUATE), "nl-hsm-under30"), "srcs"));
+  const lines = quoteLinesIn(blocksIn(drawnRouteOn(verdictFor(DUTCH_GRADUATE), "nl-hsm-under30"), "sources"));
   const line = lines.find((l) => l.html.includes(quoteEndingOn(amount)));
   if (!line) throw new Error(`no line quotes ${amount}`);
   return line;
@@ -192,7 +192,7 @@ function authorityLinkPlacementProblems(html: string, authorityRoutePageUrl: str
   const links = authorityRoutePageLinksIn(html, authorityRoutePageUrl);
   if (links.length !== 1) return [`${links.length} links to ${authorityRoutePageUrl}`];
   const { at } = links[0]!;
-  const firstQuote = html.indexOf('<div class="src');
+  const firstQuote = html.indexOf('<div class="source');
   const after = shapeOf(html) === "closed row" ? html.indexOf("</h3>") : html.indexOf('class="door');
   const problems: string[] = [];
   if (after < 0 || at < after) problems.push("before its door or title");
@@ -238,9 +238,9 @@ describe(KEPT, () => {
 
   it("a settled choice keeps its applies-to-you mark, and the ruled-out amount its dimming", () => {
     expect(graduateLineQuoting("€ 3,122.00").html).toContain(APPLIES_TO_YOU);
-    expect(graduateLineQuoting("€ 3,122.00").html.startsWith('<div class="src"')).toBe(true);
+    expect(graduateLineQuoting("€ 3,122.00").html.startsWith('<div class="source"')).toBe(true);
     expect(graduateLineQuoting("€ 4,357.00").html).toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(graduateLineQuoting("€ 4,357.00").html.startsWith('<div class="src unapplied"')).toBe(true);
+    expect(graduateLineQuoting("€ 4,357.00").html.startsWith('<div class="source unapplied"')).toBe(true);
   });
 });
 

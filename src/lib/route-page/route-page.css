@@ -15,7 +15,7 @@
 .notice-block { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); background: var(--color-card); border-left: 4px solid var(--color-band); }
 .notice-block h2 { font: var(--text-route); margin: 0 0 var(--space-2); }
 .notice-block p.plain { margin: 0; }
-.notice-block .src { border-top: none; padding-top: var(--space-2); }
+.notice-block .source { border-top: none; padding-top: var(--space-2); }
 .notice-next { margin: var(--space-2) 0 0; }
 
 .rule { background: var(--color-card); border-top: var(--rule-card-top); border-bottom: var(--rule-soft); padding: var(--pad-card); }
@@ -52,7 +52,7 @@
 .precond > b, .reading > b, .asks > b { font: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink); display: block; margin-bottom: var(--space-1); }
 .precond ul, .reading ul { margin: 0; padding-left: 1.1rem; }
 .precond li, .reading li { margin-bottom: var(--space-2); }
-.precond .src, .reading .src { border-top: none; padding-top: var(--space-1); margin-top: var(--space-1); }
+.precond .source, .reading .source { border-top: none; padding-top: var(--space-1); margin-top: var(--space-1); }
 /* s7: who a condition does not bind, under the condition itself — indented so
    the eye reads it as a qualification of the line above, never as a rule of
    its own. No verdict colour here either: the page rules on nobody. */

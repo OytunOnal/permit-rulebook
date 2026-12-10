@@ -54,7 +54,7 @@ type MenuButtonSeen = Record<"closed" | "open" | "escaped" | "reopened" | "outsi
 function readSections(): string {
   return JSON.stringify([...document.querySelectorAll<HTMLDetailsElement>(".country-sec")].map((d) => {
     const summary = d.querySelector("summary")!;
-    const name = summary.querySelector(".cname")!;
+    const name = summary.querySelector(".country-name")!;
     const tally = summary.querySelector(".tally")!;
     const nameBox = name.getBoundingClientRect();
     const range = document.createRange();

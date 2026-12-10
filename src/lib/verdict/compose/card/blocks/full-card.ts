@@ -42,13 +42,13 @@ function gapNoteHtml(screen: VerdictScreen, routeStanding: RouteStanding): strin
   const field = shortLabelOf(screen.ds, money.field).toLowerCase();
   const { lead, rest } = shortfallNote(printedShortfallOf(screen.ds, money), field);
   const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
-  return `<div class="gapnote"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
+  return `<div class="gap-note"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
 
 /** The same, for a route within reach on points. */
 function pointsNoteHtml(routeResult: RouteResult): string {
   if (routeResult.status !== "near" || !routeResult.gap_points) return "";
-  return `<div class="gapnote"><b>${escapeHtml(shortByPoints(routeResult.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
+  return `<div class="gap-note"><b>${escapeHtml(shortByPoints(routeResult.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
 }
 
 /** What a route within reach is short on, as its badge names it: each amount
@@ -107,7 +107,7 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
   return `
         <article class="route"${cameFromMark(screen, routeResult)}>
           <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(ds, routeResult.country).name)}</span>` : ""}
-            <span class="st ${badge.cls}">${escapeHtml(badge.words)}</span>
+            <span class="badge ${badge.cls}">${escapeHtml(badge.words)}</span>
           </div>
           <h3>${escapeHtml(routeName(screen, routeResult))}</h3>
           ${pathLinesHtml(screen, routeResult, badge.frame)}

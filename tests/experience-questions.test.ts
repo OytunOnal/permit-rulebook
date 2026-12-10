@@ -33,7 +33,7 @@ const src = fileURLToPath(new URL("../src", import.meta.url));
 
 /** The points tally on the Opportunity Card the verdict for these answers draws. */
 const tallyFor = (profile: Profile): string =>
-  blocksIn(drawnRouteOn(verdictFor(profile), "de-chancenkarte"), "ptsline met", "ptsline short");
+  blocksIn(drawnRouteOn(verdictFor(profile), "de-chancenkarte"), "points-line met", "points-line short");
 /** The titles of the steps the verdict for these answers offers. */
 const stepTitles = (data: Dataset, answers: Profile): string[] => stepsIn(verdictOn(data, answers)).map((s) => s.title);
 /** The short label the dataset gives this field. */

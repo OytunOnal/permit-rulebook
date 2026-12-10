@@ -31,5 +31,5 @@ export function firstReasonHtml(dataset: Dataset, routeResult: RouteResult, prof
  * `kind` — the page names no verdict of its own. */
 export function failDetailHtml(dataset: Dataset, r: RouteResult, profile: Profile): string {
   const rows = reasonFor(dataset, r, profile).rows.map((row) => `<li class="${escapeAttribute(row.kind)}">${escapeHtml(row.text)}</li>`);
-  return rows.length ? `<ul class="faildetail">${rows.join("")}</ul>` : "";
+  return rows.length ? `<ul class="fail-detail">${rows.join("")}</ul>` : "";
 }

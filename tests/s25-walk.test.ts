@@ -59,7 +59,7 @@ describe("s25 — the walked results, from the verdict", () => {
       const worker = placed(verdict, "de-experienced-worker");
       if (expected.worker === "Criteria met") {
         expect(worker?.kind).toBe("open");
-        expect(worker!.html).toContain(`<span class="st met">${STATUS_LABEL.met}</span>`);
+        expect(worker!.html).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
         // The § 6 BeschV sentence the rule quotes — "innerhalb der letzten fünf
         // Jahren … mindestens zweijährige einschlägige Berufserfahrung" — on
         // the met card, verbatim from the dataset.
@@ -68,7 +68,7 @@ describe("s25 — the walked results, from the verdict", () => {
       } else {
         expect(worker?.kind).toBe("not-yet");
       }
-      const tally = textOf(blocksIn(drawnRouteOn(verdict, "de-chancenkarte"), "ptsline met", "ptsline short"));
+      const tally = textOf(blocksIn(drawnRouteOn(verdict, "de-chancenkarte"), "points-line met", "points-line short"));
       expect(tally, "the Opportunity Card has no tally").not.toBe("");
       if (expected.tally) expect(tally).toContain(expected.tally);
       else expect(tally).not.toContain("Experience");

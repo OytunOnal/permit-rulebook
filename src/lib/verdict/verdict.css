@@ -18,11 +18,11 @@
 .strip{display:flex;gap:.6rem;margin:0 0 .4rem;flex-wrap:wrap}
 .strip span{font:600 .78rem var(--font-sans);letter-spacing:.08em;text-transform:uppercase}
 .strip span:not(:last-child)::after{content:"·";margin-left:.6rem;color:var(--color-muted)}
-.strip .s-met{color:var(--color-met)}
-.strip .s-near{color:var(--color-near)}
-.strip .s-hold{color:var(--color-hold)}
-.strip .s-unsettled{color:var(--color-ink)}
-.strip .s-closed{color:var(--color-hold)}
+.strip .strip-open{color:var(--color-met)}
+.strip .strip-within-reach{color:var(--color-near)}
+.strip .strip-not-yet{color:var(--color-hold)}
+.strip .strip-unsettled{color:var(--color-ink)}
+.strip .strip-closed{color:var(--color-hold)}
 /* The line at the end of the results body: a closing line under a rule,
    quieter than a card and louder than the footer, in the voice of the
    sub-line rather than a verdict colour. Its one word is a link and a tap
@@ -43,7 +43,7 @@
    sections on the four-country one (#424). */
 .choice-line{color:var(--color-prose);font-size:.88rem;max-width:var(--max-prose);margin:0 0 .2rem}
 /* A heading element, sized as the section label it always looked like. */
-h2.ghead{font:700 .74rem var(--font-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--color-muted);
+h2.group-heading{font:700 .74rem var(--font-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--color-muted);
   border-bottom:var(--rule-soft);padding-bottom:.35rem;margin:1.4rem 0 .8rem}
 /* The card the reader came from, marked where they left off. */
 .route[data-came-from],details.route-hold[data-came-from]{border-left:3px solid var(--color-band)}
@@ -71,9 +71,9 @@ details.country-sec > summary::-webkit-details-marker{display:none}
    the summary's .3em letter-spacing paid twice. One line, always: beside a
    Tally's sentence the name is the flex item that gives way, and squeezed
    to its widest word it would put the mark on a line above the name. */
-details.country-sec > summary > .cname{white-space:nowrap}
-details.country-sec > summary > .cname::before{content:"▸";display:inline-block;letter-spacing:0;margin-right:.35em;color:var(--color-muted)}
-details.country-sec[open] > summary > .cname::before{content:"▾"}
+details.country-sec > summary > .country-name{white-space:nowrap}
+details.country-sec > summary > .country-name::before{content:"▸";display:inline-block;letter-spacing:0;margin-right:.35em;color:var(--color-muted)}
+details.country-sec[open] > summary > .country-name::before{content:"▾"}
 .tally{flex:1 1 0;font:600 .68rem var(--font-mono);letter-spacing:.06em;color:var(--color-muted);text-transform:none;text-align:right}
 /* The steps count is not a link, so it wears no link colour: ink, like the
    step headings (ruling 9 on #55; the human's ruling on #178). */
@@ -84,11 +84,11 @@ details.country-sec[open] > summary > .cname::before{content:"▾"}
    no ↗ (same as .sub a). */
 .tally.said{font:400 .8rem var(--font-sans);letter-spacing:0;line-height:1.45;max-width:34rem}
 .tally a{color:var(--color-band);font-weight:600;text-decoration:none}
-.cbody{padding-bottom:.4rem}
-.cbody .ghead{margin:1rem 0 .6rem}
-.ghead b{color:var(--color-met)} .ghead.near b{color:var(--color-near)} .ghead.hold b{color:var(--color-hold)}
-.ghead.unsettled b{color:var(--color-ink)}
-.ghead.closed b{color:var(--color-hold)}
+.country-body{padding-bottom:.4rem}
+.country-body .group-heading{margin:1rem 0 .6rem}
+.group-heading b{color:var(--color-met)} .group-heading.near b{color:var(--color-near)} .group-heading.hold b{color:var(--color-hold)}
+.group-heading.unsettled b{color:var(--color-ink)}
+.group-heading.closed b{color:var(--color-hold)}
 details.route-hold{background:var(--color-card);border:var(--rule-soft);padding:.55rem .9rem}
 details.route-hold summary{cursor:pointer;display:flex;gap:.8rem;align-items:baseline;list-style:none;font-size:.88rem;
   min-height:var(--tap-min);padding:.35rem 0}
@@ -96,11 +96,11 @@ details.route-hold summary::-webkit-details-marker{display:none}
 .hold-name{font:600 .92rem var(--font-serif)}
 .hold-why{color:var(--color-muted);font-size:.8rem;margin-left:auto;text-align:right}
 .hold-body{padding:.6rem 0 .3rem;border-top:var(--rule-dotted);margin-top:.5rem}
-.faildetail{list-style:none;display:grid;gap:.3rem;margin:.5rem 0 .2rem;font-size:.84rem;color:var(--color-prose)}
-.faildetail li::before{content:"✗ ";color:var(--color-stamp)}
-.faildetail li.unknown::before{content:"? ";color:var(--color-hold);font-weight:700}
-.faildetail b{color:var(--color-ink)}
-.ghead.unlockh b{color:var(--color-band)}
+.fail-detail{list-style:none;display:grid;gap:.3rem;margin:.5rem 0 .2rem;font-size:.84rem;color:var(--color-prose)}
+.fail-detail li::before{content:"✗ ";color:var(--color-stamp)}
+.fail-detail li.unknown::before{content:"? ";color:var(--color-hold);font-weight:700}
+.fail-detail b{color:var(--color-ink)}
+.group-heading.steps-heading b{color:var(--color-band)}
 .unlock{background:var(--color-card);border:var(--rule-soft);border-left:3px solid var(--color-band);padding:.85rem 1.05rem;margin-bottom:.7rem}
 /* A step's heading is not a link, so it wears no link colour: ink, the
    step's name in bold ink. */
@@ -117,19 +117,19 @@ details.route-hold summary::-webkit-details-marker{display:none}
 .arranged-line{font-size:.84rem;color:var(--color-muted);margin:.1rem 0 1rem;max-width:38rem}
 /* Conditions the authority applies that the interview never asked: the
    card must not read as a green light on them. */
-.precond{font-size:.83rem;color:var(--color-prose);border-left:3px solid var(--color-hold);padding:.45rem .75rem;margin-top:.55rem;max-width:34rem}
-.precond b{color:var(--color-hold)}
+.preconditions{font-size:.83rem;color:var(--color-prose);border-left:3px solid var(--color-hold);padding:.45rem .75rem;margin-top:.55rem;max-width:34rem}
+.preconditions b{color:var(--color-hold)}
 /* A condition the interview asked, answered: the band's colour, not the
    hold's — it is not a bar left unchecked. */
-.precond.asked{border-left-color:var(--color-band)}
-.precond.asked b{color:var(--color-band)}
+.preconditions.asked{border-left-color:var(--color-band)}
+.preconditions.asked b{color:var(--color-band)}
 /* A caveat is not a hurdle — it reads as an aside, not as one more bar. */
 .caveat{font-size:.83rem;color:var(--color-muted);border-left:3px solid var(--color-muted);
   padding:.45rem .75rem;margin-top:.55rem;max-width:34rem}
 .caveat b{color:var(--color-ink)}
 /* A caveat we could not find the wording for says so in its own voice,
    and says why. */
-.caveat.nosrc i{font-style:italic;opacity:.85}
+.caveat.no-source i{font-style:italic;opacity:.85}
 .caveat.ours{border-left-style:dashed}
 /* A condition the authority itself does not apply to this passport.
    It is news in the reader's favour, so it wears the met colour rather
@@ -160,8 +160,8 @@ details.hold-group[open] > summary::before{content:"▾ "}
 .closed{background:var(--color-card);border:var(--rule-soft);border-left:3px solid var(--color-hold);padding:var(--pad-card)}
 .closed h3{font:var(--text-route);margin-bottom:.35rem}
 .closed .why{margin-bottom:.5rem}
-.faildetail li.moot::before,.faildetail li.where::before{content:"— ";color:var(--color-muted)}
-.faildetail li.moot{color:var(--color-met)}
+.fail-detail li.moot::before,.fail-detail li.where::before{content:"— ";color:var(--color-muted)}
+.fail-detail li.moot{color:var(--color-met)}
 .learn{font-size:.83rem;background:var(--color-band-soft);border-left:3px solid var(--color-band);padding:.5rem .75rem;margin-top:.55rem;max-width:34rem}
 /* A Learn link carries the data's label, which may be longer than a phone's
    line: it wraps as a card's foot link does (.next, below). */
@@ -180,11 +180,11 @@ details.hold-group[open] > summary::before{content:"▾ "}
 .top{display:flex;gap:.6rem;align-items:center;margin-bottom:.3rem}
 .country{font:700 .68rem var(--font-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--color-muted)}
 h3{font:var(--text-route);margin:.15rem 0 .25rem}
-.st{font:700 .66rem var(--font-sans);letter-spacing:.14em;text-transform:uppercase;padding:.3rem .65rem}
-.st.met{background:var(--color-met-soft);color:var(--color-met)}
-.st.near{background:var(--color-near-soft);color:var(--color-near)}
-.st.hold{background:var(--color-hold-soft);color:var(--color-hold)}
-.st.unsettled{background:var(--color-hold-soft);color:var(--color-ink)}
+.badge{font:700 .66rem var(--font-sans);letter-spacing:.14em;text-transform:uppercase;padding:.3rem .65rem}
+.badge.met{background:var(--color-met-soft);color:var(--color-met)}
+.badge.near{background:var(--color-near-soft);color:var(--color-near)}
+.badge.hold{background:var(--color-hold-soft);color:var(--color-hold)}
+.badge.unsettled{background:var(--color-hold-soft);color:var(--color-ink)}
 .why{color:var(--color-prose);font-size:.88rem;max-width:var(--max-prose)}
 /* The path a card went through, under its title (#315): the reader's own
    answers, so it reads as the card's prose does. */
@@ -215,30 +215,30 @@ h3{font:var(--text-route);margin:.15rem 0 .25rem}
 .rail-rows b{color:var(--color-ink);font-weight:600;white-space:nowrap}
 .rail-rows li > span:last-child{color:var(--color-muted);text-align:right;margin-left:auto;
   white-space:normal;line-height:1.35}
-.sw{flex:none;width:.62rem;height:.62rem;border-radius:2px;align-self:center}
-.sw-asks{background:var(--rail-tick)}
-.sw-you{background:var(--rail-band)}
+.swatch{flex:none;width:.62rem;height:.62rem;border-radius:2px;align-self:center}
+.swatch-asks{background:var(--rail-tick)}
+.swatch-you{background:var(--rail-band)}
 .rail-rows li:last-child b{color:var(--color-band)}
-.gapnote{font-size:.85rem;background:var(--color-near-soft);border-left:3px solid var(--color-near);color:var(--color-near-ink);
+.gap-note{font-size:.85rem;background:var(--color-near-soft);border-left:3px solid var(--color-near);color:var(--color-near-ink);
   padding:.5rem .75rem;margin-top:.55rem;max-width:34rem}
-.ptsline{font:500 .8rem var(--font-mono);color:var(--color-ink);margin:.5rem 0 .1rem}
+.points-line{font:500 .8rem var(--font-mono);color:var(--color-ink);margin:.5rem 0 .1rem}
 /* The tally reads in the met colour only where the points are met: the
    same line on a not-yet card is a count, not a verdict. */
-.ptsline.met b{color:var(--color-met)}
+.points-line.met b{color:var(--color-met)}
 
 .foot{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-top:var(--rule-dotted);
   margin-top:.85rem;padding-top:.6rem;flex-wrap:wrap}
-.srcs{display:grid;gap:.3rem;flex:1;min-width:16rem}
+.sources{display:grid;gap:.3rem;flex:1;min-width:16rem}
 /* A quote line's look is quote-line.css, which the entry imports before this
    sheet (#387). The first line of a card's list sits under the foot's own
    rule, so on this screen it draws none. */
-.srcs > .src:first-child{border-top:none;padding-top:0;margin-top:0}
-.src.nosrc{font-style:italic}
+.sources > .source:first-child{border-top:none;padding-top:0;margin-top:0}
+.source.no-source{font-style:italic}
 /* Where a route states two thresholds, both quotes stay — the reader may
    want to know the other exists — but only one of them is theirs. */
-.src .applies{color:var(--color-met)}
-.src.unapplied{opacity:.72}
-.src .applies-not{font-style:italic}
+.source .applies{color:var(--color-met)}
+.source.unapplied{opacity:.72}
+.source .applies-not{font-style:italic}
 /* More quotes: a route card's quote lines past its first two, one tap away.
    Its control sits under a quote line's own dotted rule, at least the tap
    floor, its words centred in it; the lines it opens keep the list's gap. */
@@ -271,7 +271,7 @@ details.more-quotes[open] > summary::before{content:"▾\00a0"}
 
 @media print{
   .route,.unlock,.notice,details.route-hold{page-break-inside:avoid;border:1px solid var(--print-rule)}
-  .src{color:var(--print-ink);font-size:9pt}
+  .source{color:var(--print-ink);font-size:9pt}
   /* After the page's own print rule for every link's address, which this
      stylesheet follows in the page's <head>. */
   .learn a::after,.next::after{content:none}

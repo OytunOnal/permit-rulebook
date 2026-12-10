@@ -44,7 +44,7 @@ describe("two answers that cannot both be true, from the verdict", () => {
     expect(clashesOn(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
     // It says it beside the verdicts, which are still shown: this reports on
     // the answers, it does not withhold the result.
-    expect(everyDrawnRouteIn(verdictFor(CONTRADICTED)).filter((c) => c.html.includes('<span class="st ')).length).toBeGreaterThan(0);
+    expect(everyDrawnRouteIn(verdictFor(CONTRADICTED)).filter((c) => c.html.includes('<span class="badge ')).length).toBeGreaterThan(0);
     // And a reader whose answers agree is not accused of anything.
     expect(clashesOn(CONSISTENT)).toEqual([]);
   });

@@ -84,7 +84,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // And they belong to the read-date emphasis and the hero accent — the
     // accent shared by the H1's em and, on a route page, the tagline line
     // under the H1 (s27): one declaration, two selectors.
-    expect(stringPagesSheet(ds)).toContain(".src b { color: var(--color-met);");
+    expect(stringPagesSheet(ds)).toContain(".source b { color: var(--color-met);");
     expect(stringPagesSheet(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {

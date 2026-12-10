@@ -40,7 +40,7 @@ const textOf = (html: string): string =>
 
 /** What else a route's card on the verdict for these answers says is required. */
 const precondFor = (answers: Profile, route: string): string =>
-  blocksIn(drawnRouteOn(verdictFor(answers), route), "precond", "precond asked");
+  blocksIn(drawnRouteOn(verdictFor(answers), route), "preconditions", "preconditions asked");
 
 /**
  * A situation no scored route asks: France's scored routes gate on offer or
@@ -194,7 +194,7 @@ describe("the two walks' results, from the verdict", () => {
     expect(verdict.action.masthead.announced).toMatch(/^1 route looks open\./);
     expect(groupsIn(verdict)[0]!.kind).toBe("open");
     expect(placed(verdict, "es-researcher")?.kind).toBe("open");
-    expect(drawnRouteOn(verdict, "es-researcher")).toContain(`<span class="st met">${STATUS_LABEL.met}</span>`);
+    expect(drawnRouteOn(verdict, "es-researcher")).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
     const body = textOf(verdictHtml(verdict));
     expect(body).not.toContain("not checked here: A hosting agreement");
     expect(body).toContain("you declared “I have (or expect) a hosting agreement with a research institution there”");
@@ -247,8 +247,8 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
   let moved = 0;
   for (const drawnRoute of drawnRoutes) {
     const r = results.find((x) => x.route.id === drawnRoute.route)!;
-    const html = blocksIn(drawnRoute.html, "precond", "precond asked");
-    const notChecked = html.match(new RegExp(`<div class="precond"><b>${NOT_CHECKED_HEADING}</b>([\\s\\S]*?)</div>`))?.[1] ?? "";
+    const html = blocksIn(drawnRoute.html, "preconditions", "preconditions asked");
+    const notChecked = html.match(new RegExp(`<div class="preconditions"><b>${NOT_CHECKED_HEADING}</b>([\\s\\S]*?)</div>`))?.[1] ?? "";
     for (const s of (r.route.statements ?? []).filter((x) => x.kind === "precondition")) {
       if (s.field === undefined || answers[s.field] === undefined) continue;
       moved++;

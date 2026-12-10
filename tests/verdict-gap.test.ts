@@ -123,7 +123,7 @@ describe("a band open at the bottom names the line", () => {
     // never of a bounded gap (ruling 7 on #322).
     expect(standingOn(verdict, route).shortfall).toEqual({ kind: "open-below", field: SALARY, line: threshold, band: lowest });
     // The words: the card's note says it in the copy's.
-    const note = blocksIn(drawnRouteOn(verdict, route), "gapnote");
+    const note = blocksIn(drawnRouteOn(verdict, route), "gap-note");
     const field = shortLabelOf(ds, SALARY).toLowerCase();
     const { lead, rest } = shortfallNote({ kind: "open-below", line, band: lowest.label }, field);
     expect(note).toContain(`<b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}`);
@@ -149,7 +149,7 @@ describe("a bounded band is short by up to one gap, printed one way", () => {
     const rows = rowsOf(blocksIn(card, "rail"));
     return {
       headline: filledIn(shortByUpToLine, emphasisOf(answers)),
-      card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gapnote"))),
+      card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
       rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
     };
   }

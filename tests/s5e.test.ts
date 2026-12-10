@@ -37,10 +37,10 @@ function* cardsFor(answers: Profile): Generator<{ r: RouteResult; answers: Profi
 }
 
 /** The card blocks by the piece that draws them. */
-const precondOf = (card: string): string => blocksIn(card, "precond", "precond asked");
-const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat nosrc");
+const precondOf = (card: string): string => blocksIn(card, "preconditions", "preconditions asked");
+const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat no-source");
 const readingOf = (card: string): string => blocksIn(card, "caveat ours");
-const sourcesOf = (card: string): string => blocksIn(card, "srcs");
+const sourcesOf = (card: string): string => blocksIn(card, "sources");
 
 /** The provenance list's quote lines, as markup — the one place an authority's words may appear. */
 const sourceLines = (html: string): string[] => quoteLinesIn(html).map((line) => line.html);
@@ -214,8 +214,8 @@ describe("s5e — the card's source list grew without burying the verdict", () =
     for (const destination of ["de", "fr", "es", "nl", "all"])
       for (const card of scoredCardsOf(weak(destination))) {
         const html = sourcesOf(card.html);
-        expect(html, card.route).toContain('class="srcs"');
-        expect(html.replace(/<div class="srcs">|<\/div>/g, "").trim().length, card.route).toBeGreaterThan(0);
+        expect(html, card.route).toContain('class="sources"');
+        expect(html.replace(/<div class="sources">|<\/div>/g, "").trim().length, card.route).toBeGreaterThan(0);
       }
   });
 

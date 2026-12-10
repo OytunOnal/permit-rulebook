@@ -54,12 +54,12 @@ const quoteRowNear = (html: string, amount: string): string => {
 
 /** A card's blocks, by the piece that draws them: what else is required, and
  * what the source qualifies, sourced or not. */
-const precondOf = (card: string): string => blocksIn(card, "precond", "precond asked");
-const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat nosrc");
+const precondOf = (card: string): string => blocksIn(card, "preconditions", "preconditions asked");
+const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat no-source");
 const sourcedCaveatOf = (card: string): string => blocksIn(card, "caveat");
-const unsourcedCaveatOf = (card: string): string => blocksIn(card, "caveat nosrc");
+const unsourcedCaveatOf = (card: string): string => blocksIn(card, "caveat no-source");
 const railOf = (card: string): string => blocksIn(card, "rail");
-const sourcesOf = (card: string): string => blocksIn(card, "srcs");
+const sourcesOf = (card: string): string => blocksIn(card, "sources");
 
 /** The shipped dataset with one route replaced, so a card can carry what no
  * shipped route does. */
@@ -150,7 +150,7 @@ describe("the orientation year, on the card", () => {
     expect(html).toContain(statementTextOf("nl-orientation-year", "no-second-orientation-year"));
     // Beside the plain lines, not in a block of its own.
     expect(html).toContain(statementTextOf("nl-orientation-year", "the-research-finished-within-three-years"));
-    expect(html.match(/class="precond"/g)).toHaveLength(1);
+    expect(html.match(/class="preconditions"/g)).toHaveLength(1);
   });
 
   it("passes on the qualification the source puts on its own answer", () => {
@@ -261,9 +261,9 @@ describe("the source list says which quote applied to this reader", () => {
     const fundsRow = sourceRowHolding(html, quoteOf(FUNDS));
     expect(fundsRow).not.toContain(APPLIES_TO_YOU);
     expect(fundsRow).not.toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(fundsRow.startsWith(`<div class="src"`), "an undecided row must not be dimmed as ruled out").toBe(true);
+    expect(fundsRow.startsWith(`<div class="source"`), "an undecided row must not be dimmed as ruled out").toBe(true);
     // The ruled-out row still is dimmed, so the check above is not vacuous.
-    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(`<div class="src unapplied"`)).toBe(true);
+    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(`<div class="source unapplied"`)).toBe(true);
   });
 
   it("a route with a single threshold marks nothing — there is nothing to tell apart", () => {

@@ -152,7 +152,7 @@ export interface QuoteLineOptions {
   /** The citation as printed, where the screen glosses it itself; otherwise
    * the value's legal basis, glossed on the screen's memory. */
   citation?: string;
-  /** A class the line wears beside `src`: a card's ruled-out amount is "unapplied". */
+  /** A class the line wears beside `source`: a card's ruled-out amount is "unapplied". */
   lineClass?: string;
   /** Whether a long quote shows its first sentence, its whole text on the line's title. */
   trimLong?: boolean;
@@ -173,7 +173,7 @@ export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}
   const { lang, host, note } = quoteFrame(value, options.amount);
   const { shown, trimmed } = options.trimLong ? trimmedQuote(value.quote) : { shown: value.quote, trimmed: false };
   const citation = options.citation ?? (value.legal_basis ? glossed(value.legal_basis, seen) : "");
-  return `<div class="src${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
+  return `<div class="source${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
         <span><q${lang ? ` lang="${escapeAttribute(lang)}"` : ""}>${escapeHtml(shown)}</q> · ${escapeHtml(host)}${
     options.label ? ` · ${escapeHtml(options.label)}` : ""}${options.afterLabelHtml ?? ""}${
     citation ? ` · ${escapeHtml(citation)}` : ""} · <b>${readDateTime(value.retrieved_at)}</b>${

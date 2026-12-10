@@ -53,11 +53,11 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
   return proseBlock({
-    cls: "precond", heading: NOT_CHECKED_HEADING,
+    cls: "preconditions", heading: NOT_CHECKED_HEADING,
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => proseBlock({
-    cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(ds, field, answers[field]))),
+    cls: "preconditions asked", heading: escapeHtml(askedHeading(answerLabel(ds, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
     join: " · ",
   })).join("");
@@ -211,7 +211,7 @@ function unsourcedSaid(s: RouteStatement): string {
 function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
   const { answers, glossary: seen = new Set() } = screen;
   return proseBlock({
-    cls: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
+    cls: "caveat no-source", heading: NO_OFFICIAL_WORDING_HEADING,
     items: binding(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
       .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),

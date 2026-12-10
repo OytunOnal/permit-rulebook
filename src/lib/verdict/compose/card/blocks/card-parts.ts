@@ -81,7 +81,7 @@ export function pointsLineHtml(ds: Dataset, routeResult: RouteResult): string {
     : "";
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
-  return `<div class="ptsline ${points.scored >= points.required ? "met" : "short"}"><b>${
+  return `<div class="points-line ${points.scored >= points.required ? "met" : "short"}"><b>${
     escapeHtml(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
 }
 

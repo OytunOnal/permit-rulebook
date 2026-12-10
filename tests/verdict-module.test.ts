@@ -35,7 +35,7 @@ describe("verdictOf — the one-country layout's groups", () => {
 function firstLineOf(card: string): string[] | null {
   const top = /^\s*<article class="route"[^>]*>\s*<div class="top">([\s\S]*?)<\/div>\s*<h3>/.exec(card);
   if (!top) return null;
-  return [...top[1]!.matchAll(/<span class="(country|st)\b/g)].map((m) => (m[1] === "st" ? "badge" : "country"));
+  return [...top[1]!.matchAll(/<span class="(country|badge)\b/g)].map((m) => (m[1] === "badge" ? "badge" : "country"));
 }
 
 /** The cards of the open, unsettled and within-reach groups: the whole cards. */

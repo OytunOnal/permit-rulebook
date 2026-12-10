@@ -148,7 +148,7 @@ const READERS: Record<string, Profile> = {
 /** In the page: the results screen's text, every block apart and the quotes taken out, as JSON. */
 function readResultsInPage(): string {
   const root = document.getElementById("main")!.cloneNode(true) as HTMLElement;
-  const quotes = [...root.querySelectorAll(".src i, q")].map((e) => { const t = e.textContent; e.remove(); return t; });
+  const quotes = [...root.querySelectorAll(".source i, q")].map((e) => { const t = e.textContent; e.remove(); return t; });
   root.querySelectorAll("*").forEach((e) => e.append(" "));
   return JSON.stringify({ state: document.getElementById("app")!.dataset.state, prose: root.textContent, quotes });
 }
