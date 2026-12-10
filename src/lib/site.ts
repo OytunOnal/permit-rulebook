@@ -44,12 +44,9 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
  * outside the site (2026-09-08). One helper, so there is one place that can be
  * wrong — and at the root it returns the path unchanged, so the root build is
  * byte-for-byte what it was.
- *
- * `base` is a parameter only so a test can ask what a path becomes under a
- * subpath without building the whole site; nothing passes it in production.
  */
-export const url = (path: string, base: string = BASE): string => {
-  const joined = `${base.replace(/[/]+$/, "")}/${String(path).replace(/^[/]+/, "")}`;
+export const url = (path: string): string => {
+  const joined = `${BASE}/${String(path).replace(/^[/]+/, "")}`;
   // A page's address ends in a slash, because that is the address the host
   // serves. Without it every URL in the sitemap answered 301 to its own slash
   // form while the canonical and the og:url named the slash-less one — a
