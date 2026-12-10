@@ -66,8 +66,7 @@ async function menuStatesAtPhoneWidth() {
     await page.evaluate('document.querySelector(".menu").click()');
     // Choosing a country closes the menu on the way out. The navigation
     // itself is held back so the state can be read: a page that has already
-    // left has no menu to report on, which is how this case first went
-    // flaky (2026-09-08).
+    // left has no menu to report on.
     await page.evaluate(`(${chooseACountryHeldInPage})()`);
     const chosen = JSON.parse(await page.evaluate(STATE));
     return { closed, open, escaped, chosen };

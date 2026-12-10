@@ -85,8 +85,7 @@ describe("an unlock card that fills a place", () => {
         code: headedCode(card.head) ?? declaredCode(walk.answers),
       })));
     const placed = cards.filter((c) => c.code !== undefined);
-    // No walk here draws a card forked on a country since a transfer and a
-    // hosting agreement left the steps (#175); means.test's explorer still
+    // No walk here draws a card forked on a country; means.test's explorer
     // reads one ("a forked step names its country once").
     expect(placed.length, "no unlock card fills a place").toBeGreaterThan(0);
     for (const { where, means } of cards) expect(means, where).not.toMatch(THERE);

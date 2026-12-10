@@ -55,9 +55,9 @@ function expectMastheadFromTheSharedRule(): void {
   expect(page.html).toContain('class="mark"');
   expect(page.html).toContain(`<style>${frameSheet}</style>`);
   // The geometry comes from that stylesheet and from nowhere else. Read off
-  // what ships: the page's own <style> is the shared sheet, and the pair's
-  // rules appear in it exactly as often as they appear there (Standards
-  // review, 2026-09-08 — this used to grep the module's source).
+  // what ships, not the module's source: the page's own <style> is the shared
+  // sheet, and the pair's rules appear in it exactly as often as they appear
+  // there.
   const own = page.html.slice(page.html.indexOf("<style>"), page.html.indexOf("</style>"));
   for (const selector of [".stamps {", ".stamps .mark {", ".stamps .stamp {"]) {
     expect(own, selector).toContain(selector);

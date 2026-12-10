@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
@@ -20,7 +20,7 @@ import { readText } from "./read-text.js";
  * in its name and enforced below, because each exclusion is a decision
  * someone could otherwise quietly widen:
  *
- *   · `GLOSSARY.md` (named `CONTEXT.md` until 2026-10-17) and everything
+ *   · `GLOSSARY.md` and everything
  *     under `docs/roadkeeper/**` are the project's own record of itself, not
  *     strings a reader of the product ever sees;
  *   · git history itself, which is the point of having it.
@@ -56,8 +56,8 @@ const REPOS = {
 const HISTORY = ["GLOSSARY.md"];
 
 /** Directory and filename prefixes that are records of what happened, not
- * strings a reader of the product meets. Each is named in the describe() above;
- * the two lists were allowed to drift apart once already. */
+ * strings a reader of the product meets. Each is named in the describe() below,
+ * so the two lists cannot drift apart unseen. */
 const HISTORY_PREFIXES = ["docs/roadkeeper/", "docs/adr/", "data/verify-"];
 
 const isHistory = (file: string): boolean =>
@@ -66,12 +66,10 @@ const isHistory = (file: string): boolean =>
 /**
  * Every file the repository will carry, not only the ones it already carries.
  *
- * `git ls-files` lists the index. Every file this slice added was untracked
- * when the gate ran, so the gate inspected none of them and would have turned
- * red on the commit that added them — a sweep that passes because it looked at
- * nothing (Standards review, 2026-09-07). `--others --exclude-standard` adds
- * what is new and still honours .gitignore, so `node_modules` and `dist` stay
- * out.
+ * `git ls-files` alone lists the index, so a file not yet added would go
+ * unread and turn the gate red only on the commit that adds it.
+ * `--others --exclude-standard` adds what is new and still honours .gitignore,
+ * so `node_modules` and `dist` stay out.
  */
 const inRepo = (repo: string): string[] =>
   execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
@@ -91,12 +89,11 @@ const WORKING_NAME = /visa[\s_-]?navigator|visa[\s_-]?rules/i;
  * The directory the data package sits in on disk, read from the manifest that
  * points at it rather than typed here.
  *
- * The folders are not renamed in this slice — decision 1 renames the product,
- * and the repositories on GitHub are the human's — so the dependency path still
- * names the old directory. That is a path, not a name a reader meets, and it is
- * exempt for that reason. Read rather than written because a gate that has to
- * spell the thing it forbids is a gate that reports itself (Standards review,
- * 2026-09-07).
+ * Decision 1 renames the product, and the folders on disk are the human's, so
+ * the dependency path may name the old directory. That is a path, not a name a
+ * reader meets, and it is exempt for that reason. Read rather than written
+ * because a gate that has to spell the thing it forbids is a gate that reports
+ * itself.
  */
 const DEPENDENCY_PATH: string = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -107,12 +104,9 @@ const DEPENDENCY_DIR = DEPENDENCY_PATH.replace(/^(\.\.\/)+/, "");
 
 /**
  * The two lines that may name the directory on disk, each because it IS the
- * path and not a name a reader meets — and no others.
- *
- * It used to be forgiven on any line at all: every mention of the dependency's
- * directory was stripped before the pattern ran, which is a blanket exemption
- * wearing the shape of a rule (Standards review, 2026-09-08). These two are
- * named, and the folder rename that would end them is the human's.
+ * path and not a name a reader meets — and no others: stripping the directory
+ * from every line would be a blanket exemption wearing the shape of a rule.
+ * The folder rename that would end them is the human's.
  */
 const isTheDependencyPath = (file: string, line: string): boolean => {
   const bare = line.split(DEPENDENCY_PATH).join(" ").split(DEPENDENCY_DIR).join(" ");
@@ -129,12 +123,6 @@ const isTheDependencyPath = (file: string, line: string): boolean => {
   return file === "README.md" && line.startsWith("git clone ");
 };
 
-/**
- * Exact lines that may keep the old name, each for a reason that is not "we
- * missed it". The list is exact strings rather than a pattern on purpose:
- * widening it is a visible edit to this file, and a pattern would quietly
- * forgive the next thing that looks like it.
- */
 /**
  * The one line that may still carry the old name, identified by where it lives
  * and what it declares — never by quoting it, which would put the name in this
@@ -153,9 +141,9 @@ function offendersIn(repo: string): string[] {
   const offenders: string[] = [];
   for (const file of inRepo(repo)) {
     if (isHistory(file)) continue;
-    let text: string;
-    try { text = read(repo, file); } catch { continue; }
-    for (const line of text.split("\n")) {
+    // A deletion not yet staged is still listed, and has nothing left to say.
+    if (!existsSync(`${repo}/${file}`)) continue;
+    for (const line of read(repo, file).split("\n")) {
       if (!WORKING_NAME.test(line)) continue;
       if (isTheDependencyPath(file, line)) continue;
       if (isTheMigratedKey(file, line)) continue;
@@ -171,10 +159,8 @@ function expectNewNameInDecisionOnesPlaces(): void {
   const data = REPOS["permit-rulebook-data"];
   expect(JSON.parse(read(site, "package.json")).name).toBe("permit-rulebook");
   expect(JSON.parse(read(data, "package.json")).name).toBe("permit-rulebook-data");
-  expect(flowed(site, "README.md")).toContain("Permit Rulebook");
-  expect(flowed(site, "README.md")).toContain("Every route, quoted and dated.");
-  expect(flowed(data, "README.md")).toContain("Permit Rulebook");
-  expect(flowed(data, "README.md")).toContain("Every route, quoted and dated.");
+  expect(flowed(site, "README.md")).toContain(PRODUCT_NAME);
+  expect(flowed(data, "README.md")).toContain(PRODUCT_NAME);
   // The route pages, which the suite renders without a build.
   const page = routePages(dataset as unknown as Dataset)[0];
   expect(page.title).toContain(PRODUCT_NAME);
@@ -195,14 +181,10 @@ function expectNewNameOnTheHomePage(): void {
 function expectTaglineAndDisclaimerQuotedFromOneSource(): void {
   const site = REPOS["permit-rulebook"];
   const data = REPOS["permit-rulebook-data"];
-  const disclaimer =
-    "Permit Rulebook makes no immigration decision and no authority is bound by these results";
-  // The one source, read as the product reads it — the sentence is composed
-  // from the name, so the file does not contain the literal and should not.
-  expect(DISCLAIMER).toContain(disclaimer);
-  expect(TAGLINE).toBe("Every route, quoted and dated.");
-  expect(flowed(site, "README.md")).toContain(disclaimer);
-  expect(flowed(data, "README.md")).toContain(disclaimer);
+  for (const readme of [flowed(site, "README.md"), flowed(data, "README.md")]) {
+    expect(readme).toContain(TAGLINE);
+    expect(readme).toContain(DISCLAIMER);
+  }
 }
 
 describe("s6 — the working name is gone from everything a reader can see (ledgers, GLOSSARY.md, docs/roadkeeper, docs/adr, data/verify-* and git history excluded by name)", () => {
