@@ -28,7 +28,7 @@ function hookExit() {
 }
 
 /** Register a thing to be closed, and hand back a close that only runs once. */
-export function owned(close) {
+export function closeOnExit(close) {
   hookExit();
   let done = false;
   const once = () => {

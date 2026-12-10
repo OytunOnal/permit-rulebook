@@ -14,7 +14,7 @@
     "scripts/browser/chrome/chrome-launch.mjs",
     "scripts/browser/chrome/chrome.mjs",
     "scripts/browser/connection/devtools-connection.mjs",
-    "scripts/browser/exit-register/owned.mjs",
+    "scripts/browser/exit-register/close-on-exit.mjs",
     "scripts/browser/static-server/html-in-pieces.mjs",
     "scripts/browser/static-server/static-server.mjs"
    ]
@@ -409,7 +409,7 @@
   "scripts/browser/chrome/chrome-launch.mjs": "infrastructure",
   "scripts/browser/chrome/chrome.mjs": "infrastructure",
   "scripts/browser/connection/devtools-connection.mjs": "infrastructure",
-  "scripts/browser/exit-register/owned.mjs": "infrastructure",
+  "scripts/browser/exit-register/close-on-exit.mjs": "infrastructure",
   "scripts/browser/static-server/html-in-pieces.mjs": "infrastructure",
   "scripts/browser/static-server/static-server.mjs": "infrastructure",
   "scripts/browser/tab/answered-requests/answered-requests.mjs": "infrastructure",
@@ -700,7 +700,7 @@
   },
   {
    "from": "scripts/browser/static-server/static-server.mjs",
-   "to": "scripts/browser/exit-register/owned.mjs",
+   "to": "scripts/browser/exit-register/close-on-exit.mjs",
    "kind": "dependency"
   },
   {
@@ -765,7 +765,7 @@
   },
   {
    "from": "scripts/browser/walk/open-browser/open-browser.mjs",
-   "to": "scripts/browser/exit-register/owned.mjs",
+   "to": "scripts/browser/exit-register/close-on-exit.mjs",
    "kind": "dependency"
   },
   {
@@ -13456,5 +13456,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0df02b58419f883abb868157c2bfb76562412ab90dacd455813981250f3d1dca"
+ "digest": "afc3a295eeda391e1af5f0f83e9c212208814e05db43491969cf3cd33983a40c"
 }
