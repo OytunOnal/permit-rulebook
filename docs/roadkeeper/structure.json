@@ -5560,6 +5560,11 @@
   },
   {
    "from": "tests/not-found.test.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/not-found.test.ts",
    "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "287240b4cd3c165b0030fc6516552188851c49f12896144811e7fdbd6f5c1520"
 }
