@@ -3,7 +3,7 @@ import {
   DESTINATION_FIELD, evaluate, isClosed, notices, type Country, type Dataset, type Notice, type Profile, type RouteResult,
   type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
-import { scopedFirst } from "../../../scope.js";
+import { sortArrivalRouteFirst } from "../../../arrival.js";
 import type { Step } from "./steps.js";
 
 /** The results a verdict is drawn from, before any of them is placed. */
@@ -35,7 +35,7 @@ export function resultsInViewOf(dataset: Dataset, answers: Profile, cameFrom: st
   const everyCountry = dest === undefined || dest === EVERY_COUNTRY_ANSWER;
   const visible = everyCountry ? dataset.countries : dataset.countries.filter((c) => c.code.toLowerCase() === dest);
   const codes = new Set(visible.map((c) => c.code));
-  const scored = scopedFirst(evaluate(dataset, answers).filter((r) => codes.has(r.country)), cameFrom);
+  const scored = sortArrivalRouteFirst(evaluate(dataset, answers).filter((r) => codes.has(r.country)), cameFrom);
   const applicable = notices(dataset, answers);
   return {
     visible,

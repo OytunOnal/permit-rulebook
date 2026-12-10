@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryAssets, type LiveAnswerFor } from "../../scripts/carry-assets/carry.mjs";
+import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { pageOf, pageOfSize } from "./live-page.js";
@@ -29,6 +30,7 @@ const carryOverPage = (html: string, have: string[] = []) => carryAssets({
   buildDirectory: openBuildDirectoryInMemory(Object.fromEntries(have.map((name) => [name, Buffer.alloc(0)]))),
   liveAnswerFor: servingPage(html),
   now: fixedClock,
+  digestOf: sha256HexOf,
 });
 
 describe("which references in a live page are this deploy's assets", () => {

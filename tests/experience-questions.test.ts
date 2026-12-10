@@ -10,7 +10,7 @@ import { restore, serialize } from "../src/lib/record.js";
 import { orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
 import { resumedLine } from "../src/lib/copy/interview.js";
 import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { replayRecord } from "../src/lib/scope.js";
+import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
 import { resultOf } from "./route-of.js";

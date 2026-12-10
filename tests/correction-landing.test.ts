@@ -4,7 +4,7 @@ import { deriveQuestions, remainingQuestions, type Dataset, type Profile } from 
 import { START_OVER, resumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { replayRecord } from "../src/lib/scope.js";
+import { replayRecord } from "../src/lib/arrival.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
