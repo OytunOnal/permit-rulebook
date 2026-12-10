@@ -3,6 +3,7 @@ import {
   SITUATION_FIELD, fieldOptions, forEachCriterion, itemRows, routesAJobOfferFrees, unlockProfile,
   type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
+import { byUniqueKey } from "../../lib/by-key.js";
 import { figureGapsOf } from "./figure-gaps.js";
 import { bandOf } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
@@ -236,12 +237,5 @@ export function stepKeyOf(step: Step): string {
 
 /** The screen's steps by the key each step's places name it by; two steps
  * under one key are refused, since a place could name only one of them. */
-export function indexStepsByKey(steps: Step[]): Record<string, Step> {
-  const byKey: Record<string, Step> = {};
-  for (const step of steps) {
-    const key = stepKeyOf(step);
-    if (Object.hasOwn(byKey, key)) throw new Error(`two steps are keyed ${key}`);
-    byKey[key] = step;
-  }
-  return byKey;
-}
+export const indexStepsByKey = (steps: Step[]): Record<string, Step> =>
+  byUniqueKey(steps.map((step) => [stepKeyOf(step), step]), (key) => `two steps are keyed ${key}`);

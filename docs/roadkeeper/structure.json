@@ -335,6 +335,7 @@
     "src/lib/verdict/compose/steps-line.ts",
     "src/lib/verdict/compose/types.ts",
     "src/lib/verdict/compose/written-state.ts",
+    "src/lib/verdict/lib/by-key.ts",
     "src/lib/verdict/verdict.css",
     "src/lib/verdict/verdict.ts"
    ]
@@ -610,6 +611,7 @@
   "src/lib/verdict/compose/steps-line.ts": "presentation",
   "src/lib/verdict/compose/types.ts": "presentation",
   "src/lib/verdict/compose/written-state.ts": "presentation",
+  "src/lib/verdict/lib/by-key.ts": "domain",
   "src/lib/verdict/reckon/layout/layout.ts": "application",
   "src/lib/verdict/reckon/layout/lib/headline.ts": "application",
   "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": "application",
@@ -3298,8 +3300,18 @@
   },
   {
    "from": "src/lib/verdict/compose/drawn-cards.ts",
+   "to": "src/lib/verdict/lib/by-key.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/drawn-cards.ts",
    "to": "src/lib/verdict/reckon/reckon-verdict.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/find-route-standing.ts",
+   "to": "src/lib/verdict/lib/by-key.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/find-route-standing.ts",
@@ -3650,6 +3662,11 @@
    "from": "src/lib/verdict/reckon/lib/in-view.ts",
    "to": "src/lib/verdict/reckon/lib/steps.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/lib/by-key.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
@@ -13454,5 +13471,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bcb5d140ffe4701c8848d35d261cbe6b362458c82eb401ba7c2f279002a788aa"
+ "digest": "cf802d55c6af576b694a2484af0cb949cab4eccf31f189814bc1b696877e8705"
 }
