@@ -64,7 +64,7 @@ export function notFoundPage(dataset: Dataset, state: WatchState = watchState): 
     <nav class="neighbours" aria-labelledby="countries-h">
       <h2 class="label" id="countries-h">${escapeHtml(NOT_FOUND_COUNTRIES_HEADING)}</h2>
       <ul>${countries.map((link) => `
-        <li><a class="tap-min" href="${escapeAttribute(url(link.path))}">${escapeHtml(link.name)}</a></li>`).join("")}
+        <li><a class="tap-min" href="${escapeAttribute(url(link.path))}">${escapeHtml(link.label)}</a></li>`).join("")}
       </ul>
     </nav>
 

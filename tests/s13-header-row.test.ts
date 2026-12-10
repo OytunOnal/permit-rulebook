@@ -239,7 +239,7 @@ async function expectPhoneMenuAt390(): Promise<void> {
   // heading is always the word.
   expect(seen.summaryShown, "the disclosure's word is shown twice on the phone").toBe(false);
   expect(seen.rows).toEqual([
-    ...countryLinks(ds).map((l) => l.name), CHECK_YOURS, THE_DATA, FEEDBACK,
+    ...countryLinks(ds).map((l) => l.label), CHECK_YOURS, THE_DATA, FEEDBACK,
   ]);
   for (const [i, tap] of seen.taps.entries())
     expect(tap, `"${seen.rows[i]}" is ${tap} px`).toBeGreaterThanOrEqual(44);

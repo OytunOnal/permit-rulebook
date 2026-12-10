@@ -223,7 +223,6 @@
    "files": [
     "src/lib/frame/body/footer-facts.ts",
     "src/lib/frame/body/menu-script.ts",
-    "src/lib/frame/body/nav-countries.ts",
     "src/lib/frame/body/site-footer.ts",
     "src/lib/frame/body/site-header.ts",
     "src/lib/frame/framed-page.ts",
@@ -538,7 +537,6 @@
   "src/lib/first-paint.ts": "presentation",
   "src/lib/frame/body/footer-facts.ts": "presentation",
   "src/lib/frame/body/menu-script.ts": "presentation",
-  "src/lib/frame/body/nav-countries.ts": "presentation",
   "src/lib/frame/body/site-footer.ts": "presentation",
   "src/lib/frame/body/site-header.ts": "presentation",
   "src/lib/frame/framed-page.ts": "presentation",
@@ -1900,16 +1898,6 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/nav-countries.ts",
-   "to": "src/lib/frame/body/site-header.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/frame/body/nav-countries.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -1986,11 +1974,6 @@
   },
   {
    "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/frame/body/nav-countries.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/body/site-footer.ts",
    "kind": "dependency"
   },
@@ -2022,6 +2005,11 @@
   {
    "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/slug.ts",
    "kind": "dependency"
   },
   {
@@ -13361,5 +13349,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e46740d1be120c992c2c280f3a61e61aa8053b95a6e2f4bccfeec1057b4be3e9"
+ "digest": "49514da25187daf1d8bf41a34c6dcce6d519976d0cd56e146c372ad8651a4ef2"
 }
