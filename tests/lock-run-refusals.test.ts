@@ -58,35 +58,30 @@ describe("the hand runs refuse a malformed command line or lock in one line", ()
     expect(siteLockWritten(), "the site's data.lock was written").toBe(before);
   });
 
-  it("npm run data:check on a lock whose sha is not 40 hex, saying why without the value", async () => {
+  // Each row: how a good lock naming the clone's HEAD is broken, and the value the refusal must not print.
+  it.each([
+    ["whose sha is not 40 hex", withShaCutShort, (head: string) => head.slice(0, CUT_SHA_LENGTH)],
+    // The clone holds the first sha's commit, so only the second line refuses it (Q319).
+    ["with a second sha= line", (lockText: string) => withSecondLine(lockText, "sha", "second-line"), () => "second-line"],
+  ] as const)("npm run data:check on a lock %s, saying why without the value", async (_what, breakLock, refusedValueOf) => {
     await inThrowawayFolder(async (folder) => {
       const clone = join(folder, "permit-rulebook-data");
-      initThrowawayRepository(clone);
-      commitInThrowaway(clone, "--allow-empty", "-m", "the data");
-      const head = runGit(clone, "rev-parse", "HEAD");
+      const head = cloneWithOneCommit(clone);
       const lock = join(folder, "data.lock");
-      writeFileSync(lock, withShaCutShort(goodLockText({ sha: head, datasetVersion: "2026.11.17" })));
+      writeFileSync(lock, breakLock(goodLockText({ sha: head, datasetVersion: "2026.11.17" })));
       const run = await scriptRun("data:check", "--lock", lock, "--clone", clone);
       expectOneRefusalLine(run, CHOOSE_COMMIT_REFUSALS.lock);
-      expect(run.out, "the refusal prints the value it refused").not.toContain(head.slice(0, CUT_SHA_LENGTH));
-    });
-  });
-
-  // The clone holds the first sha's commit, so only the second line refuses it (Q319).
-  it("npm run data:check on a lock with a second sha= line, saying why without the value", async () => {
-    await inThrowawayFolder(async (folder) => {
-      const clone = join(folder, "permit-rulebook-data");
-      initThrowawayRepository(clone);
-      commitInThrowaway(clone, "--allow-empty", "-m", "the data");
-      const head = runGit(clone, "rev-parse", "HEAD");
-      const lock = join(folder, "data.lock");
-      writeFileSync(lock, withSecondLine(goodLockText({ sha: head, datasetVersion: "2026.11.17" }), "sha", "second-line"));
-      const run = await scriptRun("data:check", "--lock", lock, "--clone", clone);
-      expectOneRefusalLine(run, CHOOSE_COMMIT_REFUSALS.lock);
-      expect(run.out, "the refusal prints the value it refused").not.toContain("second-line");
+      expect(run.out, "the refusal prints the value it refused").not.toContain(refusedValueOf(head));
     });
   });
 });
+
+/** A throwaway data clone at `clone` with one empty commit; its HEAD. */
+function cloneWithOneCommit(clone: string): string {
+  initThrowawayRepository(clone);
+  commitInThrowaway(clone, "--allow-empty", "-m", "the data");
+  return runGit(clone, "rev-parse", "HEAD");
+}
 
 /** A throwaway data clone at `clone` whose one commit carries a YYYY.MM.DD dataset version, so only the lock can refuse pinning from it. */
 function cloneWithGoodVersion(clone: string): void {
@@ -100,29 +95,20 @@ function cloneWithGoodVersion(clone: string): void {
 /** A good lock for `data:pin` to write over, which each malformed one below breaks by a named step. */
 const goodLock = goodLockText({ sha: "0123456789abcdef0123456789abcdef01234567", datasetVersion: "2000.01.01" });
 
-// A line pinning cannot find is a line it cannot write (Q326).
 describe("pinning by hand refuses a lock it cannot write in one line", () => {
-  it.each(["sha", "dataset_version"] as const)("npm run data:pin on a lock missing its %s= line, leaving the lock as it was", async (key) => {
-    await inThrowawayFolder(async (folder) => {
-      const clone = join(folder, "permit-rulebook-data");
-      cloneWithGoodVersion(clone);
-      const lock = join(folder, "data.lock");
-      const lockText = withLineDropped(goodLock, key);
-      writeFileSync(lock, lockText);
-      expectOneRefusalLine(await scriptRun("data:pin", "--lock", lock, "--clone", clone), PIN_REFUSALS.lock);
-      expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
-    });
-  });
-
-  // A second line would keep its old value beside the written one (Q327).
+  // Each row: how the good lock is broken, and the lock it leaves.
   it.each([
-    ["sha", "0123456789abcdef0123456789abcdef01234567"], ["dataset_version", "2000.01.01"],
-  ] as const)("npm run data:pin on a lock with a second %s= line, leaving the lock as it was", async (key, value) => {
+    // A line pinning cannot find is a line it cannot write (Q326).
+    ["missing its", "sha", withLineDropped(goodLock, "sha")],
+    ["missing its", "dataset_version", withLineDropped(goodLock, "dataset_version")],
+    // A second line would keep its old value beside the written one (Q327).
+    ["with a second", "sha", withSecondLine(goodLock, "sha", "0123456789abcdef0123456789abcdef01234567")],
+    ["with a second", "dataset_version", withSecondLine(goodLock, "dataset_version", "2000.01.01")],
+  ] as const)("npm run data:pin on a lock %s %s= line, leaving the lock as it was", async (_what, _key, lockText) => {
     await inThrowawayFolder(async (folder) => {
       const clone = join(folder, "permit-rulebook-data");
       cloneWithGoodVersion(clone);
       const lock = join(folder, "data.lock");
-      const lockText = withSecondLine(goodLock, key, value);
       writeFileSync(lock, lockText);
       expectOneRefusalLine(await scriptRun("data:pin", "--lock", lock, "--clone", clone), PIN_REFUSALS.lock);
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
