@@ -28,7 +28,9 @@ const MAX_NAME = 128;
  * there, which satisfies it; so would a `/`, a quote or a space.
  */
 const NAME_CHARS = "A-Za-z0-9._-";
+// The rule as the string both readers splice in, so the page and the list hold one spelling of it.
 export const NAME_PATTERN = `(?!\\.\\.?(?![${NAME_CHARS}]))[${NAME_CHARS}]{1,${MAX_NAME}}`;
+// The rule alone, anchored, for a name already cut out of its reference.
 export const PLAIN_NAME = new RegExp(`^${NAME_PATTERN}$`);
 
 /**
