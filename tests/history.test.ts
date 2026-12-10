@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
-import { FakeTab, stepOf } from "./fake-browser-history.js";
+import { FakeTab, stepOf } from "./fake-tab.js";
 
 /**
  * The phone's back gesture, on the human's walk of 2026-09-08.

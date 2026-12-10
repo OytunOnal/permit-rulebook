@@ -12,7 +12,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   fieldOnScreen, skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
-import { FakeTab, stepOf } from "./fake-browser-history.js";
+import { FakeTab, stepOf } from "./fake-tab.js";
 
 /**
  * P7 (#56, ruling 6): every exit of the question card says where it goes.

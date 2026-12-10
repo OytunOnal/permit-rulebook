@@ -4060,7 +4060,7 @@
   },
   {
    "from": "tests/back-and-keep.test.ts",
-   "to": "tests/fake-browser-history.ts",
+   "to": "tests/fake-tab.ts",
    "kind": "dependency"
   },
   {
@@ -5169,12 +5169,12 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/fake-browser-history.ts",
+   "from": "tests/fake-tab.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "implements"
   },
   {
-   "from": "tests/fake-browser-history.ts",
+   "from": "tests/fake-tab.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
   },
@@ -5675,7 +5675,7 @@
   },
   {
    "from": "tests/history.test.ts",
-   "to": "tests/fake-browser-history.ts",
+   "to": "tests/fake-tab.ts",
    "kind": "dependency"
   },
   {
@@ -5945,7 +5945,7 @@
   },
   {
    "from": "tests/interview-tab.ts",
-   "to": "tests/fake-browser-history.ts",
+   "to": "tests/fake-tab.ts",
    "kind": "dependency"
   },
   {
@@ -13456,5 +13456,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d9dded508e83ae4abed604fc12c0c2f9895f0c74152d9743a0c5e1553c6fc5e7"
+ "digest": "21d62cfdb76c2a72c5ef09b88ddb8d1a8d357665cfbbb8d272ecd24793ea8d6b"
 }
