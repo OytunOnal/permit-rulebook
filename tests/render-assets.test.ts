@@ -30,7 +30,7 @@ afterEach(() => {
 describe("a render whose Chrome fails", () => {
   it("throws and leaves no page folder behind", () => {
     expect(existsSync(PAGE_FOLDER), `${PAGE_FOLDER} is there before the render`).toBe(false);
-    expect(() => renderAssets({ facts: {}, cardHtml: "", outDir })).toThrow();
+    expect(() => renderAssets({ facts: {}, cardHtml: "", cardSize: { width: 1200, height: 630 }, outDir })).toThrow();
     expect(existsSync(PAGE_FOLDER)).toBe(false);
   });
 });

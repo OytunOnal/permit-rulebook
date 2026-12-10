@@ -15,7 +15,8 @@
  * the numbers from the dataset: all four are imported, never retyped, so the
  * card cannot disagree with the product about what the product says.
  * `main-render-assets.mjs` imports the words, the layout and the numbers and
- * hands this job the card's facts and its HTML; this job never reaches them. It only reads `tokens.css` from disk
+ * hands this job the card's facts, its HTML and its size; this job never
+ * reaches them. It only reads `tokens.css` from disk
  * (`readTokensStylesheet`) for the entry to hand to the layout.
  *
  * Each render writes `public/social-card.json` beside the image: the facts the
@@ -41,8 +42,6 @@ import { decodePngSize } from "./decode-png-size.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const publicDir = join(root, "public");
 
-// The link preview's size: 1200x630 is the size link previews ask an og:image to be.
-const CARD = { width: 1200, height: 630 };
 // 16/32/64 are the tab; 96 is what a search engine asks for (Google states a
 // square that is a multiple of 48px, and 64 is not one); 180 is what iOS puts
 // on a home screen.
@@ -58,8 +57,8 @@ const RENDERED = [...ICON_SIZES.map((s) => `favicon-${s}.png`), "favicon.ico", "
 /** The text of the site's `tokens.css`, the palette the card is drawn in. */
 export const readTokensStylesheet =() => readFileSync(join(root, "tokens.css"), "utf8");
 
-/** Whether `size` (a width and a height) is the card's. */
-const isCardSize = (size) => size.width === CARD.width && size.height === CARD.height;
+/** Whether `size` and `wanted` (each a width and a height) are the same size. */
+const isSameSize = (size, wanted) => size.width === wanted.width && size.height === wanted.height;
 
 /**
  * The PNG of `html` drawn by headless Chrome at `size` (a width and a height),
@@ -88,12 +87,12 @@ function drawPage({ html, size, out, beside = {} }) {
   return readFileSync(out);
 }
 
-/** Draws the card from `cardHtml` into `outDir`, and throws when Chrome drew it at any size but the card's. */
-function drawCard(cardHtml, outDir) {
+/** Draws the card from `cardHtml` at `cardSize` into `outDir`, and throws when Chrome drew it at any other size. */
+function drawCard(cardHtml, cardSize, outDir) {
   const out = join(outDir, "social-card.png");
-  const drawn = decodePngSize(drawPage({ html: cardHtml, size: CARD, out }));
-  if (!isCardSize(drawn))
-    throw new Error(`${out}: rendered ${drawn.width}x${drawn.height}, wanted ${CARD.width}x${CARD.height}`);
+  const drawn = decodePngSize(drawPage({ html: cardHtml, size: cardSize, out }));
+  if (!isSameSize(drawn, cardSize))
+    throw new Error(`${out}: rendered ${drawn.width}x${drawn.height}, wanted ${cardSize.width}x${cardSize.height}`);
 }
 
 /** The mark, at whatever size is asked for, drawn from the committed SVG so the
@@ -140,27 +139,27 @@ function drawIcons(outDir) {
 }
 
 /**
- * Draws the icons, the .ico and the card from `cardHtml` into `outDir`
- * (`public/` unless another folder is given, a relative one read from the
- * working folder), and writes `facts` beside the card as the sidecar. Returns
- * the names of the files it wrote.
+ * Draws the icons, the .ico and the card from `cardHtml` at `cardSize` (a
+ * width and a height) into `outDir` (`public/` unless another folder is given,
+ * a relative one read from the working folder), and writes `facts` beside the
+ * card as the sidecar. Returns the names of the files it wrote.
  */
-export function renderAssets({ facts, cardHtml, outDir: askedDir = publicDir }) {
+export function renderAssets({ facts, cardHtml, cardSize, outDir: askedDir = publicDir }) {
   // Resolved here, not left to Chrome: Chrome does not write a relative
   // --screenshot where this process then reads it back.
   const outDir = resolve(askedDir);
   mkdirSync(outDir, { recursive: true });
   const icons = drawIcons(outDir);
   writeFileSync(join(outDir, "favicon.ico"), encodeIco(icons.filter(({ size }) => ICO_SIZES.includes(size))));
-  drawCard(cardHtml, outDir);
+  drawCard(cardHtml, cardSize, outDir);
   writeFileSync(join(outDir, SIDECAR), `${JSON.stringify(facts, null, 2)}\n`, "utf8");
   return { files: RENDERED };
 }
 
-/** Reads the committed card's size: it, the size it must be, and whether they agree. */
-function readCommittedCard() {
+/** Reads the committed card's size: it, `cardSize`, the size it must be, and whether they agree. */
+function readCommittedCard(cardSize) {
   const size = decodePngSize(readFileSync(join(publicDir, "social-card.png")));
-  return { size, wantedSize: CARD, isWantedSize: isCardSize(size) };
+  return { size, wantedSize: cardSize, isWantedSize: isSameSize(size, cardSize) };
 }
 
 /** Reads the committed sidecar: each of `facts` whose value there is not today's, an empty list for none. */
@@ -173,16 +172,16 @@ function readFactDifferences(facts) {
 
 /**
  * What `public/` holds against `facts`, the card's facts as they are today,
- * changing nothing, always in one shape: `missing`, the files it lacks, an
- * empty list for none; `card`, the committed card's size, the size it must be
- * and whether they agree, null when a file is missing and the card is not
- * read; and `differences`, each fact the sidecar draws otherwise than today,
- * null when the card is not read or is not at its size, so the sidecar is not
- * compared.
+ * and `cardSize`, the size the card must be (a width and a height), changing
+ * nothing, always in one shape: `missing`, the files it lacks, an empty list
+ * for none; `card`, the committed card's size, the size it must be and whether
+ * they agree, null when a file is missing and the card is not read; and
+ * `differences`, each fact the sidecar draws otherwise than today, null when
+ * the card is not read or is not at its size, so the sidecar is not compared.
  */
-export function checkAssets(facts) {
+export function checkAssets(facts, cardSize) {
   const missing = ["favicon.svg", ...RENDERED].filter((f) => !existsSync(join(publicDir, f)));
-  const card = missing.length === 0 ? readCommittedCard() : null;
+  const card = missing.length === 0 ? readCommittedCard(cardSize) : null;
   const differences = card?.isWantedSize ? readFactDifferences(facts) : null;
   return { missing, card, differences };
 }
