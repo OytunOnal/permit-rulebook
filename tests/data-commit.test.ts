@@ -6,7 +6,7 @@ import { CHOOSE_COMMIT_REFUSALS, lockedShaOf } from "../scripts/data-lock/data-l
 import { READ_BUILT_COMMIT_REFUSALS, reasonWordsOf, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
+import { type StepRun, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, commitInThrowaway, inThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
 import {
   checkoutRefOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepScriptOf, stepsOf,
@@ -103,14 +103,6 @@ const goodLock = goodLockText({ sha: LOCKED, datasetVersion: "2026.11.10" });
 type MalformedLock = { lock: string; refused?: string };
 
 describe("the choice writes nothing it has not checked", () => {
-  /** A refusal asserted: a non-zero exit, no output line, the reason `refusal` names said, and the refused value never printed. */
-  function expectRefused({ exitCode, outputLines, printed }: StepRun, refusal: keyof typeof CHOOSE_COMMIT_REFUSALS, refused?: string): void {
-    expect(exitCode, printed).not.toBe(0);
-    expect(outputLines).toEqual([]);
-    expect(printed, "the refusal does not say why").toContain(reasonWordsOf(CHOOSE_COMMIT_REFUSALS[refusal]));
-    if (refused !== undefined) expect(printed, "the refusal prints the value it refused").not.toContain(refused);
-  }
-
   const notACommit = "not-a-commit";
   const secondLine = "dir=../elsewhere";
   const events = ["push", "pull_request", "schedule", "repository_dispatch"];
@@ -122,13 +114,15 @@ describe("the choice writes nothing it has not checked", () => {
     ["push", "no sha", { lock: withLineDropped(goodLock, "sha") }],
   ])("a %s run refuses a lock with %s, before any output, saying why without the value", async (event, _what, { lock, refused }) => {
     await inThrowawayFolder((folder) => {
-      expectRefused(runChoice(folder, { EVENT_NAME: event, PAYLOAD_SHA: PAYLOAD }, { lock }), "lock", refused);
+      expectRefusedStep(runChoice(folder, { EVENT_NAME: event, PAYLOAD_SHA: PAYLOAD }, { lock }), CHOOSE_COMMIT_REFUSALS, { refusal: "lock", refused });
     });
   });
 
   it("a dispatch's first attempt refuses a payload that is not 40 hex, before any output, saying why without the value", async () => {
     await inThrowawayFolder((folder) => {
-      expectRefused(runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: notACommit }), "chosenCommit", notACommit);
+      expectRefusedStep(
+        runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: notACommit }), CHOOSE_COMMIT_REFUSALS, { refusal: "chosenCommit", refused: notACommit },
+      );
     });
   });
 
@@ -137,7 +131,9 @@ describe("the choice writes nothing it has not checked", () => {
     const manifest = JSON.parse(manifestText) as { dependencies: Record<string, string> };
     manifest.dependencies["permit-rulebook-data"] = "file:../Data Folder";
     await inThrowawayFolder((folder) => {
-      expectRefused(runChoice(folder, { EVENT_NAME: "push" }, { manifest: JSON.stringify(manifest) }), "dataFolder", "Data Folder");
+      expectRefusedStep(
+        runChoice(folder, { EVENT_NAME: "push" }, { manifest: JSON.stringify(manifest) }), CHOOSE_COMMIT_REFUSALS, { refusal: "dataFolder", refused: "Data Folder" },
+      );
     });
   });
 });
@@ -233,14 +229,6 @@ function runBuiltStep(
   return { ...run, commit: runGit(dataFolder, "rev-parse", "HEAD") };
 }
 
-/** A built step's refusal asserted: exit 1, no output line, the reason `refusal` names said, and the refused value never printed. */
-function expectBuiltRefused({ exitCode, outputLines, printed }: StepRun, refusal: keyof typeof READ_BUILT_COMMIT_REFUSALS, refused?: string): void {
-  expect(exitCode, printed).toBe(1);
-  expect(outputLines).toEqual([]);
-  expect(printed, "the refusal does not say why").toContain(reasonWordsOf(READ_BUILT_COMMIT_REFUSALS[refusal]));
-  if (refused !== undefined) expect(printed, "the refusal prints the value it refused").not.toContain(refused);
-}
-
 describe("the build hands on the commit and version it built, through the run module's read-built-commit", () => {
   it("a YYYY.MM.DD version is handed on beside the commit, and the run's log names both", async () => {
     await inThrowawayFolder((folder) => {
@@ -264,7 +252,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
     ["none at all", {}, undefined],
   ])("a version with %s is refused, before any output, saying why without the value", async (_what, dataset, refused) => {
     await inThrowawayFolder((folder) => {
-      expectBuiltRefused(runBuiltStep(folder, dataset), "datasetVersion", refused);
+      expectRefusedStep(runBuiltStep(folder, dataset), READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion", refused });
     });
   });
 
@@ -272,7 +260,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
   // is no data commit.
   it("a step with no DATA_DIR is refused, before any output", async () => {
     await inThrowawayFolder((folder) => {
-      expectBuiltRefused(runBuiltStep(folder, { dataset_version: "2026.11.10" }, { env: { DATA_DIR: "" } }), "dataDir");
+      expectRefusedStep(runBuiltStep(folder, { dataset_version: "2026.11.10" }, { env: { DATA_DIR: "" } }), READ_BUILT_COMMIT_REFUSALS, { refusal: "dataDir" });
     });
   });
 
@@ -280,14 +268,14 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
   it("a data clone whose HEAD is not 40 hex is refused, before any output, saying why without the value", async () => {
     await inThrowawayFolder((folder) => {
       const run = runBuiltStep(folder, { dataset_version: "2026.11.10" }, { objectFormat: "sha256" });
-      expectBuiltRefused(run, "head", run.commit);
+      expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "head", refused: run.commit });
     });
   });
 
   it("a refusal under Actions also prints its annotation", async () => {
     await inThrowawayFolder((folder) => {
       const run = runBuiltStep(folder, { dataset_version: "2026-11-10" }, { env: { GITHUB_ACTIONS: "true" } });
-      expectBuiltRefused(run, "datasetVersion");
+      expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion" });
       const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(reasonWordsOf(READ_BUILT_COMMIT_REFUSALS.datasetVersion));

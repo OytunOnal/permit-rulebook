@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { lockedShaOf, parseLock, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
 import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
+import { type StepRun, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
 import { pagesYaml as pages, readText, stepWithId } from "./workflow-text.js";
 
@@ -56,13 +56,12 @@ const runReadLockedCommit = (folder: string, lock: string, env: Record<string, s
 const jsonLinesOf = (printed: string): Record<string, string>[] =>
   printed.split(LF).map((line) => line.trim()).filter((line) => line.startsWith("{")).map((line) => JSON.parse(line) as Record<string, string>);
 
-/** A refusal asserted: exit 1, no output line, the lock as it was, the words of `reason`, a reason code, said, and the refused value never printed. */
-function expectRefused(run: LockStepRun, { lock, reason, refused }: { lock: string; reason: string; refused?: string }): void {
-  expect(run.exitCode, run.printed).toBe(1);
-  expect(run.outputLines).toEqual([]);
+/** A lock step's refusal asserted: the step's refusal (`expectRefusedStep`), and the lock as it was. */
+function expectRefused<Reasons extends Readonly<Record<string, string>>>(
+  run: LockStepRun, reasons: Reasons, { lock, refusal, refused }: { lock: string; refusal: keyof Reasons; refused?: string },
+): void {
+  expectRefusedStep(run, reasons, { refusal, refused });
   expect(run.lockAfter, "the lock was written").toBe(lock);
-  expect(run.printed, "the refusal does not say why").toContain(reasonWordsOf(reason));
-  if (refused !== undefined) expect(run.printed, "the refusal prints the value it refused").not.toContain(refused);
 }
 
 describe("the pin job writes the built commit and version into the lock, through the run module's pin-built", () => {
@@ -94,7 +93,7 @@ describe("pin-built writes nothing it has not checked", () => {
     ["no version", { env: { VERSION: "" }, reason: "datasetVersion" }],
   ])("%s is refused, the lock unwritten and no output, saying why without the value", async (_what, { env, reason, refused }) => {
     await inThrowawayFolder((folder) => {
-      expectRefused(runPinBuilt(folder, env), { lock: lockText, reason: PIN_BUILT_REFUSALS[reason], refused });
+      expectRefused(runPinBuilt(folder, env), PIN_BUILT_REFUSALS, { lock: lockText, refusal: reason, refused });
     });
   });
 
@@ -102,14 +101,14 @@ describe("pin-built writes nothing it has not checked", () => {
   it.each(["sha", "dataset_version"] as const)("a lock missing its %s= line is refused, the lock unwritten and no output", async (key) => {
     const lock = withLineDropped(goodLock, key);
     await inThrowawayFolder((folder) => {
-      expectRefused(runPinBuilt(folder, {}, lock), { lock, reason: PIN_BUILT_REFUSALS.lock });
+      expectRefused(runPinBuilt(folder, {}, lock), PIN_BUILT_REFUSALS, { lock, refusal: "lock" });
     });
   });
 
   it("a refusal under Actions also prints its annotation", async () => {
     await inThrowawayFolder((folder) => {
       const run = runPinBuilt(folder, { VERSION: "2026-11-24", GITHUB_ACTIONS: "true" });
-      expectRefused(run, { lock: lockText, reason: PIN_BUILT_REFUSALS.datasetVersion });
+      expectRefused(run, PIN_BUILT_REFUSALS, { lock: lockText, refusal: "datasetVersion" });
       const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(reasonWordsOf(PIN_BUILT_REFUSALS.datasetVersion));
@@ -122,7 +121,7 @@ describe("pin-built refuses a lock with a line twice", () => {
   it.each([["sha", LOCKED], ["dataset_version", VERSION]] as const)("a lock with a second %s= line is refused, the lock unwritten and no output", async (key, value) => {
     const lock = withSecondLine(goodLock, key, value);
     await inThrowawayFolder((folder) => {
-      expectRefused(runPinBuilt(folder, {}, lock), { lock, reason: PIN_BUILT_REFUSALS.lock });
+      expectRefused(runPinBuilt(folder, {}, lock), PIN_BUILT_REFUSALS, { lock, refusal: "lock" });
     });
   });
 });
@@ -148,7 +147,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
     ["no sha", withLineDropped(goodLock, "sha"), undefined],
   ])("a lock with %s is refused, before any output, saying why without the value", async (_what, lock, refused) => {
     await inThrowawayFolder((folder) => {
-      expectRefused(runReadLockedCommit(folder, lock), { lock, reason: READ_LOCKED_COMMIT_REFUSALS.lock, refused });
+      expectRefused(runReadLockedCommit(folder, lock), READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused });
     });
   });
 
@@ -156,7 +155,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
     await inThrowawayFolder((folder) => {
       const lock = withShaCutShort(goodLock);
       const run = runReadLockedCommit(folder, lock, { GITHUB_ACTIONS: "true" });
-      expectRefused(run, { lock, reason: READ_LOCKED_COMMIT_REFUSALS.lock, refused: cutSha });
+      expectRefused(run, READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused: cutSha });
       const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(reasonWordsOf(READ_LOCKED_COMMIT_REFUSALS.lock));
