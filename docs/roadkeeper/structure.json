@@ -835,6 +835,11 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
+   "to": "scripts/carry-assets/generation/asset-names.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
   },
@@ -860,11 +865,6 @@
   },
   {
    "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "scripts/carry-assets/generation/asset-names.mjs",
    "to": "scripts/log-wording.mjs",
    "kind": "dependency"
   },
@@ -4790,12 +4790,27 @@
   },
   {
    "from": "tests/escaping.test.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/escaping.test.ts",
    "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -5076,6 +5091,11 @@
   {
    "from": "tests/footer.test.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
+   "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
   },
   {
@@ -9581,6 +9601,21 @@
     "exported": false
    },
    {
+    "name": "shownReferenceOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "WHY_DECLINED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "declinedLineOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "verdictLinesOf",
     "kind": "fn",
     "exported": false
@@ -13152,5 +13187,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1bd6a5793e4ef9bc92949f1fabdc199bb9356c2da2113394297b240b94fc46bc"
+ "digest": "78cc2a17a1327e3250169854b9fca5e2fcc18b5c87856da6767466c5040e2ca4"
 }

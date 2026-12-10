@@ -103,16 +103,6 @@ async function lineGeometryOf(page: BrowserPage): Promise<LineGeometry | null> {
   };
 }
 
-/** In the page, as JSON: the row of `field` in the declared panel scrolled to the middle, and the point at its
- * centre; null where the panel has no such row. */
-function readDeclaredRowCentreInPage(field: string): string {
-  const row = document.querySelector(`#decl-list [data-field="${field}"]`);
-  if (!row) return JSON.stringify(null);
-  row.scrollIntoView({ block: "center" });
-  const box = row.getBoundingClientRect();
-  return JSON.stringify({ x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) });
-}
-
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
 const THE_ASKED_FOR_LINE = "a question says which routes ask it: the asked-for line (#139)";
 
@@ -202,9 +192,8 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     const seen = await withSite(async (site) => {
       const { page } = site;
       await walkTo(site, GERMANY_JOB_OFFER, "funds_eur_month");
-      const at = JSON.parse(await page.evaluate(`(${readDeclaredRowCentreInPage})("experience_5y")`)) as { x: number; y: number } | null;
-      if (!at) throw new Error("no experience_5y row in the declared panel");
-      await page.clickAt(at.x, at.y);
+      // tapOn scrolls the row to the middle first, and throws where the panel has no such row.
+      await page.tapOn('#decl-list [data-field="experience_5y"]');
       await page.waitUntilAtRest();
       return screenOf(page);
     }, DESK);
