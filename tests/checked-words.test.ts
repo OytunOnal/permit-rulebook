@@ -8,7 +8,9 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { PRODUCT_NAME, TAGLINE, promise, routesCheckerAsksAbout } from "../src/lib/copy/frame.js";
 import { answersCheckedLine } from "../src/lib/copy/verdict.js";
 import { countryHeadline } from "../src/lib/copy/country-page.js";
-import { dataLedeOpen, dataMetaDescription, datasetDescription } from "../src/lib/copy/data-page.js";
+import {
+  ROUTES_TERM, dataLedeOpen, dataMetaDescription, datasetDescription, routesCount,
+} from "../src/lib/copy/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH, watchState } from "../src/lib/site.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
@@ -157,7 +159,7 @@ describe("the home page its builder draws", () => {
 function expectDataPageKeepsItsTerms(html: string): void {
   const places = {
     lede: html.match(/<p class="lede">([\s\S]*?)<\/p>/)?.[1],
-    routes: html.match(/<dt>Routes<\/dt><dd>([\s\S]*?)<\/dd>/)?.[1],
+    routes: html.match(new RegExp(`<dt>${ROUTES_TERM}</dt><dd>([\\s\\S]*?)</dd>`))?.[1],
     meta: html.match(/<meta name="description" content="([^"]*)"/)?.[1],
     ld: html.match(LD_JSON_BLOCK)?.[1],
   };
@@ -174,7 +176,7 @@ function expectDataPageKeepsItsTerms(html: string): void {
   expect(plainTextOf(places.meta!)).toBe(dataMetaDescription(scored, quotedOnly, countries));
   expect((JSON.parse(places.ld!) as { description: string }).description)
     .toBe(datasetDescription(counts));
-  expect(plainTextOf(places.routes!)).toMatch(new RegExp(`^${scored} scored, ${quotedOnly} quoted\\b`));
+  expect(plainTextOf(places.routes!)).toBe(routesCount(scored, quotedOnly, countries));
 }
 
 const notWalked = skipReason();
