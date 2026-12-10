@@ -302,11 +302,6 @@
       "count": 2
     }
   },
-  "tests/listbox.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
   "tests/rail.test.ts": {
     "max-lines-per-function": {
       "count": 2
