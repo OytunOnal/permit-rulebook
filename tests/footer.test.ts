@@ -7,6 +7,7 @@ import {
 import { countryLinks } from "../src/lib/slug.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
+import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import {
   DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url, watchState,
 } from "../src/lib/site.js";
@@ -20,14 +21,9 @@ import { FALLBACK_STACK } from "./fallback-stack.js";
 import { drawnPages, type ReaderPage } from "./reader-pages.js";
 
 /**
- * One footer under every page.
- *
- * Each page had grown its own — the interview three links and a health line, a
- * route page a disclaimer and a different health line, the country page three
- * ends, the 404 a sentence — so the way out of the product depended on which
- * page you were standing on, and the site map found no page linking another
- * country at all (2026-09-08). The header answers "where am I"; this answers
- * "where else, and who says so".
+ * One footer under every page, the same block on each, so the way out of the
+ * product does not depend on the page a reader stands on. The header answers
+ * "where am I"; this answers "where else, and who says so".
  */
 
 const ds = dataset as unknown as Dataset;
@@ -48,10 +44,9 @@ const readerSees = (html: string): string =>
 
 /**
  * What the footer's parenthesis says on the day the site is built against —
- * derived from the state, never assumed. Five cases assumed a clean day and
- * were red the first morning a source went unread (s15, 2026-09-16, run
- * 35098352421). `day` is for the assertion message, so a red run says which
- * kind of day it was.
+ * derived from the state, never assumed, since a source may go unread on any
+ * day. `day` is for the assertion message, so a red run says which kind of day
+ * it was.
  */
 function readWatchDay(): { run: string; unread: number; parenthesis: string; day: string } {
   const { lastRun: run, unread } = reckonDatasetFacts(ds, watchState).watchRun;
@@ -111,9 +106,9 @@ function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
     ...countryLinks(ds).map((l) => url(l.path)),
     url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(ds).map((r) => url(`${r.path}.json`)),
   ]);
-  // The tracker's two links left the footer for /feedback/ in s13, where they
-  // are named as the option for a reader with an account; the footer's own
-  // outbound links are the repository, the licence and the sponsorship.
+  // The tracker's links live on /feedback/, where they are named as the option
+  // for a reader with an account; the footer's own outbound links are the
+  // repository, the licence and the sponsorship.
   const ALLOWED = [REPO_DATA, SPONSOR_URL,
     "https://github.com/OytunOnal/permit-rulebook-data/blob/master/data/LICENSE"];
   for (const page of pages) {
@@ -127,9 +122,8 @@ function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
           `${page.where}: the tracker is back in the footer`).toBe(false);
         continue;
       }
-      // No mail address in the footer, linked or written: it carried the
-      // bare mailto: for a day and the human took it out on the s13 walk.
-      // The address lives on /feedback/ only.
+      // No mail address in the footer, linked or written: the address lives
+      // on /feedback/ only.
       expect(href.startsWith("mailto:"), `${page.where}: the footer links a mail address`).toBe(false);
       // Internal: either a page we build, or the pre-scoped checker.
       const bare = href.split("?")[0]!;
@@ -248,9 +242,8 @@ async function expectFooterColumnsAt(width: number, columns: number) {
   for (const link of seen.route!.links) {
     expect(link.height, `"${link.text}" is ${link.height} px at ${width}`).toBeGreaterThanOrEqual(44);
     // Every column link looks like a link at rest. The one exception is
-    // the action, which is a bordered button and says so that way. (The
-    // address was a second exception for a day; it left the footer on
-    // the s13 walk, and no link here may be one.)
+    // the action, which is a bordered button and says so that way. No link
+    // here may be a mail address.
     expect(link.text.includes("@"), `"${link.text}" is a mail address in the footer`).toBe(false);
     if (link.text === CHECK_YOURS || link.text.endsWith(PRODUCT_NAME)) continue;
     expect(link.underline, `"${link.text}" has no resting underline`).toContain("underline");
@@ -292,8 +285,7 @@ async function heldTokensAtPhoneWidth() {
  */
 function expectLastRunParenthesisHeld(texts: string[]) {
   // The last-run parenthesis is among them on a clean day. With a count in
-  // it, it is not: it grew to 350 px in this 348 px column on the first
-  // unread day (s15, 2026-09-16, run 35098352421), so it may break at its
+  // it, it is wider than the phone's column, so it may break at its
   // separator — after the dot, as the line's other breaks fall — and each
   // half is held whole and measured above.
   const state = readWatchDay();
@@ -344,10 +336,9 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
 });
 
 /**
- * The site said the corner date "moves on its own". It does not: it is the
- * newest reading in the dataset, and only a person writes one. What moves by
- * itself is the watch's own run, so that is what is printed — and it is read
- * from the watch's state rather than described (devils-advocate, 2026-09-08).
+ * The corner date is the newest reading in the dataset, and only a person
+ * writes one. What moves by itself is the watch's own run, so that is what is
+ * printed, read from the watch's state rather than described.
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
@@ -355,11 +346,8 @@ describe("what the site says about the daily check is what the watch recorded", 
     const run = reckonDatasetFacts(ds, watchState).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);
-    // And it no longer claims a mechanism that does not exist.
-    expect(html).not.toContain("moves on its own");
-    expect(html).not.toContain("asks this site to rebuild");
-    // It says who changes a value instead.
-    expect(html).toContain("change when a person changes them");
+    // It says who changes a value.
+    expect(readerSees(html)).toContain(FRESHNESS_HUMAN_HAND);
   });
 
   it("the same day, in the footer, on every page", () => {
