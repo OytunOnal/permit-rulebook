@@ -38,54 +38,15 @@ import {
  * write or repeats it, and only node identity tells the two apart (Spec and
  * Standards reviews, 2026-09-15).
  *
- * Measured 2026-09-15 on the build this file gates, module 700 ms late. Before
- * is master at 390x844; after is all three screens.
- *
- *   arrival                  before   390x844        390x1400       1280x900
- *   / cold, no record         0.110   0      +0px    0      +0px    0      +0px
- *   /?country=fr              0.280   0.005  +205px  0.052  +205px  0.009  +105px
- *   / saved record            0.156   0      -2px    0.001  -2px    0.005  -45px
- *   /?route=de-blue-card-…    0.305   0.006  +246px  0.062  +246px  0.009  +105px
- *   / finished record         0.579   0    +4786px  0    +4786px  0    +3454px
- *
- * Every residual is one thing and it is the only one this slice could not
- * remove: the screen a returning or arriving reader gets is a different screen
- * — a different question, and a line saying what the arrival did — and it is
- * not the height of the one the build painted. What moved the page ABOVE the
- * box (the masthead's promise, 0.082 of the record arrival's 0.156) and what
- * folded the ledger away after the fact (0.008 of the cold page) are both
- * decided in <head> now, before anything is painted, and read as zero.
- *
- * The finished-record row is s22's, measured 2026-09-16 with a record the
- * product writes today (the seed until then replayed as a half record, and
- * this file measured a question screen under a verdict's name — v1.1 gate
- * critique, N2: 0.65 / 0.76 / 0.56 in the field's own measurement, 0.579 /
- * 0.719 / 0.464 here). It is the one arrival where the box does not hold: the
- * routes carry the footer thousands of pixels in the frame the verdict is
- * drawn, so the frame's distance fraction is 1 and ANY element visible above
- * the routes that moves at all is charged its whole area — a 5 px change in
- * the masthead's height measured 0.446 on its own. And the verdict's masthead
- * has no shape a stylesheet could reserve: one to three headline lines and
- * two to five of subline, by what the rules said. So for that reader nothing
- * the build painted is shown but the frame — the header, the tagline and the
- * line — and the page appears where it stays. s22 covered the rest in place
- * and the covers kept their room, so the line sat centred in a hidden box a
- * thousand pixels under the eyebrow; since s31 the covered things take no
- * room and the line stands under the eyebrow, where the headline lands.
- * Re-measured 2026-09-18 with this file's method, before and after, at
- * 390x844 / 390x1400 / 1280x900: 0 / 0 / 0 both ways, no shift source at
- * all; the line at 130–154 under an eyebrow at 107–122 (was 445–800).
- *
- * And what the reader MEETS in that box, read at the same moment, at 390x844:
- * the box is 355 px on the four question arrivals, because the stand-in
- * covers question one rather than replacing it; the verdict reader's box
- * takes no room, and their line is in the masthead.
- *
- *   / cold, no record        question one — "Where are you looking to go?"
- *   /?country=fr             "Setting up your questions."
- *   / saved record           "Your answers are on this device — bringing them back."
- *   /?route=de-blue-card-…   "Setting up your questions."
- *   / finished record        "Your answers are on this device — bringing them back." (under the eyebrow)
+ * The reader who comes back to a finished record is the one arrival a held
+ * box cannot keep still: the routes carry the footer thousands of pixels in
+ * the frame the verdict is drawn, so the frame's distance fraction is 1 and
+ * any element visible above the routes that moves at all is charged its
+ * whole area. And the verdict's masthead has no shape a stylesheet could
+ * reserve: one to three headline lines and two to five of subline, by what
+ * the rules said. So for that reader nothing the build painted is shown but
+ * the frame — the header, the tagline and the line under the eyebrow — and
+ * the page appears where it stays.
  */
 // The dataset as the interview reads it, to replay a seeded record the way the module does.
 const DATASET = rawDataset as unknown as Dataset;
@@ -95,14 +56,14 @@ type Screen = (typeof VIEWPORTS)[number];
 /** One of the ways a reader arrives. */
 type Arrival = (typeof ARRIVALS)[number];
 
-const measured = new Map<string, Measured>();
-const atFirstPaint = new Map<string, AtFirstPaint>();
+const measuredByLabel = new Map<string, Measured>();
+const paintedByLabel = new Map<string, AtFirstPaint>();
 const key = (viewport: string, arrival: string) => `${viewport} · ${arrival}`;
 
 /** What the page measured once the module drew this arrival at this screen. */
-const measuredAt = (screen: Screen, arrival: Arrival) => measured.get(key(screen.name, arrival.name))!;
+const measuredAt = (screen: Screen, arrival: Arrival) => measuredByLabel.get(key(screen.name, arrival.name))!;
 /** What the build painted for this arrival at this screen, before the module landed. */
-const paintedAt = (screen: Screen, arrival: Arrival) => atFirstPaint.get(key(screen.name, arrival.name))!;
+const paintedAt = (screen: Screen, arrival: Arrival) => paintedByLabel.get(key(screen.name, arrival.name))!;
 /** What the cold, record-less / measured at this screen. */
 const coldAt = (screen: Screen) => measuredAt(screen, ARRIVALS[0]);
 
@@ -140,11 +101,11 @@ async function readTheArrival(page: BrowserPage, address: string, label: string)
   const built = await readAtFirstPaint(page);
   expect(built.held, `${label}: the built page painted nothing into #main`)
     .toBe(true);
-  atFirstPaint.set(label, built);
+  paintedByLabel.set(label, built);
   // The stand-ins go in the task that draws the reader's screen.
   await page.waitUntil(`!document.querySelector(".stand-in")`, "the module never drew the reader's screen");
   await page.waitUntilAtRest();
-  measured.set(label, await readMeasured(page));
+  measuredByLabel.set(label, await readMeasured(page));
 }
 
 /** Walks every arrival at every screen and keeps what each painted and measured. */
@@ -161,8 +122,8 @@ async function measureEveryArrival(): Promise<void> {
 function expectNothingMoves(screen: Screen, arrival: Arrival): void {
   // Exactly zero, not a budget under Google's "good": every arrival
   // the field sends can paint where it stays (#66).
-  const m = measuredAt(screen, arrival);
-  expect(m.cls, `CLS ${m.cls} — ${detail(m)}`).toBe(0);
+  const measured = measuredAt(screen, arrival);
+  expect(measured.cls, `CLS ${measured.cls} — ${detail(measured)}`).toBe(0);
 }
 
 /** Checks the box carried the reader's own cover and line, and question one only for a fresh visit. */
@@ -172,15 +133,15 @@ function expectTheBoxSaysSomethingTrue(screen: Screen, arrival: Arrival): void {
   // came back. Nothing untrue is ever on this screen (human's walk,
   // 2026-09-15), so the box carries the reader's own line instead, and
   // question one is covered for exactly those readers.
-  const b = paintedAt(screen, arrival);
-  expect(b.cover, `the pre-paint script wrote data-cover=${JSON.stringify(b.cover)}`)
+  const painted = paintedAt(screen, arrival);
+  expect(painted.cover, `the pre-paint script wrote data-cover=${JSON.stringify(painted.cover)}`)
     .toBe(COVER[arrival.shape]);
-  expect(b.standIn, `the box read ${JSON.stringify(b.standIn)}`)
+  expect(painted.standIn, `the box read ${JSON.stringify(painted.standIn)}`)
     .toEqual([...STAND_IN[arrival.shape]]);
   if (arrival.shape === "fresh")
-    expect(b.question, "a fresh visit is not shown question one").not.toBe("");
+    expect(painted.question, "a fresh visit is not shown question one").not.toBe("");
   else
-    expect(b.question, `question ${JSON.stringify(b.question)} was shown to a reader who has answered it`)
+    expect(painted.question, `question ${JSON.stringify(painted.question)} was shown to a reader who has answered it`)
       .toBe("");
 }
 
@@ -190,12 +151,12 @@ function expectResumedLineExactlyOnResume(screen: Screen, arrival: Arrival): voi
   // reader is owed: a record with answers the interview keeps lands on
   // a question or a verdict that says so. Nowhere else — not on a cold
   // page, not on an arrival that narrates itself.
-  const m = measuredAt(screen, arrival);
+  const measured = measuredAt(screen, arrival);
   const kept = arrival.record
     ? replayRecord(DATASET, arrival.record.answers, [...arrival.record.history])
     : { answers: {}, order: [] };
   const resumes = (arrival.shape === "record" || arrival.shape === "verdict") && kept.order.length > 0;
-  expect(m.resumed, `the resumed line is ${m.resumed ? "there" : "missing"}`).toBe(resumes);
+  expect(measured.resumed, `the resumed line is ${measured.resumed ? "there" : "missing"}`).toBe(resumes);
 }
 
 /** Checks the module drew the screen the arrival's row names. */
@@ -203,8 +164,8 @@ function expectLandsOnItsScreen(screen: Screen, arrival: Arrival): void {
   // A seed the interview no longer accepts replays as a shorter record
   // and lands on a question; a row that says "finished" must be shown
   // a verdict, or the number above is about a different screen.
-  const m = measuredAt(screen, arrival);
-  expect(m.state, `the module drew a ${m.state} screen`).toBe(LANDS_ON[arrival.name]);
+  const measured = measuredAt(screen, arrival);
+  expect(measured.state, `the module drew a ${measured.state} screen`).toBe(LANDS_ON[arrival.name]);
 }
 
 /** Checks no node above the box moved. */
@@ -214,9 +175,9 @@ function expectNothingAboveTheBoxMoves(screen: Screen, arrival: Arrival): void {
   // above the box is allowed to move at all, on any arrival: what the
   // masthead says and how tall it is are settled before the page
   // paints, so this is asserted as zero, not as a budget.
-  const m = measuredAt(screen, arrival);
-  const moved = m.shifts.flatMap((s) => s.sources).filter((x) => x.inRegion).map((x) => x.node);
-  expect(moved, `${moved.join(", ")} moved — ${detail(m)}`).toEqual([]);
+  const measured = measuredAt(screen, arrival);
+  const moved = measured.shifts.flatMap((s) => s.sources).filter((x) => x.inRegion).map((x) => x.node);
+  expect(moved, `${moved.join(", ")} moved — ${detail(measured)}`).toEqual([]);
 }
 
 /** Checks the footer took room at first paint only for a fresh visit, and always once the module drew. */
@@ -225,22 +186,22 @@ function expectFooterRoomOnlyOnceDrawn(screen: Screen, arrival: Arrival): void {
   // painted, so a footer laid out under the built one moves when the
   // module draws. For a reader with a cover it takes no room until
   // then, and appears at the page's end, where it stays.
-  const b = paintedAt(screen, arrival);
-  const m = measuredAt(screen, arrival);
-  expect(b.footBox, `at first paint the footer ${b.footBox ? "took" : "took no"} room`)
+  const painted = paintedAt(screen, arrival);
+  const measured = measuredAt(screen, arrival);
+  expect(painted.footBox, `at first paint the footer ${painted.footBox ? "took" : "took no"} room`)
     .toBe(arrival.shape === "fresh");
-  expect(m.footBox, "the footer took no room once the module had drawn").toBe(true);
+  expect(measured.footBox, "the footer took no room once the module had drawn").toBe(true);
 }
 
 /** Checks the ledger's count was unseen before the module drew, except for a fresh visit on a phone. */
 function expectCountUnseenUntilTheReaders(screen: Screen, arrival: Arrival): void {
   // "Nothing yet" is untrue for a reader with a record or a link, and
   // the line widened in view when the module wrote the real count.
-  const b = paintedAt(screen, arrival);
+  const painted = paintedAt(screen, arrival);
   if (arrival.shape !== "fresh")
-    expect(b.countShown, `the count read ${JSON.stringify(b.count)} before the module drew`).toBe(false);
+    expect(painted.countShown, `the count read ${JSON.stringify(painted.count)} before the module drew`).toBe(false);
   else if (screen.viewport.width < WIDE_FROM_PX)
-    expect(b.countShown, "a fresh visit on a phone was not shown its count").toBe(true);
+    expect(painted.countShown, "a fresh visit on a phone was not shown its count").toBe(true);
 }
 
 /** Checks the cold, record-less / shifted not at all. */
@@ -248,8 +209,8 @@ function expectColdPaintsOnce(screen: Screen): void {
   // Nothing on it differs from what the build drew, so there is nothing
   // for the module to change — any shift here is a second render of the
   // same screen, and that is the defect, smaller.
-  const m = coldAt(screen);
-  expect(m.cls, `CLS ${m.cls} — ${detail(m)}`).toBe(0);
+  const measured = coldAt(screen);
+  expect(measured.cls, `CLS ${measured.cls} — ${detail(measured)}`).toBe(0);
 }
 
 /** Checks every reader owed a question met the fresh visit's box to the pixel, and the reader owed a verdict none. */
@@ -278,8 +239,8 @@ function expectColdFooterStill(screen: Screen): void {
   // Said in pixels as well as in the score, because the score cannot
   // see a footer that is below the fold and the reader with a taller
   // phone can.
-  const m = coldAt(screen);
-  expect(m.footMoved, `the footer moved — ${detail(m)}`).toBe(0);
+  const measured = coldAt(screen);
+  expect(measured.footMoved, `the footer moved — ${detail(measured)}`).toBe(0);
 }
 
 /** Checks the cold / still shows the very node the build painted. */
@@ -288,8 +249,8 @@ function expectColdKeepsTheBuiltNode(screen: Screen): void {
   // rewriting identical markup moves nothing either. This can. Delete
   // the skip in `paint` and restore `main.innerHTML =` and this is the
   // case that goes red.
-  const m = coldAt(screen);
-  expect(m.sameCard, `the module replaced the screen the build drew — ${detail(m)}`).toBe(true);
+  const measured = coldAt(screen);
+  expect(measured.sameCard, `the module replaced the screen the build drew — ${detail(measured)}`).toBe(true);
 }
 
 /** Checks the cold / ledger is open on a wide screen and folded on a narrow one. */
@@ -297,8 +258,8 @@ function expectLedgerFitsTheWidth(screen: Screen): void {
   // Which it is was decided 700 ms late until s10, and the cold page
   // shifted by 0.008 when the module folded it (Spec review). It is
   // decided in <head> now, before anything is painted.
-  const m = coldAt(screen);
-  expect(m.ledgerOpen, `the ledger came out ${m.ledgerOpen ? "open" : "closed"}`)
+  const measured = coldAt(screen);
+  expect(measured.ledgerOpen, `the ledger came out ${measured.ledgerOpen ? "open" : "closed"}`)
     .toBe(screen.viewport.width >= WIDE_FROM_PX);
 }
 
