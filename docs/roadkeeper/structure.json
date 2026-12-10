@@ -4392,6 +4392,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/card-provenance.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card-provenance.test.ts",
+   "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card-provenance.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/card.test.ts",
    "to": "src/lib/copy/quotes.ts",
    "kind": "dependency"
@@ -7899,21 +7914,6 @@
   {
    "from": "tests/s30.test.ts",
    "to": "tests/question-landing.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s5e.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s5e.test.ts",
-   "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s5e.test.ts",
-   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13803,5 +13803,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "272cca79aa6f806516ed29342a7333bfb90042a1d91d98045849a9b3a920517a"
+ "digest": "7629e58d439658b33ecde1222650438ba06acb3ee01b0ea766879246d503f840"
 }

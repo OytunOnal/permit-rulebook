@@ -191,7 +191,7 @@
       "count": 1
     }
   },
-  "tests/s5e.test.ts": {
+  "tests/card-provenance.test.ts": {
     "max-lines-per-function": {
       "count": 2
     },
