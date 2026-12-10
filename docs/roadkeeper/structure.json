@@ -6800,6 +6800,31 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/result-copy.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/result-copy.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/result-copy.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/result-copy.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/result-copy.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-link-written-once.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
@@ -7327,31 +7352,6 @@
   {
    "from": "tests/s21-walk.test.ts",
    "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-result-copy.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-result-copy.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-result-copy.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-result-copy.test.ts",
-   "to": "tests/personas.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s23-result-copy.test.ts",
-   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -13356,5 +13356,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bd55024e790d9f47f893a75f9d8825a4012676383b96ee8da8d37f7bc3eb5848"
+ "digest": "0259ef79e232afd0e6a0c752cafd93cd3c0075f0f5640ec4a4fee0ee440054da"
 }
