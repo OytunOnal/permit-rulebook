@@ -108,6 +108,7 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
+    "scripts/data-lock-run/options/lock-and-clone-options.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -447,6 +448,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
+  "scripts/data-lock-run/options/lock-and-clone-options.mjs": "presentation",
   "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
@@ -936,13 +938,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/check/cli-data-check.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/check/run-check.mjs",
+   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/check/run-check.mjs",
-   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1021,6 +1023,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
+   "to": "scripts/find-option-value.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
@@ -1036,8 +1043,8 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin/cli-data-pin.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/pin/run-pin.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -13390,5 +13397,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "2c275706b6a6ffe4bd51559505c19ebded984c0822dc8f622d6a9570ae5293df"
 }
