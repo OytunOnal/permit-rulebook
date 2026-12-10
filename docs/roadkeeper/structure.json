@@ -5225,6 +5225,11 @@
   },
   {
    "from": "tests/identity-written-once.test.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
    "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
@@ -13082,5 +13087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b54a9be58140d762a6aee50a541317372cb2b32e38abddec8e21700fa407016e"
+ "digest": "badab57bcab005a6ceacd551892b646f47f20ac2e0ebb2986d05030eb702d20d"
 }
