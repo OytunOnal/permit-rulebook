@@ -81,7 +81,7 @@ interface Cover {
  * one's contents in place, so the box keeps its height, and the footer and
  * the ledger's count until the module draws. */
 const HIDDEN_UNDER_A_BOX_STAND_IN = {
-  ".qcard > *": "in place", "footer.site-foot": "no room", [`#${INTERVIEW_PAGE_IDS.declCount}`]: "in place",
+  ".qcard > *": "in place", "footer.site-foot": "no room", [`#${INTERVIEW_PAGE_IDS.ledgerCount}`]: "in place",
 } as const satisfies Record<string, Hiding>;
 
 /**
@@ -239,7 +239,7 @@ function coverRules(name: CoverName): string {
  * appears where it stays.
  */
 export const FIRST_PAINT_STYLE = [
-  `#${INTERVIEW_PAGE_IDS.main}:not(:has(~ #${INTERVIEW_PAGE_IDS.decl})){display:none}`,
+  `#${INTERVIEW_PAGE_IDS.main}:not(:has(~ #${INTERVIEW_PAGE_IDS.ledger})){display:none}`,
   ".stand-in{display:none}",
   ...(Object.keys(COVERS) as CoverName[]).map(coverRules),
   ".standing-promise{display:grid}",
@@ -247,8 +247,8 @@ export const FIRST_PAINT_STYLE = [
   ".sub-started{visibility:hidden}",
   `[data-promise="started"] .sub-fresh{visibility:hidden}`,
   `[data-promise="started"] .sub-started{visibility:visible}`,
-  `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > :not(summary){display:none}`,
-  `[data-narrow] #${INTERVIEW_PAGE_IDS.decl}[open] > summary{margin-bottom:0}`,
+  `[data-narrow] #${INTERVIEW_PAGE_IDS.ledger}[open] > :not(summary){display:none}`,
+  `[data-narrow] #${INTERVIEW_PAGE_IDS.ledger}[open] > summary{margin-bottom:0}`,
   `@media ${NARROW_QUERY}{[data-answered] .decl{order:0}}`,
 ].join("\n");
 

@@ -27,18 +27,18 @@ export interface Drawing {
  * before anything is compared, what `paint` finds in the box is what the
  * renderer would draw, so a fresh visit is a page this module leaves alone.
  */
-export function openDrawing(ds: Dataset, questions: Question[], hands: GestureHands): Drawing {
+export function openDrawing(dataset: Dataset, questions: Question[], hands: GestureHands): Drawing {
   for (const standIn of document.querySelectorAll(".stand-in")) standIn.remove();
-  const surface = drawingSurfaceOf(ds, questions, hands);
+  const surface = drawingSurfaceOf(dataset, questions, hands);
   setStamp(surface, "rules-read");
-  surface.els.restart.addEventListener("click", (e) => {
+  surface.elements.restart.addEventListener("click", (e) => {
     e.preventDefault();
     hands.makeGesture({ kind: "restarted", search: location.search });
   });
   foldLedgerByWidth(surface);
   openFoldsForPrint();
   return {
-    uncover: () => takeCoversOff(surface.els.root),
+    uncover: () => takeCoversOff(surface.elements.root),
     drawStep: (step, backTo) => {
       if (step.screen.kind === "verdict") renderResults(surface, step);
       else renderQuestion(surface, step, { screen: step.screen, backTo });

@@ -28,11 +28,11 @@ function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verd
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.
   const glossary: Glossary = new Set();
-  return arrivalLineHtml(surface.ds, arrival, glossary);
+  return arrivalLineHtml(surface.dataset, arrival, glossary);
 }
 
 export function renderResults(surface: DrawingSurface, step: InterviewStep): void {
-  const { app, main } = surface.els;
+  const { app, main } = surface.elements;
   // A verdict that replaces a question is brought to its headline; one drawn
   // over a result the reader is still reading is not moved under them (s20).
   const drawnOver = app.dataset.state === "results" ? "verdict" : "question";
@@ -43,7 +43,7 @@ export function renderResults(surface: DrawingSurface, step: InterviewStep): voi
   app.dataset.state = "results";
   setStamp(surface, "record");
   const { answers, asked, arrivalRouteId } = step.state;
-  const verdict = verdictOf(surface.ds, answers, { cameFrom: arrivalRouteId, answered: asked.length });
+  const verdict = verdictOf(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
   writeMasthead(surface, verdict.action.masthead, null);
   main.innerHTML = lineAboveVerdictHtml(surface, step, verdict) + verdictHtml(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);

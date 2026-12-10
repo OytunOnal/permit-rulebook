@@ -25,7 +25,7 @@ type QuestionScreen = Extract<InterviewScreen, { kind: "question" }>;
  * "← Back". `chosen` is the answer on file for it, if any.
  */
 function wireQuestion(surface: DrawingSurface, question: Question, chosen: string | undefined): void {
-  const { main } = surface.els;
+  const { main } = surface.elements;
   const { hands } = surface;
   /** The card's one door for a commit, shut for the beat. `recordedAs` is the
    * words the next screen says were recorded, where the control can commit a
@@ -34,7 +34,7 @@ function wireQuestion(surface: DrawingSurface, question: Question, chosen: strin
     if (!surface.beat.inside()) hands.makeGesture({ kind: "answered", value, recordedAs });
   };
   if (isLongList(question)) {
-    const classed = hasClasses(question) ? { dataset: surface.ds, field: question.field } : null;
+    const classed = hasClasses(question) ? { dataset: surface.dataset, field: question.field } : null;
     mountCountrySearch(main, countrySearchOf(question.options, { chosen, classed }, answer));
   } else {
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
@@ -47,7 +47,7 @@ function wireQuestion(surface: DrawingSurface, question: Question, chosen: strin
 /** Meets the reader at the question card just drawn: the scroll the step
  * asks for, the focus, and the beat. */
 function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
-  const { main } = surface.els;
+  const { main } = surface.elements;
   const card = main.querySelector<HTMLElement>(".qcard");
   /** The card a gesture drew, as opposed to the one the first paint put in the box. */
   const gestureCard = step.meeting === "untouched" ? null : card;
@@ -73,10 +73,10 @@ function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, back
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
   const glossary: Glossary = new Set();
-  const remaining = remainingQuestions(surface.ds, state.answers);
-  const arrival = lines.arrival ? arrivalLineHtml(surface.ds, lines.arrival, glossary) : "";
+  const remaining = remainingQuestions(surface.dataset, state.answers);
+  const arrival = lines.arrival ? arrivalLineHtml(surface.dataset, lines.arrival, glossary) : "";
   return questionCardHtml({
-    dataset: surface.ds, question, answers: state.answers, asked: state.asked, editing: state.editing,
+    dataset: surface.dataset, question, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
   });
@@ -87,10 +87,10 @@ function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, back
 export function renderQuestion(
   surface: DrawingSurface, step: InterviewStep, { screen, backTo }: { screen: QuestionScreen; backTo: string | null },
 ): void {
-  const { app, main } = surface.els;
+  const { app, main } = surface.elements;
   const { answers } = step.state;
   // A question a still-alive route cares about, or the one on the record.
-  const question = remainingQuestions(surface.ds, answers).find((x) => x.field === screen.field)
+  const question = remainingQuestions(surface.dataset, answers).find((x) => x.field === screen.field)
     ?? surface.questions.find((x) => x.field === screen.field)!;
   // A question drawn over the verdict takes the stamp back to the rules' date.
   if (app.dataset.state !== "questions") {

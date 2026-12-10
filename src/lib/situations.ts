@@ -43,14 +43,14 @@ export interface WrittenStateMark {
  * where a scored route takes it, where the destination is not one country,
  * or where the answer is the fallback.
  */
-export function writtenStateMarkFor(ds: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
+export function writtenStateMarkFor(dataset: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
   if (destination === undefined) return null;
-  const option = fieldOptions(ds, SITUATION_FIELD).find((o) => o.value === situation);
+  const option = fieldOptions(dataset, SITUATION_FIELD).find((o) => o.value === situation);
   const neverMarked = !option || option.is_fallback || option.is_unknown;
   if (neverMarked) return null;
-  const asked = situationsAsked(ds).get(destination);
+  const asked = situationsAsked(dataset).get(destination);
   if (!asked || asked.has(situation)) return null;
-  const country = findCountryByAnswer(ds, destination);
+  const country = findCountryByAnswer(dataset, destination);
   if (!country) return null;
   const quoted = country.routes.find((r) => !isScored(r) && r.situations?.includes(situation));
   return {
@@ -81,12 +81,12 @@ export interface QuestionOption {
  * situation is declared. One derivation either way; the renderer asks this
  * and never chooses a key itself.
  */
-export function markUnder(ds: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
+export function markUnder(dataset: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
   const { field, value } = option;
-  if (field === SITUATION_FIELD) return writtenStateMarkFor(ds, answers[DESTINATION_FIELD], value);
+  if (field === SITUATION_FIELD) return writtenStateMarkFor(dataset, answers[DESTINATION_FIELD], value);
   if (field === SITUATION_COUNTRY_FIELD) {
     const situation = answers[SITUATION_FIELD];
-    return situation === undefined ? null : writtenStateMarkFor(ds, value, situation);
+    return situation === undefined ? null : writtenStateMarkFor(dataset, value, situation);
   }
   return null;
 }

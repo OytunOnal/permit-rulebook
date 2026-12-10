@@ -9,7 +9,7 @@
  * interview's history, its save to the record's store, and the drawing parts
  * apply the rest.
  */
-import dataset from "permit-rulebook-data/data/dataset.json";
+import rawDataset from "permit-rulebook-data/data/dataset.json";
 // The interview's look travels with it: the page that starts it links this
 // stylesheet in its <head>. It stands second here and before the verdict's
 // stylesheet: the build orders a page's stylesheets by where each is imported,
@@ -51,14 +51,14 @@ function applyHistoryCall(history: InterviewHistory, call: HistoryCall): void {
  * entry.
  */
 export function startInterview({ browserHistory, store }: InterviewPorts): void {
-  const ds = dataset as unknown as Dataset;
-  const questions = deriveQuestions(ds);
+  const dataset = rawDataset as unknown as Dataset;
+  const questions = deriveQuestions(dataset);
   let interview = EMPTY_INTERVIEW;
   let history: InterviewHistory | null = null;
   /** A gesture, applied: the state kept, the record saved or cleared, the history told, and the screen drawn
    * last, so its Back names where the history now sends it. One that leads nowhere draws nothing. */
   const apply = (gesture: Gesture): void => {
-    const step = interviewAfter(ds, interview, gesture);
+    const step = interviewAfter(dataset, interview, gesture);
     if (!step) return;
     interview = step.state;
     if (step.save === "clear") clearRecord(store);
@@ -74,7 +74,7 @@ export function startInterview({ browserHistory, store }: InterviewPorts): void 
     firstHistory.onMove((move) => apply({ kind: "browserMoved", ...move }));
     return firstHistory;
   };
-  const drawing = openDrawing(ds, questions, {
+  const drawing = openDrawing(dataset, questions, {
     makeGesture: apply,
     // Where the browser holds a step of ours behind, the history asks it to go
     // back and its move draws that entry's question; elsewhere the previous
