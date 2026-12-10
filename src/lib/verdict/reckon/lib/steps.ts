@@ -57,8 +57,8 @@ function isLadder(ds: Dataset, field: string): boolean {
   const known = cached.get(field);
   if (known !== undefined) return known;
 
-  const def = ds.fields.find((f) => f.id === field);
-  const rungs = def?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
+  const fieldDefinition = ds.fields.find((f) => f.id === field);
+  const rungs = fieldDefinition?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const at = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
     const from = Math.min(...values.map(at));

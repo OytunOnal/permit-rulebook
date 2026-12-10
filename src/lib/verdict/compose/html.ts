@@ -30,19 +30,19 @@ interface BodyDrawing {
 }
 
 /** A group's heading words and the class its colour is read from. */
-const HEAD: Record<"open" | "unsettled" | "within-reach" | "not-yet" | "closed", { title: string; cls: string }> = {
-  "open": { title: OPEN_HEADING, cls: "" },
-  "unsettled": { title: UNSETTLED_HEADING, cls: "unsettled" },
-  "within-reach": { title: SHORT_ON_A_FIGURE_HEADING, cls: "near" },
-  "not-yet": { title: NOT_YET_HEADING, cls: "hold" },
-  "closed": { title: CLOSED_HEADING, cls: "closed" },
+const GROUP_HEADINGS: Record<"open" | "unsettled" | "within-reach" | "not-yet" | "closed", { title: string; className: string }> = {
+  "open": { title: OPEN_HEADING, className: "" },
+  "unsettled": { title: UNSETTLED_HEADING, className: "unsettled" },
+  "within-reach": { title: SHORT_ON_A_FIGURE_HEADING, className: "near" },
+  "not-yet": { title: NOT_YET_HEADING, className: "hold" },
+  "closed": { title: CLOSED_HEADING, className: "closed" },
 };
 
 /** A group under its heading. A heading, not a styled div: a reader using
  * headings to move could find no section while the results had none above
  * H3 (critique F16). */
-const headedGroupHtml = (head: { title: string; cls: string }, inner: string, count: number): string =>
-  `<h2 class="ghead ${head.cls}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
+const headedGroupHtml = (head: { title: string; className: string }, inner: string, count: number): string =>
+  `<h2 class="ghead ${head.className}"><b>${escapeHtml(head.title)}</b> (${count})</h2><div class="stack">${inner}</div>`;
 
 /** A field as running text names it: its `subject`. A field with none is
  * refused rather than named by its id. */
@@ -97,16 +97,16 @@ function groupHtml(drawing: BodyDrawing, group: VerdictGroup, additions: Section
       return additions.stepsHeading + line + steps + (group.hint ? SEEK_HINT_HTML : "");
     }
     case "open":
-      return headedGroupHtml(HEAD.open, (additions.drawsChoiceLine ? CHOICE_LINE_HTML : "") + drawnRoutesHtml(cards, group.routes), group.routes.length);
+      return headedGroupHtml(GROUP_HEADINGS.open, (additions.drawsChoiceLine ? CHOICE_LINE_HTML : "") + drawnRoutesHtml(cards, group.routes), group.routes.length);
     case "arranged":
       return arrangedLineHtml(screen.ds, group);
     case "not-yet":
-      return headedGroupHtml(HEAD["not-yet"], notYetItemsHtml(screen, group.items, cards), group.count);
+      return headedGroupHtml(GROUP_HEADINGS["not-yet"], notYetItemsHtml(screen, group.items, cards), group.count);
     case "unsettled":
       // The line names no country and no passport: the notice above does.
-      return headedGroupHtml(HEAD.unsettled, `<p class="why">${escapeHtml(UNSETTLED_SECTION_LINE)}</p>${drawnRoutesHtml(cards, group.routes)}`, group.routes.length);
+      return headedGroupHtml(GROUP_HEADINGS.unsettled, `<p class="why">${escapeHtml(UNSETTLED_SECTION_LINE)}</p>${drawnRoutesHtml(cards, group.routes)}`, group.routes.length);
     default:
-      return headedGroupHtml(HEAD[group.kind], drawnRoutesHtml(cards, group.routes), group.routes.length);
+      return headedGroupHtml(GROUP_HEADINGS[group.kind], drawnRoutesHtml(cards, group.routes), group.routes.length);
   }
 }
 

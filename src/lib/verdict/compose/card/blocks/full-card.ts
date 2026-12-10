@@ -9,7 +9,7 @@ import { pathLinesHtml, pathsNotTakenOf } from "./path-line.js";
 import { provenanceHtml } from "./provenance.js";
 import { railHtml } from "./rail.js";
 import { whyHtml } from "./reason-lines.js";
-import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
+import { carveOutHtml, caveatHtml, preconditionsHtml, readingHtml } from "./route-statements.js";
 import {
   LOWER_THRESHOLD_HINT, POINTS_FIGURE, POINTS_TABLE_HINT, RULES_MET, STATUS_LABEL,
   figureGapSentence, shortByPoints, shortOn, shortfallNote, type PathTakenFrame,
@@ -66,7 +66,7 @@ function shortOnBadge(screen: VerdictScreen, { result: routeResult, routeStandin
  * rulings 4 and 18). */
 interface BadgeFrame {
   frame: PathTakenFrame;
-  cls: string;
+  className: string;
   words: string;
 }
 
@@ -74,9 +74,9 @@ interface BadgeFrame {
  * a route within reach is short on, or the route's own status. */
 function badgeFrameOf(screen: VerdictScreen, route: ResultWithRouteStanding, look: CardLook): BadgeFrame {
   const { result: routeResult } = route;
-  if (look.badge === "rules-met") return { frame: "rules-met", cls: "unsettled", words: RULES_MET };
-  if (routeResult.status === "near") return { frame: "short", cls: routeResult.status, words: shortOnBadge(screen, route) };
-  return { frame: routeResult.status === "met" ? "met" : "short", cls: routeResult.status, words: STATUS_LABEL[routeResult.status] };
+  if (look.badge === "rules-met") return { frame: "rules-met", className: "unsettled", words: RULES_MET };
+  if (routeResult.status === "near") return { frame: "short", className: routeResult.status, words: shortOnBadge(screen, route) };
+  return { frame: routeResult.status === "met" ? "met" : "short", className: routeResult.status, words: STATUS_LABEL[routeResult.status] };
 }
 
 /**
@@ -107,7 +107,7 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
   return `
         <article class="route"${cameFromMark(screen, routeResult)}>
           <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(ds, routeResult.country).name)}</span>` : ""}
-            <span class="st ${badge.cls}">${escapeHtml(badge.words)}</span>
+            <span class="st ${badge.className}">${escapeHtml(badge.words)}</span>
           </div>
           <h3>${escapeHtml(routeName(screen, routeResult))}</h3>
           ${pathLinesHtml(screen, routeResult, badge.frame)}
@@ -115,7 +115,7 @@ export function fullCardHtml(screen: VerdictScreen, route: ResultWithRouteStandi
           <p class="why">${leadLineHtml(screen, route)}</p>
           ${scopeFor(screen, routeResult, notTaken)}
           ${authorityRoutePageLinkHtml(routeResult.route)}
-          ${precondHtml(screen, routeResult.route, notTaken)}
+          ${preconditionsHtml(screen, routeResult.route, notTaken)}
           ${carveOutHtml(screen, routeResult.route)}
           ${caveatHtml(screen, routeResult.route)}
           ${readingHtml(routeResult.route, screen.glossary)}
