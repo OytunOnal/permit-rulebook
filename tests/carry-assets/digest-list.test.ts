@@ -43,18 +43,18 @@ describe("the digest list's format", () => {
 
   it("refuses a list whose first line is not the header, so an error page is never read as one", () => {
     const body = `<!DOCTYPE html><html><body>not found</body></html>\n${sha256(CSS)}  ${CSS_NAME}\n`;
-    expect(readAssetDigests(body).ok).toBe(false);
+    expect(readAssetDigests(body)).toEqual({ ok: false, refused: "no-header" });
   });
 
   it("refuses the whole list over one line that is not a sha256 and a name", () => {
     // Cut mid-line, as a truncated transfer leaves it: the run is refused
     // rather than shrunk.
     const cut = `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS).slice(0, 20)}\n`;
-    expect(readAssetDigests(cut).ok).toBe(false);
+    expect(readAssetDigests(cut)).toEqual({ ok: false, refused: "not-a-digest-line", line: 3 });
   });
 
   it("refuses a list that names one file twice", () => {
     const twice = `${HEADER}\n${sha256(CSS)}  ${CSS_NAME}\n${sha256(JS)}  ${CSS_NAME}\n`;
-    expect(readAssetDigests(twice).ok).toBe(false);
+    expect(readAssetDigests(twice)).toEqual({ ok: false, refused: "named-twice", name: CSS_NAME });
   });
 });

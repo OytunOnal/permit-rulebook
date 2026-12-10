@@ -41,7 +41,7 @@ import { NAME_PATTERN, PLAIN_NAME } from "./asset-names.mjs";
  */
 export const DIGESTS_NAME = "asset-digests.txt";
 // The fixed first line, so an error page, a proxy's notice or a cut transfer is never read as a list.
-const DIGESTS_HEADER = "permit-rulebook asset digests v1";
+export const DIGESTS_HEADER ="permit-rulebook asset digests v1";
 
 /** One line of the list: a sha256, two spaces, a name — `sha256sum`'s shape. */
 const DIGESTS_LINE = new RegExp(`^([0-9a-f]{64}) {2}(${NAME_PATTERN})$`);
@@ -74,16 +74,22 @@ const byName = (a, b) => (a.name < b.name ? -1 : Number(a.name > b.name));
  * skipped, so a transfer cut mid-line refuses the run instead of shrinking it.
  * A cut that lands exactly on a line boundary parses — and is caught one step
  * later, by a page that names something the list no longer does.
+ *
+ * A list it refuses comes back as why, in `refused`, with what that reason
+ * needs: `no-header`, the first line is not `DIGESTS_HEADER`; `not-a-digest-line`,
+ * with the `line` number (from 1) that is not a sha256 and a name;
+ * `named-twice`, with the `name` the list names twice. Wording them is the
+ * reader's.
  */
 export function readAssetDigests(text) {
   const lines = text.split("\n");
   if (lines.at(-1) === "") lines.pop();
-  if (lines[0] !== DIGESTS_HEADER) return { ok: false, why: `does not begin "${DIGESTS_HEADER}"` };
+  if (lines[0] !== DIGESTS_HEADER) return { ok: false, refused: "no-header" };
   const digests = new Map();
   for (let i = 1; i < lines.length; i += 1) {
     const line = DIGESTS_LINE.exec(lines[i]);
-    if (!line) return { ok: false, why: `line ${i + 1} is not a sha256 and a name` };
-    if (digests.has(line[2])) return { ok: false, why: `names ${line[2]} twice` };
+    if (!line) return { ok: false, refused: "not-a-digest-line", line: i + 1 };
+    if (digests.has(line[2])) return { ok: false, refused: "named-twice", name: line[2] };
     digests.set(line[2], line[1]);
   }
   return { ok: true, digests };

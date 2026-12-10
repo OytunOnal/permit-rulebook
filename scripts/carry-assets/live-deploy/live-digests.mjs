@@ -1,5 +1,5 @@
 // @level application
-import { DIGESTS_NAME, readAssetDigests } from "../generation/digest-list.mjs";
+import { DIGESTS_HEADER, DIGESTS_NAME, readAssetDigests } from "../generation/digest-list.mjs";
 import { boundedList } from "../../log-wording.mjs";
 import { MAX_LIST_BYTES } from "./ceilings.mjs";
 
@@ -18,7 +18,14 @@ async function liveAssetDigests(answerWithinBudget, url) {
   const body = await answer.readBody();
   if (!body.ok) return { ok: false, why: `${DIGESTS_NAME}: its body ${body.why}` };
   const list = readAssetDigests(body.bytes.toString("utf8"));
-  return list.ok ? list : { ok: false, why: `${DIGESTS_NAME}: it ${list.why}` };
+  return list.ok ? list : { ok: false, why: `${DIGESTS_NAME}: it ${refusalWords(list)}` };
+}
+
+/** Why `readAssetDigests` refused a list, in words. */
+function refusalWords(refusal) {
+  if (refusal.refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
+  if (refusal.refused === "not-a-digest-line") return `line ${refusal.line} is not a sha256 and a name`;
+  return `names ${refusal.name} twice`;
 }
 
 /**
