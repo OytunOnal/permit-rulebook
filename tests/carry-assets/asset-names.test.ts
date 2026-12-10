@@ -64,7 +64,7 @@ describe("which references in a live page are this deploy's assets", () => {
     // Where it is MEASURED is on the running step, in
     // `carry-never-fails-and-names-the-outcome.test.ts`, against a
     // 430-character reference that takes the same refusal branch as these.
-    expect(record.problems.map((problem) => problem.split(": it ")[0])).toEqual(refs.slice(0, 3));
+    expect(record.problems.map((problem: string) => problem.split(": it ")[0])).toEqual(refs.slice(0, 3));
     expect(record.unserved).toEqual([]);
   });
 
