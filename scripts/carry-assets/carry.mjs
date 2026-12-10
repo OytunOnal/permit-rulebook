@@ -304,7 +304,7 @@ function carryRecordOf({ carried = [], problems, alreadyBuilt = [], needed = [],
  * `readAssetNames` and the carry loop print unparsed all the time and must:
  * they are how a deploy's log says which reference it refused and why, there
  * may be four hundred of them, and nobody's secret is in them. Their rule is
- * `scripts/log-wording.mjs`'s — bounded by `short`, flattened by `oneLine` —
+ * `scripts/log-wording.mjs`'s — bounded by `shortenForLog`, flattened by `oneLine` —
  * and `could not carry http://[/_astro/x.css: it is not a URL` obeys it
  * rather than breaking this one.
  *
