@@ -6,8 +6,8 @@ import { breakpointWidthsStep } from "./src/lib/breakpoint-widths.js";
  * Vitest stubs CSS imports to empty by default, which would make the route
  * page's inlined token block empty in the suite while it is correct in the
  * build — a test that passes for the wrong reason, or fails for one. The page
- * imports `tokens.css?raw` and `identity.css?raw` (Standards review,
- * 2026-09-07), so the suite has to read them the same way the build does.
+ * imports `tokens.css?raw` and `identity.css?raw`, so the suite has to read
+ * them the same way the build does.
  *
  * The timeout is sized for a two-vCPU CI runner, several times slower than a
  * developer's machine, where Vitest's default 5 s is too tight for a property
