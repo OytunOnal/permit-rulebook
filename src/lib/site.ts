@@ -22,7 +22,7 @@ import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
  */
 const DEFAULT_SITE_URL = "https://permitrulebook.com";
 
-
+// The deploy's own address when it sets one, else the default, with no trailing slash so a path joins it once.
 export const SITE_URL: string = (import.meta.env.SITE ?? DEFAULT_SITE_URL).replace(/[/]+$/, "");
 
 /**
