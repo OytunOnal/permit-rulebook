@@ -4790,12 +4790,27 @@
   },
   {
    "from": "tests/escaping.test.ts",
+   "to": "src/lib/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/escaping.test.ts",
    "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -13152,5 +13167,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "57d67dc8607016293bf689295695fff2b1eb5e1fb368915753f3a08c1f49d1da"
+ "digest": "ee56df06c8b819d66ae42d5c028d9ba857a0d0957041b15a0e0cc6c74b75183d"
 }

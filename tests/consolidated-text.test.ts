@@ -87,7 +87,7 @@ describe("a notice that names no page of its own links its source by its kind", 
   /** The shipped dataset with one route's notice quoted from a consolidated
    * text and given no learn link: the label must come from the source's host. */
   const datasetWithConsolidatedNotice = (): { dataset: Dataset; route: string } => {
-    const altered = JSON.parse(JSON.stringify(ds)) as Dataset;
+    const altered = structuredClone(ds);
     const notice = altered.notices!.find((n) => (n.routes ?? []).length > 0)!;
     notice.source.source_url = `https://${CONSOLIDATED_TEXT_HOSTS[0]}/18g_AufenthG.htm`;
     delete notice.learn;
