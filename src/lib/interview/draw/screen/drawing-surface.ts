@@ -24,11 +24,11 @@ export interface PageElements {
   root: HTMLElement;
   app: HTMLElement;
   main: HTMLElement;
-  decl: HTMLDetailsElement;
-  declList: HTMLElement;
-  declSetAside: HTMLElement;
-  declSetAsideFolded: HTMLElement;
-  declCount: HTMLElement;
+  ledger: HTMLDetailsElement;
+  ledgerList: HTMLElement;
+  ledgerSetAside: HTMLElement;
+  ledgerSetAsideFolded: HTMLElement;
+  ledgerCount: HTMLElement;
   restart: HTMLElement;
   headline: HTMLElement;
   subline: HTMLElement;
@@ -60,9 +60,9 @@ interface Beat {
 }
 
 export interface DrawingSurface {
-  ds: Dataset;
+  dataset: Dataset;
   questions: Question[];
-  els: PageElements;
+  elements: PageElements;
   /** The dataset's newest read date, the end of its read range, which the stamp says on the questions. */
   rulesRead: string;
   /** The width the ledger stops being a disclosure at, said once (`first-paint.ts`). */
@@ -109,11 +109,11 @@ function pageElementsOf(): PageElements {
     root: document.documentElement,
     app: byId(INTERVIEW_PAGE_IDS.app),
     main: byId(INTERVIEW_PAGE_IDS.main),
-    decl: byId(INTERVIEW_PAGE_IDS.decl) as HTMLDetailsElement,
-    declList: byId(INTERVIEW_PAGE_IDS.declList),
-    declSetAside: byId(INTERVIEW_PAGE_IDS.declSetAside),
-    declSetAsideFolded: byId(INTERVIEW_PAGE_IDS.declSetAsideFolded),
-    declCount: byId(INTERVIEW_PAGE_IDS.declCount),
+    ledger: byId(INTERVIEW_PAGE_IDS.ledger) as HTMLDetailsElement,
+    ledgerList: byId(INTERVIEW_PAGE_IDS.ledgerList),
+    ledgerSetAside: byId(INTERVIEW_PAGE_IDS.ledgerSetAside),
+    ledgerSetAsideFolded: byId(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded),
+    ledgerCount: byId(INTERVIEW_PAGE_IDS.ledgerCount),
     restart: byId(INTERVIEW_PAGE_IDS.restart),
     headline: byId(INTERVIEW_PAGE_IDS.headline),
     subline: byId(INTERVIEW_PAGE_IDS.subline),
@@ -126,16 +126,16 @@ function pageElementsOf(): PageElements {
   };
 }
 
-export function drawingSurfaceOf(ds: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
-  const els = pageElementsOf();
+export function drawingSurfaceOf(dataset: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
+  const elements = pageElementsOf();
   return {
-    ds, questions, els, hands,
+    dataset, questions, elements, hands,
     // The day the build's stamp printed, from the page's one reckoning of the
     // dataset's facts (#384), read before any screen repaints it. Reckoning it
     // again here would ship the watch's whole state to the browser.
-    rulesRead: els.stampTime.getAttribute("datetime") ?? "",
+    rulesRead: elements.stampTime.getAttribute("datetime") ?? "",
     wide: window.matchMedia(WIDE_QUERY),
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
-    beat: beatOf(els.main),
+    beat: beatOf(elements.main),
   };
 }

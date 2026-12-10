@@ -17,7 +17,7 @@ import { draw, say } from "./paint.js";
  * front of it is having. ISO, like every date the product prints (decision 12).
  */
 export function setStamp(surface: DrawingSurface, kind: "rules-read" | "record"): void {
-  const { stampLabel, stampDate, stampTime } = surface.els;
+  const { stampLabel, stampDate, stampTime } = surface.elements;
   const record = kind === "record";
   stampLabel.textContent = record ? RECORD_GENERATED : RULES_READ;
   const day = record ? isoDay(new Date()) : surface.rulesRead;
@@ -36,7 +36,7 @@ export function writeMasthead(
   surface: DrawingSurface, masthead: Masthead & Pick<VerdictMasthead, "sublineHtml" | "stepsLineHtml">,
   standing: "started" | "fresh" | null,
 ): void {
-  const { headline, subline, stepsLine, root } = surface.els;
+  const { headline, subline, stepsLine, root } = surface.elements;
   draw(headline, masthead.headline);
   draw(stepsLine, masthead.stepsLineHtml ?? "");
   // The build painted both standing promises and the pre-paint script seeded

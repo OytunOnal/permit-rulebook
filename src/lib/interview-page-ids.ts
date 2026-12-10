@@ -18,10 +18,10 @@ export const INTERVIEW_PAGE_IDS = {
   /** The screen's one live region. */
   status: "cstatus",
   // The ledger.
-  decl: "decl",
-  declList: "decl-list",
-  declCount: "decl-count",
-  declSetAside: "decl-set-aside",
-  declSetAsideFolded: "decl-set-aside-folded",
+  ledger: "decl",
+  ledgerList: "decl-list",
+  ledgerCount: "decl-count",
+  ledgerSetAside: "decl-set-aside",
+  ledgerSetAsideFolded: "decl-set-aside-folded",
   restart: "restart",
 } as const;

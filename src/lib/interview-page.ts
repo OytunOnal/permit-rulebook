@@ -151,12 +151,12 @@ function drawFirstScreen(dataset: Dataset, firstQuestions: Question[]): string {
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
 function drawLedger(dataset: Dataset, first: Question): string {
-  return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.decl)}" open><summary><span class="decl-title">${
-    escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.declCount)}">${
+  return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledger)}" open><summary><span class="decl-title">${
+    escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledgerCount)}">${
     escapeHtml(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
-    escapeAttribute(INTERVIEW_PAGE_IDS.declSetAsideFolded)}"></span></summary><dl id="${
-    escapeAttribute(INTERVIEW_PAGE_IDS.declList)}">${
+    escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded)}"></span></summary><dl id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.ledgerList)}">${
     declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
-    escapeAttribute(INTERVIEW_PAGE_IDS.declSetAside)}"></div><a class="edit" href="#" id="${
+    escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAside)}"></div><a class="edit" href="#" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.restart)}" hidden>${escapeHtml(START_OVER)}</a></details>`;
 }

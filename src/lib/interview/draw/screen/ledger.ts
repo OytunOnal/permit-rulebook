@@ -12,7 +12,7 @@ import { draw, paint, say } from "./paint.js";
 
 /** Hangs the ✎ gesture on each answered row the ledger drew. */
 function wireRows(surface: DrawingSurface): void {
-  surface.els.declList.querySelectorAll<HTMLElement>("[data-field]").forEach((row) => {
+  surface.elements.ledgerList.querySelectorAll<HTMLElement>("[data-field]").forEach((row) => {
     const jump = () => surface.hands.makeGesture({ kind: "editedRow", field: row.dataset.field! });
     row.addEventListener("click", jump);
     row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(); } });
@@ -26,18 +26,18 @@ function wireRows(surface: DrawingSurface): void {
  */
 export function renderDeclaration(surface: DrawingSurface, step: InterviewStep, currentField: string | null): void {
   const { answers, asked } = step.state;
-  const { decl, declList, declSetAside, declSetAsideFolded, declCount, restart, root } = surface.els;
+  const { ledger, ledgerList, ledgerSetAside, ledgerSetAsideFolded, ledgerCount, restart, root } = surface.elements;
   // "Start over" is the ledger's control. The resumed line borrows it for one
   // screen, and every render takes it back first, so the box never holds a
   // node the renderer did not draw and the next write cannot destroy it.
-  if (restart.parentElement !== decl) decl.append(restart);
-  paint(declList, declarationHtml(surface.ds, { answers, asked, currentField }), () => wireRows(surface));
+  if (restart.parentElement !== ledger) ledger.append(restart);
+  paint(ledgerList, declarationHtml(surface.dataset, { answers, asked, currentField }), () => wireRows(surface));
   // One line, in two places: under the rows, and in the summary row of a
   // phone's folded panel. The stylesheet shows the one that can be seen.
-  const setAsideLine = setAsideHtml(surface.ds, step.lines.setAside);
-  draw(declSetAside, setAsideLine);
-  draw(declSetAsideFolded, setAsideLine);
-  say(declCount, declarationCount(asked.length));
+  const setAsideLine = setAsideHtml(surface.dataset, step.lines.setAside);
+  draw(ledgerSetAside, setAsideLine);
+  draw(ledgerSetAsideFolded, setAsideLine);
+  say(ledgerCount, declarationCount(asked.length));
   restart.hidden = currentField !== null;
   // The fact the count states, as a state the stylesheet reads: on a phone
   // the ledger line stands above the question and the result once it holds
@@ -56,7 +56,7 @@ export function renderDeclaration(surface: DrawingSurface, step: InterviewStep, 
  * ledger takes it back on the next render.
  */
 export function lendRestartToResumedLine(surface: DrawingSurface): void {
-  const { main, restart } = surface.els;
+  const { main, restart } = surface.elements;
   const line = main.querySelector<HTMLElement>(".resumed");
   if (!line) return;
   line.append(" ", restart);
@@ -70,17 +70,17 @@ export function lendRestartToResumedLine(surface: DrawingSurface): void {
  * folded, and once the reader opens or closes it, that stands.
  */
 export function foldLedgerByWidth(surface: DrawingSurface): void {
-  const { decl, root } = surface.els;
+  const { ledger, root } = surface.elements;
   const { wide } = surface;
   let chosen = false;
   const sync = () => {
-    if (!chosen || wide.matches) decl.open = wide.matches;
+    if (!chosen || wide.matches) ledger.open = wide.matches;
     // The stylesheet folded the panel before the first paint on the seed the
     // pre-paint script wrote; the seed comes down in the task that makes the
     // real decision, so nothing is painted between the two (s10).
     delete root.dataset.narrow;
   };
-  decl.addEventListener("toggle", () => { if (!wide.matches) chosen = true; });
+  ledger.addEventListener("toggle", () => { if (!wide.matches) chosen = true; });
   wide.addEventListener("change", sync);
   sync();
 }
