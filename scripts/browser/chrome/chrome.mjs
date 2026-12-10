@@ -34,7 +34,7 @@ const ON_PATH = [
  * undefined. A relative folder is skipped: it names wherever the run happens
  * to stand. No shell is asked.
  */
-function fromPath() {
+function findChromeOnPath() {
   for (const name of ON_PATH) {
     const found = findOnPath(name);
     if (found) return found;
@@ -51,7 +51,7 @@ export function chromePath() {
     if (!existsSync(told)) throw new Error(`CHROME_PATH is set to ${told}, and there is nothing there`);
     return told;
   }
-  const found = CANDIDATES.find((p) => existsSync(p)) ?? fromPath();
+  const found = CANDIDATES.find((p) => existsSync(p)) ?? findChromeOnPath();
   if (!found)
     throw new Error(
       "no Chrome found. Set CHROME_PATH, or install Chrome or Chromium. Looked at: " +
