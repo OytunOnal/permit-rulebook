@@ -23,10 +23,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { childEnv } from "./child-env.mjs";
+import { ASTRO_BIN, SITE_ROOT } from "./site-paths.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
 const BASE = "/sub";
 const SITE = `https://example.org${BASE}/`;
 
@@ -51,8 +50,8 @@ const readProblemsIn = (dist, file, { pattern, isProblem, problemOf }) =>
 
 /** Builds the site into `dist` under SITE, its environment set as a shell's would be. */
 function buildUnderBase(dist) {
-  execFileSync(process.execPath, [join(root, "node_modules", "astro", "bin", "astro.mjs"), "build", "--outDir", dist], {
-    cwd: root,
+  execFileSync(process.execPath, [ASTRO_BIN, "build", "--outDir", dist], {
+    cwd: SITE_ROOT,
     env: childEnv({ SITE_URL: SITE, ASTRO_TELEMETRY_DISABLED: "1" }),
     stdio: "pipe",
   });
@@ -131,8 +130,8 @@ export function checkBase() {
   // Inside the project, not the OS temp folder: the build moves files from the
   // project into its output with a rename, which cannot cross filesystems, and
   // on GitHub's Ubuntu 26.04 image the temp folder is one of its own (#24).
-  mkdirSync(join(root, ".run"), { recursive: true });
-  const dist = mkdtempSync(join(root, ".run", "base-"));
+  mkdirSync(join(SITE_ROOT, ".run"), { recursive: true });
+  const dist = mkdtempSync(join(SITE_ROOT, ".run", "base-"));
   try {
     buildUnderBase(dist);
     return scanBuild(dist);

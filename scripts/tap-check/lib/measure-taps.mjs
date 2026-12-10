@@ -43,20 +43,18 @@
  */
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { PHONE, walkSite } from "../../browser/browser.mjs";
 // The interview's own door, not a copy of its record: a seed written by hand
 // goes stale the day the format moves, and this script would then measure a
 // screen the reader never sees.
 import { InterviewPage } from "../../interview-page/interview-page.mjs";
 import { readInPage } from "../../read-in-page.mjs";
+import { BUILD_DIRECTORY } from "../../site-paths.mjs";
 import { REQUIRED_CONTROLS } from "./required-controls.mjs";
 import {
   countRequiredControlsInPage, measureControlsInPage, measureStripLinesInPage, measureWidthsInPage, readResultBodyInPage, readTextInPage,
 } from "./tap-probes.mjs";
 import { SEEDS } from "./seeds.mjs";
-
-const dist = join(fileURLToPath(new URL("../../..", import.meta.url)), "dist");
 
 /** The token's own value, asserted against the stylesheet the page ships. */
 const TAP_MIN = 44;
@@ -112,8 +110,8 @@ async function readDrawnScreen(page, interview) {
 }
 
 /** Each page the build emitted, in its path's order: its name, its kind, and how the walk's page opens it at the site's address its `url` makes. */
-const listBuiltScreens = ({ page, url }) => listBuiltPages(dist).map((file) => {
-  const path = relative(dist, file).split("\\").join("/");
+const listBuiltScreens = ({ page, url }) => listBuiltPages(BUILD_DIRECTORY).map((file) => {
+  const path = relative(BUILD_DIRECTORY, file).split("\\").join("/");
   // Through the walk's own url(): a site built for a subpath asks for
   // its assets there, and served at the root it measures as unstyled.
   return { name: path, kind: "built", open: () => page.goto(url(`/${path.replace(/index\.html$/, "")}`)) };
@@ -155,8 +153,8 @@ async function measureEach(page, screens, onScreen) {
  * `screens` is empty; nothing is served.
  */
 export async function measureTaps({ onScreen = () => {} } = {}) {
-  if (!existsSync(dist)) return { isBuilt: false, viewportWidth: PHONE.viewport.width, screens: [] };
-  const { returned: screens } = await walkSite({ site: { folder: dist }, screen: PHONE },
+  if (!existsSync(BUILD_DIRECTORY)) return { isBuilt: false, viewportWidth: PHONE.viewport.width, screens: [] };
+  const { returned: screens } = await walkSite({ site: { folder: BUILD_DIRECTORY }, screen: PHONE },
     (site) => measureEach(site.page, [...listBuiltScreens(site), ...drawnScreens(site)], onScreen));
   return { isBuilt: true, viewportWidth: PHONE.viewport.width, screens };
 }

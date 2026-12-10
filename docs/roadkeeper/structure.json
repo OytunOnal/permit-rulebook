@@ -87,7 +87,6 @@
     "scripts/data-lock/disk/data-clone.mjs",
     "scripts/data-lock/disk/data-master.mjs",
     "scripts/data-lock/disk/lock-file.mjs",
-    "scripts/data-lock/disk/site-root.mjs",
     "scripts/data-lock/rules/data-commit.mjs",
     "scripts/data-lock/rules/lock-refusal.mjs",
     "scripts/data-lock/rules/lock-text.mjs",
@@ -463,7 +462,6 @@
   "scripts/data-lock/disk/data-clone.mjs": "infrastructure",
   "scripts/data-lock/disk/data-master.mjs": "infrastructure",
   "scripts/data-lock/disk/lock-file.mjs": "infrastructure",
-  "scripts/data-lock/disk/site-root.mjs": "infrastructure",
   "scripts/data-lock/rules/data-commit.mjs": "domain",
   "scripts/data-lock/rules/lock-refusal.mjs": "domain",
   "scripts/data-lock/rules/lock-text.mjs": "domain",
@@ -492,6 +490,7 @@
   "scripts/sha256-digest.mjs": "infrastructure",
   "scripts/shot.mjs": "infrastructure",
   "scripts/site-base.mjs": "infrastructure",
+  "scripts/site-paths.mjs": "infrastructure",
   "scripts/smoke/lib/cli-smoke.mjs": "presentation",
   "scripts/smoke/lib/dev-server.mjs": "infrastructure",
   "scripts/smoke/lib/run-smoke.mjs": "infrastructure",
@@ -841,6 +840,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/carry-assets.mjs",
+   "to": "scripts/site-paths.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/carry-assets/carry.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -908,6 +912,11 @@
   {
    "from": "scripts/check-base.mjs",
    "to": "scripts/child-env.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/check-base.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -1147,12 +1156,12 @@
   },
   {
    "from": "scripts/data-lock/disk/data-clone.mjs",
-   "to": "scripts/data-lock/disk/site-root.mjs",
+   "to": "scripts/run-git.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock/disk/data-clone.mjs",
-   "to": "scripts/run-git.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -1162,7 +1171,7 @@
   },
   {
    "from": "scripts/data-lock/disk/lock-file.mjs",
-   "to": "scripts/data-lock/disk/site-root.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -1331,6 +1340,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/render-assets.mjs",
+   "to": "scripts/site-paths.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/run-git.mjs",
    "to": "scripts/find-on-path.mjs",
    "kind": "dependency"
@@ -1346,6 +1360,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/shot.mjs",
+   "to": "scripts/site-paths.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/smoke/lib/cli-smoke.mjs",
    "to": "scripts/smoke/lib/smoke-reasons.mjs",
    "kind": "dependency"
@@ -1358,6 +1377,11 @@
   {
    "from": "scripts/smoke/lib/dev-server.mjs",
    "to": "scripts/site-base.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/smoke/lib/dev-server.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -1378,6 +1402,11 @@
   {
    "from": "scripts/smoke/lib/run-smoke.mjs",
    "to": "scripts/site-base.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/smoke/lib/run-smoke.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -1428,6 +1457,11 @@
   {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
    "to": "scripts/read-in-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/site-paths.mjs",
    "kind": "dependency"
   },
   {
@@ -9647,11 +9681,6 @@
     "exported": false
    },
    {
-    "name": "root",
-    "kind": "const",
-    "exported": false
-   },
-   {
     "name": "argv",
     "kind": "const",
     "exported": false
@@ -9678,11 +9707,6 @@
    }
   ],
   "scripts/check-base.mjs": [
-   {
-    "name": "root",
-    "kind": "const",
-    "exported": false
-   },
    {
     "name": "BASE",
     "kind": "const",
@@ -10122,11 +10146,6 @@
   ],
   "scripts/render-assets.mjs": [
    {
-    "name": "root",
-    "kind": "const",
-    "exported": false
-   },
-   {
     "name": "publicDir",
     "kind": "const",
     "exported": false
@@ -10270,11 +10289,6 @@
   ],
   "scripts/shot.mjs": [
    {
-    "name": "root",
-    "kind": "const",
-    "exported": false
-   },
-   {
     "name": "todaysPath",
     "kind": "fn",
     "exported": false
@@ -10309,6 +10323,23 @@
    {
     "name": "at",
     "kind": "fn",
+    "exported": true
+   }
+  ],
+  "scripts/site-paths.mjs": [
+   {
+    "name": "SITE_ROOT",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "BUILD_DIRECTORY",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "ASTRO_BIN",
+    "kind": "const",
     "exported": true
    }
   ],
@@ -13338,6 +13369,7 @@
   "scripts/sha256-digest.mjs",
   "scripts/shot.mjs",
   "scripts/site-base.mjs",
+  "scripts/site-paths.mjs",
   "src/lib/arrival-line.ts",
   "src/lib/arrival.ts",
   "src/lib/breakpoint-widths.ts",
@@ -13390,5 +13422,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7e0a6bc1a9fa419a550ee1d76b2258fd59f67650a3534dcd03b8d2457586e297"
+ "digest": "337a3981b8304ceeec85b7af5dc36eb4575bcfd101bd8d3050310c8e75291f82"
 }

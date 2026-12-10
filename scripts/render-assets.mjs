@@ -35,12 +35,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { chromePath } from "./browser/browser.mjs";
 import { decodePngSize } from "./decode-png-size.mjs";
+import { SITE_ROOT } from "./site-paths.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const publicDir = join(root, "public");
+const publicDir = join(SITE_ROOT, "public");
 
 const CARD = { width: 1200, height: 630 };
 // 16/32/64 are the tab; 96 is what a search engine asks for (Google states a
@@ -55,7 +55,7 @@ const SIDECAR = "social-card.json";
 const RENDERED = [...ICON_SIZES.map((s) => `favicon-${s}.png`), "favicon.ico", "social-card.png", SIDECAR];
 
 /** The text of the site's `tokens.css`, the palette the card is drawn in. */
-export const readTokensStylesheet =() => readFileSync(join(root, "tokens.css"), "utf8");
+export const readTokensStylesheet =() => readFileSync(join(SITE_ROOT, "tokens.css"), "utf8");
 
 /** Whether `size` (a width and a height) is the card's. */
 const isCardSize = (size) => size.width === CARD.width && size.height === CARD.height;

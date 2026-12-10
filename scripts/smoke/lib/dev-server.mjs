@@ -2,10 +2,9 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { childEnv } from "../../child-env.mjs";
 import { at, siteBase } from "../../site-base.mjs";
+import { ASTRO_BIN, SITE_ROOT } from "../../site-paths.mjs";
 
 /**
  * `astro dev`, owned by this process and proved before it is used.
@@ -31,11 +30,6 @@ import { at, siteBase } from "../../site-base.mjs";
  * rather than from the port, and walked a stranger's process (coordinator,
  * 2026-09-07). There is no reuse path any more: we start our own or we fail.
  */
-
-// The site's root, three folders up from here: the dev server runs from it, never from the caller's cwd.
-const SITE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-// Astro's own CLI script, run by this process's node so no `npx` wrapper or daemon stands between.
-const ASTRO_BIN = join(SITE_ROOT, "node_modules", "astro", "bin", "astro.mjs");
 
 /** A port nothing is listening on, chosen by the OS. */
 async function freePort() {

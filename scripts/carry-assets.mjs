@@ -33,13 +33,12 @@
  *   node scripts/carry-assets.mjs --dist <dir>        # which build to fill
  *   node scripts/carry-assets.mjs --dry-run           # fetch and report, write nothing
  */
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { openBuildDirectoryOnDisk } from "./build-directory-on-disk.mjs";
 import { ORIGIN_VAR, carryAssets } from "./carry-assets/carry.mjs";
 import { carryLogLinesOf, giveUpLineOf } from "./cli-carry-assets.mjs";
 import { fetchLiveAnswerOverHttp } from "./live-site-over-http.mjs";
 import { sha256HexOf } from "./sha256-digest.mjs";
+import { BUILD_DIRECTORY } from "./site-paths.mjs";
 
 /**
  * `--name value` or `--name=value`; a flag that is not there keeps its default.
@@ -61,10 +60,9 @@ const giveUp = (e) => { console.log(giveUpLineOf(e)); process.exit(0); };
 process.on("uncaughtException", giveUp);
 process.on("unhandledRejection", giveUp);
 
-const root = fileURLToPath(new URL("..", import.meta.url));
 const argv = process.argv.slice(2);
 const dryRun = argv.includes("--dry-run");
-const dist = flag(argv, "dist") ?? join(root, "dist");
+const dist = flag(argv, "dist") ?? BUILD_DIRECTORY;
 // A value in the environment and never a flag: the header's "Where the
 // address comes from". `?? ""` rather than a fallback address, because an
 // origin this was not given is refused by the flow. No flag moves the run's
