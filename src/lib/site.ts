@@ -207,7 +207,7 @@ export function headMeta(page: {
     `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
     `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
     `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
-  ].join(String.fromCharCode(10));
+  ].join("\n");
 }
 
 /**
