@@ -3,7 +3,7 @@ import {
   formatEURPer, periodOf, phraseOf, scopeLine, thresholdsUnder,
   type Country, type Criterion, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { audienceLine } from "./copy/route-page.js";
+import { whoRoutesAreForLine } from "./copy/route-page.js";
 import {
   FUNDS_TO_SHOW, LOWEST_OF_SEVERAL, NO_SALARY_THRESHOLD, POINTS_NEEDED, SALARY_THRESHOLD,
 } from "./copy/country-page.js";
@@ -22,7 +22,7 @@ import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
  * refusal (`tests/s6-edges.test.ts`), and the call to action below leads to the notice
  * that answers her rather than to a rejection.
  */
-export const audienceSentence = (country: Country): string => audienceLine(phraseOf(country.code));
+export const whoRoutesAreForSentence = (country: Country): string => whoRoutesAreForLine(phraseOf(country.code));
 
 /**
  * A route in one line, for the list of the country's other routes. The summary's
@@ -61,10 +61,11 @@ type Points = Extract<Criterion, { op: "points" }>;
  * failing those its points total.
  */
 export function figuresOf(route: Route, printed: PrintedQuotes): { amounts: ThresholdCriterion[]; points?: Points } {
-  const seen = new Set<number>();
-  const amounts = printed.cards.map((card) => card.criterion).flatMap(thresholdsUnder)
-    .filter((c) => (seen.has(c.threshold.amount) ? false : seen.add(c.threshold.amount)))
-    .sort((a, b) => a.threshold.amount - b.threshold.amount);
+  const firstPerAmount = new Map<number, ThresholdCriterion>();
+  for (const threshold of printed.cards.map((card) => card.criterion).flatMap(thresholdsUnder)) {
+    if (!firstPerAmount.has(threshold.threshold.amount)) firstPerAmount.set(threshold.threshold.amount, threshold);
+  }
+  const amounts = [...firstPerAmount.values()].sort((a, b) => a.threshold.amount - b.threshold.amount);
   return { amounts, points: route.criteria.find((c): c is Points => c.op === "points") };
 }
 

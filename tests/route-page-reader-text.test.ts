@@ -6,7 +6,7 @@ import {
   criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion, type Dataset,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
-import { audienceSentence } from "../src/lib/route-lines.js";
+import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { stringPagesSheet, styleIn } from "./frame-alone.js";
@@ -138,12 +138,12 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
       const text = textOf(page.html);
-      const audience = audienceSentence(address.country);
-      expect(text, page.path).toContain(audience);
+      const whoFor = whoRoutesAreForSentence(address.country);
+      expect(text, page.path).toContain(whoFor);
       // Before the rules, not after the last of them. Anchored on the section
       // rather than on the first rule card, because a route the product does
       // not score has statements and no cards (s9).
-      expect(page.html.indexOf(audience.slice(0, 40))).toBeLessThan(page.html.indexOf('<section class="rules"'));
+      expect(page.html.indexOf(whoFor.slice(0, 40))).toBeLessThan(page.html.indexOf('<section class="rules"'));
     }
   });
 

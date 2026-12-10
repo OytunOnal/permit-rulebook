@@ -12,7 +12,7 @@ import {
   countryFactsOf, reckonDatasetFacts, routeFactsOf, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import {
-  audienceSentence, gist, routeFigure,
+  gist, routeFigure, whoRoutesAreForSentence,
 } from "./route-lines.js";
 import { TAGLINE, capitalise, checkYoursFor } from "./copy/frame.js";
 import {
@@ -118,7 +118,7 @@ function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
   const leftOut = quotedOnlyCount
     ? notAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
     : discretionLeftOutLine(exclusionsLinkHtml(LISTED_WITH_THEIR_REASONS));
-  return `${escapeHtml(countryLedeOpen(phraseOf(country.code)))} ${escapeHtml(audienceSentence(country))} ${leftOut}`;
+  return `${escapeHtml(countryLedeOpen(phraseOf(country.code)))} ${escapeHtml(whoRoutesAreForSentence(country))} ${leftOut}`;
 }
 
 /**

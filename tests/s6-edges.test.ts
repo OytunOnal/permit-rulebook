@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOR_KIND, asksFor, audienceLine } from "../src/lib/copy/route-page.js";
+import { FOR_KIND, asksFor, whoRoutesAreForLine } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
@@ -22,13 +22,13 @@ const ds = dataset as unknown as Dataset;
  * in what comes back.
  */
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
-function expectAudienceSaidBeforeTheFirstRule(): void {
+function expectWhoForSaidBeforeTheFirstRule(): void {
   const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
   const page = routePage(ds, address);
   const notice = noPermitNeededNoticeOf(ds);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
-  expect(page.html.indexOf(audienceLine("Germany")))
+  expect(page.html.indexOf(whoRoutesAreForLine("Germany")))
     .toBeLessThan(page.html.indexOf('<article class="rule">'));
   // And its own sentence, with its quote, is the first rule card — not a
   // footnote at the bottom of seven rules she does not need.
@@ -43,7 +43,7 @@ function expectAudienceSaidBeforeTheFirstRule(): void {
 }
 
 describe("s6 step 10 — the Irish reader on a German page", () => {
-  it("the page says who it is for before the first rule, in the authority's words", expectAudienceSaidBeforeTheFirstRule);
+  it("the page says who it is for before the first rule, in the authority's words", expectWhoForSaidBeforeTheFirstRule);
 
   it("the call to action leads to the notice, not to a rejection", () => {
     const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
