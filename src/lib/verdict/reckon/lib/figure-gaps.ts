@@ -17,25 +17,25 @@ type MeasuredGap = ({ kind: "money" } & MoneyGap) | { kind: "points"; points: nu
 export type FigureGap = { kind: "money"; shortfall: MoneyShortfall } | { kind: "points"; points: number };
 
 /** A criterion that failed only by a bounded gap, as the figure it is short on. */
-function measureCriterionGap(r: CriterionResult): MeasuredGap[] {
-  if (r.outcome !== "fail") return [];
-  if (r.criterion.op === "gte" && r.gap_max !== undefined) return [{ kind: "money", criterion: r.criterion, gap: r.gap_max }];
-  if (r.gap_points !== undefined) return [{ kind: "points", points: r.gap_points }];
+function measureCriterionGap(criterionResult: CriterionResult): MeasuredGap[] {
+  if (criterionResult.outcome !== "fail") return [];
+  if (criterionResult.criterion.op === "gte" && criterionResult.gap_max !== undefined) return [{ kind: "money", criterion: criterionResult.criterion, gap: criterionResult.gap_max }];
+  if (criterionResult.gap_points !== undefined) return [{ kind: "points", points: criterionResult.gap_points }];
   return [];
 }
 
 /** A path whose every fail is a bounded gap, and which has one. */
 const failsOnlyByGaps = (path: CriterionResult[]): boolean => {
-  const fails = path.filter((r) => r.outcome === "fail");
-  return fails.length > 0 && fails.every((r) => r.gap_max !== undefined || r.gap_points !== undefined);
+  const fails = path.filter((criterionResult) => criterionResult.outcome === "fail");
+  return fails.length > 0 && fails.every((criterionResult) => criterionResult.gap_max !== undefined || criterionResult.gap_points !== undefined);
 };
 
 /** Which of two such paths is nearer: one figure before two, then the smaller
  * gap; ties keep the dataset's order, as the engine's own choice does. */
-function isNearer(a: MeasuredGap[], b: MeasuredGap[]): boolean {
-  if (a.length !== b.length) return a.length < b.length;
+function isNearer(candidate: MeasuredGap[], nearest: MeasuredGap[]): boolean {
+  if (candidate.length !== nearest.length) return candidate.length < nearest.length;
   const widest = (gaps: MeasuredGap[]) => Math.max(...gaps.map((g) => (g.kind === "money" ? g.gap : g.points)));
-  return widest(a) < widest(b);
+  return widest(candidate) < widest(nearest);
 }
 
 /**
@@ -47,11 +47,11 @@ function isNearer(a: MeasuredGap[], b: MeasuredGap[]): boolean {
  * is unknown (ruling 10 on #187).
  */
 function gatherMeasuredGaps(results: CriterionResult[]): MeasuredGap[] {
-  return results.flatMap((r) => {
-    if (r.criterion.op !== "any") return measureCriterionGap(r);
-    if (r.path) return gatherMeasuredGaps(r.path.criteria);
+  return results.flatMap((criterionResult) => {
+    if (criterionResult.criterion.op !== "any") return measureCriterionGap(criterionResult);
+    if (criterionResult.path) return gatherMeasuredGaps(criterionResult.path.criteria);
     let nearest: MeasuredGap[] = [];
-    for (const path of r.path_results ?? []) {
+    for (const path of criterionResult.path_results ?? []) {
       if (!failsOnlyByGaps(path)) continue;
       const gaps = gatherMeasuredGaps(path);
       if (!nearest.length || isNearer(gaps, nearest)) nearest = gaps;
@@ -68,5 +68,5 @@ const decideFigureGap = (ds: Dataset, gap: MeasuredGap, answers: Profile): Figur
 /** The figures a result is short on, on the answers it was evaluated on, each
  * money gap's shortfall decided; in the dataset's order; none where it misses
  * by nothing an amount or points can close. */
-export const figureGapsOf = (ds: Dataset, r: RouteResult, answers: Profile): FigureGap[] =>
-  gatherMeasuredGaps(r.criteria).map((gap) => decideFigureGap(ds, gap, answers));
+export const figureGapsOf = (ds: Dataset, routeResult: RouteResult, answers: Profile): FigureGap[] =>
+  gatherMeasuredGaps(routeResult.criteria).map((gap) => decideFigureGap(ds, gap, answers));

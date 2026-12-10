@@ -61,8 +61,8 @@ function decidedNamedPathsOf(results: CriterionResult[]): DecidedNamedPaths[] {
  * "Also required" item linked to one of them does not bind this reader: a
  * full card drops it (ruling 5 on #187).
  */
-export function pathsNotTakenOf(r: RouteResult): Set<string> {
-  return new Set(decidedNamedPathsOf(r.criteria).flatMap((d) => d.others.map((p) => p.subject)));
+export function pathsNotTakenOf(routeResult: RouteResult): Set<string> {
+  return new Set(decidedNamedPathsOf(routeResult.criteria).flatMap((d) => d.others.map((p) => p.subject)));
 }
 
 /** A path's results as a reason names them: a nested criterion with paths
@@ -96,11 +96,11 @@ function otherPathSentences(screen: CardScreen, path: string, results: Criterion
 
 /** The path lines of a full card, in the frame its badge sets, glossed on the
  * screen's memory like the rest of the card's words. */
-export function pathLinesHtml(screen: CardScreen, r: RouteResult, frame: PathTakenFrame): string {
+export function pathLinesHtml(screen: CardScreen, routeResult: RouteResult, frame: PathTakenFrame): string {
   const seen = screen.glossary ?? new Set();
-  return decidedNamedPathsOf(r.criteria).map((d) => {
-    const others = d.others.flatMap((p) => otherPathSentences(screen, p.subject, p.results));
-    const said = [pathTakenLine(frame, d.taken), ...others].join(" ");
+  return decidedNamedPathsOf(routeResult.criteria).map((decided) => {
+    const others = decided.others.flatMap((path) => otherPathSentences(screen, path.subject, path.results));
+    const said = [pathTakenLine(frame, decided.taken), ...others].join(" ");
     return `<div class="path">${escapeHtml(glossed(said, seen))}</div>`;
   }).join("");
 }

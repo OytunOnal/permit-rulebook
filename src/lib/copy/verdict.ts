@@ -252,7 +252,7 @@ export const APPLIES_TO_YOU = "applies to you";
 export const DOES_NOT_APPLY_TO_YOU = "does not apply to you";
 /** The control a route's card folds its quote lines past the first two under
  * (glossary: More quotes). */
-export const moreQuotes = (n: number): string => `${n} more quote${n === 1 ? "" : "s"}`;
+export const moreQuotes = (count: number): string => `${count} more quote${count === 1 ? "" : "s"}`;
 export const NO_THRESHOLD_ON_ROUTE = "No salary or points threshold on this route — nothing here to fall short of. "
   + "What it asks for is in the conditions above, each with the official wording behind it.";
 
@@ -291,9 +291,9 @@ export const otherPathUnknownLine = (path: string, answer: string, about: string
 
 /** The notice screen's headline: the notice's own title, closed. */
 export const noticeHeadline = (title: string): string => `${title}.`;
-export const unsettledHeadline = (n: number): string =>
-  `${n} route${n === 1 ? "" : "s"} meet${n === 1 ? "s" : ""} the rules — whether your passport `
-  + `can use ${n === 1 ? "it" : "them"} is unsettled.`;
+export const unsettledHeadline = (count: number): string =>
+  `${count} route${count === 1 ? "" : "s"} meet${count === 1 ? "s" : ""} the rules — whether your passport `
+  + `can use ${count === 1 ? "it" : "them"} is unsettled.`;
 export const stepsWouldChangeHeadline = (steps: number): string =>
   `Nothing open yet — ${steps} step${steps === 1 ? "" : "s"} would change that.`;
 export const NOTHING_OPEN_HEADLINE = "Nothing open on these answers.";
@@ -323,18 +323,18 @@ export const NOTHING_TO_COMPARE = "Nothing to compare: the published rule below 
 
 /** The summary line under the notices, and a country's summary row. */
 export const SUMMARY_LABEL = "Summary";
-export const openCount = (n: number): string => `${n} open`;
-export const shortOnAFigureCount = (n: number): string => `${n} short on a figure`;
-export const unsettledCount = (n: number): string => `${n} unsettled for your passport`;
-export const notOpenToPassportCount = (n: number): string => `${n} not open to your passport`;
-export const notYetCount = (n: number): string => `${n} not yet`;
-export const notYetWithUnknowns = (n: number, unknowns: number): string =>
-  `${notYetCount(n)} — ${unknowns} ${unknowns === 1 ? "has" : "have"} an open unknown`;
-export const unlockingSteps = (n: number): string => `${n} unlocking step${n === 1 ? "" : "s"}`;
+export const openCount = (count: number): string => `${count} open`;
+export const shortOnAFigureCount = (count: number): string => `${count} short on a figure`;
+export const unsettledCount = (count: number): string => `${count} unsettled for your passport`;
+export const notOpenToPassportCount = (count: number): string => `${count} not open to your passport`;
+export const notYetCount = (count: number): string => `${count} not yet`;
+export const notYetWithUnknowns = (count: number, unknowns: number): string =>
+  `${notYetCount(count)} — ${unknowns} ${unknowns === 1 ? "has" : "have"} an open unknown`;
+export const unlockingSteps = (count: number): string => `${count} unlocking step${count === 1 ? "" : "s"}`;
 /** A country's summary row also names its job offer line and its arranged
  * line by the routes each would check or open (ruling 7 of #187). */
-export const moreWithJobOfferCount = (n: number): string => `${n} more with a job offer`;
-export const moreWithDifferentSituationCount = (n: number): string => `${n} more with a different situation`;
+export const moreWithJobOfferCount = (count: number): string => `${count} more with a job offer`;
+export const moreWithDifferentSituationCount = (count: number): string => `${count} more with a different situation`;
 
 /** The section headings, and the unsettled section's line, which names no
  * country and no passport: the notice above it does. */
@@ -382,10 +382,10 @@ export const arrangedLine = (line: { country: string; answers: { answer: string;
 /** The not-yet group's folds: rows that need only a path answer, named by
  * the answers they ask for, and rows in another country than the one the
  * reader is looking at. */
-export const routesNeed = (n: number, pathAnswers: string): string => `${n} routes need ${pathAnswers}`;
-export const routesNeedSeeStepsAbove = (n: number, pathAnswers: string): string =>
-  `${routesNeed(n, pathAnswers)} — see the steps above`;
-export const routesInCountryWhereYouToldUs = (n: number, country: string, told: string): string =>
-  `${n} ${country} routes — you told us ${told}`;
-export const routesInCountryYouAreNotLookingAt = (n: number, country: string): string =>
-  `${n} ${country} routes — not where you are looking`;
+export const routesNeed = (count: number, pathAnswers: string): string => `${count} routes need ${pathAnswers}`;
+export const routesNeedSeeStepsAbove = (count: number, pathAnswers: string): string =>
+  `${routesNeed(count, pathAnswers)} — see the steps above`;
+export const routesInCountryWhereYouToldUs = (count: number, country: string, told: string): string =>
+  `${count} ${country} routes — you told us ${told}`;
+export const routesInCountryYouAreNotLookingAt = (count: number, country: string): string =>
+  `${count} ${country} routes — not where you are looking`;
