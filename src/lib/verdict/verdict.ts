@@ -12,7 +12,7 @@
  * route's and step's markup by its id (#314).
  */
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
-import { noticeHtml } from "./compose/card/cards.js";
+import { noticeHtml, type VerdictScreen } from "./compose/card/cards.js";
 import { escapeHtml } from "../escape-html.js";
 import { drawnCardsOf } from "./compose/drawn-cards.js";
 import {
@@ -22,7 +22,7 @@ import { comparedHeadlineOf } from "./compose/headline.js";
 import { bodyHtml } from "./compose/html.js";
 import { comparedMastheadOf, noticeMastheadOf } from "./compose/masthead.js";
 import { stepsLineHtml } from "./compose/steps-line.js";
-import type { InterviewSoFar, Verdict, VerdictScreen } from "./compose/types.js";
+import type { InterviewSoFar, Verdict } from "./compose/types.js";
 // The verdict's look travels with its markup: the page that paints a verdict
 // links these stylesheets in its <head>. A quote line's look comes first, from
 // the one file the pages built as strings inline too (#387, ruling 36 on #382).

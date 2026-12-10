@@ -59,7 +59,7 @@ function isLadder(ds: Dataset, field: string): boolean {
 
   const def = ds.fields.find((f) => f.id === field);
   const rungs = def?.type === "enum" ? fieldOptions(ds, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
-  const at = (v: string) => rungs.indexOf(v);
+  const at = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
     const from = Math.min(...values.map(at));
     return from >= 0 && values.length === rungs.length - from && new Set(values).size === values.length;
@@ -68,9 +68,9 @@ function isLadder(ds: Dataset, field: string): boolean {
   let read = false;
   for (const country of ds.countries)
     for (const route of country.routes)
-      forEachCriterion(route.criteria, (c) => {
-        if (c.op === "points") {
-          const rows = c.table.items.flatMap(itemRows).filter((r) => r.field === field);
+      forEachCriterion(route.criteria, (criterion) => {
+        if (criterion.op === "points") {
+          const rows = criterion.table.items.flatMap(itemRows).filter((r) => r.field === field);
           if (!rows.length) return;
           read = true;
           const paid = new Map(rows.map((r) => [r.value, r.points]));
@@ -79,10 +79,10 @@ function isLadder(ds: Dataset, field: string): boolean {
           for (let i = 1; i < scored.length; i++) if (scored[i]! <= scored[i - 1]!) ladder = false;
           return;
         }
-        if (!("field" in c) || c.field !== field) return;
+        if (!("field" in criterion) || criterion.field !== field) return;
         read = true;
-        if (c.op === "in") { if (!isTail(c.values)) ladder = false; }
-        else if (c.op === "eq") { if (at(c.value) !== rungs.length - 1) ladder = false; }
+        if (criterion.op === "in") { if (!isTail(criterion.values)) ladder = false; }
+        else if (criterion.op === "eq") { if (at(criterion.value) !== rungs.length - 1) ladder = false; }
         else ladder = false;
       });
   ladder = ladder && read;
@@ -94,9 +94,9 @@ const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
 /** Whether a row's answer, on a question the reader can improve, is one the
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
-function isAttainableWhereImprovable(ds: Dataset, u: Unlock): boolean {
-  const kind = ds.fields.find((f) => f.id === u.field)?.kind;
-  return kind !== "improvable" || u.option.is_attainable === true;
+function isAttainableWhereImprovable(ds: Dataset, unlock: Unlock): boolean {
+  const kind = ds.fields.find((f) => f.id === unlock.field)?.kind;
+  return kind !== "improvable" || unlock.option.is_attainable === true;
 }
 
 /**
@@ -127,29 +127,29 @@ function isAttainableWhereImprovable(ds: Dataset, u: Unlock): boolean {
  * opens a route the lower one does not keeps its own row.
  */
 export function arrangeSteps(ds: Dataset, rows: Unlock[]): Step[] {
-  const rungOf = (u: Unlock) => fieldOptions(ds, u.field).findIndex((o) => o.value === u.option.value);
-  const ids = (u: Unlock) => new Set(u.routes.map((r) => r.route.id));
+  const rungOf = (unlock: Unlock) => fieldOptions(ds, unlock.field).findIndex((o) => o.value === unlock.option.value);
+  const ids = (unlock: Unlock) => new Set(unlock.routes.map((r) => r.route.id));
   const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(ds, u));
   // A higher rung on the same ladder that opens nothing the lower one does not.
-  const foldsInto = (above: Unlock, u: Unlock): boolean =>
-    above !== u && above.field === u.field && !above.qualifier && rungOf(above) > rungOf(u)
-    && [...ids(above)].every((id) => ids(u).has(id));
+  const foldsInto = (above: Unlock, below: Unlock): boolean =>
+    above !== below && above.field === below.field && !above.qualifier && rungOf(above) > rungOf(below)
+    && [...ids(above)].every((id) => ids(below).has(id));
   const steps: Step[] = [];
   const folded = new Set<Unlock>();
-  for (const u of stepRows) {
-    if (folded.has(u)) continue;
-    const step: Step = { unlock: u, folded: [] };
-    if (!u.qualifier && isLadder(ds, u.field)) {
-      step.folded = stepRows.filter((above) => foldsInto(above, u));
+  for (const unlock of stepRows) {
+    if (folded.has(unlock)) continue;
+    const step: Step = { unlock, folded: [] };
+    if (!unlock.qualifier && isLadder(ds, unlock.field)) {
+      step.folded = stepRows.filter((above) => foldsInto(above, unlock));
       step.folded.forEach((above) => folded.add(above));
     }
     steps.push(step);
   }
-  const kindOf = (u: Unlock) => ds.fields.find((f) => f.id === u.field)?.kind;
-  const rank = (s: Step) =>
-    (kindOf(s.unlock) === "path" ? 0 : 1e9)
-    + (s.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
-    + s.unlock.routes.length;
+  const kindOf = (unlock: Unlock) => ds.fields.find((f) => f.id === unlock.field)?.kind;
+  const rank = (step: Step) =>
+    (kindOf(step.unlock) === "path" ? 0 : 1e9)
+    + (step.unlock.routes.some((r) => r.status === "met") ? 1e6 : 0)
+    + step.unlock.routes.length;
   // A stable sort: ties keep the engine's order.
   return steps
     .map((s, i) => ({ s, i }))
@@ -205,11 +205,11 @@ export interface ArrangedAnswerCount {
  */
 export function countRoutesOpenedByArrangedAnswers(arranged: Unlock[], code: string): ArrangedAnswerCount[] {
   const opened = new Map<string, ArrangedAnswerCount>();
-  for (const u of arranged) {
-    const routes = u.routes.filter((r) => r.country === code).length;
+  for (const unlock of arranged) {
+    const routes = unlock.routes.filter((r) => r.country === code).length;
     if (!routes) continue;
-    const counted = opened.get(u.option.value) ?? { field: u.field, answer: u.option, routes: 0 };
-    opened.set(u.option.value, { ...counted, routes: counted.routes + routes });
+    const counted = opened.get(unlock.option.value) ?? { field: unlock.field, answer: unlock.option, routes: 0 };
+    opened.set(unlock.option.value, { ...counted, routes: counted.routes + routes });
   }
   return [...opened.values()];
 }
