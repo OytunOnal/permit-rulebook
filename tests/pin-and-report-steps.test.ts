@@ -7,7 +7,7 @@ import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
-import { jobOf, pagesYaml as pages, readText, stepsOf } from "./workflow-text.js";
+import { pagesYaml as pages, readText, stepWithId } from "./workflow-text.js";
 
 /**
  * The deploy's write of the lock and the report's read of it, each the run
@@ -32,13 +32,6 @@ const LOCKED = "fedcba9876543210fedcba9876543210fedcba98";
 /** A good lock, which each malformed one below breaks by a named step. */
 const goodLock = goodLockText({ sha: LOCKED, datasetVersion: "2026.11.17" });
 
-/** A job's one step with `id: <id>`; a failure when it has none, or more than one. */
-function stepWithId(job: string, id: string): string {
-  const steps = stepsOf(jobOf(pages, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
-  expect(steps, `${job} has no step, or more than one, with id: ${id}`).toHaveLength(1);
-  return steps[0]!;
-}
-
 /** A run of a step that may write the lock, and the lock's text after it. */
 type LockStepRun = StepRun & { lockAfter: string };
 
@@ -53,11 +46,11 @@ function runLockStep(step: string, folder: string, { lock, env }: { lock: string
 
 /** The pin job's write run on a site holding `lock` (the site's own by default), its BUILT and VERSION laid over the good ones. */
 const runPinBuilt = (folder: string, env: Record<string, string> = {}, lock = lockText): LockStepRun =>
-  runLockStep(stepWithId("pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
+  runLockStep(stepWithId(pages, "pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
 
 /** `report`'s lock read run on a site holding `lock`. */
 const runReadLockedCommit = (folder: string, lock: string, env: Record<string, string> = {}): LockStepRun =>
-  runLockStep(stepWithId("report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
+  runLockStep(stepWithId(pages, "report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
 
 /** The JSON lines a run printed, parsed. */
 const jsonLinesOf = (printed: string): Record<string, string>[] =>
