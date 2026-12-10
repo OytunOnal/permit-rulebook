@@ -6,7 +6,7 @@ import {
 } from "permit-rulebook-data";
 import {
   EXPLORE_ONE_COUNTRY, NOTHING_OPEN_HEADLINE, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL, STEPS_HEADING, WOULD_BE_MET,
-  arrangedLine, nearestLine, orAbove, stepsWouldChangeHeadline, writeJobOfferLine,
+  arrangedLine, nearestLine, orAbove, stepsWouldChangeHeadline, jobOfferLineWords,
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import {
@@ -156,7 +156,7 @@ describe("#175 — the job offer line", () => {
       });
       // The line is drawn in the dataset's words — the job offer's phrase, the
       // country's, each open field by its subject — and before any step card of its block.
-      const line = escapeHtml(writeJobOfferLine({
+      const line = escapeHtml(jobOfferLineWords({
         jobOffer: JOB_OFFER, country: phraseOf(here.country), routes: here.routes.length,
         fields: here.fieldsLeftOpen.map((f) => subjectOf(ds, f)),
       }));
@@ -170,7 +170,7 @@ describe("#175 — the job offer line", () => {
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
     const lines = sectionsOf(verdict).flatMap((s) => {
       const block = groupOf(s.groups, "steps");
-      return block?.jobOfferLine ? [writeJobOfferLine(jobOfferWordsOf(block.jobOfferLine))] : [];
+      return block?.jobOfferLine ? [jobOfferLineWords(jobOfferWordsOf(block.jobOfferLine))] : [];
     });
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
@@ -192,7 +192,7 @@ describe("#175 — the job offer line", () => {
     expect(block?.steps).toEqual([]);
     const html = verdictHtml(verdict);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
-    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(writeJobOfferLine(jobOfferWordsOf(block!.jobOfferLine!)))));
+    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(jobOfferLineWords(jobOfferWordsOf(block!.jobOfferLine!)))));
   });
 
   it("a freed route's open field with no subject is refused, not named by its id", () => {
