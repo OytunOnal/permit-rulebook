@@ -1,5 +1,5 @@
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
-import { FakeTab, stepOf } from "./fake-browser-history.js";
+import { FakeTab, stepOf } from "./fake-tab.js";
 
 /**
  * `history-corners.test.ts`' helper, in a file of its own because the two
