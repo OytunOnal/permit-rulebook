@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { basename } from "node:path";
+import { readText } from "./read-text.js";
 import {
-  checkoutRefOf, concurrencyOf, jobConditionOf, jobNamesOf, jobOf, jobPermissionsOf, pagesYaml as pages, readText,
+  checkoutRefOf, concurrencyOf, jobConditionOf, jobNamesOf, jobOf, jobPermissionsOf, pagesYaml as pages,
   stepConditionOf, stepsOf, triggerPathsOf, workflowPaths,
 } from "./workflow-text.js";
 

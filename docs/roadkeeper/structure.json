@@ -4158,6 +4158,11 @@
   },
   {
    "from": "tests/audit-and-runner.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/audit-and-runner.test.ts",
    "to": "tests/workflow-text.ts",
    "kind": "dependency"
   },
@@ -4313,12 +4318,12 @@
   },
   {
    "from": "tests/broken-lock.ts",
-   "to": "tests/throwaway-folder.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/broken-lock.ts",
-   "to": "tests/workflow-text.ts",
+   "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
   {
@@ -4354,6 +4359,11 @@
   {
    "from": "tests/browser.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/built-sheets.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
@@ -4598,6 +4608,11 @@
   },
   {
    "from": "tests/carry-assets/carry-step.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/carry-assets/carry-step.test.ts",
    "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
@@ -4833,6 +4848,11 @@
   },
   {
    "from": "tests/checked-words.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/checked-words.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -4904,6 +4924,11 @@
   {
    "from": "tests/consolidated-text.test.ts",
    "to": "tests/why-no-build.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/contrast.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -5013,12 +5038,17 @@
   },
   {
    "from": "tests/csp.test.ts",
-   "to": "tests/browser-walk.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/csp.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/csp.test.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
@@ -5059,6 +5089,11 @@
   {
    "from": "tests/data-commit.test.ts",
    "to": "tests/broken-lock.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-commit.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -5269,6 +5304,11 @@
   {
    "from": "tests/escaping.test.ts",
    "to": "tests/copy-of-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -5964,6 +6004,11 @@
   {
    "from": "tests/indexnow.test.ts",
    "to": "tests/posix-shell.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -6683,6 +6728,11 @@
   },
   {
    "from": "tests/pin-and-report-steps.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/pin-and-report-steps.test.ts",
    "to": "tests/step-run.ts",
    "kind": "dependency"
   },
@@ -6699,6 +6749,11 @@
   {
    "from": "tests/pipeline.test.ts",
    "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/pipeline.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -6735,6 +6790,11 @@
    "from": "tests/printed-address.ts",
    "to": "tests/screenshot-ink.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/pull-request-check.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/pull-request-check.test.ts",
@@ -7024,6 +7084,11 @@
   {
    "from": "tests/reason.test.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/rebuild-trigger.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -8734,6 +8799,11 @@
   {
    "from": "tests/wire.ts",
    "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/workflow-text.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -13708,5 +13778,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "368f89adce975d544b62fbfc6a576082de43f68f585607e0111a09b8ccb454a4"
+ "digest": "612dfba6df48f46f4887a563597b8c4f19559faa1773e0630eab31d86e530b6a"
 }

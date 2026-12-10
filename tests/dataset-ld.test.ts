@@ -10,7 +10,7 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
-import { LD_JSON_BLOCK, drawnHomeDocument } from "./reader-pages.js";
+import { LD_JSON_BLOCK, POLICY_TAG, drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
@@ -105,7 +105,7 @@ function expectTheBlockInTheDataPage(): void {
  */
 function expectTheHomePagesPolicyOnTheDataPage(): void {
   const policyOf = (page: string) =>
-    readFileSync(root(page), "utf8").match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? "";
+    readFileSync(root(page), "utf8").match(POLICY_TAG)?.[1] ?? "";
   expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
   expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
 }

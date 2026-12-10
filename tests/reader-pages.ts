@@ -30,8 +30,8 @@ import { whyNoBuild } from "./why-no-build.js";
 
 const ds = rawDataset as unknown as Dataset;
 
-/** The policy's tag, which the frame writes only in a build: a builder under the suite writes none. */
-export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
+/** The policy's tag, its content captured, which the frame writes only in a build: a builder under the suite writes none. */
+export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
 /** A structured-data block, its JSON captured: the first on a page; with the `g` flag added, each. */
 export const LD_JSON_BLOCK = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i;
 
@@ -41,7 +41,7 @@ export interface ReaderPage {
   html: string;
 }
 
-/** Every HTML page the build wrote: the home page, each country page, each route page, `/data/` and the rest. Throws where there is no build. */
+/** Every HTML page the build wrote (home, country, route, `/data/` and the rest), its line ends read as LF. Throws where there is no build. */
 export function builtPages(): ReaderPage[] {
   const noBuild = whyNoBuild("dist/");
   if (noBuild !== null) throw new Error(noBuild);
@@ -52,7 +52,7 @@ export function builtPages(): ReaderPage[] {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path, depth + 1);
       else if (name.endsWith(".html"))
-        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readFileSync(path, "utf8") });
+        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readFileSync(path, "utf8").split("\r\n").join("\n") });
     }
   };
   walk(dist, 0);
