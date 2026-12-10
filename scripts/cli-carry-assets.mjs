@@ -4,7 +4,7 @@
  * `carry-assets/carry.mjs`, which decides and hands back data. The command,
  * `carry-assets.mjs`, prints what this returns.
  */
-import { DECLINED, DIGESTS_NAME, LIVE_PAGE_REASONS, MAX_NAME } from "./carry-assets/carry.mjs";
+import { ATTESTED_REASONS, DECLINED, DIGESTS_NAME, LIVE_PAGE_REASONS, MAX_NAME } from "./carry-assets/carry.mjs";
 import { boundedList, oneLine, sentenceOfError, shortenForLog, wordForCount } from "./log-wording.mjs";
 
 /**
@@ -103,14 +103,37 @@ const LIVE_PAGE_SENTENCES = new Map([
 ]);
 
 /**
+ * Each of the carry's reasons for leaving an asset behind as a sentence, made
+ * from the values its problem carries.
+ *
+ * `shortenForLog` on the type for the same reason as on every reference, one
+ * population over: a `content-type` is a string the ORIGIN chose and this
+ * step did not write, bounded by nothing but Node's header limit and reachable
+ * once per asset, twenty times a run. `oneLine` already means it cannot start
+ * a line of its own, so what `shortenForLog` saves is a deploy log somebody can read.
+ */
+const ATTESTED_SENTENCES = new Map([
+  [ATTESTED_REASONS.unanswered, ({ name, why }) => `${name}: ${why}`],
+  [ATTESTED_REASONS.notOk, ({ name, status }) => `${name}: answered ${status}`],
+  [ATTESTED_REASONS.notCarriable, ({ name, contentType }) => `${name}: answered 200 as ${contentType ? shortenForLog(contentType) : "no content type"}`],
+  [ATTESTED_REASONS.bodyUnread, ({ name, why }) => `${name}: its body ${why}`],
+  [ATTESTED_REASONS.emptyBody, ({ name }) => `${name}: answered 200 with an empty body`],
+  [ATTESTED_REASONS.digestMismatch, ({ name, byteCount, digest, recordedDigest }) =>
+    `${name}: its ${byteCount} bytes are sha256:${digest}, not the sha256:${recordedDigest} the build that published this page recorded`],
+  [ATTESTED_REASONS.unwritable, ({ name, error }) => `${name}: it could not be written — ${sentenceOfError(error)}`],
+  [ATTESTED_REASONS.pastCeiling, ({ names, ceiling }) => `${boundedList(names)}: this run had already asked the origin for its ceiling of ${ceiling} assets`],
+  [ATTESTED_REASONS.pastBudget, ({ names, budgetMs }) => `${boundedList(names)}: the run's ${budgetMs} ms budget was spent`],
+]);
+
+/**
  * One problem of the record as the words after "could not carry". The live
- * page's are reason codes, worded here; the other phases still hand over
- * their sentences. A reason with no words here is named rather than thrown
- * on, because this step may not fail the deploy.
+ * page's and the carry's are reason codes, worded here; the other phases still
+ * hand over their sentences. A reason with no words here is named rather than
+ * thrown on, because this step may not fail the deploy.
  */
 function sentenceOfProblem(problem) {
   if (typeof problem === "string") return problem;
-  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason);
+  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
   return sentence ? sentence(problem) : `anything: the reason "${problem.reason}" has no words in cli-carry-assets.mjs`;
 }
 

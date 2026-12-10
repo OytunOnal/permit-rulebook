@@ -884,11 +884,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/live-deploy/attested-assets.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/live-deploy/live-digests.mjs",
    "to": "scripts/carry-assets/generation/digest-list.mjs",
    "kind": "dependency"
@@ -9631,6 +9626,11 @@
     "exported": false
    },
    {
+    "name": "ATTESTED_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "sentenceOfProblem",
     "kind": "fn",
     "exported": false
@@ -13207,5 +13207,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c9fc01c9567f630ba049f6864a710e3c6bdb864ac96cd5d1d6226b98e810d2c1"
+ "digest": "82acdc930027642d67327087c70380d8944128aa303a4532604fe07f0833a4dd"
 }
