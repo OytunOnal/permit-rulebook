@@ -10,11 +10,13 @@ import { jobNeedsOf, jobOf, pagesYaml as pages } from "./workflow-text.js";
  * it as the kept-issue CLI's finding.
  */
 
+// A run address shaped like the one the workflow hands over, so each finding's link is checked against it.
 const RUN_URL = "https://github.com/OytunOnal/permit-rulebook/actions/runs/123";
 
 /** The report's input: each job's result, as the workflow hands it over. */
 const resultsOf = (results: Record<string, string>): string => JSON.stringify(results);
 
+// Every job the report waits on, passed: each case changes from here only the jobs it is about.
 const ALL_PASSED = {
   "data-commit": "success", "data-check": "success", build: "success", deploy: "success", pin: "success", audit: "success",
 };
