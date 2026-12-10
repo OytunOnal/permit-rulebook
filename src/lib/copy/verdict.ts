@@ -9,6 +9,7 @@
  * part (CODING_STANDARDS.md, Rules).
  */
 import { joinAnd } from "permit-rulebook-data";
+import { counted } from "./counted.js";
 import { capitalise } from "./frame.js";
 import { IS_QUOTED_NOT_CHECKED } from "./interview.js";
 
@@ -144,7 +145,7 @@ export const STATUS_LABEL = { met: "Criteria met", hold: "Not yet" } as const;
 export const shortOn = (figures: string[]): string => `Short on ${joinAnd(figures)}`;
 /** The figure a points route is short on, as the badge names it. */
 export const POINTS_FIGURE = "points";
-const pointsCount = (points: number): string => `${points} point${points === 1 ? "" : "s"}`;
+const pointsCount = (points: number): string => counted(points, "point");
 /** The badge under "unsettled for your passport": the rules are met, and
  * whether the route is the reader's at all is the notice's question (s8). */
 export const RULES_MET = "Rules met";
@@ -252,13 +253,13 @@ export const APPLIES_TO_YOU = "applies to you";
 export const DOES_NOT_APPLY_TO_YOU = "does not apply to you";
 /** The control a route's card folds its quote lines past the first two under
  * (glossary: More quotes). */
-export const moreQuotes = (count: number): string => `${count} more quote${count === 1 ? "" : "s"}`;
+export const moreQuotes = (count: number): string => counted(count, "more quote");
 export const NO_THRESHOLD_ON_ROUTE = "No salary or points threshold on this route — nothing here to fall short of. "
   + "What it asks for is in the conditions above, each with the official wording behind it.";
 
 /** A points route's tally, before the items that scored. */
 export const pointsOfNeeded = (scored: number, required: number): string =>
-  `${scored} point${scored === 1 ? "" : "s"} — ${required} needed`;
+  `${pointsCount(scored)} — ${required} needed`;
 
 /** The lead of the box that links where an open unknown can be looked up. */
 export const FIND_OUT_YOURSELF = "You can find out yourself:";
@@ -292,17 +293,17 @@ export const otherPathUnknownLine = (path: string, answer: string, about: string
 /** The notice screen's headline: the notice's own title, closed. */
 export const noticeHeadline = (title: string): string => `${title}.`;
 export const unsettledHeadline = (count: number): string =>
-  `${count} route${count === 1 ? "" : "s"} meet${count === 1 ? "s" : ""} the rules — whether your passport `
+  `${counted(count, "route")} meet${count === 1 ? "s" : ""} the rules — whether your passport `
   + `can use ${count === 1 ? "it" : "them"} is unsettled.`;
 export const stepsWouldChangeHeadline = (steps: number): string =>
-  `Nothing open yet — ${steps} step${steps === 1 ? "" : "s"} would change that.`;
+  `Nothing open yet — ${counted(steps, "step")} would change that.`;
 export const NOTHING_OPEN_HEADLINE = "Nothing open on these answers.";
 export const routesOpenHeadline = (open: number, countries: number): string =>
-  `${open} route${open === 1 ? "" : "s"} look${open === 1 ? "s" : ""} open${countries > 1 ? ` across ${countries} countries` : ""}.`;
+  `${counted(open, "route")} look${open === 1 ? "s" : ""} open${countries > 1 ? ` across ${countries} countries` : ""}.`;
 /** The headline's emphasis on a route short on points, with its country's
  * phrase where the result shows several. */
 export const pointsAwayLine = (points: number, country?: string): string =>
-  `${nearestSubject(country)} is ${points} point${points === 1 ? "" : "s"} away.`;
+  `${nearestSubject(country)} is ${pointsCount(points)} away.`;
 
 /**
  * A verdict's subline. What the results compared, counted in routes — the
@@ -312,8 +313,8 @@ export const pointsAwayLine = (points: number, country?: string): string =>
  * forward, which points at country sections only where there are some (F7).
  */
 export const answersCheckedLine = (answered: number, routes: number): string =>
-  `Your ${answered} answer${answered === 1 ? "" : "s"} ${answered === 1 ? "was" : "were"} checked against the `
-  + `published rules of ${routes} route${routes === 1 ? "" : "s"}.`;
+  `Your ${counted(answered, "answer")} ${answered === 1 ? "was" : "were"} checked against the `
+  + `published rules of ${counted(routes, "route")}.`;
 export const EVERY_VALUE_BELOW_QUOTED = "Every value below shows its official quote and the date we read it from the source.";
 export const nearestLine = (step: string): string => `Nearest: ${step}.`;
 export const EXPLORE_ONE_COUNTRY = "Change an answer to explore — every route below says what it asks for, and quotes it.";
@@ -330,7 +331,7 @@ export const notOpenToPassportCount = (count: number): string => `${count} not o
 export const notYetCount = (count: number): string => `${count} not yet`;
 export const notYetWithUnknowns = (count: number, unknowns: number): string =>
   `${notYetCount(count)} — ${unknowns} ${unknowns === 1 ? "has" : "have"} an open unknown`;
-export const unlockingSteps = (count: number): string => `${count} unlocking step${count === 1 ? "" : "s"}`;
+export const unlockingSteps = (count: number): string => counted(count, "unlocking step");
 /** A country's summary row also names its job offer line and its arranged
  * line by the routes each would check or open (ruling 7 of #187). */
 export const moreWithJobOfferCount = (count: number): string => `${count} more with a job offer`;
@@ -358,7 +359,7 @@ export const STEPS_HERE_HEADING = "Steps that would unlock more here";
 export const STEPS_LINE_LEAD = "Steps that would unlock more:";
 export const stepsCountIn = (steps: number, country: string): string => `${steps} in ${country}`;
 export const stepsThatWouldUnlockMore = (steps: number): string =>
-  `${steps} step${steps === 1 ? "" : "s"} that would unlock more`;
+  `${counted(steps, "step")} that would unlock more`;
 
 /** The Choice line, where more than one route is open (ruling 8 on #362,
  * ruling 27 on #420): the product checks whether each route is open, not
@@ -370,14 +371,14 @@ export const CHOICE_LINE = "More than one route is open on your answers. Which t
  * explorer — a check, never a verdict, so never "met" or "short". The
  * offer, the country and the fields' subjects are the dataset's words. */
 export const jobOfferLineWords =(line: { jobOffer: string; country: string; routes: number; fields: string[] }): string =>
-  `With ${line.jobOffer} in ${line.country}: ${line.routes} more route${line.routes === 1 ? "" : "s"} would be checked`
+  `With ${line.jobOffer} in ${line.country}: ${counted(line.routes, "more route")} would be checked`
   + `${line.fields.length ? ` — on ${joinAnd(line.fields)}` : ""}.`;
 
 /** The arranged line: what an answer someone else arranges would open in one
  * country, said apart from the steps; "situation" is the question's answer. */
 export const arrangedLine = (line: { country: string; answers: { answer: string; routes: number }[] }): string =>
   `With a different situation: ${joinAnd(line.answers.map(({ answer, routes }) =>
-    `${answer} would open ${routes} route${routes === 1 ? "" : "s"} in ${line.country}`))}.`;
+    `${answer} would open ${counted(routes, "route")} in ${line.country}`))}.`;
 
 /** The not-yet group's folds: rows that need only a path answer, named by
  * the answers they ask for, and rows in another country than the one the

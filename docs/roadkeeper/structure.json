@@ -509,6 +509,7 @@
   "src/lib/breakpoint-widths.ts": "presentation",
   "src/lib/browser-history.ts": "infrastructure",
   "src/lib/clipboard.ts": "presentation",
+  "src/lib/copy/counted.ts": "presentation",
   "src/lib/copy/country-page.ts": "presentation",
   "src/lib/copy/data-page.ts": "presentation",
   "src/lib/copy/feedback.ts": "presentation",
@@ -1525,6 +1526,16 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/copy/frame.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/interview.ts",
+   "to": "src/lib/copy/counted.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/copy/not-found.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -1532,6 +1543,11 @@
   {
    "from": "src/lib/copy/route-page.ts",
    "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/copy/verdict.ts",
+   "to": "src/lib/copy/counted.ts",
    "kind": "dependency"
   },
   {
@@ -10416,6 +10432,13 @@
     "exported": true
    }
   ],
+  "src/lib/copy/counted.ts": [
+   {
+    "name": "counted",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "src/lib/copy/country-page.ts": [
    {
     "name": "countryHeadline",
@@ -13310,6 +13333,7 @@
   "src/lib/breakpoint-widths.ts",
   "src/lib/browser-history.ts",
   "src/lib/clipboard.ts",
+  "src/lib/copy/counted.ts",
   "src/lib/copy/country-page.ts",
   "src/lib/copy/data-page.ts",
   "src/lib/copy/feedback.ts",
@@ -13356,5 +13380,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "dcc4afa079f7d0aeebccfca1a193028de74f3169c94a285abef6d772d28b3386"
+ "digest": "380a9e10a5b1019a8761192f340d0e2a323451bc85af999e75a688af3e7784ba"
 }
