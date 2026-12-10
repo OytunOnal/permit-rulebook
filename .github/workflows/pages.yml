@@ -1,7 +1,6 @@
 name: deploy
 
-# Decision 6: the site is static, on GitHub Pages, out of the repository it
-# lives in. One vendor, zero cost, nothing server-side — which this product has
+# The site is static, on GitHub Pages, out of the repository it lives in. One vendor, zero cost, nothing server-side — which this product has
 # promised never to need. The cost is stated: no headers we control and no
 # redirects. If a CSP or a redirect ever matters, Cloudflare Pages is the move.
 #
@@ -55,7 +54,7 @@ on:
     # The docs and the design record are not the product: a docs line pushed
     # while a deploy is running cancelled that deploy (2026-09-09, c5c6ef9), and
     # every docs push rebuilt a site nothing in it had changed. Product paths
-    # only (steward-48).
+    # only.
     # The Ceilings file is let back in last: the lint reads it, so a push
     # changing only it must still run the Lint step (#149).
     paths:
@@ -83,8 +82,7 @@ on:
 # The floor for the whole workflow, and the ceiling for every job that does not
 # raise it: a build that only reads two repositories needs nothing else. The
 # deploy job asks for the two Pages tokens where it needs them, the pin job for
-# its one commit and the report for its one issue, and nowhere above (Spine
-# steward-40, 2026-09-08).
+# its one commit and the report for its one issue, and nowhere above.
 permissions:
   contents: read
 
@@ -268,7 +266,7 @@ jobs:
         working-directory: site
         run: npm test
 
-      # Spine's lint limits, with the Ceilings and Suppressions, in the green
+      # Roadkeeper's lint limits, with the Ceilings and Suppressions, in the green
       # as the suite is: a red lint stops the deploy the way a red test does.
       - name: Lint
         working-directory: site

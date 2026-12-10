@@ -15,7 +15,7 @@ import { jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, work
  */
 
 /** The one job that runs `npm audit`, by its name; a job that only says the words is not it. */
-function auditJob(): { name: string; body: string } {
+function findAuditJob(): { name: string; body: string } {
   const names = jobNamesOf(pages).filter((name) => /^\s*run:\s*npm audit\b/m.test(jobOf(pages, name)));
   expect(names, "no job, or more than one, runs npm audit").toHaveLength(1);
   return { name: names[0]!, body: jobOf(pages, names[0]!) };
@@ -23,26 +23,26 @@ function auditJob(): { name: string; body: string } {
 
 describe("the dependencies are audited on every run (#47)", () => {
   it("over every dependency, dev ones included, red at high and above", () => {
-    const { body } = auditJob();
+    const { body } = findAuditJob();
     expect(body).toMatch(/npm audit\b.*--audit-level=high\b/);
     expect(body).not.toMatch(/--omit|--production|--only/);
   });
 
   it("in a job the deploy never waits on, whose red shows on the run", () => {
-    const { name, body } = auditJob();
+    const { name, body } = findAuditJob();
     for (const job of jobNamesOf(pages)) {
-      const body = jobOf(pages, job);
+      const jobBody = jobOf(pages, job);
       // The report waits on the audit to say its red, and runs whatever the
       // audit's result (#117, decision 13): a red audit stops nothing there.
-      if (/^always\(\)/.test(jobConditionOf(body))) continue;
-      expect(jobNeedsOf(body), `${job} waits on the audit`).not.toContain(name);
+      if (/^always\(\)/.test(jobConditionOf(jobBody))) continue;
+      expect(jobNeedsOf(jobBody),`${job} waits on the audit`).not.toContain(name);
     }
     // A job allowed to fail would turn green over a known advisory.
     expect(body).not.toContain("continue-on-error");
   });
 
   it("asks for nothing but to read the repository", () => {
-    const { body } = auditJob();
+    const { body } = findAuditJob();
     expect(body).toMatch(/^\s{4}permissions:\n\s{6}contents: read$/m);
     expect(body).not.toMatch(/: write/);
   });
