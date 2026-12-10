@@ -27,6 +27,13 @@ import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
+/** The written state's headline for France → research. */
+const FRANCE_RESEARCH_HEADLINE = "No route we check in France takes a research hosting agreement.";
+/** The written state's subline for France → research, as text. */
+const FRANCE_RESEARCH_SUBLINE =
+  "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
+  + "read its rules. The routes below need a job offer or an intra-corporate transfer.";
+
 const textOf = (html: string): string =>
   html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, "\"")
     .replace(/\s+/g, " ").trim();
@@ -36,15 +43,10 @@ const precondFor = (answers: Profile, route: string): string =>
   blocksIn(drawnRouteOn(verdictFor(answers), route), "precond", "precond asked");
 
 /**
- * s19 — a situation no scored route asks.
- *
- * A researcher with a French hosting agreement chose France, then the
- * research answer, and read "Nothing open on these answers" — for a route that
- * was merely absent (v1.1 gate critique B1). The fact was derivable and nothing
- * derived it: France's five scored routes gate on offer or ict, and the
- * interview offered research anyway.
+ * A situation no scored route asks: France's scored routes gate on offer or
+ * ict, so the research answer is marked rather than leading to "Nothing open".
  */
-describe("s19 — the interview knows which situations a destination's scored routes ask", () => {
+describe("the interview knows which situations a destination's scored routes ask", () => {
   it("derives the France mark from the dataset, and links the quoted route that would have asked", () => {
     const mark = notScoredFor(ds, "fr", "research");
     expect(mark).not.toBeNull();
@@ -133,15 +135,12 @@ function expectMarkEscapesTheNamesItPrints(): void {
   expect(html).toContain('href="/a/b/?c=d&amp;e"');
 }
 
-describe("s19 — the zero-open result through a marked option is a written state", () => {
+describe("the zero-open result through a marked option is a written state", () => {
   it("the headline names the country and the situation, the subline names the route and what the rest need", () => {
     const v = unscoredOf({ destination: "fr", situation: "research" });
     expect(v).toBeDefined();
-    expect(v!.headline).toBe("No route we check in France takes a research hosting agreement.");
-    expect(v!.subline).toBe(
-      "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
-      + "read its rules. The routes below need a job offer or an intra-corporate transfer.",
-    );
+    expect(v!.headline).toBe(FRANCE_RESEARCH_HEADLINE);
+    expect(v!.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(v!.door).toEqual({ text: READ_ITS_RULES, href: url("/france/talent-researcher") });
   });
 
@@ -156,13 +155,9 @@ describe("s19 — the zero-open result through a marked option is a written stat
   it("the masthead carries it with the door as the only markup, and announces the words", () => {
     const answers: Profile = { destination: "fr", situation: "research" };
     const m = verdictOf(ds, answers, { cameFrom: null, answered: 2 }).action.masthead;
-    const headline = "No route we check in France takes a research hosting agreement.";
-    expect(m.headline).toBe(headline);
-    expect(m.subline).toBe(
-      "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
-      + "read its rules. The routes below need a job offer or an intra-corporate transfer.",
-    );
-    expect(m.announced).toBe(headline);
+    expect(m.headline).toBe(FRANCE_RESEARCH_HEADLINE);
+    expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
+    expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.sublineHtml).toBe(
       `France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: `
       + `<a href="${url("/france/talent-researcher")}">read its rules</a>. `
@@ -180,15 +175,12 @@ const FRANCE_RESEARCH: Profile = { destination: "fr", situation: "research" };
 // Spain's walk: the same answer, where a scored route does take it, so the mark must not change its verdict.
 const SPAIN_RESEARCH: Profile = { destination: "es", situation: "research", citizenship: "TR" };
 
-describe("s19 — the two walks' results, from the verdict", () => {
+describe("the two walks' results, from the verdict", () => {
   it("France → research is the written state with its door, over the not-yet rows as today", () => {
     const verdict = verdictFor(FRANCE_RESEARCH);
     const m = verdict.action.masthead;
-    expect(m.announced).toBe("No route we check in France takes a research hosting agreement.");
-    expect(m.subline).toBe(
-      "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
-      + "read its rules. The routes below need a job offer or an intra-corporate transfer.",
-    );
+    expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
+    expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([url("/france/talent-researcher"), "read its rules"]);
     const body = textOf(verdictHtml(verdict));
     expect(m.announced + m.subline + body).not.toContain("Nothing open");
@@ -210,19 +202,15 @@ describe("s19 — the two walks' results, from the verdict", () => {
 });
 
 /**
- * F8: the Spanish researcher card listed "A hosting agreement …" under "Also
- * required — not checked here" to a reader who had just declared one. A
- * precondition the interview asked renders as answered, in the s5 words.
- * "Asked" was its sentence being the one a criterion on an answered field
- * stood on, until s32; it is the question the statement names (`field`)
- * since, and this case reads that key — the decision it holds is unchanged.
+ * A precondition the interview asked (the statement's `field` was answered)
+ * renders as answered, never under "Also required — not checked here".
  */
-describe("s19 — a condition the interview asked is never \"not checked here\"", () => {
+describe("a condition the interview asked is never \"not checked here\"", () => {
   it("over every scored route with a full profile", () => {
     expectNoAskedPreconditionNotCheckedOnAFullProfile();
   });
 
-  it("the Spanish researcher card says what was declared, in the s5 words", () => {
+  it("the Spanish researcher card says what was declared, in the interview's words", () => {
     const answers: Profile = { destination: "es", citizenship: "TR", situation: "research", situation_country: "es" };
     const html = precondFor(answers, "es-researcher");
     expect(html).toContain(`Asked in the interview — you declared “I have (or expect) a hosting agreement with a research institution there”:`);
@@ -239,7 +227,7 @@ describe("s19 — a condition the interview asked is never \"not checked here\""
 });
 
 /** Every question answered with a real answer — the widest walk there is. */
-const full = (): Profile => {
+const fullyAnsweredProfile = (): Profile => {
   const p: Profile = {};
   for (const f of ds.fields) {
     if (f.type === "money_band") { p[f.id] = deriveBands(ds, f.id).at(-1)!.id; continue; }
@@ -252,7 +240,7 @@ const full = (): Profile => {
 /** Checks that on a full profile, no scored route's card leaves an asked precondition under "not checked here". */
 function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
   // Every country on the screen, so every scored route has its card.
-  const answers: Profile = { ...full(), destination: "all" };
+  const answers: Profile = { ...fullyAnsweredProfile(), destination: "all" };
   const results = evaluate(ds, answers).filter((r) => isScored(r.route));
   const drawnRoutes = everyDrawnRouteIn(verdictFor(answers));
   expect(drawnRoutes.length).toBe(results.length);
@@ -272,7 +260,7 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
   expect(moved).toBeGreaterThan(0);
 }
 
-describe("s19 — the quoted route, the counts and the data page follow", () => {
+describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = countryAddresses(ds).find((a) => a.country.code === "FR")!;
     const page = countryPage(ds, address);
@@ -285,13 +273,7 @@ describe("s19 — the quoted route, the counts and the data page follow", () => 
   });
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
-    // 0.8.0 was s19's (`not_asked`); 0.8.1 is s25's, the points item with
-    // rows on two fields; 0.8.2 is s32's, a statement naming its question;
-    // 0.8.3 is #169's, an option marked an arranged answer (`is_arranged`);
-    // 0.8.4 is #313's, a path's words (`subject`) and a precondition's path;
-    // 0.8.5 is ruling 28's on #310, an answer a reader can reach by acting
-    // (`is_attainable`); 0.8.6 is #408's, a Passport-only statement
-    // (`bindsOnly`).
+    // The pin moves with the dataset's schema: each schema change updates it here.
     const text = textOf(dataPage(ds).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
@@ -306,14 +288,14 @@ describe("s19 — the quoted route, the counts and the data page follow", () => 
  */
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! THE S19 WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! THE UNCHECKED-SITUATION WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 /** Each mark drawn under an answer on the screen, so the browser cases compare the marks the reader sees. */
 const marksOf = ({ answers }: ScreenShown) =>
   answers.flatMap(({ value, mark }) => (mark ? [{ under: value, text: mark.text, href: mark.href }] : []));
 
 // The cold HTML is the builder's, so this block needs no browser.
-describe("s19 — the cold page", () => {
+describe("the cold page", () => {
   it("question 2 is never in the cold HTML; the mark is drawn after the destination answer", () => {
     const cold = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
@@ -321,7 +303,7 @@ describe("s19 — the cold page", () => {
   });
 });
 
-describe.skipIf(skipped !== null)("s19 — in the browser", () => {
+describe.skipIf(skipped !== null)("in the browser", () => {
   it("France marks research with the link; Germany, Spain, the Netherlands and all four mark nothing", async () => {
     await expectOnlyFranceMarkedInTheBrowser();
   }, 120_000);
@@ -384,8 +366,8 @@ async function expectBothWalksPaintedInTheBrowser(): Promise<void> {
     status: string; painted: typeof PAINTED_AS_COMPOSED; state: string;
   }>;
 
-  // What each screen says is the verdict's ("s19 — the two walks' results,
-  // from the verdict"); the page paints it, and says France's written state.
+  // What each screen says is the verdict's ("the two walks' results, from
+  // the verdict"); the page paints it, and says France's written state.
   const { france, spain } = seen;
   expect(france!.state).toBe("results");
   expect(france!.status).toBe("No route we check in France takes a research hosting agreement.");
