@@ -15,7 +15,7 @@
  * the report's lines and exit code are `tap-report.mjs`'s, and
  * `main-measure-taps.mjs` runs them.
  *
- * The server and Chrome come from `browser.mjs`, and `owned.mjs` closes what
+ * The server and Chrome come from `browser.mjs`, and `close-on-exit.mjs` closes what
  * they open however the process leaves, so a throw halfway through leaves no
  * listener, Chrome or held port behind for the next run.
  *
@@ -41,10 +41,11 @@
  * so a dead interview measures as "0 controls under the floor".
  * `npm run smoke` is the check for that.
  */
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PHONE, walkSite } from "../../browser/browser.mjs";
+import { listFilesUnder } from "../../list-files-under.mjs";
 // The interview's own door, not a copy of its record: a seed written by hand
 // goes stale the day the format moves, and this script would then measure a
 // screen the reader never sees.
@@ -64,17 +65,7 @@ const TAP_MIN = 44;
 /** The selector of each control a seed can require, by its name, as `countRequiredControlsInPage` is handed them. */
 const REQUIRED_SELECTORS = Object.fromEntries(REQUIRED_CONTROLS.map((c) => [c.name, c.selector]));
 
-function listBuiltPages(dir) {
-  const pages = [];
-  (function walk(here) {
-    for (const entry of readdirSync(here)) {
-      const full = join(here, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith(".html")) pages.push(full);
-    }
-  })(dir);
-  return pages.sort();
-}
+const listBuiltPages = (dir) => listFilesUnder(dir).filter((file) => file.endsWith(".html")).sort();
 
 /**
  * The open page's measure, once it is at rest: the probes' fields, the

@@ -7,6 +7,7 @@ import {
 import { seal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
+import { outboundLinkHtml } from "../../tap.js";
 import { countryMarkOf, type HeaderPlace, type NavLink } from "./site-header.js";
 
 /**
@@ -52,9 +53,6 @@ export interface FooterFacts {
   year: string;
 }
 
-const out = (href: string, label: string): string =>
-  `<a class="out tap-min" href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-
 /**
  * The separator between the footer's data tokens. The space before the dot is
  * non-breaking, so the dot ends the line it belongs to and the break falls
@@ -89,8 +87,8 @@ function dataRowsHtml(facts: FooterFacts, place: FooterPlace): string {
     // Only where there is a route to serve: the other pages render the column
     // without it rather than linking a file that is not theirs.
     place.jsonPath ? `<li><a class="tap-min" href="${escapeAttribute(url(place.jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a></li>` : "",
-    `<li>${out(facts.repository, REPOSITORY_FOOTER_ROW)}</li>`,
-    `<li>${out(facts.licenceUrl, licenceFooterRow(facts.licenceName))}</li>`,
+    `<li>${outboundLinkHtml(facts.repository, REPOSITORY_FOOTER_ROW)}</li>`,
+    `<li>${outboundLinkHtml(facts.licenceUrl, licenceFooterRow(facts.licenceName))}</li>`,
   ].filter(Boolean).join("");
 }
 
@@ -136,7 +134,7 @@ export function siteFooter(
         <h3>${escapeHtml(FEEDBACK)}</h3>
         <ul>
           <li><a class="tap-min" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK_FOOTER_ROW)}</a></li>
-          <li>${out(facts.sponsor, SPONSOR_FOOTER_ROW)}</li>
+          <li>${outboundLinkHtml(facts.sponsor, SPONSOR_FOOTER_ROW)}</li>
         </ul>
       </div>
     </div>

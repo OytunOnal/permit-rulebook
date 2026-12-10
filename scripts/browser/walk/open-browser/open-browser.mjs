@@ -1,7 +1,7 @@
 // @level infrastructure
 import { closeChrome, launchChrome, readCpuSlowdown, sweepStaleProfiles } from "../../chrome/chrome-launch.mjs";
 import { DevToolsConnection } from "../../connection/devtools-connection.mjs";
-import { owned } from "../../exit-register/owned.mjs";
+import { closeOnExit } from "../../exit-register/close-on-exit.mjs";
 import { answerRequestsOfWhatThePageOpens, openTab } from "../../tab/open-tab.mjs";
 import { readTrafficCounterAnswers } from "../traffic-counter/traffic-counter.mjs";
 import { WalkLog } from "../walk-log/walk-log.mjs";
@@ -39,7 +39,7 @@ export async function openBrowser(walk, siteOrigin) {
   sweepStaleProfiles();
   const cpuSlowdown = readCpuSlowdown();
   const chrome = await launchChrome({ scrollbars });
-  const closeBrowser = owned(() => closeChrome(chrome));
+  const closeBrowser = closeOnExit(() => closeChrome(chrome));
   let connection;
   try {
     connection = await DevToolsConnection.open(chrome.devToolsUrl);
@@ -47,7 +47,7 @@ export async function openBrowser(walk, siteOrigin) {
     closeBrowser();
     throw error;
   }
-  const close = owned(() => {
+  const close = closeOnExit(() => {
     connection.close();
     closeBrowser();
   });

@@ -18,7 +18,7 @@
 import { entryState, firstHeldStep, readEntry } from "./list/entry-state.js";
 import {
   clampStep, emptyHistory, heldStepBehind, historyFor, recordAdvance, recordInPlace, screenAt,
-  type HistoryWrite, type ScreenHistory,
+  type HistoryWrite, type RecordedScreen, type ScreenHistory,
 } from "./list/screen-list.js";
 
 /** The browser's history, as the interview uses it. */
@@ -100,10 +100,10 @@ export function openInterviewHistory(browser: BrowserHistory, { asked, showing }
   browser.onMove((state) => showBrowserMove(memory, state));
   return {
     pushScreen: (field) => {
-      if (!memory.restoring) write(browser, memory, recordAdvance(memory.list, field));
+      if (!memory.restoring) record(browser, memory, recordAdvance(memory.list, field));
     },
     replaceScreen: (field) => {
-      if (!memory.restoring) write(browser, memory, recordInPlace(memory.list, field));
+      if (!memory.restoring) record(browser, memory, recordInPlace(memory.list, field));
     },
     startOver: () => { memory.list = emptyHistory(); },
     backTarget: (answered) => backTargetOf(memory.list, answered),
@@ -118,6 +118,12 @@ export function openInterviewHistory(browser: BrowserHistory, { asked, showing }
     },
     onMove: (show) => { memory.show = show; },
   };
+}
+
+/** Keeps the history a screen was recorded into, then writes its entry. */
+function record(browser: BrowserHistory, memory: HistoryMemory, recorded: RecordedScreen): void {
+  memory.list = recorded.history;
+  write(browser, memory, recorded.write);
 }
 
 /** Writes the entry the reader stands on. Every entry says how many held steps stand behind it, so a

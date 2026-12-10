@@ -1,6 +1,6 @@
 // @level presentation
 import { shortLabelOf } from "permit-rulebook-data";
-import { backToLine, keepNextLine, keepToResultLine } from "../../copy/interview.js";
+import { KEEP_TO_RESULT_LINE, backToLine, keepNextLine } from "../../copy/interview.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { QuestionScreen } from "./question-screen.js";
 
@@ -12,7 +12,7 @@ export const EXIT_IDS = { back: "back", keep: "done" } as const;
 export function exitsHtml({ dataset, exits }: QuestionScreen): string {
   const backTo = exits?.backTo ?? null;
   const keepTo = exits?.keepTo ?? null;
-  const keepLine = keepTo?.kind === "question" ? keepNextLine(shortLabelOf(dataset, keepTo.field)) : keepToResultLine;
+  const keepLine = keepTo?.kind === "question" ? keepNextLine(shortLabelOf(dataset, keepTo.field)) : KEEP_TO_RESULT_LINE;
   return `${backTo === null ? "" : `<button class="back" id="${escapeAttribute(EXIT_IDS.back)}">${
     escapeHtml(backToLine(shortLabelOf(dataset, backTo)))}</button>`}
           ${keepTo === null ? "" : `<button class="back" id="${escapeAttribute(EXIT_IDS.keep)}">${escapeHtml(keepLine)}</button>`}`;

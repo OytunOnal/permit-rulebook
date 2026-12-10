@@ -14,6 +14,7 @@ import {
 } from "./site.js";
 import { rulesRead } from "./identity.js";
 import { COPY_SCRIPT } from "./clipboard.js";
+import { outboundLinkHtml } from "./tap.js";
 import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
 
 /**
@@ -49,8 +50,12 @@ export interface FeedbackPage {
  * requirement is said before the click" when the door stopped being GitHub.
  */
 export const feedbackMailto = (door: FeedbackDoor): string =>
-  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${
-    door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : ""}`;
+  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${bodyQuery(door)}`;
+
+/** The door's headings as a `&body=` query part, one per line; nothing where the door has none. */
+function bodyQuery(door: FeedbackDoor): string {
+  return door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : "";
+}
 
 /**
  * The same door, opened in Gmail: the button's link since the human's walk
@@ -62,8 +67,7 @@ export const feedbackMailto = (door: FeedbackDoor): string =>
  */
 export const feedbackGmail = (door: FeedbackDoor): string =>
   `${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=${
-    encodeURIComponent(door.subject)}${
-    door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : ""}`;
+    encodeURIComponent(door.subject)}${bodyQuery(door)}`;
 
 /**
  * One door: what it is for, the button that opens it in Gmail, and — under
@@ -88,10 +92,6 @@ const doorHtml = (door: FeedbackDoor): string => `<div class="door">
 const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">'
   + '<rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>'
   + '<rect x="3" y="3" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>';
-
-/** A link that leaves the site, the way every other one on it does. */
-const out = (href: string, label: string): string =>
-  `<a class="out tap-min" href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 
 /**
  * The page itself — the one page on the site that IS the door.
@@ -128,8 +128,8 @@ export function feedbackPage(dataset: Dataset, state: WatchState = watchState): 
     <section class="gh" aria-labelledby="gh-h">
       <h2 id="gh-h">${escapeHtml(FEEDBACK_GITHUB_HEADING)}</h2>
       <p>${escapeHtml(FEEDBACK_GITHUB_LINE)}</p>
-      ${out(TRACKER_URL, TRACKER_WRONG_VALUE)}
-      ${out(NEW_NEED_URL, TRACKER_NEW_NEED)}
+      ${outboundLinkHtml(TRACKER_URL, TRACKER_WRONG_VALUE)}
+      ${outboundLinkHtml(NEW_NEED_URL, TRACKER_NEW_NEED)}
     </section>
   </main>`;
 

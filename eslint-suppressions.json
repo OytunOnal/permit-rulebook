@@ -39,11 +39,6 @@
       "count": 4
     }
   },
-  "src/lib/copy/interview.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 6
-    }
-  },
   "src/lib/copy/route-page.ts": {
     "roadkeeper/constant-reason": {
       "count": 3
@@ -51,11 +46,6 @@
   },
   "src/lib/countries.ts": {
     "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/country-search/control/controller.ts": {
-    "roadkeeper/constant-reason": {
       "count": 1
     }
   },
@@ -82,11 +72,6 @@
   "src/lib/dataset-facts/reckon-dataset-facts.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
-    }
-  },
-  "src/lib/first-paint.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 3
     }
   },
   "src/lib/interview-history/list/entry-state.ts": {

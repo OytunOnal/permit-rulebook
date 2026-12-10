@@ -1,9 +1,8 @@
 // @level presentation
 /**
- * `npm run data:pin`'s command line: the lock `--lock` names and the data clone
- * `--clone` names, as `pinData`'s options in the `data-lock` module, and the
- * report line of what it returned. It reads, runs and prints nothing;
- * `run-pin.mjs` returns what it makes.
+ * `npm run data:pin`'s report line of what `pinData` in the `data-lock` module
+ * returned; its options are read by `lock-and-clone-options.mjs`. It reads,
+ * runs and prints nothing; `run-pin.mjs` returns what it makes.
  *
  *   npm run data:pin [-- --lock <path>] [-- --clone <path>]
  *
@@ -11,18 +10,6 @@
  * `--clone` another data clone to read. With neither, the site's own data
  * clone is pinned into its own lock.
  */
-import { findOptionValue } from "../../find-option-value.mjs";
-
-/** `data:pin`'s options from the command's arguments: the lock after `--lock` and the clone after `--clone`, each left out when not given. */
-export function pinOptionsOf(argv) {
-  const lockPath = findOptionValue(argv, "--lock");
-  const clonePath = findOptionValue(argv, "--clone");
-  return {
-    ...(lockPath === undefined ? {} : { lockPath }),
-    ...(clonePath === undefined ? {} : { clonePath }),
-  };
-}
-
 /** What the command prints to stdout, one JSON line, and the code it exits with: always 0. */
 export function pinReportOf(pinned) {
   const msg = pinned.previousSha === pinned.sha ? "data.lock already at this commit" : "data.lock updated";

@@ -14,7 +14,7 @@
     "scripts/browser/chrome/chrome-launch.mjs",
     "scripts/browser/chrome/chrome.mjs",
     "scripts/browser/connection/devtools-connection.mjs",
-    "scripts/browser/exit-register/owned.mjs",
+    "scripts/browser/exit-register/close-on-exit.mjs",
     "scripts/browser/static-server/html-in-pieces.mjs",
     "scripts/browser/static-server/static-server.mjs"
    ]
@@ -108,6 +108,7 @@
     "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs",
     "scripts/data-lock-run/choose-commit/run-choose-commit.mjs",
     "scripts/data-lock-run/data-lock-run.mjs",
+    "scripts/data-lock-run/options/lock-and-clone-options.mjs",
     "scripts/data-lock-run/pin/cli-data-pin.mjs",
     "scripts/data-lock-run/pin/run-pin.mjs",
     "scripts/data-lock-run/read-built-commit/cli-read-built-commit.mjs",
@@ -408,7 +409,7 @@
   "scripts/browser/chrome/chrome-launch.mjs": "infrastructure",
   "scripts/browser/chrome/chrome.mjs": "infrastructure",
   "scripts/browser/connection/devtools-connection.mjs": "infrastructure",
-  "scripts/browser/exit-register/owned.mjs": "infrastructure",
+  "scripts/browser/exit-register/close-on-exit.mjs": "infrastructure",
   "scripts/browser/static-server/html-in-pieces.mjs": "infrastructure",
   "scripts/browser/static-server/static-server.mjs": "infrastructure",
   "scripts/browser/tab/answered-requests/answered-requests.mjs": "infrastructure",
@@ -447,6 +448,7 @@
   "scripts/data-lock-run/choose-commit/cli-choose-commit.mjs": "presentation",
   "scripts/data-lock-run/choose-commit/run-choose-commit.mjs": "main",
   "scripts/data-lock-run/data-lock-run.mjs": "main",
+  "scripts/data-lock-run/options/lock-and-clone-options.mjs": "presentation",
   "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs": "presentation",
   "scripts/data-lock-run/pin-built/run-pin-built.mjs": "main",
   "scripts/data-lock-run/pin/cli-data-pin.mjs": "presentation",
@@ -474,6 +476,7 @@
   "scripts/find-option-value.mjs": "presentation",
   "scripts/interview-page/interview-page.mjs": "infrastructure",
   "scripts/interview-page/probes/question-card-probes.mjs": "infrastructure",
+  "scripts/list-files-under.mjs": "infrastructure",
   "scripts/live-site-over-http.mjs": "infrastructure",
   "scripts/log-wording.mjs": "domain",
   "scripts/main-check-base.mjs": "main",
@@ -697,7 +700,7 @@
   },
   {
    "from": "scripts/browser/static-server/static-server.mjs",
-   "to": "scripts/browser/exit-register/owned.mjs",
+   "to": "scripts/browser/exit-register/close-on-exit.mjs",
    "kind": "dependency"
   },
   {
@@ -762,7 +765,7 @@
   },
   {
    "from": "scripts/browser/walk/open-browser/open-browser.mjs",
-   "to": "scripts/browser/exit-register/owned.mjs",
+   "to": "scripts/browser/exit-register/close-on-exit.mjs",
    "kind": "dependency"
   },
   {
@@ -911,6 +914,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/check-base.mjs",
+   "to": "scripts/list-files-under.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/cli-carry-assets.mjs",
    "to": "scripts/carry-assets/carry.mjs",
    "kind": "dependency"
@@ -936,13 +944,13 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/check/cli-data-check.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/check/run-check.mjs",
+   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/data-lock-run/check/run-check.mjs",
-   "to": "scripts/data-lock-run/check/cli-data-check.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1021,6 +1029,11 @@
    "kind": "dependency"
   },
   {
+   "from": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
+   "to": "scripts/find-option-value.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "scripts/data-lock-run/pin-built/lib/cli-pin-built.mjs",
    "to": "scripts/data-lock-run/step-report/step-report.mjs",
    "kind": "dependency"
@@ -1036,8 +1049,8 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/data-lock-run/pin/cli-data-pin.mjs",
-   "to": "scripts/find-option-value.mjs",
+   "from": "scripts/data-lock-run/pin/run-pin.mjs",
+   "to": "scripts/data-lock-run/options/lock-and-clone-options.mjs",
    "kind": "dependency"
   },
   {
@@ -1423,6 +1436,11 @@
   {
    "from": "scripts/tap-check/lib/measure-taps.mjs",
    "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/tap-check/lib/measure-taps.mjs",
+   "to": "scripts/list-files-under.mjs",
    "kind": "dependency"
   },
   {
@@ -1881,6 +1899,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/feedback-page.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "src/lib/first-paint.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
@@ -1953,6 +1976,11 @@
   {
    "from": "src/lib/frame/body/site-footer.ts",
    "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/site-footer.ts",
+   "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
@@ -2872,12 +2900,22 @@
   },
   {
    "from": "src/lib/site.ts",
+   "to": "src/lib/social-card.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/site.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/sitemap.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/sitemap.ts",
+   "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
@@ -8944,6 +8982,11 @@
     "exported": true
    },
    {
+    "name": "record",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "write",
     "kind": "fn",
     "exported": false
@@ -9694,11 +9737,6 @@
     "exported": false
    },
    {
-    "name": "listEmittedFiles",
-    "kind": "fn",
-    "exported": false
-   },
-   {
     "name": "nameOf",
     "kind": "fn",
     "exported": false
@@ -9844,7 +9882,7 @@
   ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
-    "name": "reportTheRefresh",
+    "name": "refreshReportOf",
     "kind": "fn",
     "exported": true
    }
@@ -9952,6 +9990,13 @@
    },
    {
     "name": "findOptionValue",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "scripts/list-files-under.mjs": [
+   {
+    "name": "listFilesUnder",
     "kind": "fn",
     "exported": true
    }
@@ -11239,7 +11284,7 @@
     "exported": true
    },
    {
-    "name": "keepToResultLine",
+    "name": "KEEP_TO_RESULT_LINE",
     "kind": "const",
     "exported": true
    },
@@ -12434,6 +12479,11 @@
     "exported": true
    },
    {
+    "name": "bodyQuery",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "feedbackGmail",
     "kind": "fn",
     "exported": true
@@ -12446,11 +12496,6 @@
    {
     "name": "COPY_ICON",
     "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "out",
-    "kind": "fn",
     "exported": false
    },
    {
@@ -12471,9 +12516,9 @@
     "exported": true
    },
    {
-    "name": "NARROW_MEDIA",
+    "name": "NARROW_QUERY",
     "kind": "const",
-    "exported": false
+    "exported": true
    },
    {
     "name": "Hiding",
@@ -12906,6 +12951,16 @@
     "exported": true
    },
    {
+    "name": "STATUS_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOT_FOUND_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "FEEDBACK_PATH",
     "kind": "const",
     "exported": true
@@ -12989,11 +13044,6 @@
    },
    {
     "name": "sitemapEntries",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "escXml",
     "kind": "fn",
     "exported": true
    },
@@ -13134,6 +13184,16 @@
     "exported": true
    },
    {
+    "name": "SOCIAL_CARD_WIDTH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "SOCIAL_CARD_HEIGHT",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "socialCardHtml",
     "kind": "fn",
     "exported": true
@@ -13152,6 +13212,11 @@
    },
    {
     "name": "tapInline",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "outboundLinkHtml",
     "kind": "fn",
     "exported": true
    }
@@ -13320,6 +13385,7 @@
   "scripts/deploy-finding.mjs",
   "scripts/find-on-path.mjs",
   "scripts/find-option-value.mjs",
+  "scripts/list-files-under.mjs",
   "scripts/live-site-over-http.mjs",
   "scripts/log-wording.mjs",
   "scripts/main-check-base.mjs",
@@ -13390,5 +13456,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c3f875f3a4f7de84d097480e1b6fe19a424ea1b7883f856119cab39d5412c51c"
+ "digest": "2c8850cda159cc718bd1e924b109a6c9fbd36af8bdffc71e0c62e85a8dc34920"
 }

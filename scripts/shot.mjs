@@ -4,7 +4,7 @@
  * profile, at the width a README reader is looking at it.
  *
  * The README's first screen answers a stranger's five questions, and the first
- * of them is answered by a picture rather than a paragraph (Spine steward-32).
+ * of them is answered by a picture rather than a paragraph.
  * The file is dated in its name because it is a record: a later one is taken
  * beside it, never over it.
  *
