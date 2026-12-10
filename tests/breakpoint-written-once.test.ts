@@ -7,7 +7,7 @@ import { feedbackPage } from "../src/lib/feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { builtPages, builtSheetsOf } from "./built-sheets.js";
+import { builtPages, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
 
 /**
@@ -70,6 +70,17 @@ function breakpointOf(css: string): { namesLeft: string[]; sidesAtFirstPaint: st
   };
 }
 
+/**
+ * Asserts a page's breakpoint turns narrow and wide at the first paint's width
+ * alone, with no name left; `where` names the page in each failure.
+ */
+function expectTurnsAtFirstPaintOnly(breakpoint: ReturnType<typeof breakpointOf>, where: string): void {
+  expect(breakpoint.namesLeft, `${where}: a breakpoint name left`).toEqual([]);
+  expect(breakpoint.sidesAtFirstPaint, `${where} turns narrow and wide at the first paint's width`)
+    .toEqual(["narrow", "wide"]);
+  expect(breakpoint.strayTurns, `${where}: a width query off the first paint's width`).toEqual([]);
+}
+
 const ds = dataset as unknown as Dataset;
 
 // The title these cases sit under; every block below repeats it, so each case keeps its id.
@@ -81,13 +92,7 @@ describe(WRITTEN_ONCE, () => {
     const routes = ds.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
       .toBeGreaterThan(routes + ds.countries.length);
-    for (const page of pages) {
-      const breakpoint = breakpointOf(builtSheetsOf(page));
-      expect(breakpoint.namesLeft, `${page}: a breakpoint name the build left`).toEqual([]);
-      expect(breakpoint.sidesAtFirstPaint, `${page} turns narrow and wide at the first paint's width`)
-        .toEqual(["narrow", "wide"]);
-      expect(breakpoint.strayTurns, `${page}: a width query off the first paint's width`).toEqual([]);
-    }
+    for (const page of pages) expectTurnsAtFirstPaintOnly(breakpointOf(builtSheetsOf(page)), page);
   });
 });
 
@@ -104,12 +109,7 @@ describe(WRITTEN_ONCE, () => {
       feedback: feedbackPage(ds).html,
     };
     for (const [page, html] of Object.entries(pages)) {
-      const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");
-      const breakpoint = breakpointOf(css);
-      expect(breakpoint.namesLeft, `the ${page} page: a breakpoint name the suite left`).toEqual([]);
-      expect(breakpoint.sidesAtFirstPaint, `the ${page} page turns narrow and wide at the first paint's width`)
-        .toEqual(["narrow", "wide"]);
-      expect(breakpoint.strayTurns, `the ${page} page: a width query off the first paint's width`).toEqual([]);
+      expectTurnsAtFirstPaintOnly(breakpointOf(inlineSheetsOf(html).join("\n")), `the ${page} page`);
     }
   });
 });
