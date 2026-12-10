@@ -13,7 +13,7 @@
  */
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
 import { noticeHtml } from "./compose/card/cards.js";
-import { esc } from "../reason.js";
+import { escapeHtml } from "../escape-html.js";
 import { drawnCardsOf } from "./compose/drawn-cards.js";
 import {
   reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
@@ -60,7 +60,7 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
  */
 function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
   const clash = contradictionsIn(screen.ds, screen.answers)
-    .map((c) => `<p class="clash" role="status">${esc(c.say)}</p>`).join("");
+    .map((c) => `<p class="clash" role="status">${escapeHtml(c.say)}</p>`).join("");
   return clash + inView.notices.map((n) => noticeHtml(n, screen.glossary)).join("");
 }
 
