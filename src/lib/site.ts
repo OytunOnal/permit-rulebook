@@ -177,7 +177,7 @@ export const SOCIAL_CARD_PATH = "/social-card.png";
  * review, 2026-09-08). The title and the description are the page's own; the
  * rest is the product's, and the product says it once.
  */
-export function headMeta(o: {
+export function headMeta(page: {
   title: string;
   description: string;
   path: string;
@@ -191,20 +191,20 @@ export function headMeta(o: {
    */
   preview?: string;
 }): string {
-  const preview = o.preview ?? `${TAGLINE} ${o.description}`;
+  const preview = page.preview ?? `${TAGLINE} ${page.description}`;
   return [
-    `<meta name="description" content="${escapeAttribute(o.description)}">`,
-    `<link rel="canonical" href="${escapeAttribute(absolute(o.path))}">`,
+    `<meta name="description" content="${escapeAttribute(page.description)}">`,
+    `<link rel="canonical" href="${escapeAttribute(absolute(page.path))}">`,
     `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escapeAttribute(o.title)}">`,
+    `<meta property="og:title" content="${escapeAttribute(page.title)}">`,
     `<meta property="og:description" content="${escapeAttribute(preview)}">`,
-    `<meta property="og:type" content="${escapeAttribute(o.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escapeAttribute(absolute(o.path))}">`,
+    `<meta property="og:type" content="${escapeAttribute(page.kind ?? "website")}">`,
+    `<meta property="og:url" content="${escapeAttribute(absolute(page.path))}">`,
     `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escapeAttribute(o.title)}">`,
+    `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
     `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
     `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
   ].join(String.fromCharCode(10));

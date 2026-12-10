@@ -6,7 +6,7 @@ import { NOTHING_OPEN_HEADLINE, answersCheckedLine, nearestLine } from "../src/l
 import {
   EMPTY_INTERVIEW, interviewAfter, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
-import { questionMastheadOf } from "../src/lib/question.js";
+import { questionMastheadOf } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
 import { verdictOf, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";

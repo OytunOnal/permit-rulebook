@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
-import { questionCardHtml, setAsideHtml } from "../src/lib/question.js";
+import { questionCardHtml, setAsideHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";

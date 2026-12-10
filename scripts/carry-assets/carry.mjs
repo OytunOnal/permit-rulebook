@@ -73,15 +73,16 @@
  *
  * Each guard carries its own reason beside itself, where a reader can see the
  * line as well as the claim. When this step ends quiet and when it says the
- * window may be open is written where the verdict is computed, in
- * `outcome/outcome-lines.mjs`.
+ * window may be open is written where the outcome is decided, in
+ * `outcome/outcome.mjs`.
  */
 import { readAssetNames } from "./generation/asset-names.mjs";
 import { DIGESTS_NAME, digestListOf, readAssetDigests } from "./generation/digest-list.mjs";
 import { carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
 import { assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
-import { logLinesOf } from "./outcome/outcome-lines.mjs";
+import { outcomeOf } from "./outcome/outcome.mjs";
+import { logLinesOf } from "../cli-carry-assets.mjs";
 import { oneLine, sentenceOfError } from "../log-wording.mjs";
 
 // The generation's readers, which their own tests reach through this entry.
@@ -182,7 +183,8 @@ function digestListLines(buildDirectory, { dryRun }) {
  * Fill `buildDirectory` with whatever the live `origin` still references, this
  * build does not have, and the live deploy's own digest list attests to —
  * after publishing this build's own list for the next deploy — timing its
- * requests by `now`. Returns what happened, and in `logLines` what the step
+ * requests by `now`. Returns what happened, in `outcome` which of the three
+ * outcomes it was (`outcome/outcome.mjs`), and in `logLines` what the step
  * says about it, each one line. It throws nothing: everything it could not do
  * comes back in `problems`, including being called without the things it
  * cannot work without.
@@ -207,12 +209,13 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  return { ...record, logLines: [...digestListLogLines, ...logLinesOf(record, { dryRun })] };
+  const outcome = outcomeOf(record);
+  return { ...record, outcome, logLines: [...digestListLogLines, ...logLinesOf(record, outcome, { dryRun })] };
 }
 
 /**
  * What one run did: which names it carried and from where, which it left
- * behind and why. Every field `logLinesOf` reads to tell the three outcomes
+ * behind and why. Every field `outcomeOf` reads to tell the three outcomes
  * apart comes from here. It runs in phases — parse the address, read the live
  * page, read its digest list, carry each asset — and each returns what it
  * found, which this merges in the order the phases ran, so the lines come out
@@ -270,7 +273,7 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, dryRu
 }
 
 /**
- * The record `logLinesOf` reads, from what the phases that ran found: a phase
+ * The record `outcomeOf` and `logLinesOf` read, from what the phases that ran found: a phase
  * that never ran found nothing, and `where` is the page read whenever there
  * is one.
  */

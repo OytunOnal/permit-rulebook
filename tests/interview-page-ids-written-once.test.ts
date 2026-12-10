@@ -3,12 +3,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { COUNTRY_SEARCH_IDS } from "../src/lib/country-search/country-search.js";
 import { STAMP_IDS } from "../src/lib/identity.js";
 import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
-import { EXIT_IDS } from "../src/lib/question.js";
+import { EXIT_IDS } from "../src/lib/interview-screen/interview-screen.js";
 
 /**
  * Each id the interview reads is written once, in its owner: the page's own in
  * `interview-page-ids.ts`, the stamp's in `identity.ts` (#498, Q507, Q514), the
- * question card's exits in `question.ts` and the search's in its markup (Q529, Q530).
+ * question card's exits in `interview-screen/interview-screen.ts` and the search's in its markup (Q529, Q530).
  * Code names them from there and the lint refuses a typed lookup (Q520); a
  * stylesheet no test can run, so its `#id` selectors are read from the source
  * sheets here, and each must name an id an owner exports. A renamed id would
