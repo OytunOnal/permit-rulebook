@@ -6028,6 +6028,11 @@
   },
   {
    "from": "tests/indexnow.test.ts",
+   "to": "scripts/find-on-path.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
@@ -13843,5 +13848,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5c5c3f5cd9e43abdb546c8f850bdb72fcad98545e9181884fa2f6ecd4b4f8979"
+ "digest": "5a46e88abf9f57dc41e483b85deafe36efee7952aab1c1f511bc997bffc3574b"
 }

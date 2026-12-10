@@ -7,6 +7,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { sitemapEntries, sitemapXml } from "../src/lib/sitemap.js";
 import { absolute } from "../src/lib/site.js";
+import { findOnPath } from "../scripts/find-on-path.mjs";
 import { readText } from "./read-text.js";
 import { jobOf, pagesYaml as pages } from "./workflow-text.js";
 import { inThrowawayFolder } from "./throwaway-folder.js";
@@ -143,10 +144,12 @@ function expectAnnouncesTheSitemapsAddresses(job: string): void {
 /**
  * A POSIX shell with grep, sed and git, for the cases that run a workflow's
  * own shell lines: the CI runner has one; on Windows, Git's own bash serves,
- * if present. Null when neither answers.
+ * if present. Else bash from PATH's absolute folders, never the folder the run
+ * stands in. Null when none answers.
  */
 const posixShellPath: string | null = (() => {
-  const candidates = ["C:\\Program Files\\Git\\bin\\bash.exe", "bash"];
+  const onPath = findOnPath(process.platform === "win32" ? "bash.exe" : "bash");
+  const candidates = ["C:\\Program Files\\Git\\bin\\bash.exe", ...(onPath === undefined ? [] : [onPath])];
   for (const candidate of candidates) {
     try {
       if (execFileSync(candidate, ["-c", "echo ok"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "ok")
