@@ -9,7 +9,7 @@ import { interviewFrameAlone } from "./frame-alone.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
-import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/site.js";
+import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/traffic-counter.js";
 
 /**
  * The traffic counter is the first third-party script this site runs

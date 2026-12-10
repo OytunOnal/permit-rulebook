@@ -4,7 +4,7 @@ import { FIRST_PAINT_SCRIPT } from "../../first-paint.js";
 import { MENU_SCRIPT } from "../body/menu-script.js";
 import { COPY_SCRIPT } from "../../clipboard.js";
 import { escapeAttribute } from "../../escape-html.js";
-import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../site.js";
+import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../traffic-counter.js";
 
 /**
  * The content-security policy every page carries, as a meta element.
