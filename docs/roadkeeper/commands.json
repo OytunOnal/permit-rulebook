@@ -17,8 +17,8 @@
   "docTests": [
     "tests/asked-for.test.ts",
     "tests/beat.test.ts",
+    "tests/feedback-in-the-frame.test.ts",
     "tests/name-sweep.test.ts",
-    "tests/s13-frame.test.ts",
     "tests/s24.test.ts"
   ]
 }
