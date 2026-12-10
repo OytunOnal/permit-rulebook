@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
-import { ABBREVIATIONS } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
@@ -100,7 +100,7 @@ const READERLESS: Page[] = [
   ...routePages(ds, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
   ...countryPages(ds).map((p) => markupPage(p.path, p.html)),
   ...deriveQuestions(ds).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
-    dataset: ds, question, answers: {}, asked: [], editing: null, total: 10, glossary: new Set(),
+    dataset: ds, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }))),
 ];
 

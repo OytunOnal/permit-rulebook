@@ -8,7 +8,7 @@ import { EITHER_PATH, dailyCheck } from "../src/lib/copy/route-page.js";
 import { proseProvenanceCounts } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
 import { questionCounter } from "../src/lib/copy/interview.js";
-import { glossSection, glossed } from "../src/lib/gloss.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
@@ -126,17 +126,17 @@ describe("a citation never restates its number, and the sign carries no explaine
     // A citation never restates its own number, and the act it names is said
     // once, in the citation's own bracket; the sign is read as a reader reads
     // it, with no words of its own.
-    expect(glossSection("Opportunity Card (Chancenkarte, § 20a)", new Set()))
+    expect(pageGlossary().section("Opportunity Card (Chancenkarte, § 20a)"))
       .toBe("Opportunity Card (Chancenkarte, § 20a)");
-    expect(glossSection("Experienced worker (§ 19c / § 6 BeschV)", new Set()))
+    expect(pageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
       .toBe("Experienced worker (§ 19c / § 6 BeschV)");
-    expect(glossSection("§ 18d states it", new Set())).toBe("§ 18d states it");
-    expect(glossed("§ 18g AufenthG", new Set())).toBe("§ 18g AufenthG (the Residence Act)");
-    expect(glossed("§ 6 BeschV", new Set())).toBe("§ 6 BeschV (the Employment Ordinance)");
+    expect(pageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
+    expect(pageGlossary().prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
+    expect(pageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
     // Once per page.
-    const seen = new Set<string>();
-    glossed("§ 18g AufenthG", seen);
-    expect(glossed("§ 18g AufenthG", seen)).toBe("§ 18g AufenthG");
+    const glossary = pageGlossary();
+    glossary.prose("§ 18g AufenthG");
+    expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG");
   });
 
   it("no page carries the number twice, and none carries the sign's explainer", () => {

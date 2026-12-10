@@ -6,7 +6,7 @@ import { escapeHtml } from "../../../../escape-html.js";
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
 } from "../../../../copy/verdict.js";
-import { type Glossary, glossed } from "../../../../gloss.js";
+import type { Glossary } from "../../../../gloss.js";
 // One line for every quote the product shows (2026-09-08; #387).
 import { quoteLineHtml, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
@@ -121,7 +121,7 @@ function dropContainedSentences(entries: ProvenanceEntry[]): ProvenanceEntry[] {
  * before the citation is glossed, which only the first of two would be.
  */
 function distinctProvenanceLines(
-  entries: ProvenanceEntry[], seen: Glossary, lineHtml: (entry: ProvenanceEntry, citation?: string) => string,
+  entries: ProvenanceEntry[], glossary: Glossary, lineHtml: (entry: ProvenanceEntry, citation?: string) => string,
 ): string[] {
   const printed = new Set<string>();
   const lines: string[] = [];
@@ -129,7 +129,7 @@ function distinctProvenanceLines(
     const line = lineHtml(entry, entry.value.legal_basis);
     if (printed.has(line)) continue;
     printed.add(line);
-    lines.push(lineHtml(entry, entry.value.legal_basis && glossed(entry.value.legal_basis, seen)));
+    lines.push(lineHtml(entry, entry.value.legal_basis && glossary.prose(entry.value.legal_basis)));
   }
   return lines;
 }
@@ -174,7 +174,7 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
  */
 export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: QuotesShownAndDropped): string {
   const { quotesInView, notTaken = new Set() } = shown;
-  const { dataset, answers, glossary: seen } = screen;
+  const { dataset, answers, glossary } = screen;
   const entries = inReadingOrder(dropContainedSentences(
     resultProvenance({ ...r, route: routeAsStated(r.route, notTaken) }, answers)));
   // A lone threshold needs no telling apart from anything, and a losing path
@@ -187,7 +187,7 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   const contested = entries.some((e) => e.amount !== undefined && e.applied === false);
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
-  const lines = linesInView(distinctProvenanceLines(entries, seen, (entry, citation) =>
+  const lines = linesInView(distinctProvenanceLines(entries, glossary, (entry, citation) =>
     quoteLineHtml(entry.value, cardLineOptionsOf({ dataset, route: r.route, contested }, entry, citation))), quotesInView);
 
   // The promise on the first screen is that every value shows its quote and

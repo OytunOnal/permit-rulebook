@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
-import { glossed } from "../src/lib/gloss.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
@@ -44,10 +44,10 @@ const SHORTAGE = "occupation_shortage";
 const SYMBOL_LABEL = "§ 18g AufenthG lists the shortage groups";
 /** What glossing the label adds — the act on first use (the sign's own
  * explainer is gone from every screen since s32's amendment 6). */
-const ACT_EXPANSION = glossed("AufenthG", new Set());
+const ACT_EXPANSION = pageGlossary().prose("AufenthG");
 
 /** A label as a screen that has explained nothing prints it. */
-const firstUse = (label: string): string => glossed(label, new Set());
+const firstUse = (label: string): string => pageGlossary().prose(label);
 
 /** A door's link text on a screen that has explained nothing: the label's
  * first use, then the page's kind where it is a consolidated text (#158). */

@@ -26,8 +26,16 @@
  */
 import { ABBREVIATION_WORDS } from "./copy/frame.js";
 
-/** One page's memory of which abbreviations it has already explained. */
-export type Glossary = Set<string>;
+/**
+ * One page's glossary: it keeps the page's memory of which abbreviations it
+ * has already explained, and explains each the first time the page uses it.
+ */
+export interface Glossary {
+  /** A section citation's act, said in words the first time a page cites it: safe on a name. */
+  section(text: string): string;
+  /** A citation's act and every abbreviation: our prose, never a name. */
+  prose(text: string): string;
+}
 
 /** Each abbreviation, and the words that explain it: the copy's, in its order. */
 export const ABBREVIATIONS: ReadonlyArray<readonly [token: string, words: string]> = Object.entries(ABBREVIATION_WORDS);
@@ -64,7 +72,7 @@ function bracketRun(text: string, at: number): { open: number; close: number } |
 
 /**
  * The act a citation names and the words that explain it, the first time the
- * page names it, and nothing after. Spent against the abbreviation's own key, or `glossed` would explain the
+ * page names it, and nothing after. Spent against the abbreviation's own key, or `prose` would explain the
  * same act twice in one breath.
  *
  * The words used to open with the sign — "§ = section; BeschV = …" — and
@@ -72,12 +80,16 @@ function bracketRun(text: string, at: number): { open: number; close: number } |
  * whichever heading it landed on (v1.1 gate critique, P1; s23). The sign's
  * words went in s32's amendment 6: the human reads § as a reader does.
  */
-function actEntry(act: string | undefined, seen: Glossary): readonly [token: string, words: string] | null {
+function actEntry(act: string | undefined, said: ReadonlySet<string>): readonly [token: string, words: string] | null {
   const name = act?.trim();
   const entry = ABBREVIATIONS.find(([token]) => token === name);
-  if (!entry || seen.has(entry[0])) return null;
-  seen.add(entry[0]);
-  return entry;
+  return !entry || said.has(entry[0]) ? null : entry;
+}
+
+/** A text with its abbreviations explained, and the tokens it explained for the first time on its page. */
+interface Explained {
+  text: string;
+  spent: readonly string[];
 }
 
 /**
@@ -88,9 +100,9 @@ function actEntry(act: string | undefined, seen: Glossary): readonly [token: str
  * citation that names no act adds nothing: the sign carries no explainer
  * (amendment 6).
  */
-export function glossSection(text: string, seen: Glossary): string {
+function sectionExplained(text: string, said: ReadonlySet<string>): Explained {
   const first = SECTION.exec(text);
-  if (!first) return text;
+  if (!first) return { text, spent: [] };
 
   const at = first.index;
   const run = bracketRun(text, at);
@@ -98,10 +110,10 @@ export function glossSection(text: string, seen: Glossary): string {
     // Outside a bracket the act's words follow the citation in a bracket of
     // their own, the form any abbreviation takes there: "§ 18g AufenthG (the
     // Residence Act)" (#151, story 25).
-    const entry = actEntry(first[2], seen);
+    const entry = actEntry(first[2], said);
     return entry
-      ? `${text.slice(0, at)}${first[0]} (${entry[1]})${text.slice(at + first[0].length)}`
-      : text;
+      ? { text: `${text.slice(0, at)}${first[0]} (${entry[1]})${text.slice(at + first[0].length)}`, spent: [entry[0]] }
+      : { text, spent: [] };
   }
 
   // The words follow the whole run rather than cutting into it, and name the
@@ -109,8 +121,10 @@ export function glossSection(text: string, seen: Glossary): string {
   // BeschV") is left as it is, and the prose that follows explains the act.
   const inside = text.slice(run.open, run.close);
   const cited = [...inside.matchAll(new RegExp(SECTION.source, "g"))];
-  const entry = cited.length === 1 ? actEntry(cited[0]![2], seen) : null;
-  return entry ? `${text.slice(0, run.close)}; ${entry[0]} = ${entry[1]}${text.slice(run.close)}` : text;
+  const entry = cited.length === 1 ? actEntry(cited[0]![2], said) : null;
+  return entry
+    ? { text: `${text.slice(0, run.close)}; ${entry[0]} = ${entry[1]}${text.slice(run.close)}`, spent: [entry[0]] }
+    : { text, spent: [] };
 }
 
 /**
@@ -139,13 +153,28 @@ function explainedAt(text: string, at: number, [token, words]: readonly [string,
 }
 
 /** A citation's act and every abbreviation: our prose, never a name. */
-export function glossed(text: string, seen: Glossary): string {
-  let out = glossSection(text, seen);
+function proseExplained(text: string, said: ReadonlySet<string>): Explained {
+  const section = sectionExplained(text, said);
+  let out = section.text;
+  const spent = [...section.spent];
   for (const entry of ABBREVIATIONS) {
-    const use = seen.has(entry[0]) ? null : tokenPattern(entry[0]).exec(out);
+    const use = said.has(entry[0]) || spent.includes(entry[0]) ? null : tokenPattern(entry[0]).exec(out);
     if (!use) continue;
-    seen.add(entry[0]);
+    spent.push(entry[0]);
     out = explainedAt(out, use.index, entry);
   }
-  return out;
+  return { text: out, spent };
+}
+
+/** A fresh glossary for one page, which has explained nothing yet. */
+export function pageGlossary(): Glossary {
+  const said = new Set<string>();
+  const spend = ({ text, spent }: Explained): string => {
+    for (const token of spent) said.add(token);
+    return text;
+  };
+  return {
+    section: (text) => spend(sectionExplained(text, said)),
+    prose: (text) => spend(proseExplained(text, said)),
+  };
 }

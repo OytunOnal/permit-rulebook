@@ -6,6 +6,7 @@ import {
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -154,7 +155,7 @@ describe(NOTICE_FOOT, () => {
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
     for (const { notice, article } of withPage)
       expect(footLinksOf(article), notice.id).toEqual([
-        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(glossedLearnLinkText(notice.learn!, new Set())) },
+        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(glossedLearnLinkText(notice.learn!, pageGlossary())) },
       ]);
   });
 });

@@ -2,7 +2,7 @@
 import {
   isScored, routeReadings, routeStatements, type Route, type StatementException, type UnsourcedReason,
 } from "permit-rulebook-data";
-import { type Glossary, glossed } from "../../gloss.js";
+import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../copy/quotes.js";
 import {
@@ -35,14 +35,14 @@ function unsourcedSaid(s: { unsourced?: UnsourcedReason }): string {
  * (s7). Nested inside the condition's own list item, because a carve-out that
  * floated free of the sentence it qualifies would be a sentence about nothing.
  */
-function carveOutBlock(statement: { except?: StatementException }, seen: Glossary): string {
+function carveOutBlock(statement: { except?: StatementException }, glossary: Glossary): string {
   const except = statement.except;
   if (!except) return "";
   return `<div class="except"><b>${escapeHtml(WHO_THIS_DOES_NOT_BIND)}</b> ${
-    escapeHtml(glossed(except.text, seen))}${quoteLineHtml(except.source, {}, seen)}</div>`;
+    escapeHtml(glossary.prose(except.text))}${quoteLineHtml(except.source, {}, glossary)}</div>`;
 }
 
-export function statedBlocks(route: Route, seen: Glossary): string {
+export function statedBlocks(route: Route, glossary: Glossary): string {
   const preconditions = [
     ...(route.preconditions ?? []).map((t) => ({ text: t, source: undefined, except: undefined })),
     ...routeStatements(route).filter((s) => s.kind === "precondition"),
@@ -62,9 +62,9 @@ export function statedBlocks(route: Route, seen: Glossary): string {
     // requirements, all of them, none of them checked here (s9).
     block("precond", isScored(route) ? ALSO_REQUIRED_HEADING : AUTHORITY_REQUIRES_HEADING,
       preconditions.map((s) =>
-        escapeHtml(glossed(s.text, seen)) + (s.source ? quoteLineHtml(s.source, {}, seen) : "") + carveOutBlock(s, seen))),
+        escapeHtml(glossary.prose(s.text)) + (s.source ? quoteLineHtml(s.source, {}, glossary) : "") + carveOutBlock(s, glossary))),
     block("precond", PAGE_ALSO_SAYS, caveats.filter((s) => s.source).map((s) =>
-      escapeHtml(glossed(s.text, seen)) + quoteLineHtml(s.source!, {}, seen) + carveOutBlock(s, seen))),
+      escapeHtml(glossary.prose(s.text)) + quoteLineHtml(s.source!, {}, glossary) + carveOutBlock(s, glossary))),
     // A caveat we could not find the wording for is still a fact in the
     // reader's favour, so it stays — under a heading that says plainly that no
     // quote covers it, with the declared reason and the day we last looked.
@@ -72,7 +72,7 @@ export function statedBlocks(route: Route, seen: Glossary): string {
     // named fewer limbs than it claimed (Standards review, 2026-09-07).
     block("precond", UNSOURCED_CAVEATS_HEADING,
       caveats.filter((s) => !s.source).map((s) =>
-        `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>` + carveOutBlock(s, seen))),
-    block("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossed(r.text, seen)))),
+        `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(unsourcedSaid(s))}</i>` + carveOutBlock(s, glossary))),
+    block("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossary.prose(r.text)))),
   ].join("");
 }

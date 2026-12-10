@@ -5,7 +5,7 @@ import {
   type Country, type Criterion, type Dataset, type Route,
 } from "permit-rulebook-data";
 import type { PrintedCard, RuleCardKind } from "../../dataset-facts/reckon-dataset-facts.js";
-import { type Glossary, glossed } from "../../gloss.js";
+import type { Glossary } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently (2026-09-08).
 import { glossedLearnLinkText, quoteLineHtml } from "../../quote.js";
@@ -27,7 +27,7 @@ export interface RulePage {
   dataset: Dataset;
   country: Country;
   route: Route;
-  seen: Glossary;
+  glossary: Glossary;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ function plainHtml(dataset: Dataset, card: PrintedCard): string {
  * condition, the honest thing left to say is what the checker will ask her and
  * where she can go and find the answer out — both of which the dataset holds.
  */
-function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): string {
+function asksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossary): string {
   const fields = [...new Set(criteria.flatMap((c) => referencedFields(c)))]
     .map((id) => dataset.fields.find((f) => f.id === id))
     .filter((f): f is NonNullable<typeof f> => f !== undefined);
@@ -125,10 +125,10 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): str
   const learn = fields.flatMap((f) => learnLinkOf(dataset, f.id) ?? []);
   return `
         <div class="asks"><b>${escapeHtml(WHAT_THE_CHECKER_ASKS)}</b><ul>${
-    fields.map((f) => `<li>${escapeHtml(glossed(fillRouteSlots(f.label, dataset), seen))}</li>`).join("")}</ul>${
+    fields.map((f) => `<li>${escapeHtml(glossary.prose(fillRouteSlots(f.label, dataset)))}</li>`).join("")}</ul>${
     learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${tapInline()} href="${
       escapeAttribute(l.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(l, seen))} &#8599;</a></p>`).join("")}</div>`;
+      escapeHtml(glossedLearnLinkText(l, glossary))} &#8599;</a></p>`).join("")}</div>`;
 }
 
 /**
@@ -136,11 +136,11 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], seen: Glossary): str
  * on it that print none, for which it says what the interview will ask.
  */
 export function ruleCard(page: RulePage, card: PrintedCard): string {
-  const { dataset, seen } = page;
+  const { dataset, glossary } = page;
   const { kind, quotes } = card;
   const thresholdCriterion = kind.name === "threshold" ? kind.thresholdCriterion : undefined;
   const year = thresholdCriterion ? thresholdCriterion.threshold.retrieved_at.slice(0, 4) : "";
-  const asks = asksBlock(dataset, card.unquoted, seen);
+  const asks = asksBlock(dataset, card.unquoted, glossary);
   return `
       <article class="rule">
         <div class="top"><h2>${escapeHtml(ruleHeading(dataset, card))}</h2><span class="kind">${
@@ -149,6 +149,6 @@ export function ruleCard(page: RulePage, card: PrintedCard): string {
     thresholdCriterion ? `
       ${railHtml(page, thresholdCriterion)}` : ""}${asks}${
     quotes.map((quote) => `
-      ${quoteLineHtml(quote.value, { amount: quote.amount, label: quote.label }, seen)}`).join("")}
+      ${quoteLineHtml(quote.value, { amount: quote.amount, label: quote.label }, glossary)}`).join("")}
       </article>`;
 }

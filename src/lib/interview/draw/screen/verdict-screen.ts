@@ -5,7 +5,7 @@
  * met as the step asks.
  */
 import { arrivalLineHtml } from "../../../arrival-line.js";
-import type { Glossary } from "../../../gloss.js";
+import { pageGlossary } from "../../../gloss.js";
 import { resumedLineHtml } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
@@ -27,8 +27,7 @@ function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verd
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.
-  const glossary: Glossary = new Set();
-  return arrivalLineHtml(surface.ds, arrival, glossary);
+  return arrivalLineHtml(surface.ds, arrival, pageGlossary());
 }
 
 export function renderResults(surface: DrawingSurface, step: InterviewStep): void {

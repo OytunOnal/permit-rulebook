@@ -4,7 +4,7 @@ import {
   OFFICIAL_PAGE, consolidatedTextOn, languageNote, learnLinkWithKind, readOn, sameNumberNote, thisRouteOn,
 } from "./copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { type Glossary, glossed } from "./gloss.js";
+import { type Glossary, pageGlossary } from "./gloss.js";
 import { tapInline } from "./tap.js";
 
 /**
@@ -68,8 +68,8 @@ export function learnLinkTextOf(learn: { label: string; url: string }): string {
  * it is not the authority's (#158). Every surface that prints a learn link
  * takes it here, so the two steps run in one order.
  */
-export function glossedLearnLinkText(learn: { label: string; url: string }, seen: Glossary): string {
-  return learnLinkTextOf({ ...learn, label: glossed(learn.label, seen) });
+export function glossedLearnLinkText(learn: { label: string; url: string }, glossary: Glossary): string {
+  return learnLinkTextOf({ ...learn, label: glossary.prose(learn.label) });
 }
 
 /**
@@ -169,10 +169,10 @@ export const readDateTime = (day: string): string => `<time datetime="${escapeAt
  * screen's cards, notices and closed rows: one line, so the two screens
  * cannot print a quote two ways.
  */
-export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}, seen: Glossary = new Set()): string {
+export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = pageGlossary()): string {
   const { lang, host, note } = quoteFrame(value, options.amount);
   const { shown, trimmed } = options.trimLong ? trimmedQuote(value.quote) : { shown: value.quote, trimmed: false };
-  const citation = options.citation ?? (value.legal_basis ? glossed(value.legal_basis, seen) : "");
+  const citation = options.citation ?? (value.legal_basis ? glossary.prose(value.legal_basis) : "");
   return `<div class="src${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
         <span><q${lang ? ` lang="${escapeAttribute(lang)}"` : ""}>${escapeHtml(shown)}</q> · ${escapeHtml(host)}${
     options.label ? ` · ${escapeHtml(options.label)}` : ""}${options.afterLabelHtml ?? ""}${

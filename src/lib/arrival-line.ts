@@ -5,7 +5,7 @@ import {
   answersKeptClause, comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
   startingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
-import { type Glossary, glossSection } from "./gloss.js";
+import type { Glossary } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
 import type { ArrivalFacts } from "./arrival.js";
 
@@ -19,7 +19,7 @@ import type { ArrivalFacts } from "./arrival.js";
  * is explained once on that screen, here or in the card below.
  */
 export function arrivalLineHtml(dataset: Dataset, facts: ArrivalFacts, glossary: Glossary): string {
-  const route = facts.route ? glossSection(facts.route.name, glossary) : null;
+  const route = facts.route ? glossary.section(facts.route.name) : null;
   return `<p class="recorded" role="status">${escapeHtml(arrivalSentence(dataset, { ...facts, route }))}</p>`;
 }
 

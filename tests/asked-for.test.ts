@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { fieldOptions, type Dataset, type Profile } from "permit-rulebook-data";
-import { glossSection, type Glossary } from "../src/lib/gloss.js";
+import { pageGlossary } from "../src/lib/gloss.js";
 import { DESK, PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
@@ -180,9 +180,9 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     expect(namedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
     // Each name the line marks reads as its card's name through the screen's
     // one memory of what it has explained, spent in the line's order.
-    const memory: Glossary = new Set();
+    const memory = pageGlossary();
     for (const { route, text } of seen.line.named)
-      expect(text, route).toBe(glossSection(cardNameOf(route), memory));
+      expect(text, route).toBe(memory.section(cardNameOf(route)));
     // This one cites no act, so the expansion leaves it as the card prints it
     // (amendment 6: the sign itself carries no explainer).
     expect(seen.line.named.map((n) => n.text)).toEqual([cardNameOf("de-chancenkarte")]);

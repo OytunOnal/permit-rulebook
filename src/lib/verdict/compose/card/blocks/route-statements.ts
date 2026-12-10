@@ -9,7 +9,7 @@ import {
   askedHeading,
 } from "../../../../copy/verdict.js";
 import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, lastCheckedOn } from "../../../../copy/quotes.js";
-import { type Glossary, glossed } from "../../../../gloss.js";
+import type { Glossary } from "../../../../gloss.js";
 import type { CardScreen } from "./card-screen.js";
 
 /** Whether a statement is a precondition linked to a path the card's route did not take. */
@@ -41,7 +41,7 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  * path has decided: a not-yet row, or a page with no reader (#315, ruling 5).
  */
 export function precondHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
-  const { dataset, answers, glossary: seen } = screen;
+  const { dataset, answers, glossary } = screen;
   const statements = binding(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
   // The ones the interview asked, by the field it asked them on, in the order
   // the statements name those fields.
@@ -54,11 +54,11 @@ export function precondHtml(screen: CardScreen, route: Route, notTaken: Readonly
   }
   return proseBlock({
     cls: "precond", heading: NOT_CHECKED_HEADING,
-    items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossed(t, seen))),
+    items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossary.prose(t))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => proseBlock({
     cls: "precond asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
-    items: ss.map((s) => escapeHtml(glossed(s.text, seen))),
+    items: ss.map((s) => escapeHtml(glossary.prose(s.text))),
     join: " · ",
   })).join("");
 }
@@ -123,12 +123,12 @@ const binding = (route: Route, answers: Profile): RouteStatement[] =>
  * what the IND says (s7).
  */
 export function carveOutHtml(screen: CardScreen, route: Route): string {
-  const { answers, glossary: seen } = screen;
+  const { answers, glossary } = screen;
   return proseBlock({
     cls: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
     items: routeStatements(route).flatMap((s) => {
       const except = carveOutFor(s, answers);
-      return except ? [escapeHtml(glossed(except.text, seen))] : [];
+      return except ? [escapeHtml(glossary.prose(except.text))] : [];
     }),
     join: " · ",
   });
@@ -186,10 +186,10 @@ function proseBlock(block: ProseBlock): string {
  * is in the card's source list, like every other value.
  */
 function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
-  const { answers, glossary: seen } = screen;
+  const { answers, glossary } = screen;
   return proseBlock({
     cls: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
-    items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossed(s.text, seen))),
+    items: binding(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossary.prose(s.text))),
   });
 }
 
@@ -209,12 +209,12 @@ function unsourcedSaid(s: RouteStatement): string {
  * not cover it.
  */
 function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
-  const { answers, glossary: seen } = screen;
+  const { answers, glossary } = screen;
   return proseBlock({
     cls: "caveat nosrc", heading: NO_OFFICIAL_WORDING_HEADING,
     items: binding(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
-      .map((s) => `${escapeHtml(glossed(s.text, seen))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
+      .map((s) => `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(unsourcedSaid(s))}</i>`),
   });
 }
 
@@ -241,9 +241,9 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
  * `routeReadings`, so there is one accessor and no filter over statements to
  * keep in step across two repositories (review 2026-09-07).
  */
-export function readingHtml(route: Route, seen: Glossary): string {
+export function readingHtml(route: Route, glossary: Glossary): string {
   return proseBlock({
     cls: "caveat ours", heading: OUR_READING_HEADING,
-    items: routeReadings(route).map((r) => escapeHtml(glossed(r.text, seen))),
+    items: routeReadings(route).map((r) => escapeHtml(glossary.prose(r.text))),
   });
 }

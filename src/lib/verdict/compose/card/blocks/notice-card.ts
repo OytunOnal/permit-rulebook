@@ -1,6 +1,6 @@
 // @level presentation
 import { noticeSources, type Notice } from "permit-rulebook-data";
-import { type Glossary, glossed } from "../../../../gloss.js";
+import type { Glossary } from "../../../../gloss.js";
 import { glossedLearnLinkText, quoteLineHtml } from "../../../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 
@@ -17,13 +17,13 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
  * A notice with no such page has no foot link: its first quote line already
  * links its leading source (#401, ruling 4).
  */
-export function noticeHtml(notice: Notice, seen: Glossary): string {
-  const title = escapeHtml(glossed(notice.title, seen));
-  const body = escapeHtml(glossed(notice.body, seen));
-  const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, seen)).join("");
+export function noticeHtml(notice: Notice, glossary: Glossary): string {
+  const title = escapeHtml(glossary.prose(notice.title));
+  const body = escapeHtml(glossary.prose(notice.body));
+  const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, glossary)).join("");
   const next = notice.learn
     ? `<a class="next" href="${escapeAttribute(notice.learn.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(notice.learn, seen))}</a>`
+      escapeHtml(glossedLearnLinkText(notice.learn, glossary))}</a>`
     : "";
   return `
         <article class="notice ${escapeAttribute(notice.kind)}">

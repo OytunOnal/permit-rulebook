@@ -7,7 +7,7 @@ import {
   RETURNING_LINE, SHORT_SUBLINE, justRecordedLineHtml, questionCounter, resumedLine, setAsideLead, setAsideLineHtml,
 } from "../copy/interview.js";
 import { COVERS } from "../first-paint.js";
-import { type Glossary, glossed } from "../gloss.js";
+import { type Glossary, pageGlossary } from "../gloss.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import { glossedLearnLinkText } from "../quote.js";
 import type { Masthead, Screen } from "../screen.js";
@@ -82,11 +82,11 @@ export function questionCardHtml(screen: QuestionScreen): string {
   const { dataset, question } = screen;
   // One card, one memory: the label, the asked-for line, the help and every
   // answer's words spend from it in the order they are drawn.
-  const glossary: Glossary = screen.glossary ?? new Set();
+  const glossary: Glossary = screen.glossary ?? pageGlossary();
   return `
         <section class="qcard">
           ${linesAboveQuestionHtml(screen)}
-          <h2 class="qlabel">${escapeHtml(glossed(question.label, glossary))}</h2>
+          <h2 class="qlabel">${escapeHtml(glossary.prose(question.label))}</h2>
           ${askedForLineHtml({ ...screen, glossary })}
           ${learnLineHtml(dataset, question.field, glossary)}
           ${optionsHtml({ ...screen, glossary })}

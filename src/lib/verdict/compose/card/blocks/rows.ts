@@ -9,7 +9,7 @@ import { provenanceHtml } from "./provenance.js";
 import { failDetailHtml, firstReasonHtml } from "./reason-lines.js";
 import { carveOutHtml, caveatHtml, precondHtml, readingHtml } from "./route-statements.js";
 import { figureGapSentence } from "../../../../copy/verdict.js";
-import { type Glossary, glossed } from "../../../../gloss.js";
+import type { Glossary } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
@@ -40,7 +40,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
           <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${short}</span></summary>
           <div class="hold-body">
             ${cameFromNote(screen, routeResult)}
-            ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossed(routeResult.route.summary, glossary))}</p>` : ""}
+            ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossary.prose(routeResult.route.summary))}</p>` : ""}
             ${scopeFor(screen, routeResult)}
             ${authorityRoutePageLinkHtml(routeResult.route)}
             ${precondHtml(screen, routeResult.route)}
@@ -68,7 +68,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
  * cannot be composed from the answers it names, so it carries its own sentence
  * and this prints it (s8).
  */
-export function closedRowHtml(routeResult: RouteResult, seen: Glossary): string {
+export function closedRowHtml(routeResult: RouteResult, glossary: Glossary): string {
   const closures = closedBy(routeResult);
   if (!closures.length) return "";
   return `
@@ -78,7 +78,7 @@ export function closedRowHtml(routeResult: RouteResult, seen: Glossary): string 
           ${closures.map((cr) => {
     const criterion = cr.criterion;
     if (criterion.op !== "not-in") return "";
-    return `<p class="why">${escapeHtml(glossed(criterion.text, seen))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, seen)}`;
+    return `<p class="why">${escapeHtml(glossary.prose(criterion.text))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, glossary)}`;
   }).join("")}
         </article>`;
 }

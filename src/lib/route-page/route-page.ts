@@ -6,7 +6,7 @@ import {
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
 // say the same words for the same token (2026-09-08).
-import { type Glossary, glossSection, glossed } from "../gloss.js";
+import { type Glossary, pageGlossary } from "../gloss.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "../identity.js";
 import { framedPageHtml } from "../frame/framed-page.js";
@@ -61,7 +61,7 @@ import ROUTE_PAGE_RULES from "./route-page.css?raw";
  * page's (F1/F5), and one date format throughout (F3).
  */
 
-function neighbours(country: Country, route: Route, seen: Glossary): string {
+function neighbours(country: Country, route: Route, glossary: Glossary): string {
   const others = country.routes.filter((r) => r !== route);
   if (!others.length) return "";
   return `
@@ -69,7 +69,7 @@ function neighbours(country: Country, route: Route, seen: Glossary): string {
       <h2 class="label" id="also-here">${escapeHtml(alsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
         <li><a ${tapMin()} href="${escapeAttribute(url(routePath(country, r)))}">${escapeHtml(r.name)}<small>${
-    escapeHtml(glossed(gist(r), seen))}</small></a></li>`).join("")}
+    escapeHtml(glossary.prose(gist(r)))}</small></a></li>`).join("")}
       </ul>
     </nav>`;
 }
@@ -141,8 +141,8 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   // the reader has met the symbol before or not (human, 2026-09-08). The trail
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
-  const seen: Glossary = new Set();
-  const page: RulePage = { dataset, country, route, seen };
+  const glossary = pageGlossary();
+  const page: RulePage = { dataset, country, route, glossary };
   const content = `${mastheadHtml(page, read)}
 
   <div class="page">
@@ -165,8 +165,8 @@ export function routePages(dataset: Dataset, state: WatchState = watchState): Ro
  * route's authority's route page as the result card draws it (#401, ruling 5)
  * and the read stamp. */
 function mastheadHtml(page: RulePage, read: string): string {
-  const { country, route, seen } = page;
-  const heading = glossSection(route.name, seen);
+  const { country, route, glossary } = page;
+  const heading = glossary.section(route.name);
   const scored = isScored(route);
   // The H1 is the name and nothing after it. It carried the tagline as an
   // `<em>` behind a full stop — "…(§ 19c / § 6 BeschV). The rules,
@@ -178,7 +178,7 @@ function mastheadHtml(page: RulePage, read: string): string {
     <div>
       <h1>${escapeHtml(heading)}</h1>
       <p class="tagline">${escapeHtml(ROUTE_TAGLINE)}</p>
-      <p class="lede">${route.summary ? `${escapeHtml(glossed(route.summary, seen))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
+      <p class="lede">${route.summary ? `${escapeHtml(glossary.prose(route.summary))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
     escapeHtml(audienceSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
       ${authorityRoutePageLinkHtml(route)}
     </div>
@@ -188,13 +188,13 @@ function mastheadHtml(page: RulePage, read: string): string {
 
 /** The main column: what sits above the rules, then the rules and the blocks stated beside them. */
 function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
-  const { route, seen } = page;
+  const { route, glossary } = page;
   return `<main>${aboveTheRulesHtml(page, routeFacts)}
 
   <section class="rules" aria-labelledby="rules-h">
     <h2 class="visually-hidden" id="rules-h">${escapeHtml(RULES_HEADING)}</h2>${
     routeFacts.printed.cards.map((card) => ruleCard(page, card)).join("")}${
-    statedBlocks(route, seen)}
+    statedBlocks(route, glossary)}
   </section>
 
 
@@ -207,12 +207,12 @@ function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
  * does not, the scope alone.
  */
 function aboveTheRulesHtml(page: RulePage, routeFacts: RouteFacts): string {
-  const { dataset, country, route, seen } = page;
+  const { dataset, country, route, glossary } = page;
   // The footer counts every unread source a reader is looking at (s11); the
   // sentence under the scope heading speaks for this page's own (s23, F3).
   const missed = routeFacts.unread.length;
   return isScored(route) ? `
-${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => noticeSection(n, seen)).join("")}
+${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => noticeSection(n, glossary)).join("")}
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
@@ -232,7 +232,7 @@ ${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.m
 
 /** The aside: the data behind the page, and the country's other routes. */
 function asideHtml(page: RulePage, jsonPath: string): string {
-  const { country, route, seen } = page;
+  const { country, route, glossary } = page;
   return `<aside aria-label="${escapeAttribute(BESIDE_THE_RULES)}">
   <section class="data" aria-labelledby="data-h">
     <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
@@ -243,7 +243,7 @@ function asideHtml(page: RulePage, jsonPath: string): string {
       <a ${tapMin()} href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
     </nav>
   </section>
-${neighbours(country, route, seen)}
+${neighbours(country, route, glossary)}
   </aside>`;
 }
 

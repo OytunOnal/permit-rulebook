@@ -10,7 +10,6 @@ import { countryOf } from "../../../../countries.js";
 // it, on the screen's own memory: the card's citations, statements, readings
 // and learn labels are glossed as the route page's are (#151, ruling 8). Each
 // block takes the screen's memory.
-import { glossSection } from "../../../../gloss.js";
 import { glossedLearnLinkText } from "../../../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import { url } from "../../../../site.js";
@@ -26,7 +25,7 @@ import { printedFigureGapOf } from "../../printed-shortfall.js";
  */
 
 export const routeName = (screen: VerdictScreen, routeResult: RouteResult): string =>
-  glossSection(routeResult.route.name, screen.glossary);
+  screen.glossary.section(routeResult.route.name);
 
 
 /**
@@ -105,13 +104,13 @@ export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): stri
  * (#158). Any route the label names is said in full (#159).
  */
 export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string {
-  const { dataset, glossary: seen } = screen;
+  const { dataset, glossary } = screen;
   const links = routeStanding.liveUnknowns
     .map((field) => learnLinkOf(dataset, field))
     .filter((link): link is { label: string; url: string } => !!link);
   if (!links.length) return "";
   return `<div class="learn">${escapeHtml(FIND_OUT_YOURSELF)} ${links
     .map((link) => `<a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(link, seen))}</a>`)
+      escapeHtml(glossedLearnLinkText(link, glossary))}</a>`)
     .join(" · ")}</div>`;
 }
