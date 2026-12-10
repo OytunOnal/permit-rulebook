@@ -71,7 +71,9 @@ describe("interviewAfter: loaded", () => {
     expect(openOnto(NO_RECORD, "?route=de-blue-card-general").state.arrivalRouteId).toBe("de-blue-card-general");
     expect(openOnto(NO_RECORD, "").state.arrivalRouteId).toBeNull();
   });
+});
 
+describe("interviewAfter: loaded", () => {
   it("loaded onto a finished record: the verdict, with the resumed line counting the answers kept, and no history move", () => {
     const step = openOnto(EU_PASSPORT, "");
     expect(step.screen).toEqual({ kind: "verdict" });
