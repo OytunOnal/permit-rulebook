@@ -70,6 +70,11 @@ export const absolute = (path: string): string => `${ORIGIN}${url(path)}`;
 /** The on-site data page — the header's destination and the footer's. */
 export const DATA_PATH = "/data";
 
+/** The full dataset, as the site serves it. */
+export const DATASET_JSON_PATH = "/dataset.json";
+/** The country vocabulary the passport question is built from. */
+export const COUNTRIES_JSON_PATH = "/countries.json";
+
 /** The page that holds the feedback door: the header's word, the footer's row
  * and the results line all lead here (s13). */
 export const FEEDBACK_PATH = "/feedback";

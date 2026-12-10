@@ -12290,16 +12290,6 @@
     "exported": true
    },
    {
-    "name": "DATASET_JSON_PATH",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "COUNTRIES_JSON_PATH",
-    "kind": "const",
-    "exported": true
-   },
-   {
     "name": "DataPageContext",
     "kind": "type",
     "exported": false
@@ -12883,6 +12873,16 @@
     "exported": true
    },
    {
+    "name": "DATASET_JSON_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "COUNTRIES_JSON_PATH",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "FEEDBACK_PATH",
     "kind": "const",
     "exported": true
@@ -13361,5 +13361,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e46740d1be120c992c2c280f3a61e61aa8053b95a6e2f4bccfeec1057b4be3e9"
+ "digest": "da5e79d421678d8a749dba83b299f94c71bc3da53fd7d9787eff503ad985a999"
 }
