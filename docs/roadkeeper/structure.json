@@ -2829,6 +2829,11 @@
   },
   {
    "from": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "inheritance"
+  },
+  {
+   "from": "src/lib/route-page/route-page.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
@@ -9027,6 +9032,11 @@
     "exported": true
    },
    {
+    "name": "BuiltPage",
+    "kind": "type",
+    "exported": true
+   },
+   {
     "name": "headOf",
     "kind": "fn",
     "exported": false
@@ -12425,11 +12435,6 @@
   ],
   "src/lib/country-page.ts": [
    {
-    "name": "CountryPage",
-    "kind": "type",
-    "exported": true
-   },
-   {
     "name": "description",
     "kind": "fn",
     "exported": false
@@ -12496,11 +12501,6 @@
    }
   ],
   "src/lib/data-page.ts": [
-   {
-    "name": "DataPage",
-    "kind": "type",
-    "exported": true
-   },
    {
     "name": "DataPageContext",
     "kind": "type",
@@ -12602,11 +12602,6 @@
    }
   ],
   "src/lib/feedback-page.ts": [
-   {
-    "name": "FeedbackPage",
-    "kind": "type",
-    "exported": true
-   },
    {
     "name": "feedbackMailto",
     "kind": "fn",
@@ -12851,11 +12846,6 @@
    }
   ],
   "src/lib/not-found.ts": [
-   {
-    "name": "NotFoundPage",
-    "kind": "type",
-    "exported": true
-   },
    {
     "name": "notFoundPage",
     "kind": "fn",
@@ -13601,5 +13591,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "19014d978a779c74d562fec92e211dadfe63ec0b825126e6d53b6cb0afd032d1"
+ "digest": "e8027ce01bd996e9dfab010802308946e23a01b20df2307f40369b85c52da068"
 }

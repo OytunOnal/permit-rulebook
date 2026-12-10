@@ -4,7 +4,7 @@ import {
   type Country, type Dataset, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml } from "./frame/framed-page.js";
+import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
 import {
   CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,
   DATA_LEDE_CLOSE_TAIL, DATA_PAGE_TITLE, DOWNLOADS_LABEL, FRESHNESS_HUMAN_HAND, GATES_LEAD, HOLDS_HEADING,
@@ -45,13 +45,6 @@ import DATA_PAGE_RULES from "./data-page.css?raw";
  *
  * `/status` still answers, because a URL that has been shared is a promise.
  */
-
-export interface DataPage {
-  path: string;
-  title: string;
-  description: string;
-  html: string;
-}
 
 /** What the data page's sections draw from: the dataset and its reckoned facts. */
 interface DataPageContext {
@@ -205,7 +198,7 @@ function takeSectionHtml(context: DataPageContext): string {
  * does, or a copy that carries another run, so a render can be asked about a
  * run other than today's.
  */
-export function dataPage(dataset: Dataset, state: WatchState = watchState): DataPage {
+export function dataPage(dataset: Dataset, state: WatchState = watchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
@@ -242,7 +235,7 @@ export function dataPage(dataset: Dataset, state: WatchState = watchState): Data
  * ignores the refresh. Its stamp and its footer come from `state`'s reckoning
  * of the dataset's facts, the page's it points to.
  */
-export function statusAlias(dataset: Dataset, state: WatchState = watchState): DataPage {
+export function statusAlias(dataset: Dataset, state: WatchState = watchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const target = url(DATA_PATH);
   const title = STATUS_ALIAS_TITLE;

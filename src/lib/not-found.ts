@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml } from "./frame/framed-page.js";
+import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
 import { countryLinks } from "./slug.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
@@ -39,14 +39,8 @@ import { rulesRead } from "./identity.js";
  * two identities.
  */
 
-export interface NotFoundPage {
-  path: string;
-  title: string;
-  html: string;
-}
-
-/** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts. */
-export function notFoundPage(dataset: Dataset, state: WatchState = watchState): NotFoundPage {
+/** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts; it has no description, as it has no link preview. */
+export function notFoundPage(dataset: Dataset, state: WatchState = watchState): Omit<BuiltPage, "description"> {
   const facts = reckonDatasetFacts(dataset, state);
   const title = NOT_FOUND_TITLE;
   const read = facts.readRange.newest;
