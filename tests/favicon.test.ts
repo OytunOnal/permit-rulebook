@@ -24,14 +24,14 @@ const svg = readFileSync(`${publicDir}favicon.svg`, "utf8").split("\r\n").join("
 /** PNG's Paeth predictor: the neighbour nearest to left + up − upper-left,
  * left winning a tie, then up. */
 function paeth(left: number, up: number, upperLeft: number): number {
-  const p = left + up - upperLeft;
-  const toLeft = Math.abs(p - left), toUp = Math.abs(p - up), toUpperLeft = Math.abs(p - upperLeft);
+  const estimate = left + up - upperLeft;
+  const toLeft = Math.abs(estimate - left), toUp = Math.abs(estimate - up), toUpperLeft = Math.abs(estimate - upperLeft);
   if (toLeft <= toUp && toLeft <= toUpperLeft) return left;
   return toUp <= toUpperLeft ? up : upperLeft;
 }
 
 /** The pixels of a PNG, as RGBA rows. Small icons only — no interlacing. */
-function pixels(file: string): { width: number; height: number; rgba: Buffer; colourType: number } {
+function decodePngPixels(file: string): { width: number; height: number; rgba: Buffer; colourType: number } {
   const png = readFileSync(file);
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
@@ -44,22 +44,22 @@ function pixels(file: string): { width: number; height: number; rgba: Buffer; co
     at += length + 12;
   }
   const raw = inflateSync(Buffer.concat(chunks));
-  const bpp = colourType === 6 ? 4 : 3;
-  const stride = width * bpp;
+  const bytesPerPixel = colourType === 6 ? 4 : 3;
+  const stride = width * bytesPerPixel;
   const out = Buffer.alloc(height * stride);
   // PNG filters, per scanline: none, sub, up, average, paeth.
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (stride + 1)]!;
     const line = raw.subarray(y * (stride + 1) + 1, y * (stride + 1) + 1 + stride);
     for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? out[y * stride + x - bpp]! : 0;
-      const b = y > 0 ? out[(y - 1) * stride + x]! : 0;
-      const c = x >= bpp && y > 0 ? out[(y - 1) * stride + x - bpp]! : 0;
+      const left = x >= bytesPerPixel ? out[y * stride + x - bytesPerPixel]! : 0;
+      const up = y > 0 ? out[(y - 1) * stride + x]! : 0;
+      const upperLeft = x >= bytesPerPixel && y > 0 ? out[(y - 1) * stride + x - bytesPerPixel]! : 0;
       let value = line[x]!;
-      if (filter === 1) value += a;
-      else if (filter === 2) value += b;
-      else if (filter === 3) value += (a + b) >> 1;
-      else if (filter === 4) value += paeth(a, b, c);
+      if (filter === 1) value += left;
+      else if (filter === 2) value += up;
+      else if (filter === 3) value += (left + up) >> 1;
+      else if (filter === 4) value += paeth(left, up, upperLeft);
       out[y * stride + x] = value & 255;
     }
   }
@@ -79,7 +79,7 @@ describe("the tab icon is the stamp itself", () => {
 
   for (const size of [16, 32, 64])
     it(`favicon-${size}.png keeps its alpha, and its corners are transparent`, () => {
-      const { width, height, rgba, colourType } = pixels(`${publicDir}favicon-${size}.png`);
+      const { width, height, rgba, colourType } = decodePngPixels(`${publicDir}favicon-${size}.png`);
       expect(width).toBe(size);
       expect(height).toBe(size);
       expect(colourType, "rendered without an alpha channel").toBe(6);
