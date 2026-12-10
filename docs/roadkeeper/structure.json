@@ -13059,6 +13059,11 @@
     "exported": true
    },
    {
+    "name": "routeCheckPath",
+    "kind": "fn",
+    "exported": true
+   },
+   {
     "name": "CountryAddress",
     "kind": "type",
     "exported": true
@@ -13361,5 +13366,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7443782217ba21e7f119f8433c8114087acfe8e1390f8f822f6ad0ee7bc6220a"
+ "digest": "8a6cda786bc77b6bfe95e33eebfb7f884d149e292fa1a7fdf966bb97b8ca34a2"
 }
