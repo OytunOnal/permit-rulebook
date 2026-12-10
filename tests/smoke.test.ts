@@ -1,26 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PageLoad } from "../scripts/smoke/smoke.mjs";
+import { THE_DATA } from "../src/lib/copy/frame.js";
+import { inThrowawayFolder } from "./throwaway-folder.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
  * Does the site actually run in a browser?
  *
- * On 2026-09-07 the interview rendered nothing at all — the client script threw
- * on import, `/` showed an empty declaration panel and no question — and all
- * 111 tests passed, because they run in Node. `measure:taps` reported "0
- * controls under the floor", because it counts elements and a dead page has
- * none. Nothing in this repository looked at the page.
+ * The other tests run in Node, and a count of elements finds nothing wrong on
+ * a page whose script threw, because a dead page has none. Only a browser sees
+ * that the page is dead.
  *
- * This does. It drives real Chrome over `astro dev` and over `dist/`, and it
- * asserts two things per page: that the reader's own landmarks are on the
- * screen, and that the page threw nothing at all. The dev surface is not
- * optional — that failure appeared only there, because Rollup drops an unused
- * module from the production bundle, so the built site looked healthy while the
- * site a developer opens was dead.
+ * This drives real Chrome over `astro dev` and over `dist/`, and it asserts two
+ * things per page: that the reader's own landmarks are on the screen, and that
+ * the page threw nothing at all. The dev surface is walked because Rollup can
+ * drop a module from the production bundle that the dev server still loads, so
+ * the built site can look healthy while the site a developer opens is dead.
  *
  * It is slow (a browser, a dev server) and it needs Chrome, so it is skipped
  * where Chrome is absent — loudly, and never in CI, where a pipeline that
@@ -99,24 +97,24 @@ describe("the site, in a real browser", () => {
 });
 
 /**
- * Asserts that `r`'s page showed what a reader comes for, said positively per
+ * Asserts that `pageLoad`'s page showed what a reader comes for, said positively per
  * page, so a check that stopped checking cannot pass quietly. Four surfaces:
  * the interview, a route page, a country page and the data page (site map,
  * 2026-09-08).
  */
-function expectWhatAReaderComesFor(r: PageLoad): void {
-  if (r.path === "/") {
-    expect(r.value.question.length, `[${r.surface}] no question`).toBeGreaterThan(0);
-    expect(r.value.options, `[${r.surface}] no answers`).toBeGreaterThan(0);
-  } else if (r.path === "/data/") {
-    expect(r.value.heading, `[${r.surface}] no heading`).toContain("The data");
-    expect(r.value.facts, `[${r.surface}] no facts about the dataset`).toBeGreaterThan(4);
-  } else if (r.path === "/germany/") {
-    expect(r.value.cards, `[${r.surface}] no route cards`).toBeGreaterThan(7);
-    expect(r.value.here, `[${r.surface}] the header marks nothing`).toBe("Germany");
+function expectWhatAReaderComesFor(pageLoad: PageLoad): void {
+  if (pageLoad.path === "/") {
+    expect(pageLoad.value.question.length, `[${pageLoad.surface}] no question`).toBeGreaterThan(0);
+    expect(pageLoad.value.options, `[${pageLoad.surface}] no answers`).toBeGreaterThan(0);
+  } else if (pageLoad.path === "/data/") {
+    expect(pageLoad.value.heading, `[${pageLoad.surface}] no heading`).toContain(THE_DATA);
+    expect(pageLoad.value.facts, `[${pageLoad.surface}] no facts about the dataset`).toBeGreaterThan(4);
+  } else if (pageLoad.path === "/germany/") {
+    expect(pageLoad.value.cards, `[${pageLoad.surface}] no route cards`).toBeGreaterThan(7);
+    expect(pageLoad.value.here, `[${pageLoad.surface}] the header marks nothing`).toBe("Germany");
   } else {
-    expect(r.value.rules, `[${r.surface}] no rule cards`).toBeGreaterThan(2);
-    expect(r.value.stamp, `[${r.surface}] no stamp`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(pageLoad.value.rules, `[${pageLoad.surface}] no rule cards`).toBeGreaterThan(2);
+    expect(pageLoad.value.stamp, `[${pageLoad.surface}] no stamp`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   }
 }
 
@@ -141,16 +139,16 @@ const QUIET_SITE: Record<string, string> = {
 
 /** Smoke's results on the `dist` surface over `pages`, served from a folder made for this walk alone and removed after it. */
 async function smokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
-  const folder = mkdtempSync(join(tmpdir(), "permit-rulebook-smoke-"));
-  try {
+  let results: PageLoad[] = [];
+  // inThrowawayFolder gives its body's value back to no one, so the walk's results are kept here.
+  await inThrowawayFolder(async (folder) => {
     for (const [name, html] of Object.entries(pages)) {
       mkdirSync(dirname(join(folder, name)), { recursive: true });
       writeFileSync(join(folder, name), html);
     }
-    return await smoke({ buildDirectory: folder, surfaces: ["dist"] });
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
+    results = await smoke({ buildDirectory: folder, surfaces: ["dist"] });
+  });
+  return results;
 }
 
 const noChrome = whyNoChrome();
@@ -194,13 +192,11 @@ for (let i = 0; i < ${ERRORS_KEPT + pastTheCap}; i++) console.error("logged erro
 
 describe("smoke over a build that is not there", () => {
   it("refuses to walk with the no-build reason, carrying the build directory and no sentence", async () => {
-    const buildDirectory = join(mkdtempSync(join(tmpdir(), "permit-rulebook-smoke-")), "dist");
-    try {
+    await inThrowawayFolder(async (folder) => {
+      const buildDirectory = join(folder, "dist");
       await expect(smoke({ buildDirectory, surfaces: ["dist"] })).rejects.toMatchObject(
         { name: "SmokeRefusal", reason: "no-build", values: { buildDirectory }, message: "no-build" });
-    } finally {
-      rmSync(dirname(buildDirectory), { recursive: true, force: true });
-    }
+    });
   });
 });
 
@@ -239,14 +235,11 @@ async function lookalikeAnswers(): Promise<Map<string, string>> {
 }
 
 /**
- * The harness's own guard, pinned.
- *
- * `startDev` used to reuse whatever was listening, on Astro's word that a dev
- * server was "already running" — a claim that comes from a state file, not from
- * the port. When that server had gone and another process held the port, the
- * smoke test walked the stranger and reported the site broken with 404s
- * (coordinator, 2026-09-07). These run without Chrome, so the guard is checked
- * even where the browser walk is skipped.
+ * The harness's own guard, pinned: it refuses a listener it did not start,
+ * because Astro's word that a dev server is "already running" comes from a
+ * state file, not from the port, and another process may hold the port. These
+ * run without Chrome, so the guard is checked even where the browser walk is
+ * skipped.
  */
 describe("the harness refuses to walk a process it did not start", () => {
   it("rejects a listener that serves none of this project's routes", async () => {
