@@ -1,4 +1,8 @@
 // @level presentation
+/**
+ * Markup escaping: every word the site draws as HTML, the dataset's prose
+ * above all, goes through here on its way into text or an attribute.
+ */
 
 /** Dataset prose reaches the screen as text, never as markup. */
 export function escapeHtml(s: string): string {
