@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
-import { readText } from "./workflow-text.js";
+import { readText } from "./read-text.js";
 
 /**
  * A malformed lock for a refusal's case, made by breaking a good one by a

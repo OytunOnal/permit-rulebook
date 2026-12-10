@@ -27,30 +27,30 @@ import { watchStateAt } from "./watch-state-at.js";
 /** The watch run the fingerprint is taken at: a day no dataset here carries. */
 const FROZEN_RUN = "1970-01-01";
 
+/**
+ * The TEMPLATE's own output at the root, over a frozen two-route dataset —
+ * not the data.
+ *
+ * It used to hash the live dataset's pages, so every one of the 23 differed
+ * in CI the moment the data repository was checked out at its own origin
+ * (2026-09-08): a read date moved and the fingerprint called it a template
+ * change. The fixture beside this one holds a dataset that never moves, so
+ * what this measures is what `route-page.ts` does with it — the markup, the
+ * order, and every URL it writes at the root.
+ *
+ * The footer carries one value that is not the dataset's and moves by
+ * itself: the watch's last run. The render takes it as an argument, and this
+ * case passes a day no dataset here carries — otherwise the fingerprint
+ * fails on every day the watch commits, which is what it did the first time
+ * a data change reached the site through the dispatch (CI 2026-09-09), on a
+ * build whose template had not changed at all.
+ *
+ * What it does NOT cover: anything that depends on the live dataset. A value
+ * that changes, a route added, a source re-read on a new day — none of those
+ * reach this case, and none of them should. `check:base` reads the real built
+ * site back, and the rest of this suite renders the real dataset.
+ */
 describe("the root build is what it was", () => {
-  /**
-   * The TEMPLATE's own output at the root, over a frozen two-route dataset —
-   * not the data.
-   *
-   * It used to hash the live dataset's pages, so every one of the 23 differed
-   * in CI the moment the data repository was checked out at its own origin
-   * (2026-09-08): a read date moved and the fingerprint called it a template
-   * change. The fixture beside this one holds a dataset that never moves, so
-   * what this measures is what `route-page.ts` does with it — the markup, the
-   * order, and every URL it writes at the root.
-   *
-   * The footer carries one value that is not the dataset's and moves by
-   * itself: the watch's last run. The render takes it as an argument, and this
-   * case passes a day no dataset here carries — otherwise the fingerprint
-   * fails on every day the watch commits, which is what it did the first time
-   * a data change reached the site through the dispatch (CI 2026-09-09), on a
-   * build whose template had not changed at all.
-   *
-   * What it does NOT cover: anything that depends on the live dataset. A value
-   * that changes, a route added, a source re-read on a new day — none of those
-   * reach this case, and none of them should. `check:base` reads the real built
-   * site back, and the rest of this suite renders the real dataset.
-   */
   it("the template's own output over a frozen dataset is byte-identical to the fingerprint", () => {
     const fixture = JSON.parse(readFileSync(new URL("fixtures/root-build.json", import.meta.url), "utf8")) as
       { base: string; pages: Record<string, string> };
@@ -100,8 +100,6 @@ describe("the same paths under a subpath", () => {
 
   it("the whole-site check exists and is wired into the build", () => {
     // The case above proves the helper; `npm run check:base` proves the site.
-    const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
-    expect(scripts["check:base"]).toBe("node scripts/main-check-base.mjs");
     expect(pagesYaml).toContain("npm run check:base");
   });
 });

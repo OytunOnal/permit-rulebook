@@ -5,8 +5,9 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDatasetVersion, lockedShaOf, parseLock } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
+import { readText } from "./read-text.js";
 import {
-  checkoutRefOf, jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, readText, stepRunLineOf, stepScriptOf, stepsOf, stepWithId, workflowPaths,
+  checkoutRefOf, jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, stepRunLineOf, stepScriptOf, stepsOf, stepWithId, workflowPaths,
 } from "./workflow-text.js";
 
 /** Whether a step's one-line `run:` runs the lock's run module. */
