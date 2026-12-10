@@ -4,7 +4,7 @@
  * watch's state, the product's words and the social card's layout, reckons the
  * dataset's facts, builds the card's facts from them (and,
  * to render, its HTML in the palette `render-assets.mjs` reads from
- * `tokens.css`), hands them to `render-assets.mjs`, prints the report
+ * `tokens.css`), hands them and the card's size to `render-assets.mjs`, prints the report
  * `cli-render-assets.mjs` makes of what it did, and exits with its code. It
  * reads no file itself.
  */
@@ -16,7 +16,7 @@ import watchState from "permit-rulebook-data/watch/state.json" with { type: "jso
 // build step here.
 import { PRODUCT_NAME, TAGLINE, routesCheckerAsksAbout } from "../src/lib/copy/frame.ts";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.ts";
-import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.ts";
+import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH, socialCardFacts, socialCardHtml } from "../src/lib/social-card.ts";
 import { assetsAskedBy, checkReportOf, renderReportOf } from "./cli-render-assets.mjs";
 import { printReport } from "./print-report.mjs";
 import { checkAssets, readTokensStylesheet, renderAssets } from "./render-assets.mjs";
@@ -25,9 +25,10 @@ const asked = assetsAskedBy(process.argv.slice(2));
 const facts = socialCardFacts(dataset, reckonDatasetFacts(dataset, watchState), {
   product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
 });
+const cardSize = { width: SOCIAL_CARD_WIDTH, height: SOCIAL_CARD_HEIGHT };
 
 const report = asked.isCheck
-  ? checkReportOf(checkAssets(facts), facts)
-  : renderReportOf(renderAssets({ facts, cardHtml: socialCardHtml(facts, readTokensStylesheet()), outDir: asked.outDir }), facts);
+  ? checkReportOf(checkAssets(facts, cardSize), facts)
+  : renderReportOf(renderAssets({ facts, cardHtml: socialCardHtml(facts, readTokensStylesheet()), cardSize, outDir: asked.outDir }), facts);
 printReport(report);
 process.exit(report.exitCode);

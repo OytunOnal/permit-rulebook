@@ -7003,6 +7003,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/render-assets.test.ts",
+   "to": "scripts/render-assets.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/result-copy.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
@@ -10254,6 +10259,11 @@
     "exported": false
    },
    {
+    "name": "cardSize",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "report",
     "kind": "const",
     "exported": false
@@ -10336,11 +10346,6 @@
     "exported": false
    },
    {
-    "name": "CARD",
-    "kind": "const",
-    "exported": false
-   },
-   {
     "name": "ICON_SIZES",
     "kind": "const",
     "exported": false
@@ -10366,7 +10371,7 @@
     "exported": true
    },
    {
-    "name": "isCardSize",
+    "name": "isSameSize",
     "kind": "fn",
     "exported": false
    },
@@ -10386,7 +10391,7 @@
     "exported": false
    },
    {
-    "name": "ico",
+    "name": "encodeIco",
     "kind": "fn",
     "exported": false
    },
@@ -13641,5 +13646,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "e4c43e693ba61d61927494be19caf3a2b3cef9a6830e2f346961c7cf64fe0e30"
+ "digest": "128ff9107b020c8f2caa93bba39066d1ffbed23b1e7e435873de7bcacac886c4"
 }
