@@ -5,9 +5,9 @@ import { findOnPath } from "../../find-on-path.mjs";
 /**
  * Where Chrome is, asked once.
  *
- * Two scripts needed it and each carried its own list of six paths (Standards
- * review, 2026-09-07). A browser found in one and missed in the other is the
- * kind of difference nobody notices until CI behaves unlike a laptop.
+ * One list, so every caller finds the same Chrome. A browser found by one
+ * caller and missed by another is the kind of difference nobody notices until
+ * CI behaves unlike a laptop.
  */
 const CANDIDATES = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
