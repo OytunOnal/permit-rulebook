@@ -40,7 +40,7 @@ describe("two answers that cannot both be true, from the verdict", () => {
   it("says so when two answers cannot both be true, before any verdict", () => {
     // The dataset's own line for this pair: no qualification, and a degree
     // from a designated institution.
-    const designated = ds.contradictions.find((c) => c.id === "designated-graduate-without-a-qualification")!;
+    const designated = ds.contradictions!.find((c) => c.id === "designated-graduate-without-a-qualification")!;
     expect(clashesOn(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
     // It says it beside the verdicts, which are still shown: this reports on
     // the answers, it does not withhold the result.
