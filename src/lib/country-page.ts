@@ -7,7 +7,7 @@ import {
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml } from "./frame/framed-page.js";
+import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
 import {
   countryFactsOf, reckonDatasetFacts, routeFactsOf, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
@@ -54,13 +54,6 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
  * stamps the day the dataset itself was last read, because nothing on it is
  * quoted (human amendment to decision 12, 2026-09-08).
  */
-
-export interface CountryPage {
-  path: string;
-  title: string;
-  description: string;
-  html: string;
-}
 
 /**
  * What a link preview says about a country page: the routes it lists, by name,
@@ -198,7 +191,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
  * the dataset's facts, which the footer prints too: the live state, which is
  * what the build does, or a copy that carries another run.
  */
-export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState = watchState): CountryPage {
+export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState = watchState): BuiltPage {
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = countryFactsOf(facts, country);
@@ -215,6 +208,6 @@ export function countryPage(dataset: Dataset, address: CountryAddress, state: Wa
 }
 
 /** Every country page this dataset produces. */
-export function countryPages(dataset: Dataset, state: WatchState = watchState): CountryPage[] {
+export function countryPages(dataset: Dataset, state: WatchState = watchState): BuiltPage[] {
   return countryAddresses(dataset).map((address) => countryPage(dataset, address, state));
 }

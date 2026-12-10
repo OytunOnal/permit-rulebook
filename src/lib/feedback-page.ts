@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml } from "./frame/framed-page.js";
+import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
@@ -30,13 +30,6 @@ import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
  * first. It is not a form and not a backend: no request leaves this page, and
  * nothing on it is remembered.
  */
-
-export interface FeedbackPage {
-  path: string;
-  title: string;
-  description: string;
-  html: string;
-}
 
 /**
  * The link one door opens — the whole of what a mail carries before the reader
@@ -104,7 +97,7 @@ const out = (href: string, label: string): string =>
  * `state`. Nothing else about a reader's answers or the routes reaches
  * this render, which is what keeps the mail links constants.
  */
-export function feedbackPage(dataset: Dataset, state: WatchState = watchState): FeedbackPage {
+export function feedbackPage(dataset: Dataset, state: WatchState = watchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;

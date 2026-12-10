@@ -45,6 +45,14 @@ export interface PageInFrame {
   scripts?: string[];
 }
 
+/** A page built as a string, as the build writes it: where it is served, what it is called and says, and its document. */
+export interface BuiltPage {
+  path: string;
+  title: string;
+  description: string;
+  html: string;
+}
+
 /** The document's head: the frame's lines with the page's own placed among them. */
 function headOf(page: PageInFrame): string {
   return [

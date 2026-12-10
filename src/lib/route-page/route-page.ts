@@ -9,7 +9,7 @@ import {
 import { type Glossary, glossSection, glossed } from "../gloss.js";
 // One set of elements for the identity the shared CSS places (2026-09-08).
 import { rulesRead } from "../identity.js";
-import { framedPageHtml } from "../frame/framed-page.js";
+import { framedPageHtml, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
   FEEDBACK_PATH, REPO_DATA, absolute, url, watchState,
@@ -78,13 +78,9 @@ function neighbours(country: Country, route: Route, seen: Glossary): string {
 // The document
 // ---------------------------------------------------------------------------
 
-export interface RoutePage {
-  path: string;
+export interface RoutePage extends BuiltPage {
   jsonPath: string;
-  title: string;
-  description: string;
   readDate: string;
-  html: string;
   /** The route as the dataset holds it, plus where it came from. The data door
    * hands over the record, not a re-typing of it. */
   json: Record<string, unknown>;
