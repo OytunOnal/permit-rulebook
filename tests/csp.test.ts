@@ -130,12 +130,13 @@ function expectExactlyTheScriptsEachPageNeeds(pages: ReaderPage[]): void {
   }
 }
 
-/** Checks every script a page loads from elsewhere is the counter. */
+/** Checks every page loads the counter, and every script it loads from elsewhere is the counter. */
 function expectEveryOffSiteScriptIsTheCounter(pages: ReaderPage[]): void {
-  for (const page of pages)
-    for (const src of [...page.html.matchAll(/<script[^>]*\ssrc="([^"]*)"/g)].map((m) => m[1]!))
-      if (src.startsWith("http"))
-        expect(src, `${page.where}: ${src}`).toBe(TRAFFIC_COUNTER_SCRIPT);
+  for (const page of pages) {
+    const offSite = [...page.html.matchAll(/<script[^>]*\ssrc="([^"]*)"/g)].map((m) => m[1]!).filter((src) => src.startsWith("http"));
+    expect(offSite, `precondition: the scan finds the counter on ${page.where}`).toContain(TRAFFIC_COUNTER_SCRIPT);
+    for (const src of offSite) expect(src, `${page.where}: ${src}`).toBe(TRAFFIC_COUNTER_SCRIPT);
+  }
 }
 
 if (noBuild) warnBuildNotTested("the built pages' content policy", noBuild);
