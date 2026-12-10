@@ -142,15 +142,15 @@ export class InterviewTab {
   }
 
   browserBack(): Where {
-    return this.moved(() => this.tab.back());
+    return this.moveAndReadWhere(() => this.tab.back());
   }
 
   browserForward(): Where {
-    return this.moved(() => this.tab.forward());
+    return this.moveAndReadWhere(() => this.tab.forward());
   }
 
   /** A move that loads another document runs the page afresh on `/` and leaves it anywhere else. */
-  private moved(move: () => void): Where {
+  private moveAndReadWhere(move: () => void): Where {
     const group = this.tab.group;
     move();
     if (this.tab.group !== group) this.page = this.tab.path === "/" ? new Page(this.store, this.tab) : null;
