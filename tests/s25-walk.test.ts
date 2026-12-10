@@ -21,7 +21,7 @@ import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experi
  * much in the last seven. This file holds the walks: the interview walked
  * from a seeded record to the verdict, read from the verdict and in the
  * browser, and a record written before this slice restored in the browser;
- * `s25-dataset.test.ts` holds the cases read from the dataset and the drawn
+ * `experience-questions.test.ts` holds the cases read from the dataset and the drawn
  * HTML.
  */
 

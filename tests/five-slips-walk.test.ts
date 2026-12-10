@@ -18,7 +18,7 @@ const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**
- * s27 — five small slips (v1.1 gate critique, P8): the walks. `s27.test.ts`
+ * Five small slips (v1.1 gate critique, P8): the walks. `s27.test.ts`
  * holds the decisions read from the copy, the markup and the verdict.
  *
  * The browser: the four slips a stylesheet decides are measured on the built
@@ -26,7 +26,7 @@ const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").
  */
 
 const skipped = skipReason();
-if (skipped) warnNotWalked("THE S27 SLIPS", skipped);
+if (skipped) warnNotWalked("THE FIVE SLIPS", skipped);
 
 // The phone and the desktop the critique named: every slip a stylesheet decides is measured at both.
 const SCREENS = [["390x844", PHONE], ["1280x900", DESK]] as const;
@@ -141,7 +141,7 @@ const PENS = `(${readPens})()`;
 
 interface Pen {
   field: string; text: string; lines: number; penTop: number; penLeft: number;
-  lastTop: number; lastBottom: number; lastLeft: number; width: number;
+  lastTop: number; lastLeft: number; width: number;
 }
 
 /** In the page: the masthead's H1, the element after it, and the type of that element and of the H1's em, as JSON. */
@@ -189,7 +189,8 @@ function readDoor(): string {
 /** The route the critique quoted: a name that ends in a bracket. */
 const EXPERIENCED = (() => {
   const germany = ds.countries.find((c) => c.code === "DE")!;
-  return routePath(germany, germany.routes.find((r) => r.id === "de-experienced-worker")!);
+  const route = germany.routes.find((r) => r.id === "de-experienced-worker")!;
+  return { path: routePath(germany, route), name: nameOf(route) };
 })();
 
 interface Header {
@@ -198,7 +199,7 @@ interface Header {
   em: { font: string; color: string; display: string } | null;
 }
 
-describe.skipIf(skipped !== null)("s27 — in the browser", () => {
+describe.skipIf(skipped !== null)("the five slips in the browser", () => {
   for (const [name, screen] of SCREENS) {
     it(`${name}: the menu button reads Menu, then Close, then Menu again after Escape and after a tap outside`,
       () => expectMenuButtonSaysWhatItDoes(screen), 180_000);
@@ -310,7 +311,7 @@ async function expectNotFoundSaysItOnce(screen: Screen): Promise<void> {
 /** Checks a route page's H1 is the name, and the tagline is the next element, in the type the em had. */
 async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
   const seen = await withSite(async ({ page, url: addressOf }) => {
-    await page.goto(addressOf(EXPERIENCED));
+    await page.goto(addressOf(EXPERIENCED.path));
     const route = JSON.parse(await page.evaluate(HEADER)) as Header;
     // The country page keeps the em: the type the tagline must match.
     await page.goto(addressOf("/germany/"));
@@ -319,7 +320,7 @@ async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
   }, screen) as { route: Header; country: Header };
   // The name alone — and since s32's amendment 6 without the sign's
   // explainer after the citation.
-  expect(seen.route.h1).toBe("Experienced worker (§ 19c / § 6 BeschV)");
+  expect(seen.route.h1).toBe(EXPERIENCED.name);
   expect(seen.route.nextTag).toBe("P");
   expect(seen.route.nextClass).toBe("tagline");
   expect(seen.route.nextText).toBe(ROUTE_TAGLINE);

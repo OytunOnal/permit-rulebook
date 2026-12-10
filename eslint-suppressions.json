@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "scripts/carry-assets/carry.mjs": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
   "scripts/carry-assets/generation/asset-names.mjs": {
     "roadkeeper/constant-reason": {
       "count": 2
