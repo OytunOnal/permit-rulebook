@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { builtPages as builtReaderPages } from "./reader-pages.js";
 
@@ -24,6 +25,25 @@ export function builtSheetsOf(page: string): string {
   const html = read(page);
   const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!);
   const linked = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
-    .map((m) => read(`dist/${m[1]!.replace(/^.*\/_astro\//, "_astro/")}`));
+    .map((m) => linkedSheet(m[1]!));
   return [...inline, ...linked].join("\n");
+}
+
+/** The sheet a page links at `href`, read from `dist/`, its line ends read as
+ * LF. Throws unless its real path, every link followed, stays inside `dist/`'s
+ * and names a plain file: the path is built from page text. */
+function linkedSheet(href: string): string {
+  const dist = realpathSync(root("dist"));
+  const named = resolve(dist, `./${decodeURIComponent(href.replace(/^.*\/_astro\//, "_astro/"))}`);
+  let real: string;
+  try {
+    real = realpathSync(named);
+  } catch {
+    throw new Error(`a built page links a sheet at ${href}, which names no file under dist/`);
+  }
+  const fromDist = relative(dist, real);
+  const leavesDist = fromDist === "" || fromDist === ".." || fromDist.startsWith(`..${sep}`) || isAbsolute(fromDist);
+  if (leavesDist) throw new Error(`a built page links a sheet at ${href}, which leaves dist/`);
+  if (!statSync(real).isFile()) throw new Error(`a built page links a sheet at ${href}, which is no plain file`);
+  return readFileSync(real, "utf8").split("\r\n").join("\n");
 }
