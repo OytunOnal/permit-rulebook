@@ -253,11 +253,6 @@
       "count": 1
     }
   },
-  "tests/dataset-ld.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/deploy-finding.test.ts": {
     "roadkeeper/constant-reason": {
       "count": 2
