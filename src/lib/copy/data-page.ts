@@ -46,7 +46,7 @@ export const TRANSLATION_POLICY =
  * has it rather than asking the state again.
  */
 export const NEWEST_VALUE_CHANGED = "Newest value changed";
-export const LAST_CHECKED = "Last checked";
+export const LAST_CHECKED = "Last checked"; // the day every source was last checked, the second of the two dates
 
 /**
  * The `/data/` counts row for our own sentences, after the number: what the
@@ -101,7 +101,7 @@ export const dataLedeOpen = (scored: number, quotedOnly: number, countries: numb
     scoredAs: SCORED_AGAINST_YOUR_ANSWERS, more: true, within: "across",
   })}, every threshold and condition `
   + "carrying the authority's own sentence, the page it came from and the day we read it.";
-export const DATA_LEDE_CLOSE_TAIL = "tell us";
+export const DATA_LEDE_CLOSE_TAIL = "tell us"; // the lede's last two words, the door's link text
 export const dataLedeClose = (door: string): string => `Take it, check it, and if something is wrong, ${door}.`;
 
 /**
