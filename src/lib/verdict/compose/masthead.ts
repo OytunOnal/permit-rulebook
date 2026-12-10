@@ -5,7 +5,7 @@ import {
 } from "../../copy/verdict.js";
 import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
-import type { UnscoredVerdict } from "./unscored.js";
+import type { WrittenState } from "./written-state.js";
 import type { Explore } from "../reckon/reckon-verdict.js";
 
 /** What the masthead says of a comparison: the verdict in words, the words
@@ -16,7 +16,7 @@ export interface Headline {
   emphasis?: string;
   nearest?: string;
   explore?: Explore;
-  unscored?: UnscoredVerdict;
+  writtenState?: WrittenState;
 }
 
 /** The only two ways the nothing-open screen can offer a way forward, written
@@ -39,8 +39,8 @@ const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `$
 
 /** The s19 written state's subline: the whole sentence as text, and the door
  * a link only in the HTML form, so what is announced is what is read. */
-function unscoredMasthead(headline: Headline, unscored: UnscoredVerdict): VerdictMasthead {
-  const { subline, door } = unscored;
+function writtenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
+  const { subline, door } = writtenState;
   const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : escapeHtml(subline);
   return { headline: headlineHtml(headline), subline, sublineHtml, announced: announcedOf(headline) };
 }
@@ -49,7 +49,7 @@ function unscoredMasthead(headline: Headline, unscored: UnscoredVerdict): Verdic
  * compared — the reader's answers, the routes checked — then the step it names
  * or its way forward. */
 export function comparedMastheadOf(headline: Headline, answered: number, routes: number): VerdictMasthead {
-  if (headline.unscored) return unscoredMasthead(headline, headline.unscored);
+  if (headline.writtenState) return writtenStateMasthead(headline, headline.writtenState);
   const subline = [
     answersCheckedLine(answered, routes), EVERY_VALUE_BELOW_QUOTED,
     ...(headline.nearest ? [nearestLine(headline.nearest)] : []),

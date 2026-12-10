@@ -2,7 +2,7 @@
 import {
   DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { SITUATION_COUNTRY_FIELD, notScoredFor } from "../../../../situations.js";
+import { SITUATION_COUNTRY_FIELD, writtenStateMarkFor } from "../../../../situations.js";
 import { EVERY_COUNTRY_ANSWER, type Compared } from "../../lib/in-view.js";
 import { measuredCriterionOf } from "../../lib/money-shortfall.js";
 import { nearestStep, stepKeyOf } from "../../lib/steps.js";
@@ -24,7 +24,7 @@ function writtenStateKeyOf(dataset: Dataset, answers: Profile): WrittenStateKey 
   // destination itself everywhere else.
   const named = namedCountryOf(answers);
   const key = named ?? destination;
-  const mark = notScoredFor(dataset, key, situation);
+  const mark = writtenStateMarkFor(dataset, key, situation);
   return mark ? { key, named, mark, situation } : null;
 }
 

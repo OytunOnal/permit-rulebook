@@ -9,7 +9,7 @@ import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
 import { printedShortfallOf } from "./printed-shortfall.js";
-import { unscoredVerdict } from "./unscored.js";
+import { writtenStateOf } from "./written-state.js";
 
 /**
  * How near the nearest route within reach is, or nothing: "up to" its gap on
@@ -37,8 +37,8 @@ function withNearNote(headline: string, note: string): Headline {
 
 /** The written state's words, for the key the layout's headline carries. */
 function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
-  const unscored = unscoredVerdict(screen.ds, writtenStateKey);
-  return { headline: unscored.headline, unscored };
+  const writtenState = writtenStateOf(screen.ds, writtenStateKey);
+  return { headline: writtenState.headline, writtenState };
 }
 
 /**

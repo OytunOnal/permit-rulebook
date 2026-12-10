@@ -58,17 +58,17 @@ export const resultFeedbackLine = (word: string): string => `${RESULT_FEEDBACK_A
  * France's do, so there the sentence names the country (s26). Same steps,
  * same words after the subject.
  */
-const unscoredClaim = (country: string, situation: string): string =>
+const writtenStateClaim = (country: string, situation: string): string =>
   `No route we check in ${country} takes ${situation}`;
-export const unscoredHeadline = (country: string, situation: string): string => `${unscoredClaim(country, situation)}.`;
+export const writtenStateHeadline = (country: string, situation: string): string => `${writtenStateClaim(country, situation)}.`;
 export const READ_ITS_RULES = "read its rules";
 /** `countryOpening` is the country's possessive where it opens a sentence,
  * the data package's ("The Netherlands'"). */
-export const unscoredRouteLine = (countryOpening: string, situation: string, routeName: string): string =>
+export const writtenStateRouteLine = (countryOpening: string, situation: string, routeName: string): string =>
   `${countryOpening} route for ${situation} — ${routeName} — is quoted here but not checked: ${READ_ITS_RULES}.`;
 const routesBelowNeed = (steps: string): string => `routes below need ${steps}.`;
-export const unscoredRestLine = (steps: string): string => `The ${routesBelowNeed(steps)}`;
-export const unscoredNamedRestLine = (countryOpening: string, steps: string): string =>
+export const writtenStateRestLine = (steps: string): string => `The ${routesBelowNeed(steps)}`;
+export const writtenStateNamedRestLine = (countryOpening: string, steps: string): string =>
   `${countryOpening} ${routesBelowNeed(steps)}`;
 
 /**
@@ -84,10 +84,10 @@ export const unscoredNamedRestLine = (countryOpening: string, steps: string): st
  * reader who skips the masthead, and for the result where something is open
  * elsewhere and the headline is that.
  */
-export const unscoredTallyLine = (country: string, situation: string, routeName?: string): string =>
+export const writtenStateTallyLine = (country: string, situation: string, routeName?: string): string =>
   routeName
-    ? `${unscoredClaim(country, situation)} — ${routeName} ${IS_QUOTED_NOT_CHECKED}.`
-    : unscoredHeadline(country, situation);
+    ? `${writtenStateClaim(country, situation)} — ${routeName} ${IS_QUOTED_NOT_CHECKED}.`
+    : writtenStateHeadline(country, situation);
 
 /**
  * The two headings a card's preconditions sit under (s19, F8).

@@ -11,13 +11,13 @@ import { FEEDBACK } from "../../copy/frame.js";
 import { countryOf } from "../../countries.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { FEEDBACK_PATH, url } from "../../site.js";
-import type { NotScoredMark } from "../../situations.js";
+import type { WrittenStateMark } from "../../situations.js";
 import { phraseOfAnswer, phraseOfAnswerRef } from "./answer-phrase.js";
 import type { VerdictScreen } from "./card/cards.js";
 import { drawnRoutesHtml, drawnStepCard, type DrawnCards } from "./drawn-cards.js";
 import { notYetItemsHtml } from "./not-yet.js";
 import { stepsAnchorOf } from "./steps-line.js";
-import { unscoredTally } from "./unscored.js";
+import { writtenStateTally } from "./written-state.js";
 import type {
   ArrangedLine, ComparedLayout, CountrySection, JobOfferLine, Strip, Tally, VerdictGroup, VerdictLayout,
 } from "../reckon/reckon-verdict.js";
@@ -125,17 +125,17 @@ function stripHtml(strip: Strip): string {
 
 /** The s19 sentence that stands in a country's not-yet count, worded from the
  * mark its tally carries (s21). */
-function situationNotTakenHtml(screen: VerdictScreen, mark: NotScoredMark): string {
+function writtenStateTallyHtml(screen: VerdictScreen, mark: WrittenStateMark): string {
   const situation = screen.answers[SITUATION_FIELD];
   if (situation === undefined) throw new Error(`the layout marks ${mark.country} for a situation the answers do not declare`);
-  return unscoredTally(screen.ds, mark, situation).html;
+  return writtenStateTally(screen.ds, mark, situation).html;
 }
 
 /** A country's not-yet count, or the s19 sentence that stands in its place
  * (s21). */
 function notYetPart(screen: VerdictScreen, section: CountrySection): string {
   const { tally } = section;
-  if (tally.mark) return situationNotTakenHtml(screen, tally.mark);
+  if (tally.mark) return writtenStateTallyHtml(screen, tally.mark);
   if (!tally.notYet) return "";
   return escapeHtml(tally.openUnknowns ? notYetWithUnknowns(tally.notYet, tally.openUnknowns) : notYetCount(tally.notYet));
 }
