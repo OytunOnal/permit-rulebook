@@ -12,7 +12,8 @@ import { printedShortfallOf } from "./printed-shortfall.js";
 import { writtenStateOf } from "./written-state.js";
 
 /**
- * How near the nearest route within reach is, or nothing: "up to" its gap on
+ * How near the nearest route within reach is, or nothing where there is none
+ * (a nearest the results do not hold throws): "up to" its gap on
  * a bounded band, as the card says it; on a band open at the bottom, the line
  * it asks, never that line as the reader's shortfall; or its points. The
  * shortfall is the route's standing's, as the card's. On the four-country
@@ -20,8 +21,9 @@ import { writtenStateOf } from "./written-state.js";
  * none (ruling 2 on #362).
  */
 function nearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: string | null): string {
+  if (nearest === null) return "";
   const named = compared.inView.results.find((r) => r.route.id === nearest);
-  if (!named) return "";
+  if (!named) throw new Error(`the results hold no nearest route ${nearest}`);
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
   if (money) return shortfallHeadline(printedShortfallOf(screen.dataset, money), country);
