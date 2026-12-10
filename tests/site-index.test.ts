@@ -41,7 +41,11 @@ const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Every href a page ships, in the order it ships them. */
 const hrefsOf = (html: string): string[] =>
-  [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!);
+
+/** Every location a sitemap lists, in its order. */
+const locsOf = (xml: string): string[] =>
+  [...xml.matchAll(/<loc>([^<]*)<[/]loc>/g)].map((m) => m[1]!);
 
 /** The rendered text, with the markup and the stylesheet taken away. */
 const textOf = (html: string): string =>
@@ -110,7 +114,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  */
 function expectSitemapNamesEveryBuiltPage(): void {
   const xml = sitemapXml(ds);
-  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const locs = locsOf(xml);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
 }
@@ -177,7 +181,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
   const elsewhere = new Set([url("/"), url(DATA_PATH), url(FEEDBACK_PATH)]);
-  for (const href of [...footer.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!)) {
+  for (const href of hrefsOf(footer)) {
     const isOtherOneSegmentPath = /^[/][a-z-]+[/]$/.test(href) && !elsewhere.has(href) && !href.includes("?");
     if (isOtherOneSegmentPath)
       expect(countryPaths.has(href), `the footer links ${href}, which is no country page`).toBe(true);
@@ -350,7 +354,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = [...sitemapXml(ds).matchAll(/<loc>([^<]*)<[/]loc>/g)].map((m) => m[1]!);
+      const locs = locsOf(sitemapXml(ds));
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;
