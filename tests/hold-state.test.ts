@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
@@ -7,7 +6,7 @@ import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason, tapPencil } from "./browser-walk.js";
+import { dist, withSite, skipReason, tapPencil } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -34,7 +33,6 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * scrollbars drawn where the gutter is.
  */
 const ds = rawDataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 const { PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 

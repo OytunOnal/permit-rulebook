@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fileURLToPath } from "node:url";
-import { skipReason } from "./browser-walk.js";
+import { dist, skipReason } from "./browser-walk.js";
 import { expectNothingLeft } from "./wire.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type SentRequest,
 } from "../scripts/browser/browser.mjs";
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /**
  * The one-pager's first non-negotiable: the answers never leave the device.

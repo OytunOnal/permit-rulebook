@@ -1,15 +1,14 @@
-import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 import { DESK, walkSite, type BrowserPage, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { dist } from "./browser-walk.js";
 
 /**
  * What `InterviewPage`'s suites share: the built site walked with an
  * interview on its page, and the first question a cold interview asks.
  */
 export const ds = rawDataset as unknown as Dataset;
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** The question a cold interview asks first. */
 export const firstQuestion = remainingQuestions(ds, {})[0]!;

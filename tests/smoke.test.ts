@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { PageLoad } from "../scripts/smoke/smoke.mjs";
 import { THE_DATA } from "../src/lib/copy/frame.js";
 import { inThrowawayFolder } from "./throwaway-folder.js";
@@ -27,9 +26,8 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 const { serve, ERRORS_KEPT } = await import("../scripts/browser/browser.mjs");
 const { smoke, CHECKS, DEFAULT_SURFACES, whyNotOurDevServer } = await import("../scripts/smoke/smoke.mjs");
-const { skipReason, whyNoChrome } = await import("./browser-walk.js");
+const { dist, skipReason, whyNoChrome } = await import("./browser-walk.js");
 
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
 /** Why the built site cannot be served here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the harness's refusal of the built site served statically", noBuild);
