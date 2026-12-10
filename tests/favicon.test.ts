@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { inflateSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readText } from "./read-text.js";
 
 /**
  * The tab icon is the stamp, not a cream tile with a stamp on it: the canvas
@@ -15,7 +16,7 @@ import { fileURLToPath } from "node:url";
  */
 
 const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
-const svg = readFileSync(`${publicDir}favicon.svg`, "utf8").split("\r\n").join("\n");
+const svg = readText(`${publicDir}favicon.svg`);
 
 /** PNG's Paeth predictor: the neighbour nearest to left + up − upper-left,
  * left winning a tie, then up. */

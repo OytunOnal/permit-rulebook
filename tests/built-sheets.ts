@@ -1,7 +1,8 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { builtPages as builtReaderPages } from "./reader-pages.js";
+import { readText } from "./read-text.js";
 
 /**
  * The built site read as text: every page under `dist/`, and the stylesheets
@@ -13,7 +14,7 @@ import { builtPages as builtReaderPages } from "./reader-pages.js";
 export const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 
 /** A file under the repository's root, its line ends read as LF. */
-export const read = (p: string) => readFileSync(root(p), "utf8").split("\r\n").join("\n");
+export const read = (p: string) => readText(root(p));
 
 /** Every built page under `dist/`, by its path from the root. Throws where there is no build. */
 export function builtPages(): string[] {
@@ -49,5 +50,5 @@ function linkedSheet(href: string): string {
   const leavesDist = fromDist === "" || fromDist === ".." || fromDist.startsWith(`..${sep}`) || isAbsolute(fromDist);
   if (leavesDist) throw new Error(`a built page links a sheet at ${href}, which leaves dist/`);
   if (!statSync(real).isFile()) throw new Error(`a built page links a sheet at ${href}, which is no plain file`);
-  return readFileSync(real, "utf8").split("\r\n").join("\n");
+  return readText(real);
 }

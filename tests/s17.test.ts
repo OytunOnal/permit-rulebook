@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
@@ -10,6 +9,7 @@ import { interviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages } from "./reader-pages.js";
 import { readerSees } from "./text-of.js";
+import { readText } from "./read-text.js";
 
 /**
  * s17 — the comparison has no subject called "Code".
@@ -30,7 +30,6 @@ import { readerSees } from "./text-of.js";
  */
 
 const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
-const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /** The subject this slice removes, in either tense. */
 const CODE_AS_SUBJECT = /\bCode compar/;
@@ -45,7 +44,7 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
       cwd: root, encoding: "utf8",
     }).split("\n").map((l) => l.trim()).filter(Boolean);
     expect(files.length, "src/ has no files").toBeGreaterThan(5);
-    const carrying = files.filter((f) => CODE_AS_SUBJECT.test(read(join(root, f))));
+    const carrying = files.filter((f) => CODE_AS_SUBJECT.test(readText(join(root, f))));
     expect(carrying).toEqual([]);
   });
 

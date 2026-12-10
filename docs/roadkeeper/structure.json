@@ -4363,6 +4363,11 @@
   },
   {
    "from": "tests/built-sheets.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/built-sheets.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -5405,6 +5410,11 @@
    "from": "tests/fake-tab.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "tests/favicon.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
@@ -6463,6 +6473,11 @@
   },
   {
    "from": "tests/name-sweep.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/name-sweep.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -6573,6 +6588,11 @@
   },
   {
    "from": "tests/not-found.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/not-found.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -6639,6 +6659,11 @@
   {
    "from": "tests/orientation.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/orientation.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -7382,6 +7407,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/route-page-frame.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-page-provenance.test.ts",
    "to": "src/lib/copy/quotes.ts",
    "kind": "dependency"
@@ -7659,6 +7689,11 @@
   {
    "from": "tests/s17.test.ts",
    "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s17.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -13868,5 +13903,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ed2565920d4200092d8b9e244255fba79d5b4d57cb1f4e6c1c8f72523b6dd11d"
+ "digest": "37cd15b123ea404d714b3f5d44cb0da34bd3fef30250b38ce5b11124a887b644"
 }
