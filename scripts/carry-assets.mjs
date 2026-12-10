@@ -16,11 +16,11 @@
  *
  * From `CARRY_ORIGIN`, which the deploy sets from the reviewed address line in
  * `pages.yml`, and from nowhere else. It is an environment value and never a
- * flag, because `flag()` below reads any `--name value`: a value that became a
- * flag could be `--dry-run` or `--dist=<somewhere else>`, which ships an
- * artifact with no `asset-digests.txt` in it and leaves every later deploy
- * nothing to check a carried byte against — this step off, every deploy
- * green. A value cannot become a flag. `--dist` and `--dry-run` are the
+ * flag, because the command line is read for whatever options are on it: a
+ * value that became one could be `--dry-run` or `--dist <somewhere else>`,
+ * which ships an artifact with no `asset-digests.txt` in it and leaves every
+ * later deploy nothing to check a carried byte against — this step off, every
+ * deploy green. A value cannot become a flag. `--dist` and `--dry-run` are the
  * surface a test and a person at a terminal drive this by, and the deploy
  * passes no argv at all, which `tests/carry-assets/carry-step.test.ts` pins
  * along with the rest of the step's block.
@@ -38,21 +38,22 @@ import { fileURLToPath } from "node:url";
 import { openBuildDirectoryOnDisk } from "./build-directory-on-disk.mjs";
 import { ORIGIN_VAR, carryAssets } from "./carry-assets/carry.mjs";
 import { carryLogLinesOf, giveUpLineOf } from "./cli-carry-assets.mjs";
+import { OptionMissing, findOptionValue } from "./find-option-value.mjs";
 import { fetchLiveAnswerOverHttp } from "./live-site-over-http.mjs";
 import { sha256HexOf } from "./sha256-digest.mjs";
 
 /**
- * `--name value` or `--name=value`; a flag that is not there keeps its default.
- *
- * This reads whatever is on the command line as a flag, which is exactly why
- * the live site's address is not on the command line: see the header, "Where
- * the address comes from".
+ * The build directory `--dist` names, `./dist` without one, and a blank path
+ * for a `--dist` given nothing: the flow refuses a blank one with a line of
+ * its own, rather than this guessing at a build nobody named.
  */
-function flag(argv, name) {
-  const i = argv.indexOf(`--${name}`);
-  if (i >= 0 && argv[i + 1] !== undefined && !argv[i + 1].startsWith("--")) return argv[i + 1];
-  const inline = argv.find((a) => a.startsWith(`--${name}=`));
-  return inline ? inline.slice(name.length + 3) : undefined;
+function findBuildPath(argv) {
+  try {
+    return findOptionValue(argv, "--dist") ?? join(root, "dist");
+  } catch (error) {
+    if (error instanceof OptionMissing) return "";
+    throw error;
+  }
 }
 
 // The floor under everything below: whatever gets this far is a printed line,
@@ -64,7 +65,7 @@ process.on("unhandledRejection", giveUp);
 const root = fileURLToPath(new URL("..", import.meta.url));
 const argv = process.argv.slice(2);
 const dryRun = argv.includes("--dry-run");
-const dist = flag(argv, "dist") ?? join(root, "dist");
+const dist = findBuildPath(argv);
 // A value in the environment and never a flag: the header's "Where the
 // address comes from". `?? ""` rather than a fallback address, because an
 // origin this was not given is refused by the flow. No flag moves the run's

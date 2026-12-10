@@ -839,6 +839,11 @@
   },
   {
    "from": "scripts/carry-assets.mjs",
+   "to": "scripts/find-option-value.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/carry-assets.mjs",
    "to": "scripts/live-site-over-http.mjs",
    "kind": "dependency"
   },
@@ -9819,7 +9824,7 @@
   ],
   "scripts/carry-assets.mjs": [
    {
-    "name": "flag",
+    "name": "findBuildPath",
     "kind": "fn",
     "exported": false
    },
@@ -13611,5 +13616,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "cc103f11b17553e9d7d7c5ded6788c06a23f7fb5fe1079d89d21a0ca9a97cf53"
+ "digest": "be7c52fb941fe67261a9805561ede86c81ffd9ed0f85958ccc250a99a144273e"
 }
