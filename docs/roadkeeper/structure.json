@@ -5209,6 +5209,16 @@
   },
   {
    "from": "tests/identity-written-once.test.ts",
+   "to": "src/lib/frame/head/icon-links.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-written-once.test.ts",
    "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
@@ -13052,5 +13062,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "9a904742cdb2d7d0c695b05e0d6869b831beb61798b41729054a697f256f22d5"
+ "digest": "2564108b296cd73ce039f5aed0a5b364931805e3432686e51f1fba5cd54fb3a2"
 }

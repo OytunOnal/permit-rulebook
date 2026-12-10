@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
+import { iconLinks } from "../src/lib/frame/head/icon-links.js";
+import { seal, stamps } from "../src/lib/identity.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
@@ -84,18 +86,18 @@ describe(ONE_DEFINITION, () => {
 
 describe(ONE_DEFINITION, () => {
   it("the results page links the same file", () => {
-    const page = read("src/pages/index.astro");
-    expect(page).toContain('import "../../identity.css";');
+    // Built, the page carries identity.css's placing rule, which no other stylesheet writes.
+    const builtCss = builtStylesheetsOfTheInterview();
+    expect(identity, "precondition: identity.css places the pair").toContain(".masthead-with-stamps .stamps {");
+    expect(builtCss).toContain(".masthead-with-stamps .stamps{");
     // What it renders, read off what it renders — the markup comes from
-    // `identity.ts` now, so the page's own source says nothing about it
-    // (Standards review, 2026-09-08).
+    // `identity.ts` (Standards review, 2026-09-08).
     const built = read("dist/index.html");
     expect(built).toContain('class="stamps"');
     expect(built).toContain('class="mark"');
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    const builtCss = builtStylesheetsOfTheInterview();
     expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
@@ -114,8 +116,8 @@ describe(ONE_DEFINITION, () => {
     expect(identity).toContain("margin: 0 auto");
     expect(identity).toContain("margin: 0 0 0 auto");
     // And both mastheads use it, rather than each stating its own.
-    expect(interviewPage(ds, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
-    expect(read("src/lib/route-page/route-page.ts")).toContain('<header class="masthead masthead-with-stamps">');
+    expect(read("dist/index.html")).toContain('<header class="masthead-with-stamps">');
+    expect(read("dist/germany/eu-blue-card-general/index.html")).toContain('<header class="masthead masthead-with-stamps">');
     expect(builtStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
   });
 });
@@ -187,41 +189,48 @@ describe(ONE_DEFINITION, () => {
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
 const ONE_SET_OF_ELEMENTS = "the identity has one set of elements too";
 
-const emitters = (dir: string, out: string[] = []): string[] => {
-  for (const name of readdirSync(root(dir))) {
-    const path = `${dir}/${name}`;
-    if (statSync(root(path)).isDirectory()) emitters(path, out);
-    else if (/[.](ts|astro)$/.test(name)) out.push(path);
-  }
-  return out;
-};
+/** How many times `marker` is written in `html`. */
+const countOf = (html: string, marker: string): number => html.split(marker).length - 1;
 
-/**
- * The one exception, named rather than left to be discovered: the social card
- * is a 1,200×630 image rendered by a browser at a fixed size, with its own
- * geometry in pixels (a 224 px mark, a 404 px pair). It is not a page inside
- * the shared stylesheet, and giving it the page's markup would make it the
- * wrong size in a link preview.
- */
-const OWN_GEOMETRY = ["src/lib/social-card.ts"];
+/** The mark inside a pair identity.ts writes. */
+const markIn = (pair: string): string => pair.match(/<span class="mark"[^>]*>[^<]*<\/span>/)![0];
+
+/** The mark as identity.ts writes it: on a page that stays put, and on the interview's live pair. */
+const MARKS = [markIn(stamps("", "")), markIn(stamps("", "", { live: true }))];
+
+/** Every built page, after checking the site's own are among them. */
+function everyBuiltPage(): string[] {
+  const pages = builtPages();
+  expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
+  return pages;
+}
 
 describe(ONE_SET_OF_ELEMENTS, () => {
   it("only identity.ts writes the seal, the mark or the pair", () => {
+    // Every built page shows one pair, and each seal and mark on it is identity.ts's
+    // own markup, letter for letter: a second writer would be a second spelling.
     const offenders: string[] = [];
-    for (const file of emitters("src")) {
-      if (file === "src/lib/identity.ts" || OWN_GEOMETRY.includes(file)) continue;
-      const text = read(file);
-      for (const marker of ['class="seal"', 'class="stamps"', 'class="mark"'])
-        if (text.includes(marker)) offenders.push(`${file}: ${marker}`);
+    for (const page of everyBuiltPage()) {
+      const html = read(page);
+      if (countOf(html, 'class="stamps"') !== 1) offenders.push(`${page}: ${countOf(html, 'class="stamps"')} pairs`);
+      const seals = html.match(/<span class="seal"[^>]*>[^<]*<\/span>/g) ?? [];
+      const everySealIdentitys = seals.length === countOf(html, 'class="seal"') && seals.every((s) => s === seal());
+      if (!everySealIdentitys) offenders.push(`${page}: a seal identity.ts did not write`);
+      const marks = html.match(/<span class="mark"[^>]*>[^<]*<\/span>/g) ?? [];
+      const oneMarkIdentitys = marks.length === 1 && countOf(html, 'class="mark"') === 1 && MARKS.includes(marks[0]!);
+      if (!oneMarkIdentitys) offenders.push(`${page}: a mark identity.ts did not write`);
     }
     expect(offenders, "the identity is being written out a second time").toEqual([]);
   });
 
   it("and only the frame writes the icon links", () => {
+    // Every built page carries the frame's icon links once, and no icon link beside them.
     const offenders: string[] = [];
-    for (const file of emitters("src")) {
-      if (file === "src/lib/frame/head/icon-links.ts") continue;
-      if (read(file).includes('rel="apple-touch-icon"')) offenders.push(file);
+    for (const page of everyBuiltPage()) {
+      const html = read(page);
+      const onlyTheFramesLinks = countOf(html, iconLinks()) === 1
+        && countOf(html, 'rel="apple-touch-icon"') === 1 && countOf(html, 'rel="icon"') === 3;
+      if (!onlyTheFramesLinks) offenders.push(page);
     }
     expect(offenders).toEqual([]);
   });
