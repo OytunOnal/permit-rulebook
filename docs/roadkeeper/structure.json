@@ -5441,6 +5441,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/expect-nothing-left.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/experience-questions-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -6937,17 +6942,17 @@
   },
   {
    "from": "tests/named-country-walk.test.ts",
+   "to": "tests/expect-nothing-left.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
    "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/named-country-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/named-country-walk.test.ts",
-   "to": "tests/wire.ts",
    "kind": "dependency"
   },
   {
@@ -7722,7 +7727,7 @@
   },
   {
    "from": "tests/record-never-sent.test.ts",
-   "to": "tests/wire.ts",
+   "to": "tests/expect-nothing-left.ts",
    "kind": "dependency"
   },
   {
@@ -9098,11 +9103,6 @@
   {
    "from": "tests/widened-screen.ts",
    "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/wire.ts",
-   "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
   },
   {
@@ -14077,5 +14077,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1f56eeb6934f52a1bfe912ac202ddc6fb7c8596f3dcb4efa8fd164c579399283"
+ "digest": "dce314d4a1144e8c0363a609ba5b1da85a0a7d5192095b35302f5b25d925ed77"
 }

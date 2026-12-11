@@ -147,10 +147,5 @@
     "roadkeeper/named-condition": {
       "count": 1
     }
-  },
-  "tests/wire.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }
