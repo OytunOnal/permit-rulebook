@@ -5551,6 +5551,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-door.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/feedback-in-the-frame.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -5607,12 +5622,12 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/frame-alone.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
@@ -5657,7 +5672,7 @@
   },
   {
    "from": "tests/feedback-page.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -5697,7 +5712,7 @@
   },
   {
    "from": "tests/feedback-walk.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -6232,7 +6247,7 @@
   },
   {
    "from": "tests/header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -8053,21 +8068,6 @@
   {
    "from": "tests/route-slot.test.ts",
    "to": "tests/why-no-build.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -14047,5 +14047,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4dfb77c845bc1bd00b83f3f1444fd62ad29d08f9c48b09d77d10efee9aecac21"
+ "digest": "ae112ff4b9c7f5660d140f3a8ef300dc5ad9bce3baf5cdef3698c718b759df17"
 }
