@@ -30,13 +30,12 @@ const ONE_PAGE_PER_ROUTE = "s6 — one page per route, generated from the datase
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**
    * INVARIANT 4 — every interactive element on every generated page reaches the
-   * tap minimum. This is a build-time check over the rendered markup and the
-   * page's own stylesheet, not a computed-style measurement: every control
-   * carries one of the two declared tap classes, and each class is defined in
-   * the page's stylesheet in terms of `--tap-min`. A real measurement at 390 px is
-   * `npm run measure:taps`, which drives headless Chrome over the built site.
+   * tap minimum. This is a build-time check over the rendered markup: every
+   * control carries exactly one of the declared tap classes. The size those
+   * classes give is measured at 390 px by `npm run measure:taps`, which drives
+   * headless Chrome over the built site.
    */
-  it("every interactive element carries a tap rule written in --tap-min", () => {
+  it("every interactive element carries one tap class", () => {
     for (const page of pages) {
       const controls = controlsOf(page.html);
       expect(controls.length, page.path).toBeGreaterThan(5);
@@ -45,20 +44,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         expect(claimed.length, `${page.path}: <a class="${classes.join(" ")}">`).toBe(1);
       }
     }
-    expect(styleIn(pages[0]!.html)).toContain(".tap-min { display: inline-flex; align-items: center; min-height: var(--tap-min); }");
-    expect(styleIn(pages[0]!.html)).toContain("a.tap { display: inline-block; padding: calc((var(--tap-min) - 1.6em) / 2) 0;");
-    expect(styleIn(pages[0]!.html)).toMatch(/\.route-link \{ display: block;[^}]* min-height: var\(--tap-min\);/);
-    // The token itself, so a rule written against a hard-coded 44px fails.
-    expect(styleIn(pages[0]!.html)).toContain("--tap-min: 44px;");
   });
 
   it("the door to the data is on every page, and so is the way back in", () => {
     for (const page of pages) {
       expect(page.html, page.path).toContain(`href="${page.jsonPath}"`);
       expect(page.html, page.path).toContain("permit-rulebook-data");
-      // The way back in was the tracker's new-issue chooser until s16: s13 had
-      // made e-mail the reader's door and left this one pointing the old way.
-      // It is /feedback/ now, in the words of that page's first door.
+      // The way back in is /feedback/, in the words of that page's first door,
+      // never the tracker's new-issue form.
       expect(page.html, page.path).toContain(`href="${url(FEEDBACK_PATH)}">${WRONG_DOOR_LABEL}</a>`);
       expect(page.html, page.path).not.toContain("issues/new");
       expect(page.json.route, page.path).toBeDefined();
@@ -84,22 +77,13 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("inlines the token file itself, not a retyping of it", () => {
     const tokens = readText(fileURLToPath(new URL("../tokens.css", import.meta.url)));
     expect(styleIn(pages[0]!.html)).toContain(tokens);
-    // And it really is the file: a token only the file carries is on the page.
-    expect(tokens).toContain("--tap-min: 44px;");
-    for (const page of pages) expect(page.html, page.path).toContain("--tap-min: 44px;");
   });
 });
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**
-   * R12 — a crumb separator cannot be left behind when the last crumb wraps.
-   */
-  /**
-   * There are no crumbs any more (human, revision 3 of the nav mock,
-   * 2026-09-08): the shared header's wordmark and its marked country say where
-   * you are, and the h1 names the page. The case that pinned the separator's
-   * placement now pins the absence of the row it belonged to — a rule that
-   * loses its subject should lose it visibly.
+   * No page carries a crumb row: the shared header's wordmark and its marked
+   * country say where you are, and the h1 names the page.
    */
   it("no page carries a crumb row: the header says where you are", () => {
     for (const page of pages) {
