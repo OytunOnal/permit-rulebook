@@ -3,7 +3,7 @@ import { dist, skipReason } from "./browser-walk.js";
 import { expectNothingLeft } from "./wire.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type SentRequest,
+  PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type Screen, type SentRequest,
 } from "../scripts/browser/browser.mjs";
 
 /**
@@ -51,6 +51,16 @@ function readRoutesNamedInPage(): string {
     .map((h) => h.split("/").pop()));
 }
 
+/** Walks the built site at a screen, the network watched and Cloudflare's copy of the counter served. */
+function walkWithCounter<T>(screen: Screen, walker: (site: PageOnSite) => Promise<T>) {
+  return walkSite({ site: { folder: dist }, screen, network: true, trafficCounter: "cloudflare's copy" }, walker);
+}
+
+/** The reports the counter sent, of the requests given. */
+function reportsIn(requests: SentRequest[]): SentRequest[] {
+  return requests.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
+}
+
 /** The answers the record on the device holds, by value. */
 async function declaredOn(interview: InterviewPage): Promise<string[]> {
   return Object.values((await interview.readRecord())?.answers ?? {});
@@ -94,8 +104,7 @@ function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: Sen
   // The counter was actually running: a blocked counter would make every
   // assertion above pass by having nothing to check (Security review).
   const fetched = seen.walk.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_SCRIPT));
-  const reports = [...seen.walk, ...seen.afterEdit]
-    .filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
+  const reports = reportsIn([...seen.walk, ...seen.afterEdit]);
   expect(fetched.length, "the counter's script was never fetched").toBeGreaterThan(0);
   expect(reports.length, "the counter sent no report at all").toBeGreaterThan(0);
   // One report per page LOAD, not per answered question. Cloudflare's
@@ -109,8 +118,7 @@ function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: Sen
 /** Checks a whole walk, and an answer changed after it, sent nothing but this page's own files and the counter's report. */
 async function expectWalkAndEditSendNoAnswer() {
   const screen = { viewport: { width: 1100, height: 900 }, mobile: false };
-  const walk = { site: { folder: dist }, screen, network: true, trafficCounter: "cloudflare's copy" } as const;
-  const { returned } = await walkSite(walk, requestsOfWalkThenEdit);
+  const { returned } = await walkWithCounter(screen, requestsOfWalkThenEdit);
   const seen = returned as {
     answered: string[]; reached: string; walk: SentRequest[]; afterEdit: SentRequest[];
     declared: string[]; routes: string[]; origin: string;
@@ -166,8 +174,7 @@ function expectReportCarriesNoAnswer(request: SentRequest, declared: string[]): 
  */
 describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arriving cold", () => {
   it("a walk that starts at /?route=… still sends only the counter's own report", async () => {
-    const walk = { site: { folder: dist }, screen: PHONE, network: true, trafficCounter: "cloudflare's copy" } as const;
-    const { returned } = await walkSite(walk, async (site) => {
+    const { returned } = await walkWithCounter(PHONE, async (site) => {
       const { page, url } = site;
       const interview = new InterviewPage(site);
       await page.goto(url("/"));
@@ -181,7 +188,7 @@ describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arrivi
     const seen = returned as { sent: SentRequest[]; declared: string[]; origin: string };
 
     const { origin } = seen;
-    const reports = seen.sent.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
+    const reports = reportsIn(seen.sent);
     expect(seen.declared.length, "the pre-scoped walk answered nothing").toBeGreaterThan(3);
     expect(reports.length, `${reports.length} reports for one page load`).toBeLessThanOrEqual(2);
 
