@@ -9,21 +9,20 @@ import {
 /**
  * The one-pager's first non-negotiable: the answers never leave the device.
  *
- * Since 2026-09-08 the pages carry a cookieless traffic counter (Cloudflare Web
- * Analytics, the human's decision), so "nothing leaves" is no longer the same
- * sentence as "no request leaves". Exactly two addresses outside this site are
- * allowed — the counter's script, and the address it reports to — and what the
- * counter SENDS is read back off the wire and checked: the page's address, the
- * browser, the site token, and nothing a reader answered.
+ * The pages carry a cookieless traffic counter (Cloudflare Web Analytics), so
+ * "nothing leaves" is not the same sentence as "no request leaves". Exactly two
+ * addresses outside this site are allowed — the counter's script, and the
+ * address it reports to — and what the counter SENDS is read back off the wire
+ * and checked: the page's address, the browser, the site token, and nothing a
+ * reader answered.
  *
- * This used to be checked by reading the page's own source for `fetch`,
- * `sendBeacon` and friends — a surface trace, and this project does not accept
- * those: a bundled dependency, an inlined helper or a renamed call would walk
- * straight past it, and the promise is about what the page DOES. So the page is
- * driven in a real browser with the network watched, and the only thing
- * asserted is what it actually sent (human, 2026-09-08). The walks are served
- * the committed copy of Cloudflare's script, its reports answered inside the
- * browser, so the check runs on Cloudflare's code with no network.
+ * The promise is about what the page DOES, so the page is driven in a real
+ * browser with the network watched, and the only thing asserted is what it
+ * actually sent: a read of its source for `fetch` or `sendBeacon` is a surface
+ * trace a bundled dependency, an inlined helper or a renamed call walks past.
+ * The walks are served the committed copy of Cloudflare's script, its reports
+ * answered inside the browser, so the check runs on Cloudflare's code with no
+ * network.
  */
 const skipped = skipReason();
 if (skipped)
@@ -102,15 +101,14 @@ async function requestsOfWalkThenEdit(site: PageOnSite) {
 /** Checks the traffic counter ran during the walk, and reported once per page load, not per answer. */
 function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: SentRequest[]; declared: string[] }) {
   // The counter was actually running: a blocked counter would make every
-  // assertion above pass by having nothing to check (Security review).
+  // assertion above pass by having nothing to check.
   const fetched = seen.walk.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_SCRIPT));
   const reports = reportsIn([...seen.walk, ...seen.afterEdit]);
   expect(fetched.length, "the counter's script was never fetched").toBeGreaterThan(0);
   expect(reports.length, "the counter sent no report at all").toBeGreaterThan(0);
   // One report per page LOAD, not per answered question. Cloudflare's
   // single-page tracking follows every pushState, and this interview pushes
-  // one per answer: seven answers sent thirteen reports until `spa: false`
-  // (Security review, 2026-09-08).
+  // one per answer, so the pages load the counter with `spa: false`.
   expect(reports.length, `${seen.declared.length} answers produced ${reports.length} reports`)
     .toBeLessThanOrEqual(2);
 }
@@ -151,10 +149,9 @@ function expectReportCarriesNoAnswer(request: SentRequest, declared: string[]): 
   const raw = String(request.postData ?? "");
   // Origin and path masked; the query string left in to be checked.
   const body = raw.replace(/"location":"([^"?]*)([^"]*)"/g, (_m, _p, query) => `"location":"${query}"`);
-  // Measured, not assumed: the counter reports the path only — the
-  // query string the reader arrived with never reaches it, so the route
-  // id does not either, though it would have been allowed as the page's
-  // own address (Security review, 2026-09-08).
+  // The counter reports the path only: the query string the reader
+  // arrived with never reaches it, so the route id does not either,
+  // though it would be allowed as the page's own address.
   expect(raw).not.toContain("route=de-blue-card-general");
   expect(raw, "the report carries no address at all").toContain('"location"');
   // No answer, anywhere in it — query string included.
@@ -168,8 +165,7 @@ function expectReportCarriesNoAnswer(request: SentRequest, declared: string[]): 
 /**
  * The other way in: a route page's call to action lands here with the route in
  * the query string. That id is the page's own address and the counter may carry
- * it — an ANSWER in that query string would be a different matter (Security
- * review, 2026-09-08).
+ * it — an ANSWER in that query string would be a different matter.
  */
 describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arriving cold", () => {
   it("a walk that starts at /?route=… still sends only the counter's own report", async () => {
