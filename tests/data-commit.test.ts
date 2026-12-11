@@ -6,7 +6,7 @@ import { CHOOSE_COMMIT_REFUSALS, lockedShaOf } from "../scripts/data-lock/data-l
 import { READ_BUILT_COMMIT_REFUSALS, reasonWordsOf, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
+import { type StepRun, annotationsOf, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, commitInThrowaway, inThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
 import {
@@ -156,7 +156,7 @@ describe("a refusal is one error line, with an annotation under Actions", () => 
       expect(errorLines).toHaveLength(1);
       expect(errorLines[0]!.level).toBe("error");
       expect(errorLines[0]!.msg).toContain(reason);
-      const annotations = lines.filter((line) => line.startsWith("::error::"));
+      const annotations = annotationsOf(run.printed);
       expect(annotations).toHaveLength(annotated ? 1 : 0);
       if (annotated) expect(annotations[0]).toContain(reason);
     });
@@ -277,7 +277,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
     await inThrowawayFolder((folder) => {
       const run = runBuiltStep(folder, { dataset_version: "2026-11-10" }, { env: { GITHUB_ACTIONS: "true" } });
       expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion" });
-      const annotations = run.printed.split(LF).filter((line) => line.startsWith("::error::"));
+      const annotations = annotationsOf(run.printed);
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(reasonWordsOf(READ_BUILT_COMMIT_REFUSALS.datasetVersion));
     });
