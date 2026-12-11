@@ -10,7 +10,7 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
-import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
@@ -136,9 +136,8 @@ describe("the card's door is a door", () => {
 
 describe("the four-country result's sections, from the verdict", () => {
   it("France leads, then the others in the dataset's order; France's line is the one that says the Written state's sentence", () => {
-    const { layout } = verdictFor(WALKED_TO_FOUR);
-    if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-    expect(layout.sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
-    expect(layout.sections.filter((s) => s.tally.mark !== null).map((s) => countryNamed(s.country))).toEqual(["France"]);
+    const sections = countrySectionsOf(verdictFor(WALKED_TO_FOUR));
+    expect(sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
+    expect(sections.filter((s) => s.tally.mark !== null).map((s) => countryNamed(s.country))).toEqual(["France"]);
   });
 });
