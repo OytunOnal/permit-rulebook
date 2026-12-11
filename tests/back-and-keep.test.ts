@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
 import { KEEP_TO_RESULT_LINE, backToLine, keepNextLine } from "../src/lib/copy/interview.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
   type KeptRecord,
 } from "../src/lib/interview/start-interview.js";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
@@ -21,6 +21,7 @@ import { FakeTab, stepOf } from "./fake-tab.js";
  * on, or the result (its target is `interviewAfter`'s, in `interview.test.ts`).
  */
 const ds = dataset as unknown as Dataset;
+const rules = interviewRulesOf(ds);
 
 /** A tab that has just opened `/` from outside. */
 function freshTab(): FakeTab {
@@ -116,7 +117,7 @@ class WiredInterview {
   }
 
   apply(gesture: Gesture): void {
-    const step = interviewAfter(ds, this.state, gesture);
+    const step = interviewAfter(rules, this.state, gesture);
     if (!step) return;
     this.state = step.state;
     this.showing = step.screen.kind === "question" ? step.screen.field : null;
