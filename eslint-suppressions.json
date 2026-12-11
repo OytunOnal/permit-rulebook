@@ -155,11 +155,6 @@
       "count": 1
     }
   },
-  "tests/rebuild-trigger.test.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
   "tests/s8.test.ts": {
     "max-lines-per-function": {
       "count": 3
