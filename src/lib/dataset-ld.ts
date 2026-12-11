@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, absolute } from "./site.js";
+import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, resolveAbsoluteUrl } from "./site.js";
 import { DATA_LICENCE_NAME, OWNER } from "./copy/frame.js";
 import {
   COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, sayDatasetDescription, sayDatasetName, sayWholeDatasetDownloadName,
@@ -36,24 +36,24 @@ const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
  * type the reader discards takes the only geographic fact here with it; `Place`
  * keeps the name a name.
  */
-function coveredPlaces(countries: string[]): { "@type": "Place"; name: string }[] {
+function listCoveredPlaces(countries: string[]): { "@type": "Place"; name: string }[] {
   return countries.map((name) => ({ "@type": "Place", name }));
 }
 
 /** The two endpoints the build emits, as downloads of the dataset. */
-function datasetDownloads(): Record<string, string>[] {
+function listDatasetDownloads(): Record<string, string>[] {
   return [
     {
       "@type": "DataDownload",
       name: sayWholeDatasetDownloadName(DATA_LICENCE_NAME),
       encodingFormat: "application/json",
-      contentUrl: absolute(DATASET_JSON_PATH),
+      contentUrl: resolveAbsoluteUrl(DATASET_JSON_PATH),
     },
     {
       "@type": "DataDownload",
       name: COUNTRIES_DOWNLOAD_NAME,
       encodingFormat: "application/json",
-      contentUrl: absolute(COUNTRIES_JSON_PATH),
+      contentUrl: resolveAbsoluteUrl(COUNTRIES_JSON_PATH),
     },
   ];
 }
@@ -63,7 +63,7 @@ function datasetDownloads(): Record<string, string>[] {
  * reckoning of the dataset's facts, so the block and the page print one day
  * and one count.
  */
-export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): string {
+export function drawDatasetLd(dataset: Dataset, path: string, facts: DatasetFacts): string {
   // The end of the read range: the day the page's "Rules read" stamp prints.
   const read = facts.readRange.newest;
   const countries = dataset.countries.map((c) => c.name);
@@ -80,7 +80,7 @@ export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): 
     // and the last sentence is the page's own promise of when a flag is read
     // (#62).
     description: sayDatasetDescription(counts),
-    url: absolute(path),
+    url: resolveAbsoluteUrl(path),
     sameAs: REPO_DATA,
     version: dataset.dataset_version,
     license: CC_BY_4,
@@ -88,8 +88,8 @@ export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): 
     creator: { "@type": "Person", name: OWNER },
     dateModified: read,
     keywords: [...DATASET_KEYWORDS, ...countries],
-    spatialCoverage: coveredPlaces(countries),
-    distribution: datasetDownloads(),
+    spatialCoverage: listCoveredPlaces(countries),
+    distribution: listDatasetDownloads(),
   };
   // Two characters can end a script element early from inside a string; the
   // dataset's own text is a stranger to this file, and this is the one place

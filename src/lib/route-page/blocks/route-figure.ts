@@ -5,22 +5,22 @@ import {
   ANSWER_HEADING, ANSWER_SOURCED, NO_FIGURE, NO_FIGURE_LABEL, POINTS_FIGURE_LABEL, sayPointsFigure,
 } from "../../copy/route-page.js";
 import type { PrintedQuotes } from "../../dataset-facts/reckon-dataset-facts.js";
-import { figuresOf } from "../../route-lines.js";
-import { readDateTime } from "../../quote.js";
+import { gatherFigures } from "../../route-lines.js";
+import { drawReadDateTime } from "../../quote.js";
 
 /**
  * The headline figures, each with the day its own page was read, which is the
  * day its quote below prints. Empty where the route asks for no number.
  */
 function drawHeadlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
-  const { amounts, points } = figuresOf(route, printed);
+  const { amounts, points } = gatherFigures(route, printed);
   if (amounts.length)
     return amounts.map((c) => `<b>${escapeHtml(formatEURPer(c.threshold.amount, periodOf(dataset, c.field)))}</b>${
       c.threshold_label ? ` <span class="answer-label">— ${escapeHtml(c.threshold_label)}</span>` : ""} · ${
-      readDateTime(c.threshold.retrieved_at)}`).join("<br>");
+      drawReadDateTime(c.threshold.retrieved_at)}`).join("<br>");
   if (!points) return "";
   return `<b>${escapeHtml(sayPointsFigure(points.required.value))}</b> <span class="answer-label">${escapeHtml(POINTS_FIGURE_LABEL)}</span> · ${
-    readDateTime(points.required.retrieved_at)}`;
+    drawReadDateTime(points.required.retrieved_at)}`;
 }
 
 /**

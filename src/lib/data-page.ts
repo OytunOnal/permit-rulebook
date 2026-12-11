@@ -21,14 +21,14 @@ import {
 import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
 import { sayReadOn } from "./copy/quotes.js";
 import {
-  COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url,
+  COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, resolveAbsoluteUrl, resolveSiteUrl,
 } from "./site.js";
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "./dataset-facts/reckon-dataset-facts.js";
-import { rulesRead } from "./identity.js";
-import { routeJsonPath } from "./slug.js";
-import { datasetLd } from "./dataset-ld.js";
+import { drawRulesReadStampPair } from "./identity.js";
+import { composeRouteJsonPath } from "./slug.js";
+import { drawDatasetLd } from "./dataset-ld.js";
 import DATA_PAGE_RULES from "./data-page.css?raw";
 
 /**
@@ -54,7 +54,7 @@ interface DataPageContext {
  * today. The footer's range ends on the same reckoned day, so the two cannot
  * disagree (#323).
  */
-function dataMastheadHtml(context: DataPageContext): string {
+function drawDataMasthead(context: DataPageContext): string {
   const { facts: { counts, readRange } } = context;
   return `<div class="masthead-with-stamps">
     <div>
@@ -62,14 +62,14 @@ function dataMastheadHtml(context: DataPageContext): string {
       <p class="lede">${escapeHtml(sayDataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
     // The last words are the door, in the page's inline link style: the lede
     // is prose, so `tap` and not the button's `tap-min`.
-    sayDataLedeClose(`<a class="tap" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
+    sayDataLedeClose(`<a class="tap" href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
     </div>
-    ${rulesRead(readRange.newest)}
+    ${drawRulesReadStampPair(readRange.newest)}
   </div>`;
 }
 
 /** One fact that is a day: its term, and the day marked up as a date. */
-const dayFactHtml = (term: string, day: string): string =>
+const drawDayFact = (term: string, day: string): string =>
   `<div><dt>${escapeHtml(term)}</dt><dd><time datetime="${escapeAttribute(day)}">${escapeHtml(day)}</time></dd></div>`;
 
 /**
@@ -86,29 +86,29 @@ const dayFactHtml = (term: string, day: string): string =>
  * visible text, like its `datetime` attribute and the footer, takes
  * `formatDatasetDay`'s dashed form. The version string in the dataset is untouched.
  */
-function datesFactsHtml(dataset: Dataset, facts: DatasetFacts): string {
+function drawDatesFacts(dataset: Dataset, facts: DatasetFacts): string {
   const { newestValueChanged: changed, watchRun: { lastRun } } = facts;
   return `<dl class="facts facts-dates">
-        ${dayFactHtml(DATASET_VERSION, formatDatasetDay(dataset.dataset_version))}
+        ${drawDayFact(DATASET_VERSION, formatDatasetDay(dataset.dataset_version))}
         <div><dt>${escapeHtml(SCHEMA_VERSION)}</dt><dd>${escapeHtml(dataset.schema_version)}</dd></div>
-        ${dayFactHtml(NEWEST_VALUE_CHANGED, changed)}${
+        ${drawDayFact(NEWEST_VALUE_CHANGED, changed)}${
     // The run, stated as its own fact beside the one it is not — and taken
     // from the same `lastRun` the sentence below prints, so no render can show
     // a page whose list and whose prose disagree about the last check. A run
     // the state does not have prints nothing at all, as that sentence does.
     lastRun ? `
-        ${dayFactHtml(LAST_CHECKED, lastRun)}` : ""
+        ${drawDayFact(LAST_CHECKED, lastRun)}` : ""
   }
       </dl>`;
 }
 
 /** What the dataset holds today: its dates, then its counts. */
-function holdsSectionHtml(context: DataPageContext): string {
+function drawHoldsSection(context: DataPageContext): string {
   const { dataset, facts } = context;
   const { counts } = facts;
   return `<section class="answer" aria-labelledby="holds-h">
       <h2 class="label" id="holds-h">${escapeHtml(HOLDS_HEADING)}</h2>
-      ${datesFactsHtml(dataset, facts)}
+      ${drawDatesFacts(dataset, facts)}
       <dl class="facts facts-counts">
         <div><dt>${escapeHtml(QUOTED_VALUES)}</dt><dd>${escapeHtml(sayQuotedValuesCount(counts.quotedValues))}</dd></div>
         <div><dt>${escapeHtml(SENTENCES_OF_OURS)}</dt><dd>${counts.prose.ours}, ${escapeHtml(PROSE_OURS_TAIL)}</dd></div>
@@ -120,7 +120,7 @@ function holdsSectionHtml(context: DataPageContext): string {
 }
 
 /** The daily check's claim, with the watch's last run and, on a day it missed sources, the exception. */
-function dailyCheckHtml(run: WatchRun): string {
+function drawDailyCheck(run: WatchRun): string {
   const { lastRun } = run;
   const clause = unreadClause(run.unread);
   return `${escapeHtml(DAILY_CHECK_CLAIM)}${
@@ -136,7 +136,7 @@ function dailyCheckHtml(run: WatchRun): string {
 }
 
 /** What checks the dataset: the four gates, the counter, the translation policy and the daily check. */
-function checksSectionHtml(context: DataPageContext): string {
+function drawChecksSection(context: DataPageContext): string {
   const { facts } = context;
   const { prose } = facts.counts;
   return `<section class="rules" aria-labelledby="checks-h">
@@ -151,33 +151,33 @@ function checksSectionHtml(context: DataPageContext): string {
       </ul>
       <p class="lede">${escapeHtml(TRAFFIC_COUNTER_NOTE)}</p>
       <p class="lede">${escapeHtml(TRANSLATION_POLICY)}</p>
-      <p class="lede">${dailyCheckHtml(facts.watchRun)}</p>
+      <p class="lede">${drawDailyCheck(facts.watchRun)}</p>
     </section>`;
 }
 
 /** One country's routes, each as its own JSON with its route page's stamp. */
-function countryJsonLinksHtml(facts: DatasetFacts, country: Country): string {
+function drawCountryJsonLinks(facts: DatasetFacts, country: Country): string {
   return `
       <nav class="jsonlinks" aria-label="${escapeAttribute(sayCountryAsJsonLabel(phraseOf(country.code)))}">
         <b class="label">${escapeHtml(phraseOf(country.code))}</b>${country.routes.map((route) => `
-        <a class="tap-min" href="${escapeAttribute(url(routeJsonPath(country, route)))}">${escapeHtml(route.name)}<small>${
+        <a class="tap-min" href="${escapeAttribute(resolveSiteUrl(composeRouteJsonPath(country, route)))}">${escapeHtml(route.name)}<small>${
     escapeHtml(sayReadOn(findRouteFacts(facts, route).stamp))}</small></a>`).join("")}
       </nav>`;
 }
 
 /** Where to take the dataset: the downloads, the licence, and every route's own JSON. */
-function takeSectionHtml(context: DataPageContext): string {
+function drawTakeSection(context: DataPageContext): string {
   const { dataset, facts } = context;
   return `<section class="data" aria-labelledby="take-h">
       <h2 class="label" id="take-h">${escapeHtml(TAKE_HEADING)}</h2>
       <nav aria-label="${escapeAttribute(DOWNLOADS_LABEL)}">
-        <a class="tap-min" href="${escapeAttribute(url(DATASET_JSON_PATH))}">${escapeHtml(WHOLE_DATASET_AS_JSON)}</a>
-        <a class="tap-min" href="${escapeAttribute(url(COUNTRIES_JSON_PATH))}">${escapeHtml(COUNTRIES_JSON_LINK)}</a>
+        <a class="tap-min" href="${escapeAttribute(resolveSiteUrl(DATASET_JSON_PATH))}">${escapeHtml(WHOLE_DATASET_AS_JSON)}</a>
+        <a class="tap-min" href="${escapeAttribute(resolveSiteUrl(COUNTRIES_JSON_PATH))}">${escapeHtml(COUNTRIES_JSON_LINK)}</a>
         <a class="tap-min" href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
-        <a class="tap-min" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
+        <a class="tap-min" href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
       </nav>
       <p class="lede">${escapeHtml(sayReuseUnder(DATA_LICENCE_FULL))} ${escapeHtml(SERVED_ON_ITS_OWN)}</p>
-      ${dataset.countries.map((country) => countryJsonLinksHtml(facts, country)).join("")}
+      ${dataset.countries.map((country) => drawCountryJsonLinks(facts, country)).join("")}
     </section>`;
 }
 
@@ -188,7 +188,7 @@ function takeSectionHtml(context: DataPageContext): string {
  * does, or a copy that carries another run, so a render can be asked about a
  * run other than today's.
  */
-export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
+export function buildDataPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
@@ -197,15 +197,15 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
   // The one page that IS the dataset says so in the vocabulary a dataset
   // index reads. It is a data block, not a program — but the policy names it
   // anyway, so nothing in this site's head is unaccounted for.
-  const ld = datasetLd(dataset, DATA_PATH, facts);
-  const content = `${dataMastheadHtml(context)}
+  const ld = drawDatasetLd(dataset, DATA_PATH, facts);
+  const content = `${drawDataMasthead(context)}
 
   <main>
-    ${holdsSectionHtml(context)}
+    ${drawHoldsSection(context)}
 
-    ${checksSectionHtml(context)}
+    ${drawChecksSection(context)}
 
-    ${takeSectionHtml(context)}
+    ${drawTakeSection(context)}
   </main>`;
   const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path: DATA_PATH, kind: "website" },
@@ -225,29 +225,29 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
  * ignores the refresh. Its stamp and its footer come from `state`'s reckoning
  * of the dataset's facts, the page's it points to.
  */
-export function statusAlias(dataset: Dataset, state: WatchState): BuiltPage {
+export function buildStatusAlias(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
-  const target = url(DATA_PATH);
+  const target = resolveSiteUrl(DATA_PATH);
   const title = STATUS_ALIAS_TITLE;
   const content = `<header class="masthead masthead-with-stamps">
     <div>
       <h1>${drawMovedHeading(`<a class="tap" href="${escapeAttribute(target)}">${escapeHtml(THE_DATA)}</a>`)} <em>${escapeHtml(TAGLINE)}</em></h1>
       <p class="lede">${escapeHtml(STATUS_ALIAS_LEDE)}</p>
     </div>
-    ${rulesRead(facts.readRange.newest)}
+    ${drawRulesReadStampPair(facts.readRange.newest)}
   </header>`;
   const headTags = [
     `<meta http-equiv="refresh" content="0; url=${escapeAttribute(target)}">`,
-    `<link rel="canonical" href="${escapeAttribute(absolute(DATA_PATH))}">`,
+    `<link rel="canonical" href="${escapeAttribute(resolveAbsoluteUrl(DATA_PATH))}">`,
     '<meta name="robots" content="noindex, follow">',
   ];
   return {
     path: STATUS_PATH,
     title,
-    description: sayStatusAliasDescription(absolute(DATA_PATH)),
+    description: sayStatusAliasDescription(resolveAbsoluteUrl(DATA_PATH)),
     html: drawFramedPage(dataset, { title, headTags, facts, content }),
   };
 }
 
 /** The vocabulary the passport question is built from, as the site serves it. */
-export const countriesJson = (): unknown => countryVocabulary;
+export const buildCountriesJson = (): unknown => countryVocabulary;

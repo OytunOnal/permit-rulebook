@@ -2,13 +2,13 @@
 // @level presentation
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
-import { dataPage } from "../lib/data-page.js";
+import { buildDataPage } from "../lib/data-page.js";
 import { dataset } from "../lib/valid-dataset.js";
 
 /**
  * `/data` — what the dataset holds today, what checks it, and where to take it.
  * The header's "The data" and the footer's, on every page.
  */
-const { html } = dataPage(dataset, watchState);
+const { html } = buildDataPage(dataset, watchState);
 ---
 <Fragment set:html={html} />

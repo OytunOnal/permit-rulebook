@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NOT_FOR_KIND, sayNotOpenTo } from "../src/lib/copy/route-page.js";
 import { sayReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { hostOf } from "../src/lib/quote.js";
+import { readHost } from "../src/lib/quote.js";
 import {
   closedBy, countryAdjective, criterionPhrase, evaluate, isClosed, noticeSources, notices, phraseOf,
   type Criterion, type Dataset, type Notice, type Profile,
@@ -69,7 +69,7 @@ function expectClosingReasonInAuthoritysWords() {
   expect(html).toContain(closing.source.quote);
   expect(html).toContain('lang="fr"');
   expect(html).toContain(sayReadOn(closing.source.retrieved_at));
-  expect(html).toContain(hostOf(closing.source.source_url));
+  expect(html).toContain(readHost(closing.source.source_url));
   // Never a shortfall, and never a promise of "not yet".
   expect(html).not.toContain(STATUS_LABEL.hold);
   expect(html).not.toContain(NEEDS_OPENING);
@@ -148,7 +148,7 @@ function expectEverySideFramed() {
         .toContain(escapeHtml(source.quote.slice(0, 40)));
     }
     expect(card, source.source_url).toContain(source.legal_basis!);
-    expect(card, source.source_url).toContain(hostOf(source.source_url));
+    expect(card, source.source_url).toContain(readHost(source.source_url));
     expect(card, source.source_url).toContain(sayReadOn(source.retrieved_at));
   }
   // French from a French court, English from EUR-Lex — one voice per quote.

@@ -8,14 +8,14 @@ import "../../identity.css";
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
 import { datasetMeta } from "permit-rulebook-data";
-import { interviewPage } from "../lib/interview-page.js";
+import { buildInterviewPage } from "../lib/interview-page.js";
 import { dataset } from "../lib/valid-dataset.js";
 
 const meta = datasetMeta(dataset);
 // The skeleton stays here, the builder's parts inside it: the build places
 // the stylesheet links only in a <head> written in this file, and the client
 // script where it is declared.
-const page = interviewPage(dataset, watchState);
+const page = buildInterviewPage(dataset, watchState);
 console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundary", ...meta }));
 ---
 <!doctype html>
@@ -28,7 +28,7 @@ console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundar
   <script>
     // The page's one job: build the interview's two ports and start it. The
     // interview, its drawing and its stylesheet are `lib/interview/`'s.
-    import { browserHistoryOf } from "../lib/browser-history.js";
+    import { wrapBrowserHistory } from "../lib/browser-history.js";
     import { startInterview, type InterviewPorts } from "../lib/interview/start-interview.js";
 
     /**
@@ -48,7 +48,7 @@ console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundar
       }
     })();
 
-    startInterview({ browserHistory: browserHistoryOf(window), store });
+    startInterview({ browserHistory: wrapBrowserHistory(window), store });
   </script>
   <Fragment set:html={page.closing} />
 </body>

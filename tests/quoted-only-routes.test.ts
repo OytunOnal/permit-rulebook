@@ -3,11 +3,11 @@ import {
   phraseAtStartOf, isScored, scopeLine, scopeWords, routeStatements, type Country, type Route,
 } from "permit-rulebook-data";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { countryPage } from "../src/lib/country-page.js";
-import { dataPage } from "../src/lib/data-page.js";
-import { indexedPaths } from "../src/lib/sitemap.js";
-import { countryAddresses, routeAddresses, routePath, type RouteAddress } from "../src/lib/slug.js";
-import { arrivalOf } from "../src/lib/arrival.js";
+import { buildCountryPage } from "../src/lib/country-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
+import { listIndexedPaths } from "../src/lib/sitemap.js";
+import { listCountryAddresses, listRouteAddresses, composeRoutePath, type RouteAddress } from "../src/lib/slug.js";
+import { decideArrival } from "../src/lib/arrival.js";
 import { ANSWER_HEADING, NO_FIGURE, WHERE_DO_YOU_STAND } from "../src/lib/copy/route-page.js";
 import {
   NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, sayCountryHeadline,
@@ -30,10 +30,10 @@ const textOf = (html: string): string =>
     .replace(/&middot;/g, "·").replace(/&#183;/g, "·")
     .replace(/\s+/g, " ");
 
-const unscoredAddresses = () => routeAddresses(SHIPPED_DATASET).filter((address) => !isScored(address.route));
+const unscoredAddresses = () => listRouteAddresses(SHIPPED_DATASET).filter((address) => !isScored(address.route));
 
 /** What the interview makes of an address, for a reader with nothing on the record. */
-const arrivalAt = (search: string) => arrivalOf(SHIPPED_DATASET, search, { answers: {}, order: [] });
+const arrivalAt = (search: string) => decideArrival(SHIPPED_DATASET, search, { answers: {}, order: [] });
 
 /**
  * The routes this product states and will not score, on the site.
@@ -151,20 +151,20 @@ describe("a route page with no verdict is otherwise like every route page", () =
       expect(page.html, address.route.id).toContain(LAST_RUN);
       expect(page.readDate, address.route.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.json.route, address.route.id).toEqual(address.route);
-      expect(indexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE), address.route.id).toContain(address.path);
+      expect(listIndexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE), address.route.id).toContain(address.path);
     }
   });
 });
 
 /** The country page at a country code, with its address. */
 const countryPageFor = (code: string) => {
-  const address = countryAddresses(SHIPPED_DATASET).find((candidate) => candidate.country.code === code)!;
-  return { address, page: countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE) };
+  const address = listCountryAddresses(SHIPPED_DATASET).find((candidate) => candidate.country.code === code)!;
+  return { address, page: buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE) };
 };
 
 /** Where a country page links a route's page, or -1 where it does not. */
 const linkIndex = (html: string, country: Country, route: Route): number =>
-  html.indexOf(`href="${routePath(country, route)}/"`);
+  html.indexOf(`href="${composeRoutePath(country, route)}/"`);
 
 /**
  * The country page. The heading over them promises nothing: they are listed,
@@ -174,7 +174,7 @@ describe("a country page lists them, below the ones it scores", () => {
   it("lists 23 scored routes and six that are quoted and not scored", () => {
     let scored = 0;
     let quotedOnly = 0;
-    for (const { country } of countryAddresses(SHIPPED_DATASET)) {
+    for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
       const { page } = countryPageFor(country.code);
       for (const route of country.routes) {
         expect(linkIndex(page.html, country, route), `${country.code}: ${route.id}`).toBeGreaterThan(-1);
@@ -187,7 +187,7 @@ describe("a country page lists them, below the ones it scores", () => {
   });
 
   it("the heading over them promises nothing, and sits below the scored ones", () => {
-    for (const { country } of countryAddresses(SHIPPED_DATASET)) {
+    for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
       const { page } = countryPageFor(country.code);
       const heading = page.html.indexOf(QUOTED_ONLY_HEADING);
       expect(heading, country.code).toBeGreaterThan(-1);
@@ -214,7 +214,7 @@ describe("a country page lists them, below the ones it scores", () => {
 describe("a country page's heading", () => {
   it("the country heading counts in figures, both halves of it", () => {
     // The ledes beneath it stay in words; a heading is a label, and labels here count in figures.
-    for (const { country } of countryAddresses(SHIPPED_DATASET)) {
+    for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
       const { page } = countryPageFor(country.code);
       const h1 = page.html.match(/<h1>([^<]*)/)![1]!;
       const scored = country.routes.filter(isScored).length;
@@ -228,7 +228,7 @@ describe("a country page's heading", () => {
 
 /** `/data` counts them for what they are, from the dataset, not from a number somebody typed. */
 describe("the data page states both counts", () => {
-  const page = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const page = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const text = textOf(page.html);
 
   it("says both counts, in the words the reader gets", () => {

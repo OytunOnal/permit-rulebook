@@ -368,10 +368,10 @@ click on the tracker link. Answers never leave the device.
   their route's dataset facts hand them. The rule card and the page's
   description read each card's kind and never decide it; only a choice of
   paths is read off the rule itself, for its layout (#505). Every quote line, here and on the
-  results screen, is drawn by one function, `quoteLineHtml` in `quote.ts`:
+  results screen, is drawn by one function, `drawQuoteLine` in `quote.ts`:
   the quote, its host, its citation, its read day and its own source link
   (#382). The link to the route's Authority's route page ("This route on
-  <host>") is drawn by one function too, `authorityRoutePageLinkHtml` in
+  <host>") is drawn by one function too, `drawAuthorityRoutePageLink` in
   `quote.ts`, from the route alone: in the route page's masthead under the
   lede, and on the result card under its door (a closed row: under its
   title), before the quotes, never at a card's foot (#401).
@@ -379,11 +379,11 @@ click on the tracker link. Answers never leave the device.
   entirely in the browser. The page, `index.astro` (`main`), is wiring alone
   around a bare `<html><head><body>` skeleton, kept there so the build can
   place its stylesheet links and its client script: it validates the
-  dataset, places the document `interviewPage` draws, and builds the
+  dataset, places the document `buildInterviewPage` draws, and builds the
   browser's history adapter and the record's store and starts the
   interview, one deep module, `src/lib/interview/`, entered through
   `start-interview.ts`'s `startInterview` (#309). The document is drawn in
-  Node by `interviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
+  Node by `buildInterviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
   every other page's is, returning its head, the body up to the client
   script, and what follows it, so a test draws the page with no build
   (#496). Each element id the interview reads is written once: the page's
@@ -409,7 +409,7 @@ click on the tracker link. Answers never leave the device.
   Back names where it goes and never the screen it is on. The passport search
   is a module whose controller holds no DOM, `country-search`, entered through
   `country-search.ts` (#309), and an arrival is one call,
-  `arrivalOf` (#208). The verdict is one deep module, `src/lib/verdict/`
+  `decideArrival` (#208). The verdict is one deep module, `src/lib/verdict/`
   (#167), entered through `verdict.ts` (#310): `verdictOf` decides everything
   the results screen says (the headline and masthead, the groups and their
   order, each card with its rail and gap, the steps, the job offer line, the

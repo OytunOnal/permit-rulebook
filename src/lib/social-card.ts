@@ -53,7 +53,7 @@ export interface SocialCardFacts {
  * their `.ts` files.
  * That keeps it readable by the script, the site and the suite alike.
  */
-export function socialCardFacts(
+export function reckonSocialCardFacts(
   dataset: Dataset, facts: DatasetFacts,
   words: { product: string; tagline: string; routesLineOf: (total: number, asked: number) => string },
 ): SocialCardFacts {
@@ -86,7 +86,7 @@ export const SOCIAL_CARD_HEIGHT = 630;
  * on the first thing a stranger sees, for a product that never rules on the
  * reader.
  */
-export function socialCardHtml(facts: SocialCardFacts, tokens: string): string {
+export function drawSocialCard(facts: SocialCardFacts, tokens: string): string {
   return `<!doctype html><meta charset="utf-8"><style>
 ${tokens}
 * { box-sizing: border-box; }

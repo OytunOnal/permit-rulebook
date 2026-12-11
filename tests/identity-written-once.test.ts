@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
-import { seal, stamps } from "../src/lib/identity.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawSeal, drawStampPair } from "../src/lib/identity.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { builtPagePaths, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { drawnHomeDocument } from "./reader-pages.js";
@@ -86,7 +86,7 @@ describe(ONE_DEFINITION, () => {
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    expect(interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
+    expect(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
       expect(drawnHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
@@ -182,7 +182,7 @@ const countOf = (html: string, marker: string): number => html.split(marker).len
 const markIn = (pair: string): string => pair.match(/<span class="mark"[^>]*>[^<]*<\/span>/)![0];
 
 /** The mark as identity.ts writes it: on a page that stays put, and on the interview's live pair. */
-const MARKS = [markIn(stamps("", "")), markIn(stamps("", "", { live: true }))];
+const MARKS = [markIn(drawStampPair("", "")), markIn(drawStampPair("", "", { live: true }))];
 
 /** Every built page, after checking the site's own are among them. */
 function everyBuiltPage(): string[] {
@@ -200,7 +200,7 @@ describe(ONE_SET_OF_ELEMENTS, () => {
       const html = read(page);
       if (countOf(html, 'class="stamps"') !== 1) offenders.push(`${page}: ${countOf(html, 'class="stamps"')} pairs`);
       const seals = html.match(/<span class="seal"[^>]*>[^<]*<\/span>/g) ?? [];
-      const everySealIdentitys = seals.length === countOf(html, 'class="seal"') && seals.every((s) => s === seal());
+      const everySealIdentitys = seals.length === countOf(html, 'class="seal"') && seals.every((s) => s === drawSeal());
       if (!everySealIdentitys) offenders.push(`${page}: a seal identity.ts did not write`);
       const marks = html.match(/<span class="mark"[^>]*>[^<]*<\/span>/g) ?? [];
       const oneMarkIdentitys = marks.length === 1 && countOf(html, 'class="mark"') === 1 && MARKS.includes(marks[0]!);

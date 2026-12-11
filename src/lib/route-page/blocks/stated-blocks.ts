@@ -8,7 +8,7 @@ import { PAGE_ALSO_SAYS, sayUnsourcedReasonLine } from "../../copy/quotes.js";
 import {
   ALSO_REQUIRED_HEADING, AUTHORITY_REQUIRES_HEADING, READINGS_HEADING, UNSOURCED_CAVEATS_HEADING, WHO_THIS_DOES_NOT_BIND,
 } from "../../copy/route-page.js";
-import { quoteLineHtml } from "../../quote.js";
+import { drawQuoteLine } from "../../quote.js";
 
 // ---------------------------------------------------------------------------
 // The blocks beside the rules
@@ -27,7 +27,7 @@ function drawCarveOutBlock(statement: { except?: StatementException }, glossary:
   const except = statement.except;
   if (!except) return "";
   return `<div class="except"><b>${escapeHtml(WHO_THIS_DOES_NOT_BIND)}</b> ${
-    escapeHtml(glossary.prose(except.text))}${quoteLineHtml(except.source, {}, glossary)}</div>`;
+    escapeHtml(glossary.prose(except.text))}${drawQuoteLine(except.source, {}, glossary)}</div>`;
 }
 
 export function drawStatedBlocks(route: Route, glossary: Glossary): string {
@@ -50,9 +50,9 @@ export function drawStatedBlocks(route: Route, glossary: Glossary): string {
     // requirements, all of them, none of them checked here.
     drawBlock("precond", isScored(route) ? ALSO_REQUIRED_HEADING : AUTHORITY_REQUIRES_HEADING,
       preconditions.map((s) =>
-        escapeHtml(glossary.prose(s.text)) + (s.source ? quoteLineHtml(s.source, {}, glossary) : "") + drawCarveOutBlock(s, glossary))),
+        escapeHtml(glossary.prose(s.text)) + (s.source ? drawQuoteLine(s.source, {}, glossary) : "") + drawCarveOutBlock(s, glossary))),
     drawBlock("precond", PAGE_ALSO_SAYS, caveats.filter((s) => s.source).map((s) =>
-      escapeHtml(glossary.prose(s.text)) + quoteLineHtml(s.source!, {}, glossary) + drawCarveOutBlock(s, glossary))),
+      escapeHtml(glossary.prose(s.text)) + drawQuoteLine(s.source!, {}, glossary) + drawCarveOutBlock(s, glossary))),
     // A caveat we could not find the wording for is still a fact in the
     // reader's favour, so it stays — under a heading that says plainly that no
     // quote covers it, with the declared reason and the day we last looked.

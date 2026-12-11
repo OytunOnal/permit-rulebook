@@ -3,7 +3,7 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, isPlacedElsewhere, isStepGated, periodOf,
   type Country, type Dataset, type Profile, type RouteResult,
 } from "permit-rulebook-data";
-import { SITUATION_COUNTRY_FIELD, writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
+import { SITUATION_COUNTRY_FIELD, findWrittenStateMark, type WrittenStateMark } from "../../../situations.js";
 import {
   EVERY_COUNTRY_ANSWER, groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes,
 } from "../lib/in-view.js";
@@ -41,7 +41,7 @@ const headlineReadsOf = ({ dataset, answers }: AnsweredDataset): HeadlineReads =
 /** The written-state mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
 const countryMarkOf = (dataset: Dataset, country: Country, situation: string | undefined): WrittenStateMark | null =>
-  situation === undefined ? null : writtenStateMarkFor(dataset, country.code.toLowerCase(), situation);
+  situation === undefined ? null : findWrittenStateMark(dataset, country.code.toLowerCase(), situation);
 
 /** What one section holds: the whole screen on the one-country layout, one
  * country's on the other. `results` are the routes the job-search sentence

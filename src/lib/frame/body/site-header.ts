@@ -2,9 +2,9 @@
 import {
   CHECK_YOURS, COUNTRIES, FEEDBACK, MENU, MENU_CLOSE, PRODUCT_NAME, SITE_NAV_LABEL, THE_DATA,
 } from "../../copy/frame.js";
-import { seal } from "../../identity.js";
+import { drawSeal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
+import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../../site.js";
 
 /**
  * The site header: the identity and the navigation, on every page from here.
@@ -59,7 +59,7 @@ function composeCurrentMark(link: NavLink, place: HeaderPlace): string {
 
 /** One link in the header's row or its countries' list, marked where it is this page. */
 function drawNavItem(link: NavLink, place: HeaderPlace): string {
-  return `<a class="tap-min${link.action ? " check" : ""}" href="${escapeAttribute(url(link.path))}"${
+  return `<a class="tap-min${link.action ? " check" : ""}" href="${escapeAttribute(resolveSiteUrl(link.path))}"${
     composeCurrentMark(link, place)}>${escapeHtml(link.label)}</a>`;
 }
 
@@ -96,7 +96,7 @@ export function drawSiteHeader(countries: NavLink[], place: HeaderPlace = {}): s
   // The button's two words ride on it as attributes: the script that swaps
   // them reads the button and never a word of its own.
   return `<header class="site-head">
-      <a class="wordmark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>
+      <a class="wordmark tap-min" href="${escapeAttribute(resolveSiteUrl("/"))}">${drawSeal()}${escapeHtml(PRODUCT_NAME)}</a>
       <button class="menu tap-min" type="button" aria-expanded="false" aria-controls="site-nav" data-word-closed="${
     escapeAttribute(MENU)}" data-word-open="${escapeAttribute(MENU_CLOSE)}">${escapeHtml(MENU)}</button>
       <nav class="nav" id="site-nav" aria-label="${escapeAttribute(SITE_NAV_LABEL)}">${links}</nav>

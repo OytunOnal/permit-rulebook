@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countryPages } from "../src/lib/country-page.js";
-import { dataPage, statusAlias } from "../src/lib/data-page.js";
-import { feedbackPage } from "../src/lib/feedback-page.js";
-import { notFoundPage } from "../src/lib/not-found.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { buildDataPage, buildStatusAlias } from "../src/lib/data-page.js";
+import { buildFeedbackPage } from "../src/lib/feedback-page.js";
+import { buildNotFoundPage } from "../src/lib/not-found.js";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { DATA_PATH, FEEDBACK_PATH, url } from "../src/lib/site.js";
-import { countryPath, routeAddresses } from "../src/lib/slug.js";
+import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
+import { composeCountryPath, listRouteAddresses } from "../src/lib/slug.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone, styleIn } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -25,11 +25,11 @@ afterEach(() => { vi.unstubAllEnvs(); });
 /** One page of each kind the frame draws, by name. */
 const pagesOfEachKind = (): [string, string][] => [
   ["a route page", buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
-  ["a country page", countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
-  ["the data page", dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
-  ["the feedback page", feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
-  ["the 404", notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
-  ["the status page", statusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
+  ["a country page", buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
+  ["the data page", buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
+  ["the feedback page", buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
+  ["the 404", buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
+  ["the status page", buildStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
 ];
 
 describe("the frame, at its entry", () => {
@@ -73,17 +73,17 @@ const headerMarksOf = (header: string): string[] =>
 
 describe("the header marks the page it is on", () => {
   it("marks each header destination on its own page, a route page's country as its section, and nothing else", () => {
-    const address = routeAddresses(SHIPPED_DATASET)[0]!;
-    const countries = countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const address = listRouteAddresses(SHIPPED_DATASET)[0]!;
+    const countries = buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(countries.length, "precondition: a page for each country").toBe(SHIPPED_DATASET.countries.length);
     const marksOn: [string, string, string[]][] = [
-      ["the interview", interviewFrameAlone(SHIPPED_DATASET).header, [`${url("/")} page`]],
-      ["the data page", headerIn(dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${url(DATA_PATH)} page`]],
-      ["the feedback page", headerIn(feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${url(FEEDBACK_PATH)} page`]],
-      ...countries.map((page): [string, string, string[]] => [page.path, headerIn(page.html), [`${url(page.path)} page`]]),
-      ["a route page", headerIn(buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html), [`${url(countryPath(address.country))} true`]],
-      ["the 404", headerIn(notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
-      ["the status page", headerIn(statusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
+      ["the interview", interviewFrameAlone(SHIPPED_DATASET).header, [`${resolveSiteUrl("/")} page`]],
+      ["the data page", headerIn(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${resolveSiteUrl(DATA_PATH)} page`]],
+      ["the feedback page", headerIn(buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${resolveSiteUrl(FEEDBACK_PATH)} page`]],
+      ...countries.map((page): [string, string, string[]] => [page.path, headerIn(page.html), [`${resolveSiteUrl(page.path)} page`]]),
+      ["a route page", headerIn(buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html), [`${resolveSiteUrl(composeCountryPath(address.country))} true`]],
+      ["the 404", headerIn(buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
+      ["the status page", headerIn(buildStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
     ];
     for (const [where, header, marks] of marksOn) {
       expect(header, `precondition: ${where} has a header`).toContain('<header class="site-head">');

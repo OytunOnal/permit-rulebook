@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { drawQuestionCard, drawStandInsOverQuestionOne } from "../src/lib/interview-screen/interview-screen.js";
-import { FEEDBACK_PATH, url } from "../src/lib/site.js";
+import { FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
@@ -64,7 +64,7 @@ function expectAStandInSentencePerReader(inMain: string): void {
  * output — not a second copy of the markup kept in step by hand.
  */
 describe("the first question ships in the HTML (s10)", () => {
-  const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 
   it("is the very markup the renderer draws, drawn by the renderer", () => {
@@ -81,7 +81,7 @@ describe("the first question ships in the HTML (s10)", () => {
     // answer (`tests/feedback-in-the-frame.test.ts`). The drawn first paint is question one
     // with nothing on the record, so the box the page paints must not link
     // the page the line leads to.
-    expect(inMain, "the cold first paint links /feedback/").not.toContain(url(FEEDBACK_PATH));
+    expect(inMain, "the cold first paint links /feedback/").not.toContain(resolveSiteUrl(FEEDBACK_PATH));
     expect(inMain).not.toContain('class="say"');
   });
 
@@ -106,7 +106,7 @@ describe.skipIf(noBuild !== null)("the built page is the builder's", () => {
     expect(shipped, "precondition: the built page carries its policy").toMatch(POLICY_TAG);
     const built = shipped.replace(POLICY_TAG, "");
     // On the watch's live state, the one the build draws on.
-    const { head, body, closing } = interviewPage(SHIPPED_DATASET, LIVE_WATCH_STATE);
+    const { head, body, closing } = buildInterviewPage(SHIPPED_DATASET, LIVE_WATCH_STATE);
     expect(head, "precondition: the suite draws no policy").not.toMatch(POLICY_TAG);
     for (const [part, html] of Object.entries({ head, body, closing })) {
       expect(html.length, `the builder drew no ${part}`).toBeGreaterThan(0);

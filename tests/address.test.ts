@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Route } from "permit-rulebook-data";
-import { routeAddresses, routeSlug } from "../src/lib/slug.js";
+import { listRouteAddresses, composeRouteSlug } from "../src/lib/slug.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes);
@@ -29,24 +29,24 @@ describe("the addresses v1 published", () => {
 
   for (const [id, address] of published)
     it(`${id} still answers at /${address}`, () => {
-      expect(routeSlug(byId(id))).toBe(address);
+      expect(composeRouteSlug(byId(id))).toBe(address);
     });
 
   it("keeps the address when the name changes again", () => {
     const renamed = { ...byId("fr-ict"), name: "Something else entirely" };
-    expect(routeSlug(renamed)).toBe("ict-seconded-employee");
+    expect(composeRouteSlug(renamed)).toBe("ict-seconded-employee");
   });
 
   it("derives from the name where no address was promised", () => {
     const fresh = { ...byId("fr-ict"), slug: undefined, name: "EU Blue Card (carte bleue)" };
-    expect(routeSlug(fresh)).toBe("eu-blue-card");
+    expect(composeRouteSlug(fresh)).toBe("eu-blue-card");
   });
 });
 
 describe("every page has one address", () => {
   it("no two routes want the same page", () => {
-    expect(() => routeAddresses(SHIPPED_DATASET)).not.toThrow();
-    expect(routeAddresses(SHIPPED_DATASET)).toHaveLength(routes.length);
+    expect(() => listRouteAddresses(SHIPPED_DATASET)).not.toThrow();
+    expect(listRouteAddresses(SHIPPED_DATASET)).toHaveLength(routes.length);
   });
 
   it("pinned addresses are readable, lowercase and hyphenated", () => {

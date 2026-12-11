@@ -19,9 +19,9 @@ import { escapeHtml, escapeAttribute } from "./escape-html.js";
  */
 export const TAP_CLASSES = ["tap", "tap-min", "route-link"] as const;
 
-export const tapMin = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap-min"`;
-export const tapInline = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap"`;
+export const composeTapMinClass = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap-min"`;
+export const composeTapInlineClass = (extra = ""): string => `class="${escapeAttribute(extra ? `${extra} ` : "")}tap"`;
 
 /** A link that leaves the site, the way every outbound link on it does: in a new tab, marked `out`. */
-export const outboundLinkHtml = (href: string, label: string): string =>
-  `<a ${tapMin("out")} href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+export const drawOutboundLink = (href: string, label: string): string =>
+  `<a ${composeTapMinClass("out")} href="${escapeAttribute(href)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;

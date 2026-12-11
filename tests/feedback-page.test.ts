@@ -9,8 +9,8 @@ import {
   FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL,
 } from "../src/lib/site.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
-import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
-import { countryLinks } from "../src/lib/slug.js";
+import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
+import { listCountryLinks } from "../src/lib/slug.js";
 import { feedbackPageBuilt } from "./feedback-door.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -67,7 +67,7 @@ function expectThreeDoorsInOrder(): void {
 function expectButtonsOpenGmail(): void {
   // The button opens Gmail, as a mailto: opens nothing on a desktop with no
   // mail app. Same address, same subject, same headings, in Gmail's query.
-  const wanted = FEEDBACK_DOORS.map(feedbackGmail);
+  const wanted = FEEDBACK_DOORS.map(composeFeedbackGmail);
   expect(gmails(feedbackPageBuilt.html)).toEqual(wanted);
   const body = (lines: string) => encodeURIComponent(lines);
   expect(wanted[0]).toBe(
@@ -90,7 +90,7 @@ function expectButtonsOpenGmail(): void {
 
 /** Checks each door's own-app line is its exact mailto, after the button and before the template. */
 function expectOwnAppLineUnderEachButton(): void {
-  const wanted = FEEDBACK_DOORS.map(feedbackMailto);
+  const wanted = FEEDBACK_DOORS.map(composeFeedbackMailto);
   expect(mailtos(feedbackPageBuilt.html).slice(0, 3)).toEqual(wanted);
   expect(wanted[0]).toBe(
     `mailto:${FEEDBACK_ADDRESS}?subject=Wrong%20information&body=${
@@ -145,7 +145,7 @@ function expectAddressIsCopyButton(): void {
   const seen = feedbackPageBuilt.html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, " ").replace(/<[^>]*>/g, " ");
   expect(seen.match(/\bCopy\b/), "a visible Copy word").toBeNull();
   // The page's mailto: links are the three doors' second links, and no other.
-  expect(mailtos(feedbackPageBuilt.html)).toEqual(FEEDBACK_DOORS.map(feedbackMailto));
+  expect(mailtos(feedbackPageBuilt.html)).toEqual(FEEDBACK_DOORS.map(composeFeedbackMailto));
   // And the page runs the script that makes the button work.
   expect(feedbackPageBuilt.html).toContain(`<script>${COPY_SCRIPT}</script>`);
 }
@@ -205,9 +205,9 @@ describe("the page, and the three doors on it", () => {
 /** Checks each door's mailto is the same twice and carries only the copy's subject and body. */
 function expectMailtoIsCopyAndAddressOnly(): void {
   for (const door of FEEDBACK_DOORS) {
-    const href = feedbackMailto(door);
+    const href = composeFeedbackMailto(door);
     // Built twice, identical: there is no state it could read.
-    expect(feedbackMailto(door)).toBe(href);
+    expect(composeFeedbackMailto(door)).toBe(href);
     expect(href.startsWith(`mailto:${FEEDBACK_ADDRESS}?subject=`)).toBe(true);
     const params = new URL(href).search;
     const keys = [...new URLSearchParams(params.slice(1)).keys()];
@@ -221,8 +221,8 @@ function expectMailtoIsCopyAndAddressOnly(): void {
 /** Checks each door's Gmail link is Google's origin with the five keys, each the copy's value. */
 function expectGmailIsCopyAndAddressOnly(): void {
   for (const door of FEEDBACK_DOORS) {
-    const href = feedbackGmail(door);
-    expect(feedbackGmail(door)).toBe(href);
+    const href = composeFeedbackGmail(door);
+    expect(composeFeedbackGmail(door)).toBe(href);
     const parsed = new URL(href);
     // Exactly Google's mail origin — not a look-alike, not a redirector.
     expect(parsed.origin).toBe("https://mail.google.com");
@@ -246,7 +246,7 @@ function expectNoMailLinkNamesAnAnswer(): void {
   expect(gmails(feedbackPageBuilt.html).length, "no Gmail links on the page").toBe(FEEDBACK_DOORS.length);
   for (const href of [...mailtos(feedbackPageBuilt.html), ...gmails(feedbackPageBuilt.html)]) {
     const decoded = decodeURIComponent(href).toLowerCase();
-    for (const link of countryLinks(SHIPPED_DATASET))
+    for (const link of listCountryLinks(SHIPPED_DATASET))
       expect(decoded.includes(link.label.toLowerCase()), `${href} names ${link.label}`).toBe(false);
     for (const id of fields)
       expect(decoded.includes(id.toLowerCase()), `${href} names ${id}`).toBe(false);

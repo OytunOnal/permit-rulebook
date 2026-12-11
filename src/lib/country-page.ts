@@ -12,7 +12,7 @@ import {
   findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import {
-  gist, routeFigure, whoRoutesAreForSentence,
+  composeGist, buildRouteFigure, composeWhoRoutesAreForSentence,
 } from "./route-lines.js";
 import { TAGLINE, capitalise, sayCheckYoursFor } from "./copy/frame.js";
 import {
@@ -21,12 +21,12 @@ import {
   sayCountryPageTitle, sayDiscretionLeftOutLine, sayNotAskedBelowLine, sayNotAskedLede, sayNotAskedRoutesLabel,
 } from "./copy/country-page.js";
 import { sayReadOn } from "./copy/quotes.js";
-import { EXCLUSIONS_URL, url } from "./site.js";
-import { countryAddresses, countryCheckPath, routePath, type CountryAddress } from "./slug.js";
+import { EXCLUSIONS_URL, resolveSiteUrl } from "./site.js";
+import { listCountryAddresses, composeCountryCheckPath, composeRoutePath, type CountryAddress } from "./slug.js";
 // One set of elements for the identity, and one memory of what a page has
 // already explained: a country page is a crawl landing page like any other.
-import { rulesRead } from "./identity.js";
-import { type Glossary, pageGlossary } from "./gloss.js";
+import { drawRulesReadStampPair } from "./identity.js";
+import { type Glossary, createPageGlossary } from "./gloss.js";
 import COUNTRY_PAGE_RULES from "./country-page.css?raw";
 
 /**
@@ -53,7 +53,7 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
  * capped so a description stays a description. The count is stated, so the
  * three names never read as the whole list; it is the reckoning's, `total`.
  */
-function description(country: Country, total: number): string {
+function composeCountryDescription(country: Country, total: number): string {
   const shown = country.routes.slice(0, 3).map((r: Route) => r.name);
   const rest = total - shown.length;
   const listed = rest > 0 ? sayListedAndMore(joinAnd(shown), rest) : joinAnd(shown);
@@ -76,13 +76,13 @@ interface CountryCardContext {
  * figure's own "no salary threshold" on an unscored card would state as a fact
  * about the route something that is a fact about our dataset.
  */
-function routeCard(context: CountryCardContext, route: Route): string {
+function drawRouteCard(context: CountryCardContext, route: Route): string {
   const { dataset, facts, country, glossary } = context;
   const { printed, stamp } = findRouteFacts(facts, route);
-  const figure = isScored(route) ? routeFigure(dataset, route, printed) : undefined;
+  const figure = isScored(route) ? buildRouteFigure(dataset, route, printed) : undefined;
   return `
-      <li><a class="card tap-min" href="${escapeAttribute(url(routePath(country, route)))}"><span class="name">${
-    escapeHtml(glossary.section(route.name))}</span><p class="gist">${escapeHtml(glossary.prose(gist(route)))}</p><p class="meta">${
+      <li><a class="card tap-min" href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, route)))}"><span class="name">${
+    escapeHtml(glossary.section(route.name))}</span><p class="gist">${escapeHtml(glossary.prose(composeGist(route)))}</p><p class="meta">${
     figure ? `<span>${escapeHtml(figure.label)}${figure.value ? ` <b>${escapeHtml(figure.value)}</b>` : ""}</span>` : ""}<span>${
     escapeHtml(scopeLine(route, { reader: "not-answered" }))}</span><span class="read"><time datetime="${
     escapeAttribute(stamp)}">${escapeHtml(sayReadOn(stamp))}</time></span></p></a></li>`;
@@ -98,20 +98,20 @@ interface ListedRoutes {
   quotedOnly: Route[];
 }
 
-function listedRoutesOf(country: Country): ListedRoutes {
+function splitListedRoutes(country: Country): ListedRoutes {
   return { scored: country.routes.filter(isScored), quotedOnly: country.routes.filter((r) => !isScored(r)) };
 }
 
 /** A link to the list of what the dataset leaves out, in the lede's inline link style. */
-const exclusionsLinkHtml = (label: string): string =>
+const drawExclusionsLink = (label: string): string =>
   `<a class="tap" href="${escapeAttribute(EXCLUSIONS_URL)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 
 /** The lede under the headline: whom the routes are for, then where the ones not asked about went. */
-function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
+function drawCountryLede(country: Country, quotedOnlyCount: number): string {
   const leftOut = quotedOnlyCount
-    ? sayNotAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
-    : sayDiscretionLeftOutLine(exclusionsLinkHtml(LISTED_WITH_THEIR_REASONS));
-  return `${escapeHtml(sayCountryLedeOpen(phraseOf(country.code)))} ${escapeHtml(whoRoutesAreForSentence(country))} ${leftOut}`;
+    ? sayNotAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), drawExclusionsLink(LISTED_WITH_THE_REASONS))
+    : sayDiscretionLeftOutLine(drawExclusionsLink(LISTED_WITH_THEIR_REASONS));
+  return `${escapeHtml(sayCountryLedeOpen(phraseOf(country.code)))} ${escapeHtml(composeWhoRoutesAreForSentence(country))} ${leftOut}`;
 }
 
 /**
@@ -126,34 +126,34 @@ function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
  * The stamp is the newest of its route pages' stamps: the day the newest
  * sentence any of them prints was read.
  */
-function countryMastheadHtml(country: Country, countryFacts: CountryFacts): string {
+function drawCountryMasthead(country: Country, countryFacts: CountryFacts): string {
   const { counts, stamp } = countryFacts;
   const headline = sayCountryHeadline(phraseAtStartOf(country.code), counts.total, counts.scored);
   return `<div class="masthead-with-stamps">
     <div>
       <h1>${escapeHtml(headline)} <em>${escapeHtml(TAGLINE)}</em></h1>
-      <p class="lede">${countryLedeHtml(country, counts.quotedOnly)}</p>
+      <p class="lede">${drawCountryLede(country, counts.quotedOnly)}</p>
     </div>
-    ${rulesRead(stamp)}
+    ${drawRulesReadStampPair(stamp)}
   </div>`;
 }
 
 /** The section under the routes the checker asks about: the ones it does not, counted by the reckoning. */
-function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[]): string {
+function drawQuotedOnlySection(context: CountryCardContext, quotedOnly: Route[]): string {
   const count = findCountryFacts(context.facts, context.country).counts.quotedOnly;
   return `<section class="quoted-only" aria-labelledby="quoted-only-h">
       <h2 class="label" id="quoted-only-h">${escapeHtml(QUOTED_ONLY_HEADING)}</h2>
       <p class="lede">${escapeHtml(sayNotAskedLede(capitalise(countedWords(count, "route")), count))}</p>
       <ul class="routes" aria-label="${escapeAttribute(sayNotAskedRoutesLabel(phraseOf(context.country.code)))}">${
-    quotedOnly.map((route) => routeCard(context, route)).join("")}
+    quotedOnly.map((route) => drawRouteCard(context, route)).join("")}
       </ul>
     </section>`;
 }
 
 /** The way on: the interview, scoped to this country, and what its result names. */
-function countryCtaHtml(country: Country, quotedOnlyCount: number): string {
+function drawCountryCta(country: Country, quotedOnlyCount: number): string {
   return `<div class="cta cta-country">
-      <a class="btn tap-min" href="${escapeAttribute(url(countryCheckPath(country)))}">${escapeHtml(sayCheckYoursFor(country.name))}</a>
+      <a class="btn tap-min" href="${escapeAttribute(resolveSiteUrl(composeCountryCheckPath(country)))}">${escapeHtml(sayCheckYoursFor(country.name))}</a>
       <span class="note">${escapeHtml(ANSWERED_ON_THIS_DEVICE)} ${quotedOnlyCount
     ? RESULT_NAMES_ASKED_ROUTES
     : RESULT_NAMES_FITTING_ROUTES}</span>
@@ -161,20 +161,20 @@ function countryCtaHtml(country: Country, quotedOnlyCount: number): string {
 }
 
 /** The page's main: the routes the checker asks about, the ones it does not, and the way on. */
-function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country): string {
-  const { scored, quotedOnly } = listedRoutesOf(country);
+function drawCountryMain(dataset: Dataset, facts: DatasetFacts, country: Country): string {
+  const { scored, quotedOnly } = splitListedRoutes(country);
   const quotedOnlyCount = findCountryFacts(facts, country).counts.quotedOnly;
   // One page, one memory of what it has already explained. A stranger meets
   // "§" here as readily as on a route page — this is a landing page too.
-  const cardContext: CountryCardContext = { dataset, facts, country, glossary: pageGlossary() };
+  const cardContext: CountryCardContext = { dataset, facts, country, glossary: createPageGlossary() };
   return `<main>
     <ul class="routes" aria-label="${escapeAttribute(sayAskedRoutesLabel(phraseOf(country.code)))}">${
-    scored.map((route) => routeCard(cardContext, route)).join("")}
+    scored.map((route) => drawRouteCard(cardContext, route)).join("")}
     </ul>${quotedOnlyCount ? `
 
-    ${quotedOnlySectionHtml(cardContext, quotedOnly)}` : ""}
+    ${drawQuotedOnlySection(cardContext, quotedOnly)}` : ""}
 
-    ${countryCtaHtml(country, quotedOnlyCount)}
+    ${drawCountryCta(country, quotedOnlyCount)}
   </main>`;
 }
 
@@ -183,23 +183,23 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
  * the dataset's facts, which the footer prints too: the live state, which is
  * what the build does, or a copy that carries another run.
  */
-export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
+export function buildCountryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = findCountryFacts(facts, country);
   const title = sayCountryPageTitle(phraseOf(country.code));
-  const metaDescription = description(country, countryFacts.counts.total);
-  const content = `${countryMastheadHtml(country, countryFacts)}
+  const metaDescription = composeCountryDescription(country, countryFacts.counts.total);
+  const content = `${drawCountryMasthead(country, countryFacts)}
 
-  ${countryMainHtml(dataset, facts, country)}`;
+  ${drawCountryMain(dataset, facts, country)}`;
   const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "website" }, css: COUNTRY_PAGE_RULES, facts, content,
-    place: { countryPath: path, current: "page", checkPath: countryCheckPath(country) },
+    place: { countryPath: path, current: "page", checkPath: composeCountryCheckPath(country) },
   });
   return { path, title, description: metaDescription, html };
 }
 
 /** Every country page this dataset produces. */
-export function countryPages(dataset: Dataset, state: WatchState): BuiltPage[] {
-  return countryAddresses(dataset).map((address) => countryPage(dataset, address, state));
+export function buildCountryPages(dataset: Dataset, state: WatchState): BuiltPage[] {
+  return listCountryAddresses(dataset).map((address) => buildCountryPage(dataset, address, state));
 }

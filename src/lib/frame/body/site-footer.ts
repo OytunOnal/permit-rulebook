@@ -4,10 +4,10 @@ import {
   FEEDBACK, FEEDBACK_FOOTER_ROW, LAST_RUN, sayLicenceFooterRow, PRODUCT_NAME, READ_DAILY, drawReadRange,
   REPOSITORY_FOOTER_ROW, ROUTE_AS_JSON, SPONSOR_FOOTER_ROW, THE_DATA, sayUnreadLabel,
 } from "../../copy/frame.js";
-import { seal } from "../../identity.js";
+import { drawSeal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
-import { outboundLinkHtml } from "../../tap.js";
+import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../../site.js";
+import { drawOutboundLink } from "../../tap.js";
 import { composeCountryMark, type HeaderPlace, type NavLink } from "./site-header.js";
 
 /**
@@ -72,18 +72,18 @@ const SEP_BREAK = `${SEP.trimEnd()}</span> <span class="keep">`;
 
 /** One country's row in the footer's first column, marked where it is this page. */
 function drawCountryRow(link: NavLink, place: FooterPlace): string {
-  return `<li><a class="tap-min" href="${escapeAttribute(url(link.path))}"${composeCountryMark(link, place)}>${escapeHtml(link.label)}</a></li>`;
+  return `<li><a class="tap-min" href="${escapeAttribute(resolveSiteUrl(link.path))}"${composeCountryMark(link, place)}>${escapeHtml(link.label)}</a></li>`;
 }
 
 /** The rows of the footer's data column: the data page, the route's own JSON, the repository and the licence. */
 function drawDataRows(facts: FooterFacts, place: FooterPlace): string {
   return [
-    `<li><a class="tap-min" href="${escapeAttribute(url(DATA_PATH))}">${escapeHtml(DATA_FOOTER_ROW)}</a></li>`,
+    `<li><a class="tap-min" href="${escapeAttribute(resolveSiteUrl(DATA_PATH))}">${escapeHtml(DATA_FOOTER_ROW)}</a></li>`,
     // Only where there is a route to serve: the other pages render the column
     // without it rather than linking a file that is not theirs.
-    place.jsonPath ? `<li><a class="tap-min" href="${escapeAttribute(url(place.jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a></li>` : "",
-    `<li>${outboundLinkHtml(facts.repository, REPOSITORY_FOOTER_ROW)}</li>`,
-    `<li>${outboundLinkHtml(facts.licenceUrl, sayLicenceFooterRow(facts.licenceName))}</li>`,
+    place.jsonPath ? `<li><a class="tap-min" href="${escapeAttribute(resolveSiteUrl(place.jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a></li>` : "",
+    `<li>${drawOutboundLink(facts.repository, REPOSITORY_FOOTER_ROW)}</li>`,
+    `<li>${drawOutboundLink(facts.licenceUrl, sayLicenceFooterRow(facts.licenceName))}</li>`,
   ].filter(Boolean).join("");
 }
 
@@ -100,7 +100,7 @@ const drawReadDay = (day: string): string => `<b><time datetime="${escapeAttribu
 /** The footer's last line: the mark, the licences and the owner, then the health signal. */
 function drawFooterLine(facts: FooterFacts): string {
   return `<div class="line">
-      <span><a class="mark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>${SEP}<span class="keep">${
+      <span><a class="mark tap-min" href="${escapeAttribute(resolveSiteUrl("/"))}">${drawSeal()}${escapeHtml(PRODUCT_NAME)}</a>${SEP}<span class="keep">${
     escapeHtml(CODE_LICENCE)}</span>${SEP}<span class="keep">${escapeHtml(sayDataLicence(facts.licenceName))}</span>${SEP}<span class="keep">${
     escapeHtml(sayCopyrightNotice(facts.year, facts.owner))}</span></span>
       <span>${drawReadRange(drawReadDay(facts.read.oldest), drawReadDay(facts.read.newest))}${SEP}${
@@ -118,7 +118,7 @@ export function drawSiteFooter(
         <h3>${escapeHtml(COUNTRIES)}</h3>
         <ul>${countries.map((link) => drawCountryRow(link, place)).join("")}
           <li class="act"><a class="tap-min" href="${
-    escapeAttribute(url(place.checkPath ?? "/"))}">${escapeHtml(CHECK_YOURS)}</a></li>
+    escapeAttribute(resolveSiteUrl(place.checkPath ?? "/"))}">${escapeHtml(CHECK_YOURS)}</a></li>
         </ul>
       </div>
       <div class="col">
@@ -128,8 +128,8 @@ export function drawSiteFooter(
       <div class="col">
         <h3>${escapeHtml(FEEDBACK)}</h3>
         <ul>
-          <li><a class="tap-min" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK_FOOTER_ROW)}</a></li>
-          <li>${outboundLinkHtml(facts.sponsor, SPONSOR_FOOTER_ROW)}</li>
+          <li><a class="tap-min" href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK_FOOTER_ROW)}</a></li>
+          <li>${drawOutboundLink(facts.sponsor, SPONSOR_FOOTER_ROW)}</li>
         </ul>
       </div>
     </div>

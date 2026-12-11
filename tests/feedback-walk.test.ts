@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COPIED, FEEDBACK_DOORS } from "../src/lib/copy/feedback.js";
-import { FEEDBACK_ADDRESS, FEEDBACK_PATH, url } from "../src/lib/site.js";
-import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
+import { FEEDBACK_ADDRESS, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
+import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite } from "./browser-walk.js";
@@ -89,15 +89,15 @@ async function expectFeedbackHrefsAreConstants(): Promise<void> {
   }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as string) as
     { path: string; mailtos: string[]; gmails: string[]; search: string };
 
-  expect(seen.path).toBe(url(FEEDBACK_PATH));
+  expect(seen.path).toBe(resolveSiteUrl(FEEDBACK_PATH));
   // The line links the page and nothing else: no query travels with it.
   expect(seen.search, "the results line carried a query to /feedback/").toBe("");
   // Both links of every door, and every one of them the build-time
   // constant to the byte: a record on the device and a screen just left,
   // and nothing of either reached any of them. (Neither the footer nor the
   // address line links a mail now, so the doors are the whole list.)
-  expect(seen.gmails).toEqual(FEEDBACK_DOORS.map(feedbackGmail));
-  expect(seen.mailtos).toEqual(FEEDBACK_DOORS.map(feedbackMailto));
+  expect(seen.gmails).toEqual(FEEDBACK_DOORS.map(composeFeedbackGmail));
+  expect(seen.mailtos).toEqual(FEEDBACK_DOORS.map(composeFeedbackMailto));
 }
 
 /** Checks neither the first question screen nor the second offers the results line. */

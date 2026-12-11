@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
-import { countryPage, countryPages } from "../src/lib/country-page.js";
+import { buildCountryPage, buildCountryPages } from "../src/lib/country-page.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { builtPaths, indexedPaths, robotsTxt, sitemapXml } from "../src/lib/sitemap.js";
-import { DATA_PATH, FEEDBACK_PATH, SITE_URL, absolute, url } from "../src/lib/site.js";
-import { countryAddresses, countryLinks, countryPath } from "../src/lib/slug.js";
+import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
+import { DATA_PATH, FEEDBACK_PATH, SITE_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
+import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
 import {
   CLOSED_HEADING, NOTHING_OPEN_HEADLINE, OPEN_HEADING, RULES_MET, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL,
@@ -29,7 +29,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 const routes = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
-const countries = countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const countries = buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
 const VERDICT_WORDS = [
@@ -69,11 +69,11 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   // deliberately unlisted: a sitemap is an invitation, and neither is a place
   // to arrive at.
   const expected = [
-    absolute("/"),
-    absolute(DATA_PATH),
-    absolute(FEEDBACK_PATH),
-    ...SHIPPED_DATASET.countries.map((c) => absolute(countryPath(c))),
-    ...routes.map((p) => absolute(p.path)),
+    resolveAbsoluteUrl("/"),
+    resolveAbsoluteUrl(DATA_PATH),
+    resolveAbsoluteUrl(FEEDBACK_PATH),
+    ...SHIPPED_DATASET.countries.map((c) => resolveAbsoluteUrl(composeCountryPath(c))),
+    ...routes.map((p) => resolveAbsoluteUrl(p.path)),
   ];
   expect(locs.length).toBe(expected.length);
   expect(new Set(locs).size, "a page is listed twice").toBe(locs.length);
@@ -86,8 +86,8 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   for (const loc of locs) expect(loc.startsWith(`${SITE_URL}/`), loc).toBe(true);
 
   // The error page is built and is deliberately not offered to a crawler.
-  expect(builtPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain("/404");
-  expect(indexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).not.toContain("/404");
+  expect(listBuiltPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain("/404");
+  expect(listIndexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).not.toContain("/404");
   expect(xml).not.toContain("/404");
 }
 
@@ -113,7 +113,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  * hand: a sitemap that names all but one page hides that page from a crawler.
  */
 function expectSitemapNamesEveryBuiltPage(): void {
-  const xml = sitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const xml = drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const locs = locsOf(xml);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
@@ -125,14 +125,14 @@ function expectSitemapNamesEveryBuiltPage(): void {
  * not handed the URL.
  */
 function expectRobotsInvitesEveryCrawler(): void {
-  const robots = robotsTxt().split("\r\n").join("\n");
+  const robots = composeRobotsTxt().split("\r\n").join("\n");
   expect(robots).toContain("User-agent: *\n");
   expect(robots).toContain("Allow: /\n");
   // Nothing is held back: a Disallow with a path is the line that would
   // silently undo this.
   expect(robots).not.toMatch(/^Disallow:\s*\S/m);
-  expect(robots).toContain(`Sitemap: ${absolute("/sitemap.xml")}`);
-  expect(absolute("/sitemap.xml")).toBe(`${SITE_URL}/sitemap.xml`);
+  expect(robots).toContain(`Sitemap: ${resolveAbsoluteUrl("/sitemap.xml")}`);
+  expect(resolveAbsoluteUrl("/sitemap.xml")).toBe(`${SITE_URL}/sitemap.xml`);
 }
 
 /**
@@ -143,11 +143,11 @@ function expectRobotsInvitesEveryCrawler(): void {
  */
 function expectEveryRoutePageWithinTwoClicks(): void {
   // Click one: what the home page's footer offers. The nav renders exactly
-  // `countryLinks(dataset)`, which the case below reads off the page source.
-  const firstClicks = countryLinks(SHIPPED_DATASET).map((link) => url(link.path));
+  // `listCountryLinks(dataset)`, which the case below reads off the page source.
+  const firstClicks = listCountryLinks(SHIPPED_DATASET).map((link) => resolveSiteUrl(link.path));
   expect(firstClicks.length).toBe(SHIPPED_DATASET.countries.length);
 
-  const built = new Map(countries.map((page) => [url(page.path), page.html]));
+  const built = new Map(countries.map((page) => [resolveSiteUrl(page.path), page.html]));
   const reached = new Set<string>();
   for (const href of firstClicks) {
     const html = built.get(href);
@@ -155,11 +155,11 @@ function expectEveryRoutePageWithinTwoClicks(): void {
     for (const link of hrefsOf(html!)) reached.add(link);
   }
 
-  const orphans = routes.map((p) => url(p.path)).filter((href) => !reached.has(href));
+  const orphans = routes.map((p) => resolveSiteUrl(p.path)).filter((href) => !reached.has(href));
   expect(orphans, "route pages no country page links — orphaned").toEqual([]);
   // And said the other way: a country page never points at a route page that
   // is not built.
-  const everyRoute = new Set(routes.map((p) => url(p.path)));
+  const everyRoute = new Set(routes.map((p) => resolveSiteUrl(p.path)));
   for (const href of reached)
     if (/^[/][a-z-]+[/][a-z0-9-]+$/.test(href) && !href.endsWith(".json"))
       expect(everyRoute.has(href), `a country page links ${href}, which is not a built route page`).toBe(true);
@@ -170,17 +170,17 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
   // reader the day a fifth country lands.
-  const home = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
+  const home = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
   const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
   expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
-  for (const link of countryLinks(SHIPPED_DATASET))
-    expect(footer, `the footer does not link ${link.path}`).toContain(`href="${url(link.path)}"`);
+  for (const link of listCountryLinks(SHIPPED_DATASET))
+    expect(footer, `the footer does not link ${link.path}`).toContain(`href="${resolveSiteUrl(link.path)}"`);
   // And every country link in it is one the build actually emitted.
-  const countryPaths = new Set(countryLinks(SHIPPED_DATASET).map((l) => url(l.path)));
+  const countryPaths = new Set(listCountryLinks(SHIPPED_DATASET).map((l) => resolveSiteUrl(l.path)));
   // The footer also carries the data page, the feedback page and the
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
-  const elsewhere = new Set([url("/"), url(DATA_PATH), url(FEEDBACK_PATH)]);
+  const elsewhere = new Set([resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH)]);
   for (const href of hrefsOf(footer)) {
     const isOtherOneSegmentPath = /^[/][a-z-]+[/]$/.test(href) && !elsewhere.has(href) && !href.includes("?");
     if (isOtherOneSegmentPath)
@@ -191,8 +191,8 @@ function expectHomeFooterRendersTheCountryLinks(): void {
 /** Checks every route page's country crumb links its country page. */
 function expectRouteCrumbsLinkTheirCountry(): void {
   for (const page of routes) {
-    const country = SHIPPED_DATASET.countries.find((c) => page.path.startsWith(`${countryPath(c)}/`))!;
-    expect(page.html, page.path).toContain(`href="${url(countryPath(country))}"`);
+    const country = SHIPPED_DATASET.countries.find((c) => page.path.startsWith(`${composeCountryPath(c)}/`))!;
+    expect(page.html, page.path).toContain(`href="${resolveSiteUrl(composeCountryPath(country))}"`);
   }
 }
 
@@ -218,11 +218,11 @@ function expectCountryPagesNeverRule(): void {
 /** Checks each country page carries its heading, its routes with their gists, and the way on. */
 function expectCountryPagesHoldTheirParts(): void {
   expect(countries.length).toBe(SHIPPED_DATASET.countries.length);
-  for (const address of countryAddresses(SHIPPED_DATASET)) {
+  for (const address of listCountryAddresses(SHIPPED_DATASET)) {
     const country = address.country;
-    const page = countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    const page = buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     const text = textOf(page.html);
-    expect(page.path).toBe(countryPath(country));
+    expect(page.path).toBe(composeCountryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
     // and nobody else's.
     for (const route of country.routes) {
@@ -242,7 +242,7 @@ function expectCountryPagesHoldTheirParts(): void {
     // Then the way into the interview.
     expect(page.html, page.path).not.toContain('class="crumbs');
     expect(page.html, page.path).toContain('aria-current="page"');
-    expect(page.html, page.path).toContain(`href="${url("/")}"`);
+    expect(page.html, page.path).toContain(`href="${resolveSiteUrl("/")}"`);
     expect(text, page.path).toContain(DISCLAIMER);
     // The page's stylesheet opens with the frame's, not a second copy of it.
     expect(page.html, page.path).toContain(`<style>${styleIn(frameAlone(SHIPPED_DATASET))}`);
@@ -263,7 +263,7 @@ function expectEveryCountryControlHasATapRule(): void {
 
 /** Checks every path a country page links is the one the base-path helper writes. */
 function expectEveryCountryPathIsTheHelpers(): void {
-  // At the root `url()` is the identity, so this cannot prove the base is
+  // At the root `resolveSiteUrl()` is the identity, so this cannot prove the base is
   // applied — `npm run check:base` builds under one and reads every page
   // back. What it does catch is the shape a helper never emits: a path with
   // no leading slash, or a doubled one, written by hand into the template.
@@ -272,7 +272,7 @@ function expectEveryCountryPathIsTheHelpers(): void {
       // Neither an outbound address nor a mail address is a path the helper
       // writes: the footer's mailto: is the one constant in `site.ts`.
       if (/^(https?:|mailto:)/.test(href)) continue;
-      expect(href, `${page.path}: ${href}`).toBe(url(href));
+      expect(href, `${page.path}: ${href}`).toBe(resolveSiteUrl(href));
     }
 }
 
@@ -324,11 +324,11 @@ describe("a country page prints the section sign bare", () => {
     // What may close a citation's bracket: nothing, or the gloss list's words
     // for an act it names.
     const bracketEnds = [")", ...ABBREVIATIONS.map(([token, words]) => `; ${token} = ${words})`)];
-    const citing = countryAddresses(SHIPPED_DATASET).flatMap((address) =>
+    const citing = listCountryAddresses(SHIPPED_DATASET).flatMap((address) =>
       address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
     expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
     for (const { address, route } of citing) {
-      const text = textOf(countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
+      const text = textOf(buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
       const cited = route.name.slice(0, route.name.lastIndexOf(")"));
       expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
     }
@@ -350,7 +350,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = locsOf(sitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
+      const locs = locsOf(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;

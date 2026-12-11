@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
@@ -28,19 +28,19 @@ const RETIRED_EXPLAINER = "§ = section";
 
 /** Checks a citation that names an act says the act once, in the citation's own form, without the sign's words. */
 function expectActSaidOnceInTheCitationsForm(): void {
-  const glossary = pageGlossary();
+  const glossary = createPageGlossary();
   // Outside a bracket, the act's words follow the citation in one form, the
   // form any abbreviation takes there: "§ 18g AufenthG (the Residence Act)"
   // (#151, story 25; the fix round, 2026-10-22).
   expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
-  expect(pageGlossary().prose("§ 18g AufenthG")).toBe(`§ 18g ${pageGlossary().prose("AufenthG")}`);
+  expect(createPageGlossary().prose("§ 18g AufenthG")).toBe(`§ 18g ${createPageGlossary().prose("AufenthG")}`);
   // And does not then explain AufenthG a second time.
   expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG");
-  expect(pageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
+  expect(createPageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
   // Inside a name's own bracket the words follow the citation there.
-  expect(pageGlossary().section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
+  expect(createPageGlossary().section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
   for (const text of ["§ 18g AufenthG", "§ 6 BeschV", "Card (§ 6 BeschV)"])
-    expect(pageGlossary().prose(text), text).not.toContain(RETIRED_EXPLAINER);
+    expect(createPageGlossary().prose(text), text).not.toContain(RETIRED_EXPLAINER);
 }
 
 /** Checks nothing inside a citation is expanded, and a run of several sections stays whole. */
@@ -50,32 +50,32 @@ function expectCitationsLeftWhole(): void {
   // review, 2026-09-08; it used to cut the run in half). The act is named
   // only where one section cites it; a run of several adds nothing and
   // leaves the act for the prose after it.
-  expect(pageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
+  expect(createPageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
     .toBe("Experienced worker (§ 19c / § 6 BeschV)");
   for (const name of [
     "Experienced worker (§ 19c / § 6 BeschV)",
     "Opportunity Card (Chancenkarte, § 20a)",
     "Skilled worker — academic (§ 18b)",
   ])
-    expect(pageGlossary().section(name), name).toContain(name.slice(name.indexOf("§"), name.indexOf(")")));
+    expect(createPageGlossary().section(name), name).toContain(name.slice(name.indexOf("§"), name.indexOf(")")));
 }
 
 describe("the section sign carries no explainer; the act it names is said once per page", () => {
   it("a citation naming no act is left exactly as written, first use or not", () => {
-    const glossary = pageGlossary();
+    const glossary = createPageGlossary();
     expect(glossary.prose("Researcher (§ 18d)")).toBe("Researcher (§ 18d)");
     expect(glossary.prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
-    expect(pageGlossary().prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
-    expect(pageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
-    expect(pageGlossary().section("Opportunity Card (Chancenkarte, § 20a)")).toBe("Opportunity Card (Chancenkarte, § 20a)");
+    expect(createPageGlossary().prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
+    expect(createPageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
+    expect(createPageGlossary().section("Opportunity Card (Chancenkarte, § 20a)")).toBe("Opportunity Card (Chancenkarte, § 20a)");
     // And nothing is spent by it: no key for the sign exists any more, so
     // every abbreviation is still explained on this page's first use of it.
     for (const [token, words] of ABBREVIATIONS) expect(glossary.prose(token), token).toBe(`${token} (${words})`);
   });
 
   it("keeps each page's memory its own: one page's first use spends nothing on another", () => {
-    const first = pageGlossary();
-    const second = pageGlossary();
+    const first = createPageGlossary();
+    const second = createPageGlossary();
     expect(first.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
     expect(first.section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
     expect(second.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
@@ -92,7 +92,7 @@ describe("the section sign carries no explainer; the act it names is said once p
   });
 
   it("leaves text with no citation alone", () => {
-    const glossary = pageGlossary();
+    const glossary = createPageGlossary();
     expect(glossary.prose("EU Blue Card — general")).toBe("EU Blue Card — general");
     expect(glossary.prose("ICT Card — intra-corporate transfer (§ 19)")).toBe("ICT Card — intra-corporate transfer (§ 19)");
   });

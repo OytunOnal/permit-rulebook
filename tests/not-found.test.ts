@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
 import { fileURLToPath } from "node:url";
-import { notFoundPage } from "../src/lib/not-found.js";
-import { countryLinks } from "../src/lib/slug.js";
-import { url } from "../src/lib/site.js";
+import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { listCountryLinks } from "../src/lib/slug.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { whyNoBuild } from "./why-no-build.js";
 import { readText } from "./read-text.js";
@@ -27,7 +27,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * so out loud, and CI may not skip it.
  */
 
-const page = notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const page = buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
 /** The frame's own stylesheet, the one every page built as a string opens with. */
 const frameSheet = styleIn(frameAlone(SHIPPED_DATASET));
 /** The built error page, from the project's root, as GitHub Pages serves it. */
@@ -70,9 +70,9 @@ function expectMastheadFromTheSharedRule(): void {
 /** Checks the generated page links the interview and every country page, each control at the tap floor. */
 function expectTheInterviewAndEveryCountryOffered(): void {
   const hrefs = [...page.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-  expect(hrefs).toContain(url("/"));
-  for (const link of countryLinks(SHIPPED_DATASET))
-    expect(hrefs, `no way to ${link.label}`).toContain(url(link.path));
+  expect(hrefs).toContain(resolveSiteUrl("/"));
+  for (const link of listCountryLinks(SHIPPED_DATASET))
+    expect(hrefs, `no way to ${link.label}`).toContain(resolveSiteUrl(link.path));
   // Every control reaches the tap floor, by the same two classes every
   // generated page uses.
   for (const m of page.html.matchAll(/<(?:a|button)\b([^>]*)>/g)) {
@@ -110,9 +110,9 @@ describe("a wrong URL lands on a page of this product's own", () => {
     expect(html).toContain('<header class="masthead masthead-with-stamps">');
     expect(html).toContain('<div class="stamps">');
     expect(html).toContain(NOT_FOUND_HEADLINE);
-    expect(html).toContain(`href="${url("/")}"`);
-    for (const link of countryLinks(SHIPPED_DATASET))
+    expect(html).toContain(`href="${resolveSiteUrl("/")}"`);
+    for (const link of listCountryLinks(SHIPPED_DATASET))
       expect(html, `the built error page does not link ${link.path}`)
-        .toContain(`href="${url(link.path)}"`);
+        .toContain(`href="${resolveSiteUrl(link.path)}"`);
   });
 });

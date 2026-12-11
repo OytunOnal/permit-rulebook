@@ -12,7 +12,7 @@ type CodedCountries<C extends { code: string }> = { countries: readonly C[] };
  * country of the dataset, so a code the dataset lacks is a fault, and it
  * throws: a screen never draws a bare code where a country's name belongs.
  */
-export function countryOf<C extends { code: string }>(dataset: CodedCountries<C>, code: string): C {
+export function findCountry<C extends { code: string }>(dataset: CodedCountries<C>, code: string): C {
   const country = dataset.countries.find((c) => c.code === code);
   if (!country) throw new Error(`no country ${JSON.stringify(code)} in the dataset`);
   return country;

@@ -1,6 +1,6 @@
 // @level main
 import { configDefaults, defineConfig } from "vitest/config";
-import { breakpointWidthsStep } from "./src/lib/breakpoint-widths.js";
+import { buildBreakpointWidthsStep } from "./src/lib/breakpoint-widths.js";
 
 /**
  * Vitest stubs CSS imports to empty by default, which would make the route
@@ -18,7 +18,7 @@ import { breakpointWidthsStep } from "./src/lib/breakpoint-widths.js";
 export default defineConfig({
   // The suite's sheets get the build's breakpoint widths, so a page drawn here
   // carries what the reader gets (#388).
-  plugins: [breakpointWidthsStep()],
+  plugins: [buildBreakpointWidthsStep()],
   test: {
     css: true,
     testTimeout: 60_000,

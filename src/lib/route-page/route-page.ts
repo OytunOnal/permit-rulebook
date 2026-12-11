@@ -6,13 +6,13 @@ import {
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
 // say the same words for the same token.
-import { type Glossary, pageGlossary } from "../gloss.js";
+import { type Glossary, createPageGlossary } from "../gloss.js";
 // One set of elements for the identity the shared CSS places.
-import { rulesRead } from "../identity.js";
+import { drawRulesReadStampPair } from "../identity.js";
 import { drawFramedPage, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
-  FEEDBACK_PATH, REPO_DATA, absolute, url,
+  FEEDBACK_PATH, REPO_DATA, resolveAbsoluteUrl, resolveSiteUrl,
 } from "../site.js";
 import {
   reckonDatasetFacts, findRouteFacts, type PrintedQuotes, type RouteFacts, type RuleCardKind,
@@ -31,15 +31,15 @@ import {
 } from "../copy/frame.js";
 import { WRONG_DOOR_LABEL } from "../copy/feedback.js";
 import {
-  countryCheckPath, countryPath, routeAddresses, routeCheckPath, routeJsonPath, routePath, type RouteAddress,
+  composeCountryCheckPath, composeCountryPath, listRouteAddresses, composeRouteCheckPath, composeRouteJsonPath, composeRoutePath, type RouteAddress,
 } from "../slug.js";
-import { gist, whoRoutesAreForSentence } from "../route-lines.js";
-import { authorityRoutePageLinkHtml } from "../quote.js";
+import { composeGist, composeWhoRoutesAreForSentence } from "../route-lines.js";
+import { drawAuthorityRoutePageLink } from "../quote.js";
 import { drawNoticeSection } from "./blocks/notices.js";
 import { drawAnswerBlock } from "./blocks/route-figure.js";
 import { drawRuleCard, type RulePage } from "./blocks/rule-card.js";
 import { drawStatedBlocks } from "./blocks/stated-blocks.js";
-import { tapMin } from "../tap.js";
+import { composeTapMinClass } from "../tap.js";
 import ROUTE_PAGE_RULES from "./route-page.css?raw";
 
 /**
@@ -67,8 +67,8 @@ function drawNeighbours(country: Country, route: Route, glossary: Glossary): str
     <nav class="neighbours" aria-labelledby="also-here">
       <h2 class="label" id="also-here">${escapeHtml(sayAlsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
-        <li><a ${tapMin()} href="${escapeAttribute(url(routePath(country, r)))}">${escapeHtml(r.name)}<small>${
-    escapeHtml(glossary.prose(gist(r)))}</small></a></li>`).join("")}
+        <li><a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, r)))}">${escapeHtml(r.name)}<small>${
+    escapeHtml(glossary.prose(composeGist(r)))}</small></a></li>`).join("")}
       </ul>
     </nav>`;
 }
@@ -128,14 +128,14 @@ export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: W
   const title = `${route.name} · ${country.name} · ${PRODUCT_NAME}`;
   const metaDescription = composeRouteDescription(dataset, address, routeFacts.printed);
   const path = address.path;
-  const jsonPath = routeJsonPath(country, route);
+  const jsonPath = composeRouteJsonPath(country, route);
   // One page, one memory of which abbreviations it has already expanded. The
   // heading claims the section symbol before any citation can: it is where the
   // page states its own name, and a German route's name carries "§" whether
   // the reader has met the symbol before or not. The trail
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
-  const glossary = pageGlossary();
+  const glossary = createPageGlossary();
   const page: RulePage = { dataset, country, route, glossary };
   const content = `${drawRouteMasthead(page, read)}
 
@@ -145,14 +145,14 @@ export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: W
   </div>`;
   const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
-    place: { countryPath: countryPath(country), current: "true", jsonPath, checkPath: countryCheckPath(country) },
+    place: { countryPath: composeCountryPath(country), current: "true", jsonPath, checkPath: composeCountryCheckPath(country) },
   });
   return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: buildRouteRecord(dataset, address, read) };
 }
 
 /** Every route page this dataset produces. 23 at launch. */
 export function buildRoutePages(dataset: Dataset, state: WatchState): RoutePage[] {
-  return routeAddresses(dataset).map((a) => buildRoutePage(dataset, a, state));
+  return listRouteAddresses(dataset).map((a) => buildRoutePage(dataset, a, state));
 }
 
 /** The masthead: the route's name, the tagline, the lede, the link to the
@@ -170,10 +170,10 @@ function drawRouteMasthead(page: RulePage, read: string): string {
       <h1>${escapeHtml(heading)}</h1>
       <p class="tagline">${escapeHtml(ROUTE_TAGLINE)}</p>
       <p class="lede">${route.summary ? `${escapeHtml(glossary.prose(route.summary))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
-    escapeHtml(whoRoutesAreForSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
-      ${authorityRoutePageLinkHtml(route)}
+    escapeHtml(composeWhoRoutesAreForSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
+      ${drawAuthorityRoutePageLink(route)}
     </div>
-    ${rulesRead(read)}
+    ${drawRulesReadStampPair(read)}
   </header>`;
 }
 
@@ -207,7 +207,7 @@ ${drawAnswerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notic
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${tapMin("btn")} href="${escapeAttribute(url(routeCheckPath(route)))}">${escapeHtml(sayCheckYoursFor(country.name, route.name))}</a>
+    <a ${composeTapMinClass("btn")} href="${escapeAttribute(resolveSiteUrl(composeRouteCheckPath(route)))}">${escapeHtml(sayCheckYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">
@@ -229,9 +229,9 @@ function drawAside(page: RulePage, jsonPath: string): string {
     <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
     <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(sayReuseUnder(DATA_LICENCE_FULL))}</p>
     <nav aria-label="${escapeAttribute(DATA_BEHIND_THIS_PAGE)}">
-      <a ${tapMin()} href="${escapeAttribute(url(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
-      <a ${tapMin()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
-      <a ${tapMin()} href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
     </nav>
   </section>
 ${drawNeighbours(country, route, glossary)}
@@ -244,7 +244,7 @@ function buildRouteRecord(dataset: Dataset, address: RouteAddress, read: string)
   return {
     country: { code: country.code, name: country.name },
     route,
-    page: absolute(address.path),
+    page: resolveAbsoluteUrl(address.path),
     dataset_version: dataset.dataset_version,
     schema_version: dataset.schema_version,
     licence: DATA_LICENCE_NAME,

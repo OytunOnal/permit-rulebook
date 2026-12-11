@@ -8,9 +8,9 @@ import type { PrintedCard, RuleCardKind } from "../../dataset-facts/reckon-datas
 import type { Glossary } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently.
-import { glossedLearnLinkText, quoteLineHtml } from "../../quote.js";
+import { composeGlossedLearnLinkText, drawQuoteLine } from "../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { tapInline } from "../../tap.js";
+import { composeTapInlineClass } from "../../tap.js";
 import {
   ANY_PATH, CONDITION_KIND, EITHER_PATH, FIND_OUT_YOURSELF, FOR_KIND, NOT_FOR_KIND, POINTS_KIND, THRESHOLD_KIND,
   WHAT_THE_CHECKER_ASKS, drawAsksAtLeast, sayAsksFor, sayCountsPointsLine, sayNotOpenTo,
@@ -125,9 +125,9 @@ function drawAsksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossa
   return `
         <div class="asks"><b>${escapeHtml(WHAT_THE_CHECKER_ASKS)}</b><ul>${
     fields.map((f) => `<li>${escapeHtml(glossary.prose(fillRouteSlots(f.label, dataset)))}</li>`).join("")}</ul>${
-    learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${tapInline()} href="${
+    learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${composeTapInlineClass()} href="${
       escapeAttribute(l.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(l, glossary))} &#8599;</a></p>`).join("")}</div>`;
+      escapeHtml(composeGlossedLearnLinkText(l, glossary))} &#8599;</a></p>`).join("")}</div>`;
 }
 
 /**
@@ -148,6 +148,6 @@ export function drawRuleCard(page: RulePage, card: PrintedCard): string {
     thresholdCriterion ? `
       ${drawRouteRail(page, thresholdCriterion)}` : ""}${asks}${
     quotes.map((quote) => `
-      ${quoteLineHtml(quote.value, { amount: quote.amount, label: quote.label }, glossary)}`).join("")}
+      ${drawQuoteLine(quote.value, { amount: quote.amount, label: quote.label }, glossary)}`).join("")}
       </article>`;
 }

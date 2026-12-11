@@ -4,8 +4,8 @@ import {
   type Notice, type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { composeGlossedLearnLinkText, composeLinkLabel } from "../src/lib/quote.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -42,7 +42,7 @@ function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
 function linesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
   return quoteLinesIn(html).flatMap((line) => {
     const { source_url } = quotedOn(line, candidates);
-    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(linkLabelOf(source_url))} &#8599;`;
+    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(composeLinkLabel(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
   });
 }
@@ -153,7 +153,7 @@ describe(NOTICE_FOOT, () => {
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
     for (const { notice, article } of withPage)
       expect(footLinksOf(article), notice.id).toEqual([
-        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(glossedLearnLinkText(notice.learn!, pageGlossary())) },
+        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(composeGlossedLearnLinkText(notice.learn!, createPageGlossary())) },
       ]);
   });
 });

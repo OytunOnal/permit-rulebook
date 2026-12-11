@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Profile } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import { routesNeed } from "../src/lib/copy/verdict.js";
-import { url } from "../src/lib/site.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { verdictHtml, type Tally } from "../src/lib/verdict/verdict.js";
 import {
   PAINTED_AS_COMPOSED, answerWordsOf, countryNamed, countrySectionsOf, paintedAsComposedScript, saidLineOf, verdictOn,
@@ -57,7 +57,7 @@ function expectWalkedVerdictSaysItOnFranceLine(): void {
     "No route we check in France takes a research hosting agreement — Talent — researcher (chercheur) is quoted, not checked.",
   );
   const link = /<a ([^>]*)href="([^"]*)">([^<]*)<\/a>/.exec(said!.html);
-  expect({ text: link?.[3], href: link?.[2] }).toEqual({ text: "Talent — researcher (chercheur)", href: url("/france/talent-researcher") });
+  expect({ text: link?.[3], href: link?.[2] }).toEqual({ text: "Talent — researcher (chercheur)", href: resolveSiteUrl("/france/talent-researcher") });
   expect(link?.[1]).not.toMatch(/class="[^"]*\bout\b/);
   expectFranceNotYetRows(fr!, verdict.cards.routes);
   // The other three lines: each its not-yet count and nothing else — no job
@@ -175,7 +175,7 @@ function expectAllFourResearchWalk(seen: AllFourWalk): void {
     under: "fr",
     id: q3.marks[0]?.id,
     text: "Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.",
-    href: url("/france/talent-researcher"),
+    href: resolveSiteUrl("/france/talent-researcher"),
     glyph: "none",
   }]);
   expect(q3.marks[0]!.id).toBeTruthy();

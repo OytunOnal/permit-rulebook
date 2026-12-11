@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { ANY_PATH, EITHER_PATH } from "../src/lib/copy/route-page.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses } from "../src/lib/slug.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
@@ -54,7 +54,7 @@ function ruleCards(html: string): { heading: string; html: string }[] {
 }
 
 const pageOf = (routeId: string): string => {
-  const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === routeId);
+  const address = listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === routeId);
   if (!address) throw new Error(`precondition: ${routeId} has a page`);
   return buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html;
 };
@@ -65,7 +65,7 @@ const ON_ITS_ROUTE_PAGE = "#155 a criterion with paths on its route page";
 describe(ON_ITS_ROUTE_PAGE, () => {
   it("every such card is headed by the criterion's label, capitalised, where it names no figure", () => {
     let seen = 0;
-    for (const { route } of routeAddresses(SHIPPED_DATASET))
+    for (const { route } of listRouteAddresses(SHIPPED_DATASET))
       for (const criterion of criteriaWithPathsOf(route).filter((x) => !statesFigure(x))) {
         seen++;
         const headings = ruleCards(pageOf(route.id)).map((card) => card.heading);
@@ -75,7 +75,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
   });
 
   it("the shortage route's card is headed by its label and lists one line per path under the path's label", () => {
-    const route = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === SHORTAGE)!.route;
+    const route = listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === SHORTAGE)!.route;
     const [choice] = criteriaWithPathsOf(route).filter((c) => !statesFigure(c));
     expect(choice, "precondition: the shortage route carries its degree-or-IT criterion").toBeDefined();
     const card = ruleCards(pageOf(SHORTAGE)).find((x) => x.heading === capitalised(choice!.label));
@@ -94,7 +94,7 @@ describe(ON_ITS_ROUTE_PAGE, () => {
 describe(ON_ITS_ROUTE_PAGE, () => {
   it("a criterion with more than two paths is not introduced as 'either'", () => {
     let seen = 0;
-    for (const { route } of routeAddresses(SHIPPED_DATASET))
+    for (const { route } of listRouteAddresses(SHIPPED_DATASET))
       for (const criterion of criteriaWithPathsOf(route).filter((x) => x.paths.length > 2)) {
         seen++;
         const card = ruleCards(pageOf(route.id)).find((ruleCard) => ruleCard.html.includes('<ul class="paths">') &&

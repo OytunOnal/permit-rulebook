@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import { FOR_KIND, sayAsksFor, sayWhoRoutesAreForLine } from "../src/lib/copy/route-page.js";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
+import { decideArrival, sortArrivalRouteFirst } from "../src/lib/arrival.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
+import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The German Blue Card's page address in the given dataset; throws when the dataset no longer carries it. */
 function blueCardAddressIn(data: Dataset): RouteAddress {
-  const address = routeAddresses(data).find((a) => a.route.id === "de-blue-card-general");
+  const address = listRouteAddresses(data).find((a) => a.route.id === "de-blue-card-general");
   if (!address) throw new Error("the dataset no longer carries the German Blue Card's page");
   return address;
 }
@@ -48,7 +48,7 @@ describe("the Irish reader on a German page", () => {
     // What the interview does with that link for an Irish reader: the
     // destination goes on the record, and the passport answers with a notice
     // that REPLACES the results rather than a screen of closed routes.
-    const { record } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: {}, order: [] });
+    const { record } = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: {}, order: [] });
     expect(record.answers["destination"]).toBe("de");
     const answers: Profile = { ...record.answers, citizenship: "IE" };
 
@@ -99,7 +99,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
 
 describe("arriving from a route page's call to action", () => {
   it("puts the route's country on the record and that route first", () => {
-    const arrival = arrivalOf(SHIPPED_DATASET, "?route=nl-orientation-year", { answers: {}, order: [] });
+    const arrival = decideArrival(SHIPPED_DATASET, "?route=nl-orientation-year", { answers: {}, order: [] });
     expect(arrival.arrivalRouteId).toBe("nl-orientation-year");
     expect(arrival.line?.route?.id).toBe("nl-orientation-year");
     expect(arrival.line?.country).toBe("NL");
@@ -118,7 +118,7 @@ describe("arriving from a route page's call to action", () => {
     // A reader standing on a country's page, pressing that page's own button,
     // is asking about that country.
     const dutch: Profile = { destination: "nl", citizenship: "TR", qualification: "degree" };
-    const { record, line } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
+    const { record, line } = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
     expect(line?.movedFromAnotherCountry).toBe(true);
     expect(record.answers["destination"]).toBe("de");
     // Her own answers travel with her; only where she is asking has changed.
@@ -128,8 +128,8 @@ describe("arriving from a route page's call to action", () => {
 
   it("a route id nothing answers to is ignored, not reported", () => {
     const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null };
-    expect(arrivalOf(SHIPPED_DATASET, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
-    expect(arrivalOf(SHIPPED_DATASET, "", { answers: {}, order: [] })).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "", { answers: {}, order: [] })).toEqual(untouched);
     const rows = [{ route: { id: "a" } }, { route: { id: "b" } }];
     expect(sortArrivalRouteFirst(rows, null)).toEqual(rows);
   });
@@ -148,7 +148,7 @@ describe("one date format", () => {
   });
 
   it("the page carries the element the results stamp is printed into", () => {
-    const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(body).toContain('id="stamp-date"');
   });
 

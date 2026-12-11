@@ -6,7 +6,7 @@ import { MENU, MENU_CLOSE } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
-import { routeAddresses, routePath } from "../src/lib/slug.js";
+import { listRouteAddresses, composeRoutePath } from "../src/lib/slug.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -190,7 +190,7 @@ function readDoor(): string {
 const EXPERIENCED = (() => {
   const germany = SHIPPED_DATASET.countries.find((c) => c.code === "DE")!;
   const route = germany.routes.find((r) => r.id === "de-experienced-worker")!;
-  return { path: routePath(germany, route), name: nameOf(route) };
+  return { path: composeRoutePath(germany, route), name: nameOf(route) };
 })();
 
 interface Header {
@@ -377,7 +377,7 @@ async function expectDoorDrawnAsADoor(name: string, screen: Screen): Promise<voi
 
 /** Checks every built route page: the H1 is the route's name with no full stop after it, and the tagline element follows. */
 function expectEveryBuiltRoutePageHeadedByItsName(): void {
-  const addresses = routeAddresses(SHIPPED_DATASET);
+  const addresses = listRouteAddresses(SHIPPED_DATASET);
   expect(addresses.length).toBeGreaterThan(20);
   for (const address of addresses) {
     const built = join(dist, address.path, "index.html");

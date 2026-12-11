@@ -17,7 +17,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 // then the verdict's, which overrides it where both style one element.
 import "./interview.css";
 import { deriveQuestions, remainingQuestions, type Dataset } from "permit-rulebook-data";
-import { arrivalOf, replayRecord } from "../arrival.js";
+import { decideArrival, replayRecord } from "../arrival.js";
 import {
   openInterviewHistory, type BrowserHistory, type InterviewHistory,
 } from "../interview-history/interview-history.js";
@@ -37,7 +37,7 @@ export type {
 export function bindInterviewRules(dataset: Dataset): InterviewRules {
   return {
     questionsLeft: (answers) => remainingQuestions(dataset, answers),
-    arrivalOn: (search, record) => arrivalOf(dataset, search, record),
+    arrivalOn: (search, record) => decideArrival(dataset, search, record),
     replayedRecord: (answers, order) => replayRecord(dataset, answers, order),
   };
 }

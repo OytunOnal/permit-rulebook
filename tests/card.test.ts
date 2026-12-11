@@ -8,7 +8,7 @@ import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NOT_CHECKED_HEADING, NO_OFFICIAL_WORDING_HEADING, WHAT_THIS_ROUTE_ASKS,
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { NOTE_SEPARATOR, hostOf } from "../src/lib/quote.js";
+import { NOTE_SEPARATOR, readHost } from "../src/lib/quote.js";
 import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn, withoutGlosses,
 } from "./verdict-cards.js";
@@ -351,7 +351,7 @@ const GERMAN_OFFER: Profile = {
 };
 
 /** The note under the Blue Card's salary quote: German, from its host. */
-const germanNote = (): string => sayLanguageNote(LANGUAGE_NAMES.de!, hostOf(BLUE_CARD_SALARY.threshold.source_url));
+const germanNote = (): string => sayLanguageNote(LANGUAGE_NAMES.de!, readHost(BLUE_CARD_SALARY.threshold.source_url));
 
 /** A quote on the results card carries the language scaffolding a route page
  * does: a screen reader reads it in its own language, and a reader is told
@@ -391,6 +391,6 @@ describe("a quote on the results card is framed the way it is on a route page", 
     };
     const html = sourcesOf(drawnRouteFor(dutch, "nl-hsm-30plus"));
     for (const name of Object.values(LANGUAGE_NAMES).filter((n) => n !== LANGUAGE_NAMES.en))
-      expect(html, name).not.toContain(escapeHtml(sayLanguageNote(name, hostOf(THIRTY_PLUS_SALARY.threshold.source_url))));
+      expect(html, name).not.toContain(escapeHtml(sayLanguageNote(name, readHost(THIRTY_PLUS_SALARY.threshold.source_url))));
   });
 });

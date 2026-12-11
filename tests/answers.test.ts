@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
@@ -76,9 +76,9 @@ async function expectLookupAtTheRecognitionQuestion() {
     { question: string; help: string | null; href: string | null };
 
   const recognition = SHIPPED_DATASET.fields.find((f) => f.id === "recognition_de")!;
-  expect(seen.question).toContain(pageGlossary().prose(recognition.label));
+  expect(seen.question).toContain(createPageGlossary().prose(recognition.label));
   expect(seen.help, "the question offers no way to find the answer out").toBeTruthy();
-  expect(seen.help!).toContain(pageGlossary().prose(recognition.learn!.label));
+  expect(seen.help!).toContain(createPageGlossary().prose(recognition.learn!.label));
   expect(seen.href).toBe(recognition.learn!.url);
 }
 
@@ -132,14 +132,14 @@ async function expectShortageHelpInTheDatasetsWords() {
     { question: string; help: string | null; href: string | null };
 
   const shortage = SHIPPED_DATASET.fields.find((f) => f.id === "occupation_shortage")!;
-  expect(seen.question).toContain(pageGlossary().prose(shortage.label));
+  expect(seen.question).toContain(createPageGlossary().prose(shortage.label));
   expect(seen.help, "the shortage question offers no help at all").toBeTruthy();
   // The link's text is the label as the data wrote it, whole, glossed on
   // the card's memory: nothing above it on the card uses its shorthand.
   const door = shortage.learn!;
-  expect(seen.help!).toContain(pageGlossary().prose(door.label));
+  expect(seen.help!).toContain(createPageGlossary().prose(door.label));
   // And no act was explained into it: no citation to explain.
-  expect(seen.help!).not.toContain(pageGlossary().prose("AufenthG"));
+  expect(seen.help!).not.toContain(createPageGlossary().prose("AufenthG"));
 }
 
 describe.skipIf(skipped !== null)("the interview helps where it asks", () => {

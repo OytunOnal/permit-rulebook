@@ -2,9 +2,9 @@
 import type { APIRoute } from "astro";
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
-import { routeAddresses } from "../../lib/slug.js";
+import { listRouteAddresses } from "../../lib/slug.js";
 import { buildRoutePage } from "../../lib/route-page/route-page.js";
-import { jsonResponse } from "../../lib/json-response.js";
+import { respondWithJson } from "../../lib/json-response.js";
 import { dataset } from "../../lib/valid-dataset.js";
 
 /**
@@ -15,11 +15,11 @@ import { dataset } from "../../lib/valid-dataset.js";
  * can consume the record the route page draws.
  */
 export async function getStaticPaths() {
-  return routeAddresses(dataset).map((address) => ({
+  return listRouteAddresses(dataset).map((address) => ({
     params: { country: address.countrySlug, route: address.routeSlug },
     props: { json: buildRoutePage(dataset, address, watchState).json },
   }));
 }
 
 // Serves the record getStaticPaths built for this address, so the file holds what the route page draws.
-export const GET: APIRoute = ({ props }) => jsonResponse(props.json);
+export const GET: APIRoute = ({ props }) => respondWithJson(props.json);

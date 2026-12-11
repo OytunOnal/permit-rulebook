@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { routeFigure } from "../src/lib/route-lines.js";
-import { countryPages } from "../src/lib/country-page.js";
-import { dataPage } from "../src/lib/data-page.js";
-import { feedbackPage } from "../src/lib/feedback-page.js";
-import { notFoundPage } from "../src/lib/not-found.js";
-import { datasetLd } from "../src/lib/dataset-ld.js";
-import { sitemapEntries } from "../src/lib/sitemap.js";
+import { buildRouteFigure } from "../src/lib/route-lines.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
+import { buildFeedbackPage } from "../src/lib/feedback-page.js";
+import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { drawDatasetLd } from "../src/lib/dataset-ld.js";
+import { listSitemapEntries } from "../src/lib/sitemap.js";
 import { ANSWER_SOURCED } from "../src/lib/copy/route-page.js";
 import { formatDatasetDay } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
-import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
+import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { plainTextOf } from "./text-of.js";
 import { footerIn, stampedDayOf } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
@@ -37,7 +37,7 @@ const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/se
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
@@ -81,7 +81,7 @@ const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(SHIPPED_DATASET);
 const audience = noPermitNeededNoticeOf(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
-const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: buildRoutePage(bent, a, PINNED_WATCH_STATE) }));
+const bentPages = listRouteAddresses(bent).map((a) => ({ route: a.route, page: buildRoutePage(bent, a, PINNED_WATCH_STATE) }));
 
 /**
  * A page without the footer every page shares. The footer's read range is the
@@ -98,25 +98,25 @@ describe(DATES_WHAT_IT_PRINTS, () => {
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
     }
-    for (const page of countryPages(bent, PINNED_WATCH_STATE)) expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
+    for (const page of buildCountryPages(bent, PINNED_WATCH_STATE)) expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
   });
 
   it("a site-wide page dates the whole dataset, the sentences only the results card prints included", () => {
-    expect(stampedDayOf(dataPage(bent, PINNED_WATCH_STATE).html), "/data/").toBe(NEVER_PRINTED);
-    expect(stampedDayOf(feedbackPage(bent, PINNED_WATCH_STATE).html), "/feedback/").toBe(NEVER_PRINTED);
-    expect(stampedDayOf(notFoundPage(bent, PINNED_WATCH_STATE).html), "404").toBe(NEVER_PRINTED);
-    expect(JSON.parse(datasetLd(bent, DATA_PATH, reckonDatasetFacts(bent, PINNED_WATCH_STATE))).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
-    const lastmod = new Map(sitemapEntries(bent, PINNED_WATCH_STATE).map((e) => [e.path, e.lastmod]));
+    expect(stampedDayOf(buildDataPage(bent, PINNED_WATCH_STATE).html), "/data/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(buildFeedbackPage(bent, PINNED_WATCH_STATE).html), "/feedback/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(buildNotFoundPage(bent, PINNED_WATCH_STATE).html), "404").toBe(NEVER_PRINTED);
+    expect(JSON.parse(drawDatasetLd(bent, DATA_PATH, reckonDatasetFacts(bent, PINNED_WATCH_STATE))).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
+    const lastmod = new Map(listSitemapEntries(bent, PINNED_WATCH_STATE).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NEVER_PRINTED);
     // A route page and a country page still date only what they print.
-    for (const address of [...routeAddresses(bent), ...countryAddresses(bent)])
+    for (const address of [...listRouteAddresses(bent), ...listCountryAddresses(bent)])
       expect(lastmod.get(address.path), address.path).not.toBe(NEVER_PRINTED);
-    for (const page of countryPages(bent, PINNED_WATCH_STATE)) expect(stampedDayOf(page.html), page.path).not.toBe(NEVER_PRINTED);
+    for (const page of buildCountryPages(bent, PINNED_WATCH_STATE)) expect(stampedDayOf(page.html), page.path).not.toBe(NEVER_PRINTED);
   });
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
     const bentFacts = reckonDatasetFacts(bent, PINNED_WATCH_STATE);
-    const figureOf = (route: Route): string => routeFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
+    const figureOf = (route: Route): string => buildRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
     const without = bentPages.filter(({ route }) => isScored(route) && !figureOf(route));
     expect(without.length, "no scored route is left without a figure").toBeGreaterThan(0);
     for (const { page } of without) {
@@ -143,7 +143,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
       figures.push({ amount: c.threshold.amount, day });
     });
     expect(figures.length, "the route no longer carries two figures").toBe(2);
-    const page = buildRoutePage(moved, routeAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
+    const page = buildRoutePage(moved, listRouteAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
     const lines = answerOf(page.html).split("<br>");
     for (const { amount, day } of figures) {
       const line = lines.find((l) => l.includes(formatEUR(amount)));

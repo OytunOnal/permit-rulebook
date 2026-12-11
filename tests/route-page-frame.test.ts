@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
-import { FEEDBACK_PATH, url } from "../src/lib/site.js";
+import { FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { readText } from "./read-text.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
@@ -49,7 +49,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       expect(page.html, page.path).toContain("permit-rulebook-data");
       // The way back in is /feedback/, in the words of that page's first door,
       // never the tracker's new-issue form.
-      expect(page.html, page.path).toContain(`href="${url(FEEDBACK_PATH)}">${WRONG_DOOR_LABEL}</a>`);
+      expect(page.html, page.path).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}">${WRONG_DOOR_LABEL}</a>`);
       expect(page.html, page.path).not.toContain("issues/new");
       expect(page.json.route, page.path).toBeDefined();
     }

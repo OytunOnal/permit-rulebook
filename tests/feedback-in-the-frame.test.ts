@@ -4,16 +4,16 @@ import { fileURLToPath } from "node:url";
 import { COPIED } from "../src/lib/copy/feedback.js";
 import { CHECK_YOURS, COUNTRIES, FEEDBACK, FEEDBACK_FOOTER_ROW, THE_DATA } from "../src/lib/copy/frame.js";
 import { RESULT_FEEDBACK_ASK, resultFeedbackLine } from "../src/lib/copy/verdict.js";
-import { FEEDBACK_PATH, NEW_NEED_URL, SPONSOR_URL, TRACKER_URL, absolute, url } from "../src/lib/site.js";
+import { FEEDBACK_PATH, NEW_NEED_URL, SPONSOR_URL, TRACKER_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
-import { countryLinks } from "../src/lib/slug.js";
-import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
+import { listCountryLinks } from "../src/lib/slug.js";
+import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -42,7 +42,7 @@ function expectCountriesWordOffCountry(): void {
   expect(header).toContain(`<summary class="tap-min">${COUNTRIES}</summary>`);
   expect(header).not.toContain("<details open");
   // The four are in the list, and the row itself holds four items.
-  for (const link of countryLinks(SHIPPED_DATASET)) expect(header).toContain(`href="${url(link.path)}"`);
+  for (const link of listCountryLinks(SHIPPED_DATASET)) expect(header).toContain(`href="${resolveSiteUrl(link.path)}"`);
   // The row's own items: the disclosure's word, and the links beside it. The
   // four countries live INSIDE the disclosure and are not items of the row.
   const row = [...header.replace(/<div class="list">[\s\S]*?<\/div>/, "")
@@ -52,10 +52,10 @@ function expectCountriesWordOffCountry(): void {
 
 /** Checks France's page shows France as the word and marks its row, and only that one. */
 function expectCountryWordOnItsPage(): void {
-  const france = countryLinks(SHIPPED_DATASET).find((l) => l.label === "France")!;
+  const france = listCountryLinks(SHIPPED_DATASET).find((l) => l.label === "France")!;
   const header = headerIn(frameAlone(SHIPPED_DATASET, { place: { countryPath: france.path, current: "page" } }));
   expect(header).toContain(`<summary class="tap-min">France</summary>`);
-  expect(header).toContain(`href="${url(france.path)}" aria-current="page"`);
+  expect(header).toContain(`href="${resolveSiteUrl(france.path)}" aria-current="page"`);
   // And only that one.
   expect([...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1])).toEqual(["page"]);
 }
@@ -74,7 +74,7 @@ function expectPhoneMenuGroupsCountries(): void {
 /** Checks no inline script names a country, and the menu and copy scripts store, name and send nothing. */
 function expectScriptsNameAndRememberNothing(): void {
   for (const script of [interviewFrameAlone(SHIPPED_DATASET).menuScript, FIRST_PAINT_SCRIPT, COPY_SCRIPT])
-    for (const link of countryLinks(SHIPPED_DATASET))
+    for (const link of listCountryLinks(SHIPPED_DATASET))
       expect(script.includes(link.label), `an inline script names ${link.label}`).toBe(false);
   // The disclosure is not remembered: no storage key mentions it, and the
   // menu script writes nothing at all. The copy script likewise — and it
@@ -98,7 +98,7 @@ describe("the header: four countries under one word", () => {
 
   it("on /feedback/ the word Feedback is the marked item", () => {
     const header = headerOf(feedbackPageBuilt.html);
-    expect(header).toContain(`href="${url(FEEDBACK_PATH)}" aria-current="page">${FEEDBACK}</a>`);
+    expect(header).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}" aria-current="page">${FEEDBACK}</a>`);
     expect(header).toContain(`<summary class="tap-min">${COUNTRIES}</summary>`);
   });
 
@@ -118,7 +118,7 @@ describe("the footer's Feedback column", () => {
     expect(column, "no Feedback column").not.toBe("");
     const rows = [...column.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.trim());
     expect(rows.length, `the column has ${rows.length} rows`).toBe(2);
-    expect(rows[0]).toBe(`<a class="tap-min" href="${url(FEEDBACK_PATH)}">${FEEDBACK_FOOTER_ROW}</a>`);
+    expect(rows[0]).toBe(`<a class="tap-min" href="${resolveSiteUrl(FEEDBACK_PATH)}">${FEEDBACK_FOOTER_ROW}</a>`);
     expect(rows[1]).toContain(`href="${SPONSOR_URL}"`);
     expect(rows[1]).toContain('target="_blank" rel="noopener"');
     expect(footer.includes("mailto:"), "the footer links a mail address").toBe(false);
@@ -135,8 +135,8 @@ describe("the footer's Feedback column", () => {
 
 describe("the map and the sitemap", () => {
   it("the sitemap invites a crawler to the page", () => {
-    expect(sitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(`<loc>${absolute(FEEDBACK_PATH)}</loc>`);
-    expect(indexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(FEEDBACK_PATH);
+    expect(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(`<loc>${resolveAbsoluteUrl(FEEDBACK_PATH)}</loc>`);
+    expect(listIndexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(FEEDBACK_PATH);
   });
 
   it("the site map's graph has the page as a node, with ways in and ways out", () => {
@@ -157,7 +157,7 @@ describe("the map and the sitemap", () => {
   });
 
   it("it is reachable from the header on every built page, not only from a footer", () => {
-    expect(headerIn(frameAlone(SHIPPED_DATASET))).toContain(`href="${url(FEEDBACK_PATH)}"`);
+    expect(headerIn(frameAlone(SHIPPED_DATASET))).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}"`);
   });
 });
 
@@ -168,15 +168,15 @@ describe("the results line", () => {
     // there, on both layouts, with the one link and nothing else. Where the
     // line sits, and what it says, the browser cases (feedback-walk) read
     // off the screen.
-    const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
+    const line = resultFeedbackLine(`<a href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
       expect(verdictHtml(verdictFor(record))).toContain(line);
   });
 
   it("is nowhere in the first paint: a cold / is a question, not a result", () => {
-    const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     const main = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
-    expect(main, "the cold first paint offers the feedback line").not.toContain(url(FEEDBACK_PATH));
+    expect(main, "the cold first paint offers the feedback line").not.toContain(resolveSiteUrl(FEEDBACK_PATH));
     expect(main).not.toContain(RESULT_FEEDBACK_ASK);
   });
 });
@@ -193,7 +193,7 @@ describe("the results line, from the verdict", () => {
       // full stop included: the question and the one word that answers it,
       // the word a link to the page.
       const body = verdictHtml(verdict);
-      const link = `<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`;
+      const link = `<a href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`;
       expect(body.trimEnd().endsWith(`<p class="say">${resultFeedbackLine(link)}</p>`), "the line is not the last thing in the results body")
         .toBe(true);
       expect(resultFeedbackLine(FEEDBACK)).toBe(`${RESULT_FEEDBACK_ASK} ${FEEDBACK}.`);

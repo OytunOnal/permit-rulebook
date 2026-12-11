@@ -7,9 +7,9 @@ import {
   criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion,
 } from "permit-rulebook-data";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
+import { composeWhoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { routeAddresses } from "../src/lib/slug.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
 import { collectPagesRules } from "./frame-alone.js";
 import { plainTextOf } from "./text-of.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
@@ -30,7 +30,7 @@ const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
  * results-shaped furniture they deliberately lack (s9).
  */
 const unscoredPaths = new Set(
-  routeAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path),
+  listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path),
 );
 
 describe(ONE_PAGE_PER_ROUTE, () => {
@@ -82,7 +82,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every page states its scope in plain words", () => {
     for (const page of pages) {
       const text = plainTextOf(page.html);
-      const route = routeAddresses(SHIPPED_DATASET).find((a) => a.path === page.path)!.route;
+      const route = listRouteAddresses(SHIPPED_DATASET).find((a) => a.path === page.path)!.route;
       // The reader's words, counted for this route, in the form for a page
       // with no answers (#151).
       expect(text, page.path).toContain(scopeLine(route, { reader: "not-answered" }));
@@ -94,7 +94,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   });
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
@@ -107,10 +107,10 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = plainTextOf(page.html);
-      const whoFor = whoRoutesAreForSentence(address.country);
+      const whoFor = composeWhoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
       // Before the rules, not after the last of them. Anchored on the section
       // rather than on the first rule card, because a route the product does
@@ -149,7 +149,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       thresholdsUnder(c).length > 0 || ("field" in c && c.field === "citizenship");
     let figures = 0;
     const unlisted: string[] = [];
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
@@ -211,7 +211,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
     const routeNameAt = (path: string): string =>
-      routeAddresses(SHIPPED_DATASET).find((address) => address.path === path)!.route.name;
+      listRouteAddresses(SHIPPED_DATASET).find((address) => address.path === path)!.route.name;
     const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
     expect(plainTextOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
     expect(plainTextOf(academic.html)).not.toContain("(§ 18b;");

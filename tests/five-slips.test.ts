@@ -4,11 +4,11 @@ import { MENU, MENU_CLOSE, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START, NOT_FOUND_START_NOTE } from "../src/lib/copy/not-found.js";
 import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
-import { notFoundPage } from "../src/lib/not-found.js";
+import { buildNotFoundPage } from "../src/lib/not-found.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses } from "../src/lib/slug.js";
-import { url } from "../src/lib/site.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { NOT_FOUND_SENTENCE_KEY, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
@@ -55,7 +55,7 @@ describe("the menu button says what it does", () => {
 
 describe("the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { html } = buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -87,7 +87,7 @@ describe("the pencil never stands alone", () => {
 
 describe("a route's H1 is its name", () => {
   it("on every route page the H1 is the name the data gives it — no full stop after it — and the tagline follows as a line of its own", () => {
-    const addresses = routeAddresses(SHIPPED_DATASET);
+    const addresses = listRouteAddresses(SHIPPED_DATASET);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
@@ -101,7 +101,7 @@ describe("a route's H1 is its name", () => {
   });
 
   it("the <title> and the social preview do not move", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
@@ -119,7 +119,7 @@ describe("the tagline ends in a colon", () => {
 
 describe("the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
-    const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-chancenkarte")!;
+    const address = listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-chancenkarte")!;
     const html = blocksIn(drawnRouteOn(verdictFor(WALKED_TO_A_GERMAN_ROUTE), "de-chancenkarte"), "scoped");
     const m = /^<div class="scoped">([^<]*)<a class="door route-link" href="([^"]+)">([^<]*)<\/a><\/div>$/.exec(html);
     expect(m, html).not.toBeNull();
@@ -127,7 +127,7 @@ describe("the card's door is a door", () => {
     expect(scope!.trim()).not.toMatch(/[·:—-]$/);
     expect(scope).toBe(scope!.trim());
     expect(words).toBe(ROUTE_DOOR);
-    expect(href).toBe(url(address.path));
+    expect(href).toBe(resolveSiteUrl(address.path));
     expect(href!.startsWith("/")).toBe(true);
     expect(html).not.toContain(" · <a");
     // And that card is one the walk below draws: the first whole card on its screen.

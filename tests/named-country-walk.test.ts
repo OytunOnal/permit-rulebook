@@ -4,7 +4,7 @@ import {
   NOTHING_OPEN_HEADLINE, READ_ITS_RULES, routesOpenHeadline, writtenStateHeadline, writtenStateNamedRestLine,
   writtenStateRouteLine, writtenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
-import { url } from "../src/lib/site.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import type { CountrySection, Verdict, VerdictGroup } from "../src/lib/verdict/verdict.js";
 import {
   PAINTED_AS_COMPOSED, countryNamed, countrySectionsOf, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
@@ -58,7 +58,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   expect(m.subline).toBe(
     `${writtenStateRouteLine(opening, situation, route)} ${writtenStateNamedRestLine(opening, steps)}`,
   );
-  expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([url("/france/talent-researcher"), READ_ITS_RULES]);
+  expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([resolveSiteUrl("/france/talent-researcher"), READ_ITS_RULES]);
   expect(m.announced + m.subline).not.toContain(NOTHING_OPEN_HEADLINE);
   // The strip stays, and the count is right.
   expect(layout).toMatchObject({ kind: "countries", strip: { open: 0, withinReach: 0, notYet: 23 } });
@@ -69,7 +69,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   ]);
   const [fr, germany] = sections;
   expect(fr!.said!.text).toBe(writtenStateTallyLine(country, situation, route));
-  expect(linkIn(fr!)).toEqual({ text: route, href: url("/france/talent-researcher") });
+  expect(linkIn(fr!)).toEqual({ text: route, href: resolveSiteUrl("/france/talent-researcher") });
   expect(headed(fr!)).toEqual([{ kind: "not-yet", count: 5 }]);
   expect(germany!.tally).toMatchObject({
     open: 0, unsettled: 0, withinReach: 0, notYet: 8, openUnknowns: 0, closed: 0, steps: 0, mark: null,
@@ -127,7 +127,7 @@ function expectOtherFourCountryResults(): void {
   expect(sectionsOf(researcher).map((s) => [s.name, s.isOpen])).toEqual([
     ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
   ]);
-  expect(linkIn(france!)).toEqual({ text: route, href: url("/france/talent-researcher") });
+  expect(linkIn(france!)).toEqual({ text: route, href: resolveSiteUrl("/france/talent-researcher") });
   expect(germany!.tally.steps).toBeGreaterThan(0);
   expect(headed(germany!).some((h) => h.kind === "steps")).toBe(true);
 }
@@ -153,7 +153,7 @@ describe("the results the walks end on, from the verdict", () => {
       ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
     ]);
     expect(sections[0]!.said!.text).toBe(writtenStateTallyLine(country, situation, route));
-    expect(linkIn(sections[0]!)).toEqual({ text: route, href: url("/france/talent-researcher") });
+    expect(linkIn(sections[0]!)).toEqual({ text: route, href: resolveSiteUrl("/france/talent-researcher") });
   });
 
   it("the other four-country results: the explorer keeps the dataset's order and the offer in Germany leads with Germany, open where an arranged answer would open a route; a leading France and a Germany with steps are both open", () => {

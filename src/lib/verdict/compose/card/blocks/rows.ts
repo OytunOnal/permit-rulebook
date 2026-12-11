@@ -10,7 +10,7 @@ import { failDetailHtml, firstReasonHtml } from "./reason-lines.js";
 import { carveOutHtml, caveatHtml, preconditionsHtml, readingHtml } from "./route-statements.js";
 import { figureGapSentence } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
-import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
+import { drawAuthorityRoutePageLink, drawQuoteLine } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 
@@ -42,7 +42,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
             ${cameFromNote(screen, routeResult)}
             ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossary.prose(routeResult.route.summary))}</p>` : ""}
             ${scopeFor(screen, routeResult)}
-            ${authorityRoutePageLinkHtml(routeResult.route)}
+            ${drawAuthorityRoutePageLink(routeResult.route)}
             ${preconditionsHtml(screen, routeResult.route)}
             ${carveOutHtml(screen, routeResult.route)}
             ${caveatHtml(screen, routeResult.route)}
@@ -74,11 +74,11 @@ export function closedRowHtml(routeResult: RouteResult, glossary: Glossary): str
   return `
         <article class="closed">
           <h3><span class="country">${escapeHtml(routeResult.country)}</span> ${escapeHtml(routeResult.route.name)}</h3>
-          ${authorityRoutePageLinkHtml(routeResult.route)}
+          ${drawAuthorityRoutePageLink(routeResult.route)}
           ${closures.map((cr) => {
     const criterion = cr.criterion;
     if (criterion.op !== "not-in") return "";
-    return `<p class="why">${escapeHtml(glossary.prose(criterion.text))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, glossary)}`;
+    return `<p class="why">${escapeHtml(glossary.prose(criterion.text))}</p>${drawQuoteLine(criterion.source, { trimLong: true }, glossary)}`;
   }).join("")}
         </article>`;
 }

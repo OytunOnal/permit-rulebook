@@ -3,9 +3,9 @@ import type { Dataset } from "permit-rulebook-data";
 import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
 import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, sayPromise, RULES_READ } from "../copy/frame.js";
-import { stamps } from "../identity.js";
+import { drawStampPair } from "../identity.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
-import { countryLinks } from "../slug.js";
+import { listCountryLinks } from "../slug.js";
 import { composeContentSecurityPolicy } from "./head/csp.js";
 import { drawHeadMeta } from "./head/head-meta.js";
 import { drawTrafficCounterTag } from "./body/traffic-counter-tag-html.js";
@@ -71,7 +71,7 @@ function drawHead(page: PageInFrame): string {
 
 /** The header and the footer a page stands between, both marked for where it stands. */
 function drawHeaderAndFooter(dataset: Dataset, place: PagePlace, facts: DatasetFacts): { header: string; footer: string } {
-  const countries = countryLinks(dataset);
+  const countries = listCountryLinks(dataset);
   return {
     header: drawSiteHeader(countries, place),
     footer: drawSiteFooter(countries, gatherFooterFacts(dataset, facts), place),
@@ -129,6 +129,6 @@ export function buildInterviewFrame(dataset: Dataset, facts: DatasetFacts): Inte
     // The interview stands at the root, where "Check yours" leads.
     ...drawHeaderAndFooter(dataset, { here: "/" }, facts),
     menuScript: MENU_SCRIPT,
-    stamp: stamps(RULES_READ, facts.readRange.newest, { live: true }),
+    stamp: drawStampPair(RULES_READ, facts.readRange.newest, { live: true }),
   };
 }

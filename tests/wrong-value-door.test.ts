@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { proseProvenance } from "permit-rulebook-data";
-import { dataPage } from "../src/lib/data-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/frame.js";
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
-import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, url } from "../src/lib/site.js";
+import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { readerSees } from "./text-of.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -46,7 +46,7 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
 }
 
 /** The site's own door, exactly as it stands on `/feedback/`. */
-const feedbackDoor = { href: url(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
+const feedbackDoor = { href: resolveSiteUrl(FEEDBACK_PATH), text: FEEDBACK_DOORS[0]!.button };
 
 function expectOursCountedInPlainWords(html: string): void {
   const ours = proseProvenance(SHIPPED_DATASET).ours;
@@ -72,7 +72,7 @@ function expectMetaDescriptionWithoutTheDoor(html: string): void {
   expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
     quotedOnly} quoted and dated but not scored, across ${SHIPPED_DATASET.countries.length} countries, every value carrying `
     + "its source and the day it was read — with the downloads and the checks.");
-  expect(dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).description).toBe(desc);
+  expect(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).description).toBe(desc);
   expect(html).toContain(`<meta name="description" content="${desc}">`);
 }
 
@@ -118,7 +118,7 @@ function expectLedeClosingOnTheDoor(html: string): void {
 }
 
 describe("/data/ in the reader's words", () => {
-  const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+  const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
 
   it("counts our sentences in words that stand on their own", () => expectOursCountedInPlainWords(html));
 

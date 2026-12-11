@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages } from "./reader-pages.js";
 import { readerSees } from "./text-of.js";
@@ -63,7 +63,7 @@ describe("the home page, as a reader meets it", () => {
     // Both standing forms are painted by the page's builder and the pre-paint
     // script picks one, so the HTML itself has to say the sentences: a module
     // that swapped them in afterwards would leave the first paint without them.
-    const home = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
+    const home = buildInterviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
     const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);
     expect(words).toContain(SHORT_SUBLINE);

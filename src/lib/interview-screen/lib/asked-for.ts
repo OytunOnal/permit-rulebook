@@ -1,8 +1,8 @@
 // @level presentation
 import { phraseOf, joinAnd, reckonAskingRoutes, type Dataset, type OpenRoute, type Profile } from "permit-rulebook-data";
 import { ASKED_FOR, ASKED_FOR_COUNTS_JOIN, sayAskedForFirstCount, sayAskedForNextCount, drawAskedForRoute } from "../../copy/interview.js";
-import { countryOf } from "../../countries.js";
-import { type Glossary, pageGlossary } from "../../gloss.js";
+import { findCountry } from "../../countries.js";
+import { type Glossary, createPageGlossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { QuestionScreen } from "./question-screen.js";
 
@@ -25,7 +25,7 @@ export function drawAskedForLine({ dataset, answers, question, glossary }: Quest
   const { asked_for: askedFor, open } = reckonAskingRoutes(dataset, unanswered, question.field);
   if (askedFor.length === 0 || askedFor.length === open.length) return "";
   const body = askedFor.length <= NAMED_UP_TO
-    ? drawNamedRoutes(dataset, askedFor, glossary ?? pageGlossary())
+    ? drawNamedRoutes(dataset, askedFor, glossary ?? createPageGlossary())
     : drawCountedRoutes(askedFor);
   return `<p class="asked-for" data-asked-for>${escapeHtml(ASKED_FOR)} ${body}</p>`;
 }
@@ -35,7 +35,7 @@ export function drawAskedForLine({ dataset, answers, question, glossary }: Quest
 function drawNamedRoutes(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
   return joinAnd(routes.map(({ route, country }) => drawAskedForRoute(
     `<span data-route="${escapeAttribute(route.id)}" data-country="${escapeAttribute(country)}">${escapeHtml(glossary.section(route.name))}</span>`,
-    escapeHtml(countryOf(dataset, country).name),
+    escapeHtml(findCountry(dataset, country).name),
   )));
 }
 

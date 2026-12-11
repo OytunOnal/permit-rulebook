@@ -3,14 +3,14 @@ import { optionMeans, type Question } from "permit-rulebook-data";
 import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../../copy/interview.js";
 import { drawCountrySearch } from "../../country-search/country-search.js";
 import type { Glossary } from "../../gloss.js";
-import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
-import { url } from "../../site.js";
-import { routePath } from "../../slug.js";
+import { escapeHtml, escapeAttribute, drawSentenceWithLink } from "../../escape-html.js";
+import { resolveSiteUrl } from "../../site.js";
+import { composeRoutePath } from "../../slug.js";
 // Which situation answers a country's scored routes take, and the quoted
 // route that would have asked otherwise — derived, never typed; keyed by the
 // situation under a declared country, or by the country under a declared
 // situation.
-import { type WrittenStateMark, markUnder } from "../../situations.js";
+import { type WrittenStateMark, findMarkUnder } from "../../situations.js";
 import type { QuestionScreen } from "./question-screen.js";
 
 /** Above a dozen options the question becomes a filter over a list
@@ -43,7 +43,7 @@ export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): st
               // route's page, and a link inside a button is not one. The button
               // is described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it.
-              const mark = markUnder(dataset, { field: question.field, value: option.value }, answers);
+              const mark = findMarkUnder(dataset, { field: question.field, value: option.value }, answers);
               return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(option.value)}"${
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
@@ -58,5 +58,5 @@ export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): st
 export function drawWrittenStateMark(mark: WrittenStateMark): string {
   if (!mark.quoted) return escapeHtml(sayNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
-  return sentenceWithLinkHtml(sayNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
+  return drawSentenceWithLink(sayNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, resolveSiteUrl(composeRoutePath(country, route)));
 }

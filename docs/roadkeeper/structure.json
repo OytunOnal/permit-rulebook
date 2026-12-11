@@ -11506,22 +11506,22 @@
   ],
   "src/lib/arrival-line.ts": [
    {
-    "name": "arrivalLineHtml",
+    "name": "drawArrivalLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "questionPhrase",
+    "name": "composeQuestionPhrase",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "arrivalSentence",
+    "name": "composeArrivalSentence",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "arrivalOpening",
+    "name": "composeArrivalOpening",
     "kind": "fn",
     "exported": false
    }
@@ -11533,7 +11533,7 @@
     "exported": false
    },
    {
-    "name": "arrivalFrom",
+    "name": "readRouteArrival",
     "kind": "fn",
     "exported": false
    },
@@ -11543,7 +11543,7 @@
     "exported": false
    },
    {
-    "name": "destinationAnswerOf",
+    "name": "readDestinationAnswer",
     "kind": "fn",
     "exported": false
    },
@@ -11553,7 +11553,7 @@
     "exported": true
    },
    {
-    "name": "countryArrivalFrom",
+    "name": "readCountryArrival",
     "kind": "fn",
     "exported": false
    },
@@ -11568,7 +11568,7 @@
     "exported": true
    },
    {
-    "name": "arrivalPlan",
+    "name": "planArrival",
     "kind": "fn",
     "exported": false
    },
@@ -11583,7 +11583,7 @@
     "exported": true
    },
    {
-    "name": "arrivalOf",
+    "name": "decideArrival",
     "kind": "fn",
     "exported": true
    }
@@ -11595,7 +11595,7 @@
     "exported": false
    },
    {
-    "name": "withBreakpointWidths",
+    "name": "writeBreakpointWidths",
     "kind": "fn",
     "exported": false
    },
@@ -11610,14 +11610,14 @@
     "exported": false
    },
    {
-    "name": "breakpointWidthsStep",
+    "name": "buildBreakpointWidthsStep",
     "kind": "fn",
     "exported": true
    }
   ],
   "src/lib/browser-history.ts": [
    {
-    "name": "browserHistoryOf",
+    "name": "wrapBrowserHistory",
     "kind": "fn",
     "exported": true
    }
@@ -13451,7 +13451,7 @@
     "exported": false
    },
    {
-    "name": "countryOf",
+    "name": "findCountry",
     "kind": "fn",
     "exported": true
    },
@@ -13463,7 +13463,7 @@
   ],
   "src/lib/country-page.ts": [
    {
-    "name": "description",
+    "name": "composeCountryDescription",
     "kind": "fn",
     "exported": false
    },
@@ -13473,7 +13473,7 @@
     "exported": false
    },
    {
-    "name": "routeCard",
+    "name": "drawRouteCard",
     "kind": "fn",
     "exported": false
    },
@@ -13483,47 +13483,47 @@
     "exported": false
    },
    {
-    "name": "listedRoutesOf",
+    "name": "splitListedRoutes",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "exclusionsLinkHtml",
+    "name": "drawExclusionsLink",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryLedeHtml",
+    "name": "drawCountryLede",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryMastheadHtml",
+    "name": "drawCountryMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "quotedOnlySectionHtml",
+    "name": "drawQuotedOnlySection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryCtaHtml",
+    "name": "drawCountryCta",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryMainHtml",
+    "name": "drawCountryMain",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryPage",
+    "name": "buildCountryPage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "countryPages",
+    "name": "buildCountryPages",
     "kind": "fn",
     "exported": true
    }
@@ -13535,57 +13535,57 @@
     "exported": false
    },
    {
-    "name": "dataMastheadHtml",
+    "name": "drawDataMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "dayFactHtml",
+    "name": "drawDayFact",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "datesFactsHtml",
+    "name": "drawDatesFacts",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "holdsSectionHtml",
+    "name": "drawHoldsSection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "dailyCheckHtml",
+    "name": "drawDailyCheck",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "checksSectionHtml",
+    "name": "drawChecksSection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryJsonLinksHtml",
+    "name": "drawCountryJsonLinks",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "takeSectionHtml",
+    "name": "drawTakeSection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "dataPage",
+    "name": "buildDataPage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "statusAlias",
+    "name": "buildStatusAlias",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "countriesJson",
+    "name": "buildCountriesJson",
     "kind": "fn",
     "exported": true
    }
@@ -13597,17 +13597,17 @@
     "exported": false
    },
    {
-    "name": "coveredPlaces",
+    "name": "listCoveredPlaces",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "datasetDownloads",
+    "name": "listDatasetDownloads",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "datasetLd",
+    "name": "drawDatasetLd",
     "kind": "fn",
     "exported": true
    }
@@ -13624,29 +13624,29 @@
     "exported": true
    },
    {
-    "name": "sentenceWithLinkHtml",
+    "name": "drawSentenceWithLink",
     "kind": "fn",
     "exported": true
    }
   ],
   "src/lib/feedback-page.ts": [
    {
-    "name": "feedbackMailto",
+    "name": "composeFeedbackMailto",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "bodyQuery",
+    "name": "composeBodyQuery",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "feedbackGmail",
+    "name": "composeFeedbackGmail",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "doorHtml",
+    "name": "drawDoor",
     "kind": "fn",
     "exported": false
    },
@@ -13656,7 +13656,7 @@
     "exported": false
    },
    {
-    "name": "feedbackPage",
+    "name": "buildFeedbackPage",
     "kind": "fn",
     "exported": true
    }
@@ -13718,7 +13718,7 @@
     "exported": false
    },
    {
-    "name": "coverSelector",
+    "name": "composeCoverSelector",
     "kind": "fn",
     "exported": false
    },
@@ -13728,7 +13728,7 @@
     "exported": false
    },
    {
-    "name": "coverRules",
+    "name": "composeCoverRules",
     "kind": "fn",
     "exported": false
    },
@@ -13755,7 +13755,7 @@
     "exported": true
    },
    {
-    "name": "tokenPattern",
+    "name": "buildTokenPattern",
     "kind": "fn",
     "exported": false
    },
@@ -13765,12 +13765,12 @@
     "exported": false
    },
    {
-    "name": "bracketRun",
+    "name": "findBracketRun",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "actEntry",
+    "name": "findActEntry",
     "kind": "fn",
     "exported": false
    },
@@ -13780,27 +13780,27 @@
     "exported": false
    },
    {
-    "name": "sectionExplained",
+    "name": "explainSection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "saidBefore",
+    "name": "wasSaidBefore",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "explainedAt",
+    "name": "explainAt",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "proseExplained",
+    "name": "explainProse",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "pageGlossary",
+    "name": "createPageGlossary",
     "kind": "fn",
     "exported": true
    }
@@ -13812,17 +13812,17 @@
     "exported": true
    },
    {
-    "name": "seal",
+    "name": "drawSeal",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "stamps",
+    "name": "drawStampPair",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "rulesRead",
+    "name": "drawRulesReadStampPair",
     "kind": "fn",
     "exported": true
    }
@@ -13841,51 +13841,51 @@
     "exported": true
    },
    {
-    "name": "interviewPage",
+    "name": "buildInterviewPage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "interviewHeadHtml",
+    "name": "drawInterviewHead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "interviewBodyHtml",
+    "name": "drawInterviewBody",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "interviewMastheadHtml",
+    "name": "drawInterviewMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "boxAndLedgerHtml",
+    "name": "drawBoxAndLedger",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "firstScreenHtml",
+    "name": "drawFirstScreen",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "ledgerHtml",
+    "name": "drawFirstLedger",
     "kind": "fn",
     "exported": false
    }
   ],
   "src/lib/json-response.ts": [
    {
-    "name": "jsonResponse",
+    "name": "respondWithJson",
     "kind": "fn",
     "exported": true
    }
   ],
   "src/lib/not-found.ts": [
    {
-    "name": "notFoundPage",
+    "name": "buildNotFoundPage",
     "kind": "fn",
     "exported": true
    }
@@ -13897,37 +13897,37 @@
     "exported": true
    },
    {
-    "name": "hostOf",
+    "name": "readHost",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "linkLabelOf",
+    "name": "composeLinkLabel",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "authorityRoutePageLinkHtml",
+    "name": "drawAuthorityRoutePageLink",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "learnLinkTextOf",
+    "name": "composeLearnLinkText",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "glossedLearnLinkText",
+    "name": "composeGlossedLearnLinkText",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "separatorNote",
+    "name": "composeSeparatorNote",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "quoteFrame",
+    "name": "buildQuoteFrame",
     "kind": "fn",
     "exported": true
    },
@@ -13937,7 +13937,7 @@
     "exported": true
    },
    {
-    "name": "noteHtml",
+    "name": "drawNote",
     "kind": "fn",
     "exported": true
    },
@@ -13952,12 +13952,12 @@
     "exported": true
    },
    {
-    "name": "readDateTime",
+    "name": "drawReadDateTime",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "quoteLineHtml",
+    "name": "drawQuoteLine",
     "kind": "fn",
     "exported": true
    },
@@ -13967,7 +13967,7 @@
     "exported": false
    },
    {
-    "name": "trimmedQuote",
+    "name": "trimQuote",
     "kind": "fn",
     "exported": false
    }
@@ -14046,12 +14046,12 @@
   ],
   "src/lib/route-lines.ts": [
    {
-    "name": "whoRoutesAreForSentence",
+    "name": "composeWhoRoutesAreForSentence",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "gist",
+    "name": "composeGist",
     "kind": "fn",
     "exported": true
    },
@@ -14066,12 +14066,12 @@
     "exported": false
    },
    {
-    "name": "figuresOf",
+    "name": "gatherFigures",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routeFigure",
+    "name": "buildRouteFigure",
     "kind": "fn",
     "exported": true
    }
@@ -14110,7 +14110,7 @@
     "exported": false
    },
    {
-    "name": "url",
+    "name": "resolveSiteUrl",
     "kind": "fn",
     "exported": true
    },
@@ -14120,7 +14120,7 @@
     "exported": false
    },
    {
-    "name": "absolute",
+    "name": "resolveAbsoluteUrl",
     "kind": "fn",
     "exported": true
    },
@@ -14202,12 +14202,12 @@
   ],
   "src/lib/sitemap.ts": [
    {
-    "name": "builtPaths",
+    "name": "listBuiltPaths",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "indexedPaths",
+    "name": "listIndexedPaths",
     "kind": "fn",
     "exported": true
    },
@@ -14217,17 +14217,17 @@
     "exported": true
    },
    {
-    "name": "sitemapEntries",
+    "name": "listSitemapEntries",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "sitemapXml",
+    "name": "drawSitemapXml",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "robotsTxt",
+    "name": "composeRobotsTxt",
     "kind": "fn",
     "exported": true
    }
@@ -14239,7 +14239,7 @@
     "exported": true
    },
    {
-    "name": "writtenStateMarkFor",
+    "name": "findWrittenStateMark",
     "kind": "fn",
     "exported": true
    },
@@ -14254,7 +14254,7 @@
     "exported": true
    },
    {
-    "name": "markUnder",
+    "name": "findMarkUnder",
     "kind": "fn",
     "exported": true
    }
@@ -14266,7 +14266,7 @@
     "exported": false
    },
    {
-    "name": "withoutBrackets",
+    "name": "stripBrackets",
     "kind": "fn",
     "exported": false
    },
@@ -14276,32 +14276,32 @@
     "exported": false
    },
    {
-    "name": "countrySlug",
+    "name": "composeCountrySlug",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routeSlug",
+    "name": "composeRouteSlug",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routePath",
+    "name": "composeRoutePath",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "countryPath",
+    "name": "composeCountryPath",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "countryCheckPath",
+    "name": "composeCountryCheckPath",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routeCheckPath",
+    "name": "composeRouteCheckPath",
     "kind": "fn",
     "exported": true
    },
@@ -14311,7 +14311,7 @@
     "exported": true
    },
    {
-    "name": "countryAddresses",
+    "name": "listCountryAddresses",
     "kind": "fn",
     "exported": true
    },
@@ -14321,12 +14321,12 @@
     "exported": true
    },
    {
-    "name": "countryLinks",
+    "name": "listCountryLinks",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routeJsonPath",
+    "name": "composeRouteJsonPath",
     "kind": "fn",
     "exported": true
    },
@@ -14336,7 +14336,7 @@
     "exported": true
    },
    {
-    "name": "routeAddresses",
+    "name": "listRouteAddresses",
     "kind": "fn",
     "exported": true
    }
@@ -14348,7 +14348,7 @@
     "exported": true
    },
    {
-    "name": "socialCardFacts",
+    "name": "reckonSocialCardFacts",
     "kind": "fn",
     "exported": true
    },
@@ -14363,7 +14363,7 @@
     "exported": true
    },
    {
-    "name": "socialCardHtml",
+    "name": "drawSocialCard",
     "kind": "fn",
     "exported": true
    }
@@ -14375,17 +14375,17 @@
     "exported": true
    },
    {
-    "name": "tapMin",
+    "name": "composeTapMinClass",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "tapInline",
+    "name": "composeTapInlineClass",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "outboundLinkHtml",
+    "name": "drawOutboundLink",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "61b3ed7a1baaace82833e9616a0b3a323e5fb5cecd274f44cc0c3ad126f42d95"
+ "digest": "3919d68bfe1c1517a76627814590e041d1752bf40b4ef3d917c2f4bc6c86521f"
 }

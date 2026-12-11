@@ -3,10 +3,10 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions, situationsAsked, type Country, type Dataset,
 } from "permit-rulebook-data";
 import { drawWrittenStateMark, drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
+import { SITUATION_COUNTRY_FIELD, findMarkUnder, findWrittenStateMark } from "../src/lib/situations.js";
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
-import { url } from "../src/lib/site.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
 import { countryQuestion } from "./country-question.js";
 import { marksOn } from "./situation-marks.js";
@@ -58,7 +58,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
     const marks = marksOn(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
     expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(sayNotCheckedQuotedLine(france.name, researcher.name));
-    expect(marks.fr).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
+    expect(marks.fr).toContain(`<a href="${resolveSiteUrl("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
     expect(html.match(/<button class="opt"/g)!.length).toBe(4);
     // After its button, never inside it.
     expect(html).toMatch(/<button class="opt" data-value="fr"[^>]*>[\s\S]*?<\/button><small class="opt-mark"/);
@@ -69,7 +69,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("the mark's link is internal and says so: no out class", () => {
-    expect(drawWrittenStateMark(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
+    expect(drawWrittenStateMark(findWrittenStateMark(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
     expect(countryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
@@ -77,15 +77,15 @@ describe("question 3 marks a country the declared situation cannot use", () => {
 /** Checks that question 3's mark and question 2's come from the one derivation, each keyed its own way. */
 function expectOneDerivationKeyedEitherWay(): void {
   const answers = { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" };
-  expect(markUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers)).toEqual(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research"));
-  expect(markUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "de" }, answers)).toBeNull();
+  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers)).toEqual(findWrittenStateMark(SHIPPED_DATASET, "fr", "research"));
+  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "de" }, answers)).toBeNull();
   // Question 2 keeps its own key: the option is the situation, the destination is declared.
-  expect(markUnder(SHIPPED_DATASET, { field: SITUATION_FIELD, value: "research" }, { [DESTINATION_FIELD]: "fr" }))
-    .toEqual(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research"));
+  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_FIELD, value: "research" }, { [DESTINATION_FIELD]: "fr" }))
+    .toEqual(findWrittenStateMark(SHIPPED_DATASET, "fr", "research"));
   // With no situation on the record there is nothing to mark a country against.
-  expect(markUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, { [DESTINATION_FIELD]: "all" })).toBeNull();
+  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, { [DESTINATION_FIELD]: "all" })).toBeNull();
   // And no other question is ever marked.
-  expect(markUnder(SHIPPED_DATASET, { field: "qualification", value: "degree" }, answers)).toBeNull();
+  expect(findMarkUnder(SHIPPED_DATASET, { field: "qualification", value: "degree" }, answers)).toBeNull();
 }
 
 /** Checks that over every situation × country, question 3 marks exactly the countries situationsAsked leaves out. */
@@ -167,7 +167,7 @@ function expectFranceLineSaysHeadlineThenLink(): void {
   );
   expect(line!.html).toBe(
     "No route we check in France takes a research hosting agreement — "
-    + `<a href="${url("/france/talent-researcher")}">Talent — researcher (chercheur)</a> ${IS_QUOTED_NOT_CHECKED}.`,
+    + `<a href="${resolveSiteUrl("/france/talent-researcher")}">Talent — researcher (chercheur)</a> ${IS_QUOTED_NOT_CHECKED}.`,
   );
   expect(line!.html).not.toMatch(/class="[^"]*\bout\b/);
 }

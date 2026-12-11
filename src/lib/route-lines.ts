@@ -22,14 +22,14 @@ import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
  * refusal (`tests/route-page-edge-readers.test.ts`), and the call to action below leads to the notice
  * that answers her rather than to a rejection.
  */
-export const whoRoutesAreForSentence = (country: Country): string => sayWhoRoutesAreForLine(phraseOf(country.code));
+export const composeWhoRoutesAreForSentence = (country: Country): string => sayWhoRoutesAreForLine(phraseOf(country.code));
 
 /**
  * A route in one line, for the list of the country's other routes. The summary's
  * first sentence, and no more than a line of it: the aside is a way across, not
  * a second card, and four routes' full summaries turned it into a wall.
  */
-export function gist(route: Route): string {
+export function composeGist(route: Route): string {
   // A whole sentence or nothing: a line cut mid-clause is a sentence the
   // reader has to open the page to finish. The summary's first sentence is
   // written to stand alone, so it stands.
@@ -58,7 +58,7 @@ type Points = Extract<Criterion, { op: "points" }>;
  * both print: its rule cards' thresholds, one per amount and lowest first, or
  * failing those its points total.
  */
-export function figuresOf(route: Route, printed: PrintedQuotes): { amounts: ThresholdCriterion[]; points?: Points } {
+export function gatherFigures(route: Route, printed: PrintedQuotes): { amounts: ThresholdCriterion[]; points?: Points } {
   const firstPerAmount = new Map<number, ThresholdCriterion>();
   for (const threshold of printed.cards.map((card) => card.criterion).flatMap(thresholdsUnder)) {
     if (!firstPerAmount.has(threshold.threshold.amount)) firstPerAmount.set(threshold.threshold.amount, threshold);
@@ -67,8 +67,8 @@ export function figuresOf(route: Route, printed: PrintedQuotes): { amounts: Thre
   return { amounts, points: route.criteria.find((c): c is Points => c.op === "points") };
 }
 
-export function routeFigure(dataset: Dataset, route: Route, printed: PrintedQuotes): RouteFigure {
-  const { amounts, points } = figuresOf(route, printed);
+export function buildRouteFigure(dataset: Dataset, route: Route, printed: PrintedQuotes): RouteFigure {
+  const { amounts, points } = gatherFigures(route, printed);
   if (amounts.length) {
     const lowest = amounts[0]!;
     // "Salary threshold" and "funds to show" are the two things money means on

@@ -3,11 +3,11 @@ import {
   CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, sayCopyrightNotice, formatDatasetDay,
   drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
-import { countryLinks } from "../src/lib/slug.js";
+import { listCountryLinks } from "../src/lib/slug.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { dataPage } from "../src/lib/data-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
-import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url } from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
@@ -73,7 +73,7 @@ function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
 /** Checks the footer differs only by the marked country or route and the route's own JSON. */
 function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
   // The current country is marked as the header marks it.
-  for (const page of pages.filter((p) => countryLinks(SHIPPED_DATASET).some((l) => p.where === l.path))) {
+  for (const page of pages.filter((p) => listCountryLinks(SHIPPED_DATASET).some((l) => p.where === l.path))) {
     const footer = footerIn(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
@@ -82,7 +82,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
-    expect(footer, route.path).toContain(`href="${url(`${route.path}.json`)}"`);
+    expect(footer, route.path).toContain(`href="${resolveSiteUrl(`${route.path}.json`)}"`);
   }
   const routePaths = new Set(buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
@@ -92,8 +92,8 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 /** Checks every footer link on every page stays inside the site or goes to an allowed host, and none mails. */
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
-    ...countryLinks(SHIPPED_DATASET).map((l) => url(l.path)),
-    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => url(`${r.path}.json`)),
+    ...listCountryLinks(SHIPPED_DATASET).map((l) => resolveSiteUrl(l.path)),
+    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
   ]);
   // The tracker's links live on /feedback/, where they are named as the option
   // for a reader with an account; the footer's own outbound links are the
@@ -331,7 +331,7 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
-    const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);

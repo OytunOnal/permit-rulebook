@@ -12,9 +12,9 @@ import { FEEDBACK, PRODUCT_NAME } from "./copy/frame.js";
 import {
   FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL,
 } from "./site.js";
-import { rulesRead } from "./identity.js";
+import { drawRulesReadStampPair } from "./identity.js";
 import { COPY_SCRIPT } from "./clipboard.js";
-import { outboundLinkHtml } from "./tap.js";
+import { drawOutboundLink } from "./tap.js";
 import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
 
 /**
@@ -39,11 +39,11 @@ import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
  * query string and no screen: the mail carries nothing the reader declared,
  * held by construction rather than by care (`tests/feedback-page.test.ts`).
  */
-export const feedbackMailto = (door: FeedbackDoor): string =>
-  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${bodyQuery(door)}`;
+export const composeFeedbackMailto = (door: FeedbackDoor): string =>
+  `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(door.subject)}${composeBodyQuery(door)}`;
 
 /** The door's headings as a `&body=` query part, one per line; nothing where the door has none. */
-function bodyQuery(door: FeedbackDoor): string {
+function composeBodyQuery(door: FeedbackDoor): string {
   return door.body.length ? `&body=${encodeURIComponent(door.body.join("\n"))}` : "";
 }
 
@@ -55,21 +55,21 @@ function bodyQuery(door: FeedbackDoor): string {
  * else. `to` is the address, `su` the subject, `body` the headings; `view=cm`
  * is the compose screen and `fs=1` opens it full rather than as a pop-out.
  */
-export const feedbackGmail = (door: FeedbackDoor): string =>
+export const composeFeedbackGmail = (door: FeedbackDoor): string =>
   `${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=${
-    encodeURIComponent(door.subject)}${bodyQuery(door)}`;
+    encodeURIComponent(door.subject)}${composeBodyQuery(door)}`;
 
 /**
  * One door: what it is for, the button that opens it in Gmail, and — under
  * it, small — the same mail through the reader's own app. The button leaves
  * the site and says so the way every outbound link here does.
  */
-const doorHtml = (door: FeedbackDoor): string => `<div class="door">
+const drawDoor = (door: FeedbackDoor): string => `<div class="door">
         <h3>${escapeHtml(door.heading)}</h3>
         <p>${escapeHtml(door.line)}</p>
-        <a class="act out tap-min" href="${escapeAttribute(feedbackGmail(door))}" target="_blank" rel="noopener">${
+        <a class="act out tap-min" href="${escapeAttribute(composeFeedbackGmail(door))}" target="_blank" rel="noopener">${
     escapeHtml(door.button)}</a>
-        <p class="own">${escapeHtml(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escapeAttribute(feedbackMailto(door))}">${
+        <p class="own">${escapeHtml(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escapeAttribute(composeFeedbackMailto(door))}">${
     escapeHtml(FEEDBACK_OWN_APP)}</a></p>
         <span class="tmpl">${escapeHtml(sayFeedbackTemplateLine(door))}</span>
       </div>`;
@@ -94,7 +94,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
  * `state`. Nothing else about a reader's answers or the routes reaches
  * this render, which is what keeps the mail links constants.
  */
-export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
+export function buildFeedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;
@@ -104,12 +104,12 @@ export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
       <h1>${escapeHtml(FEEDBACK)}</h1>
       <p class="lede">${escapeHtml(FEEDBACK_LEDE)}</p>
     </div>
-    ${rulesRead(facts.readRange.newest)}
+    ${drawRulesReadStampPair(facts.readRange.newest)}
   </div>
 
   <main class="fb">
     <div class="doors">
-      ${FEEDBACK_DOORS.map(doorHtml).join("\n")}
+      ${FEEDBACK_DOORS.map(drawDoor).join("\n")}
     </div>
     <p class="addr"><button type="button" class="addr-copy tap-min" data-copy aria-controls="feedback-address" data-done="${
     escapeAttribute(COPIED)}" aria-label="${escapeAttribute(COPY_ADDRESS_LABEL)}"><span class="address" id="feedback-address">${
@@ -118,8 +118,8 @@ export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
     <section class="gh" aria-labelledby="gh-h">
       <h2 id="gh-h">${escapeHtml(FEEDBACK_GITHUB_HEADING)}</h2>
       <p>${escapeHtml(FEEDBACK_GITHUB_LINE)}</p>
-      ${outboundLinkHtml(TRACKER_URL, TRACKER_WRONG_VALUE)}
-      ${outboundLinkHtml(NEW_NEED_URL, TRACKER_NEW_NEED)}
+      ${drawOutboundLink(TRACKER_URL, TRACKER_WRONG_VALUE)}
+      ${drawOutboundLink(NEW_NEED_URL, TRACKER_NEW_NEED)}
     </section>
   </main>`;
 

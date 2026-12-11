@@ -5,15 +5,15 @@ import {
 import type { CardScreen, VerdictScreen } from "./card-screen.js";
 import { routeAsStated, scopedHtml } from "./route-statements.js";
 import { CAME_FROM_LINE, FIND_OUT_YOURSELF, pointsOfNeeded } from "../../../../copy/verdict.js";
-import { countryOf } from "../../../../countries.js";
+import { findCountry } from "../../../../countries.js";
 // A symbol a stranger cannot read is explained the first time a screen uses
 // it, on the screen's own memory: the card's citations, statements, readings
 // and learn labels are glossed as the route page's are (#151, ruling 8). Each
 // block takes the screen's memory.
-import { glossedLearnLinkText } from "../../../../quote.js";
+import { composeGlossedLearnLinkText } from "../../../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
-import { url } from "../../../../site.js";
-import { routePath } from "../../../../slug.js";
+import { resolveSiteUrl } from "../../../../site.js";
+import { composeRoutePath } from "../../../../slug.js";
 import type { FigureGap, RouteStanding } from "../../../reckon/reckon-verdict.js";
 import { printedFigureGapOf } from "../../printed-shortfall.js";
 
@@ -47,7 +47,7 @@ export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): s
  * its route did not take (`notTaken`), is not counted (#315, ruling 5).
  */
 export function scopeFor(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
-  const href = url(routePath(countryOf(screen.dataset, routeResult.country), routeResult.route));
+  const href = resolveSiteUrl(composeRoutePath(findCountry(screen.dataset, routeResult.country), routeResult.route));
   return scopedHtml(routeAsStated(routeResult.route, notTaken), screen.answers, href);
 }
 
@@ -107,6 +107,6 @@ export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): 
   if (!links.length) return "";
   return `<div class="learn">${escapeHtml(FIND_OUT_YOURSELF)} ${links
     .map((link) => `<a href="${escapeAttribute(link.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(link, glossary))}</a>`)
+      escapeHtml(composeGlossedLearnLinkText(link, glossary))}</a>`)
     .join(" · ")}</div>`;
 }

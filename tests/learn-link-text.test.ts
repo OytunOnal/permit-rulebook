@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
-import { learnLinkTextOf } from "../src/lib/quote.js";
+import { composeLearnLinkText } from "../src/lib/quote.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { walkFrom } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
@@ -43,15 +43,15 @@ const SHORTAGE = "occupation_shortage";
 const SYMBOL_LABEL = "§ 18g AufenthG lists the shortage groups";
 /** What glossing the label adds — the act on first use (the sign's own
  * explainer is gone from every screen since s32's amendment 6). */
-const ACT_EXPANSION = pageGlossary().prose("AufenthG");
+const ACT_EXPANSION = createPageGlossary().prose("AufenthG");
 
 /** A label as a screen that has explained nothing prints it. */
-const firstUse = (label: string): string => pageGlossary().prose(label);
+const firstUse = (label: string): string => createPageGlossary().prose(label);
 
 /** A door's link text on a screen that has explained nothing: the label's
  * first use, then the page's kind where it is a consolidated text (#158). */
 const firstUseLink = (door: { label: string; url: string }): string =>
-  learnLinkTextOf({ ...door, label: firstUse(door.label) });
+  composeLearnLinkText({ ...door, label: firstUse(door.label) });
 
 /** The dataset with one door's label swapped: the decision is about the
  * renderer, not about the words the data ships today. */
@@ -103,7 +103,7 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
     branches.add(spent ? "spent" : "fresh");
     if (spent) {
       // A screen whose citation line already named the act prints the label as written.
-      expect(link.text, route).toBe(escapeHtml(learnLinkTextOf(door)));
+      expect(link.text, route).toBe(escapeHtml(composeLearnLinkText(door)));
     } else {
       expect(link.text, route).toBe(escapeHtml(firstUseLink(door)));
       expect(html, route).toContain(ACT_EXPANSION);

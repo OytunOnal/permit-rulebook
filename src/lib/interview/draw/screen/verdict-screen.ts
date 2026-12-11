@@ -4,8 +4,8 @@
  * painted under the resumed or the arrival line the step says, announced, and
  * met as the step asks.
  */
-import { arrivalLineHtml } from "../../../arrival-line.js";
-import { pageGlossary } from "../../../gloss.js";
+import { drawArrivalLine } from "../../../arrival-line.js";
+import { createPageGlossary } from "../../../gloss.js";
 import { drawResumedLine } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
@@ -27,7 +27,7 @@ function drawLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verd
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.
-  return arrivalLineHtml(surface.dataset, arrival, pageGlossary());
+  return drawArrivalLine(surface.dataset, arrival, createPageGlossary());
 }
 
 export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep): void {

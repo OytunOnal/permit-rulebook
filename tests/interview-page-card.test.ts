@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, optionMeans, remainingQuestions, type Profile } from "permit-rulebook-data";
-import { arrivalLineHtml } from "../src/lib/arrival-line.js";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { drawArrivalLine } from "../src/lib/arrival-line.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { EDIT_LINE, sayCountriesToSearchLine, sayQuestionCounter } from "../src/lib/copy/interview.js";
-import { arrivalOf } from "../src/lib/arrival.js";
-import { url } from "../src/lib/site.js";
+import { decideArrival } from "../src/lib/arrival.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
@@ -71,7 +71,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("an arrival from a route page: the arrival line above the question, as the page words it", async () => {
     const search = "?route=de-blue-card-general";
     const card = await readArrivedCard(search);
-    expect(card.arrival).toBe(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, arrivalOf(SHIPPED_DATASET, search, NO_RECORD).line!, pageGlossary())));
+    expect(card.arrival).toBe(plainTextOf(drawArrivalLine(SHIPPED_DATASET, decideArrival(SHIPPED_DATASET, search, NO_RECORD).line!, createPageGlossary())));
   }, 120000);
 });
 
@@ -90,7 +90,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
     expect(marked.map((a) => a.value), "precondition: France alone is marked").toEqual(["fr"]);
     const { mark, describedBy } = marked[0]!;
     expect(mark!.text).not.toBe("");
-    expect(mark!.href).toBe(url("/france/talent-researcher"));
+    expect(mark!.href).toBe(resolveSiteUrl("/france/talent-researcher"));
     expect(describedBy).toEqual({ id: mark!.id, resolves: true });
     expect(card.answers.filter((a) => a.value !== "fr").map((a) => a.describedBy)).toEqual([null, null, null]);
   }, 120000);

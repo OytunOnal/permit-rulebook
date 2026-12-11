@@ -184,24 +184,24 @@ export const FIRST_PAINT_SCRIPT = `
 
 type CoverName = keyof typeof COVERS;
 
-const coverSelector = (cover: CoverName) => `[data-cover=${JSON.stringify(cover)}]`;
+const composeCoverSelector = (cover: CoverName) => `[data-cover=${JSON.stringify(cover)}]`;
 
 /** The stand-in's own rules, by where it stands. */
 const STAND_IN_RULES: Record<Standing, (cover: CoverName, standIn: string) => string> = {
   "over the box": (cover, standIn) =>
-    `${coverSelector(cover)} #${INTERVIEW_PAGE_IDS.main}{position:relative}
-${coverSelector(cover)} .${standIn}{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
+    `${composeCoverSelector(cover)} #${INTERVIEW_PAGE_IDS.main}{position:relative}
+${composeCoverSelector(cover)} .${standIn}{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
   margin:0;padding:1.6rem 1.8rem;text-align:center;color:var(--color-muted);font-size:.92rem}`,
-  "in the masthead": (cover, standIn) => `${coverSelector(cover)} .${standIn}{display:block;margin-top:.5rem}`,
+  "in the masthead": (cover, standIn) => `${composeCoverSelector(cover)} .${standIn}{display:block;margin-top:.5rem}`,
 };
 
-function coverRules(name: CoverName): string {
+function composeCoverRules(name: CoverName): string {
   const cover: Cover = COVERS[name];
   const partsByHiding = new Map<Hiding, string[]>();
   for (const [part, how] of Object.entries(cover.hides))
     partsByHiding.set(how, [...(partsByHiding.get(how) ?? []), part]);
   const hidden = [...partsByHiding]
-    .map(([how, parts]) => `${parts.map((p) => `${coverSelector(name)} ${p}`).join(",")}{${HIDING[how]}}`);
+    .map(([how, parts]) => `${parts.map((p) => `${composeCoverSelector(name)} ${p}`).join(",")}{${HIDING[how]}}`);
   return [...hidden, STAND_IN_RULES[cover.uncovers.standing](name, cover.uncovers.standIn)].join("\n");
 }
 
@@ -236,7 +236,7 @@ function coverRules(name: CoverName): string {
 export const FIRST_PAINT_STYLE = [
   `#${INTERVIEW_PAGE_IDS.main}:not(:has(~ #${INTERVIEW_PAGE_IDS.ledger})){display:none}`,
   ".stand-in{display:none}",
-  ...(Object.keys(COVERS) as CoverName[]).map(coverRules),
+  ...(Object.keys(COVERS) as CoverName[]).map(composeCoverRules),
   ".standing-promise{display:grid}",
   ".standing-promise > *{grid-area:1/1}",
   ".sub-started{visibility:hidden}",

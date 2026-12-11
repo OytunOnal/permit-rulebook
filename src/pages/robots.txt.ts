@@ -1,6 +1,6 @@
 // @level presentation
 import type { APIRoute } from "astro";
-import { robotsTxt } from "../lib/sitemap.js";
+import { composeRobotsTxt } from "../lib/sitemap.js";
 
 /**
  * `/robots.txt`. It holds nothing back; it exists to say so, and to name the
@@ -8,6 +8,6 @@ import { robotsTxt } from "../lib/sitemap.js";
  * links to.
  */
 export const GET: APIRoute = () =>
-  new Response(robotsTxt(), {
+  new Response(composeRobotsTxt(), {
     headers: { "content-type": "text/plain; charset=utf-8" },
   });

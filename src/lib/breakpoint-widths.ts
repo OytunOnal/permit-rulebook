@@ -17,7 +17,7 @@ const QUERY_OF_NAME: Readonly<Record<string, string>> = {
 };
 
 /** `text` with every breakpoint name written as the first paint's width. */
-const withBreakpointWidths = (text: string): string =>
+const writeBreakpointWidths = (text: string): string =>
   Object.entries(QUERY_OF_NAME).reduce((written, [name, query]) => written.split(name).join(query), text);
 
 /** A stylesheet's id in the build: a sheet a module imports, or the text of one it inlines through `?raw`. */
@@ -38,8 +38,8 @@ interface SheetStep {
  * reads it as CSS; a sheet inlined through `?raw` arrives as a module holding
  * its text, where the name is the same string.
  */
-export const breakpointWidthsStep = (): SheetStep => ({
+export const buildBreakpointWidthsStep = (): SheetStep => ({
   name: "breakpoint-widths",
   enforce: "pre",
-  transform: (code, id) => (SHEET_ID.test(id) ? withBreakpointWidths(code) : null),
+  transform: (code, id) => (SHEET_ID.test(id) ? writeBreakpointWidths(code) : null),
 });
