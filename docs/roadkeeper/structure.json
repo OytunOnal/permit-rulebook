@@ -10117,12 +10117,12 @@
     "exported": false
    },
    {
-    "name": "inPlaceTarget",
+    "name": "findInPlaceTarget",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "backTargetOf",
+    "name": "findBackTarget",
     "kind": "fn",
     "exported": false
    },
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c99ee66235ec5a6f15751a911095657177305b581655f31f939cb5b424595fea"
+ "digest": "d6da98b7393fafe429d339e22d93a71cdb5c41ce22018e8981e178c8678eefa2"
 }

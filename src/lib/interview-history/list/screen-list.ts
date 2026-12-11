@@ -37,7 +37,7 @@ export interface RecordedScreen {
   write: HistoryWrite;
 }
 
-export const emptyHistory = (): ScreenHistory => ({ entries: [], current: -1, firstHeld: 0 });
+export const createEmptyHistory = (): ScreenHistory => ({ entries: [], current: -1, firstHeld: 0 });
 
 /**
  * A screen drawn by answering: a new entry, which drops what was ahead, as the
@@ -66,7 +66,7 @@ export function recordInPlace(history: ScreenHistory, field: string | null): Rec
 }
 
 /** The screen an entry names, or nothing where it is not ours to restore. */
-export function screenAt(history: ScreenHistory, step: number): HistoryEntry | undefined {
+export function findScreenAt(history: ScreenHistory, step: number): HistoryEntry | undefined {
   return history.entries[step];
 }
 
@@ -77,7 +77,7 @@ export function screenAt(history: ScreenHistory, step: number): HistoryEntry | u
  * questions were answered in: one entry per answered question, then the one
  * on screen.
  */
-export function historyFor(answered: readonly string[], showing: string | null): ScreenHistory {
+export function rebuildHistory(answered: readonly string[], showing: string | null): ScreenHistory {
   const entries: HistoryEntry[] = answered.map((field) => ({ field }));
   entries.push({ field: showing });
   return { entries, current: entries.length - 1, firstHeld: 0 };
@@ -93,7 +93,7 @@ export function historyFor(answered: readonly string[], showing: string | null):
  * screen: the browser has nothing of ours to go to, and the previous question
  * is shown in place instead.
  */
-export function heldStepBehind(history: ScreenHistory): number | null {
+export function findHeldStepBehind(history: ScreenHistory): number | null {
   const showing = history.entries[history.current]?.field;
   for (let step = history.current - 1; step >= history.firstHeld; step--)
     if (history.entries[step]?.field !== showing) return step;
