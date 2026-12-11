@@ -1,11 +1,11 @@
 // @level application
 import {
-  SITUATION_FIELD, type Country, type Dataset, type RouteResult,
+  SITUATION_FIELD, fieldOptions, isPlacedElsewhere, isStepGated, type Country, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
 import { writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
 import { groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "../lib/in-view.js";
 import { headlineOf, namedCountryOf } from "./lib/headline.js";
-import { notYetGroupOf } from "./lib/not-yet-group.js";
+import { notYetGroupOf, type NotYetDataReads } from "./lib/not-yet-group.js";
 import { reckonRouteStandings } from "./lib/route-standing.js";
 import {
   countRoutesOpenedByArrangedAnswers, isExploring, reckonRouteWithStepTaken, stepKeyOf, titlesABoundedGap, type Step,
@@ -38,6 +38,10 @@ interface Section {
   arranged: ArrangedLine | null;
   results: RouteResult[];
 }
+
+/** The data package's reads the not-yet group sorts its rows and names its
+ * path answers by, handed over here so that file imports nothing outside the project. */
+const notYetDataReads: NotYetDataReads = { fieldOptions, isPlacedElsewhere, isStepGated };
 
 const routeGroup = (kind: RouteGroupKind, rows: RouteResult[]): VerdictGroup | null =>
   rows.length ? { kind, routes: routeIdsOf(rows) } : null;
@@ -77,7 +81,7 @@ function groupsOf(answeredDataset: AnsweredDataset, section: Section): VerdictGr
     routeGroup("within-reach", grouped.near),
     stepsGroup(answeredDataset, section),
     section.arranged ? { kind: "arranged" as const, ...section.arranged } : null,
-    notYetGroupOf(answeredDataset, grouped.hold, stepsAndLinesAbove(section)),
+    notYetGroupOf(notYetDataReads, answeredDataset, { rows: grouped.hold, stepsAndLinesAbove: stepsAndLinesAbove(section) }),
     routeGroup("closed", grouped.closed),
   ];
   return groups.filter((g): g is VerdictGroup => g !== null);

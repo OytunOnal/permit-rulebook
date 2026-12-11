@@ -9812,6 +9812,11 @@
     "exported": false
    },
    {
+    "name": "notYetDataReads",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "routeGroup",
     "kind": "fn",
     "exported": false
@@ -14097,5 +14102,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "87534abd133a63f03e7eb5e2721016b6b2e9845c577f43d0eb7a19b5a13aedc9"
+ "digest": "706c066d2a64f6d4f6aa54411dd6c0199a99b4a9ee2c543af276a80fe8555b1d"
 }
