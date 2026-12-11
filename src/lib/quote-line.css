@@ -1,8 +1,8 @@
-/* The quote line's look, written once (#387, ruling 36 on #382): the frame inlines it into every page built as a string, after the blocks several pages draw, and the results screen imports it, as identity.css is shared. So is the look of a link about the route itself, beside the quote lines it stands apart from (#401, ruling 7). */
+/* The quote line's look, written once (#387): the frame inlines it into every page built as a string, after the blocks several pages draw, and the results screen imports it, as identity.css is shared. So is the look of a link about the route itself, beside the quote lines it stands apart from (#401). */
 /* A link about the route itself: a card's door to the route's page here, and
    the link to its authority's route page. Blue where a quote's source link is
    red, underlined, in the mono of the scope line it sits under, on a line of
-   its own at the tap size (s27). A block, so a label wider than the line
+   its own at the tap size. A block, so a label wider than the line
    wraps with its ↗ after its last word, and a single word longer than the
    line breaks rather than run past the screen. Its label sits in the middle
    of the tap size by padding, as a.tap's does, a line height set to match:
@@ -28,7 +28,7 @@
 .source b { color: var(--color-met); font-weight: 600; }
 .source a { white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-2); margin: 0; }
 /* The note reads as part of the line it belongs to, separated the way the
-   rest of that line is (F2). */
+   rest of that line is. */
 .source .note { display: inline; }
 
 @media (--narrow) {
