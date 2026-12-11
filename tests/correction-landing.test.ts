@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 import { START_OVER, resumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -9,6 +9,7 @@ import { pageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
+import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -24,13 +25,6 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  */
 const ds = rawDataset as unknown as Dataset;
 
-/** A finished reader: an offer in Germany, a Turkish passport, a salary in
- * the band just under the Blue Card line. */
-const finished: Profile = {
-  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-};
 /** A reader four answers in — three of which France keeps (it never asks
  * situation_country), so the line counts three. */
 const halfDone: Profile = {
@@ -77,7 +71,7 @@ describe("the resumed line, as copy and as markup", () => {
 /** The complete record leaves nothing to ask; the half-done one leaves five. */
 describe("the two records the walks seed", () => {
   it("are what their names say", () => {
-    expect(remainingQuestions(ds, finished)).toEqual([]);
+    expect(remainingQuestions(ds, FINISHED)).toEqual([]);
     expect(remainingQuestions(ds, halfDone).length).toBeGreaterThan(0);
   });
 });
@@ -155,21 +149,16 @@ interface ReaderPlace {
   restartsOnPage: number;
 }
 
-/** The walk's last step: the first band the salary question offers other than the one held, so the verdict it
- * returns to must change. */
-const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
-  .options.find((o) => o.value !== finished.salary_eur_year)!.value;
-
 /** The correction's walk: on a result, the salary row's ✎ tapped, and a different band answered. */
 async function walkCorrectionOnResult(site: PageOnSite) {
   const { page } = site;
-  const interview = await openOnRecord(site, finished);
+  const interview = await openOnRecord(site, FINISHED);
   const result = await readReaderPlace(page);
   // On a result: the panel opened, the salary row scrolled to and its ✎ tapped.
   await tapPencil(page, "salary_eur_year", { scrollToRow: true });
   await page.waitUntilAtRest();
   const onQuestion = await readReaderPlace(page);
-  await interview.answer("salary_eur_year", ANOTHER_BAND);
+  await interview.answer("salary_eur_year", ANOTHER_SALARY_BAND);
   const back = await readReaderPlace(page);
   return { result, onQuestion, back };
 }
@@ -243,7 +232,7 @@ describe.skipIf(skipped !== null)("a resumed interview says so", () => {
   // so over its body (#56, ruling 7).
   for (const [name, record, state, resumes] of [
     ["a cold /", null, "questions", false],
-    ["a finished record, which restores to the verdict", finished, "results", true],
+    ["a finished record, which restores to the verdict", FINISHED, "results", true],
   ] as const)
     it(`is ${resumes ? "there, with the one Start over control," : "absent"} on ${name}`, async () => {
       const seen = await withSite(async (site) => {

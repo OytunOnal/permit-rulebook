@@ -5,6 +5,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   fieldOnScreen, openCold, skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
+import { FINISHED } from "./personas.js";
 
 /**
  * Every verdict is one entry in the browser's history (#177, ruling 4 on #55).
@@ -18,12 +19,6 @@ import {
 const skipped = skipReason();
 if (skipped) warnNotWalked("BACK AND FORWARD AROUND THE VERDICT", skipped);
 
-/** An offer in Germany, answered to the end: the one-country layout. */
-const oneCountry: Profile = {
-  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-};
 /** An explorer looking at all four: the several-country layout. */
 const severalCountries: Profile = {
   destination: "all", situation: "none", qualification: "degree", citizenship: "TR",
@@ -90,7 +85,8 @@ function expectBackLandsOnTheLastAnswer(seen: AroundTheVerdict): void {
 
 describe.skipIf(skipped !== null)("every verdict is one history entry (#177)", () => {
   it("on one country, Back lands on the last question answered and Forward returns to the verdict", async () => {
-    expectBackLandsOnTheLastAnswer(await backAndForward(oneCountry));
+    // An offer in Germany, answered to the end: the one-country layout.
+    expectBackLandsOnTheLastAnswer(await backAndForward(FINISHED));
   }, 180000);
 
   it("on several countries, Back lands on the last question answered and Forward returns to the verdict", async () => {
