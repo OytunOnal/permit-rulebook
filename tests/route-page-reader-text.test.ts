@@ -11,6 +11,7 @@ import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
+import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -29,9 +30,6 @@ const pages = routePages(ds);
 const unscoredPaths = new Set(
   routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path),
 );
-
-// The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const ONE_PAGE_PER_ROUTE = "s6 — one page per route, generated from the dataset";
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**

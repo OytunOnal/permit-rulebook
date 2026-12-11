@@ -41,6 +41,13 @@ export const headerIn = (html: string): string => partOf(html, '<header class="s
 /** The site footer in a page's HTML. Throws where it has none. */
 export const footerIn = (html: string): string => partOf(html, '<footer class="site-foot">', "</footer>");
 
+/** The day in a page's "Rules read" stamp. Throws where it has none. */
+export function stampedDayOf(html: string): string {
+  const stamp = /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html);
+  if (!stamp) throw new Error("the page carries no stamp");
+  return stamp[1]!;
+}
+
 /** The rules of a page's first `<style>`. Throws where it has none. */
 export const styleIn = (html: string): string => partOf(html, "<style>", "</style>").slice("<style>".length, -"</style>".length);
 

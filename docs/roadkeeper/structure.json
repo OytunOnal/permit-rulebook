@@ -5158,6 +5158,11 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
    "kind": "dependency"
   },
@@ -6542,6 +6547,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "scripts/run-git.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-errors-expected.test.ts",
    "to": "eslint.config.mjs",
    "kind": "dependency"
@@ -7228,6 +7268,11 @@
   },
   {
    "from": "tests/rebuild-trigger.test.ts",
+   "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/rebuild-trigger.test.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -7398,6 +7443,11 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
+   "to": "tests/one-page-per-route.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-dates.test.ts",
    "to": "tests/text-of.ts",
    "kind": "dependency"
   },
@@ -7434,6 +7484,11 @@
   {
    "from": "tests/route-page-frame.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-frame.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -7479,6 +7534,11 @@
   {
    "from": "tests/route-page-provenance.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-provenance.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -7534,6 +7594,11 @@
   {
    "from": "tests/route-page-reader-text.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-reader-text.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -7669,36 +7734,6 @@
   {
    "from": "tests/s13-feedback-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/read-text.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/text-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -13893,5 +13928,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7d6c715a1f45b033e687bd50f1ef05ce12e04c3f060eda729974d7f9e5459712"
+ "digest": "d3ad5c2bedde78460a442992e8cd9cfbc725f6faeac4abd828b0b40382a0ba7e"
 }
