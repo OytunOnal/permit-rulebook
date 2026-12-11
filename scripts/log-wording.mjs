@@ -14,10 +14,10 @@
  * files would otherwise be four hundred lines in a deploy's log, which is the
  * same thing as no log at all.
  */
-export const boundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
+export const wordBoundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
 
 /** `one` when `count` is 1, else `many`: the word a line uses for what it names. */
-export const wordForCount = (count, one, many) => (count === 1 ? one : many);
+export const pickWordForCount = (count, one, many) => (count === 1 ? one : many);
 
 /**
  * The most of a string the carry did not write that one log line prints. A
@@ -34,7 +34,7 @@ const MAX_LOGGED_LENGTH = 40;
  * reference, the host one names, the path one resolves to, a `content-type`
  * the origin chose. The live address is not among them; it is the other
  * population, and its rule is all or nothing — printed whole once it has
- * parsed, or not printed at all (`pageUrlOf`, in `carry-assets/carry.mjs`).
+ * parsed, or not printed at all (`parsePageUrl`, in `carry-assets/carry.mjs`).
  */
 export const shortenForLog = (text) => (text.length > MAX_LOGGED_LENGTH ? `${text.slice(0, MAX_LOGGED_LENGTH)}…` : text);
 
@@ -44,10 +44,10 @@ export const shortenForLog = (text) => (text.length > MAX_LOGGED_LENGTH ? `${tex
  * from the environment, an error's message — must not be able to end a line
  * and start another one of its own.
  */
-export const oneLine = (text) => text.replace(/[\u0000-\u001f\u007f]+/g, " ");
+export const flattenToOneLine = (text) => text.replace(/[\u0000-\u001f\u007f]+/g, " ");
 
 /** An error as a sentence, with the cause `fetch failed` always hides. */
-export const sentenceOfError = (e) => {
+export const wordError = (e) => {
   const message = e instanceof Error ? e.message : String(e);
   const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
   return cause && !message.includes(cause) ? `${message} (${cause})` : message;

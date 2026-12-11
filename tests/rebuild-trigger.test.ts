@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { basename, join } from "node:path";
-import { dataClonePath } from "../scripts/data-lock/data-lock.mjs";
+import { findDataClonePath } from "../scripts/data-lock/data-lock.mjs";
 import { readText } from "./read-text.js";
 import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
@@ -30,7 +30,7 @@ const BOT_NAME = "github-actions[bot]";
 const BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
 
 /** The data clone, found the one way the site's scripts find it. */
-const dataClone = dataClonePath();
+const dataClone = findDataClonePath();
 
 /** The first `cron:` of a workflow, as minutes since midnight UTC. */
 function cronMinutes(yaml: string): number {

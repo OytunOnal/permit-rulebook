@@ -9705,17 +9705,17 @@
     "exported": true
    },
    {
-    "name": "widthCheckOn",
+    "name": "makeWidthCheck",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "checkingWidthOnDraw",
+    "name": "checkWidthOnDraw",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "errorReport",
+    "name": "describeErrors",
     "kind": "fn",
     "exported": false
    },
@@ -9730,12 +9730,12 @@
     "exported": false
    },
    {
-    "name": "returnedBy",
+    "name": "runWalker",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "measuredAtTheEnd",
+    "name": "measureAtTheEnd",
     "kind": "fn",
     "exported": false
    },
@@ -9777,7 +9777,7 @@
     "exported": true
    },
    {
-    "name": "recordOfCarry",
+    "name": "runCarry",
     "kind": "fn",
     "exported": false
    },
@@ -9787,29 +9787,29 @@
     "exported": false
    },
    {
-    "name": "unreadableListWords",
+    "name": "wordUnreadableList",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "liveDigestsProblemsOf",
+    "name": "wordLiveDigestsProblems",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "carryRecordOf",
+    "name": "makeCarryRecord",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "pageUrlOf",
+    "name": "parsePageUrl",
     "kind": "fn",
     "exported": false
    }
   ],
   "scripts/data-lock/data-lock.mjs": [
    {
-    "name": "chosenClonePathOf",
+    "name": "chooseClonePath",
     "kind": "fn",
     "exported": false
    },
@@ -9824,17 +9824,17 @@
     "exported": true
    },
    {
-    "name": "lockedCommitOf",
+    "name": "readLockedCommit",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "cloneHeadAndVersionOf",
+    "name": "readCloneHeadAndVersion",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "lockAndCloneOf",
+    "name": "readLockAndClone",
     "kind": "fn",
     "exported": true
    },
@@ -9844,7 +9844,7 @@
     "exported": true
    },
    {
-    "name": "cloneShortfallOf",
+    "name": "findCloneShortfall",
     "kind": "fn",
     "exported": true
    }
@@ -9866,7 +9866,7 @@
     "exported": false
    },
    {
-    "name": "refusedRunReportOf",
+    "name": "makeRefusedRunReport",
     "kind": "fn",
     "exported": false
    },
@@ -9881,7 +9881,7 @@
     "exported": false
    },
    {
-    "name": "reportOfRun",
+    "name": "makeRunReport",
     "kind": "fn",
     "exported": false
    }
@@ -10877,7 +10877,7 @@
     "exported": false
    },
    {
-    "name": "nameOf",
+    "name": "nameFileInBuild",
     "kind": "fn",
     "exported": false
    },
@@ -10892,7 +10892,7 @@
     "exported": false
    },
    {
-    "name": "tooFewProblems",
+    "name": "findTooFewProblems",
     "kind": "fn",
     "exported": false
    },
@@ -10924,29 +10924,29 @@
   ],
   "scripts/child-env.mjs": [
    {
-    "name": "childEnv",
+    "name": "makeChildEnv",
     "kind": "fn",
     "exported": true
    }
   ],
   "scripts/cli-carry-assets.mjs": [
    {
-    "name": "carryLogLinesOf",
+    "name": "makeCarryLogLines",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "digestListLinesOf",
+    "name": "makeDigestListLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "logLinesOf",
+    "name": "makeRunLogLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "shownReferenceOf",
+    "name": "shortenReference",
     "kind": "fn",
     "exported": false
    },
@@ -10956,7 +10956,7 @@
     "exported": false
    },
    {
-    "name": "declinedLineOf",
+    "name": "makeDeclinedLine",
     "kind": "fn",
     "exported": false
    },
@@ -10971,17 +10971,17 @@
     "exported": false
    },
    {
-    "name": "sentenceOfProblem",
+    "name": "wordProblem",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "verdictLinesOf",
+    "name": "makeVerdictLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "giveUpLineOf",
+    "name": "makeGiveUpLine",
     "kind": "fn",
     "exported": true
    }
@@ -10993,7 +10993,7 @@
     "exported": false
    },
    {
-    "name": "baseReportOf",
+    "name": "makeBaseReport",
     "kind": "fn",
     "exported": true
    }
@@ -11005,58 +11005,58 @@
     "exported": true
    },
    {
-    "name": "runFindingOf",
+    "name": "makeRunFinding",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "redBodyOf",
+    "name": "makeRedBody",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "unreadReasonWordsOf",
+    "name": "wordUnreadReason",
     "kind": "fn",
     "exported": false
    }
   ],
   "scripts/cli-refresh-traffic-counter-copy.mjs": [
    {
-    "name": "refreshReportOf",
+    "name": "makeRefreshReport",
     "kind": "fn",
     "exported": true
    }
   ],
   "scripts/cli-render-assets.mjs": [
    {
-    "name": "assetsAskedBy",
+    "name": "parseAssetsOptions",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderReportOf",
+    "name": "makeRenderReport",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "checkFailureOf",
+    "name": "findCheckFailure",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "checkReportOf",
+    "name": "makeCheckReport",
     "kind": "fn",
     "exported": true
    }
   ],
   "scripts/cli-shot.mjs": [
    {
-    "name": "shotOptionsOf",
+    "name": "parseShotOptions",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "shotReportOf",
+    "name": "makeShotReport",
     "kind": "fn",
     "exported": true
    }
@@ -11090,7 +11090,7 @@
     "exported": true
    },
    {
-    "name": "deployFindingOf",
+    "name": "makeDeployFinding",
     "kind": "fn",
     "exported": true
    },
@@ -11148,19 +11148,19 @@
     "exported": true
    },
    {
-    "name": "bodyWithin",
+    "name": "readBodyWithin",
     "kind": "fn",
     "exported": false
    }
   ],
   "scripts/log-wording.mjs": [
    {
-    "name": "boundedList",
+    "name": "wordBoundedList",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "wordForCount",
+    "name": "pickWordForCount",
     "kind": "fn",
     "exported": true
    },
@@ -11175,12 +11175,12 @@
     "exported": true
    },
    {
-    "name": "oneLine",
+    "name": "flattenToOneLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "sentenceOfError",
+    "name": "wordError",
     "kind": "fn",
     "exported": true
    }
@@ -11254,7 +11254,7 @@
   ],
   "scripts/main-smoke.mjs": [
    {
-    "name": "reportOfRun",
+    "name": "makeRunReport",
     "kind": "fn",
     "exported": false
    },
@@ -11300,7 +11300,7 @@
     "exported": false
    },
    {
-    "name": "whyNotAScript",
+    "name": "findWhyNotAScript",
     "kind": "fn",
     "exported": false
    },
@@ -11357,7 +11357,7 @@
     "exported": false
    },
    {
-    "name": "markPage",
+    "name": "makeMarkPage",
     "kind": "fn",
     "exported": false
    },
@@ -11399,7 +11399,7 @@
     "exported": false
    },
    {
-    "name": "gitPath",
+    "name": "findGitPath",
     "kind": "fn",
     "exported": false
    },
@@ -11443,14 +11443,14 @@
   ],
   "scripts/sha256-digest.mjs": [
    {
-    "name": "sha256HexOf",
+    "name": "hashSha256Hex",
     "kind": "fn",
     "exported": true
    }
   ],
   "scripts/shot.mjs": [
    {
-    "name": "todaysPath",
+    "name": "makeTodaysPath",
     "kind": "fn",
     "exported": false
    },
@@ -11477,7 +11477,7 @@
   ],
   "scripts/site-base.mjs": [
    {
-    "name": "siteBase",
+    "name": "readSiteBase",
     "kind": "fn",
     "exported": true
    },
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6fdc54e5be403fc6be44a0e5ee5b01398f7fd9c1b0257453b9847dbaa1813be5"
+ "digest": "6a26cb2e6eee95d87216608bb00f52273ec25d57877bb4223251b5e24ddb8322"
 }

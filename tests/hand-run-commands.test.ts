@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromePath } from "../scripts/browser/browser.mjs";
-import { dataClonePath, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
-import { reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { findChromePath } from "../scripts/browser/browser.mjs";
+import { findDataClonePath, parseLock, PIN_REFUSALS, pinLockText } from "../scripts/data-lock/data-lock.mjs";
+import { wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { type CommandRun, runNode, scriptArgumentsOf } from "./script-run.js";
@@ -29,7 +29,7 @@ import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } fro
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** The data clone beside the site's main checkout, where `package.json`'s `file:` link points from there. */
-const dataClone = dataClonePath();
+const dataClone = findDataClonePath();
 
 /** Why the commands that walk the built site cannot run here: no Chrome, or no build. Null when they can. */
 const walkSkipReason = skipReason();
@@ -38,7 +38,7 @@ if (walkSkipReason) warnNotWalked("THE PICTURE AND THE SMOKE COMMAND", walkSkipR
 /** Why the assets' render cannot draw here: it needs Chrome alone, no build. Null when it can. */
 function chromeMissingReason(): string | null {
   try {
-    chromePath();
+    findChromePath();
     return null;
   } catch (e) {
     return (e as Error).message;
@@ -74,7 +74,7 @@ const NO_COMMIT_SHA = "1".repeat(40);
 /** The site's lock copied into `folder`, pinned off every clone's commit and dataset version so a write shows; its path and text. */
 function writeUnpinnedLock(folder: string): { lock: string; lockText: string } {
   const lock = join(folder, "data.lock");
-  const lockText = pinnedLockTextOf(siteLockText, { sha: NO_COMMIT_SHA, datasetVersion: "2000.01.01" });
+  const lockText = pinLockText(siteLockText, { sha: NO_COMMIT_SHA, datasetVersion: "2000.01.01" });
   writeFileSync(lock, lockText);
   return { lock, lockText };
 }
@@ -108,7 +108,7 @@ describe("npm run data:pin", () => {
       const { lock, lockText } = writeUnpinnedLock(folder);
       const run = await runNode([...scriptArgumentsOf("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
       expect(run.status, run.out).not.toBe(0);
-      expect(run.out, "the refusal does not say why").toContain(reasonWordsOf(PIN_REFUSALS.datasetVersion));
+      expect(run.out, "the refusal does not say why").toContain(wordReason(PIN_REFUSALS.datasetVersion));
       expect(run.out, "the refusal prints the value it refused").not.toContain(malformed);
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
     }));
@@ -176,7 +176,7 @@ function cloneWithCommits(clone: string, count: number): string[] {
 /** The site's lock copied into `folder`, naming `sha`; its path. */
 function writeLockNaming(folder: string, sha: string): string {
   const lock = join(folder, "data.lock");
-  writeFileSync(lock, pinnedLockTextOf(siteLockText, { sha, datasetVersion: parseLock(siteLockText).datasetVersion }));
+  writeFileSync(lock, pinLockText(siteLockText, { sha, datasetVersion: parseLock(siteLockText).datasetVersion }));
   return lock;
 }
 

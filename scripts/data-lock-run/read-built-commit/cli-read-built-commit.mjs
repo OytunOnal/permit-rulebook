@@ -7,14 +7,14 @@
  *
  *   DATA_DIR  the step's env: the data clone's folder, from the step's working folder
  */
-import { stepReportOf } from "../step-report/step-report.mjs";
+import { makeStepReport } from "../step-report/step-report.mjs";
 
 /** The data clone's folder the step's environment `env` names; "" when the workflow passes none. */
-export function readBuiltCommitOptionsOf(env) {
+export function parseReadBuiltCommitOptions(env) {
   return { dataDir: env.DATA_DIR ?? "" };
 }
 
-/** The step's report: its outputs `sha` and `version` under the names the later jobs read, as `stepReportOf` shapes it. */
-export function readBuiltCommitReportOf({ sha, version }) {
-  return stepReportOf("the data commit this run built", { sha, version });
+/** The step's report: its outputs `sha` and `version` under the names the later jobs read, as `makeStepReport` shapes it. */
+export function makeReadBuiltCommitReport({ sha, version }) {
+  return makeStepReport("the data commit this run built", { sha, version });
 }

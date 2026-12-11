@@ -8,7 +8,7 @@
 const SHOWN_PROBLEMS = 25; // enough lines to see what escaped; the count after them names the rest
 
 /** What the command prints to stdout, and the code it exits with: 0 for no problem, 1 for any. */
-export function baseReportOf(scan) {
+export function makeBaseReport(scan) {
   const built = `built ${scan.pageCount} pages and ${scan.endpointCount} endpoints under ${scan.site}`;
   const { problems } = scan;
   if (problems.length === 0) return { out: [built, "\nno root-absolute internal URL, and every internal link resolves"], exitCode: 0 };

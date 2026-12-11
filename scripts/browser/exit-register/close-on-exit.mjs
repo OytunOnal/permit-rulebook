@@ -31,12 +31,12 @@ function hookExit() {
 export function closeOnExit(close) {
   hookExit();
   let done = false;
-  const once = () => {
+  const closeOnce = () => {
     if (done) return;
     done = true;
-    openThings.delete(once);
+    openThings.delete(closeOnce);
     try { close(); } catch { /* already gone */ }
   };
-  openThings.add(once);
-  return once;
+  openThings.add(closeOnce);
+  return closeOnce;
 }

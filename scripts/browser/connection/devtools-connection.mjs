@@ -58,7 +58,7 @@ export class DevToolsConnection {
 
   #receive = (event) => {
     const message = JSON.parse(event.data);
-    const listeners = this.#listenersOf(message);
+    const listeners = this.#findListeners(message);
     // An event no listener of ours hears has no list to go on.
     if (message.method && listeners.length === 0) return;
     for (const hear of listeners) hear(message);
@@ -67,7 +67,7 @@ export class DevToolsConnection {
   };
 
   /** The listeners that hear `message`: the browser's when no tab's session carries it, else its tab's, if ours. */
-  #listenersOf(message) {
+  #findListeners(message) {
     if (message.sessionId === undefined) return this.#browserListeners;
     const tabListener = this.#tabs.get(message.sessionId);
     return tabListener ? [tabListener] : [];

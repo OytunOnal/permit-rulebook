@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { problemsOf, tapReportOf } from "../scripts/tap-check/tap-check.mjs";
+import { findProblems, makeTapReport } from "../scripts/tap-check/tap-check.mjs";
 
 /**
  * The tap check's rule, run on measured screens written here by hand: what
@@ -31,23 +31,23 @@ const CLEAN_RESULT = {
 describe("a measured screen's problems", () => {
   it("a control under the tap floor is one, carrying its height and its words", () => {
     const screen = { ...CLEAN_RESULT, controlsUnderFloor: [{ heightPx: 38, words: "Start over" }] };
-    expect(problemsOf(screen)).toEqual([{ kind: "under-floor", heightPx: 38, words: "Start over" }]);
+    expect(findProblems(screen)).toEqual([{ kind: "under-floor", heightPx: 38, words: "Start over" }]);
   });
 
   it("a result seeded to draw the Steps line, drawing none, is missing that control", () => {
     const screen = { ...CLEAN_RESULT, requiredControlCounts: { "Steps line": 0, "More quotes control": 1 } };
-    expect(problemsOf(screen)).toEqual([{ kind: "missing-control", controlName: "Steps line" }]);
+    expect(findProblems(screen)).toEqual([{ kind: "missing-control", controlName: "Steps line" }]);
   });
 
   it("a clean screen has none", () => {
-    expect(problemsOf(CLEAN_RESULT)).toEqual([]);
+    expect(findProblems(CLEAN_RESULT)).toEqual([]);
   });
 });
 
 describe("the tap report's exit code", () => {
   it("is 1 when a screen has a problem and 0 when every screen is clean", () => {
     const screenWithControlUnderFloor = { ...CLEAN_RESULT, controlsUnderFloor: [{ heightPx: 38, words: "Start over" }] };
-    expect(tapReportOf({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, screenWithControlUnderFloor] }).exitCode).toBe(1);
-    expect(tapReportOf({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, CLEAN_RESULT] }).exitCode).toBe(0);
+    expect(makeTapReport({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, screenWithControlUnderFloor] }).exitCode).toBe(1);
+    expect(makeTapReport({ isBuilt: true, viewportWidth: 390, screens: [CLEAN_RESULT, CLEAN_RESULT] }).exitCode).toBe(0);
   });
 });

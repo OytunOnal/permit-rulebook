@@ -6,10 +6,10 @@
  *
  * Usage: node scripts/main-shot.mjs [out.png]
  */
-import { shotOptionsOf, shotReportOf } from "./cli-shot.mjs";
+import { parseShotOptions, makeShotReport } from "./cli-shot.mjs";
 import { printReport } from "./print-report.mjs";
 import { takeShot } from "./shot.mjs";
 
-const report = shotReportOf(await takeShot(shotOptionsOf(process.argv.slice(2))));
+const report = makeShotReport(await takeShot(parseShotOptions(process.argv.slice(2))));
 printReport(report);
 process.exit(report.exitCode);

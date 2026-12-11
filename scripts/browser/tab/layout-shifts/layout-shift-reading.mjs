@@ -51,15 +51,15 @@
  */
 
 /** In the page: the element a shift's node is, or the element holding it. */
-function elementOf(node) {
+function findElement(node) {
   return node && (node.nodeType === 1 ? node : node.parentElement);
 }
 
-/** In the page: `node` named as a path up to the nearest id, with `elementOf` handed in. */
-function nameOfNode(node, elementOf) {
+/** In the page: `node` named as a path up to the nearest id, with `findElement` handed in. */
+function nameNode(node, findElement) {
   const parts = [];
   const pathCanTake = (el) => el && el !== document.body && parts.length < 4;
-  for (let el = elementOf(node); pathCanTake(el); el = el.parentElement) {
+  for (let el = findElement(node); pathCanTake(el); el = el.parentElement) {
     if (el.id) { parts.unshift("#" + el.id); break; }
     parts.unshift(el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : ""));
   }
@@ -67,7 +67,7 @@ function nameOfNode(node, elementOf) {
 }
 
 /** In the page: every entry of `type` the page's timeline holds since the navigation, read in this task. */
-function recordsOf(type) {
+function readRecords(type) {
   const observer = new PerformanceObserver(() => {});
   observer.observe({ type, buffered: true });
   const records = observer.takeRecords();
@@ -76,11 +76,11 @@ function recordsOf(type) {
 }
 
 /** In the page: the reading, as JSON, its sources marked when they lie in `region`, with its helpers handed in. */
-function readLayoutShifts({ elementOf, nameOfNode, recordsOf }, region) {
-  const named = (node) => nameOfNode(node, elementOf);
-  const [firstInput] = recordsOf("first-input");
+function readLayoutShifts({ findElement, nameNode, readRecords }, region) {
+  const nameShiftedNode = (node) => nameNode(node, findElement);
+  const [firstInput] = readRecords("first-input");
   const cameAfterAnInput = (e) => firstInput !== undefined && e.startTime >= firstInput.startTime;
-  const shifts = recordsOf("layout-shift");
+  const shifts = readRecords("layout-shift");
   const reported = shifts.map((e) => ({ value: e.value, markedAsInput: e.hadRecentInput }));
   const counted = shifts
     .filter((e) => !(e.hadRecentInput && cameAfterAnInput(e)))
@@ -88,9 +88,9 @@ function readLayoutShifts({ elementOf, nameOfNode, recordsOf }, region) {
       value: e.value,
       startTime: e.startTime,
       sources: (e.sources ?? []).map((s) => {
-        const el = elementOf(s.node);
+        const el = findElement(s.node);
         return {
-          node: named(s.node),
+          node: nameShiftedNode(s.node),
           dx: Math.round(s.currentRect.x - s.previousRect.x),
           dy: Math.round(s.currentRect.y - s.previousRect.y),
           inRegion: region !== null && !!el && !!el.closest(region),
@@ -101,12 +101,12 @@ function readLayoutShifts({ elementOf, nameOfNode, recordsOf }, region) {
 }
 
 /** The reading as a function of the page's, taking the region's selector, so one text serves every region. */
-const READ_LAYOUT_SHIFTS = `(${readLayoutShifts}).bind(null, { elementOf: ${elementOf}, nameOfNode: ${nameOfNode}, `
-  + `recordsOf: ${recordsOf} })`;
+const READ_LAYOUT_SHIFTS = `(${readLayoutShifts}).bind(null, { findElement: ${findElement}, nameNode: ${nameNode}, `
+  + `readRecords: ${readRecords} })`;
 
 /**
  * The expression that reads the page's layout shifts, a `LayoutShifts` as
  * JSON, its sources marked when they lie in `region` (a selector; none given
  * marks none).
  */
-export const layoutShiftReadingExpression = (region) => `${READ_LAYOUT_SHIFTS}(${JSON.stringify(region ?? null)})`;
+export const buildLayoutShiftReadingExpression = (region) => `${READ_LAYOUT_SHIFTS}(${JSON.stringify(region ?? null)})`;

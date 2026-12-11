@@ -12,7 +12,7 @@ import { runGit } from "../../run-git.mjs";
  * the first field of each line git answers, one per line, as the remote gave
  * them; "" when it names none. An empty address throws.
  */
-export function newestDataMasterOf(repositoryUrl, dir) {
+export function readNewestDataMaster(repositoryUrl, dir) {
   if (repositoryUrl === "") throw new Error("no data repository address is given, so its master's newest commit cannot be read");
   return runGit(dir, "ls-remote", "--", repositoryUrl, "refs/heads/master")
     .split("\n").map((line) => line.split("\t")[0]).join("\n");

@@ -8,7 +8,7 @@ import type { BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
  */
 
 /** A port operation a case can make throw. */
-type Operation = "builtAssets" | "writeCarriedAsset" | "writeDigestList";
+type Operation = "listBuiltAssets" | "writeCarriedAsset" | "writeDigestList";
 
 export type BuildInMemory = BuildDirectory & {
   /** What `_astro/` holds, by name: this build's own assets and what was carried. */
@@ -36,8 +36,8 @@ export function openBuildDirectoryInMemory(
     assets,
     besidePage,
     assetNames: () => [...assets.keys()].sort(),
-    builtAssets: () => {
-      throwIfRefused("builtAssets");
+    listBuiltAssets: () => {
+      throwIfRefused("listBuiltAssets");
       return [...assets].map(([name, bytes]) => ({ name, bytes }));
     },
     isBuilt: (name: string) => assets.has(name),

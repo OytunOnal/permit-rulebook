@@ -6,9 +6,9 @@
  * folder, and returns the report `cli-choose-commit.mjs` makes of it.
  */
 import { chooseDataCommit } from "../../data-lock/data-lock.mjs";
-import { chooseCommitOptionsOf, chooseCommitReportOf } from "./cli-choose-commit.mjs";
+import { parseChooseCommitOptions, makeChooseCommitReport } from "./cli-choose-commit.mjs";
 
 /** The choice run on the process's environment, as its report; it takes no arguments. */
 export function runChooseCommit() {
-  return chooseCommitReportOf(chooseDataCommit(chooseCommitOptionsOf(process.env)));
+  return makeChooseCommitReport(chooseDataCommit(parseChooseCommitOptions(process.env)));
 }

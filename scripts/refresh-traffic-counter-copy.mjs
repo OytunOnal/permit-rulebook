@@ -37,7 +37,7 @@ const TIMEOUT_MS = 30_000;
  *
  * @returns {string | null}
  */
-function whyNotAScript({ status, contentType }) {
+function findWhyNotAScript({ status, contentType }) {
   if (status !== 200) return `${TRAFFIC_COUNTER_SCRIPT} answered ${status}`;
   if (!/javascript/i.test(contentType)) return `${TRAFFIC_COUNTER_SCRIPT} answered ${contentType || "no content type"}, not JavaScript`;
   return null;
@@ -53,7 +53,7 @@ export async function refreshTrafficCounterCopy(today) {
   if (!FETCHED_ON_LINE.test(note)) return { refreshed: false, why: `${COPY_NOTE} has no "Fetched on <date>." line to rewrite` };
   const answer = await fetchLiveAnswerOverHttp(TRAFFIC_COUNTER_SCRIPT, { byteCeiling: BYTE_CEILING, timeoutMs: TIMEOUT_MS });
   if (!answer.ok) return { refreshed: false, why: `${TRAFFIC_COUNTER_SCRIPT}: ${answer.why}` };
-  const refused = whyNotAScript(answer);
+  const refused = findWhyNotAScript(answer);
   if (refused) return { refreshed: false, why: refused };
   const body = await answer.readBody();
   if (!body.ok) return { refreshed: false, why: `${TRAFFIC_COUNTER_SCRIPT} ${body.why}` };

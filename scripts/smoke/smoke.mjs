@@ -2,10 +2,10 @@
 /**
  * The smoke check, the one way in: `smoke` walks the built site and the dev
  * server in a real browser and returns what each page load showed
- * (`lib/run-smoke.mjs`), `smokeOptionsOf` reads a run's arguments, and
- * `smokeReportOf` and `smokeRefusalReportOf` word its page loads or its
+ * (`lib/run-smoke.mjs`), `parseSmokeOptions` reads a run's arguments, and
+ * `makeSmokeReport` and `makeSmokeRefusalReport` word its page loads or its
  * `SmokeRefusal` (`lib/cli-smoke.mjs`), whose reasons and page-load kinds are
- * named once (`lib/smoke-reasons.mjs`). `whyNotOurDevServer` is the dev
+ * named once (`lib/smoke-reasons.mjs`). `findWhyNotOurDevServer` is the dev
  * server's guard against walking a process it did not start
  * (`lib/dev-server.mjs`). `scripts/main-smoke.mjs` runs them as `npm run smoke`.
  *
@@ -24,6 +24,6 @@ const FRAME_WORDS = Object.freeze({ rulesRead: RULES_READ, checkYours: CHECK_YOU
 export const smoke = (options) => smokeAgainst(FRAME_WORDS, options);
 
 export { CHECKS, DEFAULT_SURFACES } from "./lib/run-smoke.mjs";
-export { smokeOptionsOf, smokeRefusalReportOf, smokeReportOf } from "./lib/cli-smoke.mjs";
+export { parseSmokeOptions, makeSmokeRefusalReport, makeSmokeReport } from "./lib/cli-smoke.mjs";
 export { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./lib/smoke-reasons.mjs";
-export { whyNotOurDevServer } from "./lib/dev-server.mjs";
+export { findWhyNotOurDevServer } from "./lib/dev-server.mjs";

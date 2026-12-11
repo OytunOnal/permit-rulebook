@@ -65,7 +65,7 @@ async function expectLongReferenceBounded(): Promise<void> {
 async function expectLongContentTypeBounded(): Promise<void> {
   // The same rule one population over: a `content-type` is the origin's
   // string, not the page's, bounded by nothing but Node's header limit and
-  // reachable up to twenty times in one run. `oneLine` means it cannot forge
+  // reachable up to twenty times in one run. `flattenToOneLine` means it cannot forge
   // a workflow command, so the whole of the cost would be a deploy log
   // nobody can read — which is exactly what `shortenForLog` exists to stop.
   const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
@@ -91,7 +91,7 @@ async function expectUnwritableDistSurvived(): Promise<void> {
   // A build whose `_astro/` cannot be listed or written into, the way a
   // `dist/` holding `_astro` as a FILE refuses. That the disk adapter leaves
   // such a path as it was is `build-directory-on-disk.test.ts`'s.
-  const build = openBuildDirectoryInMemory({}, { refusing: ["builtAssets", "writeCarriedAsset", "writeDigestList"] });
+  const build = openBuildDirectoryInMemory({}, { refusing: ["listBuiltAssets", "writeCarriedAsset", "writeDigestList"] });
   try {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);

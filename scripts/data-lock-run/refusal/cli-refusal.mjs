@@ -42,29 +42,29 @@ const CONTEXT_WORDS = new Map([
 ]);
 
 /** The words `code` has in `words`; a code with none is a bug, so it throws naming the code. */
-function wordsOf(words, code) {
+function lookUpWords(words, code) {
   const found = words.get(code);
   if (found === undefined) throw new Error(`no words for the refusal code ${code}`);
   return found;
 }
 
 /** The sentence of the declared reason `reason`, a reason code. */
-export const reasonWordsOf = (reason) => wordsOf(REASON_WORDS, reason);
+export const wordReason = (reason) => lookUpWords(REASON_WORDS, reason);
 
 /** The words of a `LockRefusal`, from its codes: what was refused, then why. */
-export function lockRefusalWordsOf({ reason, context }) {
-  const why = reasonWordsOf(reason);
-  return context === undefined ? why : `${wordsOf(CONTEXT_WORDS, context)}: ${why}`;
+export function wordLockRefusal({ reason, context }) {
+  const why = wordReason(reason);
+  return context === undefined ? why : `${lookUpWords(CONTEXT_WORDS, context)}: ${why}`;
 }
 
 /** `text` as a workflow command's data: GitHub's own escapes, so a line break cannot start a command of its own. */
-const annotationDataOf = (text) => text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+const escapeAnnotationData = (text) => text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
 
 /** The report of a run refused with `words`, exit code 1; `isUnderActions` adds the annotation line. */
-export function refusalReportOf(words, { isUnderActions }) {
+export function makeRefusalReport(words, { isUnderActions }) {
   return {
     err: [JSON.stringify({ level: "error", msg: words })],
-    out: isUnderActions ? [`::error::${annotationDataOf(words)}`] : [],
+    out: isUnderActions ? [`::error::${escapeAnnotationData(words)}`] : [],
     exitCode: 1,
   };
 }

@@ -15,7 +15,7 @@
  * URL throws, naming it: read as the root, it would drive a site that is not
  * there.
  */
-export function siteBase(siteUrl = process.env.SITE_URL) {
+export function readSiteBase(siteUrl = process.env.SITE_URL) {
   if (!siteUrl) return "";
   if (!URL.canParse(siteUrl)) {
     throw new Error(`SITE_URL is not a URL: "${siteUrl}". Set it to the site's full address, such as https://permitrulebook.com/, or unset it.`);

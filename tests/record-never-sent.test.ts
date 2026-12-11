@@ -79,14 +79,14 @@ async function requestsOfWalkThenEdit(site: PageOnSite) {
     answered.push(await answerOne(interview));
   }
   const reached = (await interview.readScreen()).screen;
-  const walk = page.requests();
+  const walk = page.readRequests();
 
   // Now the gesture the promise is most easily broken by: changing an
   // answer once a verdict is on the screen.
   page.forgetRequests();
   await page.evaluate('document.querySelector("#app .done").click()');
   await answerOne(interview);
-  const afterEdit = page.requests();
+  const afterEdit = page.readRequests();
 
   const declared = await declaredOn(interview);
   // Every route the verdict named: none of these may reach the counter
@@ -178,7 +178,7 @@ describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arrivi
       for (let step = 0; step < 4; step++) {
         await answerOne(interview);
       }
-      return { sent: page.requests(), declared: await declaredOn(interview), origin: new URL(url("/")).origin };
+      return { sent: page.readRequests(), declared: await declaredOn(interview), origin: new URL(url("/")).origin };
     });
     const seen = returned as { sent: SentRequest[]; declared: string[]; origin: string };
 

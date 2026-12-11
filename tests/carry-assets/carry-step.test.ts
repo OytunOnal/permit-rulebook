@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
-import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
+import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { whyNoBuild } from "../why-no-build.js";
@@ -78,7 +78,7 @@ async function expectReaderFindsEveryBuiltAsset(): Promise<void> {
       ? { ok: true, status: 200, contentType: "text/html; charset=utf-8", readBody: async () => ({ ok: true, bytes: page }) }
       : { ok: false, why: "nothing answers here" }),
     now: fixedClock,
-    digestOf: sha256HexOf,
+    digestOf: hashSha256Hex,
   });
   expect([...record.alreadyBuilt].sort(), "a built asset the carrier's reader cannot see in the page that names it")
     .toEqual(built);

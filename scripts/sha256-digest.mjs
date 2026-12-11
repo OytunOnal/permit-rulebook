@@ -7,4 +7,4 @@
 import { createHash } from "node:crypto";
 
 /** The sha256 of some bytes, as lowercase hex: how the digest list spells it. */
-export const sha256HexOf = (bytes) => createHash("sha256").update(bytes).digest("hex");
+export const hashSha256Hex = (bytes) => createHash("sha256").update(bytes).digest("hex");

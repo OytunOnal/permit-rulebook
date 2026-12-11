@@ -7,10 +7,10 @@
  *
  *   EVENT_NAME, RUN_ATTEMPT, PAYLOAD_SHA, DATA_REPOSITORY_URL  the step's env
  */
-import { stepReportOf } from "../step-report/step-report.mjs";
+import { makeStepReport } from "../step-report/step-report.mjs";
 
 /** The run the step's environment `env` names, each value "" when the workflow passes none. */
-export function chooseCommitOptionsOf(env) {
+export function parseChooseCommitOptions(env) {
   return {
     eventName: env.EVENT_NAME ?? "",
     runAttempt: env.RUN_ATTEMPT ?? "",
@@ -19,7 +19,7 @@ export function chooseCommitOptionsOf(env) {
   };
 }
 
-/** The step's report: its outputs `dir`, `locked` and `sha` under the names the later jobs read, as `stepReportOf` shapes it. */
-export function chooseCommitReportOf({ dir, locked, sha }) {
-  return stepReportOf("the data commit this run builds", { dir, locked, sha });
+/** The step's report: its outputs `dir`, `locked` and `sha` under the names the later jobs read, as `makeStepReport` shapes it. */
+export function makeChooseCommitReport({ dir, locked, sha }) {
+  return makeStepReport("the data commit this run builds", { dir, locked, sha });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { siteBase } from "../scripts/site-base.mjs";
+import { readSiteBase } from "../scripts/site-base.mjs";
 
 /**
  * The path the harness drives the site under, read off SITE_URL. A SITE_URL
@@ -8,14 +8,14 @@ import { siteBase } from "../scripts/site-base.mjs";
  */
 describe("siteBase", () => {
   it("is empty when SITE_URL is unset", () => {
-    expect(siteBase("")).toBe("");
+    expect(readSiteBase("")).toBe("");
   });
 
   it("is the subpath, without its trailing slash", () => {
-    expect(siteBase("https://oytunonal.github.io/permit-rulebook/")).toBe("/permit-rulebook");
+    expect(readSiteBase("https://oytunonal.github.io/permit-rulebook/")).toBe("/permit-rulebook");
   });
 
   it("refuses a SITE_URL that is no URL, naming it", () => {
-    expect(() => siteBase("permitrulebook.com/permit-rulebook/")).toThrow(/SITE_URL/);
+    expect(() => readSiteBase("permitrulebook.com/permit-rulebook/")).toThrow(/SITE_URL/);
   });
 });

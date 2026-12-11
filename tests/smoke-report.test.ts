@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHECKS, PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal, smokeRefusalReportOf, smokeReportOf,
+  CHECKS, PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal, makeSmokeRefusalReport, makeSmokeReport,
 } from "../scripts/smoke/smoke.mjs";
 
 /**
  * Smoke's report, without a browser: hand-made page loads through
- * `smokeReportOf`, the CLI's entry, read back as the lines `npm run smoke`
+ * `makeSmokeReport`, the CLI's entry, read back as the lines `npm run smoke`
  * prints. The sentences are the report's own words, so each is pinned
  * verbatim, and the declared lists are walked so a reason or a kind with no
  * words goes red.
@@ -67,12 +67,12 @@ describe("smoke's report", () => {
   });
 
   it("words a missing build's refusal with the step that fixes it first, on stderr, and exits 1", () => {
-    const report = smokeRefusalReportOf(new SmokeRefusal("no-build", { buildDirectory: "/site/dist" }));
+    const report = makeSmokeRefusalReport(new SmokeRefusal("no-build", { buildDirectory: "/site/dist" }));
     expect(report).toEqual({ err: ["run npm run build first: no /site/dist to walk"], exitCode: 1 });
   });
 
   it.each(Object.entries(EXPECTED_SENTENCES))("words the reason %s", (reason, [values, sentence]) => {
-    const report = smokeReportOf([handMadePageLoadOf(PAGE_LOAD_KINDS.check, "/", [{ reason, ...values }])]);
+    const report = makeSmokeReport([handMadePageLoadOf(PAGE_LOAD_KINDS.check, "/", [{ reason, ...values }])]);
     expect(report.out).toEqual(["FAIL [dist] / (the interview)", `     ${sentence}`, summaryLineOf(1, 1)]);
     expect(report.exitCode).toBe(1);
   });
@@ -80,7 +80,7 @@ describe("smoke's report", () => {
   it("names every check's page, each passing load on one ok line, and exits 0 when none broke", () => {
     expect(Object.keys(EXPECTED_CHECK_PAGE_NAMES).sort()).toEqual(CHECKS.map((check) => check.path).sort());
     const loads = Object.keys(EXPECTED_CHECK_PAGE_NAMES).map((path) => ({ ...handMadePageLoadOf(PAGE_LOAD_KINDS.check, path, []), value: { facts: 6 } }));
-    const report = smokeReportOf(loads);
+    const report = makeSmokeReport(loads);
     expect(report.out).toEqual([
       ...Object.entries(EXPECTED_CHECK_PAGE_NAMES).map(([path, name]) => `ok   [dist] ${path} (${name}) — {"facts":6}, 0 console errors`),
       summaryLineOf(4, 0),
@@ -91,7 +91,7 @@ describe("smoke's report", () => {
   it("names every kind of page load", () => {
     expect(Object.keys(FAIL_LINE_OF_EACH_KIND).sort()).toEqual(Object.values(PAGE_LOAD_KINDS).sort());
     const threw = { reason: SMOKE_REASONS.pageThrew, message: "boom" };
-    const report = smokeReportOf(Object.values(FAIL_LINE_OF_EACH_KIND).map(([{ kind, path }]) => handMadePageLoadOf(kind, path, [threw])));
+    const report = makeSmokeReport(Object.values(FAIL_LINE_OF_EACH_KIND).map(([{ kind, path }]) => handMadePageLoadOf(kind, path, [threw])));
     expect(report.out).toEqual([
       ...Object.values(FAIL_LINE_OF_EACH_KIND).flatMap(([, failLine]) => [failLine, "     the page threw — boom"]),
       summaryLineOf(3, 3),
@@ -103,6 +103,6 @@ describe("smoke's refusal to walk", () => {
   it("keeps its own message and name when its values carry a message, and is worded from those values", () => {
     const refusal = new SmokeRefusal("page-threw", { message: "boom", name: "elsewhere" });
     expect([refusal.message, refusal.name]).toEqual(["page-threw", "SmokeRefusal"]);
-    expect(smokeRefusalReportOf(refusal)).toEqual({ err: ["the page threw — boom"], exitCode: 1 });
+    expect(makeSmokeRefusalReport(refusal)).toEqual({ err: ["the page threw — boom"], exitCode: 1 });
   });
 });

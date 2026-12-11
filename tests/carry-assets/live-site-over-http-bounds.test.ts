@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
-import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
+import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { entryRunAsChildProcess } from "./carry-runs.js";
 import {
@@ -154,7 +154,7 @@ async function expectSpentBudgetGivesUp(): Promise<void> {
     let reads = 0;
     const lateClock = (): number => Date.now() + (reads++ === 0 ? 0 : 59_500);
     const result = await carryAssets({
-      origin: live.url, buildDirectory: build, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock, digestOf: sha256HexOf,
+      origin: live.url, buildDirectory: build, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock, digestOf: hashSha256Hex,
     });
     const took = Date.now() - began;
     expect(result.carried).toEqual([]);

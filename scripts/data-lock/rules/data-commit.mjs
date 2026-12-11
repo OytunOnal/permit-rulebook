@@ -20,7 +20,7 @@
  * `CHOOSE_COMMIT_REFUSALS`, never echoed.
  */
 import { LockRefusal, REFUSAL_CONTEXTS } from "./lock-refusal.mjs";
-import { isFullSha, LOCKED_SHA_REFUSAL, lockedShaOf } from "./lock-text.mjs";
+import { isFullSha, LOCKED_SHA_REFUSAL, readLockedSha } from "./lock-text.mjs";
 
 /** A data folder the build may check out into and work in: the shape the manifest's folder has always had. */
 const PLAIN_FOLDER = /^[a-z0-9-]+$/;
@@ -37,7 +37,7 @@ export const CHOOSE_COMMIT_REFUSALS = Object.freeze({
 });
 
 /** The folder the data is checked out into: the last part of the manifest's path for the data package, refused unless a plain name. */
-function dataFolderOf(dependencyPath) {
+function nameDataFolder(dependencyPath) {
   // The last part of a `/`-separated path, as posix's basename reads it, kept here so this domain file imports nothing outside.
   const folder = dependencyPath.replace(/\/+$/, "").split("/").pop() ?? "";
   if (!PLAIN_FOLDER.test(folder)) throw new LockRefusal(CHOOSE_COMMIT_REFUSALS.dataFolder, REFUSAL_CONTEXTS.chosenCommit);
@@ -45,7 +45,7 @@ function dataFolderOf(dependencyPath) {
 }
 
 /** The commit a run of `eventName`, attempt `runAttempt`, builds; the newest master is asked only when it is the one. */
-function chosenShaOf({ eventName, runAttempt, payloadSha }, lockedSha, askNewestMasterSha) {
+function chooseSha({ eventName, runAttempt, payloadSha }, lockedSha, askNewestMasterSha) {
   if (runAttempt !== "1") return lockedSha;
   if (eventName === "schedule") return askNewestMasterSha();
   if (eventName === "repository_dispatch") return payloadSha;
@@ -61,10 +61,10 @@ function chosenShaOf({ eventName, runAttempt, payloadSha }, lockedSha, askNewest
  * @param {() => string} askNewestMasterSha asks the data master's newest commit; called only on a schedule's first attempt
  * @returns {{ dir: string, locked: string, sha: string }}
  */
-export function dataCommitOf(run, askNewestMasterSha) {
-  const dir = dataFolderOf(run.dependencyPath);
-  const locked = lockedShaOf(run.lockText);
-  const sha = chosenShaOf(run, locked, askNewestMasterSha);
+export function decideDataCommit(run, askNewestMasterSha) {
+  const dir = nameDataFolder(run.dependencyPath);
+  const locked = readLockedSha(run.lockText);
+  const sha = chooseSha(run, locked, askNewestMasterSha);
   if (!isFullSha(sha)) throw new LockRefusal(CHOOSE_COMMIT_REFUSALS.chosenCommit, REFUSAL_CONTEXTS.chosenCommit);
   return { dir, locked, sha };
 }

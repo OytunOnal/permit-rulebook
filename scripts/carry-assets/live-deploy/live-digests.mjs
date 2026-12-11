@@ -25,7 +25,7 @@ export const LIST_REFUSALS = Object.freeze({
  * changed neither asset has nothing to check, and spending a request to learn
  * that is a request too many.
  */
-async function liveAssetDigests(answerWithinBudget, url) {
+async function readLiveAssetDigests(answerWithinBudget, url) {
   const answer = await answerWithinBudget(url, MAX_LIST_BYTES);
   if (!answer.ok) return { ok: false, refusal: { code: LIST_REFUSALS.unanswered, why: answer.why } };
   if (answer.status !== 200) return { ok: false, refusal: { code: LIST_REFUSALS.notPublished, status: answer.status } };
@@ -59,7 +59,7 @@ async function liveAssetDigests(answerWithinBudget, url) {
  * step off.
  */
 export async function readLiveDigestsMatchingPage(page, run) {
-  const list = await liveAssetDigests(run.answerWithinBudget, new URL(DIGESTS_NAME, page.from).href);
+  const list = await readLiveAssetDigests(run.answerWithinBudget, new URL(DIGESTS_NAME, page.from).href);
   if (!list.ok) return { digests: null, refusal: list.refusal };
   const { names } = page;
   if (!names.some((name) => list.digests.has(name)))

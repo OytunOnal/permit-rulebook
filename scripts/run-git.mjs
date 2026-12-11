@@ -15,7 +15,7 @@ import { findOnPath } from "./find-on-path.mjs";
 const GIT_FILE_NAME = process.platform === "win32" ? "git.exe" : "git";
 
 /** git's path: the first absolute folder of PATH that holds it. None throws. */
-function gitPath() {
+function findGitPath() {
   const found = findOnPath(GIT_FILE_NAME);
   if (found === undefined) throw new Error(`no absolute folder of PATH holds ${GIT_FILE_NAME}, so git cannot be run`);
   return found;
@@ -29,7 +29,7 @@ function gitPath() {
  * @returns {string}
  */
 export function runGit(dir, ...args) {
-  return execFileSync(gitPath(), ["-C", dir, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync(findGitPath(), ["-C", dir, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
 /**

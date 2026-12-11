@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDatasetVersion, lockedShaOf, parseLock } from "../scripts/data-lock/data-lock.mjs";
+import { isDatasetVersion, readLockedSha, parseLock } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
 import {
@@ -174,7 +174,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
   // The lock's shape is the data-lock module's rule, asked through its entry.
   it("data.lock names a 40-hex sha and the dataset version it carried", () => {
     const lockText = readFileSync(join(root, "data.lock"), "utf8");
-    expect(() => lockedShaOf(lockText), "data.lock names no single 40-hex sha").not.toThrow();
+    expect(() => readLockedSha(lockText), "data.lock names no single 40-hex sha").not.toThrow();
     expect(isDatasetVersion(parseLock(lockText).datasetVersion), "data.lock has no YYYY.MM.DD dataset version").toBe(true);
   });
 
@@ -198,7 +198,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
  * `deploy run failed` (#117, decisions 3 to 5 and 13; site seam 8). A red
  * scheduled or dispatched deploy has nobody at the other end, so the `report`
  * job keeps one issue for it; a push and a hand dispatch have a person
- * watching, and keep nothing. What the run found is `deployFindingOf`'s
+ * watching, and keep nothing. What the run found is `makeDeployFinding`'s
  * (`tests/deploy-finding.test.ts`); which runs keep the issue, and with what
  * token, lives only here in the YAML, so it is pinned here.
  */

@@ -109,7 +109,7 @@ const listBuiltScreens = ({ page, url }) => listBuiltPages(BUILD_DIRECTORY).map(
 });
 
 /** Each drawn screen: its name, its kind, the controls it is seeded to draw, how the interview on the walk's `site` opens it, its record seeded, and how what it shows of the interview is read. */
-const drawnScreens = (site) => SEEDS.map(({ name, answers, requiredControls }) => {
+const makeDrawnScreens = (site) => SEEDS.map(({ name, answers, requiredControls }) => {
   const interview = new InterviewPage(site);
   return {
     name,
@@ -146,6 +146,6 @@ async function measureEach(page, screens, onScreen) {
 export async function measureTaps({ onScreen = () => {} } = {}) {
   if (!existsSync(BUILD_DIRECTORY)) return { isBuilt: false, viewportWidth: PHONE.viewport.width, screens: [] };
   const { returned: screens } = await walkSite({ site: { folder: BUILD_DIRECTORY }, screen: PHONE },
-    (site) => measureEach(site.page, [...listBuiltScreens(site), ...drawnScreens(site)], onScreen));
+    (site) => measureEach(site.page, [...listBuiltScreens(site), ...makeDrawnScreens(site)], onScreen));
   return { isBuilt: true, viewportWidth: PHONE.viewport.width, screens };
 }

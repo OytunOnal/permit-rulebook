@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
-import { sha256HexOf } from "../../scripts/sha256-digest.mjs";
+import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
 import { fixedClock } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, liveDeployAnswers, sha256 } from "./deploy-fixtures.js";
@@ -18,12 +18,12 @@ import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
  * to read a page but publishes the list first, whatever happens after.
  */
 async function listPublishedBy(buildDirectory: BuildDirectory & Pick<BuildInMemory, "besidePage">): Promise<string | undefined> {
-  await carryAssets({ origin: "", buildDirectory, liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+  await carryAssets({ origin: "", buildDirectory, liveAnswerFor, now: fixedClock, digestOf: hashSha256Hex });
   return buildDirectory.besidePage.get(DIGESTS);
 }
 
 /** A build whose `_astro/` lists `files`, as they are, and writes its list in memory. */
-const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBuildDirectoryInMemory(), builtAssets: () => files });
+const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBuildDirectoryInMemory(), listBuiltAssets: () => files });
 
 /**
  * The carry from a live deploy of the CSS and the JS whose digest list is
@@ -40,7 +40,7 @@ async function carryWithProblemsAgainstList(list: string): Promise<{ carried: st
   answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: Buffer.from(list, "utf8") };
   const live = liveSiteInMemory(answers);
   try {
-    const record = await carryAssets({ origin: live.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: sha256HexOf });
+    const record = await carryAssets({ origin: live.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor, now: fixedClock, digestOf: hashSha256Hex });
     return { carried: record.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked, problems: record.problems };
   } finally { live.close(); }
 }

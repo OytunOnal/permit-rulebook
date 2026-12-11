@@ -11,7 +11,7 @@ import { LockRefusal, REFUSAL_CONTEXTS } from "./lock-refusal.mjs";
  * rest of its line: the one reader of a lock's `key=` line. `key` is one of
  * the lock's own keys, never outside text.
  */
-function keyLineValuesOf(lockText, key) {
+function readKeyLineValues(lockText, key) {
   return [...lockText.matchAll(new RegExp(`^${key}=(.*)$`, "gm"))].map((match) => match[1]);
 }
 
@@ -27,7 +27,7 @@ export function isFullSha(value) {
 export const CLONE_HEAD_REFUSAL = "clone-head-not-a-sha";
 
 /** `head`, a data clone's HEAD, checked: it refuses any but a full commit sha, the only form a lock names (a sha256 repository's is 64). */
-export function checkedCloneHeadOf(head) {
+export function checkCloneHead(head) {
   if (!isFullSha(head)) throw new LockRefusal(CLONE_HEAD_REFUSAL, REFUSAL_CONTEXTS.builtCommit);
   return head;
 }
@@ -42,8 +42,8 @@ export function isDatasetVersion(value) {
 
 /** What the lock's text says: its sha and its dataset version, each its first non-empty line's value, trimmed, or "" when it has none. */
 export function parseLock(text) {
-  const value = (key) => keyLineValuesOf(text, key).find((found) => found !== "")?.trim() ?? "";
-  return { sha: value("sha"), datasetVersion: value("dataset_version") };
+  const readValue = (key) => readKeyLineValues(text, key).find((found) => found !== "")?.trim() ?? "";
+  return { sha: readValue("sha"), datasetVersion: readValue("dataset_version") };
 }
 
 /** Why a lock's sha is refused, its code: the lock names no single 40-hex sha. It names the rule, never the value, which is a stranger's text. */
@@ -54,8 +54,8 @@ export const LOCKED_SHA_REFUSAL = "lock-names-no-single-sha";
  * exactly one, naming a full commit sha as it stands, since a second line
  * would hand on a second value.
  */
-export function lockedShaOf(text) {
-  const shas = keyLineValuesOf(text, "sha");
+export function readLockedSha(text) {
+  const shas = readKeyLineValues(text, "sha");
   if (shas.length !== 1 || !isFullSha(shas[0])) throw new LockRefusal(LOCKED_SHA_REFUSAL, REFUSAL_CONTEXTS.lockedCommit);
   return shas[0];
 }
@@ -74,7 +74,7 @@ export const PIN_REFUSALS = Object.freeze({
 
 /** Whether `lockText` holds exactly one of each line pinning writes over, a `sha=` line and a `dataset_version=` line. */
 const hasOneOfEachLockLine = (lockText) =>
-  keyLineValuesOf(lockText, "sha").length === 1 && keyLineValuesOf(lockText, "dataset_version").length === 1;
+  readKeyLineValues(lockText, "sha").length === 1 && readKeyLineValues(lockText, "dataset_version").length === 1;
 
 /**
  * `lockText` with its `sha=` line naming `sha` and its `dataset_version=` line
@@ -84,7 +84,7 @@ const hasOneOfEachLockLine = (lockText) =>
  * one would keep its old value beside the written one. So no lock of the
  * wrong shape is written.
  */
-export function pinnedLockTextOf(lockText, { sha, datasetVersion }) {
+export function pinLockText(lockText, { sha, datasetVersion }) {
   if (!isFullSha(sha)) throw new LockRefusal(PIN_REFUSALS.commit, REFUSAL_CONTEXTS.pinnedLock);
   if (!isDatasetVersion(datasetVersion)) throw new LockRefusal(PIN_REFUSALS.datasetVersion, REFUSAL_CONTEXTS.pinnedLock);
   if (!hasOneOfEachLockLine(lockText)) throw new LockRefusal(PIN_REFUSALS.lock, REFUSAL_CONTEXTS.pinnedLock);

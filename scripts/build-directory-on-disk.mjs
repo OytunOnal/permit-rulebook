@@ -24,7 +24,7 @@ export function openBuildDirectoryOnDisk(dist) {
   return {
     // A file's bytes are read only when asked for, so a name the digest list
     // leaves out is never read.
-    builtAssets: () => (existsSync(astro)
+    listBuiltAssets: () => (existsSync(astro)
       ? readdirSync(astro, { withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => ({ name: entry.name, get bytes() { return readFileSync(join(astro, entry.name)); } }))

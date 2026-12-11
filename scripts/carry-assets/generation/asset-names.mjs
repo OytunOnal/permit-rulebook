@@ -130,7 +130,7 @@ export function readAssetNames(html, pageUrl) {
   for (const [, ref] of html.matchAll(/["']([^"'\s]*\/_astro\/[^"'\s]*)["']/g)) {
     if (seen.has(ref)) continue;
     seen.add(ref);
-    const verdict = verdictOnReference(ref, pageUrl, ours);
+    const verdict = classifyReference(ref, pageUrl, ours);
     if (verdict.refused) refused.push(verdict.refused);
     else if (verdict.unserved) unserved.push(verdict.unserved);
     else if (!kept.has(verdict.name)) {
@@ -159,7 +159,7 @@ export function readAssetNames(html, pageUrl) {
  * ours" tells a reader nothing — the path this deploy would have had for that
  * name is the whole of the difference.
  */
-function verdictOnReference(ref, pageUrl, ours) {
+function classifyReference(ref, pageUrl, ours) {
   let url;
   try { url = new URL(ref, pageUrl); } catch { return { refused: { reason: DECLINED.notAUrl, ref } }; }
   if (url.origin !== ours) return { refused: { reason: DECLINED.foreignOrigin, ref, origin: url.origin } };
