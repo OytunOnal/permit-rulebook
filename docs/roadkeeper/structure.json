@@ -4997,6 +4997,56 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/s21-country-question.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/country-mark.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -7698,56 +7748,6 @@
   },
   {
    "from": "tests/s17.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/s21-country-question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -13893,5 +13893,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "821a4548a343e69c265c7ad3f51a38780bb59c05aea519a04d1cec971aa5d592"
+ "digest": "bbe19febaeb8ca3672a1988b7f48a5d76f03d450571a96d1683dd485ff1dfef8"
 }
