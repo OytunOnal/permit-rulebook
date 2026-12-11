@@ -12,6 +12,7 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import { watchStateAt } from "./watch-state-at.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { readerSees } from "./text-of.js";
+import { stampedDayOf } from "./frame-alone.js";
 
 /**
  * `/data/`'s fact lists. Two dates sit side by side there, each under a word
@@ -44,10 +45,6 @@ const factRowsOn = (html: string): [string, string][] => factLists(html).flatMap
 const termsOf = (html: string): string[] => factRowsOn(html).map(([term]) => term);
 const valueUnderTerm = (html: string, term: string): string | undefined =>
   factRowsOn(html).find(([t]) => t === term)?.[1];
-
-/** The date in the RULES READ stamp, which is a different fact from any row. */
-const stampedDate = (html: string): string | undefined =>
-  /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html)?.[1];
 
 /** Spain's salary-threshold PDF, standing for a source a run left unread. */
 const spain = {
@@ -86,8 +83,8 @@ describe("what /data/ says about when a value changed", () => {
     const html = dataPage(fake, watchStateAt("2026-09-30")).html;
     expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED), "a re-read notice moved a row about values changing")
       .toBe(datasetFactsOf(fake).newestValueChanged);
-    expect(stampedDate(html), "the stamp lost the newest date the site published").toBe(NOTICE_DAY);
-    expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED)).not.toBe(stampedDate(html));
+    expect(stampedDayOf(html), "the stamp lost the newest date the site published").toBe(NOTICE_DAY);
+    expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED)).not.toBe(stampedDayOf(html));
   });
 });
 
@@ -201,7 +198,7 @@ describe("what this slice does not touch", () => {
     expect(seen).toContain(RULES_READ);
     expect(seen).toContain(readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!.trim());
     expect(html).toContain("<small>read ");
-    expect(stampedDate(html)).toBe(datasetFactsOf(ds).readRange.newest);
+    expect(stampedDayOf(html)).toBe(datasetFactsOf(ds).readRange.newest);
   });
 
   /** And every fact that was in the list is still in it, once. */
