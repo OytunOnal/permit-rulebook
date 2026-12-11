@@ -25,9 +25,8 @@ export const routesCheckerAsksAbout = (total: number, asked: number): string =>
 /**
  * The one-line promise a link preview of the home page carries.
  *
- * The two counts are read from the dataset rather than typed here: they were
- * typed, and s9 moved one of them the same day it was written (Standards
- * review, 2026-09-10). `scored` is the dataset's count of the routes the
+ * The two counts are read from the dataset rather than typed here, since a
+ * typed count goes stale. `scored` is the dataset's count of the routes the
  * checker asks about.
  */
 export const promise = (counts: { total: number; scored: number }): string =>
@@ -52,10 +51,9 @@ export const RULES_READ = "Rules read";
 export const RECORD_GENERATED = "Record generated"; // the verdict's stamp: the day the record was made, not the day the rules were read
 
 /**
- * The launch's legal wording, one sentence, everywhere. It is the IRCC-style
- * text that has been on the site since s1, and A1's condition — no advice, no
- * verdict on the person — is satisfied by these words and not by a policy
- * document nobody reads.
+ * The legal wording, one IRCC-style sentence, everywhere. No advice, no
+ * verdict on the person: these words carry that, not a policy document nobody
+ * reads.
  */
 export const DISCLAIMER =
   `${PRODUCT_NAME} makes no immigration decision and no authority is bound by these results — ` +
@@ -71,12 +69,9 @@ export const SEAL_LETTERS = "PR";
 /**
  * A date, the one way this product prints one.
  *
- * Decision 12: ISO everywhere a date prints. Three formats competed on the
- * route-page mock for the same fact — `04 · 09 · 2026` in the stamp, `read
- * 2026-09-04` on the cards, `dataset 2026.09.07` in the footer — on a page
- * whose whole differentiator is when a thing was read, and the headline one was
- * ambiguous to exactly the reader most likely to be reading it: 4 September or
- * 9 April depends on where you learned to write dates (critique F3).
+ * Decision 12: ISO everywhere a date prints. On a site whose differentiator is
+ * when a thing was read, one format, and none ambiguous: `04 · 09 · 2026` is
+ * 4 September or 9 April depending on where you learned to write dates.
  *
  * Local time, not UTC: the stamp on a record is the day the person holding it
  * is having.
@@ -92,11 +87,10 @@ export function isoDay(date: Date): string {
 /**
  * The dataset's own version, printed as a date where it is one.
  *
- * `dataset_version` is stamped `2026.09.07`, which is a third date format on a
- * page whose differentiator is when a thing was read (critique F3). It is
- * guarded rather than blindly rewritten: `schema_version` is `0.5.0`, the same
- * shape to a careless replace, and it must never print as `0-5-0`. Two screens
- * were formatting it their own way (Standards review, 2026-09-07).
+ * `dataset_version` is stamped `2026.09.07`, which would be a second date
+ * format. It is guarded rather than blindly rewritten: `schema_version` is
+ * `0.5.0`, the same shape to a careless replace, and it must never print as
+ * `0-5-0`. Every screen formats it here.
  */
 export function datasetDay(version: string): string {
   return /^\d{4}\.\d{2}\.\d{2}$/.test(version) ? version.replace(/\./g, "-") : version;
@@ -133,8 +127,7 @@ export const ABBREVIATION_WORDS: Readonly<Record<string, string>> = { // read by
  * It is said in four places — the header's row, the footer column's heading,
  * the line under the verdict and the page's own h1 — and all four lead to the
  * same page. One word from one source, because a door a reader learns in the
- * header and then meets under another name in the footer is two doors
- * ("the feedback door sits as F", 2026-09-16).
+ * header and then meets under another name in the footer is two doors.
  */
 export const FEEDBACK = "Feedback";
 
@@ -146,9 +139,8 @@ export const COUNTRIES = "Countries";
 /**
  * The phone's menu control, in its two states.
  *
- * It read "Menu" open and closed: `aria-expanded` moved and the word did not,
- * so a sighted reader had a control whose label stopped describing what a tap
- * would do (v1.1 gate critique, P8 — s27). The script swaps the word from
+ * The word follows `aria-expanded`, so a sighted reader's label always says
+ * what a tap would do. The script swaps the word from
  * attributes the header renders off these two, so no user-facing string is
  * typed into an inline script.
  */
@@ -159,8 +151,7 @@ export const MENU_CLOSE = "Close"; // the open menu's word: a tap now closes it
 export const SITE_NAV_LABEL = "Site"; // the header nav's aria-label
 
 /** The footer's row under the address: what the page behind it is for. The
- * column's heading is already the word, so the row says the rest (critique F6,
- * 2026-09-16). */
+ * column's heading is already the word, so the row says the rest. */
 export const FEEDBACK_FOOTER_ROW = "How to write, and what happens";
 
 /**

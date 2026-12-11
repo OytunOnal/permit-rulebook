@@ -19,8 +19,8 @@ import { quoteLineHtml } from "../../quote.js";
  *
  * A route page has no reader and rules on nobody, so it never drops a
  * condition the way a card does: it shows both halves, each with its own quote
- * and its own read date, and the page stays a full statement of the rules
- * (s7). Nested inside the condition's own list item, because a carve-out that
+ * and its own read date, and the page stays a full statement of the rules.
+ * Nested inside the condition's own list item, because a carve-out that
  * floated free of the sentence it qualifies would be a sentence about nothing.
  */
 function carveOutBlock(statement: { except?: StatementException }, glossary: Glossary): string {
@@ -45,9 +45,9 @@ export function statedBlocks(route: Route, glossary: Glossary): string {
       : "";
   return [
     // "Also required" is a claim about the rules BESIDE the ones the interview
-    // asks. A route the product does not score has no others, so on those five
-    // pages the heading is what the section actually is: the authority's
-    // requirements, all of them, none of them checked here (s9).
+    // asks. A route the product does not score has no others, so on its page
+    // the heading is what the section actually is: the authority's
+    // requirements, all of them, none of them checked here.
     block("precond", isScored(route) ? ALSO_REQUIRED_HEADING : AUTHORITY_REQUIRES_HEADING,
       preconditions.map((s) =>
         escapeHtml(glossary.prose(s.text)) + (s.source ? quoteLineHtml(s.source, {}, glossary) : "") + carveOutBlock(s, glossary))),
@@ -56,8 +56,8 @@ export function statedBlocks(route: Route, glossary: Glossary): string {
     // A caveat we could not find the wording for is still a fact in the
     // reader's favour, so it stays — under a heading that says plainly that no
     // quote covers it, with the declared reason and the day we last looked.
-    // Dropping it here while `statedNotAsked` still counted it was a page that
-    // named fewer limbs than it claimed (Standards review, 2026-09-07).
+    // `statedNotAsked` counts it, so dropping it would name fewer limbs than
+    // the page claims.
     block("precond", UNSOURCED_CAVEATS_HEADING,
       caveats.filter((s) => !s.source).map((s) =>
         `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>` + carveOutBlock(s, glossary))),

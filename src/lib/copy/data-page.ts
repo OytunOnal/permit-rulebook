@@ -15,14 +15,9 @@ export const countryAsJsonLabel = (country: string): string => `${country} as JS
 export const DAILY_CHECK_CLAIM = "Every source is re-read daily";
 
 /**
- * Why the proof is not in English (human decision, 2026-09-08).
- *
- * The quotes carrying this product's whole claim are in German, French, Spanish
- * and Dutch, and a reader from India, Nigeria or Brazil meets them with no
- * English beside them (isolated v1-gate critique, 2026-09-08, F4). They are not
- * translated and will not be: a translation is our words standing beside the
- * authority's, and the sentence the authority wrote is the record. What the
- * site owes the reader is to say so.
+ * Why the proof is not in English. The quotes are in the authorities'
+ * languages and are never translated: a translation is our words beside the
+ * authority's, and the authority's sentence is the record. The site says so.
  */
 export const TRANSLATION_POLICY =
   "Quotes are shown in the authority's own language and are never translated: a translation " +
@@ -32,13 +27,9 @@ export const TRANSLATION_POLICY =
 /**
  * The two dates the `/data/` list prints, each under a word that means it.
  *
- * They are two facts and they sat side by side under one word: the day a value
- * last changed, and the day every source was last checked. The row said "Newest
- * value read", and on 2026-09-15 the product's own author read it as "last
- * checked" and asked why the numbers were old. They were not — nothing had
- * changed since, which is what the daily watch keeps confirming and what, by
- * design, never moves a value's date. A label its author misreads has not
- * earned its meaning (s12).
+ * They are two facts: the day a value last changed, and the day every source
+ * was last checked. One word for both reads as "the numbers are old", since
+ * the daily watch by design never moves a value's date.
  *
  * "Changed" is the accurate word for the first: that date moves only when a
  * person updates a value after a flag. The second is the run the freshness
@@ -51,9 +42,8 @@ export const LAST_CHECKED = "Last checked"; // the day every source was last che
 /**
  * The `/data/` counts row for our own sentences, after the number: what the
  * provenance gate calls "declared" is, to a reader, that we wrote them and
- * said so. The gate's own line further down the page keeps its own words —
- * the label was in the gate's vocabulary, and the reader has not met the gate
- * (light critique of s12, 2026-09-16; s16).
+ * said so. The gate's own line further down the page keeps its own words;
+ * this row is read before the reader has met the gate.
  */
 export const PROSE_OURS_TAIL = "written by us and marked as ours";
 
@@ -85,12 +75,9 @@ const SCORED_AGAINST_YOUR_ANSWERS = "routes scored against your answers and";
 
 /**
  * `/data/`'s masthead lede. The opening is one sentence whose numbers are the
- * page's own, so it is a function of them; the closing sentence ended as
- * plain text with no door for four days, which the human's walk of the s16
- * preview found (2026-09-16) — and once the door was there, "or tell us it
- * is wrong" presupposed a wrong, which the human's read of the same preview
- * found the same day ("1" of three). So the sentence is a condition and an
- * offer, with the door on the last two words. Composed here the way
+ * page's own, so it is a function of them. The closing sentence is a
+ * condition and an offer, with the door on the last two words, so it does not
+ * presuppose that something is wrong. Composed here the way
  * `resultFeedbackLine` is, so the full stop is the copy's and not the
  * template's: the words arrive already wrapped as a link, and the line
  * closes the sentence around them.
@@ -110,8 +97,7 @@ export const dataLedeClose = (door: string): string => `Take it, check it, and i
  * `src/watch/overdue.ts`): a flag still open on the second UTC morning after
  * the day it was raised is overdue, and is named in the data repository's kept
  * issue `overdue flags` (#62, #283). Typed here and not read
- * from there, by the human's decision on the review of #64: it is a promise to
- * a reader, not a threshold the site computes with, and changing the clock is
+ * from there (#64): it is a promise to a reader, not a threshold the site computes with, and changing the clock is
  * a #62-sized decision that changes this with it. Both sentences that make the
  * promise compose it from here.
  */
@@ -119,12 +105,9 @@ export const FLAG_READ_WITHIN = "within two days";
 
 /**
  * The freshness sentence's second half on `/data/`: what happens when a source
- * moves, and the one thing that never happens on its own. It used to say a
- * moved source "files an issue in the tracker" — a tracker the reader had not
- * met, and since s13 not where a reader goes. The exception clause before it
- * is s11's and prints on its own terms; this is the part that follows it on
- * every day (s16). It did not say how soon a person reads the flag until the
- * clock that keeps that time was merged (#62).
+ * moves, and the one thing that never happens on its own. It names no tracker,
+ * which is not where a reader goes. The exception clause before it prints on
+ * its own terms; this part follows it every day. How soon is `FLAG_READ_WITHIN` (#62).
  */
 export const FRESHNESS_HUMAN_HAND =
   `A source that has moved raises a flag and a person reads it ${FLAG_READ_WITHIN}: the values on this site, and the dates beside `
@@ -133,8 +116,7 @@ export const FRESHNESS_HUMAN_HAND =
 /**
  * The Dataset block's description on `/data/`. A dataset index (Google's
  * Dataset Search) reads it, and a person reads it in that index's result, so
- * it lives with the site's other words rather than beside the JSON (Standards
- * review of #64). The counts are the page's own; the last sentence is the
+ * it lives with the site's other words rather than beside the JSON (#64). The counts are the page's own; the last sentence is the
  * page's own promise, in the same clause.
  */
 export const datasetDescription = ({ total, scored, quotedOnly, countries }: DatasetCounts): string =>
@@ -146,11 +128,8 @@ export const datasetDescription = ({ total, scored, quotedOnly, countries }: Dat
 
 /**
  * What a search result and a link preview say about `/data/`. The counts are
- * the page's own, so it is a function of them and not a string. It used to end
- * "the downloads, the checks and the tracker" — a door the page stopped
- * offering in s16, found by that build's own check and taken as a back-edge
- * the same day. A description is a summary of the page, and the door is one
- * link, so the tail is plainer rather than renamed.
+ * the page's own, so it is a function of them and not a string. Its tail names
+ * only what the page offers: a description is a summary of the page.
  */
 export const dataMetaDescription = (scored: number, quotedOnly: number, countries: number): string =>
   `What ${PRODUCT_NAME} holds today: ${scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
@@ -159,13 +138,11 @@ export const dataMetaDescription = (scored: number, quotedOnly: number, countrie
   + "and the day it was read — with the downloads and the checks.";
 
 /**
- * `/data/`'s prose-provenance counts, after the gate's name (s23, P4).
+ * `/data/`'s prose-provenance counts, after the gate's name.
  *
  * The third count is of sentences kept on a dated reason — a source that
- * publishes only a scan, or a table — and it is usually zero. "0 standing on
- * a dated reason" was modelling vocabulary on a reader's line, and a zero is
- * not a fact a reader needs (v1.1 gate critique, P4). Where the count is not zero, the row says it in the reader's
- * word.
+ * publishes only a scan, or a table — and it is usually zero. A zero is not a
+ * fact a reader needs, so it prints only when not zero, in the reader's word.
  */
 export const proseProvenanceCounts = (sourced: number, ours: number, dated: number): string => [
   `${sourced} sourced`, `${ours} ours`, ...(dated ? [`${dated} kept on a dated reason`] : []),

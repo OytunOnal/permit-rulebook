@@ -34,16 +34,13 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
  * A root-absolute `/germany/…` is correct at a domain root and broken under a
  * subpath: GitHub Pages serves a project repository at
  * `https://oytunonal.github.io/permit-rulebook/`, where every such link lands
- * outside the site (2026-09-08). One helper, so there is one place that can be
- * wrong — and at the root it returns the path unchanged, so the root build is
- * byte-for-byte what it was.
+ * outside the site. One helper, so there is one place that can be wrong — and
+ * at the root it returns the path unchanged.
  */
 export const url = (path: string): string => {
   const joined = `${BASE}/${String(path).replace(/^[/]+/, "")}`;
   // A page's address ends in a slash, because that is the address the host
-  // serves. Without it every URL in the sitemap answered 301 to its own slash
-  // form while the canonical and the og:url named the slash-less one — a
-  // crawler was being pointed at a redirect (devils-advocate, 2026-09-08).
+  // serves; a slash-less one answers 301, pointing a crawler at a redirect.
   // A file keeps its name: `/germany/x.json` is not a directory.
   const [pathname, rest = ""] = joined.split(/(?=[?#])/, 2) as [string, string?];
   const isFile = /[.][a-z0-9]+$/i.test(pathname);
@@ -71,14 +68,12 @@ export const DATASET_JSON_PATH = "/dataset.json";
 export const COUNTRIES_JSON_PATH = "/countries.json";
 
 /** The page that holds the feedback door: the header's word, the footer's row
- * and the results line all lead here (s13). */
+ * and the results line all lead here. */
 export const FEEDBACK_PATH = "/feedback";
 
 /**
- * The data repository, by the name decision 1 gives it. It does not exist under
- * that name until the human renames it on GitHub; nothing here can do that, and
- * nothing here pretends the rename has happened beyond linking to where it will
- * land.
+ * The data repository, by the name decision 1 gives it. A rename is done on
+ * GitHub by a person; nothing here can do it.
  */
 export const REPO_DATA = "https://github.com/OytunOnal/permit-rulebook-data";
 
@@ -108,11 +103,8 @@ export const FEEDBACK_ADDRESS = "feedback@permitrulebook.com";
  * Where each door's button goes: Gmail's compose screen, with the address,
  * the subject and the headings in the query.
  *
- * On the s13 preview walk every door opened nothing on the human's desktop —
- * no mail application, Gmail in the browser, `mailto:` inert — which is the
- * cost the e-mail decision had named, met as a reader meets it. So the button
- * opens Gmail and the `mailto:` becomes the second link ("the feedback door
- * opens Gmail; the mail app is the second link", 2026-09-16). It is a plain
+ * A `mailto:` opens nothing on a desktop with no mail application, so the
+ * button opens Gmail and the `mailto:` is the second link. It is a plain
  * link and a navigation, not a request: the page's policy is not widened for
  * it. Named once, so a test can pin the origin to exactly this.
  */
@@ -121,8 +113,7 @@ export const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/";
 /**
  * Every route researched and deliberately left out, with the reason. A country
  * index says what it does not hold as well as what it does; until that file has
- * a page of its own, the link goes to the file in the data repository (human,
- * 2026-09-08).
+ * a page of its own, the link goes to the file in the data repository.
  */
 export const EXCLUSIONS_URL = `${REPO_DATA}/blob/master/data/exclusions.md`;
 
@@ -134,14 +125,13 @@ export const EXCLUSIONS_URL = `${REPO_DATA}/blob/master/data/exclusions.md`;
 export const NEW_NEED_URL = `${REPO_DATA}/issues/new?template=new-need.yml`;
 
 /**
- * Sponsorship. The page GitHub serves at this address until Sponsors is
- * switched on for the account is GitHub's own "not accepting sponsorships"
- * page, which is the truth of it; the human turns it on (2026-09-08).
+ * Sponsorship. Until Sponsors is switched on for the account, GitHub serves
+ * its own "not accepting sponsorships" page here, which is the truth of it.
  */
 export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
 
-/** The dataset licence, linked rather than stated as unlinked text (the mock's
- * P4: a door with no handle). */
+/** The dataset licence, linked rather than stated as unlinked text: a door
+ * with no handle. */
 export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
 /** The social card, rendered at `SOCIAL_CARD_WIDTH`×`SOCIAL_CARD_HEIGHT` and committed under `public/`. */

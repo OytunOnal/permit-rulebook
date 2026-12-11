@@ -8,8 +8,7 @@ export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
 
 /**
  * The gte CRITERION this result was measured against — the glossary fixes both
- * words and this returns the criterion, not the threshold it carries (review
- * 2026-09-07).
+ * words and this returns the criterion, not the threshold it carries.
  *
  * It is the engine's answer, not a second one computed here: the rail, the
  * "short by" banner and the card's one-line explanation are three statements

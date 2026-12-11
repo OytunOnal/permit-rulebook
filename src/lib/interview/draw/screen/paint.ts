@@ -17,7 +17,7 @@ const spares = new Map<Element, Element>();
  * Writes markup into a box, unless it is already there, and says whether it
  * wrote. The build paints the first question through the same renderer, so
  * on a fresh visit every string is the one already on the page, and writing
- * it anyway would replace live nodes with identical ones (s10).
+ * it anyway would replace live nodes with identical ones.
  */
 export function draw(el: Element, html: string): boolean {
   let spare = spares.get(el);

@@ -6,15 +6,14 @@
  * something closes it. Shipped as a string because four of the five pages are
  * built as strings; the interview inlines the same one.
  *
- * s13 gave it a second thing to close: the header's `<details>`. It opens
- * without script and the keyboard reaches it, but a disclosure that opens over
- * the page and closes only by a second tap on its own word is not what a reader
- * expects — so Escape and a tap outside close it here, beside the menu they
- * already close. Everything it does it does by element and by attribute: no
+ * It also closes the header's `<details>`: a disclosure that opens over the
+ * page and closes only by a second tap on its own word is not what a reader
+ * expects, so Escape and a tap outside close it here, beside the menu.
+ * Everything it does it does by element and by attribute: no
  * country name is written into this script, and nothing it touches is
  * remembered anywhere — the button's own word included, which it reads off
  * the button's `data-word-*` attributes and swaps with `aria-expanded`, so
- * the control says what a tap will do (s27).
+ * the control says what a tap will do.
  *
  * On a phone the disclosure is not a disclosure: the menu shows the four
  * countries as rows under their heading, so opening the menu opens the groups

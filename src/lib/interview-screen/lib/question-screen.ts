@@ -20,7 +20,7 @@ export interface QuestionScreen {
   /** What the country picker just committed, said in words on the next screen. */
   justRecorded?: { field: string; label: string } | null;
   /** How many answers a returning reader's first paint brought back, when the
-   * screen is the one they resume on; absent on every other screen (s20). The
+   * screen is the one they resume on; absent on every other screen. The
    * line it draws is the sentence alone — the interview moves the ledger's "Start over"
    * in after it, so the control is the ledger's and there is never a second. */
   resumed?: number;
@@ -34,7 +34,7 @@ export interface QuestionScreen {
   glossary?: Glossary;
 }
 
-/** Where the question card's two exits go (#56, ruling 6). */
+/** Where the question card's two exits go (#56). */
 export interface QuestionExits {
   /** The question "← Back" goes to; null where none is behind, and no Back is drawn. */
   backTo: string | null;

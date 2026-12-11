@@ -2,10 +2,9 @@
 /**
  * The address on `/feedback/`, which copies itself when tapped.
  *
- * On the human's walk the address was a `mailto:` link, and on their desktop a
- * `mailto:` opens nothing — so the one thing a reader in that position needs,
- * the address on their clipboard, took a careful drag-select. The line is
- * plain text now, with a button that copies it ("tamamdır", 2026-09-16).
+ * The address is plain text with a copy button, not a `mailto:` link: on a
+ * desktop with no mail client a `mailto:` opens nothing, and the reader needs
+ * the address on their clipboard.
  *
  * The script is generic: it reads the text of the element the button's
  * `aria-controls` names (the address span inside it), and on success writes

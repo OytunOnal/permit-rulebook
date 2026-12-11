@@ -5,9 +5,9 @@ import {
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
-// say the same words for the same token (2026-09-08).
+// say the same words for the same token.
 import { type Glossary, pageGlossary } from "../gloss.js";
-// One set of elements for the identity the shared CSS places (2026-09-08).
+// One set of elements for the identity the shared CSS places.
 import { rulesRead } from "../identity.js";
 import { framedPageHtml, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
@@ -53,12 +53,11 @@ import ROUTE_PAGE_RULES from "./route-page.css?raw";
  * of the template that made it, and a check that reads the template is
  * passed by moving a string.
  *
- * The page it renders is `docs/roadkeeper/design/s6-route-page.html`, approved in
- * s6 and revised after its isolated critique: the rail's labels are a
- * list that cannot collide at any width (B1), every control reaches
- * `--tap-min` (B2), no badge and no verdict colour (B3), quotes are `<q>` with
+ * The page it renders is `docs/roadkeeper/design/s6-route-page.html`: the
+ * rail's labels are a list that cannot collide at any width, every control
+ * reaches `--tap-min`, no badge and no verdict colour, quotes are `<q>` with
  * their language tagged and a note where the source's notation differs from the
- * page's (F1/F5), and one date format throughout (F3).
+ * page's, and one date format throughout.
  */
 
 function neighbours(country: Country, route: Route, glossary: Glossary): string {
@@ -97,7 +96,7 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
   // A route the checker does not ask about has no criteria to describe, and
   // the other routes' sentence would come out as the country's name, the
   // route's name and an empty list. What a search result should promise is
-  // what the page actually is (s9).
+  // what the page actually is.
   if (!isScored(route)) return notAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
   const bits = route.criteria.flatMap(thresholdsUnder).map((t) =>
     thresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
@@ -117,9 +116,8 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
  * page that moves without anyone editing anything, and what that run could not
  * read moves with it. Both come from `state`, the watch's state the page is
  * built on, an argument rather than a read inside the footer so that a render
- * over a frozen dataset is genuinely frozen: the fingerprint case hashed a page
- * that changed by itself, and failed the first build a data change ever
- * reached through the dispatch (CI 2026-09-09). A render about another run is
+ * over a frozen dataset is genuinely frozen and the fingerprint case hashes a
+ * page that cannot change by itself. A render about another run is
  * handed a copy of the state that carries that run.
  */
 export function routePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
@@ -134,7 +132,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   // One page, one memory of which abbreviations it has already expanded. The
   // heading claims the section symbol before any citation can: it is where the
   // page states its own name, and a German route's name carries "§" whether
-  // the reader has met the symbol before or not (human, 2026-09-08). The trail
+  // the reader has met the symbol before or not. The trail
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
   const glossary = pageGlossary();
@@ -158,18 +156,15 @@ export function routePages(dataset: Dataset, state: WatchState): RoutePage[] {
 }
 
 /** The masthead: the route's name, the tagline, the lede, the link to the
- * route's authority's route page as the result card draws it (#401, ruling 5)
+ * route's authority's route page as the result card draws it (#401)
  * and the read stamp. */
 function mastheadHtml(page: RulePage, read: string): string {
   const { country, route, glossary } = page;
   const heading = glossary.section(route.name);
   const scored = isScored(route);
-  // The H1 is the name and nothing after it. It carried the tagline as an
-  // `<em>` behind a full stop — "…(§ 19c / § 6 BeschV). The rules,
-  // quoted and dated." — a name that ends in a bracket, then a sentence, in
-  // one heading (v1.1 gate critique, P8 — s27). The tagline is its own line
-  // under it now, in the type the `<em>` had; the <title> and the social
-  // card never carried it and do not move.
+  // The H1 is the name and nothing after it: a name that ends in a bracket,
+  // then a sentence, does not read as one heading. The tagline is its own line
+  // under it; the <title> and the social card do not carry it.
   return `<header class="masthead masthead-with-stamps">
     <div>
       <h1>${escapeHtml(heading)}</h1>
@@ -204,8 +199,8 @@ function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
  */
 function aboveTheRulesHtml(page: RulePage, routeFacts: RouteFacts): string {
   const { dataset, country, route, glossary } = page;
-  // The footer counts every unread source a reader is looking at (s11); the
-  // sentence under the scope heading speaks for this page's own (s23, F3).
+  // The footer counts every unread source a reader is looking at; the
+  // sentence under the scope heading speaks for this page's own.
   const missed = routeFacts.unread.length;
   return isScored(route) ? `
 ${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => noticeSection(n, glossary)).join("")}

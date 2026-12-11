@@ -10,7 +10,7 @@ import IDENTITY from "../../../../identity.css?raw";
 import FRAME_RULES from "./frame.css?raw";
 import SHARED_BLOCKS from "./shared-blocks.css?raw";
 // The quote line's look, from the one file the results screen imports too, so
-// the two screens draw a quote alike (#387, ruling 36 on #382).
+// the two screens draw a quote alike (#387).
 import QUOTE_LINE from "../../quote-line.css?raw";
 /**
  * A stylesheet with line-feed line endings, whatever the checkout gave it.

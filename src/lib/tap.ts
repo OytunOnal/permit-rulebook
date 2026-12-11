@@ -12,12 +12,10 @@ import { escapeHtml, escapeAttribute } from "./escape-html.js";
  * it back in negative margin. `route-link` for a link about the route on a
  * line of its own, the door and the link to the authority's route page: its
  * look, in the quote line's sheet, is a block at least `--tap-min` tall
- * (#401, ruling 17).
+ * (#401).
  *
  * Every `<a>` and `<button>` on a generated page carries exactly one of them,
- * which is what makes the invariant checkable without a browser: the v0.7
- * critique measured 34/22/20 px controls, the token was written for it, and the
- * first mock designed afterwards broke it on seven of sixteen controls.
+ * which is what makes the tap floor checkable without a browser.
  */
 export const TAP_CLASSES = ["tap", "tap-min", "route-link"] as const;
 

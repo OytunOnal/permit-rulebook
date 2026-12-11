@@ -13,7 +13,7 @@ import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
  * The lines a route is told in outside its own rules: its gist, the figure it
  * turns on, and whom its country's routes are for. The route page and the
  * country page both print them, so they live in neither, and no page imports
- * another (ruling 2 on #323).
+ * another (#323).
  */
 
 /**
@@ -30,10 +30,9 @@ export const whoRoutesAreForSentence = (country: Country): string => whoRoutesAr
  * a second card, and four routes' full summaries turned it into a wall.
  */
 export function gist(route: Route): string {
-  // A whole sentence or nothing: ten of the twenty-three cards ended in an
-  // ellipsis mid-clause, which is a sentence the reader has to open the page to
-  // finish (Spec review, 2026-09-08). The summary's first sentence is written
-  // to stand alone, so it stands.
+  // A whole sentence or nothing: a line cut mid-clause is a sentence the
+  // reader has to open the page to finish. The summary's first sentence is
+  // written to stand alone, so it stands.
   const first = (route.summary ?? "").split(/(?<=\.)\s/)[0] ?? "";
   return first || scopeLine(route, { reader: "not-answered" });
 }
@@ -44,8 +43,7 @@ export function gist(route: Route): string {
  * The country index prints it beside every route, and an unlabelled number on
  * an index is a number a reader has to open the page to understand: "€1,091"
  * is a salary to anyone who does not already know the Opportunity Card asks for
- * living costs (isolated critique of the nav mock, B2/F3, 2026-09-08). The
- * label is derived from the field, never typed per route.
+ * living costs. The label is derived from the field, never typed per route.
  */
 export interface RouteFigure {
   label: string;

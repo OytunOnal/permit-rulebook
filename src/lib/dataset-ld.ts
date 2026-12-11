@@ -14,8 +14,7 @@ import {
  * Why this and nothing else: the product publishes an open dataset, and a
  * dataset has its own index (Google's Dataset Search) that reads
  * `schema.org/Dataset` and nothing simpler. A search engine cannot infer a
- * licence, a coverage or a download from prose (2026-09-09: the site was in
- * the results, and nothing there said it was data).
+ * licence, a coverage or a download from prose.
  *
  * Every field below is a fact this repository already holds — the licence the
  * LICENSE file grants, the countries in the dataset, the version it carries,
@@ -33,10 +32,9 @@ const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
  * The countries the dataset covers, as places. `Place`, not `Country`.
  * `Country` is the exact schema.org type and a `Place` by inheritance, but
  * Google's Dataset parser reads `spatialCoverage` as Text or as
- * `{"@type": "Place"}` and drops anything else — Search Console flagged the
- * field as an invalid object type every day since 2026-09-11 (export of
- * 2026-09-16, site #11). A type the reader discards takes the only geographic
- * fact here with it; `Place` keeps the name a name (s18).
+ * `{"@type": "Place"}` and flags anything else as an invalid object type. A
+ * type the reader discards takes the only geographic fact here with it; `Place`
+ * keeps the name a name.
  */
 function coveredPlaces(countries: string[]): { "@type": "Place"; name: string }[] {
   return countries.map((name) => ({ "@type": "Place", name }));
@@ -72,7 +70,7 @@ export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): 
   // Both numbers, for the same reason the page above prints both: a route the
   // product scores and a route it quotes without scoring are two different
   // things to anyone consuming this, and one total would let the second pass
-  // as the first (s9).
+  // as the first.
   const { counts } = facts;
   const ld = {
     "@context": "https://schema.org",
@@ -94,7 +92,7 @@ export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): 
     distribution: datasetDownloads(),
   };
   // Two characters can end a script element early from inside a string; the
-  // dataset's own text is a stranger to this file (Standards review's escaping
-  // rule, applied to the one place JSON meets HTML).
+  // dataset's own text is a stranger to this file, and this is the one place
+  // JSON meets HTML.
   return JSON.stringify(ld, null, 2).replace(/</g, "\\u003c");
 }

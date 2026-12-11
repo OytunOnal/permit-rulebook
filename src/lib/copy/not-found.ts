@@ -20,10 +20,8 @@ export const NOT_FOUND_COUNTRIES_HEADING = "Every country we hold rules for"; //
 /**
  * The 404's second door, in one sentence that is the heading of its section.
  *
- * It was a visually hidden h2 ("Start from your own situation") over a bold
- * paragraph opening with the same words: a screen reader heard it twice, a
- * sighted reader saw it once, and neither saw the same page (P8, s27). One
- * element carries the words now, and it is the heading.
+ * One element carries the words, and it is the heading, so a screen reader
+ * and a sighted reader meet them once each, on the same page.
  */
 export const NOT_FOUND_START = "Or start from your own situation.";
 

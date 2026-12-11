@@ -6,15 +6,14 @@
  * verdict (`verdict/`).
  *
  * A claim about a comparison can only stand on a screen that has one. The
- * type says so: only the results and notice screens carry a masthead
- * (product-critique v0.7, blocker B4).
+ * type says so: only the results and notice screens carry a masthead.
  */
 export type Screen =
   /**
    * Any question screen: the interview has compared nothing yet. `started` is
    * only about length — after question 1 the promise has been read, so the
    * subtitle shortens and stops pushing the question below the fold on a
-   * phone (product-critique v0.7, F8).
+   * phone.
    */
   | { kind: "question"; started: boolean }
   /** The verdict, with the masthead the comparison composed. */
@@ -37,7 +36,7 @@ export interface Masthead {
 /** A verdict screen's masthead, as the verdict composed it. */
 export interface VerdictMasthead extends Masthead {
   /**
-   * The same words as `subline` with the one link the s19 written state
+   * The same words as `subline` with the one link the written state
    * carries, composed from escaped parts and present only on that screen: the
    * page draws it where it exists and writes `subline` as text everywhere
    * else. The text form stays the one that is announced and the one every test
@@ -47,7 +46,7 @@ export interface VerdictMasthead extends Masthead {
   /**
    * The Steps line's markup, composed from escaped parts, which the page
    * draws under the masthead's rule, before the reader's declarations and
-   * the notices, so it is on the first screen (ruling 24 on #420); absent
+   * the notices, so it is on the first screen (#420); absent
    * where the verdict draws none.
    */
   stepsLineHtml?: string;

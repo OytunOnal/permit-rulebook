@@ -117,7 +117,7 @@ export interface Strip {
 }
 
 /** What one country's summary row counts, and the country's mark, where the
- * s19 sentence stands in for its not-yet count. */
+ * written-state sentence stands in for its not-yet count. */
 export interface Tally extends Strip {
   steps: number;
   /** The routes the country's job offer line would check (ruling 7 of #187). */
@@ -125,7 +125,7 @@ export interface Tally extends Strip {
   /** The routes the country's arranged line would open, each counted once
    * (ruling 7 of #187). */
   openedByArrangedAnswers: number;
-  /** The s19 mark for the declared situation, where the country's scored
+  /** The written-state mark for the declared situation, where the country's scored
    * routes do not take it, which its line words; null where they do, or no
    * situation is declared (ruling 3 on #322). */
   mark: WrittenStateMark | null;
@@ -144,7 +144,7 @@ export type Explore = "one-country" | "several-countries";
 
 /** Where a written state stands: the answer it is keyed by, the destination
  * answer of the country the reader named at question 3 on the four-country
- * path only (s26) — the mark, and the situation. */
+ * path only — the mark, and the situation. */
 export interface WrittenStateKey {
   key: string;
   named: string | undefined;
@@ -155,7 +155,7 @@ export interface WrittenStateKey {
 /**
  * The headline's kind, with the numbers it counts and what its second
  * sentence names: the route nearest within reach, by id, or the nearest step,
- * by key. The written state is s19's, with its key, once for the screen
+ * by key. The written state comes with its key, once for the screen
  * (ruling 3 on #322); the others are a comparison's own.
  */
 export type HeadlineLayout =

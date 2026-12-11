@@ -38,7 +38,7 @@ const headlineReadsOf = ({ dataset, answers }: AnsweredDataset): HeadlineReads =
   periodOf: (field) => periodOf(dataset, field),
 });
 
-/** The s19 mark on one country of the four-country result, for the declared
+/** The written-state mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
 const countryMarkOf = (dataset: Dataset, country: Country, situation: string | undefined): WrittenStateMark | null =>
   situation === undefined ? null : writtenStateMarkFor(dataset, country.code.toLowerCase(), situation);
@@ -63,7 +63,7 @@ const routeGroup = (kind: RouteGroupKind, rows: RouteResult[]): VerdictGroup | n
   rows.length ? { kind, routes: routeIdsOf(rows) } : null;
 
 /** The job-search sentence stands under the steps for the reader it is true
- * of (s23, F1a): an explorer with an open job-search permit above. */
+ * of: an explorer with an open job-search permit above. */
 const drawsSeekHint = (answeredDataset: AnsweredDataset, results: RouteResult[]): boolean =>
   isExploring(answeredDataset.dataset, answeredDataset.answers) && results.some((r) => r.route.kind === "seek" && r.status !== "hold");
 
@@ -87,7 +87,7 @@ const stepsAndLinesAbove = (section: Section): number =>
  * steps, the arranged line, not yet, not open to your passport, each only
  * where the section has something in it. The groups are listed in the order
  * they are drawn, and each card as it is listed, so a screen explains an
- * abbreviation on its first use (human, 2026-09-08).
+ * abbreviation on its first use.
  */
 function groupsOf(answeredDataset: AnsweredDataset, section: Section): VerdictGroup[] {
   const { grouped } = section;
@@ -145,7 +145,7 @@ interface ComparedWithRouteStandings extends Compared {
 
 /** Counted the way the rows read, from the live unknowns of each route
  * standing the map holds for one of the rows: an unknown on a hard-failed
- * route is moot, and no learn box offers to resolve it (critique #4). */
+ * route is moot, and no learn box offers to resolve it. */
 function openUnknownsIn(routeStandings: RouteStandings, rows: RouteResult[]): number {
   const inRows = new Set(routeIdsOf(rows));
   return Object.entries(routeStandings)
@@ -227,8 +227,8 @@ const holdsSomethingToActOn = (section: Section, tally: Tally): boolean =>
  * collapsed, its tally visible. The country named at question 3 leads, open,
  * whatever it holds (ruling 1 on #362). The tally names every action inside:
  * its steps, and the routes its job offer line would check and its arranged
- * line would open (ruling 7). A country's own closed routes are counted in its tally: a count no
- * summary names is a route the reader never learns exists (s8).
+ * line would open. A country's own closed routes are counted in its tally: a count no
+ * summary names is a route the reader never learns exists.
  */
 function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings, at: SectionPlace): CountrySection {
   const { country, lead } = at;

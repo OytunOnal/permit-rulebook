@@ -7,7 +7,7 @@ import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, territoryLine } from "..
 /**
  * The selection semantics of the country control, as a pure state machine.
  * Its rule is one sentence: **Enter commits the highlighted option and
- * nothing else** (B1). It lives away from the DOM because that sentence is a
+ * nothing else**. It lives away from the DOM because that sentence is a
  * promise with a property test behind it.
  */
 export interface ListboxState {

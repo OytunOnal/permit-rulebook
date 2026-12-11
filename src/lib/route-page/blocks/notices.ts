@@ -13,7 +13,7 @@ import { tapInline } from "../../tap.js";
  * carry an authority disagreeing with another one without the page picking a
  * winner. The link at the foot is the page the notice sends the reader to,
  * never whichever source it leads with: a reader with an Algerian passport
- * needs their own fiche, not the Conseil d'État (s8).
+ * needs their own fiche, not the Conseil d'État.
  */
 export function noticeSection(notice: Notice, glossary: Glossary): string {
   const nextUrl = notice.learn ? notice.learn.url : notice.source.source_url;

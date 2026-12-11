@@ -14,10 +14,8 @@ export function escapeHtml(s: string): string {
  *
  * `escapeHtml` leaves quotation marks alone, which is right in text and wrong in an
  * attribute: a route name or a source URL carrying a `"` closes the attribute
- * and everything after it becomes markup. It was used in fifteen attribute
- * positions on the route page (Standards review, 2026-09-07). Nothing in the
- * dataset carries one today, which is exactly why this had to be fixed before
- * something does.
+ * and everything after it becomes markup. Nothing in the dataset carries one
+ * today, which is why every attribute goes through here before something does.
  */
 export function escapeAttribute(s: string): string {
   return escapeHtml(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
