@@ -13,7 +13,7 @@ import {
   learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, sentencesOf, unknowingWalks,
   walks, type CardLinkOnScreen, type ReaderPage,
 } from "./reader-pages.js";
-import { printedLinkScript, type PrintedLink } from "./printed-address.js";
+import { printedLinkScript, type PrintedLink } from "./printed-link.js";
 import { distanceBetween, inksOnGroundAt, inksOnGroundIn, type InkOnGround } from "./screenshot-ink.js";
 import { widenedFailuresOf, widenedScreens } from "./widened-screen.js";
 
