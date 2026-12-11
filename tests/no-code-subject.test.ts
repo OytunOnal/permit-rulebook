@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import dataset from "permit-rulebook-data/data/dataset.json";
@@ -10,39 +9,32 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnPages } from "./reader-pages.js";
 import { readerSees } from "./text-of.js";
 import { readText } from "./read-text.js";
+import { runGit } from "../scripts/run-git.mjs";
 
 /**
- * s17 — the comparison has no subject called "Code".
- *
- * The home masthead said "Code compares your answers against published rules
- * — …" and the results screen "Code compared your 3 answers against 4
- * published rule sets. …". A sentence whose subject is "Code" read oddly to
- * the human (raised 2026-09-15 and withdrawn the same hour; raised again on
- * the s16 walk, 2026-09-16: "bu code hala duruyor"). Of three forms — "We
- * compared…", the passive, "The rules compared…" — they chose the passive: the
- * subject leaves the sentence, the claim (a comparison by code, not a
- * judgement by a person) stays.
+ * The comparison has no subject called "Code": the site says its answers "are
+ * compared" against published rules, in the passive, so the claim (a
+ * comparison by code, not a judgement by a person) stays without "Code" as
+ * the sentence's subject.
  *
  * The sentences themselves are asserted beside `questionMastheadOf` and
- * `verdictOf` in `screen.test.ts`. What is asserted here is that the old subject is gone from
- * everything a reader meets — the built site — and from everything that
- * writes it, so it cannot come back through a page this slice did not read.
+ * `verdictOf` in `screen.test.ts`. What is asserted here is that "Code" as
+ * that subject is absent from everything a reader meets (the built site) and
+ * from everything that writes it, so no page can carry it.
  */
 
 const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
 
-/** The subject this slice removes, in either tense. */
+/** "Code" as the comparison's subject, in either tense. */
 const CODE_AS_SUBJECT = /\bCode compar/;
 
-describe("the comparison has no subject called \"Code\" (s17)", () => {
+describe("the comparison has no subject called \"Code\"", () => {
   it("nothing under src/ writes \"Code compar\" — the sweep the scenario names, as a case", () => {
-    // `grep -n "Code compar"` over `src/` finds nothing. Run over what git
-    // tracks and what is new, the way the name sweep of s6 does, so a file
-    // added by this slice is inspected too.
+    // Run over what git tracks and what is new, so an untracked file under
+    // src/ is inspected too.
     const root = here("..");
-    const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "src"], {
-      cwd: root, encoding: "utf8",
-    }).split("\n").map((l) => l.trim()).filter(Boolean);
+    const files = runGit(root, "ls-files", "--cached", "--others", "--exclude-standard", "src")
+      .split("\n").map((l) => l.trim()).filter(Boolean);
     expect(files.length, "src/ has no files").toBeGreaterThan(5);
     const carrying = files.filter((f) => CODE_AS_SUBJECT.test(readText(join(root, f))));
     expect(carrying).toEqual([]);
@@ -56,7 +48,7 @@ describe("the comparison has no subject called \"Code\" (s17)", () => {
   });
 });
 
-describe("every page, as a reader meets it (s17)", () => {
+describe("every page, as a reader meets it", () => {
   const pages = drawnPages(PINNED_WATCH_STATE);
 
   it("no page carries \"Code compar\"", () => {
@@ -66,11 +58,11 @@ describe("every page, as a reader meets it (s17)", () => {
   });
 });
 
-describe("the home page, as a reader meets it (s17)", () => {
+describe("the home page, as a reader meets it", () => {
   it("the cold / carries the new promise in its first paint — the masthead is server-rendered", () => {
     // Both standing forms are painted by the page's builder and the pre-paint
-    // script picks one (s10), so the HTML itself has to say the new sentences:
-    // a module that swapped them in afterwards would be the s10 defect again.
+    // script picks one, so the HTML itself has to say the sentences: a module
+    // that swapped them in afterwards would leave the first paint without them.
     const home = interviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
     const words = readerSees(home.body);
     expect(words).toContain(INTRO_SUBLINE);
