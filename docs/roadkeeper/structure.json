@@ -5320,6 +5320,11 @@
   },
   {
    "from": "tests/csp.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/csp.test.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -5735,6 +5740,11 @@
   },
   {
    "from": "tests/feedback-door.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -5805,6 +5815,11 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -5849,6 +5864,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-page.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/feedback-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -5886,6 +5906,11 @@
   {
    "from": "tests/feedback-walk.test.ts",
    "to": "tests/feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -5929,6 +5954,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/first-paint-arrivals.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/first-paint-head-script.test.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
@@ -5936,6 +5966,11 @@
   {
    "from": "tests/first-paint-head-script.test.ts",
    "to": "src/lib/record.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-head-script.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -5961,6 +5996,11 @@
   {
    "from": "tests/first-paint-html.test.ts",
    "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-html.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -6065,6 +6105,11 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -6126,6 +6171,11 @@
   {
    "from": "tests/five-slips.test.ts",
    "to": "tests/masthead-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -6251,6 +6301,11 @@
   {
    "from": "tests/four-country-walks.ts",
    "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/four-country-walks.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -6464,6 +6519,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/header.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -6590,6 +6650,11 @@
   },
   {
    "from": "tests/identity-on-both-screens.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-on-both-screens.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -6699,6 +6764,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/interview-on-site.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/interview-page-card.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -6741,6 +6811,11 @@
   {
    "from": "tests/interview-page-card.test.ts",
    "to": "tests/interview-on-site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-card.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -6954,6 +7029,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/listbox.test.ts",
+   "to": "tests/shipped-dataset.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/lock-run-refusals.test.ts",
    "to": "scripts/data-lock-run/data-lock-run.mjs",
    "kind": "dependency"
@@ -7141,6 +7221,11 @@
   {
    "from": "tests/named-country-headline.test.ts",
    "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-headline.test.ts",
+   "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
   {
@@ -14525,5 +14610,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "f7e540c8f8fa1bf11ac249fd4e094b218ea84660fd96a3b07d56a1714234f36f"
+ "digest": "e71298b61c3fc60ed5edf1c6e0a055b4497d53d91930683d7a2c803e31504eac"
 }

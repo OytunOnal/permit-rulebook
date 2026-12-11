@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -9,6 +8,7 @@ import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The first paint: the page shipped `<main id="main"></main>` empty and a
@@ -16,8 +16,6 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  * moved down to make room. Now the screen is in the HTML the page's builder
  * draws (s10).
  */
-// The dataset the renderer draws question one from, read as the build reads it.
-const DATASET = rawDataset as unknown as Dataset;
 
 /** Checks the box the build ships is byte for byte the renderer's question one with its stand-ins. */
 function expectTheRenderersMarkup(dataset: Dataset, inMain: string): void {
@@ -66,11 +64,11 @@ function expectAStandInSentencePerReader(inMain: string): void {
  * output — not a second copy of the markup kept in step by hand.
  */
 describe("the first question ships in the HTML (s10)", () => {
-  const { body } = interviewPage(DATASET, PINNED_WATCH_STATE);
+  const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 
   it("is the very markup the renderer draws, drawn by the renderer", () => {
-    expectTheRenderersMarkup(DATASET, inMain);
+    expectTheRenderersMarkup(SHIPPED_DATASET, inMain);
   });
 
   it("tells a reader with no script, in a sentence, why they cannot answer it", () => {
@@ -108,7 +106,7 @@ describe.skipIf(noBuild !== null)("the built page is the builder's", () => {
     expect(shipped, "precondition: the built page carries its policy").toMatch(POLICY_TAG);
     const built = shipped.replace(POLICY_TAG, "");
     // On the watch's live state, the one the build draws on.
-    const { head, body, closing } = interviewPage(DATASET, LIVE_WATCH_STATE);
+    const { head, body, closing } = interviewPage(SHIPPED_DATASET, LIVE_WATCH_STATE);
     expect(head, "precondition: the suite draws no policy").not.toMatch(POLICY_TAG);
     for (const [part, html] of Object.entries({ head, body, closing })) {
       expect(html.length, `the builder drew no ${part}`).toBeGreaterThan(0);

@@ -1,24 +1,23 @@
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { remainingQuestions, type Profile } from "permit-rulebook-data";
 import { DESK, walkSite, type BrowserPage, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * What `InterviewPage`'s suites share: the built site walked with an
  * interview on its page, and the first question a cold interview asks.
  */
-export const ds = rawDataset as unknown as Dataset;
 
 /** The question a cold interview asks first. */
-export const firstQuestion = remainingQuestions(ds, {})[0]!;
+export const firstQuestion = remainingQuestions(SHIPPED_DATASET, {})[0]!;
 /** The first answer that question offers, as a record holds it: a real answer the dataset gives. */
 export const FIRST_ANSWER: Profile = { [firstQuestion.field]: firstQuestion.options[0]!.value };
 /** Answers that bring the passport question next: the search. */
 export const BEFORE_PASSPORT: Profile = { destination: "de", situation: "offer", qualification: "degree", occupation_it: "no" };
 
 /** Finds the label of `field`'s question, as the dataset words it. */
-export const findLabel = (field: string): string => ds.fields.find((f) => f.id === field)!.label;
+export const findLabel = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
 
 /** Catches what `run` threw: its message, or null where it threw nothing. */
 export const catchMessage = (run: Promise<unknown>): Promise<string | null> => run.then(() => null, (e: Error) => e.message);

@@ -8,8 +8,9 @@ import { url } from "../src/lib/site.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
-import { BEFORE_PASSPORT, FIRST_ANSWER, ds, findLabel, firstQuestion, withInterview } from "./interview-on-site.js";
+import { BEFORE_PASSPORT, FIRST_ANSWER, findLabel, firstQuestion, withInterview } from "./interview-on-site.js";
 import { plainTextOf } from "./text-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * `InterviewPage.readScreen()` on the built site (#485): the question card's
@@ -55,7 +56,7 @@ const readSeededCard = (answers: Profile) => withInterview(async (interview) => 
 describe.skipIf(skipped !== null)("readScreen() reads the question card as a reader sees it", () => {
   it("a cold card: its meta line, each answer's value and words, nothing chosen, no arrival line, no search", async () => {
     const card = await readColdCard();
-    expect(card.meta).toBe(questionCounter(1, remainingQuestions(ds, {}).length));
+    expect(card.meta).toBe(questionCounter(1, remainingQuestions(SHIPPED_DATASET, {}).length));
     expect(card.answers.map(({ value, label }) => ({ value, label })))
       .toEqual(firstQuestion.options.map(({ value, label }) => ({ value, label })));
     expect([card.chosen, card.arrival, card.search]).toEqual(["", "", null]);
@@ -70,17 +71,17 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("an arrival from a route page: the arrival line above the question, as the page words it", async () => {
     const search = "?route=de-blue-card-general";
     const card = await readArrivedCard(search);
-    expect(card.arrival).toBe(plainTextOf(arrivalLineHtml(ds, arrivalOf(ds, search, NO_RECORD).line!, pageGlossary())));
+    expect(card.arrival).toBe(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, arrivalOf(SHIPPED_DATASET, search, NO_RECORD).line!, pageGlossary())));
   }, 120000);
 });
 
 describe.skipIf(skipped !== null)("readScreen() reads the question card as a reader sees it", () => {
   it("each answer's means line, where the dataset gives one, and none where it gives none", async () => {
     const card = await readSeededCard({ destination: "nl" });
-    const situation = ds.fields.find((f) => f.id === "situation")!;
+    const situation = SHIPPED_DATASET.fields.find((f) => f.id === "situation")!;
     expect(card.question, "precondition: the situation question is on the screen").toBe(situation.label);
     expect(card.answers.map((a) => [a.value, a.means !== null]))
-      .toEqual(situation.options!.map((o) => [o.value, optionMeans(o, ds, { destination: "nl" }) !== ""]));
+      .toEqual(situation.options!.map((o) => [o.value, optionMeans(o, SHIPPED_DATASET, { destination: "nl" }) !== ""]));
   }, 120000);
 
   it("a marked answer: its mark, linked, and the answer described by it; the others neither", async () => {
@@ -105,7 +106,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("the search: what is typed in it, its line and the live region, and the rows it lists as the answers", async () => {
     const card = await readSeededCard(BEFORE_PASSPORT);
     expect(card.question, "precondition: the passport question is on the screen").toBe(findLabel("citizenship"));
-    expect(card.search).toEqual({ query: "", line: countriesToSearchLine(fieldOptions(ds, "citizenship").length) });
+    expect(card.search).toEqual({ query: "", line: countriesToSearchLine(fieldOptions(SHIPPED_DATASET, "citizenship").length) });
     expect(card.announced, "an untouched search announces nothing").toBe("");
     expect(card.answers, "an untouched search lists no rows").toEqual([]);
   }, 120000);

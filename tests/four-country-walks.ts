@@ -4,14 +4,12 @@
  * shipped dataset, the four-country answers, the France researcher's words,
  * and the critique's two walks through question 3.
  */
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  DESTINATION_FIELD, SITUATION_FIELD, joinOr, possessiveAtStartOf, type Dataset, type Profile,
+  DESTINATION_FIELD, SITUATION_FIELD, joinOr, possessiveAtStartOf, type Profile,
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import { answerWordsOf, countryNamed } from "./verdict-cards.js";
-
-export const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The four-country answers for a situation and the country the reader named at question 3. */
 export const fourCountry = (situation: string, country: string): Profile =>
@@ -19,7 +17,7 @@ export const fourCountry = (situation: string, country: string): Profile =>
 
 /** A route's name in the shipped dataset, by its id; an id the dataset lacks fails the case. */
 function routeNamed(id: string): string {
-  const route = ds.countries.flatMap((c) => c.routes).find((r) => r.id === id);
+  const route = SHIPPED_DATASET.countries.flatMap((c) => c.routes).find((r) => r.id === id);
   if (!route) throw new Error(`no route ${id} in the dataset`);
   return route.name;
 }
