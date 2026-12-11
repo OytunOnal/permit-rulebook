@@ -6,7 +6,7 @@ import type { CountrySection, Verdict, VerdictGroup } from "../src/lib/verdict/v
 import {
   PAINTED_AS_COMPOSED, countryNamed, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
 } from "./verdict-cards.js";
-import { expectNothingLeft } from "./wire.js";
+import { expectNothingLeft } from "./expect-nothing-left.js";
 import { walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";

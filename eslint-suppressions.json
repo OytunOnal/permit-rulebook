@@ -161,7 +161,7 @@
       "count": 1
     }
   },
-  "tests/wire.ts": {
+  "tests/expect-nothing-left.ts": {
     "max-lines-per-function": {
       "count": 1
     }
