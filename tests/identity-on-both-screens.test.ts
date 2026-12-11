@@ -9,7 +9,7 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
 import { STAMP_IDS } from "../src/lib/identity.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { watchState } from "../src/lib/site.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * And the drawing lands in the same place on both screens. A shared stylesheet
@@ -301,7 +301,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
       { viewport: { width: 1100, height: 1000 }, mobile: false },
     ) as Record<string, Measure>;
 
-    const newest = reckonDatasetFacts(dataset as unknown as Dataset, watchState).readRange.newest;
+    const newest = reckonDatasetFacts(dataset as unknown as Dataset, PINNED_WATCH_STATE).readRange.newest;
     // The questions stand on the end of the read range, the dataset's one newest read day (ruling 1 on #323).
     expect(seen.first.text).toBe(`${RULES_READ} ${newest}`);
     expect(seen.first.datetime).toBe(newest);

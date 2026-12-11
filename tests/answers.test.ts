@@ -3,7 +3,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset, Profile } from "permit-rulebook-data";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

@@ -1,7 +1,8 @@
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { builtPages as builtReaderPages } from "./reader-pages.js";
+import { dist } from "./browser-walk.js";
+import { builtPages } from "./reader-pages.js";
 import { readText } from "./read-text.js";
 
 /**
@@ -17,8 +18,8 @@ export const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.
 export const read = (p: string) => readText(root(p));
 
 /** Every built page under `dist/`, by its path from the root. Throws where there is no build. */
-export function builtPages(): string[] {
-  return builtReaderPages().map((page) => `dist${page.where}`);
+export function builtPagePaths(): string[] {
+  return builtPages().map((page) => `dist${page.where}`);
 }
 
 /** The text of every `<style>` element in a page's HTML, in order. */
@@ -38,15 +39,15 @@ export function builtSheetsOf(page: string): string {
  * LF. Throws unless its real path, every link followed, stays inside `dist/`'s
  * and names a plain file: the path is built from page text. */
 function linkedSheet(href: string): string {
-  const dist = realpathSync(root("dist"));
-  const named = resolve(dist, `./${decodeURIComponent(href.replace(/^.*\/_astro\//, "_astro/"))}`);
+  const realDist = realpathSync(dist);
+  const named = resolve(realDist, `./${decodeURIComponent(href.replace(/^.*\/_astro\//, "_astro/"))}`);
   let real: string;
   try {
     real = realpathSync(named);
   } catch {
     throw new Error(`a built page links a sheet at ${href}, which names no file under dist/`);
   }
-  const fromDist = relative(dist, real);
+  const fromDist = relative(realDist, real);
   const leavesDist = fromDist === "" || fromDist === ".." || fromDist.startsWith(`..${sep}`) || isAbsolute(fromDist);
   if (leavesDist) throw new Error(`a built page links a sheet at ${href}, which leaves dist/`);
   if (!statSync(real).isFile()) throw new Error(`a built page links a sheet at ${href}, which is no plain file`);

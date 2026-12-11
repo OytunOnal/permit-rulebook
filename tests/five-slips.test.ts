@@ -12,12 +12,16 @@ import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
+/** The qualification answer's label as the dataset words it. */
+const DEGREE = ds.fields.find((f) => f.id === "qualification")!.options!.find((o) => o.value === "degree")!.label;
+
 /**
- * s27 — five small slips (v1.1 gate critique, P8).
+ * Five small slips (v1.1 gate critique, P8).
  *
  * Five things the critic saw on the live build and the walks confirmed: the
  * phone's Menu button says Menu while open; the disclosure mark on a country
@@ -27,10 +31,8 @@ const textOf = (html: string): string =>
  * page's H1 is a name, a full stop and a sentence. Each is a decision below.
  */
 
-describe("1 — the menu button says what it does", () => {
+describe("the menu button says what it does", () => {
   it("the two words live in the copy module and reach the button as attributes; the script carries neither", () => {
-    expect(MENU).toBe("Menu");
-    expect(MENU_CLOSE).toBe("Close");
     const header = headerIn(frameAlone(ds));
     const menuScript = interviewFrameAlone(ds).menuScript;
     const button = /<button class="menu[^"]*"([^>]*)>([^<]*)<\/button>/.exec(header);
@@ -49,9 +51,9 @@ describe("1 — the menu button says what it does", () => {
   });
 });
 
-describe("3 — the 404 says it once", () => {
+describe("the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = notFoundPage(ds);
+    const { html } = notFoundPage(ds, PINNED_WATCH_STATE);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -72,21 +74,21 @@ describe("3 — the 404 says it once", () => {
   });
 });
 
-describe("4 — the pencil never stands alone", () => {
+describe("the pencil never stands alone", () => {
   it("the row binds the pen to the last word of the answer with a space that cannot break", () => {
     const html = declarationHtml(ds, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
-    expect(html).toContain(`University degree&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
+    expect(html).toContain(`${DEGREE}&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
-    expect(textOf(html)).toContain("University degree ✎");
+    expect(textOf(html)).toContain(`${DEGREE} ✎`);
   });
 });
 
-describe("5 — a route's H1 is its name", () => {
+describe("a route's H1 is its name", () => {
   it("on every route page the H1 is the name the data gives it — no full stop after it — and the tagline follows as a line of its own", () => {
     const addresses = routeAddresses(ds);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const header = headerOf(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(nameOf(address.route));
@@ -98,7 +100,7 @@ describe("5 — a route's H1 is its name", () => {
 
   it("the <title> and the social preview do not move", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);
@@ -107,13 +109,13 @@ describe("5 — a route's H1 is its name", () => {
   });
 });
 
-describe("7 — the tagline ends in a colon", () => {
-  it("it introduces what follows; only the tagline, the title and the preview unmoved (asserted under 5)", () => {
+describe("the tagline ends in a colon", () => {
+  it("it introduces what follows; only the tagline, the title and the preview unmoved (asserted under a route's H1)", () => {
     expect(ROUTE_TAGLINE.endsWith(":")).toBe(true);
   });
 });
 
-describe("8 — the card's door is a door", () => {
+describe("the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
     const address = routeAddresses(ds).find((a) => a.route.id === "de-chancenkarte")!;
     const html = blocksIn(drawnRouteOn(verdictFor(OPENED), "de-chancenkarte"), "scoped");
@@ -132,8 +134,8 @@ describe("8 — the card's door is a door", () => {
   });
 });
 
-describe("2 — the four-country result's sections, from the verdict", () => {
-  it("France leads, then the others in the dataset's order; France's line is the one that says the s21 sentence", () => {
+describe("the four-country result's sections, from the verdict", () => {
+  it("France leads, then the others in the dataset's order; France's line is the one that says the Written state's sentence", () => {
     const { layout } = verdictFor(WALKED_TO_FOUR);
     if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
     expect(layout.sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);

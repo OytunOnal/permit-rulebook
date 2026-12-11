@@ -5,8 +5,7 @@ import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
-import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { watchState } from "../src/lib/site.js";
+import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
   CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, POLICY_TAG, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
@@ -104,7 +103,7 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
     // Drawn on the watch's live state, the one the build draws on. The home
     // page's placement is first-paint-html's case; the policy's words are csp's.
     const built = new Map(builtPages().map((p) => [p.where, p.html]));
-    const drawn = drawnPages(watchState).filter((p) => p.where !== "/");
+    const drawn = drawnPages(LIVE_WATCH_STATE).filter((p) => p.where !== "/");
     expect(drawn.length, "the builders drew too few pages").toBeGreaterThan(25);
     for (const { where, html } of drawn) {
       const file = where === "/404" ? "/404.html" : `${where}/index.html`;

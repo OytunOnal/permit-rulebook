@@ -9,7 +9,7 @@ import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../sr
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countryNamed, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
-import { countryQuestion } from "./s21-country-question.js";
+import { countryQuestion } from "./country-question.js";
 import { marksOn } from "./situation-marks.js";
 
 const ds = dataset as unknown as Dataset;

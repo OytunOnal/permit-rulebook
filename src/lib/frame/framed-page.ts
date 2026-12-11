@@ -2,12 +2,13 @@
 import type { Dataset } from "permit-rulebook-data";
 import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
-import { RULES_READ } from "../copy/frame.js";
+import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, promise, RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
-import { headMeta, trafficCounterTagHtml } from "../site.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
 import { countryLinks } from "../slug.js";
 import { contentSecurityPolicy } from "./head/csp.js";
+import { headMeta } from "./head/head-meta.js";
+import { trafficCounterTagHtml } from "./body/traffic-counter-tag-html.js";
 import { footerFacts } from "./body/footer-facts.js";
 import { FRAME_SHEET, withLineFeedEndings } from "./head/frame-sheet.js";
 import { iconLinks } from "./head/icon-links.js";
@@ -102,16 +103,29 @@ export interface InterviewFrame {
    * the interview repaints it through as the reader moves.
    */
   stamp: string;
+  /** The head's link-preview lines: the home page's title and description, and the promise on `facts`' counts. */
+  meta: string;
+  /** What closes the body, after the page's own script: the traffic counter's tag. */
+  closing: string;
 }
 
 /**
- * The interview page's frame: its policy, icon links, header, footer, menu
- * script and stamp, from `facts`, the page's own reckoning.
+ * The interview page's frame: its policy, icon links, link preview, header,
+ * footer, menu script, stamp and closing tag, from `facts`, the page's own
+ * reckoning.
  */
 export function interviewFrameOf(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
   return {
     policy: contentSecurityPolicy(),
     icons: iconLinks(),
+    meta: headMeta({
+      title: HOME_PREVIEW_TITLE,
+      description: HOME_DESCRIPTION,
+      path: "/",
+      kind: "website",
+      preview: promise(facts.counts),
+    }),
+    closing: trafficCounterTagHtml(),
     // The interview stands at the root, where "Check yours" leads.
     ...headerAndFooterOf(dataset, { here: "/" }, facts),
     menuScript: MENU_SCRIPT,

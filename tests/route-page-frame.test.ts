@@ -10,6 +10,7 @@ import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { readText } from "./read-text.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * A route page in its frame: the head a pasted link renders, the header, the
@@ -18,7 +19,7 @@ import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
 const controlsOf = (html: string): string[][] =>
