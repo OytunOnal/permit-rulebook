@@ -142,14 +142,6 @@
       "count": 1
     }
   },
-  "tests/rail.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
   "tests/rebuild-trigger.test.ts": {
     "roadkeeper/constant-reason": {
       "count": 1
