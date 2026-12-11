@@ -18,6 +18,7 @@ import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 
 /**
  * A route page holds the dataset's figures and sentences, each as the dataset
@@ -32,9 +33,6 @@ type GteCriterion = Extract<Criterion, { op: "gte" }>;
 
 /** The notices the dataset says are about `route`. */
 const noticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
-
-// The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const ONE_PAGE_PER_ROUTE = "s6 — one page per route, generated from the dataset";
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("renders a page for every route, at an address a person can read", () => {

@@ -5158,6 +5158,11 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
    "kind": "dependency"
   },
@@ -7398,6 +7403,11 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
+   "to": "tests/one-page-per-route.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-dates.test.ts",
    "to": "tests/text-of.ts",
    "kind": "dependency"
   },
@@ -7434,6 +7444,11 @@
   {
    "from": "tests/route-page-frame.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-frame.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -7479,6 +7494,11 @@
   {
    "from": "tests/route-page-provenance.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-provenance.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -7534,6 +7554,11 @@
   {
    "from": "tests/route-page-reader-text.test.ts",
    "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-reader-text.test.ts",
+   "to": "tests/one-page-per-route.ts",
    "kind": "dependency"
   },
   {
@@ -13903,5 +13928,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "750f3ecd92ec22135394e39ada2a1880dc22a1b80ecc06f38579a81af8323ac8"
+ "digest": "b5380626f9e161c189e3268516b53e0bebe4ac7e75e755af8e51c079c7fdd79d"
 }

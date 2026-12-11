@@ -15,9 +15,10 @@ import { datasetDay } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH, watchState } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { textOf } from "./text-of.js";
-import { footerIn } from "./frame-alone.js";
+import { footerIn, stampedDayOf } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { quoteLinesIn } from "./verdict-cards.js";
+import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
@@ -34,7 +35,7 @@ const quoteDatesOf = (html: string): string[] =>
 /** The panel a route page opens on: the figure it asks for, and the day it was read. */
 const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
 
-describe("s6 — one page per route, generated from the dataset", () => {
+describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
@@ -53,8 +54,8 @@ describe("s6 — one page per route, generated from the dataset", () => {
     expect(datasetDay("2026.09.07")).toBe("2026-09-07");
     expect(datasetDay("0.5.0")).toBe("0.5.0");
     // Every page states the dataset's version in the shared footer, in the
-    // version's own form; the schema version moved to the data page, where a
-    // reader who wants it is standing (human, 2026-09-08).
+    // version's own form; the schema version stands on the data page alone,
+    // where a reader who wants it is standing.
     for (const page of pages) {
       const text = textOf(page.html);
       expect(text, page.path).toContain(`dataset ${datasetDay(ds.dataset_version)}`);
@@ -75,9 +76,7 @@ const DATES_WHAT_IT_PRINTS = "a route page dates what it prints";
  * cannot.
  */
 
-// Newer than every read the dataset carries, so only the bent sources can
-// put it on a stamp: the dataset's newest read is 2026-10-21 since the
-// German Blue Card's IT path was read (#134), past the 2026-09-30 used before.
+// Newer than every read the dataset carries, so only the bent sources can put it on a stamp.
 const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(ds);
 const audience = noPermitNeededNoticeOf(bent);
@@ -103,18 +102,16 @@ describe(DATES_WHAT_IT_PRINTS, () => {
   });
 
   it("a site-wide page dates the whole dataset, the sentences only the results card prints included", () => {
-    const stampOf = (html: string): string | undefined =>
-      /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html)?.[1];
-    expect(stampOf(dataPage(bent).html), "/data/").toBe(NEVER_PRINTED);
-    expect(stampOf(feedbackPage(bent).html), "/feedback/").toBe(NEVER_PRINTED);
-    expect(stampOf(notFoundPage(bent).html), "404").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(dataPage(bent).html), "/data/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(feedbackPage(bent).html), "/feedback/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(notFoundPage(bent).html), "404").toBe(NEVER_PRINTED);
     expect(JSON.parse(datasetLd(bent, DATA_PATH)).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
     const lastmod = new Map(sitemapEntries(bent).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NEVER_PRINTED);
     // A route page and a country page still date only what they print.
     for (const address of [...routeAddresses(bent), ...countryAddresses(bent)])
       expect(lastmod.get(address.path), address.path).not.toBe(NEVER_PRINTED);
-    for (const page of countryPages(bent)) expect(stampOf(page.html), page.path).not.toBe(NEVER_PRINTED);
+    for (const page of countryPages(bent)) expect(stampedDayOf(page.html), page.path).not.toBe(NEVER_PRINTED);
   });
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
