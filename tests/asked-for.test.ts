@@ -4,7 +4,7 @@ import { pageGlossary } from "../src/lib/gloss.js";
 import { DESK, PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  answer, middleBandOf, skipReason, topBandOf, walkTo, warnNotWalked, withSite,
+  middleBandOf, skipReason, topBandOf, walkTo, warnNotWalked, withSite,
 } from "./browser-walk.js";
 import { shiftScoreSince } from "./layout-shifts.js";
 import { routeOf } from "./route-of.js";
@@ -123,7 +123,7 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
       await walkTo(site, GERMANY_JOB_OFFER, "citizenship");
       const passport = await screenOf(page);
       // The question after it, which only some of the open routes read.
-      await answer(page, "citizenship", GERMANY_JOB_OFFER.citizenship!);
+      await new InterviewPage(site).answer("citizenship", GERMANY_JOB_OFFER.citizenship!);
       return { passport, next: await screenOf(page) };
     }, DESK);
     expect(seen.passport.question, "the passport question is not on the screen").toBe(labelOf("citizenship"));
@@ -140,7 +140,7 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
       const { page } = site;
       await walkTo(site, FOUR_SPAIN, "nl_recent_grad");
       const graduate = await screenOf(page);
-      await answer(page, "nl_recent_grad", FOUR_SPAIN.nl_recent_grad!);
+      await new InterviewPage(site).answer("nl_recent_grad", FOUR_SPAIN.nl_recent_grad!);
       const designated = await screenOf(page);
       return { graduate, designated };
     }, DESK);

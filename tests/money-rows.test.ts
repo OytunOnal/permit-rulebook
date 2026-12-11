@@ -4,7 +4,7 @@ import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/brow
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 import {
-  answer, middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
+  middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
 } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -65,7 +65,7 @@ async function recordedFor(page: BrowserPage, field: string): Promise<string> {
  */
 async function walkToUnknown(site: PageOnSite, reader: Profile, target: string): Promise<string[]> {
   const asked = await walkTo(site, reader, target);
-  await answer(site.page, target, UNKNOWN);
+  await new InterviewPage(site).answer(target, UNKNOWN);
   return [...asked, target];
 }
 
