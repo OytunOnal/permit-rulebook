@@ -15,7 +15,7 @@ const isComparisonWithoutStrip = (screen) => {
 };
 
 /** The names of the controls a result was seeded to draw and drew none of, so they went unmeasured. */
-const missingRequiredControlsOf = (screen) =>
+const findMissingRequiredControls = (screen) =>
   screen.requiredControls.filter((name) => screen.requiredControlCounts[name] === 0);
 
 /**
@@ -24,13 +24,13 @@ const missingRequiredControlsOf = (screen) =>
  * dot, a drawn screen short of its result, a comparison with no Strip, and
  * each control it was seeded to draw and drew none of.
  */
-export function problemsOf(screen) {
+export function findProblems(screen) {
   return [
     ...screen.controlsUnderFloor.map(({ heightPx, words }) => ({ kind: "under-floor", heightPx, words })),
     ...(screen.isOverflowing ? [{ kind: "overflow", pxPastViewport: screen.scrollWidth - screen.innerWidth }] : []),
     ...screen.stripLinesStartingWithADot.map(({ separator, words }) => ({ kind: "strip-line-opens-on-dot", separator, words })),
     ...(isDrawnShortOfResult(screen) ? [{ kind: "short-of-result", questionAskedIfAny: screen.questionAskedIfAny }] : []),
     ...(isComparisonWithoutStrip(screen) ? [{ kind: "comparison-without-strip" }] : []),
-    ...missingRequiredControlsOf(screen).map((controlName) => ({ kind: "missing-control", controlName })),
+    ...findMissingRequiredControls(screen).map((controlName) => ({ kind: "missing-control", controlName })),
   ];
 }
