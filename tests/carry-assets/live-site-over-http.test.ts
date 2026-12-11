@@ -92,7 +92,7 @@ async function expectWholeHandFramedAnswerCarried(): Promise<void> {
     // With the step's own reason, because the only interesting way for a
     // hand-framed answer to fail is one the step will have printed.
     expect(listAstroFiles(dist), run.out).toEqual([CSS_NAME]);
-    expect(readFileSync(join(dist,"_astro", CSS_NAME)).equals(CSS), run.out).toBe(true);
+    expect(readFileSync(join(dist, "_astro", CSS_NAME)).equals(CSS), run.out).toBe(true);
   } finally { live.close(); }
 }
 

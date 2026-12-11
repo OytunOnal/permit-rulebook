@@ -19,7 +19,7 @@ import { InterviewPage } from "./interview-page/interview-page.mjs";
 import { BUILD_DIRECTORY, SITE_ROOT } from "./site-paths.mjs";
 
 /** Today's record in `docs/media/`, dated in its name. */
-const makeTodaysPath = () => join(SITE_ROOT,"docs", "media", `results-${new Date().toISOString().slice(0, 10)}.png`);
+const makeTodaysPath = () => join(SITE_ROOT, "docs", "media", `results-${new Date().toISOString().slice(0, 10)}.png`);
 
 /**
  * A German profile with an open route, a threshold that decided it, and a step

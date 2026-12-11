@@ -484,6 +484,7 @@
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
+  "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
   "scripts/print-report.mjs": "presentation",
@@ -11260,6 +11261,73 @@
     "exported": false
    }
   ],
+  "scripts/main-run-cases.mjs": [
+   {
+    "name": "OUT",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "SKIPPED_CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAMED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "readArguments",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "matchExactly",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "decodeAttribute",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "dropLeftOut",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "out",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "file",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "keep",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "vitest",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ran",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-shot.mjs": [
    {
     "name": "report",
@@ -14574,6 +14642,7 @@
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
+  "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
   "scripts/print-report.mjs",
@@ -14640,5 +14709,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2f0e310fcef3c352abbb7ab7cd7c258b343ac62b91659901f31b41ae19b27813"
+ "digest": "72fd7ccb73cf829ef79eb3ba220dc375236dff4a245486f783d92c15f56146f6"
 }
