@@ -5551,6 +5551,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-door.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/feedback-in-the-frame.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -5607,12 +5622,12 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/frame-alone.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
@@ -5657,7 +5672,7 @@
   },
   {
    "from": "tests/feedback-page.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -5697,7 +5712,7 @@
   },
   {
    "from": "tests/feedback-walk.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -6232,7 +6247,7 @@
   },
   {
    "from": "tests/header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -7801,6 +7816,51 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/route-page-frame.test.ts",
    "to": "src/lib/copy/feedback.ts",
    "kind": "dependency"
@@ -8011,21 +8071,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s26-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -8103,51 +8148,6 @@
   {
    "from": "tests/s30.test.ts",
    "to": "tests/question-landing.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/arrival.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "tests/no-permit-needed-notice.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -14052,5 +14052,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d5a6ae4566d641813889e3fe8ac1dbf910d8e3d1b21ade6b4a46ef0071492ede"
+ "digest": "a2d3f068725207e606082ebda140676446fea0e1aac89f785830a61ce0176708"
 }
