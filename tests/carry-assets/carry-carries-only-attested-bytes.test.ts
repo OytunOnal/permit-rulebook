@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
+import { ATTESTED_REASONS, DECLINED, LIST_REFUSALS, carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { readFixedClock, runFlowInProcess, runFlowOnSiteInMemory } from "./carry-runs.js";
 import {
-  CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, makeDigestListAnswer, makeDigestListBytes, expectRefusedOver, makeLiveDeployAnswers,
+  CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, makeDigestListAnswer, makeDigestListBytes, makeLiveDeployAnswers,
   makePageAnswer, hashSha256,
 } from "./deploy-fixtures.js";
 import { readLiveAnswerInMemory, openLiveSiteInMemory } from "./live-site-in-memory.js";
@@ -68,9 +68,8 @@ describe(ATTESTED, () => {
     // It asked for the list and stopped there: not one asset was fetched.
     expect(asked).toEqual(["/", `/${DIGESTS}`]);
     // On the list's own 404, and not on the clock: a list request that times
-    // out leaves `asked` and the printed name exactly as this does.
-    // See `expectRefusedOver`.
-    expectRefusedOver(run.out, "published no digest list", "learning that the live deploy published no list");
+    // out leaves `asked` exactly as this does, under another reason.
+    expect(run.result?.problems, run.out).toEqual([{ reason: LIST_REFUSALS.notPublished, status: 404 }]);
   });
 
   it("carries nothing when the digest list does not parse", async () => {
@@ -80,8 +79,10 @@ describe(ATTESTED, () => {
     const { run, asked, build } = await runFlowOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([]);
     expect(asked).toEqual(["/", `/${DIGESTS}`]);
-    // On the cut line, and not on the clock. See `expectRefusedOver`.
-    expectRefusedOver(run.out, "is not a sha256 and a name", "reading the list far enough to fail on a line");
+    // On the cut line, and not on the clock.
+    expect(run.result?.problems, run.out).toEqual([
+      expect.objectContaining({ reason: LIST_REFUSALS.unreadable, listRefusal: expect.objectContaining({ refused: "not-a-digest-line" }) }),
+    ]);
   });
 });
 
@@ -97,9 +98,8 @@ describe(ATTESTED, () => {
     const { run, asked, build } = await runFlowOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([]);
     expect(asked).toEqual(["/", `/${DIGESTS}`]);
-    // On the two generations disagreeing, and not on the clock. See
-    // `expectRefusedOver`.
-    expectRefusedOver(run.out, "different deploys", "comparing the list against the page's whole reference set");
+    // On the two generations disagreeing, and not on the clock.
+    expect(run.result?.problems, run.out).toEqual([{ reason: LIST_REFUSALS.otherDeploy, names: [CSS_NAME] }]);
   });
 
   it("leaves behind only the name the list lacks, and carries the ones it attests to", async () => {
@@ -114,9 +114,11 @@ describe(ATTESTED, () => {
     answers["/"] = makePageAnswer([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]);
     const { run, asked, build } = await runFlowOnSiteInMemory(answers);
     expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
-    // `pwn.css` cost no request: it is named in a line, not fetched.
+    // `pwn.css` cost no request: it is declined for resolving off this
+    // deploy's path, not fetched, and nothing refused the run.
     expect(asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`]);
-    expect(run.out).toContain("pwn.css");
+    expect(run.result?.declined, run.out).toEqual([expect.objectContaining({ reason: DECLINED.offPath, ref: "/_astro/../../pwn.css" })]);
+    expect(run.result?.problems, run.out).toEqual([]);
   });
 });
 
@@ -142,9 +144,10 @@ describe(ATTESTED, () => {
       expect(build.assetNames()).toEqual([]);
       // The list failed to parse, so not one asset was asked for.
       expect(live.asked).toEqual(["/", `/${DIGESTS}`]);
-      // On the line the list's own reader refused, and not on the clock. See
-      // `expectRefusedOver`.
-      expectRefusedOver(run.out, "is not a sha256 and a name", "reading the list and refusing the name it holds");
+      // On the line the list's own reader refused, and not on the clock.
+      expect(run.result?.problems, run.out).toEqual([
+        expect.objectContaining({ reason: LIST_REFUSALS.unreadable, listRefusal: expect.objectContaining({ refused: "not-a-digest-line", line: 2 }) }),
+      ]);
     } finally { live.close(); }
   });
 });
@@ -168,10 +171,8 @@ describe(ATTESTED, () => {
     // It went all the way to the asset and came back with nothing written.
     expect(asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
     expect(build.assetNames()).toEqual([]);
-    expect(run.out).toContain(CSS_NAME);
     // For being empty, which is the whole of this case — the digest agrees
     // here, so emptiness is the only verdict left that is about the body.
-    // See `expectRefusedOver`.
-    expectRefusedOver(run.out, "empty body", "finding the body empty");
+    expect(run.result?.problems, run.out).toEqual([{ reason: ATTESTED_REASONS.emptyBody, name: CSS_NAME }]);
   });
 });
