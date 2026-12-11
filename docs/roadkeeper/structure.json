@@ -6290,6 +6290,11 @@
   },
   {
    "from": "tests/footer.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
    "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
@@ -7485,6 +7490,11 @@
   },
   {
    "from": "tests/orientation.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/orientation.test.ts",
    "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
@@ -7981,6 +7991,11 @@
   {
    "from": "tests/reader-pages.test.ts",
    "to": "tests/card-link.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -8846,6 +8861,11 @@
   {
    "from": "tests/site-index.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -14640,5 +14660,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a581bc6cf698447ea9ddc32e42d50874ef0661d31852d4103d6f0301d0bff9e7"
+ "digest": "154c2de8f4d08d949b654536605f8d8638ff254cab1e787ca78f23aed87c51b7"
 }
