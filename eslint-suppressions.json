@@ -142,7 +142,7 @@
       "count": 1
     }
   },
-  "tests/s8.test.ts": {
+  "tests/closed-and-unsettled-routes.test.ts": {
     "max-lines-per-function": {
       "count": 3
     },
