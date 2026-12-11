@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type Point, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { BEAT_MS, openCold, skipReason, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";
+import { BEAT_MS, skipReason, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";
 import { shiftScoreSince } from "./layout-shifts.js";
 
 /**
@@ -99,7 +99,7 @@ const readSpanAndBeat = async (page: BrowserPage): Promise<SpanAndBeat> =>
 
 /** The first screen with nothing on the record, and its first option's centre. */
 async function coldStart(site: PageOnSite): Promise<Point> {
-  await openCold(site);
+  await new InterviewPage(site).open();
   return (await answerCentres(site.page))[0]!;
 }
 
