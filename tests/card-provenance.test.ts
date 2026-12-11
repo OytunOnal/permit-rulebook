@@ -10,6 +10,7 @@ import {
   withoutGlosses,
 } from "./verdict-cards.js";
 import { NO_THRESHOLD_ON_ROUTE, OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
+import { topBandOf } from "./browser-walk.js";
 import { routeOf } from "./route-of.js";
 import { seededRandom } from "./seeded-random.js";
 
@@ -168,7 +169,7 @@ describe("what is ours reaches the page as text, on every card layout", () => {
     const answers: Profile = {
       destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
       fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
-      experience_7y: "5plus", salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+      experience_7y: "5plus", salary_eur_year: topBandOf("salary_eur_year"),
     };
     const verdict = verdictFor(answers);
     const card = placed(verdict, "fr-talent-qualifie");

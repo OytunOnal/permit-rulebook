@@ -1,30 +1,5 @@
 {
-  "src/lib/copy/country-page.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 4
-    }
-  },
-  "src/lib/copy/feedback.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 6
-    }
-  },
-  "src/lib/copy/frame.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 4
-    }
-  },
-  "src/lib/countries.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/dataset-facts/dataset-wide/read-range.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
@@ -40,16 +15,6 @@
     }
   },
   "src/lib/dataset-facts/reckon-dataset-facts.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/interview-history/list/entry-state.ts": {
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
-  "src/lib/record.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
@@ -122,14 +87,6 @@
   "tests/carry-assets/live-site-over-http-bounds.test.ts": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "tests/s8.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "roadkeeper/constant-reason": {
-      "count": 2
     }
   }
 }

@@ -44,7 +44,9 @@ const isCount = (value: unknown): value is number => Number.isSafeInteger(value)
 export function readEntry(state: unknown): { step: number | undefined; held: number } {
   const s = (state !== null && typeof state === "object" ? state : {}) as Record<string, unknown>;
   const step = isCount(s.step) ? s.step : undefined;
-  return { step, held: step !== undefined && isCount(s.held) && s.held <= step ? s.held : 0 };
+  const held = s.held;
+  const heldWithinStep = step !== undefined && isCount(held) && held <= step;
+  return { step, held: heldWithinStep ? held : 0 };
 }
 
 /**
