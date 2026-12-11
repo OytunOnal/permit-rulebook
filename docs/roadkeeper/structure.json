@@ -5877,7 +5877,12 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
-   "to": "tests/s27-slips.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
@@ -5932,12 +5937,17 @@
   },
   {
    "from": "tests/five-slips.test.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
    "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/five-slips.test.ts",
-   "to": "tests/s27-slips.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
@@ -6743,6 +6753,21 @@
   {
    "from": "tests/lock-run-refusals.test.ts",
    "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
@@ -8118,21 +8143,6 @@
   {
    "from": "tests/route-slot.test.ts",
    "to": "tests/why-no-build.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
@@ -14052,5 +14062,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "232e84fa62836083cd0fdbfe84b5ec0c904ff356518012b7119e4bce2098c9e3"
+ "digest": "ec7a2d29e89c217408c2ab2461a4ff575ff07b27357697f9a275174daf35e590"
 }
