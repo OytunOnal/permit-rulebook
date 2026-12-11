@@ -484,6 +484,7 @@
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
+  "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
   "scripts/print-report.mjs": "presentation",
@@ -11260,6 +11261,73 @@
     "exported": false
    }
   ],
+  "scripts/main-run-cases.mjs": [
+   {
+    "name": "OUT",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "SKIPPED_CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAMED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "readArguments",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "matchExactly",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "decodeAttribute",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "dropLeftOut",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "out",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "file",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "keep",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "vitest",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ran",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-shot.mjs": [
    {
     "name": "report",
@@ -14574,6 +14642,7 @@
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
+  "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
   "scripts/print-report.mjs",
@@ -14640,5 +14709,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "be84d4aee3a856b7cd11f7dc071c559bc2812f3d2dab342b668a17c5430e6cc5"
+ "digest": "7ac5cf8180280fa899b4b8cd399c9860478fe9d65ef08b9824b333c18492989d"
 }
