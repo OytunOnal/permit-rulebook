@@ -262,6 +262,15 @@ export default [
     languageOptions: { parser: tseslint.parser },
   },
   ...preset({ ceilings, files: SHAPED }),
+  // A space on both sides of `=` and every other infix operator, and after each comma (Q704). ESLint's own rules,
+  // kept until ESLint 11; @stylistic/eslint-plugin holds the same names when they go.
+  {
+    files: SHAPED,
+    rules: {
+      "space-infix-ops": "error",
+      "comma-spacing": ["error", { before: false, after: true }],
+    },
+  },
   // The core rule misreads types; typescript-eslint's reads them.
   {
     files: TYPESCRIPT,
