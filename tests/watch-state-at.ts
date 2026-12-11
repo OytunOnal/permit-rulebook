@@ -6,8 +6,8 @@ type UnreadEntry = NonNullable<WatchState["unread"]>[number];
 
 /**
  * The watch's state as the data package holds it today, which the daily watch
- * rewrites: only for a case that compares a drawn page with the built site,
- * which the build draws on this state.
+ * rewrites: only for a case that reads the built site, which the build draws
+ * on this state — comparing a drawn page with it, or checking what it says.
  */
 export const LIVE_WATCH_STATE: WatchState = watchStateFile;
 
