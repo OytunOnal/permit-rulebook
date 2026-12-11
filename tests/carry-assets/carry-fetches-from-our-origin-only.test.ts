@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { annotationsOf, flowRunInProcess, logLinesOf } from "./carry-runs.js";
-import { CSS, CSS_NAME, DIGESTS, liveDeployAnswers, pageNaming } from "./deploy-fixtures.js";
-import { pageOf } from "./live-page.js";
+import { CSS, CSS_NAME, DIGESTS, liveDeployAnswers, pageAnswer } from "./deploy-fixtures.js";
 import { liveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
@@ -53,7 +52,7 @@ async function expectForeignReferencesRefused(): Promise<void> {
       "//evil.example/_astro/protocol-relative.EEEEEEEE.js",
       `https://${new URL(live.url).host}/_astro/scheme.FFFFFFFF.js`,
     ];
-    answers["/"] = { type: "text/html; charset=utf-8", body: pageOf([...foreign, `/_astro/${mine}`]) };
+    answers["/"] = pageAnswer([...foreign, `/_astro/${mine}`]);
     const build = openBuildDirectoryInMemory();
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
@@ -77,7 +76,7 @@ async function expectOursOnlyUnderOwnAstro(): Promise<void> {
   // the one this step would build for that name.
   const real = "index.IIIIIIII.css";
   const answers = liveDeployAnswers({ [real]: CSS });
-  answers["/"] = { type: "text/html; charset=utf-8", body: pageOf([`/_astro/../${real}`]) };
+  answers["/"] = pageAnswer([`/_astro/../${real}`]);
   const live = liveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory({ [real]: CSS });
   try {
@@ -103,10 +102,7 @@ async function expectRootAbsoluteOursOnlyUnderBase(): Promise<void> {
   // by where the reference resolves and by nothing else. The host 404s the
   // root-absolute path, the way Pages does.
   const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [stale]: Buffer.from("/* the stale one */\n", "utf8") }, base);
-  answers[`${base}/`] = {
-    type: "text/html; charset=utf-8",
-    body: pageOf([`${base}/_astro/${CSS_NAME}`, `/_astro/${stale}`]),
-  };
+  answers[`${base}/`] = pageAnswer([`${base}/_astro/${CSS_NAME}`, `/_astro/${stale}`]);
   const live = liveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory();
   try {
@@ -132,7 +128,7 @@ async function expectUnpublishedOwnOriginReferencesAnnotated(): Promise<void> {
     ["a name over the 128-character ceiling", `/_astro/${"a".repeat(136)}.css`, "a".repeat(40)],
   ] as [string, string, string][]) {
     const answers = liveDeployAnswers({ [mine]: CSS });
-    answers["/"] = { type: "text/html; charset=utf-8", body: pageOf([`/_astro/${mine}`, ref]) };
+    answers["/"] = pageAnswer([`/_astro/${mine}`, ref]);
     const live = liveSiteInMemory(answers);
     // This build already has the healthy one, so nothing else can raise an
     // annotation: no name is missing and the page does reference one of ours.
@@ -255,10 +251,7 @@ async function expectFourHundredForeignRefusedQuietly(): Promise<void> {
   // is a stranger's string. Neither the network nor the log is the page's to
   // fill.
   const live = liveSiteInMemory({
-    "/": {
-      type: "text/html; charset=utf-8",
-      body: pageOf(Array.from({ length: 400 }, (_, i) => `https://evil.example/_astro/pwn.${i}.js`)),
-    },
+    "/": pageAnswer(Array.from({ length: 400 }, (_, i) => `https://evil.example/_astro/pwn.${i}.js`)),
   });
   const build = openBuildDirectoryInMemory();
   try {
@@ -274,7 +267,7 @@ async function expectOverlongNameRefusedUnfetched(): Promise<void> {
   // A 300-character name would make the write throw ENAMETOOLONG — a page
   // could kill the deploy with an attribute.
   const long = `${"a".repeat(300)}.css`;
-  const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: pageNaming(long) } });
+  const live = liveSiteInMemory({ "/": pageAnswer([`/_astro/${long}`]) });
   const build = openBuildDirectoryInMemory();
   try {
     const run = await flowRunInProcess(live.url, build);
