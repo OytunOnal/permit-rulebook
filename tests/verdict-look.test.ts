@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
+import { DESK, PHONE, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
 
@@ -117,7 +118,7 @@ function readLook(): string {
 
 /** The results screens these answers draw, each a finished record so the page draws its verdict on arrival, read
  * once each is drawn. */
-async function looksAt(viewport: { width: number; height: number }, mobile: boolean, profiles: Profile[]): Promise<Look[]> {
+async function looksAt(screen: Screen, profiles: Profile[]): Promise<Look[]> {
   return await withSite(async (site) => {
     const interview = new InterviewPage(site);
     const out: Look[] = [];
@@ -127,34 +128,31 @@ async function looksAt(viewport: { width: number; height: number }, mobile: bool
       out.push(JSON.parse(await site.page.evaluate(`(${readLook})()`)) as Look);
     }
     return out;
-  }, { viewport, mobile });
+  }, screen);
 }
 
 /** Where a box's vertical centre is. */
 const centreOf = (b: Box): number => (b.top + b.bottom) / 2;
 
 describe.skipIf(skipped !== null)("verdict look — in the browser", () => {
-  for (const [name, viewport, mobile] of [
-    ["390x844", { width: 390, height: 844 }, true],
-    ["1280x900", { width: 1280, height: 900 }, false],
-  ] as const) {
+  for (const [name, screen] of [["390x844", PHONE], ["1280x900", DESK]] as const) {
     it(`${name}: the badge is on the card's first line, above the title — on the country's name's line where the card carries it, alone above the title where it does not`, async () => {
-      await expectBadgeOnTheCardsFirstLine(viewport, mobile);
+      await expectBadgeOnTheCardsFirstLine(screen);
     }, 120_000);
 
     it(`${name}: a step heading and its step's name are ink, not the link's colour`, async () => {
-      await expectStepHeadingsInInk(viewport, mobile);
+      await expectStepHeadingsInInk(screen);
     }, 120_000);
 
     it(`${name}: the strip's counters have no border`, async () => {
-      const [look] = await looksAt(viewport, mobile, [SPAIN_JOB_OFFER]);
+      const [look] = await looksAt(screen, [SPAIN_JOB_OFFER]);
       expect(look!.state).toBe("results");
       expect(look!.counters.length).toBeGreaterThan(0);
       for (const widths of look!.counters) expect(widths).toEqual([0, 0, 0, 0]);
     }, 120_000);
 
     it(`${name}: a country's tally draws its unlocking-steps count in ink, not the link's colour`, async () => {
-      const [look] = await looksAt(viewport, mobile, [FOUR_GERMANY_JOB_OFFER]);
+      const [look] = await looksAt(screen, [FOUR_GERMANY_JOB_OFFER]);
       expect(look!.state).toBe("results");
       // The precondition: a tally that counts steps, and a link whose colour is not ink.
       expect(look!.tallySteps.length).toBeGreaterThan(0);
@@ -163,14 +161,14 @@ describe.skipIf(skipped !== null)("verdict look — in the browser", () => {
     }, 120_000);
 
     it(`${name}: a rail's tick carries no margin, so it sits on the amount it marks`, async () => {
-      await expectRailTicksOnTheirAmounts(viewport, mobile);
+      await expectRailTicksOnTheirAmounts(screen);
     }, 120_000);
   }
 });
 
-/** Checks, at this viewport, each card's badge sits above its title, on the country's name's line where it carries one. */
-async function expectBadgeOnTheCardsFirstLine(viewport: { width: number; height: number }, mobile: boolean): Promise<void> {
-  const [flat, sections] = await looksAt(viewport, mobile, [SPAIN_JOB_OFFER, FOUR_SPAIN_JOB_OFFER]);
+/** Checks, on this screen, each card's badge sits above its title, on the country's name's line where it carries one. */
+async function expectBadgeOnTheCardsFirstLine(screen: Screen): Promise<void> {
+  const [flat, sections] = await looksAt(screen, [SPAIN_JOB_OFFER, FOUR_SPAIN_JOB_OFFER]);
   for (const look of [flat!, sections!]) expect(look.state).toBe("results");
   // The precondition: cards with the chip, cards without, and at 390 a
   // one-line and a two-line title among the cards with it.
@@ -178,7 +176,7 @@ async function expectBadgeOnTheCardsFirstLine(viewport: { width: number; height:
   const withoutChip = sections!.cards.filter((c) => c.chip === null);
   expect(withChip.length).toBeGreaterThan(0);
   expect(withoutChip.length).toBeGreaterThan(0);
-  if (viewport.width === 390) expect(new Set(withChip.map((c) => Math.min(c.titleLines, 2)))).toEqual(new Set([1, 2]));
+  if (screen.viewport.width === 390) expect(new Set(withChip.map((c) => Math.min(c.titleLines, 2)))).toEqual(new Set([1, 2]));
 
   for (const card of [...withChip, ...withoutChip]) {
     expect(card.badge.bottom, "the badge is not above the title").toBeLessThanOrEqual(card.title.top + 0.5);
@@ -189,9 +187,9 @@ async function expectBadgeOnTheCardsFirstLine(viewport: { width: number; height:
   }
 }
 
-/** Checks, at this viewport, each step heading and its step's name are drawn in ink, not the link's colour. */
-async function expectStepHeadingsInInk(viewport: { width: number; height: number }, mobile: boolean): Promise<void> {
-  const [look] = await looksAt(viewport, mobile, [GERMANY_JOB_OFFER]);
+/** Checks, on this screen, each step heading and its step's name are drawn in ink, not the link's colour. */
+async function expectStepHeadingsInInk(screen: Screen): Promise<void> {
+  const [look] = await looksAt(screen, [GERMANY_JOB_OFFER]);
   expect(look!.state).toBe("results");
   // The precondition: steps on the screen, and a link whose colour is not ink.
   expect(look!.steps.length).toBeGreaterThan(0);
@@ -203,9 +201,9 @@ async function expectStepHeadingsInInk(viewport: { width: number; height: number
   }
 }
 
-/** Checks, at this viewport, each rail tick carries no margin and sits on the amount it marks. */
-async function expectRailTicksOnTheirAmounts(viewport: { width: number; height: number }, mobile: boolean): Promise<void> {
-  const [look] = await looksAt(viewport, mobile, [GERMANY_JOB_OFFER]);
+/** Checks, on this screen, each rail tick carries no margin and sits on the amount it marks. */
+async function expectRailTicksOnTheirAmounts(screen: Screen): Promise<void> {
+  const [look] = await looksAt(screen, [GERMANY_JOB_OFFER]);
   expect(look!.state).toBe("results");
   expect(look!.railTicks.length, "precondition: a card draws a rail").toBeGreaterThan(0);
   for (const tick of look!.railTicks) {

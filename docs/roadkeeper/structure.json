@@ -8802,6 +8802,11 @@
   },
   {
    "from": "tests/verdict-look.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-look.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
   },
@@ -14002,5 +14007,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ceb3a00856f3029847d8859612f4cb34c8d3af01ec1b035e184c7445b86e1522"
+ "digest": "528fe2f3910240bad5ebf12cbd2383eee2bba275f1e73be598e5e7e2d8226d3d"
 }
