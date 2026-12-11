@@ -162,7 +162,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(flowed(site, "README.md")).toContain(PRODUCT_NAME);
   expect(flowed(data, "README.md")).toContain(PRODUCT_NAME);
   // The route pages, which the suite renders without a build.
-  const page = routePages(dataset as unknown as Dataset)[0];
+  const page = routePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
   expect(page.title).toContain(PRODUCT_NAME);
   expect(page.html).not.toMatch(WORKING_NAME);
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");

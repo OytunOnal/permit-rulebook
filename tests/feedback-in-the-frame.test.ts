@@ -134,8 +134,8 @@ describe("the footer's Feedback column", () => {
 
 describe("the map and the sitemap", () => {
   it("the sitemap invites a crawler to the page", () => {
-    expect(sitemapXml(ds)).toContain(`<loc>${absolute(FEEDBACK_PATH)}</loc>`);
-    expect(indexedPaths(ds)).toContain(FEEDBACK_PATH);
+    expect(sitemapXml(ds, PINNED_WATCH_STATE)).toContain(`<loc>${absolute(FEEDBACK_PATH)}</loc>`);
+    expect(indexedPaths(ds, PINNED_WATCH_STATE)).toContain(FEEDBACK_PATH);
   });
 
   it("the site map's graph has the page as a node, with ways in and ways out", () => {
