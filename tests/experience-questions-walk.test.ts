@@ -3,7 +3,8 @@ import { fillRouteSlots, type Profile } from "permit-rulebook-data";
 import { STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { resumedLine } from "../src/lib/copy/interview.js";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { plainTextOf, walkFrom } from "./reader-pages.js";
+import { walkFrom } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
@@ -14,13 +15,13 @@ import { routeOf } from "./route-of.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
 
 /**
- * s25 — the experience ladder is two questions (v1.1 critique F2).
+ * The experience ladder is two questions (v1.1 critique F2).
  *
  * One question with four rungs and a false implication (`y3in7 ⇒ y2in5`)
  * became two: how much related experience in the last five years, and how
  * much in the last seven. This file holds the walks: the interview walked
  * from a seeded record to the verdict, read from the verdict and in the
- * browser, and a record written before this slice restored in the browser;
+ * browser, and a record written before the split restored in the browser;
  * `experience-questions.test.ts` holds the cases read from the dataset and the drawn
  * HTML.
  */
@@ -33,11 +34,14 @@ const SEEDED: Profile = {
   occupation_it: JOB_OFFER.occupation_it!,
 };
 
+/** The short label the dataset gives this field. */
+const shortLabelOfField = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
+
 /** The three ways the two questions are answered, and what each reads. */
 const WAYS = [
-  ["2plus", "3to5", { worker: "Criteria met", tally: "Experience (last 5 years) +2" }],
-  ["lt2", "3to5", { worker: "Not yet", tally: null }],
-  ["2plus", "5plus", { worker: "Criteria met", tally: "Experience (last 7 years) +3" }],
+  ["2plus", "3to5", { worker: STATUS_LABEL.met, tally: `${shortLabelOfField(FIVE)} +2` }],
+  ["lt2", "3to5", { worker: STATUS_LABEL.hold, tally: null }],
+  ["2plus", "5plus", { worker: STATUS_LABEL.met, tally: `${shortLabelOfField(SEVEN)} +3` }],
 ] as const;
 
 /** The answers the interview ends on, from the seeded record, answering each
@@ -52,18 +56,16 @@ const FIVE_YEAR_QUOTE = (() => {
   return rule.source!.quote;
 })();
 
-describe("s25 — the walked results, from the verdict", () => {
+describe("the walked results, from the verdict", () => {
   for (const [five, seven, expected] of WAYS)
     it(`${five} / ${seven}: the experienced worker is placed as ${expected.worker}, the Opportunity Card's tally ${expected.tally ?? "names no experience"}`, () => {
       const verdict = verdictFor(walkedTo(five, seven));
       const worker = placed(verdict, "de-experienced-worker");
-      if (expected.worker === "Criteria met") {
+      if (expected.worker === STATUS_LABEL.met) {
         expect(worker?.kind).toBe("open");
         expect(worker!.html).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
-        // The § 6 BeschV sentence the rule quotes — "innerhalb der letzten fünf
-        // Jahren … mindestens zweijährige einschlägige Berufserfahrung" — on
-        // the met card, verbatim from the dataset.
-        expect(plainTextOf(worker!.html)).toContain("Innerhalb der letzten fünf Jahren");
+        // The § 6 BeschV sentence the rule quotes, on the met card, verbatim
+        // from the dataset.
         expect(plainTextOf(worker!.html)).toContain(FIVE_YEAR_QUOTE);
       } else {
         expect(worker?.kind).toBe("not-yet");
@@ -71,7 +73,10 @@ describe("s25 — the walked results, from the verdict", () => {
       const tally = textOf(blocksIn(drawnRouteOn(verdict, "de-chancenkarte"), "points-line met", "points-line short"));
       expect(tally, "the Opportunity Card has no tally").not.toBe("");
       if (expected.tally) expect(tally).toContain(expected.tally);
-      else expect(tally).not.toContain("Experience");
+      else {
+        expect(tally).not.toContain(shortLabelOfField(FIVE));
+        expect(tally).not.toContain(shortLabelOfField(SEVEN));
+      }
     });
 });
 
@@ -81,7 +86,7 @@ describe("s25 — the walked results, from the verdict", () => {
  */
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! THE S25 WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! THE EXPERIENCE QUESTIONS WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 /** In the page: the resumed line, or "" where none is drawn. */
 function readResumedLine(): string {
@@ -118,7 +123,7 @@ function readLedgerFieldsInPage(): string {
   return [...document.querySelectorAll<HTMLElement>("#decl-list [data-field]")].map((r) => r.dataset.field).join(",");
 }
 
-describe.skipIf(skipped !== null)("s25 — in the browser", () => {
+describe.skipIf(skipped !== null)("in the browser", () => {
   for (const [five, seven, expected] of WAYS)
     it(`${five} / ${seven}: the experienced worker reads ${expected.worker}, the card's tally ${expected.tally ?? "names no experience"}`, async () => {
       const seen = await withSite(async (site) => {
@@ -135,7 +140,7 @@ describe.skipIf(skipped !== null)("s25 — in the browser", () => {
       expect(seen.first).toBe(ds.fields.find((f) => f.id === FIVE)!.label);
       expect(seen.asked.slice(0, 2)).toEqual([FIVE, SEVEN]);
       // Where the experienced worker stands, its quote and the Opportunity
-      // Card's tally are the verdict's ("s25 — the walked results, from the
+      // Card's tally are the verdict's ("the walked results, from the
       // verdict"); the walk ends on that verdict, painted.
       expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
     }, 120_000);

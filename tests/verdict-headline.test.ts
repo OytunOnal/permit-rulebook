@@ -5,7 +5,7 @@ import { shortByUpToLine, unsettledHeadline } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { groupsIn, layoutPinOf, verdictFor, verdictOn } from "./verdict-cards.js";
 
 const ds = dataset as unknown as Dataset;

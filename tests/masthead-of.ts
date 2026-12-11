@@ -1,5 +1,5 @@
 /**
- * What both halves of s27's suite (`s27.test.ts`, `five-slips-walk.test.ts`) read:
+ * What both halves of the five slips' suite (`five-slips.test.ts`, `five-slips-walk.test.ts`) read:
  * a route page's masthead as its markup carries it, the H1 a route page gives
  * itself, and the 404's sentence as a key.
  */

@@ -9,7 +9,7 @@ import { DESK } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { BEFORE_PASSPORT, FIRST_ANSWER, ds, findLabel, firstQuestion, withInterview } from "./interview-on-site.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 
 /**
  * `InterviewPage.readScreen()` on the built site (#485): the question card's
