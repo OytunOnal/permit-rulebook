@@ -1,8 +1,8 @@
 // @level presentation
 import { phraseOf } from "permit-rulebook-data";
 import {
-  NOTHING_OPEN_HEADLINE, pointsAwayLine, routesOpenHeadline, shortfallHeadline, stepsWouldChangeHeadline,
-  unsettledHeadline,
+  NOTHING_OPEN_HEADLINE, sayPointsAwayLine, sayRoutesOpenHeadline, sayShortfallHeadline, sayStepsWouldChangeHeadline,
+  sayUnsettledHeadline,
 } from "../../copy/verdict.js";
 import { composeStepTitle, type VerdictScreen } from "./card/cards.js";
 import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-standing.js";
@@ -26,8 +26,8 @@ function composeNearNote(screen: VerdictScreen, compared: ReckonedComparison, ne
   if (!named) throw new Error(`the results hold no nearest route ${nearest}`);
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
-  if (money) return shortfallHeadline(printShortfall(screen.dataset, money), country);
-  if (named.gap_points) return pointsAwayLine(named.gap_points, country);
+  if (money) return sayShortfallHeadline(printShortfall(screen.dataset, money), country);
+  if (named.gap_points) return sayPointsAwayLine(named.gap_points, country);
   return "";
 }
 
@@ -57,15 +57,15 @@ export function composeComparedHeadline(screen: VerdictScreen, compared: Reckone
     case "written-state":
       return composeWrittenStateHeadline(screen, reckoned.writtenStateKey);
     case "unsettled":
-      return stressNearNote(unsettledHeadline(reckoned.routes), composeNearNote(screen, compared, reckoned.nearest));
+      return stressNearNote(sayUnsettledHeadline(reckoned.routes), composeNearNote(screen, compared, reckoned.nearest));
     case "steps": {
       const step = findStep(compared, reckoned.nearest);
       const nearest = composeStepTitle(screen, { step, place: findFirstPlaceOfStep(compared.layout, reckoned.nearest) });
-      return { headline: stepsWouldChangeHeadline(reckoned.steps), nearest };
+      return { headline: sayStepsWouldChangeHeadline(reckoned.steps), nearest };
     }
     case "nothing-open":
       return { headline: NOTHING_OPEN_HEADLINE, explore: reckoned.explore };
     case "open":
-      return stressNearNote(routesOpenHeadline(reckoned.routes, reckoned.countries), composeNearNote(screen, compared, reckoned.nearest));
+      return stressNearNote(sayRoutesOpenHeadline(reckoned.routes, reckoned.countries), composeNearNote(screen, compared, reckoned.nearest));
   }
 }

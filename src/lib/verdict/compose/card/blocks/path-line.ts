@@ -3,7 +3,7 @@ import {
   answerLabel, criterionPhrase, decidingCriteria, subjectOf, type CriterionResult, type RouteResult,
 } from "permit-rulebook-data";
 import {
-  otherPathNeedsLine, otherPathUnknownLine, pathTakenLine, type PathTakenFrame, type UnmetRule,
+  sayOtherPathNeedsLine, sayOtherPathUnknownLine, sayPathTakenLine, type PathTakenFrame, type UnmetRule,
 } from "../../../../copy/verdict.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { CardScreen } from "./card-screen.js";
@@ -88,9 +88,9 @@ function composeOtherPathSentences(screen: CardScreen, path: string, results: Cr
     if (cr.outcome !== "unknown" || !("field" in criterion)) return [];
     const { field } = criterion;
     const answered = answers[field] !== undefined;  // an unasked question is no answer of "I don't know"
-    return answered ? [otherPathUnknownLine(path, answerLabel(dataset, field, answers[field]), subjectOf(dataset, field))] : [];
+    return answered ? [sayOtherPathUnknownLine(path, answerLabel(dataset, field, answers[field]), subjectOf(dataset, field))] : [];
   });
-  return [...(unmet.length ? [otherPathNeedsLine(path, unmet)] : []), ...unknown];
+  return [...(unmet.length ? [sayOtherPathNeedsLine(path, unmet)] : []), ...unknown];
 }
 
 /** The path lines of a full card, in the frame its badge sets, glossed on the
@@ -99,7 +99,7 @@ export function drawPathLines(screen: CardScreen, routeResult: RouteResult, fram
   const glossary = screen.glossary;
   return listDecidedNamedPaths(routeResult.criteria).map((decided) => {
     const others = decided.others.flatMap((path) => composeOtherPathSentences(screen, path.subject, path.results));
-    const pathLine = [pathTakenLine(frame, decided.taken), ...others].join(" ");
+    const pathLine = [sayPathTakenLine(frame, decided.taken), ...others].join(" ");
     return `<div class="path">${escapeHtml(glossary.prose(pathLine))}</div>`;
   }).join("");
 }

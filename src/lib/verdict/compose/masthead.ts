@@ -1,7 +1,7 @@
 // @level presentation
 import {
-  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_TO_COMPARE, answersCheckedLine,
-  nearestLine, noticeHeadline,
+  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_TO_COMPARE, sayAnswersCheckedLine,
+  sayNearestLine, sayNoticeHeadline,
 } from "../../copy/verdict.js";
 import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
@@ -51,8 +51,8 @@ function composeWrittenStateMasthead(headline: Headline, writtenState: WrittenSt
 export function composeComparedMasthead(headline: Headline, answered: number, routes: number): VerdictMasthead {
   if (headline.writtenState) return composeWrittenStateMasthead(headline, headline.writtenState);
   const subline = [
-    answersCheckedLine(answered, routes), EVERY_VALUE_BELOW_QUOTED,
-    ...(headline.nearest ? [nearestLine(headline.nearest)] : []),
+    sayAnswersCheckedLine(answered, routes), EVERY_VALUE_BELOW_QUOTED,
+    ...(headline.nearest ? [sayNearestLine(headline.nearest)] : []),
     ...(headline.explore ? [EXPLORE_SENTENCE[headline.explore]] : []),
   ].join(" ");
   return { headline: drawHeadline(headline), subline, announced: composeAnnouncement(headline) };
@@ -61,6 +61,6 @@ export function composeComparedMasthead(headline: Headline, answered: number, ro
 /** The notice screen's masthead: the notice's own title, and that nothing was
  * compared. */
 export function composeNoticeMasthead(title: string): VerdictMasthead {
-  const headline = noticeHeadline(title);
+  const headline = sayNoticeHeadline(title);
   return { headline: escapeHtml(headline), subline: NOTHING_TO_COMPARE, announced: headline };
 }

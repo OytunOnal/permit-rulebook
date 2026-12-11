@@ -13,7 +13,7 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
+import { sayFigureGapSentence, sayShortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
@@ -238,9 +238,9 @@ describe("nothing from the dataset reaches a card's path line, badge or gap sent
     const pathLines = [...lowest.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => m[0]).join("");
     const badges = [...lowest.matchAll(/<span class="badge [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
     expect(pathLines).toContain(escapeHtml(`the IT-specialist path ${TAG}`));
-    expect(badges).toContain(escapeHtml(shortOn([figureOn(seen, "salary_eur_year")])));
+    expect(badges).toContain(escapeHtml(sayShortOn([figureOn(seen, "salary_eur_year")])));
     const priya = paintedOf(seen, PRIYA);
-    const gap = figureGapSentence({
+    const gap = sayFigureGapSentence({
       kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: figureOn(seen, "salary_eur_month"),
     });
     expect(priya).toContain(escapeHtml(gap));

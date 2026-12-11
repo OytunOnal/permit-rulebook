@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import type { CardScreen, VerdictScreen } from "./card-screen.js";
 import { dropStatementsOfPathsNotTaken, drawScoped } from "./route-statements.js";
-import { CAME_FROM_LINE, FIND_OUT_YOURSELF, pointsOfNeeded } from "../../../../copy/verdict.js";
+import { CAME_FROM_LINE, FIND_OUT_YOURSELF, sayPointsOfNeeded } from "../../../../copy/verdict.js";
 import { countryOf } from "../../../../countries.js";
 // A symbol a stranger cannot read is explained the first time a screen uses
 // it, on the screen's own memory: the card's citations, statements, readings
@@ -78,7 +78,7 @@ export function drawPointsLine(dataset: Dataset, routeResult: RouteResult): stri
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
   return `<div class="points-line ${points.scored >= points.required ? "met" : "short"}"><b>${
-    escapeHtml(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
+    escapeHtml(sayPointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
 }
 
 /**

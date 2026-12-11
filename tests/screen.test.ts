@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { SITUATION_FIELD, deriveQuestions, evaluate, isClosed, type Dataset, type Profile } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
 import {
-  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_OPEN_HEADLINE, answersCheckedLine,
-  nearestLine, noticeHeadline,
+  EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_OPEN_HEADLINE, sayAnswersCheckedLine,
+  sayNearestLine, sayNoticeHeadline,
 } from "../src/lib/copy/verdict.js";
 import {
   EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type InterviewState, type InterviewStep,
@@ -213,14 +213,14 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
 
   it("one answer and one route are singular, and the verb agrees with the one answer", () => {
     const { subline } = verdictOn(oneDutchRoute(), DUTCH_JOB_OFFER, 1).action.masthead;
-    expect(subline).toContain(answersCheckedLine(1, 1));
+    expect(subline).toContain(sayAnswersCheckedLine(1, 1));
   });
 
   it("the no-permit-needed screen says a comparison did not happen, and is a result", () => {
     const { action } = verdictOn(SHIPPED_DATASET, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe(noticeHeadline(noPermitNeededNoticeOf(SHIPPED_DATASET).title));
+    expect(action.masthead.headline).toBe(sayNoticeHeadline(noPermitNeededNoticeOf(SHIPPED_DATASET).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
@@ -231,8 +231,8 @@ describe("the masthead has exactly one author", () => {
     const several = verdictOn(twoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
     expect(one.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(several.headline).toBe(NOTHING_OPEN_HEADLINE);
-    expect(one.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
-    expect(several.subline.startsWith(answersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
+    expect(one.subline.startsWith(sayAnswersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
+    expect(several.subline.startsWith(sayAnswersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
     // A single country has no country sections to send anyone to.
     expect(one.subline).toContain(EXPLORE_ONE_COUNTRY);
     expect(several.subline).toContain(EXPLORE_SEVERAL_COUNTRIES);
@@ -243,7 +243,7 @@ describe("the masthead has exactly one author", () => {
     const { subline } = verdict.action.masthead;
     const steps = stepsIn(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
-    expect(steps.some((title) => subline.endsWith(nearestLine(title))), subline).toBe(true);
+    expect(steps.some((title) => subline.endsWith(sayNearestLine(title))), subline).toBe(true);
     expect(subline).not.toContain(EXPLORE_ONE_COUNTRY);
     expect(subline).not.toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
@@ -255,7 +255,7 @@ describe("the comparison has no subject called \"Code\"", () => {
   // stays.
   it("the results screen says what was compared, in the passive, with the counts", () => {
     const { subline } = verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 3).action.masthead;
-    expect(subline).toBe(`${answersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
+    expect(subline).toBe(`${sayAnswersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
   });
 
   it("no masthead line, on any screen, has \"Code\" as the subject of the comparison", () => {

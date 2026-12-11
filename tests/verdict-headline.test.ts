@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, phraseOf, type Criterion, type Dataset, type Profile, type Route } from "permit-rulebook-data";
-import { shortByUpToLine, unsettledHeadline } from "../src/lib/copy/verdict.js";
+import { sayShortByUpToLine, sayUnsettledHeadline } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
@@ -94,19 +94,19 @@ describe("the headline's nearest gap says its country on the four-country result
   it("Priya on all four: the Dutch Blue Card's gap in the Netherlands, then the German Blue Card's in Germany", () => {
     const data = datasetWithRewrittenCriteria({ "de-blue-card-general": offerAnywhere });
     expect(stressedNoteOf(verdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_1" })))
-      .toBe(shortByUpToLine("€1,585/month", phraseOf("NL")));
+      .toBe(sayShortByUpToLine("€1,585/month", phraseOf("NL")));
     expect(stressedNoteOf(verdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_3" })))
-      .toBe(shortByUpToLine("€9,343.64/year", phraseOf("DE")));
+      .toBe(sayShortByUpToLine("€9,343.64/year", phraseOf("DE")));
   });
 
   it("the critique's reader with a job offer in the Netherlands: the note names the nearest route's country", () => {
     expect(headlineRouteOf(DUTCH_JOB_OFFER_ON_FOUR)).toBe("nl-hsm-30plus");
-    expect(stressedNoteOf(verdictFor(DUTCH_JOB_OFFER_ON_FOUR))).toBe(shortByUpToLine("€1,188/month", phraseOf("NL")));
+    expect(stressedNoteOf(verdictFor(DUTCH_JOB_OFFER_ON_FOUR))).toBe(sayShortByUpToLine("€1,188/month", phraseOf("NL")));
   });
 
   it("a one-country result names no country", () => {
-    expect(stressedNoteOf(verdictFor(PRIYA))).toBe(shortByUpToLine("€1,585/month"));
-    expect(stressedNoteOf(verdictFor(ALGERIAN))).toBe(shortByUpToLine("€8,673/year"));
+    expect(stressedNoteOf(verdictFor(PRIYA))).toBe(sayShortByUpToLine("€1,585/month"));
+    expect(stressedNoteOf(verdictFor(ALGERIAN))).toBe(sayShortByUpToLine("€8,673/year"));
   });
 });
 
@@ -114,7 +114,7 @@ describe("with nothing open, a route whose rules are met leads the headline", ()
   it("the Algerian reader in France on €50,700–€59,373: the unsettled route first, the nearest gap second", () => {
     const verdict = verdictFor(ALGERIAN);
     expect(layoutPinOf(verdict).headline).toEqual({ kind: "unsettled", route: "fr-talent-blue-card", step: null });
-    expect(verdict.action.masthead.announced).toBe(`${unsettledHeadline(1)} ${shortByUpToLine("€8,673/year")}`);
+    expect(verdict.action.masthead.announced).toBe(`${sayUnsettledHeadline(1)} ${sayShortByUpToLine("€8,673/year")}`);
   });
 });
 

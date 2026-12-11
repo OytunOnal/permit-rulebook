@@ -1,7 +1,7 @@
 // @level presentation
 import { declaredPlace, joinOr, type Dataset } from "permit-rulebook-data";
 import {
-  routesInCountryWhereYouToldUs, routesInCountryYouAreNotLookingAt, routesNeed, routesNeedSeeStepsAbove,
+  sayRoutesInCountryWhereYouToldUs, sayRoutesInCountryYouAreNotLookingAt, sayRoutesNeed, sayRoutesNeedSeeStepsAbove,
 } from "../../copy/verdict.js";
 import { countryOf } from "../../countries.js";
 import { escapeHtml } from "../../escape-html.js";
@@ -18,7 +18,7 @@ const namePathAnswers = (dataset: Dataset, answers: AnswerRef[]): string[] =>
 
 function composeNeedsPathAnswersSummary(dataset: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
   const pathAnswers = joinOr(namePathAnswers(dataset, fold.pathAnswers));
-  return fold.pointsAtStepsAbove ? routesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : routesNeed(fold.routes.length, pathAnswers);
+  return fold.pointsAtStepsAbove ? sayRoutesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : sayRoutesNeed(fold.routes.length, pathAnswers);
 }
 
 /** The rows placed in another country, said by the country's name and, where
@@ -27,8 +27,8 @@ function composeElsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { ki
   const told = declaredPlace(screen.dataset, screen.answers) ?? null;
   const country = countryOf(screen.dataset, fold.country).name;
   return told
-    ? routesInCountryWhereYouToldUs(fold.routes.length, country, told)
-    : routesInCountryYouAreNotLookingAt(fold.routes.length, country);
+    ? sayRoutesInCountryWhereYouToldUs(fold.routes.length, country, told)
+    : sayRoutesInCountryYouAreNotLookingAt(fold.routes.length, country);
 }
 
 function drawFold(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Profile } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
-import { routesNeed } from "../src/lib/copy/verdict.js";
+import { sayRoutesNeed } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { drawVerdict, type Tally } from "../src/lib/verdict/verdict.js";
 import {
@@ -81,7 +81,7 @@ function expectFranceNotYetRows(fr: CountrySection, routeCards: Record<string, s
   const fold = notYet.items.flatMap((i) => (typeof i !== "string" && i.kind === "needs-path-answers" ? [i] : []))[0];
   if (!fold) throw new Error("France's rows gated on a path answer do not fold");
   const named = fold.pathAnswers.map((a) => answerWordsOf(a.field, a.value));
-  expect(routesNeed(fold.routes.length, joinOr(named))).toBe("4 routes need a job offer or an intra-corporate transfer");
+  expect(sayRoutesNeed(fold.routes.length, joinOr(named))).toBe("4 routes need a job offer or an intra-corporate transfer");
   const ownRows = notYet.items.flatMap((i) => (typeof i === "string" ? [routeCards[i]!] : []));
   expect(ownRows.join("")).toContain("Needs a job offer and a university degree");
 }

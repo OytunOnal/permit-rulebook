@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { unlockTitleOf, unlocks, type Profile } from "permit-rulebook-data";
 import {
-  moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, orAbove, upToTitle,
+  sayMoreWithDifferentSituationCount, sayMoreWithJobOfferCount, sayNotYetCount, sayOrAbove, sayUpToTitle,
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, HOSTILE, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
@@ -114,7 +114,7 @@ const PERSONA_C_GERMANY = {
     {
       kind: "steps", jobOfferLine: true,
       steps: [
-        PERSONA_C_NEAREST_STEP, stepTitleOf(PERSONA_C, "recognition_de", "partial"), orAbove(stepTitleOf(PERSONA_C, "german", "b1")),
+        PERSONA_C_NEAREST_STEP, stepTitleOf(PERSONA_C, "recognition_de", "partial"), sayOrAbove(stepTitleOf(PERSONA_C, "german", "b1")),
       ],
     },
     ARRANGED,
@@ -167,7 +167,7 @@ const PERSONA_C_PIN: LayoutPin = {
 /** A salary step from a band with a floor, for these answers' reader, titled
  * by its bound, "up to" (ruling 1 on #187, leftover 2). */
 const salaryStepUpTo = (answers: Profile, field: string, band: string) =>
-  ({ kind: "steps", steps: [upToTitle(stepTitleOf(answers, field, band))], jobOfferLine: false });
+  ({ kind: "steps", steps: [sayUpToTitle(stepTitleOf(answers, field, band))], jobOfferLine: false });
 
 /** Priya: the Dutch Blue Card within reach and named by the headline, five not yet. */
 const PRIYA_PIN: LayoutPin = {
@@ -265,9 +265,9 @@ describe("a country with something to act on opens, and its row names each actio
     const verdict = verdictFor(PERSONA_C);
     expect(sectionNamed(verdict, "France").tally).toMatchObject({ checkedWithJobOffer: 3, openedByArrangedAnswers: 0 });
     expect(sectionNamed(verdict, "Spain").tally).toMatchObject({ checkedWithJobOffer: 2, openedByArrangedAnswers: 2 });
-    expect(summaryRowTextOf(PERSONA_C, "France")).toBe([notYetCount(5), moreWithJobOfferCount(3)].join(" · "));
+    expect(summaryRowTextOf(PERSONA_C, "France")).toBe([sayNotYetCount(5), sayMoreWithJobOfferCount(3)].join(" · "));
     expect(summaryRowTextOf(PERSONA_C, "Spain"))
-      .toBe([notYetCount(4), moreWithJobOfferCount(2), moreWithDifferentSituationCount(2)].join(" · "));
+      .toBe([sayNotYetCount(4), sayMoreWithJobOfferCount(2), sayMoreWithDifferentSituationCount(2)].join(" · "));
   });
 });
 

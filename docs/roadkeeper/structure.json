@@ -12934,17 +12934,17 @@
     "exported": true
    },
    {
-    "name": "resultFeedbackLine",
+    "name": "sayResultFeedbackLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "writtenStateClaim",
+    "name": "sayWrittenStateClaim",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "writtenStateHeadline",
+    "name": "sayWrittenStateHeadline",
     "kind": "fn",
     "exported": true
    },
@@ -12954,27 +12954,27 @@
     "exported": true
    },
    {
-    "name": "writtenStateRouteLine",
+    "name": "sayWrittenStateRouteLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routesBelowNeed",
+    "name": "sayRoutesBelowNeed",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "writtenStateRestLine",
+    "name": "sayWrittenStateRestLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "writtenStateNamedRestLine",
+    "name": "sayWrittenStateNamedRestLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "writtenStateTallyLine",
+    "name": "sayWrittenStateTallyLine",
     "kind": "fn",
     "exported": true
    },
@@ -12984,7 +12984,7 @@
     "exported": true
    },
    {
-    "name": "askedHeading",
+    "name": "sayAskedHeading",
     "kind": "fn",
     "exported": true
    },
@@ -12994,7 +12994,7 @@
     "exported": true
    },
    {
-    "name": "orAbove",
+    "name": "sayOrAbove",
     "kind": "fn",
     "exported": true
    },
@@ -13004,7 +13004,7 @@
     "exported": true
    },
    {
-    "name": "shortOn",
+    "name": "sayShortOn",
     "kind": "fn",
     "exported": true
    },
@@ -13014,7 +13014,7 @@
     "exported": true
    },
    {
-    "name": "pointsCount",
+    "name": "sayPointsCount",
     "kind": "fn",
     "exported": false
    },
@@ -13029,17 +13029,17 @@
     "exported": true
    },
    {
-    "name": "shortByUpTo",
+    "name": "sayShortByUpTo",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "onField",
+    "name": "sayOnField",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "asksOrMore",
+    "name": "sayAsksOrMore",
     "kind": "fn",
     "exported": true
    },
@@ -13049,22 +13049,22 @@
     "exported": true
    },
    {
-    "name": "nearestSubject",
+    "name": "sayNearestSubject",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "shortByUpToLine",
+    "name": "sayShortByUpToLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "needsOrMoreLine",
+    "name": "sayNeedsOrMoreLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "shortfallNote",
+    "name": "sayShortfallNote",
     "kind": "fn",
     "exported": true
    },
@@ -13074,12 +13074,12 @@
     "exported": true
    },
    {
-    "name": "figureGapSentence",
+    "name": "sayFigureGapSentence",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "leftShortBy",
+    "name": "sayLeftShortBy",
     "kind": "fn",
     "exported": false
    },
@@ -13089,22 +13089,22 @@
     "exported": true
    },
    {
-    "name": "wouldThenBeShortOnly",
+    "name": "sayWouldThenBeShortOnly",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "upToTitle",
+    "name": "sayUpToTitle",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "shortfallHeadline",
+    "name": "sayShortfallHeadline",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "upToShort",
+    "name": "sayUpToShort",
     "kind": "fn",
     "exported": true
    },
@@ -13124,7 +13124,7 @@
     "exported": true
    },
    {
-    "name": "shortByPoints",
+    "name": "sayShortByPoints",
     "kind": "fn",
     "exported": true
    },
@@ -13134,7 +13134,7 @@
     "exported": true
    },
    {
-    "name": "withStepHtml",
+    "name": "sayWithStepHtml",
     "kind": "fn",
     "exported": true
    },
@@ -13174,7 +13174,7 @@
     "exported": true
    },
    {
-    "name": "perPeriod",
+    "name": "sayPerPeriod",
     "kind": "fn",
     "exported": true
    },
@@ -13189,7 +13189,7 @@
     "exported": true
    },
    {
-    "name": "moreQuotes",
+    "name": "sayMoreQuotes",
     "kind": "fn",
     "exported": true
    },
@@ -13199,7 +13199,7 @@
     "exported": true
    },
    {
-    "name": "pointsOfNeeded",
+    "name": "sayPointsOfNeeded",
     "kind": "fn",
     "exported": true
    },
@@ -13219,7 +13219,7 @@
     "exported": false
    },
    {
-    "name": "pathTakenLine",
+    "name": "sayPathTakenLine",
     "kind": "fn",
     "exported": true
    },
@@ -13229,27 +13229,27 @@
     "exported": true
    },
    {
-    "name": "otherPathNeedsLine",
+    "name": "sayOtherPathNeedsLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "otherPathUnknownLine",
+    "name": "sayOtherPathUnknownLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "noticeHeadline",
+    "name": "sayNoticeHeadline",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "unsettledHeadline",
+    "name": "sayUnsettledHeadline",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "stepsWouldChangeHeadline",
+    "name": "sayStepsWouldChangeHeadline",
     "kind": "fn",
     "exported": true
    },
@@ -13259,17 +13259,17 @@
     "exported": true
    },
    {
-    "name": "routesOpenHeadline",
+    "name": "sayRoutesOpenHeadline",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "pointsAwayLine",
+    "name": "sayPointsAwayLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "answersCheckedLine",
+    "name": "sayAnswersCheckedLine",
     "kind": "fn",
     "exported": true
    },
@@ -13279,7 +13279,7 @@
     "exported": true
    },
    {
-    "name": "nearestLine",
+    "name": "sayNearestLine",
     "kind": "fn",
     "exported": true
    },
@@ -13304,47 +13304,47 @@
     "exported": true
    },
    {
-    "name": "openCount",
+    "name": "sayOpenCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "shortOnAFigureCount",
+    "name": "sayShortOnAFigureCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "unsettledCount",
+    "name": "sayUnsettledCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "notOpenToPassportCount",
+    "name": "sayNotOpenToPassportCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "notYetCount",
+    "name": "sayNotYetCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "notYetWithUnknowns",
+    "name": "sayNotYetWithUnknowns",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "unlockingSteps",
+    "name": "sayUnlockingSteps",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "moreWithJobOfferCount",
+    "name": "sayMoreWithJobOfferCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "moreWithDifferentSituationCount",
+    "name": "sayMoreWithDifferentSituationCount",
     "kind": "fn",
     "exported": true
    },
@@ -13399,12 +13399,12 @@
     "exported": true
    },
    {
-    "name": "stepsCountIn",
+    "name": "sayStepsCountIn",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "stepsThatWouldUnlockMore",
+    "name": "sayStepsThatWouldUnlockMore",
     "kind": "fn",
     "exported": true
    },
@@ -13414,32 +13414,32 @@
     "exported": true
    },
    {
-    "name": "jobOfferLineWords",
+    "name": "sayJobOfferLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "arrangedLine",
+    "name": "sayArrangedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routesNeed",
+    "name": "sayRoutesNeed",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routesNeedSeeStepsAbove",
+    "name": "sayRoutesNeedSeeStepsAbove",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routesInCountryWhereYouToldUs",
+    "name": "sayRoutesInCountryWhereYouToldUs",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routesInCountryYouAreNotLookingAt",
+    "name": "sayRoutesInCountryYouAreNotLookingAt",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5017ff8ea2a5317d958e3da71e72495c21da28625af5d3abf58a3c4cf9a2ac90"
+ "digest": "6fdc54e5be403fc6be44a0e5ee5b01398f7fd9c1b0257453b9847dbaa1813be5"
 }

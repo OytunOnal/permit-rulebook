@@ -3,8 +3,8 @@ import {
   deriveBands, evaluate, formatEURPer, gapCriterionOf, periodOf, shortLabelOf, unlockProfile, unlocks, type Profile, type RouteResult,
 } from "permit-rulebook-data";
 import {
-  ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, WOULD_THEN_BE_SHORT_ONLY, asksOrMore, needsOrMoreLine,
-  pointsAwayLine, shortByUpTo, shortByUpToLine, shortfallNote, upToShort,
+  ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, WOULD_THEN_BE_SHORT_ONLY, sayAsksOrMore, sayNeedsOrMoreLine,
+  sayPointsAwayLine, sayShortByUpTo, sayShortByUpToLine, sayShortfallNote, sayUpToShort,
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
@@ -104,8 +104,8 @@ describe("a band open at the bottom names the line", () => {
   const line = formatEURPer(threshold, period);
 
   it("the headline names the line the route asks, never an amount short", () => {
-    expect(emphasisOf(answers)).toBe(escapeHtml(needsOrMoreLine(line)));
-    expect(filledIn(shortByUpToLine, emphasisOf(answers))).toBeUndefined();
+    expect(emphasisOf(answers)).toBe(escapeHtml(sayNeedsOrMoreLine(line)));
+    expect(filledIn(sayShortByUpToLine, emphasisOf(answers))).toBeUndefined();
   });
 
   it("the card names the line and the reader's band", () => {
@@ -116,7 +116,7 @@ describe("a band open at the bottom names the line", () => {
     // The words: the card's note says it in the copy's.
     const note = blocksIn(drawnRouteOn(verdict, route), "gap-note");
     const field = shortLabelOf(SHIPPED_DATASET, SALARY).toLowerCase();
-    const { lead, rest } = shortfallNote({ kind: "open-below", line, band: lowest.label }, field);
+    const { lead, rest } = sayShortfallNote({ kind: "open-below", line, band: lowest.label }, field);
     expect(note).toContain(`<b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}`);
   });
 
@@ -138,9 +138,9 @@ function printedGaps(answers: Profile) {
   const card = drawnRouteOn(verdictFor(answers), route);
   const rows = rowsOf(blocksIn(card, "rail"));
   return {
-    headline: filledIn(shortByUpToLine, emphasisOf(answers)),
-    card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
-    rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
+    headline: filledIn(sayShortByUpToLine, emphasisOf(answers)),
+    card: filledIn(sayShortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
+    rail: rows.map((row) => filledIn(sayUpToShort, row)).find((g) => g !== undefined),
   };
 }
 
@@ -224,7 +224,7 @@ describe("a step prints the gap it leaves the same way", () => {
     const printed = leftShortLinesIn(answers);
     for (const { result, taken } of reached) {
       const line = formatEURPer(gapCriterionOf(SHIPPED_DATASET, result, taken)!.threshold.amount, period);
-      expect(printsAmong(printed, escapeHtml(asksOrMore(line))), result.route.id).toBe(true);
+      expect(printsAmong(printed, escapeHtml(sayAsksOrMore(line))), result.route.id).toBe(true);
     }
   });
 });
@@ -237,7 +237,7 @@ describe("a route within reach on points is said in points (#174)", () => {
     expect(near.length, "precondition: one route within reach").toBe(1);
     expect(near[0]!.gap_max, "precondition: no money gap").toBeUndefined();
     expect(near[0]!.gap_points, "precondition: a points gap").toBeGreaterThan(0);
-    expect(emphasisOf(POINTS_SHORT)).toBe(escapeHtml(pointsAwayLine(near[0]!.gap_points!)));
+    expect(emphasisOf(POINTS_SHORT)).toBe(escapeHtml(sayPointsAwayLine(near[0]!.gap_points!)));
   });
 });
 

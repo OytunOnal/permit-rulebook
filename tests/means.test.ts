@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Profile } from "permit-rulebook-data";
-import { withStepHtml } from "../src/lib/copy/verdict.js";
+import { sayWithStepHtml } from "../src/lib/copy/verdict.js";
 import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, answerWordsOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
 import { findLabel } from "./interview-on-site.js";
@@ -36,7 +36,7 @@ const situationOption = (value: string) => {
 };
 
 /** A step's heading as a reader reads it, from the step's own words. */
-const stepHeading = (stepWords: string): string => plainTextOf(withStepHtml(stepWords));
+const stepHeading = (stepWords: string): string => plainTextOf(sayWithStepHtml(stepWords));
 
 /** The job-offer step's heading: the answer's short words alone, no subject or place. */
 const JOB_OFFER_HEADING = stepHeading(answerWordsOf(SITUATION_FIELD, "offer"));

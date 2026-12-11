@@ -6,7 +6,7 @@ import {
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import {
   NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, NO_OFFICIAL_WORDING_HEADING, OUR_READING_HEADING, ROUTE_DOOR,
-  askedHeading,
+  sayAskedHeading,
 } from "../../../../copy/verdict.js";
 import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../../../copy/quotes.js";
 import type { Glossary } from "../../../../gloss.js";
@@ -58,7 +58,7 @@ export function drawPreconditions(screen: CardScreen, route: Route, notTaken: Re
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossary.prose(t))),
     join: " · ",
   }) + [...asked].map(([field, ss]) => drawStatementBlock({
-    className: "preconditions asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
+    className: "preconditions asked", heading: escapeHtml(sayAskedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossary.prose(s.text))),
     join: " · ",
   })).join("");

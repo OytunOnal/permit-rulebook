@@ -9,7 +9,7 @@ import {
 } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import {
-  NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, figureGapSentence, unsettledHeadline,
+  NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, sayFigureGapSentence, sayUnsettledHeadline,
 } from "../src/lib/copy/verdict.js";
 import { drawVerdict, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
 import { topBandOf } from "./browser-walk.js";
@@ -32,7 +32,7 @@ const closingRuleOf = (seen: Dataset): NotInCriterion => {
 };
 
 // The opening of a card's line on a money shortfall ("Needs €… or more on …"), which a closed route never takes.
-const NEEDS_OPENING = figureGapSentence({ kind: "money", shortfall: { kind: "open-below", line: "€0", band: "" }, field: "" })
+const NEEDS_OPENING = sayFigureGapSentence({ kind: "money", shortfall: { kind: "open-below", line: "€0", band: "" }, field: "" })
   .split("€0")[0]!;
 
 /** A qualified job offer in France, answered in full. */
@@ -255,7 +255,7 @@ function expectUnsettledCountedInSummaryAndHeadline() {
   // names them, never says nothing is open above a section holding one, and
   // the summary's tally carries them.
   expect(flat.action.kind).toBe("compare");
-  expect(flat.action.masthead.announced).toBe(unsettledHeadline(2));
+  expect(flat.action.masthead.announced).toBe(sayUnsettledHeadline(2));
   expect(flat.action.masthead.announced).not.toBe(NOTHING_OPEN_HEADLINE);
   if (flat.layout.kind !== "one-country") throw new Error("the France reader drew country sections");
   expect(flat.layout.strip.unsettled).toBe(2);

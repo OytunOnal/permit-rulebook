@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { escapeHtml } from "../../../../escape-html.js";
 import {
-  APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
+  APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, sayMoreQuotes, sayPerPeriod,
 } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
 // One line for every quote the product shows (#387).
@@ -48,7 +48,7 @@ function drawAmountPeriod(dataset: Dataset, route: Route, amount: number | undef
   // At any depth: NL ICT states its thresholds inside a choice of paths.
   const criterion = route.criteria.flatMap(thresholdsUnder).find((x) => x.threshold.amount === amount);
   const period = criterion ? periodOf(dataset, criterion.field) : undefined;
-  return period ? ` · ${escapeHtml(perPeriod(period))}` : "";
+  return period ? ` · ${escapeHtml(sayPerPeriod(period))}` : "";
 }
 
 /** What a card adds to one value's quote line: the period its amount is
@@ -153,7 +153,7 @@ function keepLinesInView(lines: string[], quotesInView: QuotesInView): string[] 
   const behind = lines.slice(FIRST_QUOTES_IN_VIEW);
   return [
     ...lines.slice(0, FIRST_QUOTES_IN_VIEW),
-    `<details class="more-quotes"><summary>${escapeHtml(moreQuotes(behind.length))}</summary>`
+    `<details class="more-quotes"><summary>${escapeHtml(sayMoreQuotes(behind.length))}</summary>`
     + `<div class="more-quotes-body">${behind.join("")}</div></details>`,
   ];
 }

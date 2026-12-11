@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { COPIED } from "../src/lib/copy/feedback.js";
 import { CHECK_YOURS, COUNTRIES, FEEDBACK, FEEDBACK_FOOTER_ROW, THE_DATA } from "../src/lib/copy/frame.js";
-import { RESULT_FEEDBACK_ASK, resultFeedbackLine } from "../src/lib/copy/verdict.js";
+import { RESULT_FEEDBACK_ASK, sayResultFeedbackLine } from "../src/lib/copy/verdict.js";
 import { FEEDBACK_PATH, NEW_NEED_URL, SPONSOR_URL, TRACKER_URL, absolute, url } from "../src/lib/site.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
@@ -168,7 +168,7 @@ describe("the results line", () => {
     // there, on both layouts, with the one link and nothing else. Where the
     // line sits, and what it says, the browser cases (feedback-walk) read
     // off the screen.
-    const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
+    const line = sayResultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
       expect(drawVerdict(verdictFor(record))).toContain(line);
   });
@@ -194,9 +194,9 @@ describe("the results line, from the verdict", () => {
       // the word a link to the page.
       const body = drawVerdict(verdict);
       const link = `<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`;
-      expect(body.trimEnd().endsWith(`<p class="say">${resultFeedbackLine(link)}</p>`), "the line is not the last thing in the results body")
+      expect(body.trimEnd().endsWith(`<p class="say">${sayResultFeedbackLine(link)}</p>`), "the line is not the last thing in the results body")
         .toBe(true);
-      expect(resultFeedbackLine(FEEDBACK)).toBe(`${RESULT_FEEDBACK_ASK} ${FEEDBACK}.`);
+      expect(sayResultFeedbackLine(FEEDBACK)).toBe(`${RESULT_FEEDBACK_ASK} ${FEEDBACK}.`);
       // No mailto: inside the results body: the door in it is a link to a page.
       expect(body, "a mailto: inside the results body").not.toContain("mailto:");
     });

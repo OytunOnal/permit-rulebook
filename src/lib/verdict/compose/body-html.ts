@@ -3,9 +3,9 @@ import { SITUATION_FIELD, findJobOfferAnswer, phraseOf, subjectOf, type Dataset 
 import {
   CHOICE_LINE, CLOSED_HEADING, NOT_YET_HEADING, OPEN_HEADING, SEEK_HINT, SHORT_ON_A_FIGURE_HEADING, STEPS_HEADING,
   STEPS_HEADING_TAIL, STEPS_HERE_HEADING, SUMMARY_LABEL, UNSETTLED_HEADING, UNSETTLED_SECTION_LINE,
-  arrangedLine, moreWithDifferentSituationCount, moreWithJobOfferCount, notOpenToPassportCount, notYetCount,
-  notYetWithUnknowns, openCount, resultFeedbackLine, shortOnAFigureCount, unlockingSteps, unsettledCount,
-  jobOfferLineWords,
+  sayArrangedLine, sayMoreWithDifferentSituationCount, sayMoreWithJobOfferCount, sayNotOpenToPassportCount, sayNotYetCount,
+  sayNotYetWithUnknowns, sayOpenCount, sayResultFeedbackLine, sayShortOnAFigureCount, sayUnlockingSteps, sayUnsettledCount,
+  sayJobOfferLine,
 } from "../../copy/verdict.js";
 import { FEEDBACK } from "../../copy/frame.js";
 import { countryOf } from "../../countries.js";
@@ -58,7 +58,7 @@ function nameFieldBySubject(dataset: Dataset, field: string): string {
  * routes would ask next by their subjects.
  */
 const drawJobOfferLine = (dataset: Dataset, line: JobOfferLine): string =>
-  `<p class="job-offer-line">${escapeHtml(jobOfferLineWords({
+  `<p class="job-offer-line">${escapeHtml(sayJobOfferLine({
     jobOffer: phraseAnswer(findJobOfferAnswer(dataset)), country: phraseOf(line.country), routes: line.routes,
     fields: line.fields.map((f) => nameFieldBySubject(dataset, f)),
   }))}</p>`;
@@ -68,7 +68,7 @@ const drawJobOfferLine = (dataset: Dataset, line: JobOfferLine): string =>
  * a step card, under no heading. */
 function drawArrangedLine(dataset: Dataset, line: ArrangedLine): string {
   const answers = line.answers.map((answer) => ({ answer: phraseAnswerRef(dataset, answer), routes: answer.routes }));
-  return `<p class="arranged-line">${escapeHtml(arrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
+  return `<p class="arranged-line">${escapeHtml(sayArrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
 }
 
 /** The job-search sentence under the steps, where the layout stands it. */
@@ -115,15 +115,15 @@ const drawGroups = (drawing: BodyDrawing, groups: VerdictGroup[], additions: Sec
 
 /** The not-yet count's words, naming its open unknowns where it has any. */
 const composeNotYetCount = (notYet: number, openUnknowns: number): string =>
-  openUnknowns ? notYetWithUnknowns(notYet, openUnknowns) : notYetCount(notYet);
+  openUnknowns ? sayNotYetWithUnknowns(notYet, openUnknowns) : sayNotYetCount(notYet);
 
 function drawStrip(strip: Strip): string {
   const hold = composeNotYetCount(strip.notYet, strip.openUnknowns);
   return `<div class="strip" aria-label="${escapeAttribute(SUMMARY_LABEL)}">
-          <span class="strip-open">${escapeHtml(openCount(strip.open))}</span>
-          <span class="strip-within-reach">${escapeHtml(shortOnAFigureCount(strip.withinReach))}</span>
-          ${strip.unsettled ? `<span class="strip-unsettled">${escapeHtml(unsettledCount(strip.unsettled))}</span>` : ""}
-          ${strip.closed ? `<span class="strip-closed">${escapeHtml(notOpenToPassportCount(strip.closed))}</span>` : ""}
+          <span class="strip-open">${escapeHtml(sayOpenCount(strip.open))}</span>
+          <span class="strip-within-reach">${escapeHtml(sayShortOnAFigureCount(strip.withinReach))}</span>
+          ${strip.unsettled ? `<span class="strip-unsettled">${escapeHtml(sayUnsettledCount(strip.unsettled))}</span>` : ""}
+          ${strip.closed ? `<span class="strip-closed">${escapeHtml(sayNotOpenToPassportCount(strip.closed))}</span>` : ""}
           <span class="strip-not-yet">${escapeHtml(hold)}</span>
         </div>`;
 }
@@ -148,14 +148,14 @@ function drawNotYetPart(screen: VerdictScreen, section: CountrySection): string 
 function drawTally(screen: VerdictScreen, section: CountrySection): string {
   const tally: Tally = section.tally;
   return [
-    tally.open ? escapeHtml(openCount(tally.open)) : "",
-    tally.unsettled ? escapeHtml(unsettledCount(tally.unsettled)) : "",
-    tally.withinReach ? escapeHtml(shortOnAFigureCount(tally.withinReach)) : "",
+    tally.open ? escapeHtml(sayOpenCount(tally.open)) : "",
+    tally.unsettled ? escapeHtml(sayUnsettledCount(tally.unsettled)) : "",
+    tally.withinReach ? escapeHtml(sayShortOnAFigureCount(tally.withinReach)) : "",
     drawNotYetPart(screen, section),
-    tally.closed ? escapeHtml(notOpenToPassportCount(tally.closed)) : "",
-    tally.steps ? `<i>${escapeHtml(unlockingSteps(tally.steps))}</i>` : "",
-    tally.checkedWithJobOffer ? `<i>${escapeHtml(moreWithJobOfferCount(tally.checkedWithJobOffer))}</i>` : "",
-    tally.openedByArrangedAnswers ? `<i>${escapeHtml(moreWithDifferentSituationCount(tally.openedByArrangedAnswers))}</i>` : "",
+    tally.closed ? escapeHtml(sayNotOpenToPassportCount(tally.closed)) : "",
+    tally.steps ? `<i>${escapeHtml(sayUnlockingSteps(tally.steps))}</i>` : "",
+    tally.checkedWithJobOffer ? `<i>${escapeHtml(sayMoreWithJobOfferCount(tally.checkedWithJobOffer))}</i>` : "",
+    tally.openedByArrangedAnswers ? `<i>${escapeHtml(sayMoreWithDifferentSituationCount(tally.openedByArrangedAnswers))}</i>` : "",
   ].filter(Boolean).join(" · ");
 }
 
@@ -194,7 +194,7 @@ const drawFlatAdditions = (layout: ComparedLayout & { kind: "one-country" }): Se
  * results screen's own, so it never reaches a question screen.
  */
 const drawFeedbackLine = (): string =>
-  `<p class="say">${resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`)}</p>`;
+  `<p class="say">${sayResultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`)}</p>`;
 
 /** The body under the notices, drawn from the layout and the cards drawn for
  * it: the strip, the flat groups or the Choice line where drawn and a section

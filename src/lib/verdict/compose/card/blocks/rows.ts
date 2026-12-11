@@ -8,7 +8,7 @@ import type { VerdictScreen } from "./card-screen.js";
 import { drawProvenance } from "./provenance.js";
 import { drawFailDetail, drawFirstReason } from "./reason-lines.js";
 import { drawCarveOut, drawCaveat, drawPreconditions, drawReading } from "./route-statements.js";
-import { figureGapSentence } from "../../../../copy/verdict.js";
+import { sayFigureGapSentence } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
@@ -22,7 +22,7 @@ import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 function drawGapFirst(screen: VerdictScreen, routeStanding: RouteStanding): string {
   if (!routeStanding.liveUnknowns.length) return "";
   const gaps = printFigureGaps(screen, routeStanding.figureGaps);
-  return gaps.length ? `${escapeHtml(gaps.map(figureGapSentence).join(" "))} ` : "";
+  return gaps.length ? `${escapeHtml(gaps.map(sayFigureGapSentence).join(" "))} ` : "";
 }
 
 /**

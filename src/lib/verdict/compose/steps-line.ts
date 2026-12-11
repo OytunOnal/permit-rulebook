@@ -1,6 +1,6 @@
 // @level presentation
 import { phraseOf } from "permit-rulebook-data";
-import { STEPS_LINE_LEAD, stepsCountIn, stepsThatWouldUnlockMore } from "../../copy/verdict.js";
+import { STEPS_LINE_LEAD, sayStepsCountIn, sayStepsThatWouldUnlockMore } from "../../copy/verdict.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { ComparedLayout } from "../reckon/reckon-verdict.js";
 
@@ -21,10 +21,10 @@ const drawStepsLink = (country: string, words: string): string =>
 export function drawStepsLine(layout: ComparedLayout): string {
   if (layout.kind === "one-country") {
     if (layout.stepsOnLine === null) return "";
-    return `<p class="steps-line">${drawStepsLink(layout.country, stepsThatWouldUnlockMore(layout.stepsOnLine))}</p>`;
+    return `<p class="steps-line">${drawStepsLink(layout.country, sayStepsThatWouldUnlockMore(layout.stepsOnLine))}</p>`;
   }
   const holdings = layout.stepsLineHoldings;
   if (!holdings.length) return "";
-  const links = holdings.map((holding) => drawStepsLink(holding.country, stepsCountIn(holding.steps, phraseOf(holding.country))));
+  const links = holdings.map((holding) => drawStepsLink(holding.country, sayStepsCountIn(holding.steps, phraseOf(holding.country))));
   return `<p class="steps-line">${escapeHtml(STEPS_LINE_LEAD)} ${links.join(" · ")}</p>`;
 }

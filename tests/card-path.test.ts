@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   fieldOptions, routeStatements, scopeLine, type Dataset, type Profile, type Route, type RouteStatement,
 } from "permit-rulebook-data";
-import { otherPathNeedsLine, pathTakenLine } from "../src/lib/copy/verdict.js";
+import { sayOtherPathNeedsLine, sayPathTakenLine } from "../src/lib/copy/verdict.js";
 import { PERSONA_A } from "./personas.js";
 import { plainTextOf } from "./text-of.js";
 import { routeOf } from "./route-of.js";
@@ -54,7 +54,7 @@ function answerOf(field: string, value: string): { label: string; short: string 
 }
 
 /** The recognised-degree path's unmet rule for a degree not yet assessed, in the not-yet row's form. */
-const RECOGNISED_PATH_UNMET = otherPathNeedsLine(RECOGNISED_PATH, [
+const RECOGNISED_PATH_UNMET = sayOtherPathNeedsLine(RECOGNISED_PATH, [
   { asks: answerOf("recognition_de", "recognized").short, declared: answerOf("recognition_de", "not_assessed").label },
 ]);
 
@@ -100,7 +100,7 @@ describe("a card under \"unsettled for your passport\" names its path in the bad
     const written = withOpenQuestionOverShortage();
     expect(placed(verdictOn(written, PERSONA_A), SHORTAGE)?.kind).toBe("unsettled");
     expect(pathLinesOf(cardOn(written, PERSONA_A, SHORTAGE))).toEqual([
-      `${pathTakenLine("rules-met", IT_PATH)} ${RECOGNISED_PATH_UNMET}`,
+      `${sayPathTakenLine("rules-met", IT_PATH)} ${RECOGNISED_PATH_UNMET}`,
     ]);
   });
 });
@@ -109,7 +109,7 @@ describe("a full card says the path it went through", () => {
   it("persona A, not yet assessed, on the met band: met through the IT-specialist path, the recognised-degree path's unmet rule after it, the two IT items kept", () => {
     const card = cardOn(SHIPPED_DATASET, PERSONA_A, SHORTAGE);
     expect(placed(verdictFor(PERSONA_A), SHORTAGE)?.kind).toBe("open");
-    expect(pathLinesOf(card)).toEqual([`${pathTakenLine("met", IT_PATH)} ${RECOGNISED_PATH_UNMET}`]);
+    expect(pathLinesOf(card)).toEqual([`${sayPathTakenLine("met", IT_PATH)} ${RECOGNISED_PATH_UNMET}`]);
     for (const item of IT_PATH_ITEMS) expect(alsoRequiredOf(card)).toContain(item);
     // Under the title, ahead of the route's summary.
     expect(card.indexOf('<div class="path">')).toBeGreaterThan(card.indexOf("</h3>"));
@@ -120,22 +120,22 @@ describe("a full card says the path it went through", () => {
     const answers = { ...PERSONA_A, recognition_de: "recognized" };
     const card = cardOn(SHIPPED_DATASET, answers, SHORTAGE);
     for (const item of IT_PATH_ITEMS) expect(plainTextOf(card)).not.toContain(item);
-    expect(pathLinesOf(card)).toEqual([pathTakenLine("met", RECOGNISED_PATH)]);
+    expect(pathLinesOf(card)).toEqual([sayPathTakenLine("met", RECOGNISED_PATH)]);
   });
 
   it("persona A on the lowest band, a card short on a figure: \"Through …\", whatever its badge says", () => {
     const answers = { ...PERSONA_A, salary_eur_year: "band_0" };
     const card = cardOn(SHIPPED_DATASET, answers, SHORTAGE);
     expect(placed(verdictFor(answers), SHORTAGE)?.kind).toBe("within-reach");
-    expect(pathLinesOf(card)).toEqual([`${pathTakenLine("short", IT_PATH)} ${RECOGNISED_PATH_UNMET}`]);
+    expect(pathLinesOf(card)).toEqual([`${sayPathTakenLine("short", IT_PATH)} ${RECOGNISED_PATH_UNMET}`]);
   });
 
   it("a criterion with three paths, on a written dataset: each other path states its unmet rule in turn", () => {
     const card = cardOn(withThirdShortagePath(), PERSONA_A, SHORTAGE);
-    const vocationalUnmet = otherPathNeedsLine(VOCATIONAL_PATH, [
+    const vocationalUnmet = sayOtherPathNeedsLine(VOCATIONAL_PATH, [
       { asks: answerOf("qualification", "vocational").short, declared: answerOf("qualification", "degree").label },
     ]);
-    expect(pathLinesOf(card)).toEqual([`${pathTakenLine("met", IT_PATH)} ${RECOGNISED_PATH_UNMET} ${vocationalUnmet}`]);
+    expect(pathLinesOf(card)).toEqual([`${sayPathTakenLine("met", IT_PATH)} ${RECOGNISED_PATH_UNMET} ${vocationalUnmet}`]);
   });
 });
 
@@ -144,14 +144,14 @@ describe("an \"Also required\" item linked to a path shows only when that path d
     const reader: Profile = { destination: "nl", citizenship: "IN", nl_recent_grad: "no", top200_grad: "yes" };
     const dutch = cardOn(SHIPPED_DATASET, { ...reader, nl_recent_grad: "yes" }, ORIENTATION);
     expect(plainTextOf(dutch)).not.toContain(DESIGNATED_ITEM);
-    expect(pathLinesOf(dutch)).toEqual([pathTakenLine("met", DUTCH_PATH)]);
+    expect(pathLinesOf(dutch)).toEqual([sayPathTakenLine("met", DUTCH_PATH)]);
 
     const designated = cardOn(SHIPPED_DATASET, reader, ORIENTATION);
     expect(alsoRequiredOf(designated)).toContain(DESIGNATED_ITEM);
-    const dutchUnmet = otherPathNeedsLine(DUTCH_PATH, [
+    const dutchUnmet = sayOtherPathNeedsLine(DUTCH_PATH, [
       { asks: answerOf("nl_recent_grad", "yes").short, declared: answerOf("nl_recent_grad", "no").label },
     ]);
-    expect(pathLinesOf(designated)).toEqual([`${pathTakenLine("met", DESIGNATED_PATH)} ${dutchUnmet}`]);
+    expect(pathLinesOf(designated)).toEqual([`${sayPathTakenLine("met", DESIGNATED_PATH)} ${dutchUnmet}`]);
   });
 
   it("a not-yet row carries no path line, and keeps a path-linked item as written", () => {

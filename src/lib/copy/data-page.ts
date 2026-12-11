@@ -78,7 +78,7 @@ const SCORED_AGAINST_YOUR_ANSWERS = "routes scored against your answers and";
  * page's own, so it is a function of them. The closing sentence is a
  * condition and an offer, with the door on the last two words, so it does not
  * presuppose that something is wrong. Composed here the way
- * `resultFeedbackLine` is, so the full stop is the copy's and not the
+ * `sayResultFeedbackLine` is, so the full stop is the copy's and not the
  * template's: the words arrive already wrapped as a link, and the line
  * closes the sentence around them.
  */

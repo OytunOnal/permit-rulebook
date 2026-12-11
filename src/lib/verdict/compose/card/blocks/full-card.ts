@@ -12,7 +12,7 @@ import { drawWhy } from "./reason-lines.js";
 import { drawCarveOut, drawCaveat, drawPreconditions, drawReading } from "./route-statements.js";
 import {
   LOWER_THRESHOLD_HINT, POINTS_FIGURE, POINTS_TABLE_HINT, RULES_MET, STATUS_LABEL,
-  figureGapSentence, shortByPoints, shortOn, shortfallNote, type PathTakenFrame,
+  sayFigureGapSentence, sayShortByPoints, sayShortOn, sayShortfallNote, type PathTakenFrame,
 } from "../../../../copy/verdict.js";
 import { countryOf } from "../../../../countries.js";
 import { authorityRoutePageLinkHtml } from "../../../../quote.js";
@@ -40,7 +40,7 @@ function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding): strin
   const money = routeStanding.shortfall;
   if (!money) return "";
   const field = shortLabelOf(screen.dataset, money.field).toLowerCase();
-  const { lead, rest } = shortfallNote(printShortfall(screen.dataset, money), field);
+  const { lead, rest } = sayShortfallNote(printShortfall(screen.dataset, money), field);
   const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
   return `<div class="gap-note"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
@@ -48,7 +48,7 @@ function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding): strin
 /** The same, for a route within reach on points. */
 function drawPointsNote(routeResult: RouteResult): string {
   if (routeResult.status !== "near" || !routeResult.gap_points) return "";
-  return `<div class="gap-note"><b>${escapeHtml(shortByPoints(routeResult.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
+  return `<div class="gap-note"><b>${escapeHtml(sayShortByPoints(routeResult.gap_points))}</b> ${escapeHtml(POINTS_TABLE_HINT)}</div>`;
 }
 
 /** What a route within reach is short on, as its badge names it: each amount
@@ -58,7 +58,7 @@ function composeShortOnBadge(screen: VerdictScreen, { result: routeResult, route
   if (!gaps.length) throw new Error(`${routeResult.route.id} is within reach and its standing carries no figure gap`);
   const amounts = gaps.flatMap((g) => (g.kind === "money" ? [shortLabelOf(screen.dataset, g.shortfall.field).toLowerCase()] : []));
   const points = gaps.some((g) => g.kind === "points") ? [POINTS_FIGURE] : [];
-  return shortOn([...new Set(amounts), ...points]);
+  return sayShortOn([...new Set(amounts), ...points]);
 }
 
 /** A full card's badge: the class its colour is read from, its words, and
@@ -89,7 +89,7 @@ function drawLeadLine(screen: VerdictScreen, { result: routeResult, routeStandin
   const { dataset, answers } = screen;
   const shortOnMeasuredMoneyAlone = routeResult.gap_points === undefined && routeStanding.measuredOn !== null;
   if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return drawWhy(dataset, routeResult, answers);
-  return escapeHtml(printFigureGaps(screen, routeStanding.figureGaps).map(figureGapSentence).join(" "));
+  return escapeHtml(printFigureGaps(screen, routeStanding.figureGaps).map(sayFigureGapSentence).join(" "));
 }
 
 /**

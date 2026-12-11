@@ -3,7 +3,7 @@ import {
   SITUATION_FIELD, fieldOptions, joinOr, possessiveAtStartOf, situationsAsked, type Dataset,
 } from "permit-rulebook-data";
 import {
-  READ_ITS_RULES, writtenStateHeadline, writtenStateNamedRestLine, writtenStateRestLine, writtenStateRouteLine, writtenStateTallyLine,
+  READ_ITS_RULES, sayWrittenStateHeadline, sayWrittenStateNamedRestLine, sayWrittenStateRestLine, sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../../copy/verdict.js";
 import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
@@ -48,7 +48,7 @@ export interface WrittenStateTally {
 
 export function composeWrittenStateTally(dataset: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
   const phrase = phraseAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
-  const text = writtenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
+  const text = sayWrittenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
   const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, composeQuotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
@@ -92,10 +92,10 @@ export function composeWrittenState(dataset: Dataset, keyed: WrittenStateKey): W
     .map(phraseAnswer));
   const phrase = phraseAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
   const opening = possessiveAtStartOf(key.toUpperCase());
-  const rest = named ? writtenStateNamedRestLine(opening, steps) : writtenStateRestLine(steps);
+  const rest = named ? sayWrittenStateNamedRestLine(opening, steps) : sayWrittenStateRestLine(steps);
   return {
-    headline: writtenStateHeadline(mark.country, phrase),
-    subline: mark.quoted ? `${writtenStateRouteLine(opening, phrase, mark.quoted.route.name)} ${rest}` : rest,
+    headline: sayWrittenStateHeadline(mark.country, phrase),
+    subline: mark.quoted ? `${sayWrittenStateRouteLine(opening, phrase, mark.quoted.route.name)} ${rest}` : rest,
     ...(mark.quoted ? { door: { text: READ_ITS_RULES, href: composeQuotedHref(mark.quoted) } } : {}),
   };
 }

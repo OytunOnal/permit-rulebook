@@ -5,7 +5,7 @@ import {
 import { writtenStateMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
-import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
+import { sayWrittenStateHeadline, sayWrittenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
 import { countryQuestion } from "./country-question.js";
@@ -174,11 +174,11 @@ function expectFranceLineSaysHeadlineThenLink(): void {
 
 /** Checks the tally line is the not-scored headline and the quoted clause, from the copy module. */
 function expectTallyLineIsTheNotScoredSentence(): void {
-  expect(writtenStateTallyLine("France", "a research hosting agreement", "Talent — researcher (chercheur)")).toBe(
-    `${writtenStateHeadline("France", "a research hosting agreement").replace(/\.$/, "")} — Talent — researcher (chercheur) ${IS_QUOTED_NOT_CHECKED}.`,
+  expect(sayWrittenStateTallyLine("France", "a research hosting agreement", "Talent — researcher (chercheur)")).toBe(
+    `${sayWrittenStateHeadline("France", "a research hosting agreement").replace(/\.$/, "")} — Talent — researcher (chercheur) ${IS_QUOTED_NOT_CHECKED}.`,
   );
   // Without a quoted route the line is the headline alone.
-  expect(writtenStateTallyLine("France", "a research hosting agreement")).toBe(writtenStateHeadline("France", "a research hosting agreement"));
+  expect(sayWrittenStateTallyLine("France", "a research hosting agreement")).toBe(sayWrittenStateHeadline("France", "a research hosting agreement"));
   // The question-2 mark reads the same clause.
   expect(notCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
 }
