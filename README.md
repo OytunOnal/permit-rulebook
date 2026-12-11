@@ -6,6 +6,10 @@ under the headline, a line says choosing between the two open routes is the
 reader's, and each quote carries its source, the day it was read and a link of
 its own to the official page](docs/media/results-2026-11-23.png)](https://permitrulebook.com)
 
+**Status: no longer maintained.** Work stopped on 2026-12-11. The site stays
+online, but nothing re-reads its sources any more, so an authority may have
+changed a rule since the date printed beside it.
+
 **Every route, quoted and dated.** A person answers a few questions and
 [permitrulebook.com](https://permitrulebook.com) shows which work-permit routes
 across Germany, France, Spain and the Netherlands fit them, which are close by
@@ -14,8 +18,8 @@ authority's own sentence and the day it was read. The rules themselves live in
 a repository of their own —
 **[permit-rulebook-data](https://github.com/OytunOnal/permit-rulebook-data)**,
 open data under CC BY 4.0: every route as JSON, every value with its quote,
-its source page and its read date, and the daily watch that re-reads all of
-them. This repository is the site; that one is the ruleset.
+its source page and its read date, and the watch that re-read all of them
+daily until the project stopped. This repository is the site; that one is the ruleset.
 
 **Who it is for.** Someone weighing a move to one of those four countries who
 wants the rules rather than an opinion — and anyone who needs the ruleset

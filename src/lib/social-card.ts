@@ -3,7 +3,7 @@ import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.ts";
 import type { PackageTypes } from "./data-package.ts";
 import { escapeHtml } from "./escape-html.ts";
-import { CARD_HEADLINE, CARD_PROMISE, CHECKED_DAILY, RULES_READ, SEAL_LETTERS } from "./copy/frame.ts";
+import { CARD_HEADLINE, CARD_PROMISE, NO_LONGER_UPDATED, RULES_READ, SEAL_LETTERS } from "./copy/frame.ts";
 
 /**
  * The social card, as facts and as a page.
@@ -83,7 +83,7 @@ export const SOCIAL_CARD_HEIGHT = 630;
  *
  * `tokens` is `tokens.css` itself, so every colour and face on the card is the
  * one the site uses. One deliberate departure from the identity mock: the
- * "checked daily" line is ink, not the criteria-met green — no verdict colour
+ * "no longer updated" line is ink, not the criteria-met green — no verdict colour
  * on the first thing a stranger sees, for a product that never rules on the
  * reader.
  */
@@ -122,7 +122,7 @@ html, body { margin: 0; padding: 0; }
   <div class="foot">
     <span>${escapeHtml(facts.countries.join(" · "))}</span>
     <span>${escapeHtml(facts.routesLine)}</span>
-    <span>${escapeHtml(CARD_PROMISE)} · <b>${escapeHtml(CHECKED_DAILY)}</b></span>
+    <span>${escapeHtml(CARD_PROMISE)} · <b>${escapeHtml(NO_LONGER_UPDATED)}</b></span>
   </div>
 </div>`;
 }

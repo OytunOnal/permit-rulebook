@@ -232,14 +232,14 @@ describe(AUTHORITY_LINK_STANDS_APART, () => {
 
 describe(KEPT, () => {
   it("a card's amount keeps the period it is stated per", () => {
-    expect(findGraduateLineQuoting("€ 3,122.00").html).toContain(` · ${sayPerPeriod("month")}`);
+    expect(findGraduateLineQuoting("€3.122,00").html).toContain(` · ${sayPerPeriod("month")}`);
   });
 
   it("a settled choice keeps its applies-to-you mark, and the ruled-out amount its dimming", () => {
-    expect(findGraduateLineQuoting("€ 3,122.00").html).toContain(APPLIES_TO_YOU);
-    expect(findGraduateLineQuoting("€ 3,122.00").html.startsWith('<div class="source"')).toBe(true);
-    expect(findGraduateLineQuoting("€ 4,357.00").html).toContain(DOES_NOT_APPLY_TO_YOU);
-    expect(findGraduateLineQuoting("€ 4,357.00").html.startsWith('<div class="source unapplied"')).toBe(true);
+    expect(findGraduateLineQuoting("€3.122,00").html).toContain(APPLIES_TO_YOU);
+    expect(findGraduateLineQuoting("€3.122,00").html.startsWith('<div class="source"')).toBe(true);
+    expect(findGraduateLineQuoting("€4.357,00").html).toContain(DOES_NOT_APPLY_TO_YOU);
+    expect(findGraduateLineQuoting("€4.357,00").html.startsWith('<div class="source unapplied"')).toBe(true);
   });
 });
 

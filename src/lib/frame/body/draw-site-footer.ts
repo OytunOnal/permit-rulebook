@@ -1,7 +1,7 @@
 // @level presentation
 import {
   CHECK_YOURS, CODE_LICENCE, COUNTRIES, sayCopyrightNotice, DATA_FOOTER_ROW, sayDataLicence, sayDatasetVersionLabel,
-  FEEDBACK, FEEDBACK_FOOTER_ROW, LAST_RUN, sayLicenceFooterRow, PRODUCT_NAME, READ_DAILY, drawReadRange,
+  FEEDBACK, FEEDBACK_FOOTER_ROW, LAST_RUN, sayLicenceFooterRow, PRODUCT_NAME, NO_LONGER_UPDATED, drawReadRange,
   REPOSITORY_FOOTER_ROW, ROUTE_AS_JSON, SPONSOR_FOOTER_ROW, THE_DATA, sayUnreadLabel,
 } from "../../copy/frame.js";
 import { drawSeal } from "../../identity.js";
@@ -104,7 +104,7 @@ function drawFooterLine(facts: FooterFacts): string {
     escapeHtml(CODE_LICENCE)}</span>${SEP}<span class="keep">${escapeHtml(sayDataLicence(facts.licenceName))}</span>${SEP}<span class="keep">${
     escapeHtml(sayCopyrightNotice(facts.year, facts.owner))}</span></span>
       <span>${drawReadRange(drawReadDay(facts.read.oldest), drawReadDay(facts.read.newest))}${SEP}${
-    escapeHtml(READ_DAILY)}${drawLastRun(facts)}${SEP}<span class="keep">${escapeHtml(sayDatasetVersionLabel(facts.datasetVersion))}</span></span>
+    escapeHtml(NO_LONGER_UPDATED)}${drawLastRun(facts)}${SEP}<span class="keep">${escapeHtml(sayDatasetVersionLabel(facts.datasetVersion))}</span></span>
     </div>`;
 }
 

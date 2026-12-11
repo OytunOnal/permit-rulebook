@@ -31,6 +31,24 @@ const pages = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 /** A criterion that holds a threshold: the salary floor a route sets. */
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
 
+/**
+ * What a route page may print of its country's thresholds: each amount as the
+ * site formats it (its own, and the neighbouring ones its rail places it
+ * against), and each threshold's quote, which prints beside it in the
+ * authority's own notation ("€5.942,00" on the IND's page), verbatim.
+ */
+function readCountryThresholds(routes: Route[]): { allowed: Set<string>; quotes: string[] } {
+  const allowed = new Set<string>();
+  const quotes: string[] = [];
+  for (const r of routes)
+    forEachCriterion(r.criteria, (c) => {
+      if (c.op !== "gte") return;
+      allowed.add(formatEUR(c.threshold.amount));
+      quotes.push(c.threshold.quote);
+    });
+  return { allowed, quotes };
+}
+
 /** The notices the dataset says are about `route`. */
 const listNoticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
 
@@ -139,14 +157,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
       const printed = new Set([...body.matchAll(/\u20ac\d[\d.,]*\d|\u20ac\d/g)].map((m) => m[0]));
-      // What this route may print: its own thresholds, and the neighbouring
-      // amounts its rail places it against — every one of them a dataset value.
-      const allowed = new Set<string>();
-      for (const r of address.country.routes)
-        forEachCriterion(r.criteria, (c) => {
-          if (c.op !== "gte") return;
-          allowed.add(formatEUR(c.threshold.amount));
-        });
+      const { allowed, quotes: thresholdQuotes } = readCountryThresholds(address.country.routes);
       // Everything the dataset itself says in words, for this route. An amount
       // inside a quote is the authority's and verbatim; one inside a statement,
       // a reading or the scope reason is the curator's, written beside the
@@ -157,6 +168,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         ...routeStatements(address.route).flatMap((st) => [st.text, st.source?.quote ?? ""]),
         ...(address.route.readings ?? []).map((r) => r.text),
         findNoPermitNeededNotice(SHIPPED_DATASET).body, findNoPermitNeededNotice(SHIPPED_DATASET).source.quote,
+        ...thresholdQuotes,
       ].join(" ");
       for (const amount of printed) {
         if (prose.includes(amount)) continue;

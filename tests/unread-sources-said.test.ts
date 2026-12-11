@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { unreadSentence, unreadSources, type Dataset, type Route, type WatchState } from "permit-rulebook-data";
-import { DAILY_CHECK_CLAIM } from "../src/lib/copy/data-page.js";
-import { sayDailyCheck } from "../src/lib/copy/route-page.js";
-import { LAST_RUN, READ_DAILY, sayUnreadLabel } from "../src/lib/copy/frame.js";
+import { NO_LONGER_UPDATED_CLAIM } from "../src/lib/copy/data-page.js";
+import { sayRereadState } from "../src/lib/copy/route-page.js";
+import { LAST_RUN, NO_LONGER_UPDATED, sayUnreadLabel } from "../src/lib/copy/frame.js";
 import { makeDataPage } from "../src/lib/make-data-page.js";
 import { makeRoutePages, type RoutePage } from "../src/lib/route-page/make-route-page.js";
 import {
@@ -50,7 +50,7 @@ describe("what /data/ says on a day something went unread", () => {
   it("carries the qualification, in the human's words", () => {
     const html = makeDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15", [spain])).html;
     expect(readSeenText(html)).toContain(
-      `${DAILY_CHECK_CLAIM} — ${LAST_RUN} 2026-09-15. `
+      `${NO_LONGER_UPDATED_CLAIM} — ${LAST_RUN} 2026-09-15. `
       + `A Spanish source did not answer on the last run; the values it backs were read on ${readStateReadingDay(spain)}.`);
   });
 
@@ -85,7 +85,7 @@ describe("what /data/ says on a day something went unread", () => {
     // The list is empty by name, not by the state's luck: the default reads
     // the real state, which may hold an unread source.
     const clean = makeDataPage(SHIPPED_DATASET, composeWatchState(readStateRun().lastRun)).html;
-    expect(readSeenText(clean)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${readStateRun().lastRun}.`);
+    expect(readSeenText(clean)).toContain(`${NO_LONGER_UPDATED_CLAIM} — ${LAST_RUN} ${readStateRun().lastRun}.`);
     expect(clean).not.toContain("did not answer on the last run");
     expect(clean).not.toContain("unread");
   });
@@ -94,19 +94,19 @@ describe("what /data/ says on a day something went unread", () => {
 describe("the footer's short form", () => {
   it("names the count beside the run, in figures, inside the same parenthesis", () => {
     const footer = drawFooterOn(composeWatchState("2026-09-15", [spain, netherlands]));
-    expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(2)})`);
+    expect(readSeenText(footer)).toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(2)})`);
   });
 
   it("counts one in the singular", () => {
     const footer = drawFooterOn(composeWatchState("2026-09-15", [spain]));
-    expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(1)})`);
+    expect(readSeenText(footer)).toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(1)})`);
   });
 
   it("says nothing at all when every source answered", () => {
     // The empty list is passed, not read: the default is the real state, which
     // may hold an unread source.
     const footer = drawFooterOn(composeWatchState(readStateRun().lastRun));
-    expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} ${readStateRun().lastRun})`);
+    expect(readSeenText(footer)).toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} ${readStateRun().lastRun})`);
     expect(footer).not.toContain("unread");
   });
 });
@@ -129,7 +129,7 @@ const AS_RECORDED: WatchState = {
  * below are held to the same words, and the branch taken is in every
  * message: a reader of a red run knows which day it was.
  *
- * The words come from the helpers the pages render with — `sayDailyCheck`,
+ * The words come from the helpers the pages render with — `sayRereadState`,
  * `sayUnreadLabel`, `unreadSentence` — never retyped; the cases above pin the
  * words themselves, on lists they chose. The route sentence is asked with
  * the page's own count and the footer with the whole list.
@@ -139,17 +139,17 @@ function expectEverySurfaceSays(facts: DatasetFacts<PackageTypes>, routes: Route
   const day = unread.length
     ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
     : `a clean day, ${run}`;
-  const parenthesis = `${READ_DAILY} (${LAST_RUN} ${run}${unread.length ? ` · ${sayUnreadLabel(unread.length)}` : ""})`;
+  const parenthesis = `${NO_LONGER_UPDATED} (${LAST_RUN} ${run}${unread.length ? ` · ${sayUnreadLabel(unread.length)}` : ""})`;
   expect(routes.length, day).toBeGreaterThan(20);
   for (const page of routes) {
     const seen = readSeenText(page.html);
-    expect(seen, `${page.path} on ${day}`).toContain(`${sayDailyCheck(findRouteFacts(facts, page.json.route as Route).unread.length)}.`);
+    expect(seen, `${page.path} on ${day}`).toContain(`${sayRereadState(findRouteFacts(facts, page.json.route as Route).unread.length)}.`);
     expect(seen, `${page.path} on ${day}`).toContain(parenthesis);
     if (!unread.length) expect(seen, `${page.path} on ${day}`).not.toContain("unread");
   }
   const seen = readSeenText(data);
   expect(seen, `/data/ on ${day}`).toContain(
-    `${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.${unread.length ? ` ${unreadSentence(unread)}` : ""} A source that has moved`);
+    `${NO_LONGER_UPDATED_CLAIM} — ${LAST_RUN} ${run}.${unread.length ? ` ${unreadSentence(unread)}` : ""} Nothing re-reads the sources now`);
   expect(seen, `/data/ on ${day}`).toContain(parenthesis);
   if (!unread.length) expect(seen, `/data/ on ${day}`).not.toContain("unread");
 }
@@ -192,18 +192,18 @@ describe("the state this site is built against", () => {
     ];
     expect(pages.length).toBeGreaterThan(20);
     for (const page of pages)
-      expect(readSeenText(page.html), page.path).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(1)})`);
-    expect(readSeenText(makeDataPage(SHIPPED_DATASET, AS_RECORDED).html)).not.toContain(`${sayDailyCheck(0)}.`);
+      expect(readSeenText(page.html), page.path).toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} ${run} · ${sayUnreadLabel(1)})`);
+    expect(readSeenText(makeDataPage(SHIPPED_DATASET, AS_RECORDED).html)).not.toContain(`${sayRereadState(0)}.`);
     const citing = routes.filter((p) => findRouteFacts(facts, p.json.route as Route).unread.length);
     expect(citing.map((p) => p.path).every((x) => x.startsWith("/spain/")), "the UGE PDF backs Spanish values").toBe(true);
     expect(citing.length).toBeGreaterThan(0);
     for (const page of routes) {
       const seen = readSeenText(page.html);
       if (citing.includes(page)) {
-        expect(seen, page.path).not.toContain(`${sayDailyCheck(0)}.`);
-        expect(seen, page.path).toContain(sayDailyCheck(1));
+        expect(seen, page.path).not.toContain(`${sayRereadState(0)}.`);
+        expect(seen, page.path).toContain(sayRereadState(1));
       } else {
-        expect(seen, page.path).toContain(`${sayDailyCheck(0)}.`);
+        expect(seen, page.path).toContain(`${sayRereadState(0)}.`);
         expect(seen, page.path).not.toContain("did not reach");
       }
     }
@@ -217,10 +217,10 @@ describe("the state this site is built against", () => {
     const run = readStateRun().lastRun;
     for (const page of makeRoutePages(SHIPPED_DATASET, composeWatchState(run))) {
       const seen = readSeenText(page.html);
-      expect(seen, page.path).toContain(`${sayDailyCheck(0)}.`);
+      expect(seen, page.path).toContain(`${sayRereadState(0)}.`);
       expect(seen, page.path).not.toContain("unread");
     }
-    expect(readSeenText(makeDataPage(SHIPPED_DATASET, composeWatchState(run)).html)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.`);
+    expect(readSeenText(makeDataPage(SHIPPED_DATASET, composeWatchState(run)).html)).toContain(`${NO_LONGER_UPDATED_CLAIM} — ${LAST_RUN} ${run}.`);
   });
 
   /**
@@ -255,7 +255,7 @@ describe("the state this site is built against", () => {
     expect(readSeenText(makeDataPage(SHIPPED_DATASET, state).html)).toContain(
       `A German source did not answer on the last run; the values it backs were read on ${since}.`);
     expect(readSeenText(drawFooterOn(state)))
-      .toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(1)})`);
+      .toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} ${run} · ${sayUnreadLabel(1)})`);
   });
 
   /**

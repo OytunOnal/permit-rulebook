@@ -41,9 +41,9 @@ export interface DatasetFactsReads<T extends DataTypes> extends DatasetCountsRea
  * The watch's last run as a page prints it: its day, and the sources it could
  * not read.
  *
- * The day is the one date on this site that moves without a person: every run
- * of the watch writes it, changed or not. The newest `retrieved_at` only a
- * person writes, so this is the one printed beside "re-read daily".
+ * The day is the one date on this site that moved without a person: every run
+ * of the watch wrote it, changed or not. The newest `retrieved_at` only a
+ * person writes, so this is the one printed as "last checked".
  */
 export interface WatchRun<T extends DataTypes> {
   /** The day the watch last ran — empty where it never has. */
