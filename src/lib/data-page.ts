@@ -4,7 +4,7 @@ import {
   type Country, type Dataset, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
+import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
   CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,
   DATA_LEDE_CLOSE_TAIL, DATA_PAGE_TITLE, DOWNLOADS_LABEL, FRESHNESS_HUMAN_HAND, GATES_LEAD, HOLDS_HEADING,
@@ -207,7 +207,7 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
 
     ${takeSectionHtml(context)}
   </main>`;
-  const html = framedPageHtml(dataset, {
+  const html = renderFramedPage(dataset, {
     title, meta: { description: metaDescription, path: DATA_PATH, kind: "website" },
     headTags: [`<script type="application/ld+json">${ld}</script>`], css: DATA_PAGE_RULES,
     place: { here: DATA_PATH }, facts, content,
@@ -245,7 +245,7 @@ export function statusAlias(dataset: Dataset, state: WatchState): BuiltPage {
     path: STATUS_PATH,
     title,
     description: composeStatusAliasDescription(absolute(DATA_PATH)),
-    html: framedPageHtml(dataset, { title, headTags, facts, content }),
+    html: renderFramedPage(dataset, { title, headTags, facts, content }),
   };
 }
 

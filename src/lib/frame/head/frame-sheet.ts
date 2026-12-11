@@ -21,7 +21,7 @@ import QUOTE_LINE from "../../quote-line.css?raw";
  * fingerprint that proves the template did not drift would go red on one
  * machine. The line ending is the checkout's business; the page is ours.
  */
-export const withLineFeedEndings = (css: string): string => css.split("\r\n").join("\n");
+export const convertToLineFeedEndings = (css: string): string => css.split("\r\n").join("\n");
 
 // ---------------------------------------------------------------------------
 // The stylesheet
@@ -37,8 +37,8 @@ export const withLineFeedEndings = (css: string): string => css.split("\r\n").jo
  * buys nothing.
  */
 export const FRAME_SHEET = `
-${withLineFeedEndings(TOKENS)}
-${withLineFeedEndings(FRAME_RULES)}
-${withLineFeedEndings(IDENTITY)}
-${withLineFeedEndings(SHARED_BLOCKS)}
-${withLineFeedEndings(QUOTE_LINE)}`;
+${convertToLineFeedEndings(TOKENS)}
+${convertToLineFeedEndings(FRAME_RULES)}
+${convertToLineFeedEndings(IDENTITY)}
+${convertToLineFeedEndings(SHARED_BLOCKS)}
+${convertToLineFeedEndings(QUOTE_LINE)}`;

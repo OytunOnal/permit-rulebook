@@ -11,7 +11,7 @@ import type { FooterFacts } from "./site-footer.js";
  * footer because it needs the dataset and the footer must not:
  * `site-footer.ts` knows markup, not data.
  */
-export function footerFacts(dataset: Dataset, facts: DatasetFacts): FooterFacts {
+export function gatherFooterFacts(dataset: Dataset, facts: DatasetFacts): FooterFacts {
   const { readRange: read, watchRun: { lastRun, unread } } = facts;
   return {
     read,

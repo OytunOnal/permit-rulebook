@@ -9,7 +9,7 @@ import {
 import { type Glossary, pageGlossary } from "../gloss.js";
 // One set of elements for the identity the shared CSS places.
 import { rulesRead } from "../identity.js";
-import { framedPageHtml, type BuiltPage } from "../frame/framed-page.js";
+import { renderFramedPage, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
   FEEDBACK_PATH, REPO_DATA, absolute, url,
@@ -143,7 +143,7 @@ export function routePage(dataset: Dataset, address: RouteAddress, state: WatchS
   ${mainHtml(page, routeFacts)}
   ${asideHtml(page, jsonPath)}
   </div>`;
-  const html = framedPageHtml(dataset, {
+  const html = renderFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
     place: { countryPath: countryPath(country), current: "true", jsonPath, checkPath: countryCheckPath(country) },
   });

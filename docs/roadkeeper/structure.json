@@ -10013,22 +10013,22 @@
     "exported": true
    },
    {
-    "name": "headOf",
+    "name": "renderHead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "headerAndFooterOf",
+    "name": "renderHeaderAndFooter",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "bodyOf",
+    "name": "renderFramedBody",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "framedPageHtml",
+    "name": "renderFramedPage",
     "kind": "fn",
     "exported": true
    },
@@ -10038,7 +10038,7 @@
     "exported": true
    },
    {
-    "name": "interviewFrameOf",
+    "name": "buildInterviewFrame",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "659af00fb883d1d4fc63d98f1f21cde8383c917c34fc7a4ae2e7edc98ed80538"
+ "digest": "5d861a59975ece61341311ec55b387238de7168502f74dfa4636860b80a33fb7"
 }

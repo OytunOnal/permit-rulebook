@@ -17,7 +17,7 @@ import { FIRST_PAINT_SCRIPT, FIRST_PAINT_STYLE } from "./first-paint.js";
 // preview, the header, the footer, the menu script and the counter's tag every
 // other page wears (#142), and the pair,
 // its stamp on the dataset's newest read day (#384).
-import { interviewFrameOf, type InterviewFrame } from "./frame/framed-page.js";
+import { buildInterviewFrame, type InterviewFrame } from "./frame/framed-page.js";
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
@@ -45,7 +45,7 @@ export interface InterviewDocument {
 export function interviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(dataset, state);
-  const frame = interviewFrameOf(dataset, facts);
+  const frame = buildInterviewFrame(dataset, facts);
   return {
     head: interviewHeadHtml(frame),
     body: interviewBodyHtml(dataset, frame),

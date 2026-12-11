@@ -7,7 +7,7 @@ import {
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
+import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
   findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
@@ -192,7 +192,7 @@ export function countryPage(dataset: Dataset, address: CountryAddress, state: Wa
   const content = `${countryMastheadHtml(country, countryFacts)}
 
   ${countryMainHtml(dataset, facts, country)}`;
-  const html = framedPageHtml(dataset, {
+  const html = renderFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "website" }, css: COUNTRY_PAGE_RULES, facts, content,
     place: { countryPath: path, current: "page", checkPath: countryCheckPath(country) },
   });

@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
+import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
@@ -123,7 +123,7 @@ export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
     </section>
   </main>`;
 
-  const html = framedPageHtml(dataset, {
+  const html = renderFramedPage(dataset, {
     title, meta: { description: metaDescription, path: FEEDBACK_PATH, kind: "website" }, css: FEEDBACK_PAGE_RULES,
     place: { here: FEEDBACK_PATH }, facts, content, scripts: [COPY_SCRIPT],
   });

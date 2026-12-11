@@ -170,9 +170,9 @@ click on the tracker link. Answers never leave the device.
   CSP, the icon links, the stylesheet), the header, the footer and the menu.
   One deep module, `src/lib/frame/` (#299). Its entry, `framed-page.ts`,
   draws the six pages built as strings (route, country, data, feedback, 404,
-  status) through `framedPageHtml`, a page handing over only what differs:
+  status) through `renderFramedPage`, a page handing over only what differs:
   its title, preview lines, own head lines, own style rules, place and
-  content. It gives the interview its pieces through `interviewFrameOf`. It
+  content. It gives the interview its pieces through `buildInterviewFrame`. It
   marks the header item for the page it draws, and imports no page. Each
   page hands it the page's dataset facts, and the footer prints them; the
   frame reckons none itself (#382). Each

@@ -5,7 +5,7 @@ import { countryPage } from "../src/lib/country-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { sitemapEntries } from "../src/lib/sitemap.js";
-import { interviewFrameOf } from "../src/lib/frame/framed-page.js";
+import { buildInterviewFrame } from "../src/lib/frame/framed-page.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { NEWEST_VALUE_CHANGED } from "../src/lib/copy/data-page.js";
@@ -116,7 +116,7 @@ describe("a notice re-read after every value, on every other page", () => {
   });
 
   it("is the day the interview page's Rules read stamp prints", () => {
-    const stamp = interviewFrameOf(copy, reckonDatasetFacts(copy, RUN)).stamp;
+    const stamp = buildInterviewFrame(copy, reckonDatasetFacts(copy, RUN)).stamp;
     const day = /<div class="stamps"[\s\S]*?<time id="stamp-time" datetime="([^"]*)"/.exec(stamp);
     expect(day, "the interview's frame draws no live stamp").not.toBeNull();
     expect(day![1]).toBe(NOTICE_DAY);

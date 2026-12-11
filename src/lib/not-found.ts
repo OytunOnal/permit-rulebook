@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
+import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import { countryLinks } from "./slug.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
@@ -66,7 +66,7 @@ export function notFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPag
     </section>
   </main>`;
 
-  const html = framedPageHtml(dataset, {
+  const html = renderFramedPage(dataset, {
     title, headTags: ['<meta name="robots" content="noindex">'], facts, content,
   });
   return { path: NOT_FOUND_PATH, title, html };
