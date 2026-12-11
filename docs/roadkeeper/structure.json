@@ -7887,6 +7887,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/s26-walks.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/s27-slips.ts",
    "to": "src/lib/copy/not-found.ts",
    "kind": "dependency"
@@ -13928,5 +13933,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2b370914d6ffbc7f477ecdefaa0b0907212e2c7a0d3bcdcb275e3bd9e03f7a44"
+ "digest": "b8c407294fef38a91e5804d2b55050780305ecc3d7b7472156b849d62bbd64b7"
 }
