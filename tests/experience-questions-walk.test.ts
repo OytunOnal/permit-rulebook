@@ -15,13 +15,13 @@ import { findRoute } from "./route-of.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, readCollapsedText, makeExperienceReader } from "./experience-reader.js";
 
 /**
- * The experience ladder is two questions (v1.1 critique F2).
+ * The experience ladder is two questions.
  *
- * One question with four rungs and a false implication (`y3in7 ⇒ y2in5`)
- * became two: how much related experience in the last five years, and how
- * much in the last seven. This file holds the walks: the interview walked
- * from a seeded record to the verdict, read from the verdict and in the
- * browser, and a record written before the split restored in the browser;
+ * How much related experience in the last five years, and how much in the
+ * last seven: two questions, because one with four rungs carries a false
+ * implication (`y3in7 ⇒ y2in5`). This file holds the walks: the interview
+ * walked from a seeded record to the verdict, read from the verdict and in
+ * the browser, and a record holding the one-question answers restored in the browser;
  * `experience-questions.test.ts` holds the cases read from the dataset and the drawn
  * HTML.
  */

@@ -11,10 +11,9 @@ import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * The first paint: the page shipped `<main id="main"></main>` empty and a
- * 220 KB module drew the first question into it afterwards; everything below
- * moved down to make room. Now the screen is in the HTML the page's builder
- * draws (s10).
+ * The first paint: the screen is in the HTML the page's builder draws. A page
+ * that ships `<main id="main"></main>` empty and lets a 220 KB module draw the
+ * first question into it afterwards moves everything below down to make room.
  */
 
 /** Checks the box the build ships is byte for byte the renderer's question one with its stand-ins. */

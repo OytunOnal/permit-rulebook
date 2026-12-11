@@ -35,12 +35,12 @@
 /* The Steps line, under the masthead's rule and before the declarations, with
    the masthead's own space under it: plain prose in ink, each count a link
    reaching the tap floor as the closing line's word does: padding out,
-   margin back (#424). */
+   margin back. */
 .steps-line{font-size:.92rem;color:var(--color-ink);line-height:1.6;margin:0 0 var(--space-5);max-width:var(--max-prose)}
 .steps-line a{color:var(--color-band);display:inline-block;padding:calc((var(--tap-min) - 1.6em) / 2) 0;margin:calc((1.6em - var(--tap-min)) / 2) 0}
 /* The Choice line, in the voice of the unsettled group's line: it opens the
    open group on a one-country result, and stands once above the country
-   sections on the four-country one (#424). */
+   sections on the four-country one. */
 .choice-line{color:var(--color-prose);font-size:.88rem;max-width:var(--max-prose);margin:0 0 .2rem}
 /* A heading element, sized as the section label it always looked like. */
 h2.group-heading{font:700 .74rem var(--font-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--color-muted);
@@ -76,7 +76,7 @@ details.country-sec > summary > .country-name::before{content:"▸";display:inli
 details.country-sec[open] > summary > .country-name::before{content:"▾"}
 .tally{flex:1 1 0;font:600 .68rem var(--font-mono);letter-spacing:.06em;color:var(--color-muted);text-transform:none;text-align:right}
 /* The steps count is not a link, so it wears no link colour: ink, like the
-   step headings (ruling 9 on #55; #178). */
+   step headings. */
 .tally i{font-style:normal;color:var(--color-ink)}
 /* A Tally that is a sentence rather than a count: a sentence
    is read, not tallied, so it takes the mark's voice — the sans, the
@@ -173,7 +173,7 @@ details.fold[open] > summary::before{content:"▾ "}
 .stack{display:grid;gap:var(--gap-cards)}
 .route{background:var(--color-card);border:var(--rule-soft);border-top:var(--rule-card-top);padding:var(--pad-card)}
 /* The card's first line: the country's chip and the badge beside it, or the
-   badge alone, above the title, the same for every title (#95). The badge
+   badge alone, above the title, the same for every title. The badge
    may say what the reader is short on in the data's words, and a font wider
    than this machine's lays it out wider still: where it does not fit beside
    the chip, it wraps onto a second line between its words. */
@@ -186,7 +186,7 @@ h3{font:var(--text-route);margin:.15rem 0 .25rem}
 .badge.hold{background:var(--color-hold-soft);color:var(--color-hold)}
 .badge.unsettled{background:var(--color-hold-soft);color:var(--color-ink)}
 .why{color:var(--color-prose);font-size:.88rem;max-width:var(--max-prose)}
-/* The path a card went through, under its title (#315): the reader's own
+/* The path a card went through, under its title: the reader's own
    answers, so it reads as the card's prose does. */
 .path{color:var(--color-ink);font-size:.88rem;max-width:var(--max-prose);margin:0 0 .35rem}
 
@@ -230,7 +230,7 @@ h3{font:var(--text-route);margin:.15rem 0 .25rem}
   margin-top:.85rem;padding-top:.6rem;flex-wrap:wrap}
 .sources{display:grid;gap:.3rem;flex:1;min-width:16rem}
 /* A quote line's look is quote-line.css, which the entry imports before this
-   sheet (#387). The first line of a card's list sits under the foot's own
+   sheet. The first line of a card's list sits under the foot's own
    rule, so on this screen it draws none. */
 .sources > .source:first-child{border-top:none;padding-top:0;margin-top:0}
 .source.no-source{font-style:italic}

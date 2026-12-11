@@ -24,14 +24,13 @@ const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
- * s23 — the copy pass (v1.1 gate critique, F1, F3, F4, P1–P6), on the pages:
- * the route page's liveness line, citations, a rule's limbs, the curator's
- * note, `/data/`'s provenance line and the question counter. The result
- * screen's half is `result-copy.test.ts`.
+ * The pages' copy: the route page's liveness line, citations, a rule's limbs,
+ * the curator's note, `/data/`'s provenance line and the question counter.
+ * The result screen's half is `result-copy.test.ts`.
  *
- * Every case reads a rendered string, because every finding was one: a
- * sentence that contradicted the reader, named what they could not see,
- * repeated itself, or spoke the model's language.
+ * Every case reads a rendered string, because what it guards against is one:
+ * a sentence that contradicts the reader, names what they cannot see,
+ * repeats itself, or speaks the model's language.
  */
 
 /** A watched source, as the watchlist names it. */

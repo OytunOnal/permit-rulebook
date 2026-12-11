@@ -248,7 +248,7 @@ describe("each source line holds what it says it holds", () => {
   it("the \"no numeric value\" honesty line still appears where it did", () => {
     // Routes that decide nothing on a number. Their conditions carry quotes,
     // but silence about the absence of a threshold would still read as if the
-    // promise held (isolated critique #5).
+    // promise held.
     const NO_THRESHOLD_ROUTES = [
       "de-skilled-academic", "de-skilled-vocational", "de-researcher", "de-ict-card",
       "es-ict", "es-researcher", "nl-orientation-year",

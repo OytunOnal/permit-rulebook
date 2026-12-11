@@ -18,7 +18,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**
- * Five small slips (v1.1 gate critique, P8): the walks. `five-slips.test.ts`
+ * Five small slips: the walks. `five-slips.test.ts`
  * holds the decisions read from the copy, the markup and the verdict.
  *
  * The browser: the four slips a stylesheet decides are measured on the built
@@ -88,7 +88,7 @@ function classifyTallyPlace(s: Section): string {
   return s.tallyLeft < 2 ? "beneath, left-aligned" : "beneath, adrift";
 }
 
-/** The four-country walk s26 seeds, to the result where every section is drawn: France leads, the other three closed. */
+/** The researcher's four-country walk, to the result where every section is drawn: France leads, the other three closed. */
 const walkToFour = async (site: PageOnSite): Promise<void> => {
   const interview = new InterviewPage(site);
   await interview.seed({ destination: "all", situation: "research" });
@@ -272,7 +272,7 @@ async function expectMarkBesideTheNameOnEverySection(name: string, screen: Scree
   // Both states of every section: the one it was drawn in, and the other.
   expect(seen.toggled.map((s) => s.open)).toEqual(seen.asDrawn.map((s) => !s.open));
   for (const s of [...seen.asDrawn, ...seen.toggled]) expectMarkBesideTheName(`${name} ${s.name} ${s.open ? "open" : "closed"}`, s, screen);
-  // The s21 sentence keeps its own row on the phone.
+  // The Written state's sentence on a country's line keeps its own row on the phone.
   const said = seen.asDrawn.find((s) => s.said)!;
   if (screen === PHONE) expect(said.tallyTop).toBeGreaterThanOrEqual(said.nameBottom);
 }
@@ -318,8 +318,7 @@ async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
     const country = JSON.parse(await page.evaluate(HEADER)) as Header;
     return { route, country };
   }, screen) as { route: Header; country: Header };
-  // The name alone — and since s32's amendment 6 without the sign's
-  // explainer after the citation.
+  // The name alone, without the sign's explainer after the citation.
   expect(seen.route.h1).toBe(EXPERIENCED.name);
   expect(seen.route.nextTag).toBe("P");
   expect(seen.route.nextClass).toBe("tagline");

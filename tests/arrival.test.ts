@@ -22,12 +22,12 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 /**
  * A reader who has answered before, arriving from a country or a route page.
  *
- * The pre-scoped "Check yours" is the one call to action on 27 of the 29 pages,
- * and for anyone with a saved record it was dead: `/?country=fr` rendered the
- * German answers unchanged, with the word France nowhere on the screen
- * (isolated v1-gate critique, 2026-09-08, B2). "A link is not louder than a
- * declaration" was the old rule; it is louder than a STALE one, which is what a
- * record for another country becomes the moment the reader asks about this one.
+ * The pre-scoped "Check yours" is the one call to action on most pages, and
+ * for anyone with a saved record it must not be dead: `/?country=fr` drawing
+ * the German answers unchanged, with the word France nowhere on the screen,
+ * ignores the link. A link is not louder than a declaration, but it is louder
+ * than a STALE one, which is what a record for another country becomes the
+ * moment the reader asks about this one.
  */
 const germanRecord: Profile = {
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree",
@@ -207,13 +207,11 @@ const makeFullRecord = (code: string): { answers: Profile; order: string[] } => 
 /**
  * The sentence the arrival prints, over every country pair.
  *
- * Two defects, both read off the live site (deploy 34263141644 and the Spec
- * review, 2026-09-08). It lower-cased the ledger label "IT work" into the
- * fragment "it work"; and it was built from the answers the move DROPPED, so a
- * reader arriving in France was told five German questions were coming back
- * when what actually followed were two French ones. The line reads forwards,
- * off the facts `decideArrival` returns: what survived, and how many questions
- * this country still has.
+ * It keeps a ledger label's case ("IT work", never "it work"), and it reads
+ * forwards, off the facts `decideArrival` returns: what survived, and how many
+ * questions this country still has. A line built from the answers the move
+ * DROPPED tells a reader arriving in France that five German questions are
+ * coming back when what follows is two French ones.
  */
 describe("the arrival line says what actually happens next", () => {
   it("names only answers that survived and only questions that are actually coming", expectArrivalLineNamesOnlyWhatComes);

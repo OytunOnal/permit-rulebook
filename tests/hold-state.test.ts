@@ -10,23 +10,21 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * s31 — the hold state says where it is, and two small things.
+ * The hold state says where it is, and two small things.
  *
- * A returning reader with a finished record saw, until the module drew (~700
- * ms on a slow connection), the header, the eyebrow and — a thousand pixels of
- * blank later — *Your answers are on this device — bringing them back*: s22
- * covered the headline, the subline, the stamp, the box and the footer with
- * `visibility: hidden`, which keeps their room, and centred the line inside
- * the hidden box (measured 2026-09-18 at 390×844, the line at 445–800 under an
- * eyebrow at 107–122). The blank read as a failure. Now the covered things
- * take no room and the line sits under the eyebrow, in the masthead's flow.
+ * A returning reader with a finished record waits for the module to draw
+ * (~700 ms on a slow connection). Covered with `visibility: hidden`, which
+ * keeps their room, the headline, the subline, the stamp, the box and the
+ * footer would leave the header, the eyebrow and — a thousand pixels of blank
+ * later — *Your answers are on this device — bringing them back*, and the
+ * blank reads as a failure. So the covered things take no room and the line
+ * sits under the eyebrow, in the masthead's flow.
  *
- * Two smaller things ride with it. After a correction the verdict was drawn
- * and announced but the focus stayed on `<body>` (F6 was fixed for the
- * interview, not for the return to the verdict); now the headline — the very
- * element the live region reads — takes it. And on a desktop with classic
- * scrollbars the verdict's arrival made a scrollbar appear and took its width
- * from the layout (s22's note); the root now keeps the gutter.
+ * Two smaller things ride with it. After a correction the verdict is drawn
+ * and announced, and the headline — the very element the live region reads —
+ * takes the focus, not `<body>`. And on a desktop with classic scrollbars the
+ * verdict's arrival makes a scrollbar appear; the root keeps the gutter, so
+ * the scrollbar takes no width from the layout.
  *
  * The cases below read the built page in a real browser — with the module
  * held back where the hold state is the question, and with the platform's
@@ -227,7 +225,7 @@ function readFocusInPage(): string {
 }
 
 /** Reads where the focus is, and what the live region says, as the interview reads it — after the gesture, or
- * after the arrival, the way s20 reads them. */
+ * after the arrival. */
 async function readFocus(page: BrowserPage): Promise<Focus> {
   const focus = JSON.parse(await page.evaluate(`(${readFocusInPage})()`)) as Omit<Focus, "live">;
   return { ...focus, live: (await new InterviewPage({ page }).readScreen()).announced };
@@ -271,7 +269,7 @@ describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
     }, 180000);
 });
 
-/** Checks that after s20's correction the headline holds the focus, says what the live region says, and is on the screen. */
+/** Checks that after a ✎ correction from the verdict the headline holds the focus, says what the live region says, and is on the screen. */
 async function expectCorrectionFocusesTheHeadline(viewport: { width: number; height: number }, mobile: boolean): Promise<void> {
   const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
@@ -280,7 +278,7 @@ async function expectCorrectionFocusesTheHeadline(viewport: { width: number; hei
     await interview.open();
     await page.waitUntilAtRest();
     const arrived = await readFocus(page);
-    // s20's walk, on the verdict: the ledger opened, and the salary row scrolled to and its ✎ tapped.
+    // A correction from the verdict: the ledger opened, and the salary row scrolled to and its ✎ tapped.
     await tapPencil(page, "salary_eur_year", { scrollToRow: true });
     await page.waitUntilAtRest();
     const onQuestion = await readFocus(page);
@@ -288,7 +286,7 @@ async function expectCorrectionFocusesTheHeadline(viewport: { width: number; hei
     const back = await readFocus(page);
     return { arrived, onQuestion, back };
   }, { viewport, mobile });
-  // The arrival keeps s10's rule: a reader who touched nothing has
+  // The arrival keeps the first paint's rule: a reader who touched nothing has
   // nothing taken from them.
   expect(seen.arrived.state).toBe("results");
   expect(seen.arrived.active, `the arrival focused ${seen.arrived.active}`).toBe("body");
@@ -302,7 +300,7 @@ async function expectCorrectionFocusesTheHeadline(viewport: { width: number; hei
   expect(r.active, `the focus is on ${r.active || "nothing"}`).toBe("#headline");
   expect(r.tabindex, "the headline is in the tab order, or not focusable").toBe("-1");
   expect(r.live, "the live region does not say the headline").toBe(r.headline);
-  // One move: the reveal brought the masthead into view (s20), and the
+  // One move: the reveal brought the masthead into view, and the
   // focus did not scroll a second time — the headline is on the screen.
   expect(r.h1Top, `the headline's top is at ${r.h1Top} (scrollY ${r.scrollY})`).toBeGreaterThanOrEqual(0);
   expect(r.h1Bottom, `the headline's bottom is at ${r.h1Bottom} of ${r.viewport}`).toBeLessThanOrEqual(r.viewport);

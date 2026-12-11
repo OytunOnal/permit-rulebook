@@ -49,7 +49,7 @@ function listLinesWithoutTheirSource(html: string, candidates: Quoted[], where: 
 
 const findTopBand = (field: string): string => deriveBands(SHIPPED_DATASET, field).at(-1)!.id;
 
-/** The Algerian reader moved to France by their group: the transfer permit is closed to them (s8). */
+/** The Algerian reader moved to France by their group: the transfer permit is closed to them. */
 const TRANSFERRED_ALGERIAN: Profile = {
   ...ALGERIAN, situation: "ict", salary_eur_month: findTopBand("salary_eur_month"),
 };

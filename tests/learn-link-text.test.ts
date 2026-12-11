@@ -19,21 +19,18 @@ import { composeWatchState } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * A learn link says what the reader does there (v1.2 fix from the
- * human's walk, 2026-09-17).
+ * A learn link says what the reader does there.
  *
  * The dataset's `learn` label is the text of a link on three surfaces: under
- * the question, in the result card's box, on the route page. Two of the three
- * glossed it, so the shortage link read "§ 18g AufenthG (§ = section;
- * AufenthG = the Residence Act) lists …" — an explainer inside a link,
- * underlined end to end. (The sign's own words have since gone everywhere,
- * s32 amendment 6.) The labels are the data's, and their own test keeps
- * citations out of them; since #151's ruling 8 the site glosses link text on
- * the screen's memory like the rest of our words, which is why a citation in a
- * label would put its act's explainer inside the link. What the site decides
- * is that and that the three surfaces agree. The link text is the glossed
- * label, followed by the page's kind where the page is a consolidated text
- * (#158).
+ * the question, in the result card's box, on the route page. A glossed
+ * citation in it reads "§ 18g AufenthG (the Residence Act) lists …" — an
+ * explainer inside a link, underlined end to end. The labels are the data's,
+ * and their own test keeps citations out of them; the site glosses link text
+ * on the screen's memory like the rest of our words, which is why a citation
+ * in a label would put its act's explainer inside the link. What the site
+ * decides is that and that the three surfaces agree. The link text is the
+ * glossed label, followed by the page's kind where the page is a consolidated
+ * text.
  */
 
 /** The shortage field: the one door whose label carried the symbol. */
@@ -41,8 +38,8 @@ const SHORTAGE = "occupation_shortage";
 
 /** A label carrying a citation, which the contract keeps out of the data. */
 const SYMBOL_LABEL = "§ 18g AufenthG lists the shortage groups";
-/** What glossing the label adds — the act on first use (the sign's own
- * explainer is gone from every screen since s32's amendment 6). */
+/** What glossing the label adds — the act on first use (the sign itself
+ * carries no explainer on any screen). */
 const ACT_EXPANSION = composePageGlossary().prose("AufenthG");
 
 /** A label as a screen that has explained nothing prints it. */
@@ -146,8 +143,7 @@ function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: s
 
   // A route page draws the block only under a rule with no quote to show,
   // so a door reaches this surface only where its rule is unquoted: the
-  // two German doors do, the French and the Dutch do not (corrected
-  // 2026-09-17). Where it is drawn, it agrees — label and href both. A
+  // two German doors do, the French and the Dutch do not. Where it is drawn, it agrees — label and href both. A
   // block is found by the question it lists, never by the href it is
   // then held to.
   const asked = `<li>${escapeHtml(SHIPPED_DATASET.fields.find((f) => f.id === door.field)!.label)}</li>`;

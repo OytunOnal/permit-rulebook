@@ -25,7 +25,7 @@ import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords
  * headline and the order of the sections.
  */
 
-/** A section with its country's name and the s19 sentence its drawn line carries. */
+/** A section with its country's name and the Written state's sentence its drawn line carries. */
 type ReadSection = CountrySection & { name: string; said: { text: string; html: string } | null };
 /** The country sections the verdict for these answers draws, each with its name and its line. */
 const listSections = (answers: Profile): ReadSection[] => {
@@ -53,7 +53,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   const { action, layout } = composeVerdictFor(WALKED_TO_NOTHING_OPEN);
   const m = action.masthead;
   const { country, opening, situation, route, steps } = frenchResearcherWords;
-  // The headline is France's written state — the one s19 writes on the France path.
+  // The headline is France's written state — the one the France path draws.
   expect(m.announced).toBe(sayWrittenStateHeadline(country, situation));
   expect(m.subline).toBe(
     `${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`,
@@ -167,9 +167,9 @@ describe("the results the walks end on, from the verdict", () => {
  * that the page paints the verdict the cases above read (its headline, its
  * door, France's section leading open, Germany's line). Then the walk that
  * opens a German route, painted the same way. Both walks with the network
- * watched: the privacy walk in `record.test.ts` clicks the first option
- * everywhere and never reaches question 3, so this is the one walk through it
- * that reads what the page sent (Security review of s26).
+ * watched: the privacy walk in `record-never-sent.test.ts` clicks the first
+ * option everywhere and never reaches question 3, so this is the one walk
+ * through it that reads what the page sent.
  */
 const skipped = skipReason();
 if (skipped)

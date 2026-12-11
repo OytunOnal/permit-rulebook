@@ -12,8 +12,8 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { readText } from "./read-text.js";
 
 /**
- * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
- * still say the working name.
+ * The product has one name, and nothing user-facing may still say the
+ * working name.
  *
  * It is checked by grep, not by eye, so this is a grep, run over what
  * `git ls-files` tracks in both repositories. What it does NOT read is stated

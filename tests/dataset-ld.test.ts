@@ -61,7 +61,7 @@ function expectOnlyBuiltDownloads(): void {
 /**
  * The promise a crawler carries is the page's own: both sentences that say
  * how soon a flag is read compose that time from one constant, so neither
- * can move without the other (#62; Standards review of #64). The time is the
+ * can move without the other. The time is the
  * data repository's clock's, and is pinned with its source.
  */
 function expectThePagesFlagPromise(): void {
@@ -75,11 +75,10 @@ function expectThePagesFlagPromise(): void {
  * The coverage is the dataset's countries, each typed `Place` and not
  * `Country`. `Country` is the more precise schema.org type and a `Place` by
  * inheritance — and Google's Dataset parser drops it: `spatialCoverage` is
- * read as Text or as `{"@type": "Place"}` and nothing else, and every day
- * since 2026-09-11 Search Console reported the field as an invalid object
- * type (export of 2026-09-16, site #11). A type the only reader discards
- * carries the only geographic fact this block has, so the block says `Place`
- * and keeps the name as a name (s18).
+ * read as Text or as `{"@type": "Place"}` and nothing else, and Search
+ * Console reports any other as an invalid object type. A type the only
+ * reader discards would drop the only geographic fact this block has, so the
+ * block says `Place` and keeps the name as a name.
  */
 function expectTheCountriesAsPlaces(): void {
   const places = block.spatialCoverage as { "@type": string; name: string }[];

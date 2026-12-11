@@ -69,8 +69,8 @@ export class TabPage {
 
   /**
    * A second tab in the same browser — the same profile, so the same
-   * origin's storage — for what one tab does to another (s37: a record
-   * grown in another tab). It is not brought to the front; `front()` does,
+   * origin's storage — for what one tab does to another, such as a
+   * record grown in another tab. It is not brought to the front; `front()` does,
    * and so does a gesture on it.
    * What it asks for is its own: `readRequests()` on each tab reads that tab
    * alone. What it throws goes to the walk's one list, under its address.
@@ -101,7 +101,7 @@ export class TabPage {
    * A media feature the reader has set — `prefers-reduced-motion: reduce` is
    * the one asked for — as `matchMedia` and the stylesheet will read it. Set
    * before `goto`, so the page's first read already sees it; a headless
-   * profile has no such preference of its own to find (s30).
+   * profile has no such preference of its own to find.
    */
   emulateMedia = async (features) => {
     await this.#sendToTab("Emulation.setEmulatedMedia", { features });

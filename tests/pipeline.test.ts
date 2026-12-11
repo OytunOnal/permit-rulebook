@@ -98,8 +98,7 @@ function expectChoiceByChooseCommitAlone(): void {
   expect(pages).toContain("ref: ${{ needs.data-commit.outputs.sha }}");
   // The payload is a stranger's string: it arrives through the environment,
   // never interpolated into a step's body, and the run module checks it for
-  // 40 hex characters before anything is checked out (Security review,
-  // 2026-09-08).
+  // 40 hex characters before anything is checked out.
   expect(pages.match(/client_payload/g), "the payload is read anywhere but the step's environment")
     .toEqual(["client_payload"]);
   expect(choosing).toContain("PAYLOAD_SHA: ${{ github.event.client_payload.sha }}");

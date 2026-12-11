@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InterviewTab, QUESTIONS, type Store, type Where } from "./interview-tab.js";
 
 /**
- * s37 — Back on a restored record, in Node: the corners where the browser's
+ * Back on a restored record, in Node: the corners where the browser's
  * history and the page's list part. A second tab, an outside entrance and an
  * entry another tab's record no longer matches are walked against a tab's
  * history in memory, through the history's entry;

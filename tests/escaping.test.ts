@@ -157,7 +157,7 @@ function wreckForTheVerdict(): Dataset {
   return wrecked;
 }
 
-/** The explorer of s23: all four countries, no offer — the job offer line's reader. */
+/** The explorer: all four countries, no offer — the job offer line's reader. */
 const EXPLORER: Profile = {
   destination: "all", citizenship: "IN", situation: "none", qualification: "degree", recognition_de: "unknown",
   occupation_shortage: "unknown", experience_5y: "2plus", experience_7y: "3to5", german: "none", english: "c1",

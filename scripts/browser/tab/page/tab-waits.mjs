@@ -12,8 +12,8 @@
  */
 
 /**
- * The one limit on a wait, read every 50 ms: 15 s, already proven on the
- * runner as s37's draw wait, far above any draw on a busy machine, and well
+ * The one limit on a wait, read every 50 ms: 15 s, proven on the runner as a
+ * draw wait, far above any draw on a busy machine, and well
  * under the browser cases' own 120 s and 180 s, so a broken page fails with
  * the wait's message rather than Vitest's bare timeout.
  */

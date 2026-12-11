@@ -13,21 +13,19 @@ const blueCardThreshold = listRouteAddresses(SHIPPED_DATASET).find((a) => a.path
 const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf(SHIPPED_DATASET, blueCardThreshold.field));
 
 /**
- * The number a route page exists for was 1.5 screens down on a desktop and 2.4
- * screens down on a phone (isolated v1-gate critique, 2026-09-08, F1). On
- * /germany/eu-blue-card-general the first €50,700 sat at y = 1397 of a 2,485 px
- * page, and "Check yours" at y = 2184 — 88% down. What held the fold instead
- * was a box headed "What the checker asks, and what it does not": a disclaimer
- * about an interview a search visitor has never seen.
+ * The number a route page exists for is above the fold. A box headed "What the
+ * checker asks, and what it does not" — a disclaimer about an interview a
+ * search visitor has never seen — can push it screens down, and "Check yours"
+ * with it.
  *
  * The ten-second test for that visitor is "what is the threshold, when was it
- * read, what do I do next". All three now sit above that box, and these cases
+ * read, what do I do next". All three sit above that box, and these cases
  * measure it in a browser rather than trusting the order in the source.
  */
 
 describe("the answer is above the fold", () => {
   const pages = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
-  /** The pages that have an answer to put above the fold (s9). */
+  /** The pages that have an answer to put above the fold. */
   const listScoredPages = () => {
     const unscored = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));
     return pages.filter((p) => !unscored.has(p.path));
@@ -36,7 +34,7 @@ describe("the answer is above the fold", () => {
   it("every scored route page states its own number before it explains itself", () => {
     // A route the product does not score has no number and no way in: its page
     // states the rules and invites no verdict, so the block that carries both
-    // is deliberately absent from it (s9). What that page must put first is
+    // is deliberately absent from it. What that page must put first is
     // covered by its own case — the sentence saying why it is not scored.
     for (const page of listScoredPages()) {
       const findMark = (mark: string) => page.html.indexOf(mark);
@@ -129,8 +127,7 @@ describe.skipIf(skipped !== null)("measured in a browser", () => {
 /**
  * A country page answers a different question in its first screen: not "what is
  * the number" — it has no single number — but "what is here". So the thing that
- * must be above the fold is the first route card, at both widths (human,
- * 2026-09-08).
+ * must be above the fold is the first route card, at both widths.
  */
 describe.skipIf(skipped !== null)("a country page's first route is in the first screen", () => {
   for (const [width, height, mobile] of [[1100, 900, false], [390, 844, true]] as const)

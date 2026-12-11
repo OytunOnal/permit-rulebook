@@ -72,13 +72,13 @@ export const COUNTRIES_JSON_PATH = "/countries.json";
 export const FEEDBACK_PATH = "/feedback";
 
 /**
- * The data repository, by the name decision 1 gives it. A rename is done on
+ * The data repository, under the product's name. A rename is done on
  * GitHub by a person; nothing here can do it.
  */
 export const REPO_DATA = "https://github.com/OytunOnal/permit-rulebook-data";
 
 /** Where a stranger's first piece of feedback goes — on the product itself, so
- * it has somewhere to land the day the link goes out (decision 4). */
+ * it has somewhere to land the day the link goes out. */
 export const TRACKER_URL = `${REPO_DATA}/issues/new/choose`;
 
 /**
@@ -89,7 +89,7 @@ export const TRACKER_URL = `${REPO_DATA}/issues/new/choose`;
  * name is the proposed one until they say it works**: the gate before the
  * merge is a mail sent to the alias from another address arriving in their
  * inbox, and only then does this constant become the live name
- * (`tests/feedback-page.test.ts`; the decision of 2026-09-16). Until then the branch builds with the
+ * (`tests/feedback-page.test.ts`). Until then the branch builds with the
  * name below and does not merge — merge is the deploy, and the deploy names
  * the address.
  *

@@ -118,7 +118,7 @@ describe.skipIf(skipped !== null)("a kept verdict at a country's address, and St
     expect(seen.restarted.storedAnswers, "the device kept something after Start over").toBeNull();
   }, 120000);
 
-  /** A shared device keeps nothing of a reader after Start over (#216, ruling 2): the next
+  /** A shared device keeps nothing of a reader after Start over: the next
    * person to open `/` meets question one, and nothing says it is continuing. */
   it("after Start over on /?country=de the stored record is empty, and / then shows question one with no resumed line", async () => {
     const seen = await walkBuiltSite(async (site) => {

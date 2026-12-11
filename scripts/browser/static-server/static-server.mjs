@@ -58,14 +58,14 @@ function refuse(res, status, why) {
  *
  * A site built for a subpath asks for its own assets under that subpath. Served
  * at the root it gets 404 for every stylesheet and script, and every measured
- * page comes out unstyled — which is how CI reported the identity pair as
- * missing and the interview as empty (2026-09-08).
+ * page comes out unstyled, so a check reads the identity pair as missing and
+ * the interview as empty.
  *
  * `delayJsMs` holds every `.js` response back by that many milliseconds while
  * the HTML goes out at once, and `htmlInPieces` sends the HTML in two (its
  * module says how): a phone's network, on a loopback that has none. Neither is
  * on by default: only the first-paint measurement asks, because what it
- * measures (the page rearranging itself) is invisible at local speed (s10, #236).
+ * measures (the page rearranging itself) is invisible at local speed.
  *
  * It serves only what is inside `dir`. A request's path is outside text: an
  * escaped `../` (`..%2f`, or `..%5c` on Windows) is not found, nor is a file

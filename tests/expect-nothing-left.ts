@@ -5,20 +5,20 @@ import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, type SentRequest } fro
  * What a page sent, read off the wire — and the one assertion the promise
  * "answers never leave the device" is made of.
  *
- * It lived inside `record.test.ts`, whose walk clicks the first option at
- * every question and so never takes the four-country path through question 3
- * (`all` → a situation → a country). s26 walks that path with the network
- * watched, and the check it makes has to be this one — reused, not re-typed,
- * or the two drift the first time a field is added to the allow-list
- * (Security review of s26, 2026-09-17). A request's shape is the harness's
+ * A file of its own because more than one walk makes it:
+ * `record-never-sent.test.ts`'s walk clicks the first option at every question and so never takes the
+ * four-country path through question 3 (`all` → a situation → a country);
+ * `named-country-walk.test.ts` walks that path with the network watched, and
+ * the check it makes has to be this one — reused, not re-typed, or the two
+ * drift the first time a field is added to the allow-list. A request's shape is the harness's
  * `SentRequest`, and the two addresses outside this site a page may talk to,
  * the traffic counter's, are the harness's too.
  */
 
 /**
- * Every field the counter's report is allowed to carry, measured off the wire
- * on 2026-09-08. It is an allow-list on purpose: a field Cloudflare adds later
- * fails here, and a person decides whether it may be sent (Security review).
+ * Every field the counter's report is allowed to carry, measured off the wire.
+ * It is an allow-list on purpose: a field Cloudflare adds later fails here,
+ * and a person decides whether it may be sent.
  *
  * What each is: when the page loaded and an id for that load (`startTime`,
  * `pageloadId`, `st`, `eventType`, `nt`), the address (`location`), the
@@ -76,7 +76,7 @@ function expectCounterReportClean(request: SentRequest, { where, declared, route
   expect(raw, `${where}: a report with no body`).not.toBe("");
   // Only the page's own origin and path are masked. The query string
   // is NOT: a route id there is the page's own address and allowed,
-  // an answer there would be a leak (Security review, 2026-09-08).
+  // an answer there would be a leak.
   const body = raw.replace(/"location":"([^"?]*)([^"]*)"/g, (_m, _p, query) => `"location":"${query}"`);
   for (const answer of declared)
     expect(matchAsToken(answer).test(body.toLowerCase()), `${where}: ${answer} reached the counter`).toBe(false);

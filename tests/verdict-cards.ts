@@ -140,7 +140,7 @@ export function findSection(verdict: Verdict, name: string): CountrySection {
 }
 
 /** The words a country's summary row prints after its name, as markup: its
- * counts, or the s19 sentence that stands in its not-yet count. */
+ * counts, or the Written state's sentence that stands in its not-yet count. */
 export function readSummaryRow(verdict: Verdict, name: string): string {
   const row = new RegExp(`<span class="country-name">${escapeHtml(name)}</span> <span class="tally[^"]*">([\\s\\S]*?)</span></summary>`)
     .exec(verdict.body);
@@ -173,13 +173,13 @@ export function readFoldedLine(row: string): string {
   return readPlainText(line[1]!);
 }
 
-/** The s19 sentence a country's line carries: as text, and as the markup drawn. */
+/** The Written state's sentence a country's line carries: as text, and as the markup drawn. */
 export interface SaidLine {
   text: string;
   html: string;
 }
 
-/** The s19 sentence on a country's line, where the layout says the line
+/** The Written state's sentence on a country's line, where the layout says the line
  * carries one, read from the summary row the verdict draws; or null. */
 export function readSaidLine(verdict: Verdict, section: CountrySection): SaidLine | null {
   if (section.tally.mark === null) return null;

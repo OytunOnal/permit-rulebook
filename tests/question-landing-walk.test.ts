@@ -8,26 +8,26 @@ import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { answerFirstAndReadAtOnce, expectLanded, readWhere, type Where } from "./question-landing.js";
 
 /**
- * s30 — on a phone the next question comes up to meet the reader.
+ * On a phone the next question comes up to meet the reader.
  *
  * Every question after the first is drawn 445 px down the page on a phone —
  * under the header, the headline, the subline and the stamp — with its first
  * option at 550. At 844 the second option is often out of sight; at 667 a long
- * first option is cut. The reader tapped an answer and had to scroll to find
- * the question they were asked (v1.1 gate critique, P10; measured on the live
- * site 2026-09-17 at 390×844 and 375×667). s20's `reveal` never fired: it
- * scrolls only when the card's *top* is off the screen, and the top was on it.
+ * first option is cut. Left there, the reader taps an answer and has to scroll
+ * to find the question they were asked. The correction's `reveal` does not
+ * help: it scrolls only when the card's *top* is off the screen, and the top
+ * is on it.
  *
  * The cases below read the card's top edge against the viewport after each
  * gesture, and compare it with the header's own measured height and the gap
  * the header keeps under itself — never a typed number. Narrow and wide are
  * the site's own breakpoint, `WIDE_QUERY`, as `matchMedia` reads it.
  *
- * Amendment 6 (the human's walk of the trial): once the reader has answered,
- * the ledger line stands above the question on a phone, and it is the line
- * that lands under the header with the question under it; the first question
- * keeps F8's order. And a correction lands too — with the ledger open above
- * the card the reopened question sat below it and s20's reveal did nothing.
+ * Once the reader has answered, the ledger line stands above the question on
+ * a phone, and it is the line that lands under the header with the question
+ * under it; the first question keeps its own order. And a correction lands
+ * too — with the ledger open above the card the reopened question sits below
+ * it, where `reveal` alone does nothing.
  */
 
 const skipped = skipReason();
@@ -74,8 +74,7 @@ async function answerAndGoBack(site: PageOnSite) {
   const back = await readWhere(page);
   // The reader reads on down the page, answers, and comes back: the
   // browser restores the scroll they LEFT the entry at, which is not
-  // where the question is (Spec review, 2026-09-18: 622, card top
-  // -177 at 390).
+  // where the question is (at 390 it can leave the card's top at -177).
   await page.evaluate(READ_ON);
   const readOn = await readWhere(page);
   await interview.answerFirstOffered();
@@ -166,7 +165,7 @@ async function expectDeskAnswerScrollsNothing(): Promise<void> {
   expect(seen.first.activeIsFirst, `the focus is on ${seen.first.active || "nothing"}`).toBe(true);
 }
 
-/** Checks that at the desktop a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved. */
+/** Checks that at the desktop a ✎ correction keeps the reveal's rule: a card whose top is on the screen is not moved. */
 async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
   const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
@@ -193,7 +192,7 @@ async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
   expect(seen.before.cardTop!).toBeLessThan(seen.before.viewport);
   expect(seen.corrected.state).toBe("questions");
   expect(seen.corrected.question, "the correction did not reopen the first question").not.toBe(seen.answered.question);
-  // s20: the card is revealed only when its top is off the screen. It was
+  // The card is revealed only when its top is off the screen. It was
   // on it, so the page stands where the reader left it.
   expect(seen.corrected.scrollY, "a correction moved a card the reader could already see").toBe(seen.before.scrollY);
   expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
@@ -207,7 +206,7 @@ describe.skipIf(skipped !== null)("what does not change", () => {
 });
 
 describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back under the first question, the page to its top", () => {
-  /** A reader four answers in, the way s20 seeds one: their first screen
+  /** A reader four answers in: their first screen
    * carries the resumed line, and Start over with it. */
   const halfDone = { destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr" };
 
@@ -253,7 +252,7 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
     // The head wrote the seed for a link it cannot check; the module found
     // no answer in it. Its word stands for the first screen: the line above
     // question one says "nothing yet", which is true, and nothing moves
-    // after the module lands (s10).
+    // after the module lands.
     expect(seen.landed.state).toBe("questions");
     expect(seen.landed.answered).toBe(true);
     expect(seen.landed.ledgerTop).toBeLessThan(seen.landed.cardTop!);
@@ -291,16 +290,16 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
       const seen = await walkBuiltSite(walkVerdictCorrectionAndReturn, screen);
       expect(seen.verdict.answered).toBe(true);
       expectLedgerAboveResult(seen.verdict, "on arrival");
-      // ✎ from the verdict: the correction landing (amendment 6).
+      // ✎ from the verdict: the correction landing.
       expect(seen.corrected.ledgerOpen).toBe(false);
       expectLanded(seen.corrected, "after ✎ from the verdict");
       expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
-      // The new band: the verdict re-drawn, on its masthead (s20's return),
+      // The new band: the verdict re-drawn, on its masthead,
       // the ledger still above the result. Whether the band changes the
       // headline is the dataset's business, not this test's.
       expect(seen.returned.state).toBe("results");
       expect(seen.returned.headline).not.toBe("");
-      // Rounded the way s20's own reading is: `scrollIntoView` lands a
+      // Rounded, as the reveal's own reading is: `scrollIntoView` lands a
       // sub-pixel short of the edge at 2x.
       expect(Math.round(seen.returned.mastheadTop), `the masthead's top is at ${seen.returned.mastheadTop} (scrollY ${seen.returned.scrollY})`)
         .toBeGreaterThanOrEqual(0);

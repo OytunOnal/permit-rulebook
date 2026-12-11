@@ -58,12 +58,12 @@ const isNothingOpen = (answers: Profile): boolean =>
   evaluate(SHIPPED_DATASET, answers).filter((r) => !isClosed(r)).every((r) => r.status === "hold");
 
 /**
- * s26 — one reader, one hierarchy.
+ * One reader, one hierarchy.
  *
- * A researcher with a French hosting agreement reads s19's written state on
- * the France path and "Nothing open on these answers." over a green 0 OPEN on
- * the four-country path, the sentence that explains it third, in France's
- * line, under Germany's (s21). But they named France at question 3: the
+ * A researcher with a French hosting agreement reads France's written state
+ * on the France path. On the four-country path, a plain "Nothing open on these
+ * answers." over a green 0 OPEN would put the sentence that explains it third,
+ * in France's line, under Germany's. But they named France at question 3: the
  * product knows which country their agreement is in, and the headline is
  * that country's. This file holds the headline and the order of the
  * sections; `named-country-walk.test.ts` holds the results the walks end on and the
@@ -130,7 +130,7 @@ describe("the named country gets the four-country headline", () => {
     expect(four.subline).toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`);
     expect(four.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
     expect(four.lead).toBe("fr");
-    // The direct path, as s19 left it.
+    // The direct path keeps its own rest line.
     expect(findWrittenState(makeDirectAnswers("research", "fr"))!.subline)
       .toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateRestLine(steps)}`);
   });
@@ -152,7 +152,7 @@ const listOrder = (answers: Profile): string[] => listSections(answers).map((s) 
 /** The country the verdict leads with, where its headline names one. */
 const readLead = (answers: Profile): string | undefined => findWrittenState(answers)?.lead;
 
-/** Checks the named country leads, alone and open, with s21's line, on this walk to nothing open. */
+/** Checks the named country leads, alone and open, with the Written state's line, on this walk to nothing open. */
 function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   expect(isNothingOpen(walk)).toBe(true);
   expect(readLead(walk)).toBe("fr");
@@ -161,7 +161,7 @@ function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   const first = listSections(walk)[0]!;
   expect(SHIPPED_DATASET.countries.map((c) => c.code === first.country)).toEqual([false, true, false, false]);
   expect(first.isOpen).toBe(true);
-  // Its line keeps s21's sentence and link.
+  // Its line keeps the Written state's sentence and link.
   const { country, situation, route } = frenchResearcherWords;
   expect(readSaidLine(composeVerdictFor(walk), first)!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
 }
