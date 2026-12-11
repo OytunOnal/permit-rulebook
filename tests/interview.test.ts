@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, interviewAfter, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
   type KeptRecord,
 } from "../src/lib/interview/start-interview.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const rules = interviewRulesOf(SHIPPED_DATASET);
+const rules = bindInterviewRules(SHIPPED_DATASET);
 
 /** The interview's first question, the same for every reader with nothing on the record. */
 const FIRST_FIELD = "destination";

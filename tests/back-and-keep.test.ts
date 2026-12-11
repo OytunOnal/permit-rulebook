@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
 import { KEEP_TO_RESULT_LINE, composeBackToLine, composeKeepNextLine } from "../src/lib/copy/interview.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, interviewAfter, bindInterviewRules, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
   type KeptRecord,
 } from "../src/lib/interview/start-interview.js";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
@@ -20,7 +20,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * its move cannot disagree; "Keep this answer" names the question it lands
  * on, or the result (its target is `interviewAfter`'s, in `interview.test.ts`).
  */
-const rules = interviewRulesOf(SHIPPED_DATASET);
+const rules = bindInterviewRules(SHIPPED_DATASET);
 
 /** A tab that has just opened `/` from outside. */
 function freshTab(): FakeTab {

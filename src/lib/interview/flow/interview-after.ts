@@ -179,12 +179,12 @@ const BY_BROWSER_ONTO_FIRST: Reach = { ...BY_BROWSER, questionMeeting: "browser-
  * The step a gesture leads to. Null where it changes nothing: a ledger row
  * whose answer is not on the record, or an answer with no question on screen.
  */
-export function interviewAfter(rules: InterviewRules, state: InterviewState, gesture: Gesture): InterviewStep | null {
+export function stepInterview(rules: InterviewRules, state: InterviewState, gesture: Gesture): InterviewStep | null {
   switch (gesture.kind) {
     case "loaded":
-      return afterLoad(rules, gesture);
+      return stepAfterLoad(rules, gesture);
     case "answered":
-      return afterAnswer(rules, state, gesture);
+      return stepAfterAnswer(rules, state, gesture);
     case "editedRow":
       if (!state.asked.includes(gesture.field)) return null;
       return stepOnto(rules, BY_EDIT, { state: { ...state, editing: gesture.field } });
@@ -193,9 +193,9 @@ export function interviewAfter(rules: InterviewRules, state: InterviewState, ges
     case "kept":
       return stepOnto(rules, BY_ANSWER, { state: { ...state, editing: null } });
     case "restarted":
-      return afterRestart(rules, gesture.search);
+      return stepAfterRestart(rules, gesture.search);
     case "browserMoved":
-      return afterBrowserMove(rules, state, gesture);
+      return stepAfterBrowserMove(rules, state, gesture);
   }
 }
 
@@ -209,14 +209,14 @@ export function interviewAfter(rules: InterviewRules, state: InterviewState, ges
  * device keeps nothing of the reader: the arrival's record lives on screen,
  * and the next answer saves it as every answer does.
  */
-function afterRestart(rules: InterviewRules, search: string): InterviewStep {
-  const { state, lines } = arrivedOn(rules, search, { answers: {}, order: [] });
+function stepAfterRestart(rules: InterviewRules, search: string): InterviewStep {
+  const { state, lines } = arriveOn(rules, search, { answers: {}, order: [] });
   const step = stepOnto(rules, BY_RESTART, { state, lines });
   return { ...step, save: "clear", history: [{ call: "startOver" }, ...step.history] };
 }
 
 /** The interview an address's arrival leaves on `record`, and the arrival line where it moved it. */
-function arrivedOn(rules: InterviewRules, search: string, record: RecordOnArrival): Required<Onto> {
+function arriveOn(rules: InterviewRules, search: string, record: RecordOnArrival): Required<Onto> {
   const arrival = rules.arrivalOn(search, record);
   const state: InterviewState = {
     answers: arrival.record.answers, asked: arrival.record.order, editing: null, arrivalRouteId: arrival.arrivalRouteId,
@@ -230,11 +230,11 @@ function arrivedOn(rules: InterviewRules, search: string, record: RecordOnArriva
  * back is a step, not an undo. The verdict is drawn as it stands, and the
  * screen writes no entry of its own.
  */
-function afterBrowserMove(
+function stepAfterBrowserMove(
   rules: InterviewRules, state: InterviewState, move: Extract<Gesture, { kind: "browserMoved" }>,
 ): InterviewStep {
   const reach = move.ontoFirstScreen ? BY_BROWSER_ONTO_FIRST : BY_BROWSER;
-  if (move.field === null) return verdictStep(reach, { state: { ...state, editing: null } });
+  if (move.field === null) return stepOntoVerdict(reach, { state: { ...state, editing: null } });
   return stepOnto(rules, reach, { state: { ...state, editing: move.field } });
 }
 
@@ -246,12 +246,12 @@ function afterBrowserMove(
  * and not where an arrival line already narrates what came back — one
  * sentence about it, not two.
  */
-function afterLoad(rules: InterviewRules, gesture: Extract<Gesture, { kind: "loaded" }>): InterviewStep {
+function stepAfterLoad(rules: InterviewRules, gesture: Extract<Gesture, { kind: "loaded" }>): InterviewStep {
   const replayed = rules.replayedRecord(gesture.record.answers, gesture.record.history);
-  const { state, lines } = arrivedOn(rules, gesture.search, replayed);
+  const { state, lines } = arriveOn(rules, gesture.search, replayed);
   const resumes = !lines.arrival && state.asked.length > 0;
   const step = stepOnto(rules, FIRST_PAINT, { state, lines: { ...lines, resumed: resumes ? state.asked.length : null } });
-  return { ...step, save: lines.arrival ? recordToKeep(rules, state) : null };
+  return { ...step, save: lines.arrival ? buildRecordToKeep(rules, state) : null };
 }
 
 /**
@@ -260,10 +260,10 @@ function afterLoad(rules: InterviewRules, gesture: Extract<Gesture, { kind: "loa
  * after it survives unless the flow no longer asks it, and what does not
  * survive is named on the next screen (#137).
  */
-function afterAnswer(
+function stepAfterAnswer(
   rules: InterviewRules, state: InterviewState, gesture: Extract<Gesture, { kind: "answered" }>,
 ): InterviewStep | null {
-  const field = fieldOnScreen(rules, state);
+  const field = findFieldOnScreen(rules, state);
   if (field === null) return null;
   const answers: Answers = { ...state.answers, [field]: gesture.value };
   const replayed = state.editing
@@ -273,12 +273,12 @@ function afterAnswer(
   const justRecorded = gesture.recordedAs === undefined ? null : { field, label: gesture.recordedAs };
   const lines = { ...NO_LINES, setAside: replayed.setAside, justRecorded };
   const step = stepOnto(rules, BY_ANSWER, { state: next, lines });
-  return { ...step, save: recordToKeep(rules, next) };
+  return { ...step, save: buildRecordToKeep(rules, next) };
 }
 
 /** The question on screen: the one being edited, or the next one the rules
  * still ask; null on the verdict. */
-function fieldOnScreen(rules: InterviewRules, state: InterviewState): string | null {
+function findFieldOnScreen(rules: InterviewRules, state: InterviewState): string | null {
   return state.editing ?? rules.questionsLeft(state.answers)[0]?.field ?? null;
 }
 
@@ -292,25 +292,25 @@ interface Onto {
  * one the rules still ask — or the verdict when nothing is left to ask. */
 function stepOnto(rules: InterviewRules, reach: Reach, { state, lines = NO_LINES }: Onto): InterviewStep {
   const remaining = rules.questionsLeft(state.answers);
-  if (!state.editing && remaining.length === 0) return verdictStep(reach, { state, lines });
+  if (!state.editing && remaining.length === 0) return stepOntoVerdict(reach, { state, lines });
   const field = state.editing ?? remaining[0].field;
   return {
     state, lines, meeting: reach.questionMeeting, beat: reach.beat, save: null,
     screen: { kind: "question", field, started: state.asked.length > 0 },
-    keepGoesTo: state.editing ? keepTargetOf(remaining) : null,
+    keepGoesTo: state.editing ? findKeepTarget(remaining) : null,
     history: reach.questionCall ? [{ call: reach.questionCall, field }] : [],
   };
 }
 
 /** Where Keep goes from an edit: what `kept` puts on screen once the edit is
  * let go, with the same answers and so the same questions left. */
-function keepTargetOf(remaining: readonly { field: string }[]): KeepTarget {
+function findKeepTarget(remaining: readonly { field: string }[]): KeepTarget {
   return remaining.length ? { kind: "question", field: remaining[0].field } : { kind: "verdict" };
 }
 
 /** The verdict. The commit banner belongs to the question after a commit,
  * and the verdict is not it. */
-function verdictStep(reach: Reach, { state, lines = NO_LINES }: Onto): InterviewStep {
+function stepOntoVerdict(reach: Reach, { state, lines = NO_LINES }: Onto): InterviewStep {
   return {
     state, lines: { ...lines, justRecorded: null }, meeting: reach.verdictMeeting, beat: false, save: null,
     screen: { kind: "verdict" }, keepGoesTo: null,
@@ -321,7 +321,7 @@ function verdictStep(reach: Reach, { state, lines = NO_LINES }: Onto): Interview
 /** What a save keeps, with the one bit the verdict implies: whether the
  * interview had nothing left to ask, so the next visit can paint for a
  * verdict before the engine has run. */
-function recordToKeep(rules: InterviewRules, state: InterviewState): RecordToKeep {
+function buildRecordToKeep(rules: InterviewRules, state: InterviewState): RecordToKeep {
   return {
     answers: state.answers, history: state.asked, done: rules.questionsLeft(state.answers).length === 0,
   };

@@ -10045,7 +10045,7 @@
   ],
   "src/lib/interview/start-interview.ts": [
    {
-    "name": "interviewRulesOf",
+    "name": "bindInterviewRules",
     "kind": "fn",
     "exported": true
    },
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "9d2e6ca6ae3a31c593fe9ac7f23f64f6c7dbaf8442fbfae9e0d11b068b445d5c"
+ "digest": "c99ee66235ec5a6f15751a911095657177305b581655f31f939cb5b424595fea"
 }
