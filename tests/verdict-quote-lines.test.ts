@@ -6,7 +6,7 @@ import {
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, perPeriod } from "../src/lib/copy/verdict.js";
+import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, sayPerPeriod } from "../src/lib/copy/verdict.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
 import {
@@ -232,7 +232,7 @@ describe(AUTHORITY_LINK_STANDS_APART,() => {
 
 describe(KEPT, () => {
   it("a card's amount keeps the period it is stated per", () => {
-    expect(graduateLineQuoting("€ 3,122.00").html).toContain(` · ${perPeriod("month")}`);
+    expect(graduateLineQuoting("€ 3,122.00").html).toContain(` · ${sayPerPeriod("month")}`);
   });
 
   it("a settled choice keeps its applies-to-you mark, and the ruled-out amount its dimming", () => {

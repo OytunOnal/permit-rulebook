@@ -3,7 +3,7 @@ import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, unlockTitleOf, unlocks,
   type Profile,
 } from "permit-rulebook-data";
-import { SEEK_HINT, WOULD_BE_MET, nearestLine, orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
+import { SEEK_HINT, WOULD_BE_MET, sayNearestLine, sayOrAbove, sayPointsOfNeeded } from "../src/lib/copy/verdict.js";
 import {
   PAINTED_AS_COMPOSED, blocksIn, countrySectionsOf, drawnRouteOn, hintsIn, paintedAsComposedScript, placed, standingOn, stepsIn, verdictFor,
 } from "./verdict-cards.js";
@@ -38,7 +38,7 @@ interface OfferedStep { title: string; field: string; html: string }
 function stepsOffered(answers: Profile): OfferedStep[] {
   const raw = unlocks(SHIPPED_DATASET, answers);
   return stepsIn(verdictFor(answers)).map((step) => {
-    const row = raw.find((u) => [unlockTitleOf(SHIPPED_DATASET, u, answers), orAbove(unlockTitleOf(SHIPPED_DATASET, u, answers))].includes(step.title));
+    const row = raw.find((u) => [unlockTitleOf(SHIPPED_DATASET, u, answers), sayOrAbove(unlockTitleOf(SHIPPED_DATASET, u, answers))].includes(step.title));
     if (!row) throw new Error(`no unlock row is titled ${step.title}`);
     return { title: step.title, field: row.field, html: step.html };
   });
@@ -48,7 +48,7 @@ function stepsOffered(answers: Profile): OfferedStep[] {
 function nearestNamed(answers: Profile): string | undefined {
   const verdict = verdictFor(answers);
   const { subline } = verdict.action.masthead;
-  return stepsIn(verdict).map((s) => s.title).find((title) => subline.includes(nearestLine(title)));
+  return stepsIn(verdict).map((s) => s.title).find((title) => subline.includes(sayNearestLine(title)));
 }
 
 describe("the job-search sentence reaches only a reader without an offer", () => {
@@ -166,7 +166,7 @@ const tallyFor = (answers: Profile): string =>
 /** Checks the not-yet Opportunity Card carries the open card's tally line, from the same scorer, in its own colour. */
 function expectNotYetCardCarriesTheTally(): void {
   expect(evaluate(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("hold");
-  expect(textOf(tallyFor(PRIYA_EXPLORING_ALL))).toContain(pointsOfNeeded(5, 6));
+  expect(textOf(tallyFor(PRIYA_EXPLORING_ALL))).toContain(sayPointsOfNeeded(5, 6));
   // A count, not a verdict: the not-yet tally never wears the met colour.
   expect(tallyFor(PRIYA_EXPLORING_ALL)).toContain('class="points-line short"');
   // Open through the points path: a partial recognition scores, where a
@@ -174,7 +174,7 @@ function expectNotYetCardCarriesTheTally(): void {
   const partial: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "partial", occupation_shortage: "yes" };
   const card = evaluate(SHIPPED_DATASET, partial).find((r) => r.route.id === "de-chancenkarte")!;
   expect(card.status).toBe("met");
-  expect(textOf(tallyFor(partial)).startsWith(`${pointsOfNeeded(card.points!.scored, 6)} · `)).toBe(true);
+  expect(textOf(tallyFor(partial)).startsWith(`${sayPointsOfNeeded(card.points!.scored, 6)} · `)).toBe(true);
   expect(tallyFor(partial)).toContain('class="points-line met"');
   // A route that scores no points has no line.
   expect(blocksIn(drawnRouteOn(verdictFor(DENIZ), "de-experienced-worker"), "points-line met", "points-line short")).toBe("");
@@ -188,7 +188,7 @@ function expectGermanRungsFoldIntoOneStep(): void {
   const steps = stepsOffered(PRIYA_EXPLORING_ALL);
   const german = steps.filter((s) => s.field === "german");
   expect(german).toHaveLength(1);
-  expect(german[0]!.title).toBe(orAbove(unlockTitleOf(SHIPPED_DATASET, rungs[0]!, PRIYA_EXPLORING_ALL)));
+  expect(german[0]!.title).toBe(sayOrAbove(unlockTitleOf(SHIPPED_DATASET, rungs[0]!, PRIYA_EXPLORING_ALL)));
   expect(german[0]!.title).toMatch(/^German at A2 .*or above$/);
   // The rungs above it are folded into it: no step of their own.
   for (const u of rungs.slice(1)) expect(steps.map((s) => s.title)).not.toContain(unlockTitleOf(SHIPPED_DATASET, u, PRIYA_EXPLORING_ALL));
@@ -226,7 +226,7 @@ describe("the not-yet Opportunity Card prints its tally, and the CEFR rungs are 
     const steps = stepsOffered(PRIYA_EXPLORING_ALL);
     // The CEFR fields: every `in` names a tail of the options and the points
     // table climbs them in order.
-    expect(steps.filter((s) => s.field === "german").map((s) => s.title.endsWith(orAbove("")))).toEqual([true]);
+    expect(steps.filter((s) => s.field === "german").map((s) => s.title.endsWith(sayOrAbove("")))).toEqual([true]);
     // Recognition is a choice of answers, not rungs: its rules name a head of the list.
     expect(steps.filter((s) => s.field === "recognition_de")).toHaveLength(2);
     // A path is not a ladder, nor is a number.
@@ -268,7 +268,7 @@ describe("the result screen, decided by the verdict", () => {
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
     const ck = placed(verdict, "de-chancenkarte");
     expect(ck?.kind, "the not-yet Opportunity Card").toBe("not-yet");
-    expect(textOf(ck!.html)).toContain(pointsOfNeeded(5, 6));
+    expect(textOf(ck!.html)).toContain(sayPointsOfNeeded(5, 6));
     const steps = stepsIn(verdict).map((s) => s.title);
     expect(steps.length).toBeGreaterThan(3);
     expect(steps[0]).not.toMatch(/transfer|hosting agreement/);

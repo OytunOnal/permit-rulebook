@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
+import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
 import { questionCardHtml, setAsideHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { countryPages } from "../src/lib/country-page.js";
@@ -13,7 +13,7 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { figureGapSentence, shortOn } from "../src/lib/copy/verdict.js";
+import { sayFigureGapSentence, sayShortOn } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
@@ -174,9 +174,9 @@ const BERLIN_JOB_OFFER: Profile = {
 
 /** Everything a verdict paints from these answers: its masthead and its body. */
 const paintedOf = (seen: Dataset, answers: Profile): string => {
-  const verdict = verdictOf(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
+  const verdict = composeVerdict(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
   const masthead = verdict.action.masthead;
-  return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), verdictHtml(verdict)].join("");
+  return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), drawVerdict(verdict)].join("");
 };
 
 describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
@@ -216,7 +216,7 @@ function withTaggedNetherlands<T>(draw: () => T): T {
 
 describe("nothing from the country list reaches the first screen's country phrases unescaped", () => {
   const verdictOfDutchOffer = () =>
-    verdictOf(SHIPPED_DATASET, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
+    composeVerdict(SHIPPED_DATASET, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
 
   it("the Steps line draws a country's phrase as text", () => {
     const stepsLine = withTaggedNetherlands(() => verdictOfDutchOffer().action.masthead.stepsLineHtml ?? "");
@@ -238,9 +238,9 @@ describe("nothing from the dataset reaches a card's path line, badge or gap sent
     const pathLines = [...lowest.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => m[0]).join("");
     const badges = [...lowest.matchAll(/<span class="badge [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
     expect(pathLines).toContain(escapeHtml(`the IT-specialist path ${TAG}`));
-    expect(badges).toContain(escapeHtml(shortOn([figureOn(seen, "salary_eur_year")])));
+    expect(badges).toContain(escapeHtml(sayShortOn([figureOn(seen, "salary_eur_year")])));
     const priya = paintedOf(seen, PRIYA);
-    const gap = figureGapSentence({
+    const gap = sayFigureGapSentence({
       kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: figureOn(seen, "salary_eur_month"),
     });
     expect(priya).toContain(escapeHtml(gap));

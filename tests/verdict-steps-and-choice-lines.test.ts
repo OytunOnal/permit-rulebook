@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { phraseOf, type Profile } from "permit-rulebook-data";
 import { PHONE } from "../scripts/browser/browser.mjs";
 import {
-  CHOICE_LINE, OPEN_HEADING, STEPS_HEADING, STEPS_HEADING_TAIL, STEPS_HERE_HEADING, STEPS_LINE_LEAD, stepsCountIn,
-  stepsThatWouldUnlockMore,
+  CHOICE_LINE, OPEN_HEADING, STEPS_HEADING, STEPS_HEADING_TAIL, STEPS_HERE_HEADING, STEPS_LINE_LEAD, sayStepsCountIn,
+  sayStepsThatWouldUnlockMore,
 } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -75,7 +75,7 @@ describe("the Steps line under the headline", () => {
     const verdict = verdictFor(DUTCH_JOB_OFFER_ON_FOUR);
     const line = stepsLineOf(verdict);
     expect(line).not.toBeNull();
-    const counts = [stepsCountIn(1, phraseOf("NL")), stepsCountIn(1, phraseOf("DE"))];
+    const counts = [sayStepsCountIn(1, phraseOf("NL")), sayStepsCountIn(1, phraseOf("DE"))];
     expect(plainTextOf(line!)).toBe(`${STEPS_LINE_LEAD} ${counts.join(" · ")}`);
     const links = linksOn(line!);
     expect(links.map((l) => l.text)).toEqual(counts);
@@ -95,11 +95,11 @@ describe("the Steps line under the headline", () => {
     const verdict = verdictFor(PERSONA_A);
     const line = stepsLineOf(verdict);
     expect(line).not.toBeNull();
-    expect(plainTextOf(line!)).toBe(stepsThatWouldUnlockMore(2));
+    expect(plainTextOf(line!)).toBe(sayStepsThatWouldUnlockMore(2));
     const links = linksOn(line!);
-    expect(links.map((l) => l.text)).toEqual([stepsThatWouldUnlockMore(2)]);
+    expect(links.map((l) => l.text)).toEqual([sayStepsThatWouldUnlockMore(2)]);
     expect(headingLandedOn(verdict.body, links[0]!.href)).toBe(`${STEPS_HEADING} — ${STEPS_HEADING_TAIL}`);
-    expect(plainTextOf(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_TWO_STEPS))!)).toBe(stepsThatWouldUnlockMore(2));
+    expect(plainTextOf(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_TWO_STEPS))!)).toBe(sayStepsThatWouldUnlockMore(2));
   });
 });
 

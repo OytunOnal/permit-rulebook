@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deriveBands, evaluate, forEachCriterion, formatEURPer, type Profile } from "permit-rulebook-data";
-import { ABOVE_THE_AMOUNT, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, upToShort } from "../src/lib/copy/verdict.js";
+import { ABOVE_THE_AMOUNT, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, sayUpToShort } from "../src/lib/copy/verdict.js";
 import { blocksIn, everyDrawnRouteIn, placed, verdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -137,7 +137,7 @@ describe("the rail says where the reader stands", () => {
     const below: Profile = { ...WALK, salary_eur_month: "band_5" };
     const band = deriveBands(SHIPPED_DATASET, "salary_eur_month").find((b) => b.id === below.salary_eur_month)!;
     expect(band.max).toBeLessThanOrEqual(5942);
-    expect(asksRowsOf(railFor(below, "nl-ict"))[0]).toContain(` · ${upToShort(formatEURPer(5942 - band.min!, "month"))}`);
+    expect(asksRowsOf(railFor(below, "nl-ict"))[0]).toContain(` · ${sayUpToShort(formatEURPer(5942 - band.min!, "month"))}`);
   });
 
   it("a band that crosses an amount is drawn crossing it", () => {
@@ -151,7 +151,7 @@ describe("the rail says where the reader stands", () => {
     // The reader's band ends where the amount begins: the picture and the
     // words agree, and the words come from the same helper.
     expect(right).toBeLessThanOrEqual(tick + 0.01);
-    expect(rowsOf(html)[0]).toContain(upToShort(formatEURPer(5942 - declared.min!, "month")));
+    expect(rowsOf(html)[0]).toContain(sayUpToShort(formatEURPer(5942 - declared.min!, "month")));
   });
 
   it("never draws a rail it cannot name", expectEveryDrawnRailNamesItsTicks);

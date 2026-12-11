@@ -5,11 +5,11 @@ import {
 } from "permit-rulebook-data";
 import {
   EXPLORE_ONE_COUNTRY, NOTHING_OPEN_HEADLINE, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL, STEPS_HEADING, WOULD_BE_MET,
-  arrangedLine, nearestLine, orAbove, stepsWouldChangeHeadline, jobOfferLineWords,
+  sayArrangedLine, sayNearestLine, sayOrAbove, sayStepsWouldChangeHeadline, sayJobOfferLine,
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import {
-  verdictHtml, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
+  drawVerdict, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
 import { answerWordsOf, groupsIn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -69,7 +69,7 @@ const sectionsOf = (verdict: Verdict): CountrySection[] =>
 
 /** The step the masthead names, where it names one: the title in "Nearest: …". */
 const nearestIn = (verdict: Verdict, titles: string[]): string | undefined =>
-  titles.find((t) => verdict.action.masthead.subline.includes(nearestLine(t)));
+  titles.find((t) => verdict.action.masthead.subline.includes(sayNearestLine(t)));
 
 describe("#175 — an arranged answer is never a step", () => {
   it("the explorer's steps, Nearest and tallies leave a transfer and a hosting agreement out", () => {
@@ -97,7 +97,7 @@ describe("#175 — an arranged answer is never a step", () => {
       drawn++;
       expect(line?.answers, section.country).toEqual(expected);
       expect(line?.country).toBe(section.country);
-      expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+      expect(drawVerdict(verdict)).toContain(escapeHtml(sayArrangedLine(arrangedWordsOf(line!))));
       // Nothing is open anywhere, and here a different situation would open a
       // route: the section opens on it, as it did on the steps (critique #4).
       expect(section.isOpen, section.country).toBe(true);
@@ -118,7 +118,7 @@ describe("#175 — an arranged answer is never a step", () => {
     expect(kinds.indexOf("arranged")).toBe(kinds.indexOf("steps") + 1);
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(DENIZ, "DE"));
-    expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+    expect(drawVerdict(verdict)).toContain(escapeHtml(sayArrangedLine(arrangedWordsOf(line!))));
   });
 });
 
@@ -135,8 +135,8 @@ describe("#175 — where only an arranged answer would open something", () => {
     expect(groupOf(groups, "steps")).toBeUndefined();
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(SPAIN_JOB_OFFER, "ES"));
-    const html = verdictHtml(verdict);
-    expect(html).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+    const html = drawVerdict(verdict);
+    expect(html).toContain(escapeHtml(sayArrangedLine(arrangedWordsOf(line!))));
     expect(html).not.toContain(escapeHtml(STEPS_HEADING));
   });
 });
@@ -146,7 +146,7 @@ describe("#175 — the job offer line", () => {
     const freed = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     expect(freed.length, "an offer frees nothing for the explorer").toBeGreaterThan(0);
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
-    const html = verdictHtml(verdict);
+    const html = drawVerdict(verdict);
     for (const section of sectionsOf(verdict)) {
       const here = freed.find((f) => f.country === section.country);
       const block = groupOf(section.groups, "steps");
@@ -156,7 +156,7 @@ describe("#175 — the job offer line", () => {
       });
       // The line is drawn in the dataset's words — the job offer's phrase, the
       // country's, each open field by its subject — and before any step card of its block.
-      const line = escapeHtml(jobOfferLineWords({
+      const line = escapeHtml(sayJobOfferLine({
         jobOffer: JOB_OFFER, country: phraseOf(here.country), routes: here.routes.length,
         fields: here.fieldsLeftOpen.map((f) => subjectOf(SHIPPED_DATASET, f)),
       }));
@@ -172,7 +172,7 @@ describe("#175 — the job offer line", () => {
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
     const lines = sectionsOf(verdict).flatMap((s) => {
       const block = groupOf(s.groups, "steps");
-      return block?.jobOfferLine ? [jobOfferLineWords(jobOfferWordsOf(block.jobOfferLine))] : [];
+      return block?.jobOfferLine ? [sayJobOfferLine(jobOfferWordsOf(block.jobOfferLine))] : [];
     });
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
@@ -182,7 +182,7 @@ describe("#175 — the job offer line", () => {
       expect(verdict.action.masthead.subline).not.toContain(line);
     }
     const titles = [...new Set(stepsIn(verdict).map((s) => s.title))];
-    expect(verdict.action.masthead.headline).toBe(escapeHtml(stepsWouldChangeHeadline(titles.length)));
+    expect(verdict.action.masthead.headline).toBe(escapeHtml(sayStepsWouldChangeHeadline(titles.length)));
     expect(nearestIn(verdict, titles)).toBe(titles[0]);
   });
 
@@ -192,9 +192,9 @@ describe("#175 — the job offer line", () => {
     const verdict = verdictFor(explorer);
     const block = groupOf(groupsIn(verdict), "steps");
     expect(block?.steps).toEqual([]);
-    const html = verdictHtml(verdict);
+    const html = drawVerdict(verdict);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
-    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(jobOfferLineWords(jobOfferWordsOf(block!.jobOfferLine!)))));
+    expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(sayJobOfferLine(jobOfferWordsOf(block!.jobOfferLine!)))));
   });
 });
 
@@ -263,6 +263,6 @@ describe("Nearest names a step as its card titles it", () => {
     const lowest = unlocks(SHIPPED_DATASET, answers).find((u) => u.field === "german")!;
     const verdict = verdictFor(answers);
     const nearest = nearestIn(verdict, stepsIn(verdict).map((s) => s.title));
-    expect(nearest).toBe(orAbove(unlockTitleOf(SHIPPED_DATASET, lowest, answers)));
+    expect(nearest).toBe(sayOrAbove(unlockTitleOf(SHIPPED_DATASET, lowest, answers)));
   });
 });

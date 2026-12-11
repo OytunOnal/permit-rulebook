@@ -13,7 +13,7 @@
 
 export type { VerdictScreen } from "./blocks/card-screen.js";
 export type { ResultWithRouteStanding } from "./blocks/card-parts.js";
-export { fullCardHtml, type CardLook } from "./blocks/full-card.js";
-export { closedRowHtml, notYetRowHtml } from "./blocks/rows.js";
-export { composeStepTitle, stepCardHtml, type StepWithPlace } from "./blocks/step-card.js";
-export { noticeHtml } from "./blocks/notice-card.js";
+export { drawFullCard, type CardLook } from "./blocks/full-card.js";
+export { drawClosedRow, drawNotYetRow } from "./blocks/rows.js";
+export { composeStepTitle, drawStepCard, type StepWithPlace } from "./blocks/step-card.js";
+export { drawNotice } from "./blocks/notice-card.js";

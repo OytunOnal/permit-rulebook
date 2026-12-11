@@ -30,7 +30,7 @@ export interface ResultsInView {
 /** The destination answer that asks about every country at once. */
 export const EVERY_COUNTRY_ANSWER = "all";
 
-export function resultsInViewOf(dataset: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
+export function reckonResultsInView(dataset: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
   const destination = answers[DESTINATION_FIELD];
   const asksEveryCountry = destination === undefined || destination === EVERY_COUNTRY_ANSWER;
   const visible = asksEveryCountry ? dataset.countries : dataset.countries.filter((c) => c.code.toLowerCase() === destination);
@@ -48,7 +48,7 @@ export function resultsInViewOf(dataset: Dataset, answers: Profile, cameFrom: st
 }
 
 /** The routes of these results, by id, in their order. */
-export const routeIdsOf = (results: RouteResult[]): string[] => results.map((r) => r.route.id);
+export const listRouteIds = (results: RouteResult[]): string[] => results.map((r) => r.route.id);
 
 /** One section's routes, sorted into the groups it draws. */
 export interface GroupedRoutes {
@@ -62,7 +62,7 @@ export interface GroupedRoutes {
 }
 
 /** The groups of one section — the whole screen, or one country's. */
-export function groupedRoutesOf(results: RouteResult[], closed: RouteResult[], unsettledIds: Set<string>): GroupedRoutes {
+export function groupRoutes(results: RouteResult[], closed: RouteResult[], unsettledIds: Set<string>): GroupedRoutes {
   const unsettled = results.filter((r) => r.status === "met" && unsettledIds.has(r.route.id));
   return {
     met: results.filter((r) => r.status === "met" && !unsettledIds.has(r.route.id)),

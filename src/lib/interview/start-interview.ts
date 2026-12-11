@@ -3,7 +3,7 @@
  * The interview: `startInterview` wires its parts in the browser, and every
  * decision they apply comes from one pure step function, `interviewAfter`,
  * which a test drives gesture by gesture, as the verdict's tests drive
- * `verdictOf`.
+ * `composeVerdict`.
  *
  * Each gesture is decided by `interviewAfter`; its history move goes to the
  * interview's history, its save to the record's store, and the drawing parts

@@ -3,7 +3,7 @@ import {
   answerLabel, evaluate, forEachCriterion, provenancedValuesOf,
   type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { NOT_CHECKED_HEADING, STATUS_LABEL, askedHeading } from "../src/lib/copy/verdict.js";
+import { NOT_CHECKED_HEADING, STATUS_LABEL, sayAskedHeading } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { PHONE } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -110,7 +110,7 @@ function expectResearcherHostingAgreementAsked(): void {
   expect(hosting.field).toBe("situation");
   const { notChecked, asked } = blocksOf(cardFor(SHIPPED_DATASET, RESEARCHER_DE, route.id));
   expect(asked).toHaveLength(1);
-  expect(asked[0]).toContain(askedHeading(answerLabel(SHIPPED_DATASET, "situation", "research")));
+  expect(asked[0]).toContain(sayAskedHeading(answerLabel(SHIPPED_DATASET, "situation", "research")));
   expect(asked[0]).toContain(hosting.text);
   // Nothing else is stated on the route, so the not-checked list is gone.
   expect(notChecked).toBeNull();

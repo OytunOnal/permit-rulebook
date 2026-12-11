@@ -1,49 +1,49 @@
 // @level presentation
 import { declaredPlace, joinOr, type Dataset } from "permit-rulebook-data";
 import {
-  routesInCountryWhereYouToldUs, routesInCountryYouAreNotLookingAt, routesNeed, routesNeedSeeStepsAbove,
+  sayRoutesInCountryWhereYouToldUs, sayRoutesInCountryYouAreNotLookingAt, sayRoutesNeed, sayRoutesNeedSeeStepsAbove,
 } from "../../copy/verdict.js";
 import { countryOf } from "../../countries.js";
 import { escapeHtml } from "../../escape-html.js";
-import { phraseOfAnswerRef } from "./answer-phrase.js";
+import { phraseAnswerRef } from "./answer-phrase.js";
 import type { VerdictScreen } from "./card/cards.js";
-import { drawnRouteHtml, drawnRoutesHtml, type DrawnCards } from "./drawn-cards.js";
+import { findDrawnRoute, joinDrawnRoutes, type DrawnCards } from "./drawn-cards.js";
 import type { AnswerRef, Fold } from "../reckon/reckon-verdict.js";
 
 /** The path answers a fold's rows ask for, named by the dataset, each name
  * once: only the answers these rows still ask for, never a fixed list that
  * would name one the reader already declared. */
-const pathAnswersNamed = (dataset: Dataset, answers: AnswerRef[]): string[] =>
-  [...new Set(answers.map((a) => phraseOfAnswerRef(dataset, a)))];
+const namePathAnswers = (dataset: Dataset, answers: AnswerRef[]): string[] =>
+  [...new Set(answers.map((a) => phraseAnswerRef(dataset, a)))];
 
-function needsPathAnswersSummary(dataset: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
-  const pathAnswers = joinOr(pathAnswersNamed(dataset, fold.pathAnswers));
-  return fold.pointsAtStepsAbove ? routesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : routesNeed(fold.routes.length, pathAnswers);
+function composeNeedsPathAnswersSummary(dataset: Dataset, fold: Extract<Fold, { kind: "needs-path-answers" }>): string {
+  const pathAnswers = joinOr(namePathAnswers(dataset, fold.pathAnswers));
+  return fold.pointsAtStepsAbove ? sayRoutesNeedSeeStepsAbove(fold.routes.length, pathAnswers) : sayRoutesNeed(fold.routes.length, pathAnswers);
 }
 
 /** The rows placed in another country, said by the country's name and, where
  * the reader declared one, the place they told us. */
-function elsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "elsewhere" }>): string {
+function composeElsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "elsewhere" }>): string {
   const told = declaredPlace(screen.dataset, screen.answers) ?? null;
   const country = countryOf(screen.dataset, fold.country).name;
   return told
-    ? routesInCountryWhereYouToldUs(fold.routes.length, country, told)
-    : routesInCountryYouAreNotLookingAt(fold.routes.length, country);
+    ? sayRoutesInCountryWhereYouToldUs(fold.routes.length, country, told)
+    : sayRoutesInCountryYouAreNotLookingAt(fold.routes.length, country);
 }
 
-function foldHtml(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
+function drawFold(screen: VerdictScreen, fold: Fold, cards: DrawnCards): string {
   if (fold.kind === "needs-path-answers")
     return `<details class="fold"${fold.opensByItself ? " open" : ""}>
-          <summary>${escapeHtml(needsPathAnswersSummary(screen.dataset, fold))}</summary>
-          <div class="fold-body">${drawnRoutesHtml(cards, fold.routes)}</div>
+          <summary>${escapeHtml(composeNeedsPathAnswersSummary(screen.dataset, fold))}</summary>
+          <div class="fold-body">${joinDrawnRoutes(cards, fold.routes)}</div>
         </details>`;
   return `<details class="fold">
-            <summary>${escapeHtml(elsewhereSummary(screen, fold))}</summary>
-            <div class="fold-body">${drawnRoutesHtml(cards, fold.routes)}</div>
+            <summary>${escapeHtml(composeElsewhereSummary(screen, fold))}</summary>
+            <div class="fold-body">${joinDrawnRoutes(cards, fold.routes)}</div>
           </details>`;
 }
 
 /** The not-yet group's rows and folds, in the order the layout lists them:
  * each row its own drawn card, each fold under its summary line. */
-export const notYetItemsHtml = (screen: VerdictScreen, items: (string | Fold)[], cards: DrawnCards): string =>
-  items.map((item) => (typeof item === "string" ? drawnRouteHtml(cards, item) : foldHtml(screen, item, cards))).join("");
+export const drawNotYetItems = (screen: VerdictScreen, items: (string | Fold)[], cards: DrawnCards): string =>
+  items.map((item) => (typeof item === "string" ? findDrawnRoute(cards, item) : drawFold(screen, item, cards))).join("");

@@ -9,7 +9,7 @@ import { writtenStateMarkFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { countryHeadline } from "../src/lib/copy/country-page.js";
-import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
+import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
 import { countryPage } from "../src/lib/country-page.js";
 import { countryAddresses } from "../src/lib/slug.js";
 import { dataPage } from "../src/lib/data-page.js";
@@ -152,7 +152,7 @@ describe("the zero-open result through a marked option is a written state", () =
 
   it("the masthead carries it with the door as the only markup, and announces the words", () => {
     const answers: Profile = { destination: "fr", situation: "research" };
-    const m = verdictOf(SHIPPED_DATASET, answers, { cameFrom: null, answered: 2 }).action.masthead;
+    const m = composeVerdict(SHIPPED_DATASET, answers, { cameFrom: null, answered: 2 }).action.masthead;
     expect(m.headline).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
@@ -163,7 +163,7 @@ describe("the zero-open result through a marked option is a written state", () =
     );
     // Without it, the subline is text and text only, as it always was.
     const spain: Profile = { destination: "es", situation: "research" };
-    expect(verdictOf(SHIPPED_DATASET, spain, { cameFrom: null, answered: 2 }).action.masthead.sublineHtml).toBeUndefined();
+    expect(composeVerdict(SHIPPED_DATASET, spain, { cameFrom: null, answered: 2 }).action.masthead.sublineHtml).toBeUndefined();
   });
 });
 
@@ -180,7 +180,7 @@ describe("the two walks' results, from the verdict", () => {
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([url("/france/talent-researcher"), "read its rules"]);
-    const body = textOf(verdictHtml(verdict));
+    const body = textOf(drawVerdict(verdict));
     expect(m.announced + m.subline + body).not.toContain("Nothing open");
     // Then the not-yet list as today.
     expect(groupsIn(verdict).some((g) => g.kind === "not-yet")).toBe(true);
@@ -193,7 +193,7 @@ describe("the two walks' results, from the verdict", () => {
     expect(groupsIn(verdict)[0]!.kind).toBe("open");
     expect(placed(verdict, "es-researcher")?.kind).toBe("open");
     expect(drawnRouteOn(verdict, "es-researcher")).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
-    const body = textOf(verdictHtml(verdict));
+    const body = textOf(drawVerdict(verdict));
     expect(body).not.toContain("not checked here: A hosting agreement");
     expect(body).toContain("you declared “I have (or expect) a hosting agreement with a research institution there”");
   });

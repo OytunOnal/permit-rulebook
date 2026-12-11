@@ -4,13 +4,13 @@ import {
 } from "permit-rulebook-data";
 import { escapeHtml } from "../../../../escape-html.js";
 import {
-  APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
+  APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, sayMoreQuotes, sayPerPeriod,
 } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
 // One line for every quote the product shows (#387).
 import { quoteLineHtml, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
-import { routeAsStated } from "./route-statements.js";
+import { dropStatementsOfPathsNotTaken } from "./route-statements.js";
 
 /** Does anything on this route turn on a number — a salary rail or a points
  * score? A route where nothing does has no threshold to fall short of, and the
@@ -23,7 +23,7 @@ function decidesOnANumber(route: Route): boolean {
 
 /** Whether a settled amount applies to this reader, said beside its quote;
  * nothing where its path is not decided yet. */
-function appliesMarkHtml(applied: boolean | undefined): string {
+function drawAppliesMark(applied: boolean | undefined): string {
   if (applied === undefined) return "";
   return applied
     ? ` · <b class="applies">${escapeHtml(APPLIES_TO_YOU)}</b>`
@@ -43,19 +43,19 @@ interface ProvenanceContext {
 
 /** The period an amount of this route is stated per, said after its quote;
  * nothing where the quote carries no amount. */
-function amountPeriodHtml(dataset: Dataset, route: Route, amount: number | undefined): string {
+function drawAmountPeriod(dataset: Dataset, route: Route, amount: number | undefined): string {
   if (amount === undefined) return "";
   // At any depth: NL ICT states its thresholds inside a choice of paths.
   const criterion = route.criteria.flatMap(thresholdsUnder).find((x) => x.threshold.amount === amount);
   const period = criterion ? periodOf(dataset, criterion.field) : undefined;
-  return period ? ` · ${escapeHtml(perPeriod(period))}` : "";
+  return period ? ` · ${escapeHtml(sayPerPeriod(period))}` : "";
 }
 
 /** What a card adds to one value's quote line: the period its amount is
  * stated per, the applies-to-you mark on a settled choice of amounts, the
  * does-not-apply mark and the dimming on every quote of a path not taken,
  * and the citation it is given. */
-function cardLineOptionsOf(context: ProvenanceContext, entry: ProvenanceEntry, citation?: string): QuoteLineOptions {
+function composeCardLineOptions(context: ProvenanceContext, entry: ProvenanceEntry, citation?: string): QuoteLineOptions {
   const { label, amount, applied } = entry;
   // Per entry, not per card: one settled disjunction on a route must not put
   // a ruled-out mark under a second one nobody has decided.
@@ -63,7 +63,7 @@ function cardLineOptionsOf(context: ProvenanceContext, entry: ProvenanceEntry, c
   const takesMark = ruledOut || (context.isContested && amount !== undefined);
   return {
     amount, label, citation,
-    afterLabelHtml: amountPeriodHtml(context.dataset, context.route, amount) + (takesMark ? appliesMarkHtml(applied) : ""),
+    afterLabelHtml: drawAmountPeriod(context.dataset, context.route, amount) + (takesMark ? drawAppliesMark(applied) : ""),
     lineClass: ruledOut ? "unapplied" : undefined,
   };
 }
@@ -74,7 +74,7 @@ function cardLineOptionsOf(context: ProvenanceContext, entry: ProvenanceEntry, c
  * a path not taken. Within each part, the dataset's order. The engine marks
  * each value's path; this reads the mark and decides nothing.
  */
-function inReadingOrder(entries: ProvenanceEntry[]): ProvenanceEntry[] {
+function sortInReadingOrder(entries: ProvenanceEntry[]): ProvenanceEntry[] {
   return [...entries.filter((e) => e.applied !== false), ...entries.filter((e) => e.applied === false)];
 }
 
@@ -117,7 +117,7 @@ function dropContainedSentences(entries: ProvenanceEntry[]): ProvenanceEntry[] {
  * row, so nothing a reader needs is deduplicated away. Lines are compared
  * before the citation is glossed, which only the first of two would be.
  */
-function distinctProvenanceLines(
+function listDistinctProvenanceLines(
   entries: ProvenanceEntry[], glossary: Glossary, lineHtml: (entry: ProvenanceEntry, citation?: string) => string,
 ): string[] {
   const printed = new Set<string>();
@@ -148,12 +148,12 @@ const FIRST_QUOTES_IN_VIEW = 2;
 
 /** A card's quote lines as `quotesInView` says: past the first two, under one
  * control that says how many it holds; two or fewer draw no control. */
-function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
+function keepLinesInView(lines: string[], quotesInView: QuotesInView): string[] {
   if (quotesInView === "every" || lines.length <= FIRST_QUOTES_IN_VIEW) return lines;
   const behind = lines.slice(FIRST_QUOTES_IN_VIEW);
   return [
     ...lines.slice(0, FIRST_QUOTES_IN_VIEW),
-    `<details class="more-quotes"><summary>${escapeHtml(moreQuotes(behind.length))}</summary>`
+    `<details class="more-quotes"><summary>${escapeHtml(sayMoreQuotes(behind.length))}</summary>`
     + `<div class="more-quotes-body">${behind.join("")}</div></details>`,
   ];
 }
@@ -169,11 +169,11 @@ function linesInView(lines: string[], quotesInView: QuotesInView): string[] {
  * rest, dimmed and marked as not applying (ruling 5 on #420). Which lines are
  * in view is `shown`'s.
  */
-export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: QuotesShownAndDropped): string {
+export function drawProvenance(screen: CardScreen, r: RouteResult, shown: QuotesShownAndDropped): string {
   const { quotesInView, notTaken = new Set() } = shown;
   const { dataset, answers, glossary } = screen;
-  const entries = inReadingOrder(dropContainedSentences(
-    resultProvenance({ ...r, route: routeAsStated(r.route, notTaken) }, answers)));
+  const entries = sortInReadingOrder(dropContainedSentences(
+    resultProvenance({ ...r, route: dropStatementsOfPathsNotTaken(r.route, notTaken) }, answers)));
   // A lone threshold needs no telling apart from anything, and a losing path
   // that quotes no amount leaves nothing for the reader to mistake for theirs.
   // Only where a choice of NUMBERS was actually settled ONE WAY OR THE OTHER.
@@ -183,8 +183,8 @@ export function provenanceHtml(screen: CardScreen, r: RouteResult, shown: Quotes
   const isContested = entries.some((e) => e.amount !== undefined && e.applied === false);
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
-  const lines = linesInView(distinctProvenanceLines(entries, glossary, (entry, citation) =>
-    quoteLineHtml(entry.value, cardLineOptionsOf({ dataset, route: r.route, isContested }, entry, citation))), quotesInView);
+  const lines = keepLinesInView(listDistinctProvenanceLines(entries, glossary, (entry, citation) =>
+    quoteLineHtml(entry.value, composeCardLineOptions({ dataset, route: r.route, isContested }, entry, citation))), quotesInView);
 
   // The promise on the first screen is that every value shows its quote and
   // its read date. A route that decides nothing on a number has no AMOUNT to
