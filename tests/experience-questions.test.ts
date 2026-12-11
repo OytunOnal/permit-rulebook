@@ -7,7 +7,7 @@ import {
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { restore, serialize } from "../src/lib/record.js";
-import { orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
+import { sayOrAbove, sayPointsOfNeeded } from "../src/lib/copy/verdict.js";
 import { sayResumedLine } from "../src/lib/copy/interview.js";
 import { drawDeclaration, drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
@@ -133,7 +133,7 @@ function expectTheOldLaddersStillFold(explorer: Profile): void {
   const steps = stepTitles(ds, explorer);
   const german = raw.filter((u) => u.field === "german");
   expect(german.length).toBeGreaterThan(1);
-  expect(steps).toContain(orAbove(unlockTitleOf(ds, german[0]!, explorer)));
+  expect(steps).toContain(sayOrAbove(unlockTitleOf(ds, german[0]!, explorer)));
   const recognition = raw.filter((u) => u.field === "recognition_de");
   expect(recognition).toHaveLength(2);
   for (const u of recognition) expect(steps).toContain(unlockTitleOf(ds, u, explorer));
@@ -190,7 +190,7 @@ function expectDescendingRowsBreakTheLadder(): void {
   const item = climbing.countries[0]!.routes[0]!.criteria[1] as { table: { items: { rows: { points: number }[] }[] } };
   item.table.items[0]!.rows[0]!.points = 1;
   item.table.items[0]!.rows[2]!.points = 3;
-  expect(stepTitles(climbing, reader)).toEqual([orAbove(unlockTitleOf(climbing, rungsOf(climbing)[0]!, reader))]);
+  expect(stepTitles(climbing, reader)).toEqual([sayOrAbove(unlockTitleOf(climbing, rungsOf(climbing)[0]!, reader))]);
 }
 
 /** Checks each seven-year rung that opens a route of its own keeps its own step, for this reader. */
@@ -202,7 +202,7 @@ function expectEachOpeningRungKeepsItsStep(spain: Profile): void {
   const titles = stepTitles(ds, spain);
   for (const u of raw.filter((x) => x.field === SEVEN)) {
     expect(titles).toContain(unlockTitleOf(ds, u, spain));
-    expect(titles).not.toContain(orAbove(unlockTitleOf(ds, u, spain)));
+    expect(titles).not.toContain(sayOrAbove(unlockTitleOf(ds, u, spain)));
   }
 }
 
@@ -239,7 +239,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     const profile = withExperience("2plus", "3to5");
     expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
-    expect(line).toContain(pointsOfNeeded(5, 6));
+    expect(line).toContain(sayPointsOfNeeded(5, 6));
     expect(line).toContain(`${shortLabelOfField(FIVE)} +2`);
     expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
@@ -248,7 +248,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     const profile = withExperience("lt2", "3to5");
     expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("hold");
     const line = textOf(tallyFor(profile));
-    expect(line).toContain(pointsOfNeeded(3, 6));
+    expect(line).toContain(sayPointsOfNeeded(3, 6));
     expect(line).not.toContain(shortLabelOfField(FIVE));
     expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
@@ -257,7 +257,7 @@ describe("the Opportunity Card's tally names the winning row's field", () => {
     const profile = withExperience("2plus", "5plus");
     expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
     const line = textOf(tallyFor(profile));
-    expect(line).toContain(pointsOfNeeded(6, 6));
+    expect(line).toContain(sayPointsOfNeeded(6, 6));
     expect(line).toContain(`${shortLabelOfField(SEVEN)} +3`);
     expect(line).not.toContain(shortLabelOfField(FIVE));
   });

@@ -191,7 +191,7 @@ async function expectSummaryNamesNoUnopenedHost(): Promise<void> {
   //
   // That is a rule about the ENVIRONMENT's one value, and not about every
   // string this step prints — which population each rule governs is written
-  // beside the rule, at `pageUrlOf` in the flow.
+  // beside the rule, at `parsePageUrl` in the flow.
   //
   // Two runs, because this value is a valid URL and only a run with no page
   // read reaches this line at all. The first reaches it by the bail before

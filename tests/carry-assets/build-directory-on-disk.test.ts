@@ -26,10 +26,10 @@ describe("the build directory on disk", () => {
   it("lists the files this build put in `_astro/`, each with its bytes", () => {
     const dist = distHolding({ [CSS_NAME]: CSS, [JS_NAME]: JS });
     mkdirSync(join(dist, "_astro", "nested"));
-    const listed = onDisk(dist).builtAssets().map(({ name, bytes }) => [name, bytes.toString("utf8")]);
+    const listed = onDisk(dist).listBuiltAssets().map(({ name, bytes }) => [name, bytes.toString("utf8")]);
     expect(listed.sort()).toEqual([[CSS_NAME, CSS.toString("utf8")], [JS_NAME, JS.toString("utf8")]]);
     // A build with no `_astro/` at all built no assets.
-    expect(onDisk(tempDirectory()).builtAssets()).toEqual([]);
+    expect(onDisk(tempDirectory()).listBuiltAssets()).toEqual([]);
   });
 
   it("says whether an asset is already in this build", () => {

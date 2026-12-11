@@ -30,7 +30,7 @@ import { PHONE, walkSite } from "../../browser/browser.mjs";
 import { startDev } from "./dev-server.mjs";
 import { InterviewPage } from "../../interview-page/interview-page.mjs";
 import { readInPage } from "../../read-in-page.mjs";
-import { siteBase } from "../../site-base.mjs";
+import { readSiteBase } from "../../site-base.mjs";
 import { BUILD_DIRECTORY } from "../../site-paths.mjs";
 import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./smoke-reasons.mjs";
 
@@ -129,7 +129,7 @@ export const CHECKS = [
       if (v.rules < MIN_RULE_CARDS) failures.push({ reason: SMOKE_REASONS.tooFewRuleCards, rules: v.rules });
       // Under a base the interview is at `${base}/`, not `/` — the link is
       // right and an assertion written at the root is what is wrong.
-      const interview = `${siteBase()}/?route=`;
+      const interview = `${readSiteBase()}/?route=`;
       if (!v.cta.startsWith(interview))
         failures.push({ reason: SMOKE_REASONS.callToActionOutsideInterview, cta: v.cta, interview });
       return failures;
@@ -220,7 +220,7 @@ async function probeEveryCheck(site, frameWords) {
 }
 
 /** The messages of `errors`, each address with the messages that came at it. */
-function messagesByAddress(errors) {
+function groupMessagesByAddress(errors) {
   const byAddress = new Map();
   for (const { address, message } of errors) byAddress.set(address, [...(byAddress.get(address) ?? []), message]);
   return byAddress;
@@ -265,7 +265,7 @@ function makePastTheCapLoad(leftOut, surface) {
 async function walk(site, surface, frameWords) {
   const { returned: reads, errors, errorsLeftOut } =
     await walkSite({ site, screen: PHONE, errorsExpected: true }, (walked) => probeEveryCheck(walked, frameWords));
-  const thrownAt = messagesByAddress(errors);
+  const thrownAt = groupMessagesByAddress(errors);
   const opened = new Set(reads.map((read) => read.address));
   const unplaced = [...thrownAt].filter(([address]) => !opened.has(address));
   return [

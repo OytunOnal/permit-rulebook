@@ -1,5 +1,5 @@
 // @level infrastructure
-import { layoutShiftReadingExpression } from "../layout-shifts/layout-shift-reading.mjs";
+import { buildLayoutShiftReadingExpression } from "../layout-shifts/layout-shift-reading.mjs";
 
 /**
  * @typedef {object} SentRequest
@@ -30,7 +30,7 @@ import { layoutShiftReadingExpression } from "../layout-shifts/layout-shift-read
  * @property {() => Promise<void>} forward The browser's own Forward.
  * @property {(options?: { fullPage?: boolean }) => Promise<Buffer>} screenshot The screen as a PNG.
  * @property {() => Promise<import("../layout-shifts/layout-shift-reading.mjs").LayoutShifts>} readLayoutShifts The page's layout shifts as the one reading reads them.
- * @property {() => SentRequest[]} requests Every request the page made, when the browser was asked to watch.
+ * @property {() => SentRequest[]} readRequests Every request the page made, when the browser was asked to watch.
  * @property {() => void} forgetRequests Empties that list.
  * @property {() => Promise<BrowserPage>} openTab A second tab on the same browser: the same origin's storage, a history of its own.
  * @property {() => Promise<void>} front Brings this tab to the front.
@@ -72,7 +72,7 @@ export class TabPage {
    * origin's storage — for what one tab does to another (s37: a record
    * grown in another tab). It is not brought to the front; `front()` does,
    * and so does a gesture on it.
-   * What it asks for is its own: `requests()` on each tab reads that tab
+   * What it asks for is its own: `readRequests()` on each tab reads that tab
    * alone. What it throws goes to the walk's one list, under its address.
    */
   openTab = () => this.#openTab();
@@ -95,7 +95,7 @@ export class TabPage {
   };
 
   /** The page's layout shifts, their sources marked in the region the tab was opened with. */
-  readLayoutShifts = async () => JSON.parse(await this.evaluate(layoutShiftReadingExpression(this.#shiftRegion)));
+  readLayoutShifts = async () => JSON.parse(await this.evaluate(buildLayoutShiftReadingExpression(this.#shiftRegion)));
 
   /**
    * A media feature the reader has set — `prefers-reduced-motion: reduce` is
@@ -147,6 +147,6 @@ export class TabPage {
     return Buffer.from(data, "base64");
   };
 
-  requests = () => this.#events.requests();
+  readRequests = () => this.#events.readRequests();
   forgetRequests = () => this.#events.forgetRequests();
 }

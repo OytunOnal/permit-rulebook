@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { PRODUCT_NAME, TAGLINE, sayPromise, sayRoutesCheckerAsksAbout } from "../src/lib/copy/frame.js";
-import { answersCheckedLine } from "../src/lib/copy/verdict.js";
+import { sayAnswersCheckedLine } from "../src/lib/copy/verdict.js";
 import { sayCountryHeadline } from "../src/lib/copy/country-page.js";
 import {
   ROUTES_TERM, sayDataLedeOpen, sayDataMetaDescription, sayDatasetDescription, sayRoutesCount,
@@ -193,7 +193,7 @@ function resultCount(answers: Profile): number {
 }
 
 /** The masthead's count sentence, as a pattern that captures its two numbers. */
-const countSentence = (): RegExp => new RegExp(answersCheckedLine(1001, 1002)
+const countSentence = (): RegExp => new RegExp(sayAnswersCheckedLine(1001, 1002)
   .replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("1001", "(\\d+)").replace("1002", "(\\d+)"));
 
 /** The walk's floor: the browser and the site started, as one browser case's own limit (`asked-for.test.ts`). */

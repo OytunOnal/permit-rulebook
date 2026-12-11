@@ -36,7 +36,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromePath } from "./browser/browser.mjs";
+import { findChromePath } from "./browser/browser.mjs";
 import { decodePngSize } from "./decode-png-size.mjs";
 import { SITE_ROOT } from "./site-paths.mjs";
 
@@ -75,7 +75,7 @@ function drawPage({ html, size, out, beside = {} }) {
     for (const [name, text] of Object.entries(beside)) writeFileSync(join(dir, name), text, "utf8");
     const page = join(dir, "page.html");
     writeFileSync(page, html, "utf8");
-    execFileSync(chromePath(), [
+    execFileSync(findChromePath(), [
       "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
       "--default-background-color=00000000",
       `--window-size=${width},${height}`, `--screenshot=${out}`,
@@ -97,7 +97,7 @@ function drawCard(cardHtml, cardSize, outDir) {
 
 /** The mark, at whatever size is asked for, drawn from the committed SVG so the
  * tab icon and the .ico can never be two different drawings. */
-const markPage = (size) => `<!doctype html><meta charset="utf-8"><style>
+const makeMarkPage = (size) => `<!doctype html><meta charset="utf-8"><style>
   /* Nothing behind the mark: the icon's canvas is transparent, and a page
      with a ground would bake one in. */
   html, body { margin: 0; padding: 0; width: ${size}px; height: ${size}px; overflow: hidden; background: transparent; }
@@ -134,7 +134,7 @@ function drawIcons(outDir) {
   const svg = readFileSync(join(publicDir, "favicon.svg"), "utf8");
   return ICON_SIZES.map((size) => ({
     size,
-    png: drawPage({ html: markPage(size), size: { width: size, height: size }, out: join(outDir, `favicon-${size}.png`), beside: { "favicon.svg": svg } }),
+    png: drawPage({ html: makeMarkPage(size), size: { width: size, height: size }, out: join(outDir, `favicon-${size}.png`), beside: { "favicon.svg": svg } }),
   }));
 }
 

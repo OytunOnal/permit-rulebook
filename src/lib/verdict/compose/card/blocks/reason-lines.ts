@@ -15,20 +15,20 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
  */
 
 /** The one line a card leads with. */
-export function whyHtml(dataset: Dataset, r: RouteResult, profile: Profile): string {
+export function drawWhy(dataset: Dataset, r: RouteResult, profile: Profile): string {
   return escapeHtml(reasonFor(dataset, r, profile).line);
 }
 
 /** The first sentence of that line, without its full stop: what a not-yet
  * row's summary says. Cut from the reason's prose, before it is markup. */
-export function firstReasonHtml(dataset: Dataset, routeResult: RouteResult, profile: Profile): string {
+export function drawFirstReason(dataset: Dataset, routeResult: RouteResult, profile: Profile): string {
   return escapeHtml(reasonFor(dataset, routeResult, profile).line.split(". ")[0].replace(/\.$/, ""));
 }
 
 /** The same reason unfolded: one sentence per criterion, so a one-line reason
  * always opens into something concrete. The row's class is the engine's own
  * `kind` — the page names no verdict of its own. */
-export function failDetailHtml(dataset: Dataset, r: RouteResult, profile: Profile): string {
+export function drawFailDetail(dataset: Dataset, r: RouteResult, profile: Profile): string {
   const rows = reasonFor(dataset, r, profile).rows.map((row) => `<li class="${escapeAttribute(row.kind)}">${escapeHtml(row.text)}</li>`);
   return rows.length ? `<ul class="fail-detail">${rows.join("")}</ul>` : "";
 }

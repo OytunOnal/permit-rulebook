@@ -6,18 +6,18 @@
  * Any other error is thrown on, its stack kept.
  */
 import { printReport } from "./print-report.mjs";
-import { smoke, smokeOptionsOf, smokeRefusalReportOf, smokeReportOf, SmokeRefusal } from "./smoke/smoke.mjs";
+import { smoke, parseSmokeOptions, makeSmokeRefusalReport, makeSmokeReport, SmokeRefusal } from "./smoke/smoke.mjs";
 
 /** The report of the walk `args` ask for, or of its `SmokeRefusal`. */
-async function reportOfRun(args) {
+async function makeRunReport(args) {
   try {
-    return smokeReportOf(await smoke(smokeOptionsOf(args)));
+    return makeSmokeReport(await smoke(parseSmokeOptions(args)));
   } catch (error) {
     if (!(error instanceof SmokeRefusal)) throw error;
-    return smokeRefusalReportOf(error);
+    return makeSmokeRefusalReport(error);
   }
 }
 
-const report = await reportOfRun(process.argv.slice(2));
+const report = await makeRunReport(process.argv.slice(2));
 printReport(report);
 process.exit(report.exitCode);

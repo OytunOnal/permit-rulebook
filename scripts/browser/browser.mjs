@@ -13,7 +13,7 @@
  * requests; `TRAFFIC_COUNTER_COPY` is the committed copy of its script, for
  * the hand-run command that refreshes it.
  *
- * Beside the walk: `chromePath`, Chrome found for a caller that renders with
+ * Beside the walk: `findChromePath`, Chrome found for a caller that renders with
  * it, and `serve`, the built site's server for a caller that sends plain HTTP
  * and opens no browser (#245). The waits, the gestures, the layout-shift
  * reading and the error log stay inside the module.
@@ -24,7 +24,7 @@
  * measured as "0 controls under the floor" and nothing noticed.
  */
 
-export { chromePath } from "./chrome/chrome.mjs";
+export { findChromePath } from "./chrome/chrome.mjs";
 export { serve } from "./static-server/static-server.mjs";
 export {
   DESK, ERRORS_KEPT, PHONE, TRAFFIC_COUNTER_COPY, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, WidthFailure, walkSite,

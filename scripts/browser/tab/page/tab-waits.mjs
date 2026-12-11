@@ -47,7 +47,7 @@ const REPLACED_CONTEXT = /Execution context was destroyed|Cannot find default ex
  * `scrollend`, or once its scroller has no more than a pixel left to go: a
  * scroll asked of a scroller already there moves nothing and fires none.
  */
-function watchSmoothScrolls({ untilSettled, untilScrollEndOr, isSmooth, askedFor, isWithinAPixelOf, leftToGo }) {
+function watchSmoothScrolls({ trackUntilSettled, trackUntilScrollEndOr, isSmooth, findAskedTarget, isWithinAPixelOf, measureLeftToGo }) {
   const going = new Set();
   for (const owner of [window, Element.prototype])
     for (const name of ["scrollTo", "scroll", "scrollBy"]) {
@@ -55,9 +55,9 @@ function watchSmoothScrolls({ untilSettled, untilScrollEndOr, isSmooth, askedFor
       owner[name] = function (...args) {
         const scroller = this instanceof Element ? this : document.documentElement;
         if (!isSmooth(args[0], scroller)) return ask.apply(this, args);
-        const target = askedFor(scroller, name, args);
+        const target = findAskedTarget(scroller, name, args);
         const end = ask.apply(this, args);
-        going.add(typeof end?.then === "function" ? untilSettled(end) : untilScrollEndOr(() => isWithinAPixelOf(scroller, target)));
+        going.add(typeof end?.then === "function" ? trackUntilSettled(end) : trackUntilScrollEndOr(() => isWithinAPixelOf(scroller, target)));
         return end;
       };
     }
@@ -65,7 +65,7 @@ function watchSmoothScrolls({ untilSettled, untilScrollEndOr, isSmooth, askedFor
   Element.prototype.scrollIntoView = function (...args) {
     const returned = intoView.apply(this, args);
     const block = args[0] === false ? "end" : (args[0]?.block ?? "start");
-    if (isSmooth(args[0], document.documentElement)) going.add(untilScrollEndOr(() => Math.abs(leftToGo(this, block)) <= 1));
+    if (isSmooth(args[0], document.documentElement)) going.add(trackUntilScrollEndOr(() => Math.abs(measureLeftToGo(this, block)) <= 1));
     return returned;
   };
   Object.defineProperty(window, "__smoothScrollsUnfinished", {
@@ -78,7 +78,7 @@ function watchSmoothScrolls({ untilSettled, untilScrollEndOr, isSmooth, askedFor
 
 /** In the page: a scroll that ends when `end`, the promise its call returned, settles; called, says whether it
  * is still going. */
-function untilSettled(end) {
+function trackUntilSettled(end) {
   let settled = false;
   const settle = () => { settled = true; };
   end.then(settle, settle);
@@ -87,7 +87,7 @@ function untilSettled(end) {
 
 /** In the page: a scroll that ends at the next `scrollend`, or once `there()` holds; called, says whether it is
  * still going. */
-function untilScrollEndOr(there) {
+function trackUntilScrollEndOr(there) {
   let ended = false;
   addEventListener("scrollend", () => { ended = true; }, { capture: true, once: true });
   return () => !ended && !there();
@@ -100,7 +100,7 @@ function isSmooth(options, scroller) {
 }
 
 /** In the page: where a scrollTo, scroll or scrollBy call asks its scroller to go, each axis within the scroll it has. */
-function askedFor(scroller, name, [first, second]) {
+function findAskedTarget(scroller, name, [first, second]) {
   const asked = typeof first === "object" && first !== null ? [first.left, first.top] : [first, second];
   const now = [scroller.scrollLeft, scroller.scrollTop];
   const furthest = [scroller.scrollWidth - scroller.clientWidth, scroller.scrollHeight - scroller.clientHeight];
@@ -117,14 +117,14 @@ function isWithinAPixelOf(scroller, [x, y]) {
 }
 
 /** In the page: how far the viewport still has to scroll to bring `el` where `block` asks, within the scroll it has. */
-function leftToGo(el, block) {
+function measureLeftToGo(el, block) {
   const { top, bottom } = el.getBoundingClientRect();
-  const nearest = () => {
+  const measureNearest = () => {
     if (top < 0 && bottom > innerHeight) return 0;
     if (top < 0) return top;
     return Math.max(bottom - innerHeight, 0);
   };
-  const by = { start: top, end: bottom - innerHeight, center: (top + bottom - innerHeight) / 2, nearest: nearest() }[block];
+  const by = { start: top, end: bottom - innerHeight, center: (top + bottom - innerHeight) / 2, nearest: measureNearest() }[block];
   const furthest = document.documentElement.scrollHeight - innerHeight;
   return Math.min(Math.max(scrollY + by, 0), furthest) - scrollY;
 }
@@ -132,7 +132,7 @@ function leftToGo(el, block) {
 /** The watch as the script every document runs: `watchSmoothScrolls` called on its helpers, each handed in, so it
  * closes over nothing. */
 const WATCH_SMOOTH_SCROLLS = `(${watchSmoothScrolls})({ ${
-  [untilSettled, untilScrollEndOr, isSmooth, askedFor, isWithinAPixelOf, leftToGo].map((f) => `${f.name}: ${f}`).join(", ")} })`;
+  [trackUntilSettled, trackUntilScrollEndOr, isSmooth, findAskedTarget, isWithinAPixelOf, measureLeftToGo].map((f) => `${f.name}: ${f}`).join(", ")} })`;
 
 /**
  * In the page: whether it is at rest, as the page sees it: no animation or
@@ -142,11 +142,11 @@ const WATCH_SMOOTH_SCROLLS = `(${watchSmoothScrolls})({ ${
  */
 function isAtRestInPage() {
   return new Promise((resolve) => {
-    const scrolled = () => scrollX + "," + scrollY;
-    const before = scrolled();
+    const readScroll = () => scrollX + "," + scrollY;
+    const before = readScroll();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const moving = document.getAnimations().some((a) => a.pending || a.playState === "running");
-      resolve(!moving && !window.__smoothScrollsUnfinished && scrolled() === before);
+      resolve(!moving && !window.__smoothScrollsUnfinished && readScroll() === before);
     }));
   });
 }
@@ -161,7 +161,7 @@ const AT_REST = `(${isAtRestInPage})()`;
  * task that draws its first screen; any other page has drawn once it has
  * loaded.
  */
-const isNewDocumentDrawn = (left) => `${DOCUMENT_SHOWN} !== ${JSON.stringify(left)}
+const buildNewDocumentDrawnCheck = (left) => `${DOCUMENT_SHOWN} !== ${JSON.stringify(left)}
   && document.readyState !== "loading" && !document.querySelector(".stand-in")`;
 
 /**
@@ -172,7 +172,7 @@ const isNewDocumentDrawn = (left) => `${DOCUMENT_SHOWN} !== ${JSON.stringify(lef
  * presented, so a read made before then finds no input and counts a gesture's
  * own shift (#269).
  */
-const firstInputReportedOrLeft = (left) => `(${DOCUMENT_SHOWN} !== ${JSON.stringify(left)} && "document left")
+const buildFirstInputReportedOrLeftCheck = (left) => `(${DOCUMENT_SHOWN} !== ${JSON.stringify(left)} && "document left")
   || (performance.getEntriesByType("first-input").length > 0 && "first input reported")`;
 
 /** Whether the page is hidden: a hidden page presents no frame, so it reports no first input (#453). */
@@ -258,11 +258,11 @@ export class TabWaits {
 
   /** Waits until no animation or transition runs, no smooth scroll goes on, the scroll is still, and no request is in flight. */
   waitUntilAtRest = async () => {
-    const atRest = async () => {
+    const readAtRest = async () => {
       const seen = await this.#readOnce(AT_REST);
       return this.#inFlight.size === 0 ? seen : null;
     };
-    await this.#waitUntilReadHolds(atRest, () => `the page never came to rest: ${this.#inFlight.size === 0
+    await this.#waitUntilReadHolds(readAtRest, () => `the page never came to rest: ${this.#inFlight.size === 0
       ? "an animation ran, a smooth scroll went on, or the scroll moved"
       : `requests stayed in flight (${[...this.#inFlight.values()].slice(0, 3).map((r) => r.url).join(", ")})`}`);
   };
@@ -291,7 +291,7 @@ export class TabWaits {
     const read = async () => {
       // A gesture that opened a tab took effect; the page may never record its first input (#453).
       if (hasOpenedATab()) return { held: "tab opened" };
-      const seen = await this.#readOnce(firstInputReportedOrLeft(left));
+      const seen = await this.#readOnce(buildFirstInputReportedOrLeftCheck(left));
       if (!seen?.held) lastReadHidden = (await this.#readOnce(IS_HIDDEN))?.held === true;
       return seen;
     };
@@ -312,7 +312,7 @@ export class TabWaits {
   }
 
   #waitUntilNewDocumentDrawnAfter(left) {
-    return this.#waitUntilReadHolds(() => this.#readOnce(isNewDocumentDrawn(left)), "no new document drew its first screen");
+    return this.#waitUntilReadHolds(() => this.#readOnce(buildNewDocumentDrawnCheck(left)), "no new document drew its first screen");
   }
 
   /** Waits until `read` holds and returns what it read, its document kept as the one the tab was last seen on. */

@@ -30,7 +30,7 @@ export class TabEvents {
     if (method === "Log.entryAdded" && params.entry.level === "error") this.#recordLogError(params.entry);
   };
 
-  requests = () => this.#requests.map((r) => ({ ...r }));
+  readRequests = () => this.#requests.map((r) => ({ ...r }));
 
   forgetRequests = () => { this.#requests.length = 0; };
 

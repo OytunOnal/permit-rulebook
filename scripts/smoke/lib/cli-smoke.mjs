@@ -13,7 +13,7 @@ import { PAGE_LOAD_KINDS, SMOKE_REASONS } from "./smoke-reasons.mjs";
  * The options a run's arguments ask `smoke` for: `--dev` or `--dist` alone,
  * or none, which leaves the job its default surfaces.
  */
-export function smokeOptionsOf(args) {
+export function parseSmokeOptions(args) {
   if (args.includes("--dev")) return { surfaces: ["dev"] };
   if (args.includes("--dist")) return { surfaces: ["dist"] };
   return {};
@@ -58,37 +58,37 @@ const KIND_NAMES = new Map([
 ]);
 
 /** The sentence the report prints for `failure`; a reason with no words here stops the run naming it. */
-function sentenceOf(failure) {
+function wordFailure(failure) {
   const sentence = SENTENCES.get(failure.reason);
   if (sentence === undefined) throw new Error(`add words for the reason "${failure.reason}" to SENTENCES in cli-smoke.mjs`);
   return sentence(failure);
 }
 
 /** What the report calls `pageLoad`'s page; a kind or a check's path with no name here stops the run naming it. */
-function pageNameOf({ kind, path }) {
+function namePage({ kind, path }) {
   const name = kind === PAGE_LOAD_KINDS.check ? CHECK_PAGE_NAMES.get(path) : KIND_NAMES.get(kind);
   if (name === undefined) throw new Error(`add a name for the ${kind} page load at ${path} to cli-smoke.mjs`);
   return name;
 }
 
 /** What a run prints for one page load: a FAIL line with its failures under it, or one ok line. */
-function reportLinesOf(pageLoad) {
+function makeReportLines(pageLoad) {
   const { surface, path, value, failures } = pageLoad;
-  const name = pageNameOf(pageLoad);
+  const name = namePage(pageLoad);
   if (!failures.length) return [`ok   [${surface}] ${path} (${name}) — ${JSON.stringify(value)}, 0 console errors`];
-  return [`FAIL [${surface}] ${path} (${name})`, ...failures.map((failure) => `     ${sentenceOf(failure)}`)];
+  return [`FAIL [${surface}] ${path} (${name})`, ...failures.map((failure) => `     ${wordFailure(failure)}`)];
 }
 
 /** What the command prints to stdout, and the code it exits with: 0 when no page load broke, 1 when one did. */
-export function smokeReportOf(results) {
+export function makeSmokeReport(results) {
   const failed = results.filter((r) => r.failures.length).length;
   return {
-    out: [...results.flatMap(reportLinesOf), `\n${results.length} page loads in a real browser — ${failed} broken`],
+    out: [...results.flatMap(makeReportLines), `\n${results.length} page loads in a real browser — ${failed} broken`],
     exitCode: failed === 0 ? 0 : 1,
   };
 }
 
 /** What the command prints to stderr when `smoke` refuses to walk with `refusal`, a `SmokeRefusal`, and the code it exits with. */
-export function smokeRefusalReportOf(refusal) {
-  return { err: [sentenceOf({ ...refusal.values, reason: refusal.reason })], exitCode: 1 };
+export function makeSmokeRefusalReport(refusal) {
+  return { err: [wordFailure({ ...refusal.values, reason: refusal.reason })], exitCode: 1 };
 }

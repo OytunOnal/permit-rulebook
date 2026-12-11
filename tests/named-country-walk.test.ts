@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type Profile } from "permit-rulebook-data";
 import {
-  NOTHING_OPEN_HEADLINE, READ_ITS_RULES, routesOpenHeadline, writtenStateHeadline, writtenStateNamedRestLine,
-  writtenStateRouteLine, writtenStateTallyLine,
+  NOTHING_OPEN_HEADLINE, READ_ITS_RULES, sayRoutesOpenHeadline, sayWrittenStateHeadline, sayWrittenStateNamedRestLine,
+  sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import type { CountrySection, Verdict, VerdictGroup } from "../src/lib/verdict/verdict.js";
@@ -54,9 +54,9 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   const m = action.masthead;
   const { country, opening, situation, route, steps } = frenchResearcherWords;
   // The headline is France's written state — the one s19 writes on the France path.
-  expect(m.announced).toBe(writtenStateHeadline(country, situation));
+  expect(m.announced).toBe(sayWrittenStateHeadline(country, situation));
   expect(m.subline).toBe(
-    `${writtenStateRouteLine(opening, situation, route)} ${writtenStateNamedRestLine(opening, steps)}`,
+    `${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`,
   );
   expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([resolveSiteUrl("/france/talent-researcher"), READ_ITS_RULES]);
   expect(m.announced + m.subline).not.toContain(NOTHING_OPEN_HEADLINE);
@@ -68,7 +68,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
     ["France", true], ["Germany", false], ["Spain", false], ["Netherlands", false],
   ]);
   const [fr, germany] = sections;
-  expect(fr!.said!.text).toBe(writtenStateTallyLine(country, situation, route));
+  expect(fr!.said!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
   expect(linkIn(fr!)).toEqual({ text: route, href: resolveSiteUrl("/france/talent-researcher") });
   expect(headed(fr!)).toEqual([{ kind: "not-yet", count: 5 }]);
   expect(germany!.tally).toMatchObject({
@@ -122,7 +122,7 @@ function expectOtherFourCountryResults(): void {
   expect(sectionsOf(readerWithJobOffer).every((s) => linkIn(s) === null)).toBe(true);
   // France leads, open, with its sentence; Germany, second, is open on its steps.
   const { country, situation, route } = frenchResearcherWords;
-  expect(verdictFor(researcher).action.masthead.announced).toBe(writtenStateHeadline(country, situation));
+  expect(verdictFor(researcher).action.masthead.announced).toBe(sayWrittenStateHeadline(country, situation));
   const [france, germany] = sectionsOf(researcher);
   expect(sectionsOf(researcher).map((s) => [s.name, s.isOpen])).toEqual([
     ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
@@ -145,14 +145,14 @@ describe("the results the walks end on, from the verdict", () => {
   it("the walk that opens a German route reads the open headline, France first and open, its line doing the saying, Germany open second", () => {
     const { country, situation, route } = frenchResearcherWords;
     const m = verdictFor(WALKED_TO_A_GERMAN_ROUTE).action.masthead;
-    expect(m.announced.startsWith(routesOpenHeadline(1, 1)), m.announced).toBe(true);
-    expect(m.announced + m.subline).not.toContain(writtenStateHeadline(country, situation));
+    expect(m.announced.startsWith(sayRoutesOpenHeadline(1, 1)), m.announced).toBe(true);
+    expect(m.announced + m.subline).not.toContain(sayWrittenStateHeadline(country, situation));
     expect(m.sublineHtml).toBeUndefined();
     const sections = sectionsOf(WALKED_TO_A_GERMAN_ROUTE);
     expect(sections.map((s) => [s.name, s.isOpen])).toEqual([
       ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
     ]);
-    expect(sections[0]!.said!.text).toBe(writtenStateTallyLine(country, situation, route));
+    expect(sections[0]!.said!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
     expect(linkIn(sections[0]!)).toEqual({ text: route, href: resolveSiteUrl("/france/talent-researcher") });
   });
 
@@ -199,7 +199,7 @@ const readResult = async (interview: InterviewPage, page: BrowserPage, verdict: 
   painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdict))),
   declared: Object.values((await interview.readRecord())?.answers ?? {}),
   routes: JSON.parse(await page.evaluate(`(${readRoutesLinkedInPage})()`)),
-  sent: page.requests(),
+  sent: page.readRequests(),
 });
 
 /** A walk's taps after France, and the reader its whole record makes. */
@@ -237,7 +237,7 @@ describe.skipIf(skipped !== null)("the named country's walk, in the browser", ()
       const { nothingOpen, opened } = seen;
       expect(nothingOpen.state).toBe("results");
       // The live region says France's written state.
-      expect(nothingOpen.status).toBe(writtenStateHeadline(frenchResearcherWords.country, frenchResearcherWords.situation));
+      expect(nothingOpen.status).toBe(sayWrittenStateHeadline(frenchResearcherWords.country, frenchResearcherWords.situation));
       // The page paints what the verdict composed: the cases above read it.
       expect(nothingOpen.painted).toEqual(PAINTED_AS_COMPOSED);
 

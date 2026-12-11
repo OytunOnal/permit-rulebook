@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DESTINATION_FIELD, SITUATION_FIELD, phraseOf, type Profile } from "permit-rulebook-data";
-import { verdictHtml } from "../src/lib/verdict/verdict.js";
+import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { questionCards, walks } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
 import { verdictFor } from "./verdict-cards.js";
@@ -79,7 +79,7 @@ describe("an unlock card that fills a place", () => {
   it("carries the country's phrase the card or the walk declares, and never 'there'", () => {
     // The results body each walk ends on, as the verdict composes it.
     const cards = walks().flatMap((walk) =>
-      unlockCardsOf(verdictHtml(verdictFor(walk.answers))).map((card) => ({
+      unlockCardsOf(drawVerdict(verdictFor(walk.answers))).map((card) => ({
         where: `results for ${JSON.stringify(walk.answers)}: ${card.head}`, ...card,
         code: headedCode(card.head) ?? declaredCode(walk.answers),
       })));

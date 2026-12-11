@@ -23,7 +23,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { childEnv } from "./child-env.mjs";
+import { makeChildEnv } from "./child-env.mjs";
 import { listFilesUnder } from "./list-files-under.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "./site-paths.mjs";
 
@@ -36,24 +36,24 @@ const MIN_PAGES = 25;
 // The fewest JSON endpoints a whole build holds: it emits 32 today, so a few endpoints retired pass and a build cut short fails.
 const MIN_ENDPOINTS = 23;
 
-const nameOf = (dist, file) => relative(dist, file).split(sep).join("/");
+const nameFileInBuild = (dist, file) => relative(dist, file).split(sep).join("/");
 /** Reads `file` and returns each match of `pattern` in it that `isProblem` flags, said as a problem. */
 const readProblemsIn = (dist, file, { pattern, isProblem, problemOf }) =>
   [...readFileSync(file, "utf8").matchAll(pattern)]
     .filter(isProblem)
-    .map((m) => `${nameOf(dist, file)}: ${problemOf(m)}`);
+    .map((m) => `${nameFileInBuild(dist, file)}: ${problemOf(m)}`);
 
 /** Builds the site into `dist` under SITE, its environment set as a shell's would be. */
 function buildUnderBase(dist) {
   execFileSync(process.execPath, [ASTRO_BIN, "build", "--outDir", dist], {
     cwd: SITE_ROOT,
-    env: childEnv({ SITE_URL: SITE, ASTRO_TELEMETRY_DISABLED: "1" }),
+    env: makeChildEnv({ SITE_URL: SITE, ASTRO_TELEMETRY_DISABLED: "1" }),
     stdio: "pipe",
   });
 }
 
 /** A build too small to be the site: fewer pages or endpoints than it emits. */
-function tooFewProblems(html, json) {
+function findTooFewProblems(html, json) {
   const problems = [];
   if (html.length < MIN_PAGES) problems.push(`only ${html.length} pages built`);
   if (json.length < MIN_ENDPOINTS) problems.push(`only ${json.length} JSON endpoints built`);
@@ -108,7 +108,7 @@ function scanBuild(dist) {
   const html = files.filter((f) => f.endsWith(".html"));
   const json = files.filter((f) => f.endsWith(".json"));
   const problems = [
-    ...tooFewProblems(html, json),
+    ...findTooFewProblems(html, json),
     ...readRootAbsoluteProblems(dist, files),
     ...readUnresolvedProblems(dist, html),
     ...readMissingMetaProblems(dist),

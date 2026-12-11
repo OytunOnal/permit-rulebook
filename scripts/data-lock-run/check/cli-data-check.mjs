@@ -1,6 +1,6 @@
 // @level presentation
 /**
- * The data check's report of what `cloneShortfallOf` in the `data-lock` module
+ * The data check's report of what `findCloneShortfall` in the `data-lock` module
  * returned; its options are read by `lock-and-clone-options.mjs`. It reads,
  * runs and prints nothing; `run-check.mjs` returns what it makes.
  *
@@ -37,7 +37,7 @@ const REMEDY_WORDS = {
  * `REMEDY_WORDS`, picked by its kind and the clone's branch: a diverged
  * master merges, since git refuses to pull it forward.
  */
-function remedyOf({ kind, branch }) {
+function wordRemedy({ kind, branch }) {
   if (kind === "no-clone") return "clone";
   if (kind === "diverged") return "merge-master";
   if (branch === null) return "switch-to-master";
@@ -45,8 +45,8 @@ function remedyOf({ kind, branch }) {
 }
 
 /** The red's one sentence for `shortfall`: what the clone lacks and the one thing to run. */
-export function shortfallSentenceOf(shortfall) {
-  return `${LACK_WORDS[shortfall.kind](shortfall)}; ${REMEDY_WORDS[remedyOf(shortfall)](shortfall)}.`;
+export function wordShortfall(shortfall) {
+  return `${LACK_WORDS[shortfall.kind](shortfall)}; ${REMEDY_WORDS[wordRemedy(shortfall)](shortfall)}.`;
 }
 
 /**
@@ -55,12 +55,12 @@ export function shortfallSentenceOf(shortfall) {
  * 1 with an error line naming the sentence, its remedy, and the clone's HEAD
  * and branch where it has them, otherwise.
  */
-export function dataCheckReportOf({ lockSha, clonePath }, shortfall) {
+export function makeDataCheckReport({ lockSha, clonePath }, shortfall) {
   if (shortfall === null)
     return { out: [JSON.stringify({ level: "info", msg: "the data clone holds the lock's commit", clone: clonePath, lock_sha: lockSha })], exitCode: 0 };
   const { head, branch } = shortfall;
   const line = {
-    level: "error", msg: shortfallSentenceOf(shortfall), remedy: remedyOf(shortfall), clone: clonePath, lock_sha: lockSha,
+    level: "error", msg: wordShortfall(shortfall), remedy: wordRemedy(shortfall), clone: clonePath, lock_sha: lockSha,
     ...(head ? { head } : {}),
     ...(branch ? { branch } : {}),
   };

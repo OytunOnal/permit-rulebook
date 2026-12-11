@@ -7,7 +7,7 @@
 import { drawArrivalLine } from "../../../arrival-line.js";
 import { createPageGlossary } from "../../../gloss.js";
 import { drawResumedLine } from "../../../interview-screen/interview-screen.js";
-import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
+import { drawVerdict, composeVerdict, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
@@ -26,7 +26,7 @@ function drawLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verd
   if (resumed) return drawResumedLine(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
-  // cards keep theirs inside `verdictOf`.
+  // cards keep theirs inside `composeVerdict`.
   return drawArrivalLine(surface.dataset, arrival, createPageGlossary());
 }
 
@@ -42,9 +42,9 @@ export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep):
   app.dataset.state = "results";
   drawStamp(surface, "record");
   const { answers, asked, arrivalRouteId } = step.state;
-  const verdict = verdictOf(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
+  const verdict = composeVerdict(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
   drawMasthead(surface, verdict.action.masthead, null);
-  main.innerHTML = drawLineAboveVerdict(surface, step, verdict) + verdictHtml(verdict);
+  main.innerHTML = drawLineAboveVerdict(surface, step, verdict) + drawVerdict(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   announce(verdict.action.masthead.announced);
   meetVerdict(surface, step.meeting, drawnOver);

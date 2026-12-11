@@ -12,17 +12,17 @@
  * route's and step's markup by its id (#314).
  */
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
-import { noticeHtml, type VerdictScreen } from "./compose/card/cards.js";
+import { drawNotice, type VerdictScreen } from "./compose/card/cards.js";
 import { escapeHtml } from "../escape-html.js";
 import { createPageGlossary } from "../gloss.js";
-import { drawnCardsOf } from "./compose/drawn-cards.js";
+import { drawCards } from "./compose/drawn-cards.js";
 import {
   reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
 } from "./reckon/reckon-verdict.js";
-import { comparedHeadlineOf } from "./compose/headline.js";
-import { bodyHtml } from "./compose/body-html.js";
-import { comparedMastheadOf, noticeMastheadOf } from "./compose/masthead.js";
-import { stepsLineHtml } from "./compose/steps-line.js";
+import { composeComparedHeadline } from "./compose/headline.js";
+import { drawBody } from "./compose/body-html.js";
+import { composeComparedMasthead, composeNoticeMasthead } from "./compose/masthead.js";
+import { drawStepsLine } from "./compose/steps-line.js";
 import type { InterviewSoFar, Verdict } from "./compose/types.js";
 // The verdict's look travels with its markup: the page that paints a verdict
 // links these stylesheets in its <head>. A quote line's look comes first, from
@@ -42,11 +42,11 @@ export type {
  * the notice IS the result. Only a notice that answers instead of the routes
  * takes the screen; any other notice still stands on it, after.
  */
-function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen): Verdict {
+function composeOutrightVerdict(screen: VerdictScreen, reckoned: ReckonedNoticeScreen): Verdict {
   const { outright, others } = reckoned;
   return {
-    action: { kind: "answered-outright", masthead: noticeMastheadOf(outright[0].title) },
-    notices: [...outright, ...others].map((n) => noticeHtml(n, screen.glossary)).join(""),
+    action: { kind: "answered-outright", masthead: composeNoticeMasthead(outright[0].title) },
+    notices: [...outright, ...others].map((n) => drawNotice(n, screen.glossary)).join(""),
     layout: { kind: "notice" }, cards: { routes: {}, steps: {} }, body: "",
   };
 }
@@ -57,10 +57,10 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
  * answer the reader contradicted must never arrive silently. The pairs and
  * their wording are the dataset's.
  */
-function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
+function drawNoticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
   const clash = contradictionsIn(screen.dataset, screen.answers)
     .map((c) => `<p class="clash" role="status">${escapeHtml(c.say)}</p>`).join("");
-  return clash + inView.notices.map((n) => noticeHtml(n, screen.glossary)).join("");
+  return clash + inView.notices.map((n) => drawNotice(n, screen.glossary)).join("");
 }
 
 /**
@@ -68,27 +68,27 @@ function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
  * first, the masthead with the Steps line where there is one, then every card in the order the screen lists them, so
  * a screen explains an abbreviation on its first use.
  */
-function comparedVerdictOf(screen: VerdictScreen, compared: ReckonedComparison, interview: InterviewSoFar): Verdict {
-  const notices = noticesAbove(screen, compared.inView);
+function composeComparedVerdict(screen: VerdictScreen, compared: ReckonedComparison, interview: InterviewSoFar): Verdict {
+  const notices = drawNoticesAbove(screen, compared.inView);
   const { layout } = compared;
-  const headline = comparedHeadlineOf(screen, compared);
-  const stepsLine = stepsLineHtml(layout);
+  const headline = composeComparedHeadline(screen, compared);
+  const stepsLine = drawStepsLine(layout);
   const masthead = {
-    ...comparedMastheadOf(headline, interview.answered, compared.inView.results.length),
+    ...composeComparedMasthead(headline, interview.answered, compared.inView.results.length),
     ...(stepsLine ? { stepsLineHtml: stepsLine } : {}),
   };
-  const cards = drawnCardsOf(screen, compared);
-  return { action: { kind: "compare", masthead }, notices, layout, cards, body: bodyHtml(screen, layout, cards) };
+  const cards = drawCards(screen, compared);
+  return { action: { kind: "compare", masthead }, notices, layout, cards, body: drawBody(screen, layout, cards) };
 }
 
 /** The verdict on these answers: the reckoning's, drawn. */
-export function verdictOf(dataset: Dataset, answers: Profile, interview: InterviewSoFar): Verdict {
+export function composeVerdict(dataset: Dataset, answers: Profile, interview: InterviewSoFar): Verdict {
   const screen: VerdictScreen = { dataset, answers, glossary: createPageGlossary(), cameFrom: interview.cameFrom };
   const reckoned = reckonVerdict(dataset, answers, interview.cameFrom);
   return reckoned.kind === "answered-outright"
-    ? answeredOutright(screen, reckoned)
-    : comparedVerdictOf(screen, reckoned, interview);
+    ? composeOutrightVerdict(screen, reckoned)
+    : composeComparedVerdict(screen, reckoned, interview);
 }
 
 /** The body the interview paints for a verdict, under its arrival line. */
-export const verdictHtml = (verdict: Verdict): string => verdict.notices + verdict.body;
+export const drawVerdict = (verdict: Verdict): string => verdict.notices + verdict.body;

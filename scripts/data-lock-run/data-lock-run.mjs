@@ -21,7 +21,7 @@
  * with no stack, and an `::error::` line under GitHub Actions, and exits 1; any other error, a bug
  * or a git crash, is thrown on, so Node prints it with its stack. Imported,
  * it runs nothing: a subcommand runs only when this file is the process's
- * own script, and an importer reads the refusal codes and `reasonWordsOf`
+ * own script, and an importer reads the refusal codes and `wordReason`
  * it passes on alone.
  */
 import { appendFileSync, realpathSync } from "node:fs";
@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { LockRefusal } from "../data-lock/data-lock.mjs";
 import { printReport } from "../print-report.mjs";
 import { runCheck } from "./check/run-check.mjs";
-import { lockRefusalWordsOf, reasonWordsOf, refusalReportOf } from "./refusal/cli-refusal.mjs";
+import { wordLockRefusal, wordReason, makeRefusalReport } from "./refusal/cli-refusal.mjs";
 import { RUN_REFUSAL_CONTEXTS, RUN_REFUSALS } from "./refusal/run-refusals.mjs";
 import { READ_BUILT_COMMIT_REFUSALS, runReadBuiltCommit } from "./read-built-commit/run-read-built-commit.mjs";
 import { READ_LOCKED_COMMIT_REFUSALS, runReadLockedCommit } from "./read-locked-commit/run-read-locked-commit.mjs";
@@ -37,7 +37,7 @@ import { PIN_BUILT_REFUSALS, runPinBuilt } from "./pin-built/run-pin-built.mjs";
 import { runChooseCommit } from "./choose-commit/run-choose-commit.mjs";
 import { runPin } from "./pin/run-pin.mjs";
 
-export { PIN_BUILT_REFUSALS, READ_BUILT_COMMIT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf, RUN_REFUSALS };
+export { PIN_BUILT_REFUSALS, READ_BUILT_COMMIT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, wordReason, RUN_REFUSALS };
 
 /** Each subcommand's run, by its name, in the order the usage names them; a Map, since the name is the command line's text. */
 const SUBCOMMANDS = new Map([
@@ -63,33 +63,33 @@ function writeStepOutputs(outputs) {
 }
 
 /** The report of a run refused with `words`, annotated under GitHub Actions. */
-const refusedRunReportOf = (words) => refusalReportOf(words, { isUnderActions: process.env.GITHUB_ACTIONS === "true" });
+const makeRefusedRunReport = (words) => makeRefusalReport(words, { isUnderActions: process.env.GITHUB_ACTIONS === "true" });
 
 /** The usage refusal's words: its reason and the subcommands, never the argument it refused, which is a stranger's text. */
-const USAGE_REFUSAL = `${reasonWordsOf(RUN_REFUSALS.subcommand)}: node scripts/data-lock-run/data-lock-run.mjs <${[...SUBCOMMANDS.keys()].join(" | ")}> ...`;
+const USAGE_REFUSAL = `${wordReason(RUN_REFUSALS.subcommand)}: node scripts/data-lock-run/data-lock-run.mjs <${[...SUBCOMMANDS.keys()].join(" | ")}> ...`;
 
 /** Runs the subcommand `argv` names on the arguments after it, writes its step outputs, and returns its report; an unnamed subcommand's report is the usage refusal. */
 function runSubcommandWritingOutputs(argv) {
   const [subcommand, ...args] = argv;
   const run = SUBCOMMANDS.get(subcommand);
-  if (run === undefined) return refusedRunReportOf(USAGE_REFUSAL);
+  if (run === undefined) return makeRefusedRunReport(USAGE_REFUSAL);
   const report = run(args);
   if (report.outputs !== undefined) writeStepOutputs(report.outputs);
   return report;
 }
 
 /** The report of the run `argv` names, or of its `LockRefusal` as one error line; any other error is thrown on, its stack kept. */
-function reportOfRun(argv) {
+function makeRunReport(argv) {
   try {
     return runSubcommandWritingOutputs(argv);
   } catch (error) {
     if (!(error instanceof LockRefusal)) throw error;
-    return refusedRunReportOf(lockRefusalWordsOf(error));
+    return makeRefusedRunReport(wordLockRefusal(error));
   }
 }
 
 if (isProcessScript()) {
-  const report = reportOfRun(process.argv.slice(2));
+  const report = makeRunReport(process.argv.slice(2));
   printReport(report);
   process.exit(report.exitCode);
 }

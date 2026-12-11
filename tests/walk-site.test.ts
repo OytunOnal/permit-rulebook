@@ -270,7 +270,7 @@ describe.skipIf(skipped !== null)("the browser walk's traffic counter", () => {
       await page.goto(url("/counted.html"));
       await page.waitUntilAtRest();
       const answers = JSON.parse(await page.evaluate(REPORT_ANSWERS)) as number[];
-      return { ran: await page.evaluate(COUNTER_RAN), answers, sent: page.requests() };
+      return { ran: await page.evaluate(COUNTER_RAN), answers, sent: page.readRequests() };
     });
     expect(returned.ran, "the copy of Cloudflare's script did not run").toBe(true);
     const reports = returned.sent.filter((r) => r.url === counter.TRAFFIC_COUNTER_REPORTS && r.method === "POST");

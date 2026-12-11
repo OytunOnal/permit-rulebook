@@ -22,25 +22,25 @@
  * `scripts/data-lock-run`.
  */
 import { resolve } from "node:path";
-import { cloneQuestionsOf } from "./disk/clone-questions.mjs";
-import { cloneDatasetVersionOf, cloneHeadOf, dataClonePath, dataDependencyPathOf } from "./disk/data-clone.mjs";
-import { newestDataMasterOf } from "./disk/data-master.mjs";
-import { lockPathIn, readLockText, siteLockPath, writeLockText } from "./disk/lock-file.mjs";
-import { CHOOSE_COMMIT_REFUSALS, dataCommitOf } from "./rules/data-commit.mjs";
+import { makeCloneQuestions } from "./disk/clone-questions.mjs";
+import { readCloneDatasetVersion, readCloneHead, findDataClonePath, readDataDependencyPath } from "./disk/data-clone.mjs";
+import { readNewestDataMaster } from "./disk/data-master.mjs";
+import { findLockPath, readLockText, siteLockPath, writeLockText } from "./disk/lock-file.mjs";
+import { CHOOSE_COMMIT_REFUSALS, decideDataCommit } from "./rules/data-commit.mjs";
 import { LockRefusal } from "./rules/lock-refusal.mjs";
 import {
-  checkedCloneHeadOf, CLONE_HEAD_REFUSAL, isDatasetVersion, LOCKED_SHA_REFUSAL, lockedShaOf, parseLock, PIN_REFUSALS, pinnedLockTextOf,
+  checkCloneHead, CLONE_HEAD_REFUSAL, isDatasetVersion, LOCKED_SHA_REFUSAL, readLockedSha, parseLock, PIN_REFUSALS, pinLockText,
 } from "./rules/lock-text.mjs";
-import { shortfallOf } from "./rules/shortfall.mjs";
+import { findShortfall } from "./rules/shortfall.mjs";
 
 export {
-  CHOOSE_COMMIT_REFUSALS, CLONE_HEAD_REFUSAL, dataClonePath, isDatasetVersion, LOCKED_SHA_REFUSAL, LockRefusal, lockedShaOf, parseLock,
-  PIN_REFUSALS, pinnedLockTextOf,
+  CHOOSE_COMMIT_REFUSALS, CLONE_HEAD_REFUSAL, findDataClonePath, isDatasetVersion, LOCKED_SHA_REFUSAL, LockRefusal, readLockedSha, parseLock,
+  PIN_REFUSALS, pinLockText,
 };
 
 /** The data clone at `clonePath`, relative to the working folder, when given; else the site's own data clone. */
-function chosenClonePathOf(clonePath) {
-  return clonePath === undefined ? dataClonePath() : resolve(clonePath);
+function chooseClonePath(clonePath) {
+  return clonePath === undefined ? findDataClonePath() : resolve(clonePath);
 }
 
 /**
@@ -53,11 +53,11 @@ function chosenClonePathOf(clonePath) {
  */
 export function pinData({ lockPath = siteLockPath, clonePath } = {}) {
   const target = resolve(lockPath);
-  const dir = chosenClonePathOf(clonePath);
-  const sha = cloneHeadOf(dir);
-  const datasetVersion = cloneDatasetVersionOf(dir);
+  const dir = chooseClonePath(clonePath);
+  const sha = readCloneHead(dir);
+  const datasetVersion = readCloneDatasetVersion(dir);
   const lockText = readLockText(target);
-  writeLockText(target, pinnedLockTextOf(lockText, { sha, datasetVersion }));
+  writeLockText(target, pinLockText(lockText, { sha, datasetVersion }));
   return { previousSha: parseLock(lockText).sha, sha, datasetVersion };
 }
 
@@ -70,18 +70,18 @@ export function pinData({ lockPath = siteLockPath, clonePath } = {}) {
  * @param {{ sha: string, datasetVersion: string, siteDir?: string }} built
  */
 export function pinBuiltCommit({ sha, datasetVersion, siteDir = "." }) {
-  const lockPath = lockPathIn(siteDir);
-  writeLockText(lockPath, pinnedLockTextOf(readLockText(lockPath), { sha, datasetVersion }));
+  const lockPath = findLockPath(siteDir);
+  writeLockText(lockPath, pinLockText(readLockText(lockPath), { sha, datasetVersion }));
   return { sha, datasetVersion };
 }
 
 /**
  * The commit the lock of the site checked out at `siteDir` (the working
- * folder by default) names, refused as `lockedShaOf` refuses a lock that
+ * folder by default) names, refused as `readLockedSha` refuses a lock that
  * names no single 40-hex sha.
  */
-export function lockedCommitOf(siteDir = ".") {
-  return lockedShaOf(readLockText(lockPathIn(siteDir)));
+export function readLockedCommit(siteDir = ".") {
+  return readLockedSha(readLockText(findLockPath(siteDir)));
 }
 
 /**
@@ -91,21 +91,21 @@ export function lockedCommitOf(siteDir = ".") {
  * unchecked, any JSON value or none, for its reader to ask `isDatasetVersion`.
  * @returns {{ sha: string, datasetVersion: unknown }}
  */
-export function cloneHeadAndVersionOf(clonePath) {
+export function readCloneHeadAndVersion(clonePath) {
   const dir = resolve(clonePath);
-  return { sha: checkedCloneHeadOf(cloneHeadOf(dir)), datasetVersion: cloneDatasetVersionOf(dir) };
+  return { sha: checkCloneHead(readCloneHead(dir)), datasetVersion: readCloneDatasetVersion(dir) };
 }
 
 /**
  * The lock's sha and the data clone's path the check reads: the lock at
  * `lockPath` and the clone at `clonePath` when given (relative paths read from
  * the working folder), else the site's own lock and its data clone. A lock
- * that names no single 40-hex sha is refused, as `lockedShaOf` refuses it.
+ * that names no single 40-hex sha is refused, as `readLockedSha` refuses it.
  */
-export function lockAndCloneOf({ lockPath, clonePath } = {}) {
+export function readLockAndClone({ lockPath, clonePath } = {}) {
   return {
-    lockSha: lockedShaOf(readLockText(lockPath)),
-    clonePath: chosenClonePathOf(clonePath),
+    lockSha: readLockedSha(readLockText(lockPath)),
+    clonePath: chooseClonePath(clonePath),
   };
 }
 
@@ -119,9 +119,9 @@ export function lockAndCloneOf({ lockPath, clonePath } = {}) {
  */
 export function chooseDataCommit({ eventName, runAttempt, payloadSha, dataRepositoryUrl, siteDir = "." }) {
   const site = resolve(siteDir);
-  return dataCommitOf(
-    { dependencyPath: dataDependencyPathOf(site), lockText: readLockText(lockPathIn(site)), eventName, runAttempt, payloadSha },
-    () => newestDataMasterOf(dataRepositoryUrl, site),
+  return decideDataCommit(
+    { dependencyPath: readDataDependencyPath(site), lockText: readLockText(findLockPath(site)), eventName, runAttempt, payloadSha },
+    () => readNewestDataMaster(dataRepositoryUrl, site),
   );
 }
 
@@ -132,6 +132,6 @@ export function chooseDataCommit({ eventName, runAttempt, payloadSha, dataReposi
  * it.
  * @param {{ lockSha: string, clonePath: string }} [lockAndClone]
  */
-export function cloneShortfallOf(lockAndClone = lockAndCloneOf()) {
-  return shortfallOf(lockAndClone, cloneQuestionsOf(lockAndClone.clonePath));
+export function findCloneShortfall(lockAndClone = readLockAndClone()) {
+  return findShortfall(lockAndClone, makeCloneQuestions(lockAndClone.clonePath));
 }

@@ -6,7 +6,7 @@
  */
 
 /** The report of a step that handed on `outputs`, its log line saying `msg` and naming each output as it is named for the later jobs. */
-export function stepReportOf(msg, outputs) {
+export function makeStepReport(msg, outputs) {
   return {
     outputs,
     out: [JSON.stringify({ level: "info", msg, ...outputs })],

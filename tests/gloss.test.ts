@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { verdictHtml } from "../src/lib/verdict/verdict.js";
+import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
@@ -111,7 +111,7 @@ describe("the results card carries the sign without an explainer, from the verdi
   it("prints the § names bare — no explainer, no number restated (amendment 6)", () => {
     // The results screen's box and its ledger, as the verdict and the
     // declaration renderer compose them for the reader's record.
-    const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + drawDeclaration(SHIPPED_DATASET, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
+    const text = plainTextOf(drawVerdict(verdictFor(GERMAN)) + drawDeclaration(SHIPPED_DATASET, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
     expect(text, "no German route name reached the card").toContain("§ 18");
     expect(text).not.toContain(RETIRED_EXPLAINER);
     expect(text).not.toMatch(/section [0-9]/);

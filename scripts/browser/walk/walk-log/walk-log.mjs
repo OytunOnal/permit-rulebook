@@ -29,16 +29,16 @@ export class WalkLog {
   };
 
   /** The errors of the walk it kept, in the order they came. */
-  errors = () => this.#errors.map((e) => ({ ...e }));
+  readErrors = () => this.#errors.map((e) => ({ ...e }));
 
   /** How many errors came after the walk had kept `ERRORS_KEPT`. */
-  errorsLeftOut = () => this.#errorsLeftOut;
+  countErrorsLeftOut = () => this.#errorsLeftOut;
 
   /** Keeps `tab` as the one the browser shows. */
   showTab = (tab) => { this.#tabOnScreen = tab; };
 
   /** The tab the browser shows: the first one, until another is brought to the front. */
-  tabOnScreen = () => {
+  findTabOnScreen = () => {
     if (this.#tabOnScreen === null) throw new Error("the walk has no tab on screen: no tab was opened");
     return this.#tabOnScreen;
   };

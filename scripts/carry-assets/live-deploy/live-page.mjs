@@ -36,7 +36,7 @@ export const LIVE_PAGE_REASONS = Object.freeze({
  * another host, which answers for itself, or resolve nowhere at all, which is
  * a request no browser makes either.
  */
-export async function assetNamesOfLivePage(pageUrl, run) {
+export async function readLivePageAssetNames(pageUrl, run) {
   const unread = { names: [], from: pageUrl, declined: [], unserved: [], alreadyBuilt: [], needed: [], looked: false };
   const page = await run.answerWithinBudget(pageUrl, MAX_PAGE_BYTES);
   if (!page.ok) return { ...unread, problems: [{ reason: LIVE_PAGE_REASONS.pageUnanswered, pageUrl, why: page.why }] };

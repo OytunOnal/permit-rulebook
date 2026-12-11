@@ -1,8 +1,8 @@
 // @level application
 import { findWrittenStateMark } from "../../../../situations.js";
 import type { Compared } from "../../lib/in-view.js";
-import { measuredCriterionOf } from "../../lib/money-shortfall.js";
-import { nearestStep, stepKeyOf } from "../../lib/steps.js";
+import { findMeasuredCriterion } from "../../lib/money-shortfall.js";
+import { findNearestStep, composeStepKey } from "../../lib/steps.js";
 import type { AnsweredDataset, HeadlineLayout, MeasuredOn, WrittenStateKey } from "../../lib/verdict-layout.js";
 
 /** One route's result as the engine hands it. */
@@ -30,7 +30,7 @@ export interface HeadlineReads {
 
 /** The written state's key for these answers, or none: reckoned once, onto
  * the written-state headline, which the written state's words read. */
-function writtenStateKeyOf(answeredDataset: AnsweredDataset, reads: HeadlineReads): WrittenStateKey | null {
+function findWrittenStateKey(answeredDataset: AnsweredDataset, reads: HeadlineReads): WrittenStateKey | null {
   const { destination, situation, namedCountry: named } = reads;
   if (destination === undefined || situation === undefined) return null;
   // Keyed by the named country where the destination is all four, and by the
@@ -42,8 +42,8 @@ function writtenStateKeyOf(answeredDataset: AnsweredDataset, reads: HeadlineRead
 
 /** The money criterion a route short on money is measured against; a route
  * short on money against no threshold throws. */
-function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): ThresholdCriterion {
-  const measured = measuredCriterionOf(answeredDataset.dataset, routeResult, answeredDataset.answers);
+function findMeasuredCriterionOrThrow(answeredDataset: AnsweredDataset, routeResult: RouteResult): ThresholdCriterion {
+  const measured = findMeasuredCriterion(answeredDataset.dataset, routeResult, answeredDataset.answers);
   if (!measured) throw new Error(`${routeResult.route.id} is short on money against no threshold`);
   return measured;
 }
@@ -54,10 +54,10 @@ function measuredCriterionOrThrowOf(answeredDataset: AnsweredDataset, routeResul
  * points short over the points required; short on both, the larger. A band
  * open at the bottom is measured from nothing, so its gap is the whole amount.
  */
-function shareStillMissingOf(answeredDataset: AnsweredDataset, routeResult: RouteResult): number {
+function measureShareStillMissing(answeredDataset: AnsweredDataset, routeResult: RouteResult): number {
   const shares: number[] = [];
   if (routeResult.gap_max !== undefined) {
-    const measured = measuredCriterionOrThrowOf(answeredDataset, routeResult);
+    const measured = findMeasuredCriterionOrThrow(answeredDataset, routeResult);
     shares.push(routeResult.gap_max / measured.threshold.amount);
   }
   if (routeResult.gap_points !== undefined) {
@@ -73,9 +73,9 @@ function shareStillMissingOf(answeredDataset: AnsweredDataset, routeResult: Rout
  * and a yearly line compare: its money threshold. A route short on points
  * alone asks no amount, and ranks after one that does.
  */
-function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, reads: HeadlineReads, routeResult: RouteResult): number {
+function readYearlyAmountAsked(answeredDataset: AnsweredDataset, reads: HeadlineReads, routeResult: RouteResult): number {
   if (routeResult.gap_max === undefined) return Infinity;
-  const measured = measuredCriterionOrThrowOf(answeredDataset, routeResult);
+  const measured = findMeasuredCriterionOrThrow(answeredDataset, routeResult);
   const period = reads.periodOf(measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
@@ -84,12 +84,12 @@ function yearlyAmountAskedOf(answeredDataset: AnsweredDataset, reads: HeadlineRe
 /** The route within reach with the smallest share of its amount still
  * missing (ruling 11 on #187); on a tie, the smaller amount, then the
  * dataset's order (ruling 29 on #310); none where no route is within reach. */
-function nearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: HeadlineReads, near: RouteResult[]): string | null {
+function findNearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: HeadlineReads, near: RouteResult[]): string | null {
   const order = answeredDataset.dataset.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
     .map((routeResult) => ({
-      id: routeResult.route.id, share: shareStillMissingOf(answeredDataset, routeResult),
-      amount: yearlyAmountAskedOf(answeredDataset, reads, routeResult), at: order.indexOf(routeResult.route.id),
+      id: routeResult.route.id, share: measureShareStillMissing(answeredDataset, routeResult),
+      amount: readYearlyAmountAsked(answeredDataset, reads, routeResult), at: order.indexOf(routeResult.route.id),
     }))
     .sort((a, b) => a.share - b.share || a.amount - b.amount || a.at - b.at);
   return ranked[0]?.id ?? null;
@@ -100,9 +100,9 @@ function nearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: Headli
  * an arranged answer or the job offer line is no step, so neither is
  * counted or named (#175); with neither, nothing open, pointing at country
  * sections only where there are some. */
-function stepsOrNothingOpenHeadlineOf(compared: Compared): HeadlineLayout {
-  const nearest = nearestStep(compared.steps);
-  if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: stepKeyOf(nearest) };
+function reckonStepsOrNothingOpenHeadline(compared: Compared): HeadlineLayout {
+  const nearest = findNearestStep(compared.steps);
+  if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: composeStepKey(nearest) };
   return { kind: "nothing-open", explore: compared.inView.visible.length === 1 ? "one-country" : "several-countries" };
 }
 
@@ -115,14 +115,14 @@ function stepsOrNothingOpenHeadlineOf(compared: Compared): HeadlineLayout {
  * whatever else is on screen, the route nearest within reach second (ruling
  * 12 on #187). Something open: the open routes, and that nearest route.
  */
-export function headlineOf(answeredDataset: AnsweredDataset, reads: HeadlineReads, compared: Compared): HeadlineLayout {
+export function reckonHeadline(answeredDataset: AnsweredDataset, reads: HeadlineReads, compared: Compared): HeadlineLayout {
   const { whole } = compared;
-  const writtenStateKey = compared.zeroOpen ? writtenStateKeyOf(answeredDataset, reads) : null;
+  const writtenStateKey = compared.zeroOpen ? findWrittenStateKey(answeredDataset, reads) : null;
   if (writtenStateKey) return { kind: "written-state", writtenStateKey };
-  const nearest = nearestRouteWithinReach(answeredDataset, reads, whole.near);
+  const nearest = findNearestRouteWithinReach(answeredDataset, reads, whole.near);
   const unsettled = whole.unsettled.length;
   if (!whole.met.length && unsettled) return { kind: "unsettled", routes: unsettled, nearest };
-  if (compared.zeroOpen) return stepsOrNothingOpenHeadlineOf(compared);
+  if (compared.zeroOpen) return reckonStepsOrNothingOpenHeadline(compared);
   const countries = new Set(whole.met.map((routeResult) => routeResult.country)).size;
   return { kind: "open", routes: whole.met.length, countries, nearest };
 }

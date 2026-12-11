@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { runFindingOf } from "../scripts/cli-deploy-finding.mjs";
-import { type DeployFinding, deployFindingOf } from "../scripts/deploy-finding.mjs";
+import { makeRunFinding } from "../scripts/cli-deploy-finding.mjs";
+import { type DeployFinding, makeDeployFinding } from "../scripts/deploy-finding.mjs";
 import { jobNeedsOf, jobOf, pagesYaml as pages } from "./workflow-text.js";
 
 /**
  * The deploy's finding (#117, decision 13; site seam 7): what a scheduled or
  * dispatched run tells `deploy run failed`, from the results of the jobs the
- * report waits on. `deployFindingOf` decides it as data; `runFindingOf` words
+ * report waits on. `makeDeployFinding` decides it as data; `makeRunFinding` words
  * it as the kept-issue CLI's finding.
  */
 
@@ -31,7 +31,7 @@ describe("the cases follow the workflow", () => {
 
 /** The red finding of these results, or a failure saying the finding was not red. */
 function redFindingOf(results: string) {
-  const finding = deployFindingOf(results, RUN_URL);
+  const finding = makeDeployFinding(results, RUN_URL);
   if (finding.kind !== "red") expect.fail(`the finding is ${finding.kind}, not red`);
   return finding;
 }
@@ -41,12 +41,12 @@ const jobsNotPassedOf = (results: string): string[] => redFindingOf(results).job
 
 describe("a green deploy closes the issue", () => {
   it("green when every job passed, linking the run", () => {
-    expect(deployFindingOf(resultsOf(ALL_PASSED), RUN_URL)).toEqual({ kind: "green", runUrl: RUN_URL });
+    expect(makeDeployFinding(resultsOf(ALL_PASSED), RUN_URL)).toEqual({ kind: "green", runUrl: RUN_URL });
   });
 
   // `pin` is skipped whenever the run built the data commit the lock already names.
   it("green when pin was skipped by design", () => {
-    expect(deployFindingOf(resultsOf({ ...ALL_PASSED, pin: "skipped" }), RUN_URL).kind).toBe("green");
+    expect(makeDeployFinding(resultsOf({ ...ALL_PASSED, pin: "skipped" }), RUN_URL).kind).toBe("green");
   });
 });
 
@@ -93,13 +93,13 @@ describe("results the report cannot read give unread, never green", () => {
     ["a result that is not text", JSON.stringify({ ...ALL_PASSED, audit: 0 }), { code: "noKnownResult", job: "audit" }],
     ["text far longer than every job's result", resultsOf({ ...ALL_PASSED, padding: "x".repeat(10_000) }), { code: "tooLong" }],
   ])("%s", (_case, results, reason) => {
-    expect(deployFindingOf(results, RUN_URL)).toEqual({ kind: "unread", reason, runUrl: RUN_URL });
+    expect(makeDeployFinding(results, RUN_URL)).toEqual({ kind: "unread", reason, runUrl: RUN_URL });
   });
 });
 
 describe("a run the report cannot link gives unread, never a green that links nothing", () => {
   it("an empty run address, though every job passed", () => {
-    expect(deployFindingOf(resultsOf(ALL_PASSED), "")).toEqual({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" });
+    expect(makeDeployFinding(resultsOf(ALL_PASSED), "")).toEqual({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" });
   });
 });
 
@@ -121,7 +121,7 @@ describe("a red deploy says whether today's page was published, by the deploy jo
  */
 describe("the kept issue's words for a green or a red", () => {
   it("a green closes with the closing line and the run", () => {
-    expect(runFindingOf({ kind: "green", runUrl: RUN_URL })).toEqual({
+    expect(makeRunFinding({ kind: "green", runUrl: RUN_URL })).toEqual({
       kind: "green",
       closing: `Closed by a green scheduled or dispatched deploy. Run: ${RUN_URL}`,
     });
@@ -129,7 +129,7 @@ describe("the kept issue's words for a green or a red", () => {
 
   it("a red names each job with its result, whether today's page was published, and the run", () => {
     const finding: DeployFinding = { kind: "red", jobsNotPassed: [{ job: "build", result: "failure" }, { job: "deploy", result: "skipped" }], published: false, runUrl: RUN_URL };
-    expect(runFindingOf(finding)).toEqual({
+    expect(makeRunFinding(finding)).toEqual({
       kind: "red",
       body: [
         "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
@@ -142,7 +142,7 @@ describe("the kept issue's words for a green or a red", () => {
 
   it("a red whose deploy passed says today's page was published", () => {
     const finding: DeployFinding = { kind: "red", jobsNotPassed: [{ job: "audit", result: "failure" }], published: true, runUrl: RUN_URL };
-    expect(runFindingOf(finding)).toEqual({
+    expect(makeRunFinding(finding)).toEqual({
       kind: "red",
       body: [
         "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
@@ -161,7 +161,7 @@ describe("the kept issue's words when the run could not be read", () => {
     [{ code: "notAnObject" }, "the jobs' results are not an object"],
     [{ code: "noKnownResult", job: "audit" }, "the job audit has no known result"],
   ] as const)("unread %j is red, says why, and links the run", (reason, why) => {
-    expect(runFindingOf({ kind: "unread", reason, runUrl: RUN_URL })).toEqual({
+    expect(makeRunFinding({ kind: "unread", reason, runUrl: RUN_URL })).toEqual({
       kind: "red",
       body: [
         "A scheduled or dispatched deploy, which nobody watches, did not finish green.",
@@ -172,7 +172,7 @@ describe("the kept issue's words when the run could not be read", () => {
   });
 
   it("a run with no address is red, saying so, with no run line", () => {
-    expect(runFindingOf({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" })).toEqual({
+    expect(makeRunFinding({ kind: "unread", reason: { code: "noRunUrl" }, runUrl: "" })).toEqual({
       kind: "red",
       body: [
         "A scheduled or dispatched deploy, which nobody watches, did not finish green.",

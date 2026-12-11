@@ -11,7 +11,7 @@
  * clone is pinned into its own lock.
  */
 /** What the command prints to stdout, one JSON line, and the code it exits with: always 0. */
-export function pinReportOf(pinned) {
+export function makePinReport(pinned) {
   const msg = pinned.previousSha === pinned.sha ? "data.lock already at this commit" : "data.lock updated";
   return {
     out: [JSON.stringify({ level: "info", msg, was: pinned.previousSha, now: pinned.sha, dataset_version: pinned.datasetVersion })],

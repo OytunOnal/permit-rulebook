@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lockedShaOf, parseLock, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
-import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { readLockedSha, parseLock, pinLockText } from "../scripts/data-lock/data-lock.mjs";
+import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, annotationsOf, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
 import { LF, inThrowawayFolder } from "./throwaway-folder.js";
@@ -70,7 +70,7 @@ describe("the pin job writes the built commit and version into the lock, through
     await inThrowawayFolder((folder) => {
       const run = runPinBuilt(folder);
       expect(run.exitCode, run.printed).toBe(0);
-      expect(run.lockAfter).toBe(pinnedLockTextOf(lockText, { sha: BUILT, datasetVersion: VERSION }));
+      expect(run.lockAfter).toBe(pinLockText(lockText, { sha: BUILT, datasetVersion: VERSION }));
       expect(parseLock(run.lockAfter)).toEqual({ sha: BUILT, datasetVersion: VERSION });
       expect(run.outputLines).toEqual([`sha=${BUILT}`, `version=${VERSION}`]);
       const logLines = jsonLinesOf(run.printed);
@@ -112,7 +112,7 @@ describe("pin-built writes nothing it has not checked", () => {
       expectRefused(run, PIN_BUILT_REFUSALS, { lock: lockText, refusal: "datasetVersion" });
       const annotations = annotationsOf(run.printed);
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(reasonWordsOf(PIN_BUILT_REFUSALS.datasetVersion));
+      expect(annotations[0]).toContain(wordReason(PIN_BUILT_REFUSALS.datasetVersion));
     });
   });
 });
@@ -132,11 +132,11 @@ describe("report reads the lock's commit through the run module's read-locked-co
     await inThrowawayFolder((folder) => {
       const run = runReadLockedCommit(folder, lockText);
       expect(run.exitCode, run.printed).toBe(0);
-      expect(run.outputLines).toEqual([`sha=${lockedShaOf(lockText)}`]);
+      expect(run.outputLines).toEqual([`sha=${readLockedSha(lockText)}`]);
       expect(run.lockAfter, "the lock was written").toBe(lockText);
       const logLines = jsonLinesOf(run.printed);
       expect(logLines).toHaveLength(1);
-      expect(logLines[0]).toMatchObject({ level: "info", sha: lockedShaOf(lockText) });
+      expect(logLines[0]).toMatchObject({ level: "info", sha: readLockedSha(lockText) });
     });
   });
 
@@ -159,7 +159,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
       expectRefused(run, READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused: cutSha });
       const annotations = annotationsOf(run.printed);
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(reasonWordsOf(READ_LOCKED_COMMIT_REFUSALS.lock));
+      expect(annotations[0]).toContain(wordReason(READ_LOCKED_COMMIT_REFUSALS.lock));
     });
   });
 });

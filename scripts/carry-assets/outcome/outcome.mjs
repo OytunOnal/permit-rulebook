@@ -35,7 +35,7 @@
  *
  * @returns {CarryOutcome}
  */
-export function outcomeOf(record) {
+export function classifyOutcome(record) {
   if (!record.looked) return { kind: "could not look", why: record.problems.at(-1) };
   const lacking = record.needed.filter((name) => !record.carried.some((asset) => asset.name === name));
   const unserved = record.unserved;

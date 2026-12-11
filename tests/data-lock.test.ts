@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHOOSE_COMMIT_REFUSALS, isDatasetVersion, lockedShaOf, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
+import { CHOOSE_COMMIT_REFUSALS, isDatasetVersion, readLockedSha, parseLock, PIN_REFUSALS, pinLockText } from "../scripts/data-lock/data-lock.mjs";
 
 /**
  * The lock's format, checked against lock texts written here by hand: the
@@ -32,7 +32,7 @@ describe("the lock's text is read", () => {
 
 describe("the lock's one sha is read, checked", () => {
   it("from a good lock, as it stands", () => {
-    expect(lockedShaOf(LOCK)).toBe(SHA);
+    expect(readLockedSha(LOCK)).toBe(SHA);
   });
 
   it.each([
@@ -40,12 +40,12 @@ describe("the lock's one sha is read, checked", () => {
     ["no sha= line", "dataset_version=2026.11.17\n"],
     ["a short sha", `sha=${SHA.slice(1)}\ndataset_version=2026.11.17\n`],
   ])("refused from a lock with %s", (_what, text) => {
-    expect(() => lockedShaOf(text)).toThrow(CHOOSE_COMMIT_REFUSALS.lock);
+    expect(() => readLockedSha(text)).toThrow(CHOOSE_COMMIT_REFUSALS.lock);
   });
 
   // The rules name what they refuse; the sentence and the command that remedies it are the run module's CLI's.
   it("refused by codes alone, the act's and the rule's, never the words or the remedy a person reads", () => {
-    expect(() => lockedShaOf("")).toThrow(/^[a-z]+(-[a-z0-9]+)*: [a-z]+(-[a-z0-9]+)*$/);
+    expect(() => readLockedSha("")).toThrow(/^[a-z]+(-[a-z0-9]+)*: [a-z]+(-[a-z0-9]+)*$/);
   });
 });
 
@@ -70,12 +70,12 @@ describe("a dataset version is checked for its shape", () => {
 
 describe("a pinned lock's text is written", () => {
   it("naming the commit and the dataset version, every other line kept", () => {
-    expect(pinnedLockTextOf(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" }))
+    expect(pinLockText(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" }))
       .toBe(`# The data commit this site is built against.\n#\nsha=${OTHER_SHA}\ndataset_version=2026.11.18\n`);
   });
 
   it("read back as what it was written with", () => {
-    expect(parseLock(pinnedLockTextOf(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" })))
+    expect(parseLock(pinLockText(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" })))
       .toEqual({ sha: OTHER_SHA, datasetVersion: "2026.11.18" });
   });
 });
@@ -88,7 +88,7 @@ describe("a pinned lock's text is refused, and none written", () => {
     ["a line after it", "2026.11.18\nsha=" + SHA],
     ["nothing", ""],
   ])("for a dataset version not YYYY.MM.DD: %s", (_what, datasetVersion) => {
-    expect(() => pinnedLockTextOf(LOCK, { sha: OTHER_SHA, datasetVersion })).toThrow(PIN_REFUSALS.datasetVersion);
+    expect(() => pinLockText(LOCK, { sha: OTHER_SHA, datasetVersion })).toThrow(PIN_REFUSALS.datasetVersion);
   });
 
   it.each([
@@ -98,7 +98,7 @@ describe("a pinned lock's text is refused, and none written", () => {
     ["a letter past f", `g${OTHER_SHA.slice(1)}`],
     ["nothing", ""],
   ])("for a commit not 40 lower-case hex: %s", (_what, sha) => {
-    expect(() => pinnedLockTextOf(LOCK, { sha, datasetVersion: "2026.11.18" })).toThrow(PIN_REFUSALS.commit);
+    expect(() => pinLockText(LOCK, { sha, datasetVersion: "2026.11.18" })).toThrow(PIN_REFUSALS.commit);
   });
 
   // A line pinning cannot find is a line it cannot write (Q326).
@@ -110,6 +110,6 @@ describe("a pinned lock's text is refused, and none written", () => {
     ["a second sha= line", `${LOCK}sha=${SHA}\n`],
     ["a second dataset_version= line", `${LOCK}dataset_version=2026.11.17\n`],
   ])("for a lock with %s", (_what, lock) => {
-    expect(() => pinnedLockTextOf(lock, { sha: OTHER_SHA, datasetVersion: "2026.11.18" })).toThrow(PIN_REFUSALS.lock);
+    expect(() => pinLockText(lock, { sha: OTHER_SHA, datasetVersion: "2026.11.18" })).toThrow(PIN_REFUSALS.lock);
   });
 });

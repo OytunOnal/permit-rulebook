@@ -23,14 +23,14 @@ function hasCommit(clonePath, sha) {
  * when the rule calls it.
  * @returns {import("../rules/shortfall.mjs").CloneQuestions}
  */
-export function cloneQuestionsOf(clonePath) {
+export function makeCloneQuestions(clonePath) {
   return {
     isCloned: () => existsSync(join(clonePath, ".git")),
-    branchOrNull: () => runGitOrNull(clonePath, "symbolic-ref", "--quiet", "--short", "HEAD"),
+    readBranchOrNull: () => runGitOrNull(clonePath, "symbolic-ref", "--quiet", "--short", "HEAD"),
     // git answers no here only while HEAD's branch has no commit yet.
-    headOrNull: () => runGitOrNull(clonePath, "rev-parse", "--verify", "--quiet", "HEAD"),
+    readHeadOrNull: () => runGitOrNull(clonePath, "rev-parse", "--verify", "--quiet", "HEAD"),
     hasCommit: (sha) => hasCommit(clonePath, sha),
     isAncestor: (ancestor, descendant) => runGitOrNull(clonePath, "merge-base", "--is-ancestor", ancestor, descendant) !== null,
-    originMasterOrNull: () => runGitOrNull(clonePath, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/master"),
+    readOriginMasterOrNull: () => runGitOrNull(clonePath, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/master"),
   };
 }

@@ -18,7 +18,7 @@ import { runGit } from "../scripts/run-git.mjs";
  * the sentence's subject.
  *
  * The sentences themselves are asserted beside `composeQuestionMasthead` and
- * `verdictOf` in `screen.test.ts`. What is asserted here is that "Code" as
+ * `composeVerdict` in `screen.test.ts`. What is asserted here is that "Code" as
  * that subject is absent from everything a reader meets (the built site) and
  * from everything that writes it, so no page can carry it.
  */

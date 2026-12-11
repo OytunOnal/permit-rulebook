@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromePath } from "./chrome.mjs";
+import { findChromePath } from "./chrome.mjs";
 
 /**
  * Headless Chrome launched on a profile of its own, and closed with it.
@@ -83,7 +83,7 @@ export function readCpuSlowdown() {
  */
 export async function launchChrome({ scrollbars }) {
   const userDataDir = join(tmpdir(), `${PROFILE_PREFIX}${process.pid}-${nextProfile++}`);
-  const browser = spawn(chromePath(), [
+  const browser = spawn(findChromePath(), [
     "--headless=new", "--disable-gpu", ...(scrollbars ? [] : ["--hide-scrollbars"]), "--no-first-run",
     "--remote-debugging-port=0", `--user-data-dir=${userDataDir}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });

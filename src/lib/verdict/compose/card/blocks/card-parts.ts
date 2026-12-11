@@ -3,8 +3,8 @@ import {
   learnLinkOf, shortLabelOf, type Dataset, type RouteResult,
 } from "permit-rulebook-data";
 import type { CardScreen, VerdictScreen } from "./card-screen.js";
-import { routeAsStated, scopedHtml } from "./route-statements.js";
-import { CAME_FROM_LINE, FIND_OUT_YOURSELF, pointsOfNeeded } from "../../../../copy/verdict.js";
+import { dropStatementsOfPathsNotTaken, drawScoped } from "./route-statements.js";
+import { CAME_FROM_LINE, FIND_OUT_YOURSELF, sayPointsOfNeeded } from "../../../../copy/verdict.js";
 import { findCountry } from "../../../../countries.js";
 // A symbol a stranger cannot read is explained the first time a screen uses
 // it, on the screen's own memory: the card's citations, statements, readings
@@ -15,7 +15,7 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import { resolveSiteUrl } from "../../../../site.js";
 import { composeRoutePath } from "../../../../slug.js";
 import type { FigureGap, RouteStanding } from "../../../reckon/reckon-verdict.js";
-import { printedFigureGapOf } from "../../printed-shortfall.js";
+import { printFigureGap } from "../../printed-shortfall.js";
 
 /**
  * The parts a route's full card, its not-yet row and a step card share: the
@@ -24,7 +24,7 @@ import { printedFigureGapOf } from "../../printed-shortfall.js";
  * printed.
  */
 
-export const routeName = (screen: VerdictScreen, routeResult: RouteResult): string =>
+export const nameRoute = (screen: VerdictScreen, routeResult: RouteResult): string =>
   screen.glossary.section(routeResult.route.name);
 
 
@@ -33,11 +33,11 @@ export const routeName = (screen: VerdictScreen, routeResult: RouteResult): stri
  * card itself, so whichever group it lands in it is the same card the reader
  * was reading a moment ago.
  */
-export const cameFromMark = (screen: VerdictScreen, routeResult: RouteResult): string =>
+export const drawCameFromMark = (screen: VerdictScreen, routeResult: RouteResult): string =>
   routeResult.route.id === screen.cameFrom ? ` data-came-from="${escapeAttribute(routeResult.route.id)}"` : "";
 
 /** The line inside the marked card, in the reader's own trail of thought. */
-export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): string =>
+export const drawCameFromNote = (screen: VerdictScreen, routeResult: RouteResult): string =>
   routeResult.route.id === screen.cameFrom ? `<p class="from-here">${escapeHtml(CAME_FROM_LINE)}</p>` : "";
 
 /**
@@ -46,9 +46,9 @@ export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): s
  * places. An item the card dropped, linked to a path
  * its route did not take (`notTaken`), is not counted (#315, ruling 5).
  */
-export function scopeFor(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
+export function drawScope(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
   const href = resolveSiteUrl(composeRoutePath(findCountry(screen.dataset, routeResult.country), routeResult.route));
-  return scopedHtml(routeAsStated(routeResult.route, notTaken), screen.answers, href);
+  return drawScoped(dropStatementsOfPathsNotTaken(routeResult.route, notTaken), screen.answers, href);
 }
 
 /** A route as a card draws it: the engine's result, and the route's standing
@@ -59,8 +59,8 @@ export interface ResultWithRouteStanding {
 }
 
 /** Each figure gap printed, in the order given. */
-export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
-  gaps.map((gap) => printedFigureGapOf(screen.dataset, gap));
+export const printFigureGaps = (screen: VerdictScreen, gaps: FigureGap[]) =>
+  gaps.map((gap) => printFigureGap(screen.dataset, gap));
 
 /**
  * The points tally, on every card that scores one, the not-yet card's too:
@@ -69,7 +69,7 @@ export const printedFigureGapsOf = (screen: VerdictScreen, gaps: FigureGap[]) =>
  * while its unknowns are — so the line is a function of the result, rendered
  * here once, and the two cards cannot differ on it.
  */
-export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): string {
+export function drawPointsLine(dataset: Dataset, routeResult: RouteResult): string {
   const points = routeResult.points;
   if (!points) return "";
   const items = points.items.length
@@ -78,7 +78,7 @@ export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): stri
   // The met colour only where the points are met: on a not-yet card the
   // tally is a count, and the verdict colour would say otherwise.
   return `<div class="points-line ${points.scored >= points.required ? "met" : "short"}"><b>${
-    escapeHtml(pointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
+    escapeHtml(sayPointsOfNeeded(points.scored, points.required))}</b>${items}</div>`;
 }
 
 /**
@@ -99,7 +99,7 @@ export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): stri
  * is a consolidated text, the glossed label is followed by what the page is
  * (#158). Any route the label names is said in full (#159).
  */
-export function learnBoxHtml(screen: CardScreen, routeStanding: RouteStanding): string {
+export function drawLearnBox(screen: CardScreen, routeStanding: RouteStanding): string {
   const { dataset, glossary } = screen;
   const links = routeStanding.liveUnknowns
     .map((field) => learnLinkOf(dataset, field))

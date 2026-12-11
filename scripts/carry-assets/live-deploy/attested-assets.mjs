@@ -54,7 +54,7 @@ export async function carryAttestedAssets(page, digests, run) {
     asked += 1;
     // Built here, from the origin this run was given — never from the ref.
     const url = new URL(`_astro/${name}`, page.from).href;
-    const asset = await attestedAssetOf(url, digests.get(name), run);
+    const asset = await readAttestedAsset(url, digests.get(name), run);
     if (!asset.ok) { problems.push({ ...asset.problem, name }); continue; }
     if (!run.dryRun) {
       try {
@@ -82,18 +82,18 @@ export async function carryAttestedAssets(page, digests, run) {
  * to find it by. It is refused before it is even hashed, by the run's
  * `digestOf`.
  */
-async function attestedAssetOf(url, recordedDigest, { answerWithinBudget, digestOf }) {
-  const refused = (problem) => ({ ok: false, problem });
+async function readAttestedAsset(url, recordedDigest, { answerWithinBudget, digestOf }) {
+  const makeRefusal = (problem) => ({ ok: false, problem });
   const asset = await answerWithinBudget(url, MAX_ASSET_BYTES);
-  if (!asset.ok) return refused({ reason: ATTESTED_REASONS.unanswered, why: asset.why });
-  if (asset.status !== 200) return refused({ reason: ATTESTED_REASONS.notOk, status: asset.status });
+  if (!asset.ok) return makeRefusal({ reason: ATTESTED_REASONS.unanswered, why: asset.why });
+  if (asset.status !== 200) return makeRefusal({ reason: ATTESTED_REASONS.notOk, status: asset.status });
   const type = asset.contentType.split(";")[0].trim().toLowerCase();
-  if (!CARRIABLE.test(type)) return refused({ reason: ATTESTED_REASONS.notCarriable, contentType: type });
+  if (!CARRIABLE.test(type)) return makeRefusal({ reason: ATTESTED_REASONS.notCarriable, contentType: type });
   const body = await asset.readBody();
-  if (!body.ok) return refused({ reason: ATTESTED_REASONS.bodyUnread, why: body.why });
-  if (body.bytes.length === 0) return refused({ reason: ATTESTED_REASONS.emptyBody });
+  if (!body.ok) return makeRefusal({ reason: ATTESTED_REASONS.bodyUnread, why: body.why });
+  if (body.bytes.length === 0) return makeRefusal({ reason: ATTESTED_REASONS.emptyBody });
   const digest = digestOf(body.bytes);
   if (digest !== recordedDigest)
-    return refused({ reason: ATTESTED_REASONS.digestMismatch, byteCount: body.bytes.length, digest, recordedDigest });
+    return makeRefusal({ reason: ATTESTED_REASONS.digestMismatch, byteCount: body.bytes.length, digest, recordedDigest });
   return { ok: true, bytes: body.bytes, digest };
 }

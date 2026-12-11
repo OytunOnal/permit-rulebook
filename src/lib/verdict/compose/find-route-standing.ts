@@ -2,7 +2,7 @@
 import type {
   ComparedLayout, ReckonedComparison, RouteStanding, Step, StepPlace, VerdictGroup,
 } from "../reckon/reckon-verdict.js";
-import { ownValueOrThrow } from "../lib/by-key.js";
+import { readOwnValueOrThrow } from "../lib/by-key.js";
 
 /** A route's standing on a comparison's layout, by its id; a route the
  * layout stands nowhere is refused. */
@@ -15,7 +15,7 @@ export function findRouteStanding(layout: ComparedLayout, id: string): RouteStan
 /** The step a key names on a comparison; a key the comparison holds no step
  * under is refused. */
 export const findStep = (compared: ReckonedComparison, key: string): Step =>
-  ownValueOrThrow(compared.steps, key, `no step is keyed ${key}`);
+  readOwnValueOrThrow(compared.steps, key, `no step is keyed ${key}`);
 
 /** The groups of a comparison's layout, in the order drawn: the flat
  * layout's, or each country section's in turn. */

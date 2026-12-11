@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { deriveBands, fillRouteSlots, type Profile } from "permit-rulebook-data";
 import { createPageGlossary } from "../src/lib/gloss.js";
-import { chromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
+import { findChromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { whyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -16,7 +16,7 @@ export const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Why Chrome cannot open a page here, or null when it can. */
 export function whyNoChrome(): string | null {
-  try { chromePath(); } catch (e) { return (e as Error).message; }
+  try { findChromePath(); } catch (e) { return (e as Error).message; }
   return null;
 }
 

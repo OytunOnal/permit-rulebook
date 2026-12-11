@@ -42,7 +42,7 @@ function findChromeOnPath() {
   return undefined;
 }
 
-export function chromePath() {
+export function findChromePath() {
   // An explicit override is an instruction, not a hint: if it names a path that
   // is not there, say so instead of quietly using a different browser than the
   // one that was asked for.

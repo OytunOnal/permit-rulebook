@@ -8,12 +8,12 @@
 import { decodePngSize } from "./decode-png-size.mjs";
 
 /** `takeShot`'s options from the command's arguments: the first, when given, is where the picture goes. */
-export function shotOptionsOf(args) {
+export function parseShotOptions(args) {
   return args[0] === undefined ? {} : { path: args[0] };
 }
 
 /** What the command prints to stdout: where the picture went, its size from the PNG's header, and its weight; exit 0. */
-export function shotReportOf({ path, png }) {
+export function makeShotReport({ path, png }) {
   const { width, height } = decodePngSize(png);
   return { out: [`${path} — ${width}×${height}, ${(png.length / 1024).toFixed(0)} KB`], exitCode: 0 };
 }

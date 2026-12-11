@@ -4,8 +4,8 @@ import {
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import {
-  POINTS_FIGURE, SHORT_ON_A_FIGURE_HEADING, figureGapSentence, shortOn, shortOnAFigureCount, upToTitle, withStepHtml,
-  wouldThenBeShortOnly,
+  POINTS_FIGURE, SHORT_ON_A_FIGURE_HEADING, sayFigureGapSentence, sayShortOn, sayShortOnAFigureCount, sayUpToTitle, sayWithStepHtml,
+  sayWouldThenBeShortOnly,
 } from "../src/lib/copy/verdict.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
 import { plainTextOf } from "./text-of.js";
@@ -68,8 +68,8 @@ describe("the lowest band: the group says what is missing (rulings 8 and 9)", ()
   });
 
   it("the strip and a country's summary row count \"2 short on a figure\"", () => {
-    expect(stripTextOf(verdict)).toContain(shortOnAFigureCount(2));
-    expect(plainTextOf(summaryRowOf(everywhere, "Germany"))).toContain(shortOnAFigureCount(2));
+    expect(stripTextOf(verdict)).toContain(sayShortOnAFigureCount(2));
+    expect(plainTextOf(summaryRowOf(everywhere, "Germany"))).toContain(sayShortOnAFigureCount(2));
   });
 
   it("no screen says within reach", () => {
@@ -107,7 +107,7 @@ describe("a route short on two figures names both (ruling 9)", () => {
     expect(card.gap_max, "precondition: a salary gap").toBeGreaterThan(0);
     expect(card.gap_points, "precondition: a points gap").toBeGreaterThan(0);
     const verdict = verdictOn(written, POINTS_AND_SALARY_SHORT);
-    expect(badgeOf(drawnRouteOn(verdict, "de-chancenkarte"))).toBe(shortOn([YEARLY_SALARY, POINTS_FIGURE]));
+    expect(badgeOf(drawnRouteOn(verdict, "de-chancenkarte"))).toBe(sayShortOn([YEARLY_SALARY, POINTS_FIGURE]));
     expect(plainTextOf(verdict.body).toLowerCase()).not.toContain("within reach");
   });
 
@@ -136,7 +136,7 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
   it("a step's route line: \"would then be short only by up to\" the gap", () => {
     const recognition = verdict.cards.steps[stepPlaceOn(verdict, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
-    const leftShort = wouldThenBeShortOnly([
+    const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "bounded", gap: "€5,070/year" }, field: YEARLY_SALARY },
     ]);
     expect(plainTextOf(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
@@ -145,14 +145,14 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
   it("a step title on a bounded gap keeps its bound: \"With up to €304.20/year more\"", () => {
     const salary = steps.find((s) => s.title.includes("€304.20/year"));
     expect(salary, "precondition: the salary step").toBeDefined();
-    expect(plainTextOf(salary!.html)).toContain(plainTextOf(withStepHtml(upToTitle("€304.20/year more"))));
+    expect(plainTextOf(salary!.html)).toContain(plainTextOf(sayWithStepHtml(sayUpToTitle("€304.20/year more"))));
   });
 
   it("from a band open at the bottom, the route line names the line it asks (ruling 27)", () => {
     const lowest = verdictFor(PERSONA_A_LOWEST);
     const recognition = lowest.cards.steps[stepPlaceOn(lowest, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
-    const leftShort = wouldThenBeShortOnly([
+    const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "open-below", line: "€50,700/year", band: "" }, field: YEARLY_SALARY },
     ]);
     expect(plainTextOf(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
@@ -239,7 +239,7 @@ describe("Priya's not-yet row gives its gap before its unknown (ruling 10)", () 
     const result = evaluate(SHIPPED_DATASET, PRIYA).find((r) => r.route.id === ROUTE)!;
     const unknown = reasonFor(SHIPPED_DATASET, result, PRIYA).line.replace(/\.$/, "");
     const line = foldedLineOf(drawnRouteOn(verdict, ROUTE));
-    const gap = figureGapSentence({ kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: MONTHLY_SALARY });
+    const gap = sayFigureGapSentence({ kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: MONTHLY_SALARY });
     expect(line.startsWith(gap)).toBe(true);
     expect(line.indexOf(unknown), "the unknown follows the gap").toBeGreaterThan(0);
   });

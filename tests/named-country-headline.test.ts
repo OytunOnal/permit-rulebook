@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import {
-  READ_ITS_RULES, writtenStateHeadline, writtenStateNamedRestLine, writtenStateRestLine, writtenStateRouteLine, writtenStateTallyLine,
+  READ_ITS_RULES, sayWrittenStateHeadline, sayWrittenStateNamedRestLine, sayWrittenStateRestLine, sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
@@ -118,21 +118,21 @@ describe("the named country gets the four-country headline", () => {
     const { steps } = frenchResearcherWords;
     // The data package's possessive at a sentence's start in place of "The", for a name with an article too.
     for (const code of ["FR", "NL"]) {
-      expect(writtenStateNamedRestLine(possessiveAtStartOf(code), steps), code)
-        .toBe(writtenStateRestLine(steps).replace(/^The /, `${possessiveAtStartOf(code)} `));
+      expect(sayWrittenStateNamedRestLine(possessiveAtStartOf(code), steps), code)
+        .toBe(sayWrittenStateRestLine(steps).replace(/^The /, `${possessiveAtStartOf(code)} `));
     }
   });
 
   it("the France researcher, both ways: the same words, the door to the quoted route", () => {
     const { country, opening, situation, route, steps } = frenchResearcherWords;
     const four = findWrittenState(fourCountry("research", "fr"))!;
-    expect(four.headline).toBe(writtenStateHeadline(country, situation));
-    expect(four.subline).toBe(`${writtenStateRouteLine(opening, situation, route)} ${writtenStateNamedRestLine(opening, steps)}`);
+    expect(four.headline).toBe(sayWrittenStateHeadline(country, situation));
+    expect(four.subline).toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`);
     expect(four.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
     expect(four.lead).toBe("fr");
     // The direct path, as s19 left it.
     expect(findWrittenState(direct("research", "fr"))!.subline)
-      .toBe(`${writtenStateRouteLine(opening, situation, route)} ${writtenStateRestLine(steps)}`);
+      .toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateRestLine(steps)}`);
   });
 
   it("is keyed by the named country only where the destination is all four: no country named, or a country that takes the situation, leaves the verdicts as they were", () => {
@@ -163,7 +163,7 @@ function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   expect(first.isOpen).toBe(true);
   // Its line keeps s21's sentence and link.
   const { country, situation, route } = frenchResearcherWords;
-  expect(saidLineOf(verdictFor(walk), first)!.text).toBe(writtenStateTallyLine(country, situation, route));
+  expect(saidLineOf(verdictFor(walk), first)!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
 }
 
 describe("the named country's section leads", () => {
