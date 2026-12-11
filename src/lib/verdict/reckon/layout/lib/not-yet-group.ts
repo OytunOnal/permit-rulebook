@@ -33,7 +33,7 @@ const FOLD_MIN_GATED_ROWS = 3;
 const ELSEWHERE_FOLD_MIN_ROWS = 2;
 
 /** The answers a criterion asks for, where it asks for named ones. */
-function wantedValues(criterion: Criterion): string[] {
+function listWantedValues(criterion: Criterion): string[] {
   if (criterion.op === "eq") return [criterion.value];
   if (criterion.op === "in") return criterion.values;
   return [];
@@ -41,10 +41,10 @@ function wantedValues(criterion: Criterion): string[] {
 
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
-function pathAnswersAskedBy(reads: NotYetDataReads, dataset: Dataset, criterion: Criterion): AnswerRef[] {
+function listPathAnswersAskedBy(reads: NotYetDataReads, dataset: Dataset, criterion: Criterion): AnswerRef[] {
   if (!("field" in criterion) || fieldOf(dataset, criterion.field)?.kind !== "path") return [];
   const options = reads.fieldOptions(dataset, criterion.field);
-  return wantedValues(criterion).flatMap((value) => {
+  return listWantedValues(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
     return option && !option.is_fallback ? [{ field: criterion.field, value }] : [];
   });
@@ -54,10 +54,10 @@ function pathAnswersAskedBy(reads: NotYetDataReads, dataset: Dataset, criterion:
  * included, each once, in the order the rows first ask them: a fixed list of
  * every path answer would tell a reader who declared a transfer that they
  * need one. */
-function pathAnswersNamedFor(reads: NotYetDataReads, dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
+function listPathAnswersNamedFor(reads: NotYetDataReads, dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
-    for (const answer of pathAnswersAskedBy(reads, dataset, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
+    for (const answer of listPathAnswersAskedBy(reads, dataset, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
   return [...asked.values()];
 }
 
@@ -66,7 +66,7 @@ function pathAnswersNamedFor(reads: NotYetDataReads, dataset: Dataset, rows: Rou
  * of "this route is in Spain" answers a question the reader never asked, on a
  * fact they gave us themselves. One such route keeps its own row.
  */
-function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
+function listElsewhereItems(rows: RouteResult[]): (string | Fold)[] {
   if (rows.length < ELSEWHERE_FOLD_MIN_ROWS) return routeIdsOf(rows);
   return [{ kind: "elsewhere", country: rows[0]!.country, routes: routeIdsOf(rows) }];
 }
@@ -79,7 +79,7 @@ function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
  * items are listed in the order they are drawn, so the first row to use an
  * abbreviation explains it.
  */
-export function notYetGroupOf(reads: NotYetDataReads, answeredDataset: AnsweredDataset, notYetRows: NotYetRows): VerdictGroup | null {
+export function reckonNotYetGroup(reads: NotYetDataReads, answeredDataset: AnsweredDataset, notYetRows: NotYetRows): VerdictGroup | null {
   const { rows, stepsAndLinesAbove } = notYetRows;
   if (!rows.length) return null;
   const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];
@@ -91,7 +91,7 @@ export function notYetGroupOf(reads: NotYetDataReads, answeredDataset: AnsweredD
   const items: (string | Fold)[] = routeIdsOf(individual);
   if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...routeIdsOf(gated));
   else {
-    const pathAnswers = pathAnswersNamedFor(reads, answeredDataset.dataset, gated);
+    const pathAnswers = listPathAnswersNamedFor(reads, answeredDataset.dataset, gated);
     // Open when it is the only thing on screen: collapsed, it would fold away
     // every quote and read date the product exists to show.
     const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
@@ -100,6 +100,6 @@ export function notYetGroupOf(reads: NotYetDataReads, answeredDataset: AnsweredD
       opensByItself: isAloneOnScreen, routes: routeIdsOf(gated),
     });
   }
-  items.push(...elsewhereItems(elsewhere));
+  items.push(...listElsewhereItems(elsewhere));
   return { kind: "not-yet", items, count: rows.length };
 }

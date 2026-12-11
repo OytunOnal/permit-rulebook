@@ -423,7 +423,7 @@ click on the tracker link. Answers never leave the device.
   markup, entered only through `reckon-verdict.ts`'s `reckonVerdict` and its
   types. `verdictOf` asks it everything: which results are in view, whether a
   notice answers outright, the steps and what each arranged answer or a job
-  offer would open, and the layout, reckoned once as data by `layoutOf`: each
+  offer would open, and the layout, reckoned once as data by `reckonLayout`: each
   section's groups in order, each fold's rows, which country sections open
   (any holding something the reader can act on), the strip's and each tally's
   numbers with each country's mark, the lead country (the one named at

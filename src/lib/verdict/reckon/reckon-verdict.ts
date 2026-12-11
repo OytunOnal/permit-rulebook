@@ -10,7 +10,7 @@
  */
 import { unlocks, type Dataset, type Notice, type Profile } from "permit-rulebook-data";
 import { groupedRoutesOf, resultsInViewOf, type ResultsInView } from "./lib/in-view.js";
-import { layoutOf } from "./layout/layout.js";
+import { reckonLayout } from "./layout/layout.js";
 import { arrangeSteps, arrangedRowsOf, indexStepsByKey, routesAJobOfferFreesFor, type Step } from "./lib/steps.js";
 import type { ComparedLayout } from "./lib/verdict-layout.js";
 
@@ -63,7 +63,7 @@ export function reckonVerdict(dataset: Dataset, answers: Profile, cameFrom: stri
     return { kind: "answered-outright", outright, others: inView.notices.filter((n) => !outright.includes(n)) };
   const rows = unlocks(dataset, answers);
   const steps = arrangeSteps(dataset, rows);
-  const layout = layoutOf({ dataset, answers }, {
+  const layout = reckonLayout({ dataset, answers }, {
     inView, whole, zeroOpen, steps, arranged: arrangedRowsOf(rows), freed: routesAJobOfferFreesFor(dataset, answers),
   });
   return { kind: "compare", inView, steps: indexStepsByKey(steps), layout };

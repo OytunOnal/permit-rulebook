@@ -10305,17 +10305,17 @@
   ],
   "src/lib/verdict/reckon/layout/layout.ts": [
    {
-    "name": "namedCountryOf",
+    "name": "findNamedCountry",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "headlineReadsOf",
+    "name": "gatherHeadlineReads",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countryMarkOf",
+    "name": "findCountryMark",
     "kind": "fn",
     "exported": false
    },
@@ -10330,7 +10330,7 @@
     "exported": false
    },
    {
-    "name": "routeGroup",
+    "name": "reckonRouteGroup",
     "kind": "fn",
     "exported": false
    },
@@ -10340,22 +10340,22 @@
     "exported": false
    },
    {
-    "name": "stepsGroup",
+    "name": "reckonStepsGroup",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "stepsAndLinesAbove",
+    "name": "countStepsAndLinesAbove",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "groupsOf",
+    "name": "reckonGroups",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "linesIn",
+    "name": "reckonLines",
     "kind": "fn",
     "exported": false
    },
@@ -10365,7 +10365,7 @@
     "exported": false
    },
    {
-    "name": "stepPlacesOf",
+    "name": "placeSteps",
     "kind": "fn",
     "exported": false
    },
@@ -10375,12 +10375,12 @@
     "exported": false
    },
    {
-    "name": "openUnknownsIn",
+    "name": "countOpenUnknowns",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "stripOf",
+    "name": "reckonStrip",
     "kind": "fn",
     "exported": false
    },
@@ -10395,7 +10395,7 @@
     "exported": false
    },
    {
-    "name": "oneCountryLayoutOf",
+    "name": "reckonOneCountryLayout",
     "kind": "fn",
     "exported": false
    },
@@ -10405,7 +10405,7 @@
     "exported": false
    },
    {
-    "name": "namedFirst",
+    "name": "sortNamedFirst",
     "kind": "fn",
     "exported": false
    },
@@ -10425,17 +10425,17 @@
     "exported": false
    },
    {
-    "name": "countrySection",
+    "name": "reckonCountrySection",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "countrySectionsLayoutOf",
+    "name": "reckonCountrySectionsLayout",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "layoutOf",
+    "name": "reckonLayout",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "85975ce514b20c08829df65b9bb7b10d4fdbaf26bb9dffa3b08e928b4f74b41a"
+ "digest": "e753132ccefdef90171d2b32083683c515142cb01015639040d72ff1159a0dce"
 }
