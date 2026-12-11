@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { SITUATION_FIELD, deriveQuestions, evaluate, isClosed, type Dataset, type Profile } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
 import {
@@ -17,8 +16,7 @@ import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { seededRandom } from "./seeded-random.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Whether a line makes a checkable statement about a comparison that happened,
@@ -46,12 +44,12 @@ function claimsAComparison(text: string): boolean {
 function mastheadOn(step: InterviewStep): Masthead {
   if (step.screen.kind === "question") return questionMastheadOf(step.screen);
   const { answers, asked } = step.state;
-  return verdictOf(ds, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
+  return verdictOf(SHIPPED_DATASET, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
 }
 
 /** The step a gesture leads to, where it leads to one. */
 function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
-  const step = interviewAfter(ds, state, gesture);
+  const step = interviewAfter(SHIPPED_DATASET, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
 }
@@ -77,7 +75,7 @@ const verdictOn = (data: Dataset, answers: Profile, answered = Object.keys(answe
 /** The routes the engine leaves on a one-country reader's screen: the
  * destination's, less the ones their passport is shut out of. */
 const routesChecked = (answers: Profile): number =>
-  evaluate(ds, answers).filter((r) => r.country === answers.destination!.toUpperCase() && !isClosed(r)).length;
+  evaluate(SHIPPED_DATASET, answers).filter((r) => r.country === answers.destination!.toUpperCase() && !isClosed(r)).length;
 
 /** The dataset with France and a second country that has no routes: two
  * countries on the screen, and still nothing a step could open. */
@@ -98,7 +96,7 @@ function oneDutchRoute(): Dataset {
 }
 
 /** Each question's answers, to answer it with one of them. */
-const OPTIONS = new Map(deriveQuestions(ds).map((q) => [q.field, q.options.map((o) => o.value)]));
+const OPTIONS = new Map(deriveQuestions(SHIPPED_DATASET).map((q) => [q.field, q.options.map((o) => o.value)]));
 
 /** The addresses Start over can be pressed on: a plain `/`, a country's arrival and a route's,
  * each of which arrives again. */
@@ -147,7 +145,7 @@ function assertNoWalkClaimsAComparison(): void {
     for (let move = 0; move < 12; move++) {
       const gesture = gestureOn(rand, step);
       trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
-      step = interviewAfter(ds, step.state, gesture) ?? step;
+      step = interviewAfter(SHIPPED_DATASET, step.state, gesture) ?? step;
       // Only the verdict states what was compared.
       if (step.screen.kind === "verdict") continue;
       const { claims, where } = claimOn(step);
@@ -205,7 +203,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   it("the promise on a question screen is present tense, and counts nothing", assertQuestionPromiseClaimsNothing);
 
   it("only a result screen states what was compared, and states it exactly", () => {
-    const { subline } = verdictOn(ds, DUTCH_JOB_OFFER, 13).action.masthead;
+    const { subline } = verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 13).action.masthead;
     expect(subline).toContain("13 answers");
     expect(subline).toContain(`the published rules of ${routesChecked(DUTCH_JOB_OFFER)} routes`);
     expect(claimsAComparison(subline)).toBe(true);
@@ -217,17 +215,17 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   });
 
   it("the no-permit-needed screen says a comparison did not happen, and is a result", () => {
-    const { action } = verdictOn(ds, EU_PASSPORT);
+    const { action } = verdictOn(SHIPPED_DATASET, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe(noticeHeadline(noPermitNeededNoticeOf(ds).title));
+    expect(action.masthead.headline).toBe(noticeHeadline(noPermitNeededNoticeOf(SHIPPED_DATASET).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
 
 describe("the masthead has exactly one author", () => {
   it("the nothing-open screen's own next step comes from here, not from a second writer", () => {
-    const one = verdictOn(ds, FRANCE_NOTHING, 3).action.masthead;
+    const one = verdictOn(SHIPPED_DATASET, FRANCE_NOTHING, 3).action.masthead;
     const several = verdictOn(twoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
     expect(one.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(several.headline).toBe(NOTHING_OPEN_HEADLINE);
@@ -239,7 +237,7 @@ describe("the masthead has exactly one author", () => {
   });
 
   it("a nearest near-miss and an explore hint never fight over the same sentence", () => {
-    const verdict = verdictOn(ds, PRIYA_EXPLORING_ALL);
+    const verdict = verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     const { subline } = verdict.action.masthead;
     const steps = stepsIn(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
@@ -254,7 +252,7 @@ describe("the comparison has no subject called \"Code\"", () => {
   // and the claim, a comparison by code rather than a judgement by a person,
   // stays.
   it("the results screen says what was compared, in the passive, with the counts", () => {
-    const { subline } = verdictOn(ds, DUTCH_JOB_OFFER, 3).action.masthead;
+    const { subline } = verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 3).action.masthead;
     expect(subline).toBe(`${answersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
   });
 
@@ -262,10 +260,10 @@ describe("the comparison has no subject called \"Code\"", () => {
     const mastheads: Array<[string, Masthead]> = [
       ["question, fresh", questionMastheadOf({ kind: "question", started: false })],
       ["question, started", questionMastheadOf({ kind: "question", started: true })],
-      ["results, open", verdictOn(ds, DUTCH_JOB_OFFER).action.masthead],
-      ["results, nearest", verdictOn(ds, PRIYA_EXPLORING_ALL).action.masthead],
-      ["results, explore", verdictOn(ds, FRANCE_NOTHING).action.masthead],
-      ["notice", verdictOn(ds, EU_PASSPORT).action.masthead],
+      ["results, open", verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER).action.masthead],
+      ["results, nearest", verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).action.masthead],
+      ["results, explore", verdictOn(SHIPPED_DATASET, FRANCE_NOTHING).action.masthead],
+      ["notice", verdictOn(SHIPPED_DATASET, EU_PASSPORT).action.masthead],
     ];
     for (const [where, { headline, subline }] of mastheads) {
       expect(subline, where).not.toMatch(/\bCode compar/);

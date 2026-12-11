@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { languageNote, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
   routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
@@ -20,14 +19,14 @@ import { routeOf } from "./route-of.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A route page holds the dataset's figures and sentences, each as the dataset
  * holds it, and nothing typed beside them.
  */
 
-const ds = dataset as unknown as Dataset;
-const pages = routePages(ds, PINNED_WATCH_STATE);
+const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** A criterion that holds a threshold: the salary floor a route sets. */
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
@@ -40,8 +39,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // 29: the 23 routes the product scores, plus the 6 it quotes, dates and
     // does not score. Every one of them is a page like any other.
     expect(pages.length).toBe(29);
-    expect(routeAddresses(ds).length).toBe(29);
-    const germany = ds.countries.find((c) => c.code === "DE")!;
+    expect(routeAddresses(SHIPPED_DATASET).length).toBe(29);
+    const germany = SHIPPED_DATASET.countries.find((c) => c.code === "DE")!;
     const blueCard = germany.routes.find((r) => r.id === "de-blue-card-general")!;
     // The address names the country as a person names it and the route as
     // the authority names it — never the dataset's own keys.
@@ -58,8 +57,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * truth, because nothing on it is typed.
    */
   it("every amount and every quote on every page is the dataset's", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = plainTextOf(page.html);
       const route = address.route;
       let checked = 0;
@@ -73,7 +72,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
           // points criterion's table quote.
           if (entry.amount === undefined) continue;
           const field = "field" in c ? c.field : "";
-          const period = ds.fields.find((f) => f.id === field)?.period;
+          const period = SHIPPED_DATASET.fields.find((f) => f.id === field)?.period;
           expect(text, `${route.id}: amount missing`).toContain(formatEURPer(entry.amount, period));
         }
       });
@@ -108,7 +107,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // And the frame says which language, in the reader's words.
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    const salary = routeOf(ds, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
+    const salary = routeOf(SHIPPED_DATASET, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
     const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
     expect(plainTextOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
@@ -134,8 +133,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
     let amountsRead = 0;
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const body = page.html.slice(page.html.indexOf("</style>"));
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
@@ -157,7 +156,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         address.route.summary ?? "", address.route.scope.reason,
         ...routeStatements(address.route).flatMap((st) => [st.text, st.source?.quote ?? ""]),
         ...(address.route.readings ?? []).map((r) => r.text),
-        noPermitNeededNoticeOf(ds).body, noPermitNeededNoticeOf(ds).source.quote,
+        noPermitNeededNoticeOf(SHIPPED_DATASET).body, noPermitNeededNoticeOf(SHIPPED_DATASET).source.quote,
       ].join(" ");
       for (const amount of printed) {
         if (prose.includes(amount)) continue;
@@ -172,8 +171,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every quoted sentence on a page is a quote the dataset holds for it", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
@@ -184,7 +183,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // with no reader shows both, so it holds both.
       for (const st of routeStatements(address.route))
         for (const value of statementSources(st)) held.add(escapeHtml(value.quote));
-      held.add(escapeHtml(noPermitNeededNoticeOf(ds).source.quote));
+      held.add(escapeHtml(noPermitNeededNoticeOf(SHIPPED_DATASET).source.quote));
       // And every side of a notice the dataset says is about THIS route: the
       // Algerian talent question stands on two authorities disagreeing and on
       // the page that says what the reader gets instead, and all three are
@@ -192,7 +191,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // than a card (s8). The scoping is the dataset's, not the page's: a
       // notice held for another route is still a sentence this page may not
       // print.
-      for (const n of noticesOn(ds, address.route))
+      for (const n of noticesOn(SHIPPED_DATASET, address.route))
         for (const value of noticeSources(n)) held.add(escapeHtml(value.quote));
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const q of quoted)
@@ -211,13 +210,13 @@ const mastheadOf = (html: string): string => /<header class="masthead\b[^"]*">[\
 describe("a route page links to its authority's route page in its header", () => {
   it("every route page carries, in its header under the summary, exactly one link to its route's authority's route page, as the result card draws it", () => {
     const onCards = everyDrawnRouteIn(verdictFor(PRIYA_EXPLORING_ALL)).flatMap((drawn) => {
-      const route = routeOf(ds, drawn.route);
+      const route = routeOf(SHIPPED_DATASET, drawn.route);
       return authorityRoutePageLinksIn(drawn.html, route.info_url).map((link) => markupAround(link.markup));
     });
     const cardMarkup = [...new Set(onCards)];
     expect(onCards.length, "precondition: the results screen draws the link").toBeGreaterThan(0);
     expect(cardMarkup.length, `precondition: the card draws the link one way: ${cardMarkup.join(" | ")}`).toBe(1);
-    const addresses = routeAddresses(ds);
+    const addresses = routeAddresses(SHIPPED_DATASET);
     expect(pages.length, "precondition: every route page is read").toBe(addresses.length);
     const offenders: string[] = [];
     addresses.forEach(({ route }, i) => {
@@ -258,7 +257,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   });
 
   it("every source on every page can name its language", () => {
-    for (const address of routeAddresses(ds)) {
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
       const route: Route = address.route;
       forEachCriterion(route.criteria, (c) => {
         for (const e of provenancedValuesOf(c))

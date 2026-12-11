@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   deriveBands, evaluate, fieldOptions, hasUnbalancedQuotationMark, quotedSpans, resultProvenance,
   routeReadings, routeStatements,
-  type Dataset, type FieldDef, type Profile, type Route, type RouteResult,
+  type FieldDef, type Profile, type Route, type RouteResult,
 } from "permit-rulebook-data";
 import {
   blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, quoteLinesIn, verdictFor, verdictOn,
@@ -12,9 +11,9 @@ import {
 import { NO_THRESHOLD_ON_ROUTE, OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
 import { routeOf } from "./route-of.js";
 import { seededRandom } from "./seeded-random.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
-const routes = (): Route[] => ds.countries.flatMap((c) => c.routes);
+const routes = (): Route[] => SHIPPED_DATASET.countries.flatMap((c) => c.routes);
 let blankVerdict: ReturnType<typeof verdictFor> | undefined;
 /** A route's card on the verdict of a reader who has answered nothing. */
 const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdictFor({})), id);
@@ -25,7 +24,7 @@ const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdict
  * its place, and the quote list follows the card — so the cards are read as
  * the verdict draws them, never composed here. */
 function* cardsFor(answers: Profile): Generator<{ result: RouteResult; answers: Profile; html: string }> {
-  const results = evaluate(ds, answers);
+  const results = evaluate(SHIPPED_DATASET, answers);
   for (const drawnRoute of everyDrawnRouteIn(verdictFor(answers)))
     yield { result: results.find((x) => x.route.id === drawnRoute.route)!, answers, html: drawnRoute.html };
 }
@@ -54,19 +53,19 @@ const visible = (html: string): string => marksDrawn(html).replace(/<[^>]+>/g, "
  * the dataset defines, and nothing else.
  */
 const MINE = new Set(
-  ds.fields.flatMap((f) => fieldOptions(ds, f.id).flatMap((o) => [o.label, o.short ?? o.label])),
+  SHIPPED_DATASET.fields.flatMap((f) => fieldOptions(SHIPPED_DATASET, f.id).flatMap((o) => [o.label, o.short ?? o.label])),
 );
 
 const optionValues = (def: FieldDef): string[] =>
   def.type === "money_band"
-    ? deriveBands(ds, def.id).map((b) => b.id)
-    : fieldOptions(ds, def.id).map((o) => o.value);
+    ? deriveBands(SHIPPED_DATASET, def.id).map((b) => b.id)
+    : fieldOptions(SHIPPED_DATASET, def.id).map((o) => o.value);
 
 function* generatedCards(seed: number, runs: number, answerChance = 0.7) {
   const random = seededRandom(seed);
   for (let i = 0; i < runs; i++) {
     const answers: Profile = {};
-    for (const def of ds.fields)
+    for (const def of SHIPPED_DATASET.fields)
       if (random() < answerChance) {
         const values = optionValues(def);
         answers[def.id] = values[Math.floor(random() * values.length)];
@@ -151,10 +150,10 @@ describe("what is ours says so, in words a stranger understands", () => {
 describe("what is ours reaches the page as text, on every card layout", () => {
   it("dataset prose reaches the page as text, never as markup", () => {
     const route: Route = {
-      ...routeOf(ds, "de-blue-card-general"),
+      ...routeOf(SHIPPED_DATASET, "de-blue-card-general"),
       readings: [{ id: "x", text: "a & b <em>c</em>" }],
     };
-    const altered = structuredClone(ds);
+    const altered = structuredClone(SHIPPED_DATASET);
     for (const country of altered.countries)
       country.routes = country.routes.map((r) => (r.id === route.id ? route : r));
     expect(readingOf(drawnRouteOn(verdictOn(altered, {}), route.id))).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
@@ -168,7 +167,7 @@ describe("what is ours reaches the page as text, on every card layout", () => {
     const answers: Profile = {
       destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
       fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
-      experience_7y: "5plus", salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+      experience_7y: "5plus", salary_eur_year: deriveBands(SHIPPED_DATASET, "salary_eur_year").at(-1)!.id,
     };
     const verdict = verdictFor(answers);
     const card = placed(verdict, "fr-talent-qualifie");
@@ -182,9 +181,9 @@ describe("what is ours reaches the page as text, on every card layout", () => {
 /** The all-unknown weak profile, in all four countries and across them. */
 const weak = (destination: string): Profile => {
   const answers: Profile = { destination };
-  for (const def of ds.fields) {
+  for (const def of SHIPPED_DATASET.fields) {
     if (def.id === "destination") continue;
-    const unknown = fieldOptions(ds, def.id).find((o) => o.is_unknown);
+    const unknown = fieldOptions(SHIPPED_DATASET, def.id).find((o) => o.is_unknown);
     if (unknown) answers[def.id] = unknown.value;
   }
   return answers;
@@ -200,7 +199,7 @@ const scoredCardsOf = (answers: Profile) => {
 /** The IND's sentence behind the Dutch Blue Card's six-months contract line,
  * which its `situation` criterion rests on too. */
 const SIX_MONTHS_CONTRACT = ((): string => {
-  const statement = routeStatements(routeOf(ds, "nl-blue-card"))
+  const statement = routeStatements(routeOf(SHIPPED_DATASET, "nl-blue-card"))
     .find((s) => s.id === "employment-contract-valid-for-six-months");
   if (!statement?.source) throw new Error("precondition: nl-blue-card quotes its six-months contract line");
   return statement.source.quote;
@@ -228,7 +227,7 @@ describe("the card's source list grew without burying the verdict", () => {
     // And the de-duplication is real work on the cards that needed it, not a
     // no-op the test would pass either way.
     const offer: Profile = { destination: "nl", citizenship: "TR", situation: "offer" };
-    const blueCard = evaluate(ds, offer).find((x) => x.route.id === "nl-blue-card")!;
+    const blueCard = evaluate(SHIPPED_DATASET, offer).find((x) => x.route.id === "nl-blue-card")!;
     expect(resultProvenance(blueCard, {}).filter((e) => e.value.quote === SIX_MONTHS_CONTRACT).length).toBe(2);
     expect(sourceLines(sourcesOf(drawnRouteOn(verdictFor(offer), "nl-blue-card")))
       .filter((l) => l.includes(SIX_MONTHS_CONTRACT)).length).toBe(1);

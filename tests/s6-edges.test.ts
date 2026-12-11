@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOR_KIND, asksFor, whoRoutesAreForLine } from "../src/lib/copy/route-page.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
+import { criterionPhrase, evaluate, notices, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
@@ -10,8 +9,7 @@ import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The edge profiles, mandatory.
@@ -23,9 +21,9 @@ const ds = dataset as unknown as Dataset;
  */
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
-  const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
-  const page = routePage(ds, address, PINNED_WATCH_STATE);
-  const notice = noPermitNeededNoticeOf(ds);
+  const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-blue-card-general")!;
+  const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+  const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
   expect(page.html.indexOf(whoRoutesAreForLine("Germany")))
@@ -46,20 +44,20 @@ describe("s6 step 10 — the Irish reader on a German page", () => {
   it("the page says who it is for before the first rule, in the authority's words", expectWhoForSaidBeforeTheFirstRule);
 
   it("the call to action leads to the notice, not to a rejection", () => {
-    const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
-    const page = routePage(ds, address, PINNED_WATCH_STATE);
+    const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-blue-card-general")!;
+    const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     expect(page.html).toContain('href="/?route=de-blue-card-general"');
 
     // What the interview does with that link for an Irish reader: the
     // destination goes on the record, and the passport answers with a notice
     // that REPLACES the results rather than a screen of closed routes.
-    const { record } = arrivalOf(ds, "?route=de-blue-card-general", { answers: {}, order: [] });
+    const { record } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: {}, order: [] });
     expect(record.answers["destination"]).toBe("de");
     const answers: Profile = { ...record.answers, citizenship: "IE" };
 
-    const replacing = notices(ds, answers).filter((n) => n.kind === "no-permit-needed");
+    const replacing = notices(SHIPPED_DATASET, answers).filter((n) => n.kind === "no-permit-needed");
     expect(replacing.length).toBe(1);
-    const results = evaluate(ds, answers).filter((r) => r.country === "DE");
+    const results = evaluate(SHIPPED_DATASET, answers).filter((r) => r.country === "DE");
     // Nothing open and nothing within reach — which is exactly the screen the
     // notice takes over, so she is told she needs no permit rather than shown
     // eight routes that are shut.
@@ -75,7 +73,7 @@ describe("s6 step 10 — the Irish reader on a German page", () => {
 describe("a route page's card about the passport with a quote of its own", () => {
   it("prints its own quote under its own line, never the notice's words or quote, and the stamp counts it", () => {
     const OWN_QUOTE = "This permit is open to nationals of third countries.";
-    const bent = structuredClone(ds);
+    const bent = structuredClone(SHIPPED_DATASET);
     // The day after every read the copy carries, so only this quote can put it
     // on the stamp, whatever day the watch reads the dataset next.
     const readDays = [...JSON.stringify(bent).matchAll(/"retrieved_at":"(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]!).sort();
@@ -105,14 +103,14 @@ describe("a route page's card about the passport with a quote of its own", () =>
 
 describe("s6 step 10 — arriving from a route page's call to action", () => {
   it("puts the route's country on the record and that route first", () => {
-    const arrival = arrivalOf(ds, "?route=nl-orientation-year", { answers: {}, order: [] });
+    const arrival = arrivalOf(SHIPPED_DATASET, "?route=nl-orientation-year", { answers: {}, order: [] });
     expect(arrival.arrivalRouteId).toBe("nl-orientation-year");
     expect(arrival.line?.route?.id).toBe("nl-orientation-year");
     expect(arrival.line?.country).toBe("NL");
     expect(arrival.record.answers["destination"]).toBe("nl");
 
     const answers: Profile = { ...arrival.record.answers, citizenship: "TR" };
-    const results = evaluate(ds, answers).filter((r) => r.country === "NL");
+    const results = evaluate(SHIPPED_DATASET, answers).filter((r) => r.country === "NL");
     const ordered = sortArrivalRouteFirst(results, arrival.arrivalRouteId);
     expect(ordered[0].route.id).toBe("nl-orientation-year");
     // And nothing else moved: the rest keep the order the engine gave them.
@@ -127,7 +125,7 @@ describe("s6 step 10 — arriving from a route page's call to action", () => {
     // critique, 2026-09-08, B2). A reader standing on a country's page,
     // pressing that page's own button, is asking about that country.
     const dutch: Profile = { destination: "nl", citizenship: "TR", qualification: "degree" };
-    const { record, line } = arrivalOf(ds, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
+    const { record, line } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
     expect(line?.movedFromAnotherCountry).toBe(true);
     expect(record.answers["destination"]).toBe("de");
     // Her own answers travel with her; only where she is asking has changed.
@@ -137,8 +135,8 @@ describe("s6 step 10 — arriving from a route page's call to action", () => {
 
   it("a route id nothing answers to is ignored, not reported", () => {
     const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null };
-    expect(arrivalOf(ds, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
-    expect(arrivalOf(ds, "", { answers: {}, order: [] })).toEqual(untouched);
+    expect(arrivalOf(SHIPPED_DATASET, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
+    expect(arrivalOf(SHIPPED_DATASET, "", { answers: {}, order: [] })).toEqual(untouched);
     const rows = [{ route: { id: "a" } }, { route: { id: "b" } }];
     expect(sortArrivalRouteFirst(rows, null)).toEqual(rows);
   });
@@ -166,7 +164,7 @@ describe("s6 — one date format", () => {
   });
 
   it("the page carries the element the results stamp is printed into", () => {
-    const { body } = interviewPage(ds, PINNED_WATCH_STATE);
+    const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(body).toContain('id="stamp-date"');
   });
 

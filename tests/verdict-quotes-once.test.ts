@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, routeProvenance, routeStatements, type Dataset, type DisjunctionPath, type Profile, type Route } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { DOES_NOT_APPLY_TO_YOU, moreQuotes } from "../src/lib/copy/verdict.js";
@@ -12,6 +11,7 @@ import { routeOf } from "./route-of.js";
 import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteLinesIn, verdictFor, verdictOn, type QuoteLine,
 } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A card reads each sentence once, and its first quotes are the ones its
@@ -20,14 +20,12 @@ import {
  * and a not-yet row keep every quote (#425; rulings 6, 7 and 13 on #420).
  */
 
-const ds = dataset as unknown as Dataset;
-
 /** A qualified offer in France on a Turkish passport: the talent permit's
  * salarié qualifié card is open. */
 const FRENCH_QUALIFIED_OFFER: Profile = {
   destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
   fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
-  experience_7y: "5plus", salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+  experience_7y: "5plus", salary_eur_year: deriveBands(SHIPPED_DATASET, "salary_eur_year").at(-1)!.id,
 };
 
 /** The readers the verdict cases use, and a reader with no answers. */
@@ -68,14 +66,14 @@ describe("a card reads each sentence once", () => {
   it("fr-talent-qualifie's card prints \"Avoir un contrat de travail de plus de 3 mois\" once, inside the salary line", () => {
     const card = drawnRouteOn(verdictFor(FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie");
     const carrying = printedQuotesOf(card).filter((q) => q.sentence.includes(escapeHtml("Avoir un contrat de travail de plus de 3 mois")));
-    const salary = routeProvenance(routeOf(ds, "fr-talent-qualifie")).find((e) => e.amount !== undefined);
+    const salary = routeProvenance(routeOf(SHIPPED_DATASET, "fr-talent-qualifie")).find((e) => e.amount !== undefined);
     expect(salary, "precondition: the route quotes its salary threshold").toBeDefined();
     expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(salary!.value.quote)]);
   });
 
   it("a shorter quote ending on its full stop is still contained in a longer one whose sentence runs on, on a written dataset", () => {
     const opening = "Avoir un contrat de travail de plus de 3 mois";
-    const written = structuredClone(ds);
+    const written = structuredClone(SHIPPED_DATASET);
     const shorter = routeProvenance(routeOf(written, "fr-talent-qualifie")).filter((e) => e.value.quote === opening);
     expect(shorter.length, "precondition: values quoting the salary sentence's opening words").toBeGreaterThan(0);
     for (const entry of shorter) entry.value.quote = `${opening}.`;
@@ -149,7 +147,7 @@ function itPathOf(route: Route): DisjunctionPath {
 
 /** The sentences the shortage Blue Card's IT-specialist path is decided on, as the dataset writes them. */
 function itPathSentences(): string[] {
-  const route = routeOf(ds, SHORTAGE_ROUTE_ID);
+  const route = routeOf(SHIPPED_DATASET, SHORTAGE_ROUTE_ID);
   return routeProvenance({ ...route, criteria: itPathOf(route).criteria, statements: [] }).map((e) => e.value.quote);
 }
 
@@ -159,7 +157,7 @@ function itPathSentences(): string[] {
  * Card states whatever path decides; and that sentence.
  */
 function withOwnSentenceInsideNotTaken(): { written: Dataset; own: string } {
-  const written = structuredClone(ds);
+  const written = structuredClone(SHIPPED_DATASET);
   const route = routeOf(written, SHORTAGE_ROUTE_ID);
   const notTaken = itPathOf(route).criteria.find((c) => c.source)?.source;
   if (!notTaken) throw new Error("the IT path quotes no condition");

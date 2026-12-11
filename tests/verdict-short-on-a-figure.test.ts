@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   deriveBands, evaluate, gapCriterionOf, reasonFor, shortLabelOf, unlockProfile, unlocks, type Band, type Criterion,
   type Dataset, type Profile,
@@ -16,6 +15,7 @@ import {
   badgeOf, drawnRouteOn, foldedLineOf, groupHeadingsIn, groupsIn, placed, standingOn, stepsIn, stripTextOf,
   summaryRowOf, verdictFor, verdictOn,
 } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A route short on salary or points is called short, not within reach (#316;
@@ -28,8 +28,6 @@ import {
  * figure that also has a live unknown gives the gap first, then the unknown,
  * and stays under "Not yet". The words are the ones the ticket declares.
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** Persona A's W5 profile: the lowest salary band. */
 const PERSONA_A_LOWEST: Profile = { ...PERSONA_A, salary_eur_year: "band_0" };
@@ -48,12 +46,12 @@ type FigureGap = RouteStanding["figureGaps"][number];
 const figureOf = (gap: FigureGap): string => (gap.kind === "money" ? gap.shortfall.field : gap.kind);
 
 /** A money field as a badge and a gap name it: its short label, in lower case. */
-const figureNamed = (field: string): string => shortLabelOf(ds, field).toLowerCase();
+const figureNamed = (field: string): string => shortLabelOf(SHIPPED_DATASET, field).toLowerCase();
 const YEARLY_SALARY = figureNamed("salary_eur_year");  // persona A's figure
 const MONTHLY_SALARY = figureNamed("salary_eur_month");  // Priya's figure
 
 /** The general Blue Card's name, as a step's route line opens on it. */
-const GENERAL_BLUE_CARD = routeOf(ds, "de-blue-card-general").name;
+const GENERAL_BLUE_CARD = routeOf(SHIPPED_DATASET, "de-blue-card-general").name;
 
 describe("the lowest band: the group says what is missing (rulings 8 and 9)", () => {
   const verdict = verdictFor(PERSONA_A_LOWEST);
@@ -86,7 +84,7 @@ describe("the lowest band: the group says what is missing (rulings 8 and 9)", ()
  * bounded gap — the shipped dataset has no route short on two figures.
  */
 function salaryOnTheOpportunityCard(): Dataset {
-  const written = structuredClone(ds);
+  const written = structuredClone(SHIPPED_DATASET);
   const routes = written.countries.flatMap((c) => c.routes);
   const salary = routes.find((r) => r.id === "de-experienced-worker")!.criteria.find((c) => c.op === "gte")!;
   routes.find((r) => r.id === "de-chancenkarte")!.criteria.push(structuredClone(salary) as Criterion);
@@ -171,7 +169,7 @@ function stepPlaceOn(verdict: Verdict, field: string): StepPlace {
 
 /** A yearly salary band of the shipped dataset, by its id. */
 function salaryBand(id: string): Band {
-  const band = deriveBands(ds, SALARY).find((b) => b.id === id);
+  const band = deriveBands(SHIPPED_DATASET, SALARY).find((b) => b.id === id);
   if (!band) throw new Error(`no salary band ${id}`);
   return band;
 }
@@ -182,10 +180,10 @@ const RECOGNITION = "recognition_de";
 /** The amount a route asks of a reader once the step a place names is taken,
  * as the engine measures it on the answers with the step taken. */
 function amountAskedWithStepTaken(answers: Profile, place: StepPlace, route: string): number {
-  const unlock = unlocks(ds, answers).find((u) => `${u.field}=${u.option.value}` === place.step);
+  const unlock = unlocks(SHIPPED_DATASET, answers).find((u) => `${u.field}=${u.option.value}` === place.step);
   const result = unlock?.routes.find((r) => r.route.id === route);
   if (!unlock || !result) throw new Error(`the step ${place.step} opens no ${route}`);
-  const criterion = gapCriterionOf(ds, result, unlockProfile(unlock, answers));
+  const criterion = gapCriterionOf(SHIPPED_DATASET, result, unlockProfile(unlock, answers));
   if (!criterion) throw new Error(`${route} asks no amount with the step ${place.step} taken`);
   return criterion.threshold.amount;
 }
@@ -237,8 +235,8 @@ describe("Priya's not-yet row gives its gap before its unknown (ruling 10)", () 
 
   it("the highly-skilled-migrant row stays under \"Not yet\" and reads the gap first", () => {
     expect(placed(verdict, ROUTE)?.kind).toBe("not-yet");
-    const result = evaluate(ds, PRIYA).find((r) => r.route.id === ROUTE)!;
-    const unknown = reasonFor(ds, result, PRIYA).line.replace(/\.$/, "");
+    const result = evaluate(SHIPPED_DATASET, PRIYA).find((r) => r.route.id === ROUTE)!;
+    const unknown = reasonFor(SHIPPED_DATASET, result, PRIYA).line.replace(/\.$/, "");
     const line = foldedLineOf(drawnRouteOn(verdict, ROUTE));
     const gap = figureGapSentence({ kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: MONTHLY_SALARY });
     expect(line.startsWith(gap)).toBe(true);

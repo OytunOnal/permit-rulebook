@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   SITUATION_FIELD, phraseOf, routesAJobOfferFrees, subjectOf, unlockTitleOf, unlocks,
   type Dataset, type Profile,
@@ -14,8 +13,7 @@ import {
 } from "../src/lib/verdict/verdict.js";
 import { answerWordsOf, groupsIn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Steps are what the reader can do (#175; rulings 7, 8, 14, 16, 17 on #55).
@@ -36,13 +34,13 @@ const SPAIN_JOB_OFFER: Profile = {
 
 /** The titles the engine gives the rows an arranged answer would open. */
 const arrangedTitles = (answers: Profile): string[] =>
-  unlocks(ds, answers).filter((u) => u.option.is_arranged).map((u) => unlockTitleOf(ds, u, answers));
+  unlocks(SHIPPED_DATASET, answers).filter((u) => u.option.is_arranged).map((u) => unlockTitleOf(SHIPPED_DATASET, u, answers));
 
 /** What an arranged answer would open in one country, from the engine's rows:
  * each answer by its field and value, and its count of routes there. */
 function arrangedIn(answers: Profile, code: string): { field: string; value: string; routes: number }[] {
   const out = new Map<string, { field: string; value: string; routes: number }>();
-  for (const u of unlocks(ds, answers).filter((x) => x.option.is_arranged)) {
+  for (const u of unlocks(SHIPPED_DATASET, answers).filter((x) => x.option.is_arranged)) {
     const n = u.routes.filter((r) => r.country === code).length;
     const counted = out.get(u.option.value) ?? { field: u.field, value: u.option.value, routes: 0 };
     if (n) out.set(u.option.value, { ...counted, routes: counted.routes + n });
@@ -55,7 +53,7 @@ const JOB_OFFER = answerWordsOf(SITUATION_FIELD, "offer");
 
 /** A job offer line's words, from the layout's data: the dataset's phrases. */
 const jobOfferWordsOf = (line: JobOfferLine) => ({
-  jobOffer: JOB_OFFER, country: phraseOf(line.country), routes: line.routes, fields: line.fields.map((f) => subjectOf(ds, f)),
+  jobOffer: JOB_OFFER, country: phraseOf(line.country), routes: line.routes, fields: line.fields.map((f) => subjectOf(SHIPPED_DATASET, f)),
 });
 
 /** An arranged line's words, from the layout's data: the dataset's phrases. */
@@ -125,7 +123,7 @@ describe("#175 — an arranged answer is never a step", () => {
 describe("#175 — where only an arranged answer would open something", () => {
   it("the headline is the nothing-open one with its explore sentence, and the arranged line stands alone", () => {
     expect(arrangedIn(SPAIN_JOB_OFFER, "ES").length, "a hosting agreement no longer opens a Spanish route").toBeGreaterThan(0);
-    expect(unlocks(ds, SPAIN_JOB_OFFER).every((u) => u.option.is_arranged)).toBe(true);
+    expect(unlocks(SHIPPED_DATASET, SPAIN_JOB_OFFER).every((u) => u.option.is_arranged)).toBe(true);
     const verdict = verdictFor(SPAIN_JOB_OFFER);
     const { headline, subline } = verdict.action.masthead;
     expect(headline).toBe(escapeHtml(NOTHING_OPEN_HEADLINE));
@@ -143,7 +141,7 @@ describe("#175 — where only an arranged answer would open something", () => {
 
 describe("#175 — the job offer line", () => {
   it("opens the explorer's steps block in each country an offer frees routes in", () => {
-    const freed = routesAJobOfferFrees(ds, PRIYA_EXPLORING_ALL);
+    const freed = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     expect(freed.length, "an offer frees nothing for the explorer").toBeGreaterThan(0);
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
     const html = verdictHtml(verdict);
@@ -158,7 +156,7 @@ describe("#175 — the job offer line", () => {
       // country's, each open field by its subject — and before any step card of its block.
       const line = escapeHtml(jobOfferLineWords({
         jobOffer: JOB_OFFER, country: phraseOf(here.country), routes: here.routes.length,
-        fields: here.fieldsLeftOpen.map((f) => subjectOf(ds, f)),
+        fields: here.fieldsLeftOpen.map((f) => subjectOf(SHIPPED_DATASET, f)),
       }));
       expect(html, section.country).toContain(line);
       for (const step of block!.steps) expect(html.indexOf(line)).toBeLessThan(html.indexOf(verdict.cards.steps[step.id]!.html));
@@ -186,7 +184,7 @@ describe("#175 — the job offer line", () => {
 
   it("with no step to take, the steps heading stands over the job offer line", () => {
     const explorer: Profile = { destination: "fr", citizenship: "TR", situation: "none", qualification: "none" };
-    expect(unlocks(ds, explorer).filter((u) => !u.option.is_arranged)).toEqual([]);
+    expect(unlocks(SHIPPED_DATASET, explorer).filter((u) => !u.option.is_arranged)).toEqual([]);
     const verdict = verdictFor(explorer);
     const block = groupOf(groupsIn(verdict), "steps");
     expect(block?.steps).toEqual([]);
@@ -196,12 +194,12 @@ describe("#175 — the job offer line", () => {
   });
 
   it("a freed route's open field with no subject is refused, not named by its id", () => {
-    const [first] = routesAJobOfferFrees(ds, PRIYA_EXPLORING_ALL);
+    const [first] = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     const field = first!.fieldsLeftOpen[0]!;
     // A dataset that breaks the contract: the field written without its subject.
     const withoutSubject = (f: Dataset["fields"][number]) =>
       f.id === field ? Object.fromEntries(Object.entries(f).filter(([key]) => key !== "subject")) : f;
-    const unnamed = { ...ds, fields: ds.fields.map(withoutSubject) } as unknown as Dataset;
+    const unnamed = { ...SHIPPED_DATASET, fields: SHIPPED_DATASET.fields.map(withoutSubject) } as unknown as Dataset;
     expect(() => verdictOn(unnamed, PRIYA_EXPLORING_ALL)).toThrow(field);
   });
 
@@ -232,8 +230,8 @@ describe("#175 — the not-yet fold points up only at something above it", () =>
   /** Whether the engine has something to stand above a country's not-yet
    * group: a step, what an offer frees, or what an arranged answer opens. */
   function standsAbove(answers: Profile, code: string): boolean {
-    const opensHere = unlocks(ds, answers).some((u) => u.routes.some((r) => r.country === code));
-    return opensHere || routesAJobOfferFrees(ds, answers).some((f) => f.country === code);
+    const opensHere = unlocks(SHIPPED_DATASET, answers).some((u) => u.routes.some((r) => r.country === code));
+    return opensHere || routesAJobOfferFrees(SHIPPED_DATASET, answers).some((f) => f.country === code);
   }
 
   it("'see the steps above' appears exactly when the steps, the job offer line or the arranged line stands above", () => {
@@ -255,9 +253,9 @@ describe("Nearest names a step as its card titles it", () => {
   it("a folded ladder, by its lowest rung, '… or above'", () => {
     // Priya with no English: nothing is open, and the nearest step is German's ladder.
     const answers: Profile = { ...PRIYA_EXPLORING_ALL, english: "none" };
-    const lowest = unlocks(ds, answers).find((u) => u.field === "german")!;
+    const lowest = unlocks(SHIPPED_DATASET, answers).find((u) => u.field === "german")!;
     const verdict = verdictFor(answers);
     const nearest = nearestIn(verdict, stepsIn(verdict).map((s) => s.title));
-    expect(nearest).toBe(orAbove(unlockTitleOf(ds, lowest, answers)));
+    expect(nearest).toBe(orAbove(unlockTitleOf(SHIPPED_DATASET, lowest, answers)));
   });
 });

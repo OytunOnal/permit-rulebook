@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, unlockTitleOf, unlocks,
-  type Dataset, type Profile,
+  type Profile,
 } from "permit-rulebook-data";
 import { SEEK_HINT, WOULD_BE_MET, nearestLine, orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
 import {
@@ -11,8 +10,8 @@ import {
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
@@ -26,7 +25,7 @@ const textOf = (html: string): string =>
  * itself, or speaking the model's language.
  */
 
-const fieldKind = (id: string) => ds.fields.find((f) => f.id === id)?.kind;
+const fieldKind = (id: string) => SHIPPED_DATASET.fields.find((f) => f.id === id)?.kind;
 
 /** A step the verdict offers, with the field the engine's unlock row behind it reads. */
 interface OfferedStep { title: string; field: string; html: string }
@@ -37,9 +36,9 @@ interface OfferedStep { title: string; field: string; html: string }
  * package titles them, a folded ladder titled by its lowest rung.
  */
 function stepsOffered(answers: Profile): OfferedStep[] {
-  const raw = unlocks(ds, answers);
+  const raw = unlocks(SHIPPED_DATASET, answers);
   return stepsIn(verdictFor(answers)).map((step) => {
-    const row = raw.find((u) => [unlockTitleOf(ds, u, answers), orAbove(unlockTitleOf(ds, u, answers))].includes(step.title));
+    const row = raw.find((u) => [unlockTitleOf(SHIPPED_DATASET, u, answers), orAbove(unlockTitleOf(SHIPPED_DATASET, u, answers))].includes(step.title));
     if (!row) throw new Error(`no unlock row is titled ${step.title}`);
     return { title: step.title, field: row.field, html: step.html };
   });
@@ -54,7 +53,7 @@ function nearestNamed(answers: Profile): string | undefined {
 
 describe("the job-search sentence reaches only a reader without an offer", () => {
   const seekOpen = (answers: Profile) =>
-    evaluate(ds, answers).some((r) => r.route.kind === "seek" && r.status !== "hold");
+    evaluate(SHIPPED_DATASET, answers).some((r) => r.route.kind === "seek" && r.status !== "hold");
   /** Priya, with the two unknowns answered her way: she opens the Opportunity Card. */
   const EXPLORER: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "recognized", occupation_shortage: "yes" };
 
@@ -66,12 +65,12 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
   });
 
   it("an offer-holder, a transferee and a researcher never see it — whatever their cards say", () => {
-    for (const situation of fieldOptions(ds, SITUATION_FIELD).filter((o) => !o.is_fallback && !o.is_unknown)) {
+    for (const situation of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => !o.is_fallback && !o.is_unknown)) {
       const declared = { ...EXPLORER, [SITUATION_FIELD]: situation.value };
       expect(hintsIn(verdictFor(declared)), situation.value).toBe("");
     }
     // Derived from the option the dataset marks as the fallback, not from a typed "none".
-    expect(fieldOptions(ds, SITUATION_FIELD).find((o) => o.is_fallback)?.value).toBe(PRIYA_EXPLORING_ALL[SITUATION_FIELD]);
+    expect(fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).find((o) => o.is_fallback)?.value).toBe(PRIYA_EXPLORING_ALL[SITUATION_FIELD]);
   });
 
   it("and not without a step to take, nor without an open job-search permit", () => {
@@ -83,7 +82,7 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
     for (const section of layout.sections) {
       const steps = section.groups.find((g) => g.kind === "steps");
       const drawsSeekHint = steps?.kind === "steps" && steps.drawsSeekHint;
-      const seeks = evaluate(ds, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"
+      const seeks = evaluate(SHIPPED_DATASET, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"
         && r.country === section.country);
       if (!steps || !seeks) expect(drawsSeekHint, section.country).toBe(false);
     }
@@ -149,15 +148,15 @@ function expectNoStepWhereOnlyArrangedAnswersOpenMore(): void {
   // they are said apart, never as steps.
   const settled: Profile = {
     ...DENIZ, recognition_de: "recognized", experience_5y: "2plus", experience_7y: "5plus", german: "b2plus",
-    salary_eur_year: deriveBands(ds, "salary_eur_year").at(-1)!.id,
+    salary_eur_year: deriveBands(SHIPPED_DATASET, "salary_eur_year").at(-1)!.id,
   };
-  const raw = unlocks(ds, settled);
+  const raw = unlocks(SHIPPED_DATASET, settled);
   expect(raw.length).toBeGreaterThan(0);
   expect(raw.every((u) => u.field === SITUATION_FIELD && u.option.is_arranged)).toBe(true);
   expect(stepsOffered(settled)).toEqual([]);
   // A verdict with no step to take names none: France, no offer and no qualification.
   const stuck: Profile = { destination: "fr", citizenship: "TR", situation: "none", qualification: "none" };
-  expect(unlocks(ds, stuck)).toEqual([]);
+  expect(unlocks(SHIPPED_DATASET, stuck)).toEqual([]);
   expect(stepsIn(verdictFor(stuck))).toEqual([]);
   expect(nearestNamed(stuck)).toBeUndefined();
 }
@@ -168,14 +167,14 @@ const tallyFor = (answers: Profile): string =>
 
 /** Checks the not-yet Opportunity Card carries the open card's tally line, from the same scorer, in its own colour. */
 function expectNotYetCardCarriesTheTally(): void {
-  expect(evaluate(ds, PRIYA_EXPLORING_ALL).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("hold");
+  expect(evaluate(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("hold");
   expect(textOf(tallyFor(PRIYA_EXPLORING_ALL))).toContain(pointsOfNeeded(5, 6));
   // A count, not a verdict: the not-yet tally never wears the met colour.
   expect(tallyFor(PRIYA_EXPLORING_ALL)).toContain('class="points-line short"');
   // Open through the points path: a partial recognition scores, where a
   // full one takes the direct path and counts nothing.
   const partial: Profile = { ...PRIYA_EXPLORING_ALL, recognition_de: "partial", occupation_shortage: "yes" };
-  const card = evaluate(ds, partial).find((r) => r.route.id === "de-chancenkarte")!;
+  const card = evaluate(SHIPPED_DATASET, partial).find((r) => r.route.id === "de-chancenkarte")!;
   expect(card.status).toBe("met");
   expect(textOf(tallyFor(partial)).startsWith(`${pointsOfNeeded(card.points!.scored, 6)} · `)).toBe(true);
   expect(tallyFor(partial)).toContain('class="points-line met"');
@@ -185,16 +184,16 @@ function expectNotYetCardCarriesTheTally(): void {
 
 /** Checks Priya's German rungs A2, B1 and B2 fold into one "German at A2 … or above" step, and nothing else folds. */
 function expectGermanRungsFoldIntoOneStep(): void {
-  const raw = unlocks(ds, PRIYA_EXPLORING_ALL);
+  const raw = unlocks(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
   const rungs = raw.filter((u) => u.field === "german");
   expect(rungs.map((u) => u.option.value)).toEqual(["a2", "b1", "b2plus"]);
   const steps = stepsOffered(PRIYA_EXPLORING_ALL);
   const german = steps.filter((s) => s.field === "german");
   expect(german).toHaveLength(1);
-  expect(german[0]!.title).toBe(orAbove(unlockTitleOf(ds, rungs[0]!, PRIYA_EXPLORING_ALL)));
+  expect(german[0]!.title).toBe(orAbove(unlockTitleOf(SHIPPED_DATASET, rungs[0]!, PRIYA_EXPLORING_ALL)));
   expect(german[0]!.title).toMatch(/^German at A2 .*or above$/);
   // The rungs above it are folded into it: no step of their own.
-  for (const u of rungs.slice(1)) expect(steps.map((s) => s.title)).not.toContain(unlockTitleOf(ds, u, PRIYA_EXPLORING_ALL));
+  for (const u of rungs.slice(1)) expect(steps.map((s) => s.title)).not.toContain(unlockTitleOf(SHIPPED_DATASET, u, PRIYA_EXPLORING_ALL));
   // The two recognition answers are two steps still: not a ladder.
   expect(steps.filter((s) => s.field === "recognition_de")).toHaveLength(2);
   for (const s of steps) if (s.field !== "german") expect(s.title).not.toContain("or above");
@@ -210,11 +209,11 @@ function expectRungThatOpensMoreKeepsItsStep(): void {
     experience_5y: "lt2", experience_7y: "lt3", salary_eur_year: "band_7", salary_eur_month: "band_7",
     age_band: "a30to35", occupation_it: "no",
   };
-  const rungs = unlocks(ds, spain).filter((u) => u.field === "experience_7y");
+  const rungs = unlocks(SHIPPED_DATASET, spain).filter((u) => u.field === "experience_7y");
   expect(rungs.map((u) => u.option.value)).toEqual(["3to5", "5plus"]);
   const steps = stepsOffered(spain).filter((s) => s.field === "experience_7y");
   // Two steps — the wider one first, by the rank every step is ordered on.
-  expect(steps.map((s) => s.title)).toEqual([...rungs].reverse().map((u) => unlockTitleOf(ds, u, spain)));
+  expect(steps.map((s) => s.title)).toEqual([...rungs].reverse().map((u) => unlockTitleOf(SHIPPED_DATASET, u, spain)));
   for (const s of steps) expect(s.title).not.toContain("or above");
 }
 

@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { formatEURPer, isScored, periodOf, thresholdsUnder, type Dataset } from "permit-rulebook-data";
+import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The general Blue Card's page, and its threshold as the page prints it. */
 const BLUE_CARD_PATH = "/germany/eu-blue-card-general";
-const blueCardThreshold = routeAddresses(ds).find((a) => a.path === BLUE_CARD_PATH)!.route.criteria.flatMap(thresholdsUnder)[0]!;
-const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf(ds, blueCardThreshold.field));
+const blueCardThreshold = routeAddresses(SHIPPED_DATASET).find((a) => a.path === BLUE_CARD_PATH)!.route.criteria.flatMap(thresholdsUnder)[0]!;
+const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf(SHIPPED_DATASET, blueCardThreshold.field));
 
 /**
  * The number a route page exists for was 1.5 screens down on a desktop and 2.4
@@ -28,10 +26,10 @@ const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf
  */
 
 describe("the answer is above the fold", () => {
-  const pages = routePages(ds, PINNED_WATCH_STATE);
+  const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
   const scoredPages = () => {
-    const unscored = new Set(routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path));
+    const unscored = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));
     return pages.filter((p) => !unscored.has(p.path));
   };
 

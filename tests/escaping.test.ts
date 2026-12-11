@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
@@ -22,6 +21,7 @@ import { PERSONA_A, PRIYA } from "./personas.js";
 import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A value going into an attribute has to be escaped for an attribute.
@@ -34,7 +34,6 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  * pin it, not a reason to leave it.
  */
 
-const ds = dataset as unknown as Dataset;
 /** Why the built pages cannot be read here, or null when they can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the attributes the build writes", noBuild);
@@ -217,7 +216,7 @@ function withTaggedNetherlands<T>(draw: () => T): T {
 
 describe("nothing from the country list reaches the first screen's country phrases unescaped", () => {
   const verdictOfDutchOffer = () =>
-    verdictOf(ds, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
+    verdictOf(SHIPPED_DATASET, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
 
   it("the Steps line draws a country's phrase as text", () => {
     const stepsLine = withTaggedNetherlands(() => verdictOfDutchOffer().action.masthead.stepsLineHtml ?? "");
@@ -283,7 +282,7 @@ const ATTRIBUTE_SOURCES = new Set(["name", "label", "short_label", "subject", "q
 
 /** The dataset with QUOTE_MARK after every string held under one of ATTRIBUTE_SOURCES' keys. */
 function wreckedWithQuotes(): Dataset {
-  const wrecked = structuredClone(ds);
+  const wrecked = structuredClone(SHIPPED_DATASET);
   const markStrings = (node: unknown): void => {
     if (node === null || typeof node !== "object") return;
     const holder = node as Record<string, unknown>;

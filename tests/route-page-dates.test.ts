@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { forEachCriterion, formatEUR, isScored, type Dataset, type Route } from "permit-rulebook-data";
+import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, routeFactsOf } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { routeFigure } from "../src/lib/route-lines.js";
@@ -20,14 +19,14 @@ import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { quoteLinesIn } from "./verdict-cards.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
  * dataset's version, and the daily check's line.
  */
 
-const ds = dataset as unknown as Dataset;
-const pages = routePages(ds, PINNED_WATCH_STATE);
+const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The read dates of the quotes a page prints, in page order. */
 const quoteDatesOf = (html: string): string[] =>
@@ -38,8 +37,8 @@ const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/se
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       // Never a second date format beside it.
@@ -59,8 +58,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // where a reader who wants it is standing.
     for (const page of pages) {
       const text = plainTextOf(page.html);
-      expect(text, page.path).toContain(`dataset ${datasetDay(ds.dataset_version)}`);
-      expect(text, page.path).not.toContain(`schema ${ds.schema_version}`);
+      expect(text, page.path).toContain(`dataset ${datasetDay(SHIPPED_DATASET.dataset_version)}`);
+      expect(text, page.path).not.toContain(`schema ${SHIPPED_DATASET.schema_version}`);
     }
   });
 });
@@ -79,7 +78,7 @@ const DATES_WHAT_IT_PRINTS = "a route page dates what it prints";
 
 // Newer than every read the dataset carries, so only the bent sources can put it on a stamp.
 const NEVER_PRINTED = "2026-11-30";
-const bent = structuredClone(ds);
+const bent = structuredClone(SHIPPED_DATASET);
 const audience = noPermitNeededNoticeOf(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
 const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: routePage(bent, a, PINNED_WATCH_STATE) }));
@@ -131,7 +130,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
 
 describe(DATES_WHAT_IT_PRINTS, () => {
   it("dates each headline figure by its own reading, the date its quote prints", () => {
-    const moved = structuredClone(ds);
+    const moved = structuredClone(SHIPPED_DATASET);
     const spain = moved.countries.find((c) => c.code === "ES")!;
     const route = spain.routes.find((r) => r.id === "es-blue-card")!;
     // Two figures, each read on a day nothing else on the page was read.

@@ -3,8 +3,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { sitemapEntries, sitemapXml } from "../src/lib/sitemap.js";
 import { absolute } from "../src/lib/site.js";
 import { findOnPath } from "../scripts/find-on-path.mjs";
@@ -13,6 +11,7 @@ import { jobOf, pagesYaml as pages } from "./workflow-text.js";
 import { inThrowawayFolder } from "./throwaway-folder.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The deploy tells Bing what changed (IndexNow).
@@ -33,8 +32,6 @@ const dist = join(root, "dist");
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the key file in the built site", noBuild);
-const ds = dataset as unknown as Dataset;
-
 /** The key file's name IS the key: 32 lowercase hex characters, `.txt`. */
 const KEY_FILE = /^([0-9a-f]{32})\.txt$/;
 const keyFiles = readdirSync(publicDir).filter((f) => KEY_FILE.test(f));
@@ -172,9 +169,9 @@ describe.skipIf(!posixShellPath)("the workflow's own extraction reads every <loc
     // under test here: the shell half is where a quote goes wrong.
     const expression = line!.trim().replace(/^\w+=\$\(/, "").split("| jq")[0]!.replace("dist/sitemap.xml", "sitemap.xml");
     await inThrowawayFolder((dir) => {
-      writeFileSync(join(dir, "sitemap.xml"), sitemapXml(ds, PINNED_WATCH_STATE));
+      writeFileSync(join(dir, "sitemap.xml"), sitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
       const out = execFileSync(posixShellPath!, ["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
-      expect(out).toEqual(sitemapEntries(ds, PINNED_WATCH_STATE).map((e) => absolute(e.path)));
+      expect(out).toEqual(sitemapEntries(SHIPPED_DATASET, PINNED_WATCH_STATE).map((e) => absolute(e.path)));
       expect(out.length).toBeGreaterThan(20);
     });
   });

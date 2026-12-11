@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { DESTINATION_FIELD, SITUATION_FIELD, phraseOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { DESTINATION_FIELD, SITUATION_FIELD, phraseOf, type Profile } from "permit-rulebook-data";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { questionCards, walks } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
 import { verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A phrase built for a place is never handed "there" (#154; #151, ruling 7).
@@ -14,13 +14,11 @@ import { verdictFor } from "./verdict-cards.js";
  * have not, it names none.
  */
 
-const ds = rawDataset as unknown as Dataset;
-
 /** The fill ruling 7 forbids: "there" standing for a place nothing named. */
 const THERE = /\bthere\b/i;
 
 /** Every country's in-sentence phrase, keyed by its code. */
-const PHRASES = ds.countries.map((c) => ({ code: c.code, phrase: phraseOf(c.code) }));
+const PHRASES = SHIPPED_DATASET.countries.map((c) => ({ code: c.code, phrase: phraseOf(c.code) }));
 
 /** The country a reader's answers place them in, or undefined on the all-four
  * path: the offer's country where they placed it, else their destination. */

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveQuestions, type Profile } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -9,6 +8,7 @@ import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #156 (#151, ruling 8): shorthand is explained the first time each page uses
@@ -24,8 +24,6 @@ import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
  * every page with the route names taken out.
  */
 
-const ds = dataset as unknown as Dataset;
-
 /** One page as a reader reads it: our prose, and the quotes it shows. */
 interface Page { name: string; prose: string; quotes: string[] }
 
@@ -38,7 +36,7 @@ const decode = (s: string): string =>
     .replace(/&#([0-9]+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
 
 /** Every route's name, longest first, so a name inside another goes with it. */
-const ROUTE_NAMES = ds.countries.flatMap((c) => c.routes.map((r) => r.name)).sort((a, b) => b.length - a.length);
+const ROUTE_NAMES = SHIPPED_DATASET.countries.flatMap((c) => c.routes.map((r) => r.name)).sort((a, b) => b.length - a.length);
 
 /** The page's text with the apostrophe our sentences and the list spell two ways made one. */
 const plain = (s: string): string => s.replace(/’/g, "'").replace(/\s+/g, " ");
@@ -97,10 +95,10 @@ function findingsOn(page: Page): string[] {
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...routePages(ds, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
-  ...countryPages(ds, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
-  ...deriveQuestions(ds).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
-    dataset: ds, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
+  ...routePages(SHIPPED_DATASET, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
+  ...countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
+  ...deriveQuestions(SHIPPED_DATASET).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
+    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }))),
 ];
 

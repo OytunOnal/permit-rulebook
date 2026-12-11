@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   deriveQuestions, fillRouteSlots, hostKindOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
@@ -12,8 +11,8 @@ import { builtPages, headingsOf, questionCards } from "./reader-pages.js";
 import { blocksIn, drawnRouteOn, verdictOn } from "./verdict-cards.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
 /** Why the built pages cannot be read here, or null when they can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the route slots on the built pages", noBuild);
@@ -37,25 +36,25 @@ const SPOUSE = "partner_ck";
  * drawn with: no walk of `questionCards` reaches the spouse question, so it
  * is drawn here on its own. */
 const spouseCard = (): string => questionCardHtml({
-  dataset: ds, question: deriveQuestions(ds).find((q) => q.field === SPOUSE)!,
+  dataset: SHIPPED_DATASET, question: deriveQuestions(SHIPPED_DATASET).find((q) => q.field === SPOUSE)!,
   answers: {}, asked: [], editing: null, total: 10,
 });
 
 describe("the spouse question's card", () => {
   it("shows the slot filled", () => {
-    const label = ds.fields.find((f) => f.id === SPOUSE)!.label;
+    const label = SHIPPED_DATASET.fields.find((f) => f.id === SPOUSE)!.label;
     expect(label, "the spouse question names no route through a slot").toContain(SLOT_OPENING);
-    expect(headingsOf(spouseCard())).toContain(fillRouteSlots(label, ds));
+    expect(headingsOf(spouseCard())).toContain(fillRouteSlots(label, SHIPPED_DATASET));
   });
 
   it("draws its learn link to the card's own page with its host's label", () => {
-    const learn = ds.fields.find((f) => f.id === SPOUSE)!.learn!;
+    const learn = SHIPPED_DATASET.fields.find((f) => f.id === SPOUSE)!.learn!;
     const link = /<p class="qlearn">[\s\S]*?<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(spouseCard());
     expect(link, "the spouse card draws no learn link").not.toBeNull();
     expect(link![1]).toBe(learn.url);
     // An authority's page: the label as written, and no consolidated-text kind after it.
     expect(hostKindOf(learn.url)).toBe("authority");
-    expect(link![2]).toBe(fillRouteSlots(learn.label, ds));
+    expect(link![2]).toBe(fillRouteSlots(learn.label, SHIPPED_DATASET));
     expect(link![2]).not.toContain(consolidatedTextOn(new URL(learn.url).host.replace(/^www\./, "")));
   });
 });
@@ -99,7 +98,7 @@ const UNSURE: Profile = {
 };
 
 describe("a slot in a question's label or help is drawn filled", () => {
-  const filled = fillRouteSlots(SLOT, ds);
+  const filled = fillRouteSlots(SLOT, SHIPPED_DATASET);
 
   it("on its question card", () => {
     const slotted = datasetWithShortageSlots();

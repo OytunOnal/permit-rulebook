@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { fileURLToPath } from "node:url";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
@@ -11,6 +9,7 @@ import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { readText } from "./read-text.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A route page in its frame: the head a pasted link renders, the header, the
@@ -18,8 +17,7 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * control carries.
  */
 
-const ds = dataset as unknown as Dataset;
-const pages = routePages(ds, PINNED_WATCH_STATE);
+const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
 const controlsOf = (html: string): string[][] =>
@@ -91,6 +89,6 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // And the header marks this page's country as the one it sits under.
       expect(page.html, page.path).toContain('aria-current="true"');
     }
-    expect(collectPagesRules(ds), "the crumb styles outlived the crumbs").not.toContain(".crumbs");
+    expect(collectPagesRules(SHIPPED_DATASET), "the crumb styles outlived the crumbs").not.toContain(".crumbs");
   });
 });

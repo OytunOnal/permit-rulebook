@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
@@ -10,6 +8,7 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { builtPagePaths, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The site's one narrow/wide breakpoint is written once (#388, ruling 5 on
@@ -82,17 +81,15 @@ function expectTurnsAtFirstPaintOnly(breakpoint: ReturnType<typeof breakpointOf>
   expect(breakpoint.strayTurns, `${where}: a width query off the first paint's width`).toEqual([]);
 }
 
-const ds = dataset as unknown as Dataset;
-
 // The title these cases sit under; every block below repeats it, so each case keeps its id.
 const WRITTEN_ONCE = "the breakpoint is written once";
 
 describe(WRITTEN_ONCE, () => {
   it("every built page's narrow/wide queries carry the first paint's width, with no name left", () => {
     const pages = builtPagePaths();
-    const routes = ds.countries.flatMap((country) => country.routes).length;
+    const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
-      .toBeGreaterThan(routes + ds.countries.length);
+      .toBeGreaterThan(routes + SHIPPED_DATASET.countries.length);
     for (const page of pages) expectTurnsAtFirstPaintOnly(breakpointOf(builtSheetsOf(page)), page);
   });
 });
@@ -103,11 +100,11 @@ describe(WRITTEN_ONCE, () => {
     // each page that inlines a sheet with a breakpoint is drawn here: the frame's
     // own and the route, country, data and feedback pages' rules.
     const pages = {
-      frame: frameAlone(ds),
-      route: routePage(ds, routeAddresses(ds)[0]!, PINNED_WATCH_STATE).html,
-      country: countryPages(ds, PINNED_WATCH_STATE)[0]!.html,
-      data: dataPage(ds, PINNED_WATCH_STATE).html,
-      feedback: feedbackPage(ds, PINNED_WATCH_STATE).html,
+      frame: frameAlone(SHIPPED_DATASET),
+      route: routePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
+      country: countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html,
+      data: dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
+      feedback: feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
       expectTurnsAtFirstPaintOnly(breakpointOf(inlineSheetsOf(html).join("\n")), `the ${page} page`);

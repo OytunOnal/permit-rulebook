@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, phraseAtStartOf, evaluate, isClosed, isScored, scopeLine, scopeWords,
-  type Dataset, type Profile,
+  type Profile,
 } from "permit-rulebook-data";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { PRODUCT_NAME, TAGLINE, promise, routesCheckerAsksAbout } from "../src/lib/copy/frame.js";
@@ -23,6 +22,7 @@ import {
   walks, type ReaderPage,
 } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * "Checked", not "scored" (#153; #151, rulings 2–5 and 17 of #92).
@@ -33,8 +33,7 @@ import { plainTextOf } from "./text-of.js";
  */
 const SCOPE_STATEMENT_AVOID_LIST = ["scored", "this interview", "rule set"] as const;
 
-const ds = rawDataset as unknown as Dataset;
-const routes = ds.countries.flatMap((c) => c.routes);
+const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes);
 
 /**
  * Everything on a page a reader can read: its text, the words a screen reader
@@ -91,7 +90,7 @@ describe("the walk's own precondition", () => {
 });
 
 describe("the social card counts routes as the checker does", () => {
-  const facts = socialCardFacts(ds, reckonDatasetFacts(ds, PINNED_WATCH_STATE), {
+  const facts = socialCardFacts(SHIPPED_DATASET, reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), {
     product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
   });
 
@@ -131,18 +130,18 @@ describe("every page its builder draws", () => {
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
     expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expect(answeredLinesOn(pages)).toEqual([]);
-    for (const { country, path } of countryAddresses(ds)) {
+    for (const { country, path } of countryAddresses(SHIPPED_DATASET)) {
       const text = readerTextOf(page(path).html);
       for (const route of country.routes)
         expect(text, `${path}: ${route.id}`).toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
     }
-    for (const { route, path } of routeAddresses(ds))
+    for (const { route, path } of routeAddresses(SHIPPED_DATASET))
       expect(readerTextOf(page(path).html), path)
         .toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
   });
 
   it("heads each country page with its routes and how many the checker asks about, from the dataset", () => {
-    for (const { country, path } of countryAddresses(ds)) {
+    for (const { country, path } of countryAddresses(SHIPPED_DATASET)) {
       const headline = countryHeadline(
         phraseAtStartOf(country.code), country.routes.length, country.routes.filter(isScored).length);
       expect(headingsOf(page(path).html).some((h) => h.startsWith(headline)), path).toBe(true);
@@ -171,9 +170,9 @@ function expectDataPageKeepsItsTerms(html: string): void {
   }
   // Unchanged: each place reads what /data/'s own words compose from the
   // dataset's counts, in the model's terms, which #151 leaves as they were.
-  const counts = reckonDatasetFacts(ds, PINNED_WATCH_STATE).counts;
+  const counts = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
   const { scored, quotedOnly } = counts;
-  const countries = ds.countries.length;
+  const countries = SHIPPED_DATASET.countries.length;
   expect(plainTextOf(places.lede!)).toContain(dataLedeOpen(scored, quotedOnly, countries));
   expect(plainTextOf(places.meta!)).toBe(dataMetaDescription(scored, quotedOnly, countries));
   expect((JSON.parse(places.ld!) as { description: string }).description)
@@ -188,7 +187,7 @@ if (notWalked) warnNotWalked("the results and the arrival line", notWalked);
  * their passport is shut out of. */
 function resultCount(answers: Profile): number {
   const destination = answers[DESTINATION_FIELD]!;
-  return evaluate(ds, answers)
+  return evaluate(SHIPPED_DATASET, answers)
     .filter((r) => destination === "all" || r.country === destination.toUpperCase())
     .filter((r) => !isClosed(r)).length;
 }
