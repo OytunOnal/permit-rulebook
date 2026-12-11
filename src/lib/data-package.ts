@@ -1,7 +1,7 @@
 // @level presentation
 /**
  * The data package, handed to the inner levels, which import nothing outside
- * the project (ruling Q700 on #97): its types bound to the shapes they read
+ * the project: its types bound to the shapes they read
  * (`data-types.ts`), the two first questions' ids, and the functions a module
  * many files call reads, as that module's reads. A caller passes these where a
  * module asks for its reads; the module's answer comes back in the package's

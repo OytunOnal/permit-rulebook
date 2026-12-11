@@ -18,8 +18,7 @@ import type { MoneyShortfall } from "./money-shortfall.js";
 
 /**
  * What the verdict reads from the data package, handed over by the verdict's
- * entry's caller (`data-package.ts`), so the reckoning imports nothing outside
- * the project: the first two questions' ids; the engine's results, notices
+ * entry (`verdict.ts`), so the reckoning imports nothing outside the project: the first two questions' ids; the engine's results, notices
  * and unlocks; a field's options, bands and period; a criterion's walk and a
  * points item's rows; what a job offer frees and the answers with a step
  * taken; the criterion a gap was measured against, the deciding criteria and

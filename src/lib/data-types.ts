@@ -2,7 +2,7 @@
 
 /**
  * The data package's types as the inner levels read them. An inner-level file
- * imports nothing outside the project (ruling Q700 on #97), so it never names
+ * imports nothing outside the project, so it never names
  * the package: it is generic on a `DataTypes`, the bundle of the types it
  * reads, each a shape holding only the fields those files use. The outer file
  * that hands the package in (`data-package.ts`) binds the package's own types

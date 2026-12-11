@@ -8,9 +8,9 @@
  * `reckonVerdict` and the types leave this entry, so no drawing file can
  * reckon again (ruling 8 on #322).
  *
- * It imports nothing outside the project: the caller hands the data
- * package's functions in as `VerdictReads` (`data-package.ts`), and the
- * verdict comes back in the types it bound.
+ * It imports nothing outside the project: the caller, the verdict's entry,
+ * hands the data package's functions in as `VerdictReads`, and the verdict
+ * comes back in the types it bound.
  */
 import type { Answers, DataTypes } from "../../data-types.js";
 import { groupRoutes, reckonResultsInView, type ResultsInView } from "./lib/in-view.js";
