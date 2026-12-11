@@ -6503,6 +6503,11 @@
   },
   {
    "from": "tests/no-code-subject.test.ts",
+   "to": "scripts/run-git.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
   },
@@ -13893,5 +13898,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "9d31104f1c203253216e3952bfd74703e46956c1ff4b3eda019297a017e8ef8c"
+ "digest": "465bba433f6ac2f596d6bdbe42cc78d6de2424e8014cfd0f5aa06ee0e911dd3c"
 }
