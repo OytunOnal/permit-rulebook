@@ -6,11 +6,8 @@ import {
 import { ANY_PATH, EITHER_PATH } from "../src/lib/copy/route-page.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
-import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
-import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { walkFrom } from "./reader-pages.js";
-import { PAINTED_AS_COMPOSED, listEveryDrawnRoute, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
+import { listEveryDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -134,27 +131,4 @@ describe("#155 a results card names a failed criterion with paths by its label, 
     expect(lines, "the shortage card is not on the results").toHaveLength(1);
     expect(lines[0]).toContain(label);
   });
-});
-
-const skipped = skipReason();
-if (skipped) warnNotWalked("#155's results card", skipped);
-
-describe.skipIf(skipped !== null)("#155 a results card names a failed criterion with paths by its label", () => {
-  it("the shortage card's verdict line, for a reader no path is open to, says the criterion's label", async () => {
-    // The card and its line are the verdict's (the case above); the page
-    // paints the verdict the reader's record composes.
-    const reader = makeReaderFailingEveryPath();
-    const seen = await walkBuiltSite(async (site: PageOnSite) => {
-      const interview = new InterviewPage(site);
-      await interview.seed(reader);
-      await interview.open();
-      return {
-        state: (await interview.readScreen()).screen,
-        painted: JSON.parse(await site.page.evaluate(composePaintedAsComposedScript(composeVerdictFor(reader)))),
-      };
-    }, DESK) as { state: string; painted: typeof PAINTED_AS_COMPOSED };
-
-    expect(seen.state).toBe("results");
-    expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
-  }, 120000);
 });

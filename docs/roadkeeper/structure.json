@@ -7621,16 +7621,6 @@
   },
   {
    "from": "tests/paths-named.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/paths-named.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/paths-named.test.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
@@ -7642,11 +7632,6 @@
   {
    "from": "tests/paths-named.test.ts",
    "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/paths-named.test.ts",
-   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -14709,5 +14694,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "75264e3ae37c7bb6d88d5dc45e06272c988975f15af5fe69dab74eaba2e80871"
+ "digest": "24071c8c0a075e8230ffe3139e318840d02242615fda62352e115d2c8603ac57"
 }
