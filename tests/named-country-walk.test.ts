@@ -199,7 +199,7 @@ const readResult = async (interview: InterviewPage, page: BrowserPage, verdict: 
   painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdict))),
   declared: Object.values((await interview.readRecord())?.answers ?? {}),
   routes: JSON.parse(await page.evaluate(`(${readRoutesLinkedInPage})()`)),
-  sent: page.requests(),
+  sent: page.readRequests(),
 });
 
 /** A walk's taps after France, and the reader its whole record makes. */
