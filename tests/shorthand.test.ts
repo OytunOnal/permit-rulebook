@@ -106,7 +106,7 @@ const READERLESS: Page[] = [
 const ADDED_BY_151 = ["MVV", "IELTS", "Schengen", "ISCO-08"];
 
 describe("shorthand is explained on first use, on every page", () => {
-  it("the four names #151 adds are on the gloss list, and each is met on a page the walk draws", () => {
+  it("MVV, IELTS, Schengen and ISCO-08 are on the gloss list, and each is met on a page the walk draws", () => {
     expect(ABBREVIATIONS.map(([token]) => token)).toEqual(expect.arrayContaining(ADDED_BY_151));
     for (const token of ADDED_BY_151)
       expect(READERLESS.some((p) => new RegExp(`\\b${escapeForRegExp(token)}\\b`).test(p.prose)), `${token} is on no page`).toBe(true);

@@ -60,7 +60,7 @@ const drawRoutePageFor = (routeId: string): string => {
 };
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const ON_ITS_ROUTE_PAGE = "#155 a criterion with paths on its route page";
+const ON_ITS_ROUTE_PAGE = "a criterion with paths on its route page";
 
 describe(ON_ITS_ROUTE_PAGE, () => {
   it("every such card is headed by the criterion's label, capitalised, where it names no figure", () => {
@@ -116,7 +116,7 @@ function makeReaderFailingEveryPath(): Profile {
   return walkFrom(start, (q) => q.options[0]!.value).answers;
 }
 
-describe("#155 a results card names a failed criterion with paths by its label, from the verdict", () => {
+describe("a results card names a failed criterion with paths by its label, from the verdict", () => {
   it("the shortage card's verdict line, for a reader no path is open to, says the criterion's label", () => {
     const reader = makeReaderFailingEveryPath();
     const result = evaluate(SHIPPED_DATASET, reader).find((r) => r.route.id === SHORTAGE)!;
@@ -139,7 +139,7 @@ describe("#155 a results card names a failed criterion with paths by its label, 
 const skipped = skipReason();
 if (skipped) warnNotWalked("#155's results card", skipped);
 
-describe.skipIf(skipped !== null)("#155 a results card names a failed criterion with paths by its label", () => {
+describe.skipIf(skipped !== null)("a results card names a failed criterion with paths by its label", () => {
   it("the shortage card's verdict line, for a reader no path is open to, says the criterion's label", async () => {
     // The card and its line are the verdict's (the case above); the page
     // paints the verdict the reader's record composes.

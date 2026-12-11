@@ -102,7 +102,7 @@ async function measureLineGeometry(page: BrowserPage): Promise<LineGeometry | nu
 }
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const THE_ASKED_FOR_LINE = "a question says which routes ask it: the asked-for line (#139)";
+const THE_ASKED_FOR_LINE = "a question says which routes ask it: the asked-for line";
 
 describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
   for (const field of ["funds_eur_month", "age_band"])

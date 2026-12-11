@@ -154,7 +154,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
   }
 }
 
-describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
+describe("no word claims an official page over a consolidated text", () => {
   const pages = listRouteAddresses(SHIPPED_DATASET).map((address) => ({ address, html: makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
   const quotingConsolidated = pages.filter(({ html }) => listLinks(html, "").some((l) => findConsolidatedHost(l.href)));
 

@@ -71,7 +71,7 @@ const listSections = (verdict: Verdict): CountrySection[] =>
 const findNearest = (verdict: Verdict, titles: string[]): string | undefined =>
   titles.find((t) => verdict.action.masthead.subline.includes(sayNearestLine(t)));
 
-describe("#175 — an arranged answer is never a step", () => {
+describe("an arranged answer is never a step", () => {
   it("the explorer's steps, Nearest and tallies leave a transfer and a hosting agreement out", () => {
     const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
     const arranged = listArrangedTitles(PRIYA_EXPLORING_ALL);
@@ -106,7 +106,7 @@ describe("#175 — an arranged answer is never a step", () => {
   });
 });
 
-describe("#175 — an arranged answer is never a step", () => {
+describe("an arranged answer is never a step", () => {
   it("an offer-holder's steps hold none, and the line after them says what one would open", () => {
     const verdict = composeVerdictFor(DENIZ);
     if (verdict.layout.kind !== "one-country") throw new Error("Deniz's verdict is not one country flat");
@@ -122,7 +122,7 @@ describe("#175 — an arranged answer is never a step", () => {
   });
 });
 
-describe("#175 — where only an arranged answer would open something", () => {
+describe("where only an arranged answer would open something", () => {
   it("the headline is the nothing-open one with its explore sentence, and the arranged line stands alone", () => {
     expect(listArranged(SPAIN_JOB_OFFER, "ES").length, "a hosting agreement no longer opens a Spanish route").toBeGreaterThan(0);
     expect(unlocks(SHIPPED_DATASET, SPAIN_JOB_OFFER).every((u) => u.option.is_arranged)).toBe(true);
@@ -141,7 +141,7 @@ describe("#175 — where only an arranged answer would open something", () => {
   });
 });
 
-describe("#175 — the job offer line", () => {
+describe("the job offer line", () => {
   it("opens the explorer's steps block in each country an offer frees routes in", () => {
     const freed = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     expect(freed.length, "an offer frees nothing for the explorer").toBeGreaterThan(0);
@@ -166,7 +166,7 @@ describe("#175 — the job offer line", () => {
   });
 });
 
-describe("#175 — the job offer line", () => {
+describe("the job offer line", () => {
   // A job offer line promises a check, never a verdict: no group's words (ruling 9 on #187).
   it("never says met or short on a figure, and is in neither the headline's count nor Nearest", () => {
     const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
@@ -198,7 +198,7 @@ describe("#175 — the job offer line", () => {
   });
 });
 
-describe("#175 — the job offer line", () => {
+describe("the job offer line", () => {
   it("a freed route's open field with no subject is refused, not named by its id", () => {
     const [first] = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     const field = first!.fieldsLeftOpen[0]!;
@@ -216,7 +216,7 @@ describe("#175 — the job offer line", () => {
   });
 });
 
-describe("#175 — the not-yet fold points up only at something above it", () => {
+describe("the not-yet fold points up only at something above it", () => {
   /** Profiles drawing a fold of rows gated on a path answer, some with the
    * steps block, the job offer line or the arranged line above it, some with none. */
   const PROFILES: Profile[] = [

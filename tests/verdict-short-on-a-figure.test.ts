@@ -111,7 +111,7 @@ describe("a route short on two figures names both (ruling 9)", () => {
     expect(readPlainText(verdict.body).toLowerCase()).not.toContain("within reach");
   });
 
-  it("its standing carries both figure gaps in the dataset's order, the salary's a bounded gap (#375)", () => {
+  it("its standing carries both figure gaps in the dataset's order, the salary's a bounded gap", () => {
     const written = composeSalaryOnTheOpportunityCard();
     const card = evaluate(written, POINTS_AND_SALARY_SHORT).find((r) => r.route.id === "de-chancenkarte")!;
     const salary = findRoute(written, "de-chancenkarte").criteria.at(-1)!;
@@ -189,7 +189,7 @@ function measureAmountAskedWithStepTaken(answers: Profile, place: StepPlace, rou
   return criterion.threshold.amount;
 }
 
-describe("a step's place says whether its title is a bounded gap, and how each route it opens would stand (#378)", () => {
+describe("a step's place says whether its title is a bounded gap, and how each route it opens would stand", () => {
   /** €45,630–€45,934.20: a band with a floor. */
   const FROM_A_FLOOR: Profile = { ...PERSONA_A, salary_eur_year: "band_4" };
   const fromAFloor = composeVerdictFor(FROM_A_FLOOR);

@@ -102,7 +102,7 @@ describe("the route page's liveness line names its own source or stays silent", 
     expect(sayDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
-  it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
+  it("the footer's short form still counts every unread source the reader is looking at", () => {
     const html = makeRoutePage(SHIPPED_DATASET, findAddress("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
     expect(readCollapsedText(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
   });
@@ -111,7 +111,7 @@ describe("the route page's liveness line names its own source or stays silent", 
     expectOnlyCitingPagesCarryTheClause(run, own);
   });
 
-  it("/data/ keeps s11's sentence", () => {
+  it("/data/ still says which source did not answer and the day the values it backs were read", () => {
     const html = makeDataPage(SHIPPED_DATASET, composeWatchState(run, [own])).html;
     const since = PINNED_WATCH_STATE.entries[own.id]!.retrieved_at;
     expect(readCollapsedText(html)).toContain(`A German source did not answer on the last run; the values it backs were read on ${since}`);

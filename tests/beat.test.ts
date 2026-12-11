@@ -195,7 +195,7 @@ async function doubleClickOnAnOption(site: PageOnSite): Promise<DoubleClick | nu
     }
 }
 
-describe.skipIf(skipped !== null)("a question card a gesture draws takes no click for a beat (#86)", () => {
+describe.skipIf(skipped !== null)("a question card a gesture draws takes no click for a beat", () => {
   it("two clicks at the same point within the beat leave one answer", expectTwoClicksWithinTheBeatLeaveOneAnswer, 120000);
   it("a click after the beat answers", expectAClickAfterTheBeatAnswers, 120000);
   it("two fast Enters on the focused first option leave one answer", expectTwoFastEntersLeaveOneAnswer, 120000);

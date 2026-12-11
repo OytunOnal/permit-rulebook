@@ -179,7 +179,7 @@ const drawPainted = (seen: Dataset, answers: Profile): string => {
   return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), drawVerdict(verdict)].join("");
 };
 
-describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
+describe("nothing from the dataset reaches the verdict's markup unescaped", () => {
   const readLine = (html: string, className: string): string =>
     [...html.matchAll(new RegExp(`<p class="${className}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
 
@@ -263,7 +263,7 @@ function wreckWithPathWords(): Dataset {
 /** A money field as a badge and a gap sentence name it, on a dataset. */
 const sayFigure = (seen: Dataset, field: string): string => shortLabelOf(seen, field).toLowerCase();
 
-describe("nothing from the dataset reaches the social card's markup (#25)", () => {
+describe("nothing from the dataset reaches the social card's markup", () => {
   it("a country's name with a tag in it is drawn as text", () => {
     const wrecked = copyOfDataset();
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
