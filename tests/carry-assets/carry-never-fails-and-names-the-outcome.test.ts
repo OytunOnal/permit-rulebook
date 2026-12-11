@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ATTESTED_REASONS, DECLINED, LIVE_PAGE_REASONS, carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { annotationsOf, fixedClock, flowRunInProcess, logLinesOf } from "./carry-runs.js";
+import { readAnnotations, readFixedClock, runFlowInProcess, listLogLines } from "./carry-runs.js";
 import {
-  CSS, CSS_NAME, DIGESTS, JS, JS_NAME, digestListAnswer, digestListBytesOf, liveDeployAnswers, pageAnswer,
+  CSS, CSS_NAME, DIGESTS, JS, JS_NAME, makeDigestListAnswer, makeDigestListBytes, makeLiveDeployAnswers, makePageAnswer,
 } from "./deploy-fixtures.js";
-import { pageOfSize } from "./live-page.js";
-import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
+import { drawLivePageOfSize } from "./live-page.js";
+import { readLiveAnswerInMemory, openLiveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
  * The carry's flow — the carrier that lets a cached page still find its
@@ -20,11 +20,11 @@ import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
  * where, is the other `carry-*.test.ts` files'; what the live site over HTTP
  * does is the `live-site-over-http*.test.ts` files'.
  *
- * Every case runs the flow in this process (`flowRunInProcess`).
+ * Every case runs the flow in this process (`runFlowInProcess`).
  */
 
-const lastLine = (out: string): string => logLinesOf(out).at(-1) ?? "";
-const longestLine = (out: string): number => Math.max(...logLinesOf(out).map((line) => line.length));
+const readLastLine = (out: string): string => listLogLines(out).at(-1) ?? "";
+const measureLongestLine = (out: string): number => Math.max(...listLogLines(out).map((line) => line.length));
 
 async function expectNoLineOfItsOwn(): Promise<void> {
   // In Actions a line beginning `::` is a workflow command, and this step
@@ -34,7 +34,7 @@ async function expectNoLineOfItsOwn(): Promise<void> {
   // printing that holds rather than the trust: whatever this step is
   // handed, it says on one line.
   const build = openBuildDirectoryInMemory();
-  const run = await flowRunInProcess("http://host.invalid/\r\n::error::title=pwn::injected", build);
+  const run = await runFlowInProcess("http://host.invalid/\r\n::error::title=pwn::injected", build);
   expect(run.status, run.out).toBe(0);
   const commands = run.out.split("\n").filter((line) => line.startsWith("::"));
   // The step's own annotation is a workflow command and is allowed to be
@@ -48,13 +48,13 @@ async function expectLongReferenceBounded(): Promise<void> {
   // put as many 400-character lines in a deploy's log as it can name
   // references. A log nobody can read is the same as no log.
   const long = `https://evil.example/_astro/${"a".repeat(400)}.js`;
-  const live = liveSiteInMemory({ "/": pageAnswer([long]) });
+  const live = openLiveSiteInMemory({ "/": makePageAnswer([long]) });
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, "a refused reference cost a request").toEqual(["/"]);
-    expect(longestLine(run.out), run.out).toBeLessThan(200);
+    expect(measureLongestLine(run.out), run.out).toBeLessThan(200);
     // Still refused for what it is, and its line still recognisable as the
     // reference it refused.
     expect(run.result?.declined, run.out).toEqual([expect.objectContaining({ reason: DECLINED.foreignOrigin })]);
@@ -68,16 +68,16 @@ async function expectLongContentTypeBounded(): Promise<void> {
   // reachable up to twenty times in one run. `flattenToOneLine` means it cannot forge
   // a workflow command, so the whole of the cost would be a deploy log
   // nobody can read — which is exactly what `shortenForLog` exists to stop.
-  const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   // The body is the real one, so the refusal turns on the type alone.
   answers[`/_astro/${CSS_NAME}`] = { type: `x-${"a".repeat(6000)}`, body: CSS };
-  const live = liveSiteInMemory(answers);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([]);
-    expect(longestLine(run.out), run.out).toBeLessThan(200);
+    expect(measureLongestLine(run.out), run.out).toBeLessThan(200);
     // Still refused for its type, and its line still recognisable as the type
     // it refused.
     expect(run.result?.problems, run.out)
@@ -87,13 +87,13 @@ async function expectLongContentTypeBounded(): Promise<void> {
 }
 
 async function expectUnwritableDistSurvived(): Promise<void> {
-  const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   // A build whose `_astro/` cannot be listed or written into, the way a
   // `dist/` holding `_astro` as a FILE refuses. That the disk adapter leaves
   // such a path as it was is `build-directory-on-disk.test.ts`'s.
   const build = openBuildDirectoryInMemory({}, { refusing: ["listBuiltAssets", "writeCarriedAsset", "writeDigestList"] });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // And it left nothing behind in the build it could not fill — not even
     // the digest list, which it could not honestly write either: the assets
@@ -109,10 +109,10 @@ async function expectOversizedPageRefused(): Promise<void> {
   // The ceiling on the page is the ceiling on reading its names, and it is
   // the page's own: a page is an index.html, today 11,569 bytes, and 512 KB
   // is not an asset's 4 MB.
-  const live = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: Buffer.from(pageOfSize(1024 * 1024), "utf8") } });
+  const live = openLiveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: Buffer.from(drawLivePageOfSize(1024 * 1024), "utf8") } });
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // Read and refused: the list was never even asked for.
     expect(live.asked).toEqual(["/"]);
@@ -133,10 +133,10 @@ const manyNames = Array.from({ length: 400 }, (_, i) => `index.${String(i).padSt
 const many = Object.fromEntries(manyNames.map((name) => [name, CSS]));
 
 async function expectTwentyAssetsAtMost(): Promise<void> {
-  const live = liveSiteInMemory(liveDeployAnswers(many));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers(many));
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // The page, the list, then twenty assets, and not a request more.
     expect(live.asked).toHaveLength(22);
@@ -145,18 +145,18 @@ async function expectTwentyAssetsAtMost(): Promise<void> {
 }
 
 async function expectTwentyAtMostWhenAll404(): Promise<void> {
-  const answers = liveDeployAnswers(many);
+  const answers = makeLiveDeployAnswers(many);
   for (const name of manyNames) delete answers[`/_astro/${name}`];
-  const live = liveSiteInMemory(answers);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked).toHaveLength(22);
     expect(build.assetNames()).toEqual([]);
     // One line per request it spent, one for the rest, one summary — not one
     // line per reference a stranger's page happened to name.
-    expect(logLinesOf(run.out).length, run.out).toBeLessThanOrEqual(25);
+    expect(listLogLines(run.out).length, run.out).toBeLessThanOrEqual(25);
   } finally { live.close(); }
 }
 
@@ -182,30 +182,30 @@ describe("the carrier cannot fail the deploy", () => {
 });
 
 async function expectUnreadPageSaysWhy(): Promise<void> {
-  const stopped = liveSiteInMemory({ "/": { status: 503, type: "text/html", body: Buffer.from("down") } });
+  const stopped = openLiveSiteInMemory({ "/": { status: 503, type: "text/html", body: Buffer.from("down") } });
   try {
-    const run = await flowRunInProcess(stopped.url, openBuildDirectoryInMemory());
+    const run = await runFlowInProcess(stopped.url, openBuildDirectoryInMemory());
     expect(run.status, run.out).toBe(0);
     expect(run.out, run.out).toMatch(/^could not carry the live page \S+: answered 503$/m);
-    expect(annotationsOf(run.out), run.out).toMatch(/still finds its assets: the live page \S+: answered 503$/m);
+    expect(readAnnotations(run.out), run.out).toMatch(/still finds its assets: the live page \S+: answered 503$/m);
   } finally { stopped.close(); }
 }
 
 async function expectPastCeilingNamedOnce(): Promise<void> {
   const offHost = Array.from({ length: 25 }, (_, i) => `https://elsewhere.example/_astro/x${i}.css`);
-  const live = liveSiteInMemory({ "/": pageAnswer(offHost) });
+  const live = openLiveSiteInMemory({ "/": makePageAnswer(offHost) });
   try {
-    const run = await flowRunInProcess(live.url, openBuildDirectoryInMemory());
+    const run = await runFlowInProcess(live.url, openBuildDirectoryInMemory());
     expect(run.status, run.out).toBe(0);
     expect(run.result?.problems, run.out).toEqual([{ reason: LIVE_PAGE_REASONS.referencesPastCeiling, count: 5 }]);
   } finally { live.close(); }
 }
 
 async function expectQuietOnlyWhenAllBuilt(): Promise<void> {
-  const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // It read the page and found nothing to do: one request, the quiet outcome.
     expect(live.asked).toEqual(["/"]);
@@ -217,8 +217,8 @@ async function expectEveryEarlyReturnAnnotated(): Promise<void> {
   // When the step could not look, it does not know whether the window is
   // open, and that is exactly when it has to say so — on every return before
   // the page has been read, not only on the ones after.
-  const stopped = liveSiteInMemory({ "/": { status: 503, type: "text/html", body: Buffer.from("down") } });
-  const flood = liveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: Buffer.from(pageOfSize(1024 * 1024), "utf8") } });
+  const stopped = openLiveSiteInMemory({ "/": { status: 503, type: "text/html", body: Buffer.from("down") } });
+  const flood = openLiveSiteInMemory({ "/": { type: "text/html; charset=utf-8", body: Buffer.from(drawLivePageOfSize(1024 * 1024), "utf8") } });
   try {
     const cases: [string, string][] = [
       ["no origin at all", ""],
@@ -230,7 +230,7 @@ async function expectEveryEarlyReturnAnnotated(): Promise<void> {
     ];
     for (const [label, value] of cases) {
       const build = openBuildDirectoryInMemory();
-      const run = await flowRunInProcess(value, build);
+      const run = await runFlowInProcess(value, build);
       expect(run.status, `${label}: ${run.out}`).toBe(0);
       // Not quiet, and which of the three it is: it could not look, so it does
       // not claim to know what a reader will find.
@@ -239,9 +239,9 @@ async function expectEveryEarlyReturnAnnotated(): Promise<void> {
     // The seventh return is the export's own: no build directory at all,
     // which the entry reaches only on a blank `--dist`, so `looked` is where
     // that path is measured.
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
     try {
-      expect((await carryAssets({ origin: live.url, liveAnswerFor, now: fixedClock })).looked).toBe(false);
+      expect((await carryAssets({ origin: live.url, liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock })).looked).toBe(false);
     } finally { live.close(); }
   } finally { stopped.close(); flood.close(); }
 }
@@ -252,12 +252,12 @@ async function expectLeftBehindAnnotated(): Promise<void> {
   // names one, one is carried and one left behind.
   const stale = "index.STALE001.css";
   const shared = "index.SHARED02.js";
-  const answers = liveDeployAnswers({ [stale]: CSS, [shared]: JS });
-  answers[`/${DIGESTS}`] = digestListAnswer(digestListBytesOf({ [shared]: JS }));
-  const live = liveSiteInMemory(answers);
+  const answers = makeLiveDeployAnswers({ [stale]: CSS, [shared]: JS });
+  answers[`/${DIGESTS}`] = makeDigestListAnswer(makeDigestListBytes({ [shared]: JS }));
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([shared]);
     // The one it did carry is not what the reader is missing, so only the
@@ -272,12 +272,12 @@ async function expectStrayReferenceNoDisagreement(): Promise<void> {
   // that either describe the same deploy or do not. On the ordinary deploy
   // that changed neither asset, both real names are already built, so one
   // stray reference would otherwise be the whole of what is needed.
-  const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-  answers["/"] = pageAnswer([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]);
-  const live = liveSiteInMemory(answers);
+  const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
+  answers["/"] = makePageAnswer([`/_astro/${CSS_NAME}`, `/_astro/${JS_NAME}`, "/_astro/../../pwn.css"]);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS, [JS_NAME]: JS });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(run.result?.problems, "a healthy deploy was called a disagreement between two generations").toEqual([]);
     expect(build.assetNames()).toEqual([CSS_NAME, JS_NAME].sort());
@@ -294,12 +294,12 @@ async function expectEmptyPageNotQuiet(): Promise<void> {
   // not be granted the silence of a healthy deploy on evidence nothing
   // validated. Our own `/` always names assets; a live page that names none
   // is not this site's deploy answering.
-  const live = liveSiteInMemory({
+  const live = openLiveSiteInMemory({
     "/": { type: "text/html; charset=utf-8", body: Buffer.from("<!DOCTYPE html><html><body>back soon</body></html>", "utf8") },
   });
   const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, run.out).toEqual(["/"]);
     // Not quiet, and which outcome this is: the page was read, so the step
@@ -314,16 +314,16 @@ async function expectFailedPublishAnnotated(): Promise<void> {
   // printed as a plain line would read exactly like a healthy run — while
   // the NEXT deploy is guaranteed to carry nothing, which is the window this
   // step exists to close.
-  const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   // This build already has every name the live page references, so there is
   // nothing to carry, nothing missing and nothing else for the step to say.
   // Writing the list is refused, so the publish is the one thing that fails.
   const build = openBuildDirectoryInMemory({ [CSS_NAME]: CSS }, { refusing: ["writeDigestList"] });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, "the run had nothing to carry, which is what hid this").toEqual(["/"]);
-    expect(annotationsOf(run.out), run.out).toContain(DIGESTS);
+    expect(readAnnotations(run.out), run.out).toContain(DIGESTS);
     // The flow hands the failure back as data, the error the build threw,
     // and the words are the step's.
     expect(run.result?.digestList, run.out).toEqual({ status: "failed", error: new Error("ENOTDIR: not a directory, writeDigestList") });
@@ -335,37 +335,37 @@ async function expectThreeOutcomesTold(): Promise<void> {
   // each print a last line of their own, because the first evidence of a
   // silent step would otherwise be a reader's unstyled page. Still exit 0 on
   // all three: it never fails the deploy.
-  const refusing = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const refusing = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
-  const bad = liveSiteInMemory(refusing);
-  const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const bad = openLiveSiteInMemory(refusing);
+  const idle = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   const missing = openBuildDirectoryInMemory();
   const nothingToCarry = openBuildDirectoryInMemory({ [CSS_NAME]: CSS });
   const blind = openBuildDirectoryInMemory();
   try {
-    const alarm = await flowRunInProcess(bad.url, missing);
-    const quiet = await flowRunInProcess(idle.url, nothingToCarry);
-    const unseen = await flowRunInProcess("http://127.0.0.1:1", blind);
+    const alarm = await runFlowInProcess(bad.url, missing);
+    const quiet = await runFlowInProcess(idle.url, nothingToCarry);
+    const unseen = await runFlowInProcess("http://127.0.0.1:1", blind);
     for (const run of [alarm, quiet, unseen]) expect(run.status, run.out).toBe(0);
     expect(missing.assetNames()).toEqual([]);
-    const said = [alarm, quiet, unseen].map((run) => lastLine(run.out));
+    const said = [alarm, quiet, unseen].map((run) => readLastLine(run.out));
     expect(new Set(said).size, said.join("\n")).toBe(3);
     // And the loud one names what the reader is going to ask for and not get.
-    expect(annotationsOf(alarm.out), alarm.out).toContain(CSS_NAME);
-    expect(annotationsOf(quiet.out), quiet.out).toBe("");
-    expect(annotationsOf(unseen.out), unseen.out).not.toBe("");
+    expect(readAnnotations(alarm.out), alarm.out).toContain(CSS_NAME);
+    expect(readAnnotations(quiet.out), quiet.out).toBe("");
+    expect(readAnnotations(unseen.out), unseen.out).not.toBe("");
   } finally { bad.close(); idle.close(); }
 }
 
 async function expectOutcomeAsData(): Promise<void> {
   // The same three runs, read from the record rather than the log: a
   // rewording of a warning changes none of this.
-  const refusing = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const refusing = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
-  const bad = liveSiteInMemory(refusing);
-  const idle = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const bad = openLiveSiteInMemory(refusing);
+  const idle = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   const outcomeOn = async (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
-    (await flowRunInProcess(origin, buildDirectory)).result?.outcome;
+    (await runFlowInProcess(origin, buildDirectory)).result?.outcome;
   try {
     expect(await outcomeOn(bad.url)).toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
     expect(await outcomeOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).toEqual({ kind: "nothing to do" });

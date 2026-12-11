@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { annotationsOf, flowRunInProcess, logLinesOf } from "./carry-runs.js";
-import { CSS, CSS_NAME, DIGESTS, liveDeployAnswers, pageAnswer } from "./deploy-fixtures.js";
-import { liveSiteInMemory } from "./live-site-in-memory.js";
+import { readAnnotations, runFlowInProcess, listLogLines } from "./carry-runs.js";
+import { CSS, CSS_NAME, DIGESTS, makeLiveDeployAnswers, makePageAnswer } from "./deploy-fixtures.js";
+import { openLiveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
  * The carry's flow against an in-memory live site and build directory, on a
- * fixed clock, run in this process (`flowRunInProcess`): the one origin it
+ * fixed clock, run in this process (`runFlowInProcess`): the one origin it
  * reads from, and what it prints of that origin. What it takes forward is
  * `carry-takes-the-live-generation-forward.test.ts`'s.
  */
 
 /** The run's counted line, wherever the annotations after it leave it. */
-const findSummaryLine = (out: string): string => logLinesOf(out).find((line) => line.includes("left behind")) ?? "";
+const findSummaryLine = (out: string): string => listLogLines(out).find((line) => line.includes("left behind")) ?? "";
 
 /** The password a credential case hides in `CARRY_ORIGIN`. */
 const SECRET = "s3cr3tPW";
@@ -41,8 +41,8 @@ const ORIGINS_REFUSED_UNPARSED: [string, string][] = [
 
 async function expectForeignReferencesRefused(): Promise<void> {
   const mine = "index.CCCCCCCC.css";
-  const answers = liveDeployAnswers({ [mine]: CSS });
-  const live = liveSiteInMemory(answers);
+  const answers = makeLiveDeployAnswers({ [mine]: CSS });
+  const live = openLiveSiteInMemory(answers);
   try {
     // The page is written once the host is known, because the scheme case
     // has to name this very host: then only the `https:` makes it foreign —
@@ -52,9 +52,9 @@ async function expectForeignReferencesRefused(): Promise<void> {
       "//evil.example/_astro/protocol-relative.EEEEEEEE.js",
       `https://${new URL(live.url).host}/_astro/scheme.FFFFFFFF.js`,
     ];
-    answers["/"] = pageAnswer([...foreign, `/_astro/${mine}`]);
+    answers["/"] = makePageAnswer([...foreign, `/_astro/${mine}`]);
     const build = openBuildDirectoryInMemory();
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // Ours, and only ours. Nothing was asked of this host on behalf of the
     // three foreign references either.
@@ -75,18 +75,18 @@ async function expectOursOnlyUnderOwnAstro(): Promise<void> {
   // name is one of this deploy's assets only when the whole resolved path is
   // the one this step would build for that name.
   const real = "index.IIIIIIII.css";
-  const answers = liveDeployAnswers({ [real]: CSS });
-  answers["/"] = pageAnswer([`/_astro/../${real}`]);
-  const live = liveSiteInMemory(answers);
+  const answers = makeLiveDeployAnswers({ [real]: CSS });
+  answers["/"] = makePageAnswer([`/_astro/../${real}`]);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory({ [real]: CSS });
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // Never fetched, and never counted as built: the page, and nothing else.
     expect(live.asked, run.out).toEqual(["/"]);
     expect(findSummaryLine(run.out), run.out).toContain("0 already in this build");
     expect(findSummaryLine(run.out), run.out).toContain("1 left behind");
-    expect(annotationsOf(run.out), "the reader 404s on a URL and the run said nothing").toContain(real);
+    expect(readAnnotations(run.out), "the reader 404s on a URL and the run said nothing").toContain(real);
   } finally { live.close(); }
 }
 
@@ -101,16 +101,16 @@ async function expectRootAbsoluteOursOnlyUnderBase(): Promise<void> {
   // nothing else refuses this one, so what the step does with it is decided
   // by where the reference resolves and by nothing else. The host 404s the
   // root-absolute path, the way Pages does.
-  const answers = liveDeployAnswers({ [CSS_NAME]: CSS, [stale]: Buffer.from("/* the stale one */\n", "utf8") }, base);
-  answers[`${base}/`] = pageAnswer([`${base}/_astro/${CSS_NAME}`, `/_astro/${stale}`]);
-  const live = liveSiteInMemory(answers);
+  const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS, [stale]: Buffer.from("/* the stale one */\n", "utf8") }, base);
+  answers[`${base}/`] = makePageAnswer([`${base}/_astro/${CSS_NAME}`, `/_astro/${stale}`]);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(`${live.url}${base}/`, build);
+    const run = await runFlowInProcess(`${live.url}${base}/`, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, run.out).not.toContain(`${base}/_astro/${stale}`);
     expect(build.assetNames(), run.out).toEqual([CSS_NAME]);
-    expect(annotationsOf(run.out), run.out).toContain(stale);
+    expect(readAnnotations(run.out), run.out).toContain(stale);
   } finally { live.close(); }
 }
 
@@ -127,20 +127,20 @@ async function expectUnpublishedOwnOriginReferencesAnnotated(): Promise<void> {
     ["the directory itself", "/_astro/", "/_astro/"],
     ["a name over the 128-character ceiling", `/_astro/${"a".repeat(136)}.css`, "a".repeat(40)],
   ] as [string, string, string][]) {
-    const answers = liveDeployAnswers({ [mine]: CSS });
-    answers["/"] = pageAnswer([`/_astro/${mine}`, ref]);
-    const live = liveSiteInMemory(answers);
+    const answers = makeLiveDeployAnswers({ [mine]: CSS });
+    answers["/"] = makePageAnswer([`/_astro/${mine}`, ref]);
+    const live = openLiveSiteInMemory(answers);
     // This build already has the healthy one, so nothing else can raise an
     // annotation: no name is missing and the page does reference one of ours.
     const build = openBuildDirectoryInMemory({ [mine]: CSS });
     try {
-      const run = await flowRunInProcess(live.url, build);
+      const run = await runFlowInProcess(live.url, build);
       expect(run.status, `${label}: ${run.out}`).toBe(0);
       // Not fetched, either: a URL this deploy does not publish is named, not
       // asked for.
       expect(live.asked, `${label}: ${run.out}`).toEqual(["/"]);
-      expect(annotationsOf(run.out), `${label} left the reader's 404 unannounced: ${run.out}`).toContain(mark);
-      expect(annotationsOf(run.out), `${label}: ${run.out}`).toContain("gets a 404");
+      expect(readAnnotations(run.out), `${label} left the reader's 404 unannounced: ${run.out}`).toContain(mark);
+      expect(readAnnotations(run.out), `${label}: ${run.out}`).toContain("gets a 404");
     } finally { live.close(); }
   }
 }
@@ -150,17 +150,17 @@ async function expectCredentialKeptOutOfLog(): Promise<void> {
   // that depends on what the secret is made of is not a guard: a password
   // may carry `?`, `#`, `/`, a space or an `@`, and a value carrying one of
   // the first four also fails `new URL`. So the shapes are the case.
-  const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   const build = openBuildDirectoryInMemory();
   try {
     for (const [label, password] of PASSWORDS) {
-      const run = await flowRunInProcess(`http://reader:${password}@${new URL(live.url).host}/`, openBuildDirectoryInMemory());
+      const run = await runFlowInProcess(`http://reader:${password}@${new URL(live.url).host}/`, openBuildDirectoryInMemory());
       expect(run.status, `${label}: ${run.out}`).toBe(0);
       expect(run.out, `${label}: the repository variable's secret reached the deploy log`).not.toContain(SECRET);
     }
     // Dropped, not the address with them: what is left is still the page this
     // step was pointed at, and it is read.
-    const plain = await flowRunInProcess(`http://reader:${SECRET}@${new URL(live.url).host}/`, build);
+    const plain = await runFlowInProcess(`http://reader:${SECRET}@${new URL(live.url).host}/`, build);
     expect(plain.status, plain.out).toBe(0);
     expect(plain.out, "the repository variable's secret reached the deploy log").not.toContain(SECRET);
     expect(build.assetNames(), plain.out).toEqual([CSS_NAME]);
@@ -168,7 +168,7 @@ async function expectCredentialKeptOutOfLog(): Promise<void> {
     // chance to clean it. What holds there is not printing a value that did
     // not parse.
     for (const [label, value] of ORIGINS_REFUSED_UNPARSED) {
-      const refused = await flowRunInProcess(value, openBuildDirectoryInMemory());
+      const refused = await runFlowInProcess(value, openBuildDirectoryInMemory());
       expect(refused.status, `${label}: ${refused.out}`).toBe(0);
       expect(refused.out, `${label}: a value refused unparsed took the secret into the log with it`).not.toContain(SECRET);
       // Positive, so the absences above cannot be the whole of the case: the
@@ -197,11 +197,11 @@ async function expectSummaryNamesNoUnopenedHost(): Promise<void> {
   // read reaches this line at all. The first reaches it by the bail before
   // the page is parsed; the second is a value of the same shape that cannot
   // parse, which is the bail that names the variable.
-  const run = await flowRunInProcess("http://permitrulebook.com/x?to=a@evil.example", undefined);
+  const run = await runFlowInProcess("http://permitrulebook.com/x?to=a@evil.example", undefined);
   expect(run.status, run.out).toBe(0);
   expect(findSummaryLine(run.out), "the summary named a host this run never opened a socket on").not.toContain("evil.example");
   expect(findSummaryLine(run.out), "the summary named an origin no page was read from").not.toContain("permitrulebook.com");
-  const unparsed = await flowRunInProcess("//permitrulebook.com/x?to=a@evil.example", openBuildDirectoryInMemory());
+  const unparsed = await runFlowInProcess("//permitrulebook.com/x?to=a@evil.example", openBuildDirectoryInMemory());
   expect(unparsed.status, unparsed.out).toBe(0);
   expect(findSummaryLine(unparsed.out), "the summary showed a value that never parsed").not.toContain("evil.example");
   expect(findSummaryLine(unparsed.out), "the summary showed a value that never parsed").not.toContain("permitrulebook.com");
@@ -217,7 +217,7 @@ async function expectOriginBlamedOnlyWhenWrong(): Promise<void> {
   // The bail that ended the run is the only place that knows which bail it
   // was, so the phrase is decided there and the line prints what it is
   // handed.
-  const run = await flowRunInProcess("https://permitrulebook.com/", undefined);
+  const run = await runFlowInProcess("https://permitrulebook.com/", undefined);
   expect(run.status, run.out).toBe(0);
   expect(findSummaryLine(run.out), "the origin was blamed for a missing build directory")
     .not.toContain("no page could be read from");
@@ -225,9 +225,9 @@ async function expectOriginBlamedOnlyWhenWrong(): Promise<void> {
   // And the two bails that ARE about the origin still say so, and still say
   // which of the two: unset is a variable nobody set, and the other is a
   // value that is set and is not somewhere a page can be read from.
-  const unset = await flowRunInProcess("", openBuildDirectoryInMemory());
+  const unset = await runFlowInProcess("", openBuildDirectoryInMemory());
   expect(findSummaryLine(unset.out), unset.out).toContain("an unset CARRY_ORIGIN");
-  const unreadable = await flowRunInProcess("not a url", openBuildDirectoryInMemory());
+  const unreadable = await runFlowInProcess("not a url", openBuildDirectoryInMemory());
   expect(findSummaryLine(unreadable.out), unreadable.out).toContain("no page could be read from");
 }
 
@@ -235,10 +235,10 @@ async function expectCheckedAddressRead(): Promise<void> {
   // The value that is checked and the value that is fetched are one string:
   // `CARRY_ORIGIN` with a space at each end is the address without them,
   // not `…/%20%20/`, which would answer 404 with no explanation in it.
-  const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+  const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(`  ${live.url}/  `, build);
+    const run = await runFlowInProcess(`  ${live.url}/  `, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked, run.out).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
     expect(build.assetNames()).toEqual([CSS_NAME]);
@@ -250,16 +250,16 @@ async function expectFourHundredForeignRefusedQuietly(): Promise<void> {
   // costs no request, and it costs no line of its own either, because a page
   // is a stranger's string. Neither the network nor the log is the page's to
   // fill.
-  const live = liveSiteInMemory({
-    "/": pageAnswer(Array.from({ length: 400 }, (_, i) => `https://evil.example/_astro/pwn.${i}.js`)),
+  const live = openLiveSiteInMemory({
+    "/": makePageAnswer(Array.from({ length: 400 }, (_, i) => `https://evil.example/_astro/pwn.${i}.js`)),
   });
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     expect(live.asked).toEqual(["/"]);
     expect(build.assetNames()).toEqual([]);
-    expect(logLinesOf(run.out).length, run.out).toBeLessThanOrEqual(25);
+    expect(listLogLines(run.out).length, run.out).toBeLessThanOrEqual(25);
   } finally { live.close(); }
 }
 
@@ -267,10 +267,10 @@ async function expectOverlongNameRefusedUnfetched(): Promise<void> {
   // A 300-character name would make the write throw ENAMETOOLONG — a page
   // could kill the deploy with an attribute.
   const long = `${"a".repeat(300)}.css`;
-  const live = liveSiteInMemory({ "/": pageAnswer([`/_astro/${long}`]) });
+  const live = openLiveSiteInMemory({ "/": makePageAnswer([`/_astro/${long}`]) });
   const build = openBuildDirectoryInMemory();
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     // Refused before the request: the page was read and nothing else was.
     expect(live.asked).toEqual(["/"]);

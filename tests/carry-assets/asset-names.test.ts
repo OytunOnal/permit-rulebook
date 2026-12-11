@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { carryAssets, type LiveAnswerFor } from "../../scripts/carry-assets/carry.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { fixedClock } from "./carry-runs.js";
-import { pageOf, pageOfSize } from "./live-page.js";
+import { readFixedClock } from "./carry-runs.js";
+import { drawLivePage, drawLivePageOfSize } from "./live-page.js";
 
 /**
  * Which references in a live page are this deploy's assets, read off the
@@ -20,7 +20,7 @@ const ORIGIN = "https://example.test/";
  * handing the body over whatever the ceiling: these cases are about reading a
  * page, and the ceiling on one is `carry-never-fails-and-names-the-outcome.test.ts`'s.
  */
-const servingPage = (html: string): LiveAnswerFor => async (url) => (url === ORIGIN
+const servePage = (html: string): LiveAnswerFor => async (url) => (url === ORIGIN
   ? { ok: true, status: 200, contentType: "text/html; charset=utf-8", readBody: async () => ({ ok: true, bytes: Buffer.from(html, "utf8") }) }
   : { ok: false, why: "nothing answers here" });
 
@@ -28,8 +28,8 @@ const servingPage = (html: string): LiveAnswerFor => async (url) => (url === ORI
 const carryOverPage = (html: string, have: string[] = []) => carryAssets({
   origin: ORIGIN,
   buildDirectory: openBuildDirectoryInMemory(Object.fromEntries(have.map((name) => [name, Buffer.alloc(0)]))),
-  liveAnswerFor: servingPage(html),
-  now: fixedClock,
+  liveAnswerFor: servePage(html),
+  now: readFixedClock,
   digestOf: hashSha256Hex,
 });
 
@@ -51,7 +51,7 @@ describe("which references in a live page are this deploy's assets", () => {
     ];
     // The one name kept is already built, so the run ends on the page and
     // what it declined is the page's references and nothing after them.
-    const record = await carryOverPage(pageOf(refs).toString("utf8"), ["index.HHHHHHHH.css"]);
+    const record = await carryOverPage(drawLivePage(refs).toString("utf8"), ["index.HHHHHHHH.css"]);
     expect(record.alreadyBuilt).toEqual(["index.HHHHHHHH.css"]);
     expect(record.needed).toEqual([]);
     // Refused by name: every reference that did not become a name is handed
@@ -79,7 +79,7 @@ describe("which references in a live page are this deploy's assets", () => {
     const longName = `${"a".repeat(129)}.css`;
     const foreign = `https://evil.example/_astro/${"b".repeat(40)}.js`;
     const record = await carryOverPage(
-      pageOf(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/../real.css"]).toString("utf8"),
+      drawLivePage(["http://[/_astro/x.css", foreign, `/_astro/${longName}`, "/_astro/a%20b.css", "/_astro/../real.css"]).toString("utf8"),
     );
     const unserved = [
       { reason: "name-too-long", ref: `/_astro/${longName}`, name: longName },
@@ -140,9 +140,9 @@ describe("which references in a live page are this deploy's assets", () => {
     // shape. On these two exact pages a quadratic reading takes about 96 ms and
     // 1,684 ms and a linear one 4 ms and 17 ms, so a quadratic reading fails
     // this bound, at 1,684 ms against 768 ms.
-    const quarter = pageOfSize(128 * 1024);
-    const whole = pageOfSize(512 * 1024);
-    const fastestOf = async (html: string): Promise<{ ms: number; names: number }> => {
+    const quarter = drawLivePageOfSize(128 * 1024);
+    const whole = drawLivePageOfSize(512 * 1024);
+    const measureFastest = async (html: string): Promise<{ ms: number; names: number }> => {
       let ms = Number.POSITIVE_INFINITY;
       let names = 0;
       for (let run = 0; run < 3; run += 1) {
@@ -152,8 +152,8 @@ describe("which references in a live page are this deploy's assets", () => {
       }
       return { ms, names };
     };
-    const small = (await fastestOf(quarter)).ms;
-    const large = await fastestOf(whole);
+    const small = (await measureFastest(quarter)).ms;
+    const large = await measureFastest(whole);
     // The cost is per distinct name kept, so this is only measuring a shape if
     // the page holds thousands of them.
     expect(large.names, `a ${whole.length}-byte page held ${large.names} names`).toBeGreaterThan(9_000);

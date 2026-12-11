@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pageOf } from "./live-page.js";
+import { drawLivePage } from "./live-page.js";
 import type { Answer } from "./live-site-in-memory.js";
 
 /**
@@ -21,7 +21,7 @@ export const CSS_NAME = "index.AAAAAAAA.css";
 /** The script's name, the same shape with another hash. */
 export const JS_NAME = "index.BBBBBBBB.js";
 
-export const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+export const hashSha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
 /**
  * The digest list a build publishes for the next deploy to check bytes against.
@@ -32,16 +32,16 @@ export const sha256 = (bytes: Buffer): string => createHash("sha256").update(byt
 export const DIGESTS = "asset-digests.txt";
 /** The list's first line, naming its format and version; spelled out for the same reason as `DIGESTS`. */
 export const HEADER = "permit-rulebook asset digests v1";
-export const digestListBytesOf = (assets: Record<string, Buffer>): Buffer => Buffer.from(
-  [HEADER, ...Object.entries(assets).map(([name, bytes]) => `${sha256(bytes)}  ${name}`), ""].join("\n"),
+export const makeDigestListBytes = (assets: Record<string, Buffer>): Buffer => Buffer.from(
+  [HEADER, ...Object.entries(assets).map(([name, bytes]) => `${hashSha256(bytes)}  ${name}`), ""].join("\n"),
   "utf8",
 );
 
 /** The live page's answer, its references written exactly as given. */
-export const pageAnswer = (references: string[]): Answer => ({ type: "text/html; charset=utf-8", body: pageOf(references) });
+export const makePageAnswer = (references: string[]): Answer => ({ type: "text/html; charset=utf-8", body: drawLivePage(references) });
 
 /** The digest list's answer, holding these bytes: a case that wants a broken list hands its own. */
-export const digestListAnswer = (bytes: Buffer): Answer => ({ type: "text/plain; charset=utf-8", body: bytes });
+export const makeDigestListAnswer = (bytes: Buffer): Answer => ({ type: "text/plain; charset=utf-8", body: bytes });
 
 /**
  * A whole live deploy: the page naming these assets the way Astro writes them
@@ -50,10 +50,10 @@ export const digestListAnswer = (bytes: Buffer): Answer => ({ type: "text/plain;
  * The three travel together because on the live host they were published
  * together — a case that wants them to disagree says so by hand.
  */
-export function liveDeployAnswers(assets: Record<string, Buffer>, base = ""): Record<string, Answer> {
+export function makeLiveDeployAnswers(assets: Record<string, Buffer>, base = ""): Record<string, Answer> {
   const answers: Record<string, Answer> = {
-    [`${base}/`]: pageAnswer(Object.keys(assets).map((name) => `${base}/_astro/${name}`)),
-    [`${base}/${DIGESTS}`]: digestListAnswer(digestListBytesOf(assets)),
+    [`${base}/`]: makePageAnswer(Object.keys(assets).map((name) => `${base}/_astro/${name}`)),
+    [`${base}/${DIGESTS}`]: makeDigestListAnswer(makeDigestListBytes(assets)),
   };
   for (const [name, bytes] of Object.entries(assets))
     answers[`${base}/_astro/${name}`] = { type: name.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8", body: bytes };
@@ -63,7 +63,7 @@ export function liveDeployAnswers(assets: Record<string, Buffer>, base = ""): Re
 const temporary: string[] = [];
 
 /** A fresh temp directory, swept after the case. */
-export function tempDirectory(): string {
+export function makeTempDirectory(): string {
   const dir = mkdtempSync(join(tmpdir(), "permit-rulebook-carry-"));
   temporary.push(dir);
   return dir;
@@ -75,14 +75,14 @@ export function sweepTemporary(): void {
 }
 
 /** A `dist/` holding whatever this build already produced. */
-export function distHolding(have: Record<string, Buffer> = {}): string {
-  const dir = tempDirectory();
+export function makeDistHolding(have: Record<string, Buffer> = {}): string {
+  const dir = makeTempDirectory();
   mkdirSync(join(dir, "_astro"), { recursive: true });
   for (const [name, bytes] of Object.entries(have)) writeFileSync(join(dir, "_astro", name), bytes);
   return dir;
 }
 
-export const astroFilesIn = (dir: string): string[] => readdirSync(join(dir, "_astro")).sort();
+export const listAstroFiles = (dir: string): string[] => readdirSync(join(dir, "_astro")).sort();
 
 /**
  * The refusal a case is actually about, in the step's own words.

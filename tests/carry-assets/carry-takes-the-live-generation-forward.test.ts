@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { entryRunAsChildProcess, fixedClock, flowRunInProcess } from "./carry-runs.js";
+import { runEntryAsChildProcess, readFixedClock, runFlowInProcess } from "./carry-runs.js";
 import {
   CSS, CSS_NAME, DIGESTS, JS, JS_NAME,
-  astroFilesIn, distHolding, liveDeployAnswers, sha256, sweepTemporary, tempDirectory,
+  listAstroFiles, makeDistHolding, makeLiveDeployAnswers, hashSha256, sweepTemporary, makeTempDirectory,
 } from "./deploy-fixtures.js";
-import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
+import { readLiveAnswerInMemory, openLiveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
  * The carry's flow — the carrier that lets a cached page still find its
@@ -18,10 +18,10 @@ import { liveAnswerFor, liveSiteInMemory } from "./live-site-in-memory.js";
  * Why the step exists is written once in `scripts/carry-assets/carry.mjs`'s
  * own header, and its ceilings in `live-deploy/ceilings.mjs` beside it.
  *
- * Most cases run the flow in this process (`flowRunInProcess`). The cases that
+ * Most cases run the flow in this process (`runFlowInProcess`). The cases that
  * assert what only the entry decides — that the origin is an environment
  * value and never a flag, and that a run with no build directory writes
- * nowhere — run the real entry as a child process (`entryRunAsChildProcess`)
+ * nowhere — run the real entry as a child process (`runEntryAsChildProcess`)
  * over a throwaway `dist/`, on values it refuses before any request, so it
  * opens no socket. What the live site over HTTP does is the
  * `live-site-over-http*.test.ts` files', and what the build directory on disk
@@ -44,10 +44,10 @@ afterEach(sweepTemporary);
  */
 describe("the carrier takes the live generation forward", () => {
   it("fetches only the assets this build does not already have", async () => {
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
     const build = openBuildDirectoryInMemory({ [JS_NAME]: JS });
     try {
-      const run = await flowRunInProcess(live.url, build);
+      const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // The page, the digest list, then the one missing file — and never the
       // one this build already has.
@@ -57,28 +57,28 @@ describe("the carrier takes the live generation forward", () => {
   });
 
   it("writes the bytes the live host served, and says the name, the size and the digest", async () => {
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
     const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, build);
+      const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       // Byte-identical: not re-encoded, not re-indented, not minified.
       expect(build.assets.get(CSS_NAME)?.equals(CSS)).toBe(true);
       expect(run.out).toContain(CSS_NAME);
       expect(run.out).toContain(String(CSS.length));
-      expect(run.out).toContain(sha256(CSS));
+      expect(run.out).toContain(hashSha256(CSS));
     } finally { live.close(); }
   });
 });
 
 describe("the carrier takes the live generation forward", () => {
   it("carries nothing and says so when the live host answers 404", async () => {
-    const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
+    const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/_astro/${CSS_NAME}`] = { status: 404, type: "text/html; charset=utf-8", body: Buffer.from("gone") };
-    const live = liveSiteInMemory(answers);
+    const live = openLiveSiteInMemory(answers);
     const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, build);
+      const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
@@ -90,12 +90,12 @@ describe("the carrier takes the live generation forward", () => {
     // What a host that has lost the file actually does: 200, and an HTML page
     // saying it is missing. Writing that into `dist/_astro/` would replace a
     // stylesheet with a web page and break the deploy this step exists to save.
-    const answers = liveDeployAnswers({ [CSS_NAME]: CSS });
+    const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
     answers[`/_astro/${CSS_NAME}`] = { type: "text/html; charset=utf-8", body: Buffer.from("<html>404</html>") };
-    const live = liveSiteInMemory(answers);
+    const live = openLiveSiteInMemory(answers);
     const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(live.url, build);
+      const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([]);
       expect(run.out).toContain(CSS_NAME);
@@ -109,7 +109,7 @@ describe("the carrier takes the live generation forward", () => {
     // The deploy must survive a host that is down, a DNS failure, a timeout.
     // No open site answers at this address, which is the same shape.
     const build = openBuildDirectoryInMemory();
-    const run = await flowRunInProcess("http://127.0.0.1:1", build);
+    const run = await runFlowInProcess("http://127.0.0.1:1", build);
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([]);
     expect(run.out).toMatch(/could not/i);
@@ -121,10 +121,10 @@ describe("the carrier takes the live generation forward", () => {
     // read a stranger's page, or nothing; and the digest list is published
     // under that same base, beside the page.
     const base = "/permit-rulebook";
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }, base));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }, base));
     const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess(`${live.url}${base}/`, build);
+      const run = await runFlowInProcess(`${live.url}${base}/`, build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked).toEqual([`${base}/`, `${base}/${DIGESTS}`, `${base}/_astro/${CSS_NAME}`]);
       expect(build.assetNames()).toEqual([CSS_NAME]);
@@ -134,10 +134,10 @@ describe("the carrier takes the live generation forward", () => {
 
 describe("the carrier takes the live generation forward", () => {
   it("writes nothing under --dry-run, and still names what it would carry", async () => {
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS }));
     const build = openBuildDirectoryInMemory({ [JS_NAME]: JS });
     try {
-      const run = await flowRunInProcess(live.url, build, { dryRun: true });
+      const run = await runFlowInProcess(live.url, build, { dryRun: true });
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([JS_NAME]);
       expect([...build.besidePage.keys()]).toEqual([]);
@@ -151,10 +151,10 @@ describe("the carrier takes the live generation forward", () => {
     // origin case measures it: nothing was asked of this host, and nothing
     // arrived in this build, which is where the live site's stylesheet would
     // be if the empty value had fallen through to it.
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
     const build = openBuildDirectoryInMemory();
     try {
-      const run = await flowRunInProcess("", build);
+      const run = await runFlowInProcess("", build);
       expect(run.status, run.out).toBe(0);
       expect(live.asked).toEqual([]);
       expect(build.assetNames()).toEqual([]);
@@ -173,13 +173,13 @@ describe("the carrier takes the live generation forward", () => {
     // build this step was pointed at leaves with the list the next deploy
     // reads, and the directory nobody named stays empty.
     for (const value of ["--dry-run", "--dist=", "//permitrulebook.com/", "ftp://permitrulebook.com/", "not a url"]) {
-      const elsewhere = distHolding();
-      const dist = distHolding();
-      const run = await entryRunAsChildProcess(value === "--dist=" ? `--dist=${elsewhere}` : value, ["--dist", dist]);
+      const elsewhere = makeDistHolding();
+      const dist = makeDistHolding();
+      const run = await runEntryAsChildProcess(value === "--dist=" ? `--dist=${elsewhere}` : value, ["--dist", dist]);
       expect(run.status, `${value}: ${run.out}`).toBe(0);
       expect(readdirSync(dist).sort(), `${value}: ${run.out}`).toEqual([DIGESTS, "_astro"].sort());
       expect(readdirSync(elsewhere), `${value}: the list landed somewhere nobody named`).toEqual(["_astro"]);
-      expect(astroFilesIn(dist), `${value}: ${run.out}`).toEqual([]);
+      expect(listAstroFiles(dist), `${value}: ${run.out}`).toEqual([]);
     }
   });
 
@@ -189,9 +189,9 @@ describe("the carrier takes the live generation forward", () => {
     // lets `buildDirectory` be left out. The entry leaves it out only for a
     // blank `--dist`; this is the export's own promise, so it is asserted on
     // the export.
-    const live = liveSiteInMemory(liveDeployAnswers({ [CSS_NAME]: CSS }));
+    const live = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
     try {
-      const result = await carryAssets({ origin: live.url, liveAnswerFor, now: fixedClock });
+      const result = await carryAssets({ origin: live.url, liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock });
       expect(result.carried).toEqual([]);
       expect(result.alreadyBuilt).toEqual([]);
       expect(result.problems).toHaveLength(1);
@@ -210,15 +210,15 @@ describe("the carrier takes the live generation forward", () => {
     //
     // `cwd` is the instrument: the run is handed a directory of its own, so a
     // regression lands there to be asserted rather than in the working tree.
-    const here = tempDirectory();
-    const run = await entryRunAsChildProcess("https://permitrulebook.com/", ["--dist", ""], here);
+    const here = makeTempDirectory();
+    const run = await runEntryAsChildProcess("https://permitrulebook.com/", ["--dist", ""], here);
     expect(run.status, run.out).toBe(0);
     expect(readdirSync(here), "the step wrote into whatever directory it was run from").toEqual([]);
     expect(run.out, "a success line for a file that landed where nobody named").not.toContain(`published ${DIGESTS}`);
     expect(run.out, "the run did not say what was missing").toContain("no build directory was given");
     // The dry run says nothing either: `would publish` is a promise about the
     // next deploy, and there is no build here for the next deploy to read.
-    const dry = await entryRunAsChildProcess("https://permitrulebook.com/", ["--dry-run", "--dist", ""], here);
+    const dry = await runEntryAsChildProcess("https://permitrulebook.com/", ["--dry-run", "--dist", ""], here);
     expect(dry.status, dry.out).toBe(0);
     expect(readdirSync(here), dry.out).toEqual([]);
     expect(dry.out, "a promise to publish a list into a build that does not exist").not.toContain("would publish");
