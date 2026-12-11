@@ -21,4 +21,5 @@ export async function getStaticPaths() {
   }));
 }
 
+// Serves the record getStaticPaths built for this address, so the file holds what the route page draws.
 export const GET: APIRoute = ({ props }) => jsonResponse(props.json);
