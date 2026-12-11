@@ -19,11 +19,11 @@ import { isFullSha, LOCKED_SHA_REFUSAL } from "./lock-text.mjs";
  * The questions the rule asks the data clone.
  * @typedef {object} CloneQuestions
  * @property {() => boolean} isCloned whether anything is cloned at the path
- * @property {() => string | null} branchOrNull the clone's branch, null when HEAD is detached
- * @property {() => string | null} headOrNull the clone's HEAD, null while its branch has no commit yet
+ * @property {() => string | null} readBranchOrNull the clone's branch, null when HEAD is detached
+ * @property {() => string | null} readHeadOrNull the clone's HEAD, null while its branch has no commit yet
  * @property {(sha: string) => boolean} hasCommit whether the clone has `sha` as a commit
  * @property {(ancestor: string, descendant: string) => boolean} isAncestor whether `ancestor` is `descendant` or behind it
- * @property {() => string | null} originMasterOrNull the clone's `origin/master`, read offline, null when it has none
+ * @property {() => string | null} readOriginMasterOrNull the clone's `origin/master`, read offline, null when it has none
  */
 
 /**
@@ -31,12 +31,12 @@ import { isFullSha, LOCKED_SHA_REFUSAL } from "./lock-text.mjs";
  * when there is no `origin/master`.
  */
 function isAheadOfOriginMaster(clone, head) {
-  const originMaster = clone.originMasterOrNull();
+  const originMaster = clone.readOriginMasterOrNull();
   return originMaster !== null && !clone.isAncestor(head, originMaster);
 }
 
 /** How `head` falls short of `lockSha`: `commit-missing` or `head-lacks-commit`, or null when it holds it. */
-function headShortfallKindOf(clone, lockSha, head) {
+function findHeadShortfallKind(clone, lockSha, head) {
   if (!clone.hasCommit(lockSha)) return "commit-missing";
   // A commit is its own ancestor, so HEAD at the lock answers yes too.
   return clone.isAncestor(lockSha, head) ? null : "head-lacks-commit";
@@ -76,13 +76,13 @@ function hasDiverged(clone, { lockSha, head, kind }) {
  * @param {CloneQuestions} clone
  * @returns {CloneShortfall | null}
  */
-export function shortfallOf({ lockSha, clonePath }, clone) {
+export function findShortfall({ lockSha, clonePath }, clone) {
   if (!isFullSha(lockSha)) throw new LockRefusal(LOCKED_SHA_REFUSAL, REFUSAL_CONTEXTS.lockedCommit);
   if (!clone.isCloned()) return { kind: "no-clone", clonePath, lockSha };
-  const branch = clone.branchOrNull();
-  const head = clone.headOrNull();
+  const branch = clone.readBranchOrNull();
+  const head = clone.readHeadOrNull();
   if (head === null) return { kind: "commit-missing", clonePath, lockSha, head, branch };
-  const kind = headShortfallKindOf(clone, lockSha, head);
+  const kind = findHeadShortfallKind(clone, lockSha, head);
   if (kind === null) return null;
   const diverged = branch === "master" && hasDiverged(clone, { lockSha, head, kind });
   return { kind: diverged ? "diverged" : kind, clonePath, lockSha, head, branch };

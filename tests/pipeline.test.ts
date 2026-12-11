@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDatasetVersion, lockedShaOf, parseLock } from "../scripts/data-lock/data-lock.mjs";
+import { isDatasetVersion, readLockedSha, parseLock } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
 import {
@@ -174,7 +174,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
   // The lock's shape is the data-lock module's rule, asked through its entry.
   it("data.lock names a 40-hex sha and the dataset version it carried", () => {
     const lockText = readFileSync(join(root, "data.lock"), "utf8");
-    expect(() => lockedShaOf(lockText), "data.lock names no single 40-hex sha").not.toThrow();
+    expect(() => readLockedSha(lockText), "data.lock names no single 40-hex sha").not.toThrow();
     expect(isDatasetVersion(parseLock(lockText).datasetVersion), "data.lock has no YYYY.MM.DD dataset version").toBe(true);
   });
 

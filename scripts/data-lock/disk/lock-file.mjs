@@ -10,12 +10,12 @@ import { join, resolve } from "node:path";
 import { SITE_ROOT } from "../../site-paths.mjs";
 
 /** The lock of the site checked out at `siteDir`, relative to the working folder. */
-export function lockPathIn(siteDir) {
+export function findLockPath(siteDir) {
   return join(resolve(siteDir), "data.lock");
 }
 
 /** The site's own lock. */
-export const siteLockPath = lockPathIn(SITE_ROOT);
+export const siteLockPath = findLockPath(SITE_ROOT);
 
 /** The text of the lock at `lockPath`. */
 export function readLockText(lockPath = siteLockPath) {

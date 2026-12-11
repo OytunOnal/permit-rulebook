@@ -7,7 +7,7 @@
  * exists, a step naming no folder, a HEAD that is not 40 hex (the `data-lock`
  * module's check) and a dataset version of the wrong shape.
  */
-import { cloneHeadAndVersionOf, CLONE_HEAD_REFUSAL, isDatasetVersion, LockRefusal } from "../../data-lock/data-lock.mjs";
+import { readCloneHeadAndVersion, CLONE_HEAD_REFUSAL, isDatasetVersion, LockRefusal } from "../../data-lock/data-lock.mjs";
 import { RUN_REFUSAL_CONTEXTS } from "../refusal/run-refusals.mjs";
 import { readBuiltCommitOptionsOf, readBuiltCommitReportOf } from "./cli-read-built-commit.mjs";
 
@@ -27,7 +27,7 @@ export function runReadBuiltCommit() {
   const { dataDir } = readBuiltCommitOptionsOf(process.env);
   // Unset, the folder would resolve to the working folder, the site's own checkout.
   if (dataDir === "") throw new LockRefusal(READ_BUILT_COMMIT_REFUSALS.dataDir, RUN_REFUSAL_CONTEXTS.buildRead);
-  const { sha, datasetVersion } = cloneHeadAndVersionOf(dataDir);
+  const { sha, datasetVersion } = readCloneHeadAndVersion(dataDir);
   if (!isDatasetVersion(datasetVersion)) throw new LockRefusal(READ_BUILT_COMMIT_REFUSALS.datasetVersion, RUN_REFUSAL_CONTEXTS.buildRead);
   return readBuiltCommitReportOf({ sha, version: datasetVersion });
 }

@@ -1,6 +1,6 @@
 // @level presentation
 /**
- * The data check's report of what `cloneShortfallOf` in the `data-lock` module
+ * The data check's report of what `findCloneShortfall` in the `data-lock` module
  * returned; its options are read by `lock-and-clone-options.mjs`. It reads,
  * runs and prints nothing; `run-check.mjs` returns what it makes.
  *

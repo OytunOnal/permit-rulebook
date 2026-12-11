@@ -5,13 +5,13 @@
  * `data-lock` module how the clone falls short of the lock, and returns the
  * report `cli-data-check.mjs` makes of it.
  */
-import { cloneShortfallOf, lockAndCloneOf } from "../../data-lock/data-lock.mjs";
+import { findCloneShortfall, readLockAndClone } from "../../data-lock/data-lock.mjs";
 import { optionsRefusingMissing } from "../refusal/run-refusals.mjs";
 import { lockAndCloneOptionsOf } from "../options/lock-and-clone-options.mjs";
 import { dataCheckReportOf } from "./cli-data-check.mjs";
 
 /** The check run on the arguments after `check`, as its report; an option with no value is refused as `optionsRefusingMissing` says. */
 export function runCheck(argv) {
-  const lockAndClone = lockAndCloneOf(optionsRefusingMissing(() => lockAndCloneOptionsOf(argv)));
-  return dataCheckReportOf(lockAndClone, cloneShortfallOf(lockAndClone));
+  const lockAndClone = readLockAndClone(optionsRefusingMissing(() => lockAndCloneOptionsOf(argv)));
+  return dataCheckReportOf(lockAndClone, findCloneShortfall(lockAndClone));
 }

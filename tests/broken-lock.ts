@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
+import { pinLockText } from "../scripts/data-lock/data-lock.mjs";
 import { LF } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
 
@@ -18,7 +18,7 @@ type LockKey = "sha" | "dataset_version";
 
 /** A good lock: the site's own, every other line kept, pinned through the entry to `sha` and `datasetVersion`. */
 export function goodLockText({ sha, datasetVersion }: { sha: string; datasetVersion: string }): string {
-  return pinnedLockTextOf(siteLockText, { sha, datasetVersion });
+  return pinLockText(siteLockText, { sha, datasetVersion });
 }
 
 /** `lock` with a second `key=` line after its own, naming `value`. */
