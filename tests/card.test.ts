@@ -14,7 +14,7 @@ import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn, withoutGlosses,
 } from "./verdict-cards.js";
 import { DUTCH_GRADUATE, bandFor } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { routeOf } from "./route-of.js";
 
 const ds = dataset as unknown as Dataset;

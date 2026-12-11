@@ -17,6 +17,7 @@ import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
 import { CARD_LINK, type CardLink } from "./card-link.js";
+import { decode, squeeze } from "./text-of.js";
 import { whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -350,20 +351,6 @@ export const authorityLinksOf = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
 /** Every Learn link of `screens`, with the screen it is on. */
 export const learnLinksOf = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
   screens.flatMap((s) => s.learnLinks.map((link) => ({ ...link, where: s.where })));
-
-const decode = (text: string): string => text
-  .replace(/&nbsp;|&#160;/g, " ")
-  .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
-  .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
-  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-  .replace(/&amp;/g, "&");
-
-const squeeze = (text: string): string => text.split(/\s+/).join(" ").trim();
-
-/** A fragment of markup as the text a reader reads in it. */
-export function plainTextOf(fragment: string): string {
-  return squeeze(decode(fragment.replace(/<[^>]+>/g, " ")));
-}
 
 /** Our own words on a page: without the markup a reader never reads as text,
  * and without the authority's quotes, which are its words and never ours. */

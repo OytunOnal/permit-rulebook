@@ -4,7 +4,8 @@ import {
   SCREEN_PLACE_PHRASES, screenPlacePhrasesIn, textsCheckedForScreenPlace, type CheckedText, type Dataset,
 } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
-import { DEFAULT_PASSPORT, noticePassports, plainTextOf, resultsWhere, unknowingWalks, walks } from "./reader-pages.js";
+import { DEFAULT_PASSPORT, noticePassports, resultsWhere, unknowingWalks, walks } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { everyDrawnRouteIn, verdictFor, withoutGlosses } from "./verdict-cards.js";
 
 const ds = dataset as unknown as Dataset;

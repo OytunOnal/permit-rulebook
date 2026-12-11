@@ -7,7 +7,7 @@ import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import {
   ALGERIAN, DENIZ, DUTCH_GRADUATE, PERSONA_A, PERSONA_C, PRIYA, PRIYA_EXPLORING_ALL, RECOGNISED_A,
 } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { routeOf } from "./route-of.js";
 import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteLinesIn, verdictFor, verdictOn, type QuoteLine,

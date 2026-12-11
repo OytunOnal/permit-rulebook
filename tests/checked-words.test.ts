@@ -19,9 +19,10 @@ import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import {
-  LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, plainTextOf, questionCards, resultsWhere, screensToOpen,
+  LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, questionCards, resultsWhere, screensToOpen,
   walks, type ReaderPage,
 } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 
 /**
  * "Checked", not "scored" (#153; #151, rulings 2–5 and 17 of #92).

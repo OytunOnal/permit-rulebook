@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Dataset, type Profile } from "permit-rulebook-data";
 import { withStepHtml } from "../src/lib/copy/verdict.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, answerWordsOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
 import { findLabel } from "./interview-on-site.js";
 import { withSite, skipReason } from "./browser-walk.js";
