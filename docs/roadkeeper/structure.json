@@ -5407,6 +5407,16 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-door.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/feedback-in-the-frame.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -5463,12 +5473,12 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/frame-alone.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
@@ -7547,16 +7557,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s13-feedback-page.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -7588,7 +7588,7 @@
   },
   {
    "from": "tests/s13-feedback-page.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -7628,7 +7628,7 @@
   },
   {
    "from": "tests/s13-feedback-walk.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -7673,7 +7673,7 @@
   },
   {
    "from": "tests/s13-header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -13898,5 +13898,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "cec6a54629d936d2b238be9fcc084202d2056efb0ccf0cb9479cc21fa104cc56"
+ "digest": "b4a3a44ef9ec7178a1e16256d9c0d4c22e2593edc64a2df54fa5d895b44832a5"
 }

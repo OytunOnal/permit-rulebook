@@ -4,7 +4,7 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { withSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import { ds, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
+import { ds, skipped, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 
 /**

@@ -11,7 +11,7 @@ import {
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
 import { countryLinks } from "../src/lib/slug.js";
-import { ds, page } from "./s13-feedback-door.js";
+import { ds, page } from "./feedback-door.js";
 
 /**
  * s13 — the feedback door: the page itself, and what its mail carries.

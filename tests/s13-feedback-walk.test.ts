@@ -5,7 +5,7 @@ import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite } from "./browser-walk.js";
-import { LAYOUTS, ds, frRecord, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
+import { LAYOUTS, ds, frRecord, skipped, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { Profile } from "permit-rulebook-data";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

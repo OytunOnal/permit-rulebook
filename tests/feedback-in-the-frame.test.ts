@@ -14,7 +14,7 @@ import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { LAYOUTS, allRecord, ds, frRecord, page } from "./s13-feedback-door.js";
+import { LAYOUTS, allRecord, ds, frRecord, page } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
