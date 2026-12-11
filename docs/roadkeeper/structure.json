@@ -5887,6 +5887,46 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/header-row.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/fallback-stack.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/header.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -7629,46 +7669,6 @@
   {
    "from": "tests/s13-feedback-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/fallback-stack.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -13893,5 +13893,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "618611c03e3619c8b621ad459ee366f56971e4bf9555a2c751a8ac7fb2b4f86e"
+ "digest": "ad35a177f050171b49d2c5373c035ae3b1472bb6ab246a5e3303fe87025fb9a2"
 }
