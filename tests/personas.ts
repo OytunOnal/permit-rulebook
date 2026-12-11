@@ -11,9 +11,11 @@ export const NO_AMOUNT = "unknown";
 
 /** The id of the shipped dataset's band of `field` that holds `amount`. */
 export function bandFor(field: string, amount: number): string {
-  return deriveBands(dataset as unknown as Dataset, field).find(
+  const band = deriveBands(dataset as unknown as Dataset, field).find(
     (b) => (b.min === undefined || amount >= b.min) && (b.max === undefined || amount < b.max),
-  )!.id;
+  );
+  if (!band) throw new Error(`bandFor: no band of ${field} holds ${amount}`);
+  return band.id;
 }
 
 /** Persona A of the v1.2.2 critique (W1): a Turkish passport, a German offer,
