@@ -5,57 +5,73 @@
  * of the ones it prints. The route page draws its cards from this one answer,
  * so a page and its stamp cannot disagree (#323).
  */
-import {
-  deriveQuestions, forEachCriterion, isLocalization, isScored, noticeSources, provenancedValuesOf, referencedFields,
-  routeStatements, statementSources, thresholdsUnder,
-  type Criterion, type Dataset, type Notice, type ProvenanceEntry, type Route, type ThresholdCriterion,
-  type UnreadSource,
-} from "permit-rulebook-data";
+import type {
+  DataTypes, ProvenanceEntry, QuotedSource, ThresholdCriterionOf,
+} from "../../data-types.ts";
 import { findNewestDay } from "../dataset-wide/read-range.ts";
+
+/**
+ * What a route page's facts read from the data package, handed over by the
+ * module's entry: the questions' order, a criterion's walk, fields, values and
+ * thresholds, whether a criterion only places a route and whether a route is
+ * scored, and the sources a route's statements and a notice print.
+ */
+export interface RouteFactsReads<T extends DataTypes> {
+  deriveQuestions: (dataset: T["Dataset"]) => { field: string }[];
+  forEachCriterion: (criteria: T["Criterion"][], visit: (criterion: T["Criterion"]) => void) => void;
+  isLocalization: (criterion: T["Criterion"]) => boolean;
+  isScored: (route: T["Route"]) => boolean;
+  listNoticeSources: (notice: T["Notice"]) => QuotedSource[];
+  listProvenancedValues: (criterion: T["Criterion"]) => ProvenanceEntry[];
+  listReferencedFields: (criterion: T["Criterion"]) => string[];
+  listRouteStatements: (route: T["Route"]) => T["RouteStatement"][];
+  listStatementSources: (statement: T["RouteStatement"]) => QuotedSource[];
+  listThresholdsUnder: (criterion: T["Criterion"]) => ThresholdCriterionOf<T>[];
+}
 
 /**
  * What one rule card is, decided here once for the page and its stamp alike;
  * each kind holds only what its card needs.
  */
-export type RuleCardKind =
+export type RuleCardKind<T extends DataTypes> =
   /** It turns on a number: the first threshold under it, the one the card draws. */
-  | { name: "threshold"; thresholdCriterion: ThresholdCriterion }
+  | { name: "threshold"; thresholdCriterion: ThresholdCriterionOf<T> }
   /** The points table: the points the route asks for. */
   | { name: "points"; required: number }
   /** The passport the route is for, and the notice whose words and quote it borrows when it has no quote of its own. */
-  | { name: "for"; borrowed?: Notice }
+  | { name: "for"; borrowed?: T["Notice"] }
   /** The passports the authority does not open the route to, said in the dataset's own sentence. */
   | { name: "not-for"; text: string }
   /** Any other rule: what the route asks for, said in the engine's phrase. */
   | { name: "condition" };
 
 /** One rule card a route page prints. */
-export interface PrintedCard {
+export interface PrintedCard<T extends DataTypes> {
   /** The rule the card is about. */
-  criterion: Criterion;
+  criterion: T["Criterion"];
   /** What the card is, and what it holds to draw it. */
-  kind: RuleCardKind;
+  kind: RuleCardKind<T>;
   /** The quotes the card prints, in its order. */
   quotes: ProvenanceEntry[];
   /** The rules on the card with no quote and no figure: what the card says the checker asks instead. */
-  unquoted: Criterion[];
+  unquoted: T["Criterion"][];
 }
 
 /** Which quotes one route page prints. */
-export interface PrintedQuotes {
+export interface PrintedQuotes<T extends DataTypes> {
   /** Its rule cards, in the order the interview asks them. */
-  cards: PrintedCard[];
+  cards: PrintedCard<T>[];
   /** The notices it prints. */
-  notices: Notice[];
+  notices: T["Notice"][];
 }
 
 /** What one route page prints, and the facts reckoned on it. */
-export interface RouteFacts {
-  printed: PrintedQuotes;
+export interface RouteFacts<T extends DataTypes> {
+  printed: PrintedQuotes<T>;
   /** The newest read day among the quotes it prints: its stamp, wherever it is printed. */
   stamp: string;
   /** Of the sources the watch's last run could not read, the ones this page quotes. */
-  unread: UnreadSource[];
+  unread: T["UnreadSource"][];
 }
 
 // ---------------------------------------------------------------------------
@@ -70,9 +86,9 @@ export interface RouteFacts {
  * the thresholds inside it (the Spanish Blue Card states both of its salaries
  * inside a disjunction).
  */
-function listValuesUnder(criterion: Criterion): ProvenanceEntry[] {
+function listValuesUnder<T extends DataTypes>(reads: RouteFactsReads<T>, criterion: T["Criterion"]): ProvenanceEntry[] {
   const out: ProvenanceEntry[] = [];
-  forEachCriterion([criterion], (x) => out.push(...provenancedValuesOf(x)));
+  reads.forEachCriterion([criterion], (x) => out.push(...reads.listProvenancedValues(x)));
   // One quote, one line: a disjunction whose condition source is restated on a
   // path says the same sentence twice.
   const seen = new Set<string>();
@@ -92,8 +108,11 @@ function listValuesUnder(criterion: Criterion): ProvenanceEntry[] {
  * over it. A not-for card names the same field and makes the opposite claim,
  * so it never borrows.
  */
-function decideRuleCardKind(criterion: Criterion, ownQuotes: ProvenanceEntry[], notice?: Notice): RuleCardKind {
-  const [thresholdCriterion] = thresholdsUnder(criterion);
+function decideRuleCardKind<T extends DataTypes>(
+  reads: RouteFactsReads<T>, criterion: T["Criterion"], card: { ownQuotes: ProvenanceEntry[]; notice?: T["Notice"] },
+): RuleCardKind<T> {
+  const { ownQuotes, notice } = card;
+  const [thresholdCriterion] = reads.listThresholdsUnder(criterion);
   if (thresholdCriterion) return { name: "threshold", thresholdCriterion };
   if (criterion.op === "points") return { name: "points", required: criterion.required.value };
   if (criterion.op === "not-in") return { name: "not-for", text: criterion.text };
@@ -103,8 +122,8 @@ function decideRuleCardKind(criterion: Criterion, ownQuotes: ProvenanceEntry[], 
 }
 
 /** A rule with no quote and no figure under it, its paths included. */
-const isUnquoted = (criterion: Criterion): boolean =>
-  listValuesUnder(criterion).length === 0 && thresholdsUnder(criterion).length === 0;
+const isUnquoted = <T extends DataTypes>(reads: RouteFactsReads<T>, criterion: T["Criterion"]): boolean =>
+  listValuesUnder(reads, criterion).length === 0 && reads.listThresholdsUnder(criterion).length === 0;
 
 /**
  * The unquoted rules inside a quoted card's disjunction, which the card lists
@@ -113,9 +132,9 @@ const isUnquoted = (criterion: Criterion): boolean =>
  * the shortage list's door belongs). A disjunction that carries its own quote
  * speaks for its paths, so nothing under it is unquoted.
  */
-function findUnquotedInPaths(criterion: Criterion): Criterion[] {
+function findUnquotedInPaths<T extends DataTypes>(reads: RouteFactsReads<T>, criterion: T["Criterion"]): T["Criterion"][] {
   if (criterion.op !== "any" || criterion.source) return [];
-  return criterion.paths.flatMap((p) => p.criteria.flatMap((pc) => (isUnquoted(pc) ? [pc] : findUnquotedInPaths(pc))));
+  return criterion.paths.flatMap((p) => p.criteria.flatMap((pc) => (isUnquoted(reads, pc) ? [pc] : findUnquotedInPaths(reads, pc))));
 }
 
 /**
@@ -126,14 +145,14 @@ function findUnquotedInPaths(criterion: Criterion): Criterion[] {
  * printing "Germany as your destination" as a rule on a German page tells a
  * stranger nothing. Anything else is a card.
  */
-function listRuleCriteria(dataset: Dataset, route: Route): Criterion[] {
-  const order = deriveQuestions(dataset).map((q) => q.field);
-  const rank = (criterion: Criterion): number => {
-    const positions = referencedFields(criterion).map((f) => order.indexOf(f)).filter((i) => i >= 0);
+function listRuleCriteria<T extends DataTypes>(reads: RouteFactsReads<T>, dataset: T["Dataset"], route: T["Route"]): T["Criterion"][] {
+  const order = reads.deriveQuestions(dataset).map((q) => q.field);
+  const rank = (criterion: T["Criterion"]): number => {
+    const positions = reads.listReferencedFields(criterion).map((f) => order.indexOf(f)).filter((i) => i >= 0);
     return positions.length ? Math.min(...positions) : order.length;
   };
   return route.criteria
-    .filter((c) => !isLocalization(c))
+    .filter((c) => !reads.isLocalization(c))
     .map((criterion, index) => ({ criterion, index, rank: rank(criterion) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map((ranked) => ranked.criterion);
@@ -145,13 +164,13 @@ function listRuleCriteria(dataset: Dataset, route: Route): Criterion[] {
  * heading; it says instead what the interview will ask. A quoted card says it
  * for the unquoted rules inside its paths.
  */
-function composePrintedCard(criterion: Criterion, notice?: Notice): PrintedCard {
-  const ownQuotes = listValuesUnder(criterion);
-  const kind = decideRuleCardKind(criterion, ownQuotes, notice);
+function composePrintedCard<T extends DataTypes>(reads: RouteFactsReads<T>, criterion: T["Criterion"], notice?: T["Notice"]): PrintedCard<T> {
+  const ownQuotes = listValuesUnder(reads, criterion);
+  const kind = decideRuleCardKind(reads, criterion, { ownQuotes, notice });
   const borrowed = kind.name === "for" ? kind.borrowed : undefined;
   const quotes = borrowed ? [...ownQuotes, { value: borrowed.source }] : ownQuotes;
   const isBare = quotes.length === 0 && kind.name !== "threshold";
-  return { criterion, kind, quotes, unquoted: isBare ? [criterion] : findUnquotedInPaths(criterion) };
+  return { criterion, kind, quotes, unquoted: isBare ? [criterion] : findUnquotedInPaths(reads, criterion) };
 }
 
 /**
@@ -162,7 +181,7 @@ function composePrintedCard(criterion: Criterion, notice?: Notice): PrintedCard 
  * the page carries a notice by its route list, so it is never quieter than a
  * results card about the same route.
  */
-function listNoticesOn(dataset: Dataset, route: Route): Notice[] {
+function listNoticesOn<T extends DataTypes>(dataset: T["Dataset"], route: T["Route"]): T["Notice"][] {
   return (dataset.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
 }
 
@@ -171,8 +190,8 @@ function listNoticesOn(dataset: Dataset, route: Route): Notice[] {
  * A page that does not score carries no results furniture, these blocks
  * included.
  */
-function listPrintedNotices(dataset: Dataset, route: Route): Notice[] {
-  return isScored(route) ? listNoticesOn(dataset, route) : [];
+function listPrintedNotices<T extends DataTypes>(reads: RouteFactsReads<T>, dataset: T["Dataset"], route: T["Route"]): T["Notice"][] {
+  return reads.isScored(route) ? listNoticesOn<T>(dataset, route) : [];
 }
 
 /**
@@ -181,16 +200,16 @@ function listPrintedNotices(dataset: Dataset, route: Route): Notice[] {
  * Irish reader landing on a German page is told, rather than walked through
  * seven rules and handed a refusal (`tests/route-page-edge-readers.test.ts`).
  */
-function findNoPermitNeededNotice(dataset: Dataset): Notice | undefined {
+function findNoPermitNeededNotice<T extends DataTypes>(dataset: T["Dataset"]): T["Notice"] | undefined {
   return (dataset.notices ?? []).find((n) => n.kind === "no-permit-needed");
 }
 
 /** Which quotes `route`'s page prints, rule by rule. */
-function gatherPrintedQuotes(dataset: Dataset, route: Route): PrintedQuotes {
-  const noPermitNeededNotice = findNoPermitNeededNotice(dataset);
+function gatherPrintedQuotes<T extends DataTypes>(reads: RouteFactsReads<T>, dataset: T["Dataset"], route: T["Route"]): PrintedQuotes<T> {
+  const noPermitNeededNotice = findNoPermitNeededNotice<T>(dataset);
   return {
-    cards: listRuleCriteria(dataset, route).map((c) => composePrintedCard(c, noPermitNeededNotice)),
-    notices: listPrintedNotices(dataset, route),
+    cards: listRuleCriteria(reads, dataset, route).map((c) => composePrintedCard(reads, c, noPermitNeededNotice)),
+    notices: listPrintedNotices(reads, dataset, route),
   };
 }
 
@@ -199,10 +218,10 @@ function gatherPrintedQuotes(dataset: Dataset, route: Route): PrintedQuotes {
  * notices'. A notice carries more sentences than a route page prints; only
  * the ones printed here count.
  */
-function listPrintedSources(route: Route, printed: PrintedQuotes): ProvenanceEntry["value"][] {
+function listPrintedSources<T extends DataTypes>(reads: RouteFactsReads<T>, route: T["Route"], printed: PrintedQuotes<T>): QuotedSource[] {
   const out = printed.cards.flatMap((card) => card.quotes).map((e) => e.value);
-  for (const statement of routeStatements(route)) out.push(...statementSources(statement));
-  for (const notice of printed.notices) out.push(...noticeSources(notice));
+  for (const statement of reads.listRouteStatements(route)) out.push(...reads.listStatementSources(statement));
+  for (const notice of printed.notices) out.push(...reads.listNoticeSources(notice));
   return out;
 }
 
@@ -217,9 +236,12 @@ function listPrintedSources(route: Route, printed: PrintedQuotes): ProvenanceEnt
  * so a route page qualifies the daily-check claim only when one of ITS sources
  * went unread; a page citing nothing from an unread source says nothing of it.
  */
-export function reckonRouteFacts(dataset: Dataset, route: Route, unread: UnreadSource[]): RouteFacts {
-  const printed = gatherPrintedQuotes(dataset, route);
-  const sources = listPrintedSources(route, printed);
+export function reckonRouteFacts<T extends DataTypes>(
+  reads: RouteFactsReads<T>, dataset: T["Dataset"], page: { route: T["Route"]; unread: T["UnreadSource"][] },
+): RouteFacts<T> {
+  const { route, unread } = page;
+  const printed = gatherPrintedQuotes(reads, dataset, route);
+  const sources = listPrintedSources(reads, route, printed);
   const printedUrls = new Set(sources.map((v) => v.source_url));
   return {
     printed,

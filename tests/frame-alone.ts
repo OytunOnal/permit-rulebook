@@ -5,6 +5,7 @@ import {
   drawFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -20,11 +21,11 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * Its facts are the dataset's on the pinned watch state, unless `page` hands its own.
  */
 export const drawFrameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
-  drawFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
+  drawFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE), ...page });
 
 /** The interview page's frame, on the dataset's facts on the pinned watch state. */
 export const drawInterviewFrameAlone = (dataset: Dataset): InterviewFrame =>
-  buildInterviewFrame(dataset, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
+  buildInterviewFrame(dataset, reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE));
 
 /** The part of `html` from `open` to the end of the first `close` after it. Throws, naming the tag, where either is missing. */
 function readPart(html: string, open: string, close: string): string {

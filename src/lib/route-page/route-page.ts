@@ -17,6 +17,7 @@ import {
 import {
   reckonDatasetFacts, findRouteFacts, type PrintedQuotes, type RouteFacts, type RuleCardKind,
 } from "../dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads, type PackageTypes } from "../data-package.js";
 import {
   ROUTE_PAGE_ADDENDUM,
   ASKED_SCOPE_HEADING, BESIDE_THE_RULES, CHECK_ON_THIS_DEVICE, DATA_BEHIND_THIS_PAGE, EVERY_CONDITION_SOURCED,
@@ -89,9 +90,9 @@ export interface RoutePage extends BuiltPage {
 // already said, the page's lede already says who the route is for, and a
 // not-for card listed beside the conditions would read as one the reader could
 // meet.
-const UNLISTED_KINDS: ReadonlySet<RuleCardKind["name"]> = new Set(["threshold", "for", "not-for"]);
+const UNLISTED_KINDS: ReadonlySet<RuleCardKind<PackageTypes>["name"]> = new Set(["threshold", "for", "not-for"]);
 
-function composeRouteDescription(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes): string {
+function composeRouteDescription(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes<PackageTypes>): string {
   const { country, route } = address;
   // A route the checker does not ask about has no criteria to describe, and
   // the other routes' sentence would come out as the country's name, the
@@ -121,7 +122,7 @@ function composeRouteDescription(dataset: Dataset, address: RouteAddress, printe
  * handed a copy of the state that carries that run.
  */
 export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const { country, route } = address;
   const routeFacts = findRouteFacts(facts, route);
   const read = routeFacts.stamp;
@@ -178,7 +179,7 @@ function drawRouteMasthead(page: RulePage, read: string): string {
 }
 
 /** The main column: what sits above the rules, then the rules and the blocks stated beside them. */
-function drawMain(page: RulePage, routeFacts: RouteFacts): string {
+function drawMain(page: RulePage, routeFacts: RouteFacts<PackageTypes>): string {
   const { route, glossary } = page;
   return `<main>${drawAboveTheRules(page, routeFacts)}
 
@@ -197,7 +198,7 @@ function drawMain(page: RulePage, routeFacts: RouteFacts): string {
  * answer block, the notices, the way into the checker and the scope; on one it
  * does not, the scope alone.
  */
-function drawAboveTheRules(page: RulePage, routeFacts: RouteFacts): string {
+function drawAboveTheRules(page: RulePage, routeFacts: RouteFacts<PackageTypes>): string {
   const { dataset, country, route, glossary } = page;
   // The footer counts every unread source a reader is looking at; the
   // sentence under the scope heading speaks for this page's own.

@@ -1,6 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.ts";
+import type { PackageTypes } from "./data-package.ts";
 import { escapeHtml } from "./escape-html.ts";
 import { CARD_HEADLINE, CARD_PROMISE, CHECKED_DAILY, RULES_READ, SEAL_LETTERS } from "./copy/frame.ts";
 
@@ -54,7 +55,7 @@ export interface SocialCardFacts {
  * That keeps it readable by the script, the site and the suite alike.
  */
 export function reckonSocialCardFacts(
-  dataset: Dataset, facts: DatasetFacts,
+  dataset: Dataset, facts: DatasetFacts<PackageTypes>,
   words: { product: string; tagline: string; routesLineOf: (total: number, asked: number) => string },
 ): SocialCardFacts {
   return {

@@ -10,6 +10,7 @@ import { buildRoutePages, type RoutePage } from "../src/lib/route-page/route-pag
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads, type PackageTypes } from "../src/lib/data-package.js";
 import { readSiteFooter, drawFrameAlone } from "./frame-alone.js";
 import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { readSeenText } from "./text-of.js";
@@ -27,7 +28,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The run the watch's state records, and what it left unread. */
-const readStateRun = (): WatchRun => reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
+const readStateRun = (): WatchRun<PackageTypes> => reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
 
 /** Spain's salary-threshold PDF: five dataset values rest on it. */
 const UMBRAL = "https://www.inclusion.gob.es/documents/d/unidadgrandesempresas/umbral-salarial.pdf";
@@ -43,7 +44,7 @@ const netherlands = { id: "nl-ind-orientation-year", url: ORIENTATION };
 /** The day the state's reading of a source was taken: the day a sentence about it unread names. */
 const readStateReadingDay = (source: { id: string }): string => PINNED_WATCH_STATE.entries[source.id]!.retrieved_at;
 /** The footer of a page that hands the frame its facts on `state`. */
-const drawFooterOn = (state: WatchState): string => readSiteFooter(drawFrameAlone(SHIPPED_DATASET, { facts: reckonDatasetFacts(SHIPPED_DATASET, state) }));
+const drawFooterOn = (state: WatchState): string => readSiteFooter(drawFrameAlone(SHIPPED_DATASET, { facts: reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, state) }));
 
 describe("what /data/ says on a day something went unread", () => {
   it("carries the qualification, in the human's words", () => {
@@ -133,7 +134,7 @@ const AS_RECORDED: WatchState = {
  * words themselves, on lists they chose. The route sentence is asked with
  * the page's own count and the footer with the whole list.
  */
-function expectEverySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
+function expectEverySurfaceSays(facts: DatasetFacts<PackageTypes>, routes: RoutePage[], data: string): void {
   const { lastRun: run, unread } = facts.watchRun;
   const day = unread.length
     ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
@@ -182,7 +183,7 @@ describe("the state this site is built against", () => {
    * thing, casting no doubt on sources that were read fine.
    */
   it("no surface asserts the unqualified claim in the footer while a source is unread; the route sentence names its own", () => {
-    const facts = reckonDatasetFacts(SHIPPED_DATASET, AS_RECORDED);
+    const facts = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, AS_RECORDED);
     const run = PINNED_WATCH_STATE.last_run!;
     const routes = buildRoutePages(SHIPPED_DATASET, AS_RECORDED);
     const pages = [
@@ -227,12 +228,12 @@ describe("the state this site is built against", () => {
    * with no arguments is the one the build ships, so it is the one asked.
    */
   it("every surface says what the state says today — clean or not", () => {
-    expectEverySurfaceSays(reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE), buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    expectEverySurfaceSays(reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE), buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE), buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
   });
 
   it("a fabricated clean run: the plain thing on every surface", () => {
     const state = composeWatchState(PINNED_WATCH_STATE.last_run!);
-    const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
+    const facts = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, state);
     expect(facts.watchRun.unread).toEqual([]);
     expectEverySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);
   });
@@ -247,7 +248,7 @@ describe("the state this site is built against", () => {
   it("a fabricated run that missed one German source: the short form and the clause", () => {
     const run = PINNED_WATCH_STATE.last_run!;
     const state = composeWatchState(run, [{ id: "bamf-hochschulabsolvent", url: BAMF }]);
-    const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
+    const facts = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, state);
     expect(facts.watchRun.unread.map((u) => [u.id, u.countries])).toEqual([["bamf-hochschulabsolvent", ["DE"]]]);
     const since = PINNED_WATCH_STATE.entries["bamf-hochschulabsolvent"]!.retrieved_at;
     expectEverySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);

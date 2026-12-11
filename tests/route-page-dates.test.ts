@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { composeRouteFigure } from "../src/lib/route-lines.js";
 import { buildCountryPages } from "../src/lib/country-page.js";
@@ -105,7 +106,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
     expect(readStampedDay(buildDataPage(bent, PINNED_WATCH_STATE).html), "/data/").toBe(NEVER_PRINTED);
     expect(readStampedDay(buildFeedbackPage(bent, PINNED_WATCH_STATE).html), "/feedback/").toBe(NEVER_PRINTED);
     expect(readStampedDay(buildNotFoundPage(bent, PINNED_WATCH_STATE).html), "404").toBe(NEVER_PRINTED);
-    expect(JSON.parse(drawDatasetLd(bent, DATA_PATH, reckonDatasetFacts(bent, PINNED_WATCH_STATE))).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
+    expect(JSON.parse(drawDatasetLd(bent, DATA_PATH, reckonDatasetFacts(datasetFactsReads, bent, PINNED_WATCH_STATE))).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
     const lastmod = new Map(listSitemapEntries(bent, PINNED_WATCH_STATE).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NEVER_PRINTED);
     // A route page and a country page still date only what they print.
@@ -115,7 +116,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
   });
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
-    const bentFacts = reckonDatasetFacts(bent, PINNED_WATCH_STATE);
+    const bentFacts = reckonDatasetFacts(datasetFactsReads, bent, PINNED_WATCH_STATE);
     const readFigure = (route: Route): string => composeRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
     const without = bentPages.filter(({ route }) => isScored(route) && !readFigure(route));
     expect(without.length, "no scored route is left without a figure").toBeGreaterThan(0);

@@ -23,6 +23,7 @@ import { buildInterviewFrame, type InterviewFrame } from "./frame/framed-page.js
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, sayDeclarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "./data-package.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
@@ -44,7 +45,7 @@ export interface InterviewDocument {
  */
 export function buildInterviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const frame = buildInterviewFrame(dataset, facts);
   return {
     head: drawInterviewHead(frame),

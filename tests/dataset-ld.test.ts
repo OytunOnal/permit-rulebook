@@ -5,6 +5,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { drawDatasetLd } from "../src/lib/dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { DATA_PATH } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { buildCountryPages } from "../src/lib/country-page.js";
@@ -32,7 +33,7 @@ const resolveFromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, im
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
-const blockText = drawDatasetLd(dataset, DATA_PATH, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
+const blockText = drawDatasetLd(dataset, DATA_PATH, reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE));
 const block = JSON.parse(blockText) as Record<string, unknown>;
 
 /** Checks the block names, describes, licenses and offers the dataset. */
@@ -141,7 +142,7 @@ describe("the data page's Dataset block", () => {
   });
 
   it("states the same day and the same version as the page", () => {
-    expect(block.dateModified).toBe(reckonDatasetFacts(dataset, PINNED_WATCH_STATE).readRange.newest);
+    expect(block.dateModified).toBe(reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE).readRange.newest);
     expect(block.version).toBe(dataset.dataset_version);
   });
 

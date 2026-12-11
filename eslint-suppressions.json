@@ -1,19 +1,4 @@
 {
-  "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/dataset-facts/per-page/reckon-route-facts.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
-  "src/lib/dataset-facts/reckon-dataset-facts.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "src/lib/arrival.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 2

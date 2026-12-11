@@ -10,6 +10,7 @@ import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
@@ -267,7 +268,7 @@ describe("nothing from the dataset reaches the social card's markup (#25)", () =
   it("a country's name with a tag in it is drawn as text", () => {
     const wrecked = copyOfDataset();
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
-    const html = drawSocialCard(reckonSocialCardFacts(wrecked, reckonDatasetFacts(wrecked, PINNED_WATCH_STATE), {
+    const html = drawSocialCard(reckonSocialCardFacts(wrecked, reckonDatasetFacts(datasetFactsReads, wrecked, PINNED_WATCH_STATE), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,
     }), "");
     expect(html).not.toContain("<img");

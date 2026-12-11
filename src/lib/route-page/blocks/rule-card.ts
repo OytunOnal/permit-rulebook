@@ -5,6 +5,7 @@ import {
   type Country, type Criterion, type Dataset, type Route,
 } from "permit-rulebook-data";
 import type { PrintedCard, RuleCardKind } from "../../dataset-facts/reckon-dataset-facts.js";
+import type { PackageTypes } from "../../data-package.js";
 import type { Glossary } from "../../gloss.js";
 // One frame for every quote the product shows, so the results card and these
 // pages cannot describe the same sentence differently.
@@ -40,7 +41,7 @@ export interface RulePage {
  * what it asks for, which is the phrase the engine builds for a verdict line.
  * Neither is ever a field id: the page holds no id-to-label map of its own.
  */
-function drawRuleHeading(dataset: Dataset, card: PrintedCard): string {
+function drawRuleHeading(dataset: Dataset, card: PrintedCard<PackageTypes>): string {
   const { criterion, kind } = card;
   // A rule that turns on a number is named by the fact it measures, whether it
   // states one amount or a choice of them; naming a two-amount rule by its own
@@ -59,11 +60,11 @@ function drawRuleHeading(dataset: Dataset, card: PrintedCard): string {
 // the for card beside it: one says who the permit is for, the other who the
 // authority does not open it to. Reading them under one label would make the
 // page say the second is a condition the reader could meet.
-const KIND_LABELS: Record<RuleCardKind["name"], string> = {
+const KIND_LABELS: Record<RuleCardKind<PackageTypes>["name"], string> = {
   threshold: THRESHOLD_KIND, points: POINTS_KIND, for: FOR_KIND, "not-for": NOT_FOR_KIND, condition: CONDITION_KIND,
 };
 
-function composeRulePlain(dataset: Dataset, card: PrintedCard): string {
+function composeRulePlain(dataset: Dataset, card: PrintedCard<PackageTypes>): string {
   const { criterion, kind } = card;
   const drawAsksFor = (): string => escapeHtml(sayAsksFor(criterionPhrase(dataset, criterion)));
   switch (kind.name) {
@@ -97,7 +98,7 @@ function composeRulePlain(dataset: Dataset, card: PrintedCard): string {
  * one line per path, opening on the path's label, so a reader sees which
  * conditions belong together: one line of "and"s and "or"s cannot be grouped.
  */
-function drawPlain(dataset: Dataset, card: PrintedCard): string {
+function drawPlain(dataset: Dataset, card: PrintedCard<PackageTypes>): string {
   const { criterion } = card;
   if (criterion.op !== "any") return `<p class="plain">${composeRulePlain(dataset, card)}</p>`;
   const lines = criterion.paths.map((p) =>
@@ -134,7 +135,7 @@ function drawAsksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossa
  * One rule card, drawn from the reckoning's answer: its quotes, and the rules
  * on it that print none, for which it says what the interview will ask.
  */
-export function drawRuleCard(page: RulePage, card: PrintedCard): string {
+export function drawRuleCard(page: RulePage, card: PrintedCard<PackageTypes>): string {
   const { dataset, glossary } = page;
   const { kind, quotes } = card;
   const thresholdCriterion = kind.name === "threshold" ? kind.thresholdCriterion : undefined;

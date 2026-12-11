@@ -4,6 +4,7 @@ import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import { listCountryLinks } from "./slug.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "./data-package.js";
 import {
   NOT_FOUND_COUNTRIES_HEADING, NOT_FOUND_HEADLINE, NOT_FOUND_LEDE, NOT_FOUND_START, NOT_FOUND_START_NOTE, NOT_FOUND_TITLE,
 } from "./copy/not-found.js";
@@ -36,7 +37,7 @@ import { drawRulesReadStampPair } from "./identity.js";
 
 /** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts; it has no description, as it has no link preview. */
 export function buildNotFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPage, "description"> {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const title = NOT_FOUND_TITLE;
   const read = facts.readRange.newest;
   const countries = listCountryLinks(dataset);

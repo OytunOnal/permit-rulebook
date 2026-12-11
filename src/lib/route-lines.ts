@@ -8,6 +8,7 @@ import {
   FUNDS_TO_SHOW, LOWEST_OF_SEVERAL, NO_SALARY_THRESHOLD, POINTS_NEEDED, SALARY_THRESHOLD,
 } from "./copy/country-page.js";
 import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
+import type { PackageTypes } from "./data-package.js";
 
 /**
  * The lines a route is told in outside its own rules: its gist, the figure it
@@ -58,7 +59,7 @@ type Points = Extract<Criterion, { op: "points" }>;
  * both print: its rule cards' thresholds, one per amount and lowest first, or
  * failing those its points total.
  */
-export function gatherFigures(route: Route, printed: PrintedQuotes): { amounts: ThresholdCriterion[]; points?: Points } {
+export function gatherFigures(route: Route, printed: PrintedQuotes<PackageTypes>): { amounts: ThresholdCriterion[]; points?: Points } {
   const firstPerAmount = new Map<number, ThresholdCriterion>();
   for (const threshold of printed.cards.map((card) => card.criterion).flatMap(thresholdsUnder)) {
     if (!firstPerAmount.has(threshold.threshold.amount)) firstPerAmount.set(threshold.threshold.amount, threshold);
@@ -67,7 +68,7 @@ export function gatherFigures(route: Route, printed: PrintedQuotes): { amounts: 
   return { amounts, points: route.criteria.find((c): c is Points => c.op === "points") };
 }
 
-export function composeRouteFigure(dataset: Dataset, route: Route, printed: PrintedQuotes): RouteFigure {
+export function composeRouteFigure(dataset: Dataset, route: Route, printed: PrintedQuotes<PackageTypes>): RouteFigure {
   const { amounts, points } = gatherFigures(route, printed);
   if (amounts.length) {
     const lowest = amounts[0]!;

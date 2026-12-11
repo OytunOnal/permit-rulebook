@@ -7,6 +7,7 @@ import {
 } from "../src/lib/copy/data-page.js";
 import { RULES_READ, formatDatasetDay, drawReadRange } from "../src/lib/copy/frame.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { readSeenText } from "./text-of.js";
@@ -22,7 +23,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The dataset's facts on the watch's own state. */
-const reckonFacts = (d: Dataset) => reckonDatasetFacts(d, PINNED_WATCH_STATE);
+const reckonFacts = (d: Dataset) => reckonDatasetFacts(datasetFactsReads, d, PINNED_WATCH_STATE);
 
 /**
  * "What it holds today", as the reader meets it: three lists, each of one kind,
