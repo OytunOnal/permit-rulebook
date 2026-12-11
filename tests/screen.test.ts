@@ -6,7 +6,7 @@ import {
   nearestLine, noticeHeadline,
 } from "../src/lib/copy/verdict.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, stepInterview, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
 import { questionMastheadOf } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
@@ -51,7 +51,7 @@ function mastheadOn(step: InterviewStep): Masthead {
 
 /** The step a gesture leads to, where it leads to one. */
 function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
-  const step = interviewAfter(rules, state, gesture);
+  const step = stepInterview(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
 }
@@ -147,7 +147,7 @@ function assertNoWalkClaimsAComparison(): void {
     for (let move = 0; move < 12; move++) {
       const gesture = gestureOn(rand, step);
       trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
-      step = interviewAfter(rules, step.state, gesture) ?? step;
+      step = stepInterview(rules, step.state, gesture) ?? step;
       // Only the verdict states what was compared.
       if (step.screen.kind === "verdict") continue;
       const { claims, where } = claimOn(step);

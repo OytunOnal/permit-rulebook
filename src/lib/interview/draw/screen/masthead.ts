@@ -1,7 +1,7 @@
 // @level presentation
 /**
  * The masthead and the stamp beside it. One masthead, one writer: which
- * screen a gesture leads to is `interviewAfter`'s, where a property test walks
+ * screen a gesture leads to is `stepInterview`'s, where a property test walks
  * every gesture in every order, so no path back into the interview can leave a
  * claim about a comparison standing.
  */

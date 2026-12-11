@@ -27,7 +27,7 @@ import {
   EMPTY_INTERVIEW, stepInterview, type Gesture, type HistoryCall, type InterviewRules, type InterviewStep,
 } from "./flow/interview-after.js";
 
-export { EMPTY_INTERVIEW, stepInterview as interviewAfter } from "./flow/interview-after.js";
+export { EMPTY_INTERVIEW, stepInterview } from "./flow/interview-after.js";
 export type {
   Gesture, HistoryCall, InterviewLines, InterviewRules, InterviewScreen, InterviewState, InterviewStep, KeepTarget,
   KeptRecord, Meeting,

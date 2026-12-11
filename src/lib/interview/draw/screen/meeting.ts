@@ -2,7 +2,7 @@
 /**
  * How a drawn screen meets the reader — a reveal, a landing (GLOSSARY:
  * Reveal / landing), or neither — and the focus it leaves them on.
- * `interviewAfter` names the meeting a gesture asks for; this turns it into a
+ * `stepInterview` names the meeting a gesture asks for; this turns it into a
  * scroll with the width read at the moment of the gesture.
  *
  * The first paint is not a gesture: nothing on it takes the focus from a

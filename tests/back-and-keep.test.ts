@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { deriveQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
 import { KEEP_TO_RESULT_LINE, composeBackToLine, composeKeepNextLine } from "../src/lib/copy/interview.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, bindInterviewRules, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, stepInterview, bindInterviewRules, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
   type KeptRecord,
 } from "../src/lib/interview/start-interview.js";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
@@ -18,7 +18,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * P7 (#56, ruling 6): every exit of the question card says where it goes.
  * "← Back" names the question the history says it goes to, so its label and
  * its move cannot disagree; "Keep this answer" names the question it lands
- * on, or the result (its target is `interviewAfter`'s, in `interview.test.ts`).
+ * on, or the result (its target is `stepInterview`'s, in `interview.test.ts`).
  */
 const rules = bindInterviewRules(SHIPPED_DATASET);
 
@@ -101,7 +101,7 @@ const firstOptionOf = (field: string): string => deriveQuestions(SHIPPED_DATASET
 
 /**
  * The interview in a tab, wired as its entry wires it: each gesture's step
- * decided by `interviewAfter`, its history calls told, and the screen's Back
+ * decided by `stepInterview`, its history calls told, and the screen's Back
  * asking the history first.
  */
 class WiredInterview {
@@ -116,7 +116,7 @@ class WiredInterview {
   }
 
   apply(gesture: Gesture): void {
-    const step = interviewAfter(rules, this.state, gesture);
+    const step = stepInterview(rules, this.state, gesture);
     if (!step) return;
     this.state = step.state;
     this.showing = step.screen.kind === "question" ? step.screen.field : null;

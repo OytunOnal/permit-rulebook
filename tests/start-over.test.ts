@@ -11,7 +11,7 @@ import { FINISHED } from "./personas.js";
  * Start over lands at the top and arrives again, and a returned-to
  * verdict says it is from earlier, in a real browser: the scroll,
  * the focus and the drawn lines. What each gesture decides is
- * `interviewAfter`'s, walked in Node (`interview.test.ts`).
+ * `stepInterview`'s, walked in Node (`interview.test.ts`).
  */
 const skipped = skipReason();
 if (skipped) warnNotWalked("START OVER AND THE RETURN", skipped);

@@ -1,7 +1,7 @@
 // @level presentation
 /**
  * The interview's drawing: the page made ready once, and every step drawn as
- * `interviewAfter` decided it.
+ * `stepInterview` decided it.
  */
 import type { Dataset, Question } from "permit-rulebook-data";
 import { takeCoversOff } from "../../first-paint.js";

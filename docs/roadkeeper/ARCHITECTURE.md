@@ -392,7 +392,7 @@ click on the tracker link. Answers never leave the device.
   refuses a lookup by a typed id in `src/`, and a test fails when a
   stylesheet selects an id no module owns (#496). Every decision a gesture leads to (the screen,
   its lines, how it meets the reader, the beat, the save, the history move)
-  comes from one pure step, `interviewAfter`; the drawing only applies it.
+  comes from one pure step, `stepInterview`; the drawing only applies it.
   The drawing is a deep module nested in the interview, `draw/`, entered
   through `drawing.ts`'s `openDrawing` (uncover, drawStep); the screens it
   draws and their parts (the drawing surface with its beat, masthead, ledger,

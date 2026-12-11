@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_INTERVIEW, interviewAfter, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, stepInterview, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
   type KeptRecord,
 } from "../src/lib/interview/start-interview.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -27,7 +27,7 @@ const EU_PASSPORT: KeptRecord = { answers: { destination: "de", citizenship: "PL
 
 /** The step a gesture leads to, where it leads to one. */
 function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
-  const step = interviewAfter(rules, state, gesture);
+  const step = stepInterview(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
 }
@@ -154,7 +154,7 @@ describe("interviewAfter: editedRow and back", () => {
   });
 
   it("editedRow on a field that is not on the record: nothing happens", () => {
-    expect(interviewAfter(rules, openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "german" })).toBeNull();
+    expect(stepInterview(rules, openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "german" })).toBeNull();
   });
 
   it("back in place: the question the history named, reopened as an edit is", () => {
@@ -257,7 +257,7 @@ describe("interviewAfter: the resumed line marks the return only", () => {
         { kind: "browserMoved", field: "destination", ontoFirstScreen: true },
       ];
       for (const gesture of gestures) {
-        const step = interviewAfter(rules, first.state, gesture);
+        const step = stepInterview(rules, first.state, gesture);
         expect(step?.lines.resumed ?? null, `${gesture.kind} after a return`).toBeNull();
       }
     }
