@@ -37,6 +37,10 @@ export function warnNotWalked(what: string, reason: string): void {
   ].join("\n"));
 }
 
+const WALK_FLOOR_MS = 120_000; // the browser and the site started, as one browser case's own limit (asked-for.test.ts)
+const WALK_MS_PER_SCREEN = 10_000; // about 0.3 s a screen alone (232 phone screens in 72 s, 2026-12-11), held some thirty times over for a loaded run
+export const limitForScreens = (screens: number): number => WALK_FLOOR_MS + WALK_MS_PER_SCREEN * screens;
+
 /** Walks the built site on `screen`, handing `run` the page on the site, and
  * returns what `run` returned. The walk fails on an error thrown or logged on
  * any page it opened, in any tab, naming that page's address and the error,

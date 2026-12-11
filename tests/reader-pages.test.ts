@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { phraseOf, phraseAtStartOf, countryVocabulary, type Notice } from "permit-rulebook-data";
 import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
-import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { limitForScreens, skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { sayWhyNoBuild } from "./why-no-build.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
@@ -333,9 +333,6 @@ async function expectAddressPrintedOnceAfterTheWords(): Promise<void> {
 const guardedWalks = [...listWalks(ALGERIAN_PASSPORT), ...listWalks().filter((w) => w.answers["destination"] === EVERY_DESTINATION), ...listUnknowingWalks()];
 /** The walks the phone case takes: every passport a Notice names, the default one, and a reader who does not know. */
 const phoneWalks = [...[DEFAULT_PASSPORT, ...listNoticePassports()].flatMap((passport) => listWalks(passport)), ...listUnknowingWalks()];
-const WALK_FLOOR_MS = 120_000; // the browser and the site started, as one browser case's own limit (asked-for.test.ts)
-const WALK_MS_PER_SCREEN = 10_000; // about 0.3 s a screen alone (232 phone screens in 72 s, 2026-12-11), held some thirty times over for a loaded run
-const limitForScreens = (screens: number): number => WALK_FLOOR_MS + WALK_MS_PER_SCREEN * screens;
 const notWalked = skipReason();
 if (notWalked) warnNotWalked("the results and the arrival line", notWalked);
 
