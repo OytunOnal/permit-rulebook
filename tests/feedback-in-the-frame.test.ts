@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { COPIED } from "../src/lib/copy/feedback.js";
 import { CHECK_YOURS, COUNTRIES, FEEDBACK, FEEDBACK_FOOTER_ROW, THE_DATA } from "../src/lib/copy/frame.js";
@@ -16,6 +15,7 @@ import { readSiteFooter, drawFrameAlone, readSiteHeader, drawInterviewFrameAlone
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { readText } from "./read-text.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -28,7 +28,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 const resolveFromRoot = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const read = (p: string): string => readFileSync(resolveFromRoot(p), "utf8").split("\r\n").join("\n");
+const read = (p: string): string => readText(resolveFromRoot(p));
 
 /** The site header in `html`, or "" when it has none. */
 const findSiteHeader = (html: string): string => {

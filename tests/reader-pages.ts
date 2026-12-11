@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
@@ -17,6 +17,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
 import { CARD_LINK, type CardLink } from "./card-link.js";
 import { decode, squeeze } from "./text-of.js";
+import { readText } from "./read-text.js";
 import { sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -56,7 +57,7 @@ export function readBuiltPages(): ReaderPage[] {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path, depth + 1);
       else if (name.endsWith(".html"))
-        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readFileSync(path, "utf8").split("\r\n").join("\n") });
+        pages.push({ where: `/${relative(dist, path).split("\\").join("/")}`, html: readText(path) });
     }
   };
   walk(dist, 0);

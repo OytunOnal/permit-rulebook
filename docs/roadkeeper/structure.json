@@ -5830,6 +5830,11 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
    "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
@@ -6116,6 +6121,11 @@
   {
    "from": "tests/five-slips-walk.test.ts",
    "to": "tests/masthead-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/read-text.ts",
    "kind": "dependency"
   },
   {
@@ -8097,6 +8107,11 @@
    "from": "tests/reader-pages.ts",
    "to": "tests/card-link.ts",
    "kind": "inheritance"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
@@ -14660,5 +14675,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "154c2de8f4d08d949b654536605f8d8638ff254cab1e787ca78f23aed87c51b7"
+ "digest": "eff8d6de5db83ee2c67486434fb79c6bdaec78c502488b99075432c58e92b586"
 }
