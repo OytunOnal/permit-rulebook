@@ -15,7 +15,7 @@ import { datasetDay } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH, watchState } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { textOf } from "./text-of.js";
-import { footerIn } from "./frame-alone.js";
+import { footerIn, stampedDayOf } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { quoteLinesIn } from "./verdict-cards.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
@@ -104,18 +104,16 @@ describe(DATES_WHAT_IT_PRINTS, () => {
   });
 
   it("a site-wide page dates the whole dataset, the sentences only the results card prints included", () => {
-    const stampOf = (html: string): string | undefined =>
-      /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html)?.[1];
-    expect(stampOf(dataPage(bent).html), "/data/").toBe(NEVER_PRINTED);
-    expect(stampOf(feedbackPage(bent).html), "/feedback/").toBe(NEVER_PRINTED);
-    expect(stampOf(notFoundPage(bent).html), "404").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(dataPage(bent).html), "/data/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(feedbackPage(bent).html), "/feedback/").toBe(NEVER_PRINTED);
+    expect(stampedDayOf(notFoundPage(bent).html), "404").toBe(NEVER_PRINTED);
     expect(JSON.parse(datasetLd(bent, DATA_PATH)).dateModified, "Dataset JSON-LD").toBe(NEVER_PRINTED);
     const lastmod = new Map(sitemapEntries(bent).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NEVER_PRINTED);
     // A route page and a country page still date only what they print.
     for (const address of [...routeAddresses(bent), ...countryAddresses(bent)])
       expect(lastmod.get(address.path), address.path).not.toBe(NEVER_PRINTED);
-    for (const page of countryPages(bent)) expect(stampOf(page.html), page.path).not.toBe(NEVER_PRINTED);
+    for (const page of countryPages(bent)) expect(stampedDayOf(page.html), page.path).not.toBe(NEVER_PRINTED);
   });
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {

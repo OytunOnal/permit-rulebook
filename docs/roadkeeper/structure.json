@@ -5158,6 +5158,11 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
    "to": "tests/no-permit-needed-notice.ts",
    "kind": "dependency"
   },
@@ -13913,5 +13918,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d5077088ce32ca0c8c07fbcfb6ed98b649ab9294da51be910170a89fd97b3f0f"
+ "digest": "362815c6f5f00965e42e01cb23e665a9bc0f300ece4d8db91ba7724bb0821d4e"
 }
