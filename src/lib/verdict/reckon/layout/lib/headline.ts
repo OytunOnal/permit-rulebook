@@ -25,7 +25,7 @@ export interface HeadlineReads {
   destination: string | undefined;
   situation: string | undefined;
   namedCountry: string | undefined;
-  periodOf: (field: string) => keyof typeof TIMES_A_YEAR | undefined;
+  readPeriod: (field: string) => keyof typeof TIMES_A_YEAR | undefined;
 }
 
 /** The written state's key for these answers, or none: reckoned once, onto
@@ -76,7 +76,7 @@ function measureShareStillMissing(answeredDataset: AnsweredDataset, routeResult:
 function readYearlyAmountAsked(answeredDataset: AnsweredDataset, reads: HeadlineReads, routeResult: RouteResult): number {
   if (routeResult.gap_max === undefined) return Infinity;
   const measured = findMeasuredCriterionOrThrow(answeredDataset, routeResult);
-  const period = reads.periodOf(measured.field);
+  const period = reads.readPeriod(measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
 }

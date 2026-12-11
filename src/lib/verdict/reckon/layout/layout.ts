@@ -8,7 +8,7 @@ import {
   EVERY_COUNTRY_ANSWER, groupRoutes, listRouteIds, type Compared, type GroupedRoutes,
 } from "../lib/in-view.js";
 import { reckonHeadline, type HeadlineReads } from "./lib/headline.js";
-import { reckonNotYetGroup, type NotYetDataReads } from "./lib/not-yet-group.js";
+import { reckonNotYetGroup, type NotYetReads } from "./lib/not-yet-group.js";
 import { reckonRouteStandings } from "./lib/route-standing.js";
 import {
   countRoutesOpenedByArrangedAnswers, isExploring, reckonRouteWithStepTaken, composeStepKey, titlesABoundedGap, type Step,
@@ -35,7 +35,7 @@ const findNamedCountry = (answers: Profile): string | undefined =>
  * here so the headline's file reaches nothing outside the project. */
 const gatherHeadlineReads = ({ dataset, answers }: AnsweredDataset): HeadlineReads => ({
   destination: answers[DESTINATION_FIELD], situation: answers[SITUATION_FIELD], namedCountry: findNamedCountry(answers),
-  periodOf: (field) => periodOf(dataset, field),
+  readPeriod: (field) => periodOf(dataset, field),
 });
 
 /** The written-state mark on one country of the four-country result, for the declared
@@ -57,7 +57,7 @@ interface Section {
 
 /** The data package's reads the not-yet group sorts its rows and names its
  * path answers by, handed over here so that file imports nothing outside the project. */
-const notYetDataReads: NotYetDataReads = { fieldOptions, isPlacedElsewhere, isStepGated };
+const notYetReads: NotYetReads = { listFieldOptions: fieldOptions, isPlacedElsewhere, isStepGated };
 
 const reckonRouteGroup = (kind: RouteGroupKind, rows: RouteResult[]): VerdictGroup | null =>
   rows.length ? { kind, routes: listRouteIds(rows) } : null;
@@ -97,7 +97,7 @@ function reckonGroups(answeredDataset: AnsweredDataset, section: Section): Verdi
     reckonRouteGroup("within-reach", grouped.near),
     reckonStepsGroup(answeredDataset, section),
     section.arranged ? { kind: "arranged" as const, ...section.arranged } : null,
-    reckonNotYetGroup(notYetDataReads, answeredDataset, { rows: grouped.hold, stepsAndLinesAbove: countStepsAndLinesAbove(section) }),
+    reckonNotYetGroup(notYetReads,answeredDataset, { rows: grouped.hold, stepsAndLinesAbove: countStepsAndLinesAbove(section) }),
     reckonRouteGroup("closed", grouped.closed),
   ];
   return groups.filter((g): g is VerdictGroup => g !== null);
