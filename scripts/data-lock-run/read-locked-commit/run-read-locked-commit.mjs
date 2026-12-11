@@ -6,12 +6,12 @@
  * single 40-hex sha is refused before any report exists.
  */
 import { LOCKED_SHA_REFUSAL, readLockedCommit } from "../../data-lock/data-lock.mjs";
-import { readLockedCommitReportOf } from "./cli-read-locked-commit.mjs";
+import { makeReadLockedCommitReport } from "./cli-read-locked-commit.mjs";
 
 /** Why the report's read of the lock is refused; the reason names the rule, never a value, and the CLI words its remedy. */
 export const READ_LOCKED_COMMIT_REFUSALS = Object.freeze({ lock: LOCKED_SHA_REFUSAL });
 
 /** The commit the lock in the working folder names, as its report; it takes no arguments. */
 export function runReadLockedCommit() {
-  return readLockedCommitReportOf(readLockedCommit());
+  return makeReadLockedCommitReport(readLockedCommit());
 }

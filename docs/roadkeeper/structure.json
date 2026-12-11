@@ -9866,7 +9866,7 @@
     "exported": false
    },
    {
-    "name": "refusedRunReportOf",
+    "name": "makeRefusedRunReport",
     "kind": "fn",
     "exported": false
    },
@@ -9881,7 +9881,7 @@
     "exported": false
    },
    {
-    "name": "reportOfRun",
+    "name": "makeRunReport",
     "kind": "fn",
     "exported": false
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "107fac82d75c26f9f7e91f46f0d80f797ba20e8cfd4040801fcf53cb0cc9da4b"
+ "digest": "d23b3186ea30fc7ca995d6e1b896d97be038156357e7e403d3179800c0154c6c"
 }

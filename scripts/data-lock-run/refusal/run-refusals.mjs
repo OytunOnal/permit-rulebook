@@ -35,7 +35,7 @@ const MISSING_OPTION_REFUSALS = new Map([["--lock", RUN_REFUSALS.lockPath], ["--
  * `MISSING_OPTION_REFUSALS` is refused as a `LockRefusal` with that option's
  * reason, and any other error is thrown on as it is.
  */
-export function optionsRefusingMissing(readOptions) {
+export function readOptionsRefusingMissing(readOptions) {
   try {
     return readOptions();
   } catch (error) {

@@ -9,7 +9,7 @@
  */
 import { readCloneHeadAndVersion, CLONE_HEAD_REFUSAL, isDatasetVersion, LockRefusal } from "../../data-lock/data-lock.mjs";
 import { RUN_REFUSAL_CONTEXTS } from "../refusal/run-refusals.mjs";
-import { readBuiltCommitOptionsOf, readBuiltCommitReportOf } from "./cli-read-built-commit.mjs";
+import { parseReadBuiltCommitOptions, makeReadBuiltCommitReport } from "./cli-read-built-commit.mjs";
 
 /**
  * Why the build's read is refused, each a code: no `DATA_DIR` folder, a HEAD
@@ -24,10 +24,10 @@ export const READ_BUILT_COMMIT_REFUSALS = Object.freeze({
 
 /** The data clone's commit and dataset version, read on the process's environment, as its report; it takes no arguments. */
 export function runReadBuiltCommit() {
-  const { dataDir } = readBuiltCommitOptionsOf(process.env);
+  const { dataDir } = parseReadBuiltCommitOptions(process.env);
   // Unset, the folder would resolve to the working folder, the site's own checkout.
   if (dataDir === "") throw new LockRefusal(READ_BUILT_COMMIT_REFUSALS.dataDir, RUN_REFUSAL_CONTEXTS.buildRead);
   const { sha, datasetVersion } = readCloneHeadAndVersion(dataDir);
   if (!isDatasetVersion(datasetVersion)) throw new LockRefusal(READ_BUILT_COMMIT_REFUSALS.datasetVersion, RUN_REFUSAL_CONTEXTS.buildRead);
-  return readBuiltCommitReportOf({ sha, version: datasetVersion });
+  return makeReadBuiltCommitReport({ sha, version: datasetVersion });
 }

@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHOOSE_COMMIT_REFUSALS, readLockedSha } from "../scripts/data-lock/data-lock.mjs";
-import { READ_BUILT_COMMIT_REFUSALS, reasonWordsOf, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { READ_BUILT_COMMIT_REFUSALS, wordReason, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
 import { type StepRun, annotationsOf, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
@@ -147,7 +147,7 @@ describe("the choice writes nothing it has not checked", () => {
 describe("a refusal is one error line, with an annotation under Actions", () => {
   it.each([["outside Actions", "", false], ["under Actions", "true", true]])("%s", async (_where, githubActions, annotated) => {
     await inThrowawayFolder((folder) => {
-      const reason = reasonWordsOf(CHOOSE_COMMIT_REFUSALS.chosenCommit);
+      const reason = wordReason(CHOOSE_COMMIT_REFUSALS.chosenCommit);
       const run = runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: "main", GITHUB_ACTIONS: githubActions });
       expect(run.exitCode, run.printed).toBe(1);
       const lines = run.printed.split(LF).map((line) => line.trimEnd()).filter((line) => line !== "");
@@ -185,7 +185,7 @@ describe("a run with nowhere to write its outputs", () => {
       const lines = run.printed.split(LF).map((line) => line.trimEnd()).filter((line) => line !== "");
       expect(lines, "the refusal printed more than its one line").toHaveLength(1);
       expect(JSON.parse(lines[0]!)).toMatchObject({ level: "error" });
-      expect(JSON.parse(lines[0]!).msg).toContain(reasonWordsOf(RUN_REFUSALS.stepOutputs));
+      expect(JSON.parse(lines[0]!).msg).toContain(wordReason(RUN_REFUSALS.stepOutputs));
     });
   });
 });
@@ -279,7 +279,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
       expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion" });
       const annotations = annotationsOf(run.printed);
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(reasonWordsOf(READ_BUILT_COMMIT_REFUSALS.datasetVersion));
+      expect(annotations[0]).toContain(wordReason(READ_BUILT_COMMIT_REFUSALS.datasetVersion));
     });
   });
 });

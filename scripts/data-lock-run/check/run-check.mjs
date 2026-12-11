@@ -6,12 +6,12 @@
  * report `cli-data-check.mjs` makes of it.
  */
 import { findCloneShortfall, readLockAndClone } from "../../data-lock/data-lock.mjs";
-import { optionsRefusingMissing } from "../refusal/run-refusals.mjs";
-import { lockAndCloneOptionsOf } from "../options/lock-and-clone-options.mjs";
-import { dataCheckReportOf } from "./cli-data-check.mjs";
+import { readOptionsRefusingMissing } from "../refusal/run-refusals.mjs";
+import { parseLockAndCloneOptions } from "../options/lock-and-clone-options.mjs";
+import { makeDataCheckReport } from "./cli-data-check.mjs";
 
-/** The check run on the arguments after `check`, as its report; an option with no value is refused as `optionsRefusingMissing` says. */
+/** The check run on the arguments after `check`, as its report; an option with no value is refused as `readOptionsRefusingMissing` says. */
 export function runCheck(argv) {
-  const lockAndClone = readLockAndClone(optionsRefusingMissing(() => lockAndCloneOptionsOf(argv)));
-  return dataCheckReportOf(lockAndClone, findCloneShortfall(lockAndClone));
+  const lockAndClone = readLockAndClone(readOptionsRefusingMissing(() => parseLockAndCloneOptions(argv)));
+  return makeDataCheckReport(lockAndClone, findCloneShortfall(lockAndClone));
 }
