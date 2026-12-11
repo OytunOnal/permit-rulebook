@@ -12,7 +12,7 @@ import { ask, OUTSIDE, servedFolder } from "./served-folder.js";
 
 const server = servedFolder();
 
-describe("the test server serves only what is inside its folder (#245)", () => {
+describe("the test server serves only what is inside its folder", () => {
   it("a file inside the folder is served, a name starting with two dots included", async () => {
     expect(await ask(server.port, "/index.html")).toEqual({ status: 200, body: "the site" });
     expect(await ask(server.port, "/..notes.txt")).toEqual({ status: 200, body: "a name that starts with two dots" });
