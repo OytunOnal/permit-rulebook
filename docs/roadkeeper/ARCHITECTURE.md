@@ -1,8 +1,10 @@
 # ARCHITECTURE — Permit Rulebook (as of v1, public and announced 2026-09-09)
 
-Updated at every slice exit. Three diagrams, one question each: where the facts
-come from, how they become a site, where the reader's answers stay. Labels are
-names; what each name means is in the list below the diagrams.
+Updated at every slice exit. Five diagrams, one question each: where the facts
+come from, how they become a site, where the reader's answers stay, and which
+deep modules the site's code and its scripts are cut into (as
+`docs/roadkeeper/structure.json` holds them). Labels are names; what each name
+means is in the list below the diagrams.
 
 ## 1 · Data flow — where the facts come from
 
@@ -47,6 +49,76 @@ flowchart LR
 
 Nothing crosses the boundary from the device outward except a reader's own
 click on the tracker link. Answers never leave the device.
+
+## 4 · Site modules — which deep modules `src/lib/` is cut into
+
+```mermaid
+flowchart TB
+    Pages --> RoutePage["Route page"]
+    Pages --> Start["Interview"]
+    Pages --> Frame
+    Pages --> Facts["Dataset facts"]
+    Pages --> Screen["Question screen"]
+    RoutePage --> Frame
+    RoutePage --> Facts
+    Frame --> Facts
+    subgraph interview["interview/"]
+        Start --> Drawing
+    end
+    Start --> History
+    Drawing --> Screen
+    Drawing --> Search["Passport search"]
+    Drawing --> Verdict
+    Screen --> Search
+    subgraph verdict["verdict/"]
+        Verdict --> Card
+        Verdict --> Reckon
+        Card --> Reckon
+        subgraph reckon["reckon/"]
+            Reckon --> Layout
+        end
+    end
+```
+
+**Pages** are `src/pages/` and the page builders loose in `src/lib/`
+(`country-page.ts`, `data-page.ts`, `feedback-page.ts`, `not-found.ts`,
+`interview-page.ts`, `sitemap.ts`). An arrow is an import through the
+module's entry. A nested module also reads
+its parent's own shared files (`interview/flow/`, `verdict/lib/`,
+`verdict/compose/printed-shortfall.ts`, `verdict/reckon/lib/`), drawn here as
+the nesting, not as arrows.
+
+## 5 · Script modules — which deep modules `scripts/` is cut into
+
+```mermaid
+flowchart TB
+    Commands --> Smoke
+    Commands --> TapCheck["Tap check"]
+    Commands --> Carry
+    Commands --> Browser
+    Commands --> InterviewPage
+    Smoke --> Browser
+    Smoke --> InterviewPage["Interview page"]
+    TapCheck --> Browser
+    TapCheck --> InterviewPage
+    subgraph browser["browser/"]
+        Browser --> Walk
+        Walk --> Tab
+    end
+    subgraph lockrun["data-lock-run/"]
+        LockRun["Lock run"] --> PinBuilt["Pin built"]
+    end
+    LockRun --> DataLock["Data lock"]
+    PinBuilt --> DataLock
+```
+
+**Commands** are the files loose in `scripts/` that `package.json` and the
+workflows run (`main-smoke.mjs`, `main-measure-taps.mjs`, `carry-assets.mjs`,
+`shot.mjs`, `render-assets.mjs` and the rest); the lock run is itself a
+command. As in diagram 4, the walk reads its parent's Chrome, connection,
+exit register and static server, and the pin-built run its parent's step
+report, drawn as the nesting. The tests reach the same entries, never a file
+behind one.
 
 ## The names
 
@@ -167,12 +239,15 @@ click on the tracker link. Answers never leave the device.
   `(--narrow)` or `(--wide)`, and one Vite step, `breakpoint-widths.ts`, writes
   the width in, in the build and in the suite alike (#382).
 - **Frame** — what every page wears around its own content: the head (the
-  CSP, the icon links, the stylesheet), the header, the footer and the menu.
-  One deep module, `src/lib/frame/` (#299). Its entry, `framed-page.ts`,
+  CSP, the icon links, the link preview, the stylesheet), the header, the
+  footer, the menu and the traffic counter's tag that closes the body.
+  One deep module, `src/lib/frame/` (#299), its head parts under `head/`
+  and its body parts under `body/`. Its entry, `framed-page.ts`,
   draws the six pages built as strings (route, country, data, feedback, 404,
   status) through `drawFramedPage`, a page handing over only what differs:
-  its title, preview lines, own head lines, own style rules, place and
-  content. It gives the interview its pieces through `buildInterviewFrame`. It
+  its title, preview lines, own head lines, own style rules, place, facts,
+  content and own scripts. It gives the interview its pieces, the masthead's
+  "Rules read" stamp among them, through `buildInterviewFrame`. It
   marks the header item for the page it draws, and imports no page. Each
   page hands it the page's dataset facts, and the footer prints them; the
   frame reckons none itself (#382). Each
@@ -229,7 +304,7 @@ click on the tracker link. Answers never leave the device.
   `npm run traffic-counter:refresh` (#441). Any other request to another
   origin, from the page or from a tab or worker it opens, is refused and
   fails the walk, naming its address (#442). Beside it the entry
-  offers `chromePath` and `serve`, kept for the server's own HTTP tests
+  offers `findChromePath` and `serve`, kept for the server's own HTTP tests
   (#245): `serve` serves only what is inside its folder, so an escaped `../`
   or a link leading out is not found and a path it cannot decode is a bad
   request, and it can send a page's HTML in two pieces to test a paint
@@ -254,12 +329,14 @@ click on the tracker link. Answers never leave the device.
   (`infrastructure`) does the work and returns what it found, its CLI
   (`presentation`) reads the arguments and words the result, and its entry
   (`main-<command>.mjs`, `main`) wires the two and is what `package.json`
-  runs. Smoke is one module, `scripts/smoke`, entered through `smoke.mjs`,
-  its other files in `lib/`: the job (`run-smoke.mjs`), its CLI
-  (`cli-smoke.mjs`), and the dev server (`dev-server.mjs`), whose only
-  caller is smoke; `npm run smoke` (`scripts/main-smoke.mjs`) and its tests
-  reach only the entry. The entry hands the job the frame's words its checks
-  look for, from the copy module, which the job may not import. The dev
+  runs. Smoke is one module, `scripts/smoke`, entered through `smoke.mjs`
+  (`main`), its other files in `lib/`: the job (`run-smoke.mjs`), its CLI
+  (`cli-smoke.mjs`, `parseSmokeOptions`, `makeSmokeReport`,
+  `makeSmokeRefusalReport`), and the dev server (`dev-server.mjs`), whose only
+  caller is smoke and whose guard is `findWhyNotOurDevServer`; `npm run smoke`
+  (`scripts/main-smoke.mjs`) and its tests reach only the entry. The entry
+  hands the job (`smoke`) the frame's words its checks look for, from the
+  copy module, which the job may not import. The dev
   server knows the server it started is this project's by
   `/countries.json`, and reaches no screen word (#247). Smoke's checks
   return what failed as declared reasons with their values, and its CLI
@@ -285,19 +362,23 @@ click on the tracker link. Answers never leave the device.
   and lists none of its calls, which a new call would leave stale (#487).
   `tests/browser-walk.ts` keeps the
   walk's own helpers on top of it.
-  The data clone is found in one place, `dataClonePath()` in the
-  `scripts/data-lock` module, which holds the lock's rules:
+  The data clone is found in one place, `findDataClonePath()` in the
+  `scripts/data-lock` module, which holds the lock's rules (entered through
+  `data-lock.mjs`, its reads and writes under `disk/`, its rules under
+  `rules/`; it reads, pins and chooses the lock's commit, `pinData`,
+  `pinBuiltCommit`, `readLockedCommit`, `chooseDataCommit`, and prints
+  nothing):
   beside the site's main checkout, which git names from any worktree, so a
   builder's copy under `.claude/worktrees/` reads the clone the build reads.
   `npm run data:check`, the local green's first step and never a deploy step,
   asks offline whether that clone holds `data.lock`'s commit
-  (`cloneShortfallOf()` in the same module, run through
+  (`findCloneShortfall()` in the same module, run through
   `scripts/data-lock-run`'s `check`: nothing, or no clone · the
   commit missing · HEAD behind · diverged) and stops with one remedy chosen
   by the clone's branch: pull, merge the data master, switch to master, or
   clone; never `data:pin`, which would move the lock back (#332). Every script
   asks git through `run-git.mjs`, an argument list with no shell, and finds
-  git, as `chromePath` finds Chrome, through `findOnPath()`: PATH's absolute
+  git, as `findChromePath` finds Chrome, through `findOnPath()`: PATH's absolute
   folders only, never the folder a run stands in.
   Every deploy step that reads or writes the lock runs one subcommand of
   `scripts/data-lock-run` on node 22 (`choose-commit`, `read-built-commit`,
@@ -307,15 +388,22 @@ click on the tracker link. Answers never leave the device.
   The carry (`scripts/carry-assets`)
   copies the live generation's assets into `dist/`, only from the site's own
   address and only bytes the previous build's digest list attests; it is a
-  deep module whose entry, the flow, is given the live site, the build
-  directory and the clock as ports. Its domain parts are private
-  (`generation/`, `outcome/`, the ceilings in `live-deploy/`); its adapters
-  and its log wording sit beside the command that wires them, and it never
-  fails the deploy (#110, #199). Beside the build, the audit job reads the
+  deep module whose entry, the flow (`carry.mjs`'s `carryAssets`), is given
+  the live site, the build directory, the clock and the sha256 hash as ports,
+  and hands back data, throwing nothing. Its domain parts are private
+  (`generation/`, `outcome/`, the live answers' rules and ceilings in
+  `live-deploy/`); its adapters (`live-site-over-http.mjs`,
+  `build-directory-on-disk.mjs`, `sha256-digest.mjs`) and its log wording
+  (`cli-carry-assets.mjs`, `sayCarryLogLines`) sit beside the command that
+  wires them, `scripts/carry-assets.mjs`, which exits 0 on every path: it
+  never fails the deploy (#110, #199). Beside the build, the audit job reads the
   site's lockfile: an advisory reddens the run, never holds the deploy; only
   `report` waits on it, and runs whatever its result. `report` runs last, on
   a scheduled or dispatched run's first attempt, or a rerun that built other
-  than the lock, after every other job but IndexNow: a red keeps one issue, `deploy run failed`, and the
+  than the lock, after every other job but IndexNow: what the run found
+  (green, red with the jobs that did not pass, or unread with why) is decided
+  as data in `scripts/deploy-finding.mjs` and worded by
+  `cli-deploy-finding.mjs`; a red keeps one issue, `deploy run failed`, and the
   first green closes it, through the data package's kept-issue CLI built from
   the commit `data.lock` names (#117). Both workflows run on a named image,
   `ubuntu-26.04`, never `-latest` (#24).
@@ -325,7 +413,7 @@ click on the tracker link. Answers never leave the device.
   every drawn screen of its seed table, each row a screen's name, its
   reader's answers (from `scripts/seeded-results.mjs`, which the verdict's
   tests import too) and the controls it must draw, from the required-controls
-  table. `problemsOf` returns a measured screen's problems as data, of six
+  table. `findProblems` (`lib/problems.mjs`) returns a measured screen's problems as data, of six
   kinds (a control under the tap floor, a sideways scroll, a Strip line
   opening on a dot, a drawn screen short of its result, a comparison with no
   Strip, a required control missing), which `tests/tap-check.test.ts` reads;
@@ -339,7 +427,10 @@ click on the tracker link. Answers never leave the device.
 - **Dataset facts** — every date, count and watch-run fact a page prints,
   reckoned once, apart from any page: one deep module at `application`,
   `src/lib/dataset-facts/` (#382), entered through `reckon-dataset-facts.ts`'s
-  `reckonDatasetFacts(dataset, watchState)`; it reads no file, the page's
+  `reckonDatasetFacts(dataset, watchState)`, with `findCountryFacts` and
+  `findRouteFacts` to read one country's or route's out of it (each throws,
+  naming it, where the facts hold none); its dataset-wide parts sit under
+  `dataset-wide/`, a route's under `per-page/`. It reads no file, the page's
   builder hands it the watch state. It returns the **read range** (the oldest
   and newest day any quoted sentence was read, values and notices alike; its
   end is the one newest read day every "Rules read" stamp and the footer
@@ -413,8 +504,9 @@ click on the tracker link. Answers never leave the device.
   (#167), entered through `verdict.ts` (#310): `composeVerdict` decides everything
   the results screen says (the headline and masthead, the groups and their
   order, each card with its rail and gap, the steps, the job offer line, the
-  arranged line, the folds) and `drawVerdict` draws it, with its own
-  stylesheet; the interview only paints,
+  arranged line, the folds), drawing the body from the layout in
+  `compose/body-html.ts`, and `drawVerdict` hands the interview the notices
+  and that body, with its own stylesheet; the interview only paints,
   announces and records one history entry per verdict. Steps are only what
   the reader can do; what a job offer would open and what someone else
   arranges are said beside them, never counted as steps.
@@ -434,7 +526,9 @@ click on the tracker link. Answers never leave the device.
   state's key. The layout is a deep module nested in the reckoning,
   `reckon/layout` (#511), entered through `layout.ts`; the headline's
   reckoning, the route standings and the not-yet group are its own files under
-  its `lib/`. What the reckoning's entry and the layout both read (results in
+  its `lib/`, and the layout hands the headline and the not-yet group the
+  data package's reads they need, so those files import nothing outside the
+  project. What the reckoning's entry and the layout both read (results in
   view, the steps and their keys, money shortfalls, figure gaps, the layout's
   types) sits in the reckoning's own `lib/`, which is no module. Beside the groups, each
   route's **route standing**, by its id: its money shortfall, what it is
@@ -452,9 +546,12 @@ click on the tracker link. Answers never leave the device.
   the rest under "N more quotes" (`provenance.ts`); the masthead draws the
   Steps line (`steps-line.ts`) under its rule (#420).
   A Card is one deep module inside it, `compose/card` (#184): its entry,
-  `cards.ts`, draws a route's card, a Not yet row, a closed row, a step's card
-  and a Notice's card, and its blocks (the route statements, the rail, the
-  provenance, the path line) are private behind it. A full card says the
+  `cards.ts`, gives a route's full card (`drawFullCard`), a Not yet row and a
+  closed row (`drawNotYetRow`, `drawClosedRow`), a step's card
+  (`drawStepCard`) and a Notice's card (`drawNotice`), one block file each
+  under `blocks/`, and the parts they share (the route statements, the rail,
+  the provenance, the path line, the reason lines) are private behind it. A
+  full card says the
   path it was met through, and each other path's unmet rule in the reader's
   own answer; a precondition bound to a path the card did not take is left
   off it, its count and its sources (#310). A money shortfall is decided in
