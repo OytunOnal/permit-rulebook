@@ -8,6 +8,7 @@
 
 /** The eyebrow, the lede and the h1 of `/feedback/`, as the mock draws them. */
 export const FEEDBACK_EYEBROW = "Read by a person.";
+// Says what the link fills in, and that the reader's answers stay out of the mail.
 export const FEEDBACK_LEDE =
   "One address, three kinds of mail. The link fills in the subject and a few headings; the rest is yours. "
   + "Nothing you declared in the interview is sent.";
@@ -36,6 +37,7 @@ export interface FeedbackDoor {
   body: string[];
 }
 
+// The doors in the page's order; the first is the wrong-value door WRONG_DOOR_LABEL reads.
 export const FEEDBACK_DOORS: readonly FeedbackDoor[] = [
   {
     heading: "Something is wrong",
@@ -92,7 +94,7 @@ export const feedbackTemplateLine = (door: FeedbackDoor): string =>
  * 2026-09-16). The lead word is the sentence's and the link is the rest.
  */
 export const FEEDBACK_OWN_APP_LEAD = "or";
-export const FEEDBACK_OWN_APP = "with your own mail app";
+export const FEEDBACK_OWN_APP = "with your own mail app"; // the link's text, the lead word left outside it
 
 /** What happens to a mail, said once, under the address — and, first, what
  * the two links do, because on the preview both were a mystery until one of
@@ -112,15 +114,16 @@ export const FEEDBACK_NOTE =
  * it was too loud, then not loud enough — the glyph is the third drawing).
  */
 export const COPY_ADDRESS_LABEL = "Copy the address";
-export const COPIED = "Copied";
+export const COPIED = "Copied"; // the button's `data-done`, said for two seconds after a copy
 
 /** The tracker, beside the address and named as what it is — not hidden, not
  * first (decision, 2026-09-16). */
 export const FEEDBACK_GITHUB_HEADING = "If you have a GitHub account";
+// Says what the tracker is for before its two doors are offered.
 export const FEEDBACK_GITHUB_LINE =
   "The tracker is where changes are recorded in public and where contributors work. The same things can go "
   + "there instead:";
 /** The tracker's two doors, in the verbs the footer used to carry, so one
  * action keeps one name across the site. */
 export const TRACKER_WRONG_VALUE = "Report a wrong value";
-export const TRACKER_NEW_NEED = "Suggest a route or a change";
+export const TRACKER_NEW_NEED = "Suggest a route or a change"; // the tracker's second door, for what is missing
