@@ -42,13 +42,18 @@ export interface ReaderPage {
   html: string;
 }
 
+/** The deepest folder under `dist/` the walk reads pages from: deeper than any
+ * page the build writes (a route page sits two down), so a folder linked back
+ * into its own parent ends the walk instead of looping it. */
+const DEEPEST_PAGE_FOLDER = 6;
+
 /** Every HTML page the build wrote (home, country, route, `/data/` and the rest), its line ends read as LF. Throws where there is no build. */
 export function builtPages(): ReaderPage[] {
   const noBuild = whyNoBuild("dist/");
   if (noBuild !== null) throw new Error(noBuild);
   const pages: ReaderPage[] = [];
   const walk = (dir: string, depth: number) => {
-    if (depth > 6) return;
+    if (depth > DEEPEST_PAGE_FOLDER) return;
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path, depth + 1);
@@ -118,6 +123,11 @@ const walkAnswerWith = (passport: string) => (question: Question): string => {
 const unknowingAnswer = (question: Question): string =>
   question.options.find((o) => o.is_unknown)?.value ?? walkAnswerWith(DEFAULT_PASSPORT)(question);
 
+/** The most questions a walk answers before it calls the interview endless:
+ * above the count any interview asks (about 24), so only a walk that never
+ * reaches the verdict meets it. */
+const MOST_QUESTIONS_ASKED = 40;
+
 /** One reader's whole interview, in the order it is asked. */
 export interface Walk {
   answers: Profile;
@@ -133,7 +143,7 @@ export interface Walk {
 export function walkFrom(start: Profile, answerOf: (question: Question) => string): Walk {
   const answers: Profile = { ...start };
   const order: string[] = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < MOST_QUESTIONS_ASKED; i++) {
     const next = remainingQuestions(ds, answers)[0];
     if (!next) return { answers, order };
     answers[next.field] = answerOf(next);
