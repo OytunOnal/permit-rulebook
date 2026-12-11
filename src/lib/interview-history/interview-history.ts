@@ -15,9 +15,9 @@
  * The browser is a port, so the rule is tested in Node against a history in
  * memory; `browser-history.ts` is the adapter over `window.history`.
  */
-import { buildEntryState, readFirstHeldStep, readEntry } from "./list/entry-state.js";
+import { makeEntryState, readFirstHeldStep, readEntry } from "./list/entry-state.js";
 import {
-  clampStep, createEmptyHistory, findHeldStepBehind, rebuildHistory, recordAdvance, recordInPlace, findScreenAt,
+  clampStep, makeEmptyHistory, findHeldStepBehind, rebuildHistory, recordAdvance, recordInPlace, findScreenAt,
   type HistoryWrite, type RecordedScreen, type ScreenHistory,
 } from "./list/screen-list.js";
 
@@ -105,7 +105,7 @@ export function openInterviewHistory(browser: BrowserHistory, { asked, showing }
     replaceScreen: (field) => {
       if (!memory.restoring) record(browser, memory, recordInPlace(memory.list, field));
     },
-    startOver: () => { memory.list = createEmptyHistory(); },
+    startOver: () => { memory.list = makeEmptyHistory(); },
     backTarget: (answered) => findBackTarget(memory.list, answered),
     back: (answered) => {
       const held = findHeldStepBehind(memory.list);
@@ -129,7 +129,7 @@ function record(browser: BrowserHistory, memory: HistoryMemory, recorded: Record
 /** Writes the entry the reader stands on. Every entry says how many held steps stand behind it, so a
  * reload or a return onto it can tell. */
 function write(browser: BrowserHistory, memory: HistoryMemory, how: HistoryWrite): void {
-  const state = buildEntryState(memory.list);
+  const state = makeEntryState(memory.list);
   if (how === "push") browser.push(state);
   else browser.replace(state);
 }

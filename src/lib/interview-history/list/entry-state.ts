@@ -17,7 +17,7 @@ export interface EntryState {
 
 /** The state for the entry the reader stands on: the one object every push
  * and replace writes, so the shape has one author. */
-export function buildEntryState(history: ScreenHistory): EntryState {
+export function makeEntryState(history: ScreenHistory): EntryState {
   return { step: history.current, held: history.current - history.firstHeld };
 }
 

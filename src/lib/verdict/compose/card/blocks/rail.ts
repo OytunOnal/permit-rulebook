@@ -5,14 +5,14 @@ import {
   ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, RAIL_ROWS_LABEL, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, sayUpToShort,
 } from "../../../../copy/verdict.js";
 import type { BandAgainstThreshold, MeasuredOn } from "../../../reckon/reckon-verdict.js";
-import { printAmount } from "../../printed-shortfall.js";
+import { composePrintedAmount } from "../../printed-shortfall.js";
 
 /** Where the reader's band stands against one threshold, as the route
  * standing says, in the words the card already uses elsewhere; a gap printed
- * by `printGap`. */
-function composeBandStands(stands: BandAgainstThreshold, printGap: (gap: number) => string): string {
+ * by `composePrintedGap`. */
+function composeBandStands(stands: BandAgainstThreshold, composePrintedGap: (gap: number) => string): string {
   if (stands.kind === "above") return ABOVE_THE_AMOUNT;
-  return stands.kind === "below" ? BELOW_THE_AMOUNT : sayUpToShort(printGap(stands.gap));
+  return stands.kind === "below" ? BELOW_THE_AMOUNT : sayUpToShort(composePrintedGap(stands.gap));
 }
 
 /** The scale's low end, as a share of the lowest mark's amount: the lowest
@@ -89,12 +89,12 @@ export function drawRail(dataset: Dataset, measuredOn: MeasuredOn | null): strin
     .map((a) => `<span class="rail-tick" style="left:${scale.placeAmount(a)}"></span>`)
     .join("");
 
-  const printGap = (gap: number): string => printAmount(dataset, field, gap);
+  const composePrintedGap = (gap: number): string => composePrintedAmount(dataset, field, gap);
   const rows = [
     ...thresholds.map(({ criterion: c, bandStands }) => {
       const label = c.threshold_label ? ` — ${escapeHtml(c.threshold_label)}` : "";
-      return `<li><span class="swatch swatch-asks"></span><b>${escapeHtml(printAmount(dataset, field, c.threshold.amount))}</b>` +
-        `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(composeBandStands(bandStands, printGap))}</span></li>`;
+      return `<li><span class="swatch swatch-asks"></span><b>${escapeHtml(composePrintedAmount(dataset, field, c.threshold.amount))}</b>` +
+        `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(composeBandStands(bandStands, composePrintedGap))}</span></li>`;
     }),
     `<li><span class="swatch swatch-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
   ].join("");

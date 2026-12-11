@@ -251,7 +251,7 @@ function stepAfterLoad(rules: InterviewRules, gesture: Extract<Gesture, { kind: 
   const { state, lines } = arriveOn(rules, gesture.search, replayed);
   const resumes = !lines.arrival && state.asked.length > 0;
   const step = stepOnto(rules, FIRST_PAINT, { state, lines: { ...lines, resumed: resumes ? state.asked.length : null } });
-  return { ...step, save: lines.arrival ? buildRecordToKeep(rules, state) : null };
+  return { ...step, save: lines.arrival ? makeRecordToKeep(rules, state) : null };
 }
 
 /**
@@ -273,7 +273,7 @@ function stepAfterAnswer(
   const justRecorded = gesture.recordedAs === undefined ? null : { field, label: gesture.recordedAs };
   const lines = { ...NO_LINES, setAside: replayed.setAside, justRecorded };
   const step = stepOnto(rules, BY_ANSWER, { state: next, lines });
-  return { ...step, save: buildRecordToKeep(rules, next) };
+  return { ...step, save: makeRecordToKeep(rules, next) };
 }
 
 /** The question on screen: the one being edited, or the next one the rules
@@ -321,7 +321,7 @@ function stepOntoVerdict(reach: Reach, { state, lines = NO_LINES }: Onto): Inter
 /** What a save keeps, with the one bit the verdict implies: whether the
  * interview had nothing left to ask, so the next visit can paint for a
  * verdict before the engine has run. */
-function buildRecordToKeep(rules: InterviewRules, state: InterviewState): RecordToKeep {
+function makeRecordToKeep(rules: InterviewRules, state: InterviewState): RecordToKeep {
   return {
     answers: state.answers, history: state.asked, done: rules.questionsLeft(state.answers).length === 0,
   };

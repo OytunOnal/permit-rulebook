@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { COPIED } from "../src/lib/copy/feedback.js";
 import { CHECK_YOURS, COUNTRIES, FEEDBACK, FEEDBACK_FOOTER_ROW, THE_DATA } from "../src/lib/copy/frame.js";
 import { RESULT_FEEDBACK_ASK, sayResultFeedbackLine } from "../src/lib/copy/verdict.js";
-import { FEEDBACK_PATH, NEW_NEED_URL, SPONSOR_URL, TRACKER_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
+import { FEEDBACK_PATH, NEW_NEED_URL, SPONSOR_URL, TRACKER_URL, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { listCountryLinks } from "../src/lib/slug.js";
@@ -135,7 +135,7 @@ describe("the footer's Feedback column", () => {
 
 describe("the map and the sitemap", () => {
   it("the sitemap invites a crawler to the page", () => {
-    expect(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(`<loc>${resolveAbsoluteUrl(FEEDBACK_PATH)}</loc>`);
+    expect(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(`<loc>${composeAbsoluteUrl(FEEDBACK_PATH)}</loc>`);
     expect(listIndexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(FEEDBACK_PATH);
   });
 

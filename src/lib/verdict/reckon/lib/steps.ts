@@ -6,6 +6,7 @@ import {
 import { indexByUniqueKey } from "../../lib/by-key.js";
 import { findField } from "../../lib/field-of.js";
 import { decideFigureGaps } from "./figure-gaps.js";
+import { listRouteIds } from "./in-view.js";
 import { findBand } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
 
@@ -53,9 +54,9 @@ export interface Step {
 function readsAsLadder(dataset: Dataset, field: string): boolean {
   const fieldDefinition = findField(dataset, field);
   const rungs = fieldDefinition?.type === "enum" ? fieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
-  const findRungIndex = (value: string) => rungs.indexOf(value);
+  const findRungIndexOfValue = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
-    const from = Math.min(...values.map(findRungIndex));
+    const from = Math.min(...values.map(findRungIndexOfValue));
     return from >= 0 && values.length === rungs.length - from && new Set(values).size === values.length;
   };
   let isLadderSoFar = rungs.length > 1;
@@ -69,14 +70,14 @@ function readsAsLadder(dataset: Dataset, field: string): boolean {
           wasRead = true;
           const paid = new Map(rows.map((r) => [r.value, r.points]));
           const scored = rungs.filter((v) => paid.has(v)).map((v) => paid.get(v)!);
-          if (rows.some((r) => findRungIndex(r.value) < 0)) isLadderSoFar = false;
+          if (rows.some((r) => findRungIndexOfValue(r.value) < 0)) isLadderSoFar = false;
           for (let i = 1; i < scored.length; i++) if (scored[i]! <= scored[i - 1]!) isLadderSoFar = false;
           return;
         }
         if (!("field" in criterion) || criterion.field !== field) return;
         wasRead = true;
         if (criterion.op === "in") { if (!isTail(criterion.values)) isLadderSoFar = false; }
-        else if (criterion.op === "eq") { if (findRungIndex(criterion.value) !== rungs.length - 1) isLadderSoFar = false; }
+        else if (criterion.op === "eq") { if (findRungIndexOfValue(criterion.value) !==rungs.length - 1) isLadderSoFar = false; }
         else isLadderSoFar = false;
       });
   return isLadderSoFar && wasRead;
@@ -137,12 +138,11 @@ export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {
 /** The step rows as steps, in the engine's order: each ladder's lowest rung a
  * step, with the rungs above it that open nothing more folded into it. */
 function foldLadderRungs(dataset: Dataset, stepRows: Unlock[]): Step[] {
-  const findRungIndex = (unlock: Unlock) => fieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
-  const collectRouteIds = (unlock: Unlock) => new Set(unlock.routes.map((r) => r.route.id));
+  const findRungIndexOfUnlock = (unlock: Unlock) => fieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
   // A higher rung on the same ladder that opens nothing the lower one does not.
   const foldsInto = (above: Unlock, below: Unlock): boolean =>
-    above !== below && above.field === below.field && !above.qualifier && findRungIndex(above) > findRungIndex(below)
-    && [...collectRouteIds(above)].every((id) => collectRouteIds(below).has(id));
+    above !== below && above.field === below.field && !above.qualifier && findRungIndexOfUnlock(above) > findRungIndexOfUnlock(below)
+    && listRouteIds(above.routes).every((id) => listRouteIds(below.routes).includes(id));
   const steps: Step[] = [];
   const folded = new Set<Unlock>();
   for (const unlock of stepRows) {

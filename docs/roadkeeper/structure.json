@@ -3750,6 +3750,11 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/verdict/reckon/lib/in-view.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
    "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "dependency"
   },
@@ -11482,7 +11487,7 @@
     "exported": true
    },
    {
-    "name": "makeSiteAddress",
+    "name": "composeAbsoluteUrl",
     "kind": "fn",
     "exported": true
    }
@@ -13755,7 +13760,7 @@
     "exported": true
    },
    {
-    "name": "buildTokenPattern",
+    "name": "composeTokenPattern",
     "kind": "fn",
     "exported": false
    },
@@ -13927,7 +13932,7 @@
     "exported": true
    },
    {
-    "name": "buildQuoteFrame",
+    "name": "composeQuoteFrame",
     "kind": "fn",
     "exported": true
    },
@@ -14071,7 +14076,7 @@
     "exported": true
    },
    {
-    "name": "buildRouteFigure",
+    "name": "composeRouteFigure",
     "kind": "fn",
     "exported": true
    }
@@ -14120,7 +14125,7 @@
     "exported": false
    },
    {
-    "name": "resolveAbsoluteUrl",
+    "name": "composeAbsoluteUrl",
     "kind": "fn",
     "exported": true
    },
@@ -14375,12 +14380,12 @@
     "exported": true
    },
    {
-    "name": "composeTapMinClass",
+    "name": "composeTapMinClassAttribute",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeTapInlineClass",
+    "name": "composeTapInlineClassAttribute",
     "kind": "fn",
     "exported": true
    },
@@ -14625,5 +14630,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6f98fda4175d316469730c7b0b1dd26465b7168bd09266c5d6530b38dc38fce4"
+ "digest": "db156b7fecc45e1451560b7e76bccab9a3a77e027c97051b600204295e9f873d"
 }

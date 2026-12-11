@@ -1,7 +1,7 @@
 // @level presentation
 import { closedBy, type RouteResult } from "permit-rulebook-data";
 import {
-  drawCameFromMark, drawCameFromNote, drawLearnBox, drawPointsLine, printFigureGaps, nameRoute, drawScope,
+  drawCameFromMark, drawCameFromNote, drawLearnBox, drawPointsLine, listPrintedFigureGaps, nameRoute, drawScope,
   type ResultWithRouteStanding,
 } from "./card-parts.js";
 import type { VerdictScreen } from "./card-screen.js";
@@ -21,7 +21,7 @@ import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
  */
 function drawGapFirst(screen: VerdictScreen, routeStanding: RouteStanding): string {
   if (!routeStanding.liveUnknowns.length) return "";
-  const gaps = printFigureGaps(screen, routeStanding.figureGaps);
+  const gaps = listPrintedFigureGaps(screen, routeStanding.figureGaps);
   return gaps.length ? `${escapeHtml(gaps.map(sayFigureGapSentence).join(" "))} ` : "";
 }
 

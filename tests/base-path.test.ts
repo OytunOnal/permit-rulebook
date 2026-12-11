@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
+import { composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import type { Dataset } from "permit-rulebook-data";
 import { pagesYaml } from "./workflow-text.js";
 import { composeWatchState } from "./watch-state-at.js";
@@ -72,7 +72,7 @@ describe("the root build is what it was", () => {
     for (const path of ["/", "/favicon.svg", "/germany/x.json"])
       expect(resolveSiteUrl(path), path).toBe(path);
     expect(resolveSiteUrl("/germany/eu-blue-card-general")).toBe("/germany/eu-blue-card-general/");
-    expect(resolveAbsoluteUrl("/germany/x")).toBe("https://permitrulebook.com/germany/x/");
+    expect(composeAbsoluteUrl("/germany/x")).toBe("https://permitrulebook.com/germany/x/");
   });
 });
 

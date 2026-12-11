@@ -37,7 +37,7 @@ export interface RecordedScreen {
   write: HistoryWrite;
 }
 
-export const createEmptyHistory = (): ScreenHistory => ({ entries: [], current: -1, firstHeld: 0 });
+export const makeEmptyHistory = (): ScreenHistory => ({ entries: [], current: -1, firstHeld: 0 });
 
 /**
  * A screen drawn by answering: a new entry, which drops what was ahead, as the

@@ -3,7 +3,7 @@ import { noticeSources, type Notice } from "permit-rulebook-data";
 import type { Glossary } from "../../gloss.js";
 import { composeGlossedLearnLinkText, composeLinkLabel, drawQuoteLine } from "../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { composeTapInlineClass } from "../../tap.js";
+import { composeTapInlineClassAttribute } from "../../tap.js";
 
 /**
  * A notice, on a page with no reader.
@@ -26,7 +26,7 @@ export function drawNoticeSection(notice: Notice, glossary: Glossary): string {
     <p class="plain">${escapeHtml(glossary.prose(notice.body))}</p>${
     noticeSources(notice).map((value) => `
       ${drawQuoteLine(value, {}, glossary)}`).join("")}
-    <p class="notice-next"><a ${composeTapInlineClass()} href="${escapeAttribute(nextUrl)}" target="_blank" rel="noopener">${
+    <p class="notice-next"><a ${composeTapInlineClassAttribute()} href="${escapeAttribute(nextUrl)}" target="_blank" rel="noopener">${
     escapeHtml(composeNextLabel())} &#8599;</a></p>
   </section>`;
 }

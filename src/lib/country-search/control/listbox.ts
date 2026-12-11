@@ -41,7 +41,7 @@ export const QUERY_MAX_LENGTH = 64;
  * needle the first row is the first country in the alphabet, and a habitual
  * Enter would answer "Afghanistan" for someone who never chose it.
  */
-export function createStateFor(query: string): ListboxState {
+export function makeStateFor(query: string): ListboxState {
   const bounded = query.slice(0, QUERY_MAX_LENGTH);
   return { query: bounded, active: bounded.trim() ? 0 : -1, open: true };
 }

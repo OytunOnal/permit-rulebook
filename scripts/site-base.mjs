@@ -24,6 +24,6 @@ export function readSiteBase(siteUrl = process.env.SITE_URL) {
 }
 
 /** A full URL for a site path, under whatever base is in force. */
-export function makeSiteAddress(origin, base, path) {
+export function composeAbsoluteUrl(origin, base, path) {
   return `${origin}${base}${path.startsWith("/") ? path : `/${path}`}`;
 }

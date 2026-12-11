@@ -38,7 +38,7 @@ export interface Glossary {
 export const ABBREVIATIONS: ReadonlyArray<readonly [token: string, words: string]> = Object.entries(ABBREVIATION_WORDS);
 
 /** Where an abbreviation stands as a word of its own. */
-const buildTokenPattern = (token: string): RegExp => new RegExp(`\\b${token}\\b`);
+const composeTokenPattern = (token: string): RegExp => new RegExp(`\\b${token}\\b`);
 
 /**
  * A section citation: the symbol, its number, and — where the citation carries
@@ -150,7 +150,7 @@ function explainProse(text: string, said: ReadonlySet<string>): Explained {
   let out = section.text;
   const spent = [...section.spent];
   for (const entry of ABBREVIATIONS) {
-    const use = said.has(entry[0]) || spent.includes(entry[0]) ? null : buildTokenPattern(entry[0]).exec(out);
+    const use = said.has(entry[0]) || spent.includes(entry[0]) ? null : composeTokenPattern(entry[0]).exec(out);
     if (!use) continue;
     spent.push(entry[0]);
     out = explainAt(out, use.index, entry);

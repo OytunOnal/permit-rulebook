@@ -3,7 +3,7 @@ import { DISCLAIMER } from "../src/lib/copy/frame.js";
 import { buildCountryPage, buildCountryPages } from "../src/lib/country-page.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
-import { DATA_PATH, FEEDBACK_PATH, SITE_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH, SITE_URL, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
@@ -69,11 +69,11 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   // deliberately unlisted: a sitemap is an invitation, and neither is a place
   // to arrive at.
   const expected = [
-    resolveAbsoluteUrl("/"),
-    resolveAbsoluteUrl(DATA_PATH),
-    resolveAbsoluteUrl(FEEDBACK_PATH),
-    ...SHIPPED_DATASET.countries.map((c) => resolveAbsoluteUrl(composeCountryPath(c))),
-    ...routes.map((p) => resolveAbsoluteUrl(p.path)),
+    composeAbsoluteUrl("/"),
+    composeAbsoluteUrl(DATA_PATH),
+    composeAbsoluteUrl(FEEDBACK_PATH),
+    ...SHIPPED_DATASET.countries.map((c) => composeAbsoluteUrl(composeCountryPath(c))),
+    ...routes.map((p) => composeAbsoluteUrl(p.path)),
   ];
   expect(locs.length).toBe(expected.length);
   expect(new Set(locs).size, "a page is listed twice").toBe(locs.length);
@@ -131,8 +131,8 @@ function expectRobotsInvitesEveryCrawler(): void {
   // Nothing is held back: a Disallow with a path is the line that would
   // silently undo this.
   expect(robots).not.toMatch(/^Disallow:\s*\S/m);
-  expect(robots).toContain(`Sitemap: ${resolveAbsoluteUrl("/sitemap.xml")}`);
-  expect(resolveAbsoluteUrl("/sitemap.xml")).toBe(`${SITE_URL}/sitemap.xml`);
+  expect(robots).toContain(`Sitemap: ${composeAbsoluteUrl("/sitemap.xml")}`);
+  expect(composeAbsoluteUrl("/sitemap.xml")).toBe(`${SITE_URL}/sitemap.xml`);
 }
 
 /**

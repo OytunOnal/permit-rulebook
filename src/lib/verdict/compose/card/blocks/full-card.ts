@@ -1,7 +1,7 @@
 // @level presentation
 import { shortLabelOf, type RouteResult } from "permit-rulebook-data";
 import {
-  drawCameFromMark, drawCameFromNote, drawLearnBox, drawPointsLine, printFigureGaps, nameRoute, drawScope,
+  drawCameFromMark, drawCameFromNote, drawLearnBox, drawPointsLine, listPrintedFigureGaps, nameRoute, drawScope,
   type ResultWithRouteStanding,
 } from "./card-parts.js";
 import type { VerdictScreen } from "./card-screen.js";
@@ -18,7 +18,7 @@ import { findCountry } from "../../../../countries.js";
 import { drawAuthorityRoutePageLink } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
-import { printShortfall } from "../../printed-shortfall.js";
+import { composePrintedShortfall } from "../../printed-shortfall.js";
 
 /** How a full card is drawn, each value named for what it draws. */
 export interface CardLook {
@@ -40,7 +40,7 @@ function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding): strin
   const money = routeStanding.shortfall;
   if (!money) return "";
   const field = shortLabelOf(screen.dataset, money.field).toLowerCase();
-  const { lead, rest } = sayShortfallNote(printShortfall(screen.dataset, money), field);
+  const { lead, rest } = sayShortfallNote(composePrintedShortfall(screen.dataset, money), field);
   const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
   return `<div class="gap-note"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }
@@ -89,7 +89,7 @@ function drawLeadLine(screen: VerdictScreen, { result: routeResult, routeStandin
   const { dataset, answers } = screen;
   const shortOnMeasuredMoneyAlone = routeResult.gap_points === undefined && routeStanding.measuredOn !== null;
   if (routeResult.status !== "near" || shortOnMeasuredMoneyAlone) return drawWhy(dataset, routeResult, answers);
-  return escapeHtml(printFigureGaps(screen, routeStanding.figureGaps).map(sayFigureGapSentence).join(" "));
+  return escapeHtml(listPrintedFigureGaps(screen, routeStanding.figureGaps).map(sayFigureGapSentence).join(" "));
 }
 
 /**

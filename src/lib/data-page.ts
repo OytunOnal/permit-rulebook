@@ -21,7 +21,7 @@ import {
 import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
 import { sayReadOn } from "./copy/quotes.js";
 import {
-  COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, resolveAbsoluteUrl, resolveSiteUrl,
+  COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, composeAbsoluteUrl, resolveSiteUrl,
 } from "./site.js";
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
@@ -238,13 +238,13 @@ export function buildStatusAlias(dataset: Dataset, state: WatchState): BuiltPage
   </header>`;
   const headTags = [
     `<meta http-equiv="refresh" content="0; url=${escapeAttribute(target)}">`,
-    `<link rel="canonical" href="${escapeAttribute(resolveAbsoluteUrl(DATA_PATH))}">`,
+    `<link rel="canonical" href="${escapeAttribute(composeAbsoluteUrl(DATA_PATH))}">`,
     '<meta name="robots" content="noindex, follow">',
   ];
   return {
     path: STATUS_PATH,
     title,
-    description: sayStatusAliasDescription(resolveAbsoluteUrl(DATA_PATH)),
+    description: sayStatusAliasDescription(composeAbsoluteUrl(DATA_PATH)),
     html: drawFramedPage(dataset, { title, headTags, facts, content }),
   };
 }

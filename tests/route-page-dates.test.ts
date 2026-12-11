@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { buildRouteFigure } from "../src/lib/route-lines.js";
+import { composeRouteFigure } from "../src/lib/route-lines.js";
 import { buildCountryPages } from "../src/lib/country-page.js";
 import { buildDataPage } from "../src/lib/data-page.js";
 import { buildFeedbackPage } from "../src/lib/feedback-page.js";
@@ -116,7 +116,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
     const bentFacts = reckonDatasetFacts(bent, PINNED_WATCH_STATE);
-    const readFigure = (route: Route): string => buildRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
+    const readFigure = (route: Route): string => composeRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
     const without = bentPages.filter(({ route }) => isScored(route) && !readFigure(route));
     expect(without.length, "no scored route is left without a figure").toBeGreaterThan(0);
     for (const { page } of without) {

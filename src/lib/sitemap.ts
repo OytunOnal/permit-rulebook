@@ -2,7 +2,7 @@
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { findCountryFacts, reckonDatasetFacts, findRouteFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeAttribute } from "./escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, resolveAbsoluteUrl } from "./site.js";
+import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, composeAbsoluteUrl } from "./site.js";
 import { listCountryAddresses, listRouteAddresses } from "./slug.js";
 
 /**
@@ -73,11 +73,11 @@ export function listSitemapEntries(dataset: Dataset, state: WatchState): Sitemap
 
 /**
  * The sitemap itself. Absolute, because a sitemap that is not is ignored, and
- * through `resolveAbsoluteUrl()` so a build under a subpath names its own pages rather
+ * through `composeAbsoluteUrl()` so a build under a subpath names its own pages rather
  * than the domain root's. Each page's date is the one it prints on `state`.
  *
  * Each value is escaped. A slug is lower-case letters and hyphens today and
- * `resolveAbsoluteUrl()` is built from `SITE_URL`, so nothing here carries an ampersand —
+ * `composeAbsoluteUrl()` is built from `SITE_URL`, so nothing here carries an ampersand —
  * but a sitemap that becomes invalid XML is dropped silently by every crawler
  * that reads it, and "nothing carries one today" is the reason to escape rather
  * than the reason not to. The attribute escaper
@@ -85,7 +85,7 @@ export function listSitemapEntries(dataset: Dataset, state: WatchState): Sitemap
  */
 export function drawSitemapXml(dataset: Dataset, state: WatchState): string {
   const urls = listSitemapEntries(dataset, state).map((e) =>
-    `  <url>\n    <loc>${escapeAttribute(resolveAbsoluteUrl(e.path))}</loc>\n    <lastmod>${escapeAttribute(e.lastmod)}</lastmod>\n  </url>`);
+    `  <url>\n    <loc>${escapeAttribute(composeAbsoluteUrl(e.path))}</loc>\n    <lastmod>${escapeAttribute(e.lastmod)}</lastmod>\n  </url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -111,7 +111,7 @@ export function composeRobotsTxt(): string {
     "User-agent: *",
     "Allow: /",
     "",
-    `Sitemap: ${resolveAbsoluteUrl("/sitemap.xml")}`,
+    `Sitemap: ${composeAbsoluteUrl("/sitemap.xml")}`,
     "",
   ].join("\n");
 }
