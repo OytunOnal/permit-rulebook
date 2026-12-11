@@ -13431,6 +13431,11 @@
   ],
   "src/lib/record.ts": [
    {
+    "name": "Answers",
+    "kind": "type",
+    "exported": false
+   },
+   {
     "name": "STORAGE_KEY",
     "kind": "const",
     "exported": true
@@ -14077,5 +14082,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "fc5de8c6a37f6d9114596029a6d1681a7fd34e6b608e242c684ecda67b5d711d"
+ "digest": "2dce73b29d34c1f5eaf2eb51b1065c9d55e41713a6a9a8c2426e5f141bbf894c"
 }

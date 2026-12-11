@@ -1,5 +1,11 @@
 // @level application
-import type { Profile, Question } from "permit-rulebook-data";
+
+/**
+ * The answers a record holds, each by its field. A shape of its own and not
+ * the data package's `Profile`, so the application level imports nothing
+ * outside the project; the package's profile is this same shape.
+ */
+type Answers = Record<string, string>;
 
 /**
  * The interview record, kept where it can survive a reload and nowhere else.
@@ -49,7 +55,7 @@ export const RECORD_MAX_LENGTH = 8192;
 
 export interface StoredRecord {
   version: typeof RECORD_VERSION;
-  answers: Profile;
+  answers: Answers;
   /** The fields in the order they were asked, which is the order shown. */
   history: string[];
   /**
@@ -65,17 +71,21 @@ export interface StoredRecord {
   done: boolean;
 }
 
-export function serialize(answers: Profile, history: string[], done = false): string {
+export function serialize(answers: Answers, history: string[], done = false): string {
   return JSON.stringify({ version: RECORD_VERSION, answers, history, done } satisfies StoredRecord);
 }
 
 /**
- * What the interview can ask, and the answers it takes: the package's own
- * `Question`, less the label the record never reads — derived from it, so the
- * caller hands over the questions it derived and the shape moves with the
- * package rather than away from it.
+ * What the interview can ask, and the answers it takes: what the record reads
+ * of the data package's `Question` — its field and its options' values — as a
+ * shape of its own, so the application level imports nothing outside the
+ * project. The caller hands over the questions it derived; a change to those
+ * two keys in the package fails the type check at that call.
  */
-export type AskedField = Pick<Question, "field" | "options">;
+export interface AskedField {
+  field: string;
+  options: readonly { value: string }[];
+}
 
 /**
  * What comes back out. Anything the current dataset no longer asks is dropped:
@@ -86,8 +96,8 @@ export type AskedField = Pick<Question, "field" | "options">;
  * "yes" would otherwise have sat on the ledger as an answer nobody could pick,
  * scored by no rule and never asked again.
  */
-export function restore(raw: string | null, asked: readonly AskedField[]): { answers: Profile; history: string[] } {
-  const empty = { answers: {} as Profile, history: [] as string[] };
+export function restore(raw: string | null, asked: readonly AskedField[]): { answers: Answers; history: string[] } {
+  const empty = { answers: {} as Answers, history: [] as string[] };
   if (!raw || raw.length > RECORD_MAX_LENGTH) return empty;
   let parsed: unknown;
   try {
@@ -102,7 +112,7 @@ export function restore(raw: string | null, asked: readonly AskedField[]): { ans
   if (!Array.isArray(record.history)) return empty;
 
   const known = new Map(asked.map((q) => [q.field, new Set(q.options.map((o) => o.value))]));
-  const answers: Profile = {};
+  const answers: Answers = {};
   for (const [field, value] of Object.entries(record.answers))
     if (typeof value === "string" && known.get(field)?.has(value)) answers[field] = value;
   const history = record.history.filter(
@@ -159,7 +169,7 @@ export function clearRecord(store: RecordStore | null): void {
 /** What the last visit left, filtered to what this dataset still asks. */
 export function loadRecord(
   store: RecordStore | null, asked: readonly AskedField[],
-): { answers: Profile; history: string[] } {
+): { answers: Answers; history: string[] } {
   let raw: string | null = null;
   try {
     raw = store?.getItem(STORAGE_KEY) ?? store?.getItem(LEGACY_STORAGE_KEY) ?? null;
