@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { phraseOf, phraseAtStartOf, countryVocabulary, type Notice } from "permit-rulebook-data";
-import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
+import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
@@ -91,8 +91,8 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
     const where = new Set(builtPages().map((p) => p.where));
     const expected = [
       "/index.html", "/data/index.html",
-      ...countryAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
-      ...routeAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
+      ...listCountryAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
+      ...listRouteAddresses(SHIPPED_DATASET).map((a) => `${a.path}/index.html`),
     ];
     for (const path of expected) expect(where, path).toContain(path);
   });
@@ -298,7 +298,7 @@ async function expectCardLinksLaidOutForTheDesk(): Promise<void> {
 
 /** The route page ink case's body: its authority link in a full card's door's ink, in each scheme. */
 async function expectRoutePageLinkInTheDoorsInk(): Promise<void> {
-  const routePage = routeAddresses(SHIPPED_DATASET)[0]!.path;
+  const routePage = listRouteAddresses(SHIPPED_DATASET)[0]!.path;
   const seen = await inksInEachScheme(async (site) => {
     await openWithRecord(site, routePage, null);
     const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
@@ -309,7 +309,7 @@ async function expectRoutePageLinkInTheDoorsInk(): Promise<void> {
 
 /** The print case's body: on a full card and a route page, the authority link's address printed once after its words. */
 async function expectAddressPrintedOnceAfterTheWords(): Promise<void> {
-  const routePage = routeAddresses(SHIPPED_DATASET)[0]!.path;
+  const routePage = listRouteAddresses(SHIPPED_DATASET)[0]!.path;
   const read = await withSite(async (site) => {
     await site.page.emulatePrint();
     await openOnAFullCard(site, CARD_AUTHORITY_LINK);

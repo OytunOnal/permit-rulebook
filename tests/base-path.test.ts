@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { routePages } from "../src/lib/route-page/route-page.js";
-import { absolute, url } from "../src/lib/site.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import type { Dataset } from "permit-rulebook-data";
 import { pagesYaml } from "./workflow-text.js";
 import { watchStateAt } from "./watch-state-at.js";
@@ -14,7 +14,7 @@ import { watchStateAt } from "./watch-state-at.js";
  * `https://oytunonal.github.io/permit-rulebook/` — and every root-absolute path
  * the site emits lands outside it: the route pages, the favicons, the social
  * card, the call to action, the data door. Astro's `base` comes from SITE_URL's
- * own path, and every internal URL goes through `url()` (2026-09-08).
+ * own path, and every internal URL goes through `resolveSiteUrl()` (2026-09-08).
  *
  * The whole-site half of this is `npm run check:base`, which builds under a
  * base and reads every emitted page back. It is a script and not a case here
@@ -55,7 +55,7 @@ describe("the root build is what it was", () => {
     const fixture = JSON.parse(readFileSync(new URL("fixtures/root-build.json", import.meta.url), "utf8")) as
       { base: string; pages: Record<string, string> };
     const frozen = JSON.parse(readFileSync(new URL("fixtures/frozen-dataset.json", import.meta.url), "utf8")) as Dataset;
-    const pages = routePages(frozen, watchStateAt(FROZEN_RUN));
+    const pages = buildRoutePages(frozen, watchStateAt(FROZEN_RUN));
     expect(pages.length, "the frozen dataset stopped producing its two routes").toBe(2);
     expect(Object.keys(fixture.pages).length).toBe(pages.length);
     const moved: string[] = [];
@@ -70,21 +70,21 @@ describe("the root build is what it was", () => {
     // A file keeps its name; a page gains the slash the host serves it at
     // (2026-09-08 — every sitemap entry used to answer 301).
     for (const path of ["/", "/favicon.svg", "/germany/x.json"])
-      expect(url(path), path).toBe(path);
-    expect(url("/germany/eu-blue-card-general")).toBe("/germany/eu-blue-card-general/");
-    expect(absolute("/germany/x")).toBe("https://permitrulebook.com/germany/x/");
+      expect(resolveSiteUrl(path), path).toBe(path);
+    expect(resolveSiteUrl("/germany/eu-blue-card-general")).toBe("/germany/eu-blue-card-general/");
+    expect(resolveAbsoluteUrl("/germany/x")).toBe("https://permitrulebook.com/germany/x/");
   });
 });
 
 describe("the same paths under a subpath", () => {
   const BASE = "/permit-rulebook";
 
-  /** `url` as a build under `BASE` has it: Astro hands the base over in `BASE_URL`, with its trailing slash. */
-  let urlUnderBase: typeof url;
+  /** `resolveSiteUrl` as a build under `BASE` has it: Astro hands the base over in `BASE_URL`, with its trailing slash. */
+  let urlUnderBase: typeof resolveSiteUrl;
   beforeAll(async () => {
     vi.stubEnv("BASE_URL", `${BASE}/`);
     vi.resetModules();
-    ({ url: urlUnderBase } = await import("../src/lib/site.js"));
+    ({ resolveSiteUrl: urlUnderBase } = await import("../src/lib/site.js"));
   });
   afterAll(() => {
     vi.unstubAllEnvs();

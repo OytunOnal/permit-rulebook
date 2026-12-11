@@ -1,11 +1,11 @@
 // @level presentation
 import { LANGUAGE_NAMES, formatEUR, hostKindOf, quoteLanguage, type Route } from "permit-rulebook-data";
 import {
-  OFFICIAL_PAGE, consolidatedTextOn, languageNote, learnLinkWithKind, readOn, sameNumberNote, thisRouteOn,
+  OFFICIAL_PAGE, sayConsolidatedTextOn, sayLanguageNote, sayLearnLinkWithKind, sayReadOn, saySameNumberNote, sayThisRouteOn,
 } from "./copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { type Glossary, pageGlossary } from "./gloss.js";
-import { tapInline } from "./tap.js";
+import { type Glossary, createPageGlossary } from "./gloss.js";
+import { composeTapInlineClass } from "./tap.js";
 
 /**
  * How a quote is framed, wherever one is shown.
@@ -29,11 +29,11 @@ export interface QuoteFrame {
   note: string;
 }
 
-export const hostOf = (url: string): string => new URL(url).hostname.replace(/^www\./, "");
+export const readHost = (url: string): string => new URL(url).hostname.replace(/^www\./, "");
 
 /** The label of a link to a source: whose page it opens, by its host's kind. */
-export function linkLabelOf(url: string): string {
-  return hostKindOf(url) === "consolidated-text" ? consolidatedTextOn(hostOf(url)) : OFFICIAL_PAGE;
+export function composeLinkLabel(url: string): string {
+  return hostKindOf(url) === "consolidated-text" ? sayConsolidatedTextOn(readHost(url)) : OFFICIAL_PAGE;
 }
 
 /**
@@ -43,9 +43,9 @@ export function linkLabelOf(url: string): string {
  * apart (#396). It names the site it opens; its look is the
  * door's (`route-link`, in quote-line.css), and the sheet puts its ↗ after it.
  */
-export function authorityRoutePageLinkHtml(route: Route): string {
+export function drawAuthorityRoutePageLink(route: Route): string {
   return `<a class="route-link authority-route-page" href="${escapeAttribute(route.info_url)}" target="_blank" rel="noopener">${
-    escapeHtml(thisRouteOn(hostOf(route.info_url)))}</a>`;
+    escapeHtml(sayThisRouteOn(readHost(route.info_url)))}</a>`;
 }
 
 /**
@@ -53,10 +53,10 @@ export function authorityRoutePageLinkHtml(route: Route): string {
  * the page is not the authority's, the label is followed by what the page is,
  * unless the label already says so.
  */
-export function learnLinkTextOf(learn: { label: string; url: string }): string {
+export function composeLearnLinkText(learn: { label: string; url: string }): string {
   if (hostKindOf(learn.url) === "authority") return learn.label;
-  const kind = linkLabelOf(learn.url);
-  return learn.label.includes(kind) ? learn.label : learnLinkWithKind(learn.label, kind);
+  const kind = composeLinkLabel(learn.url);
+  return learn.label.includes(kind) ? learn.label : sayLearnLinkWithKind(learn.label, kind);
 }
 
 /**
@@ -65,8 +65,8 @@ export function learnLinkTextOf(learn: { label: string; url: string }): string {
  * it is not the authority's (#158). Every surface that prints a learn link
  * takes it here, so the two steps run in one order.
  */
-export function glossedLearnLinkText(learn: { label: string; url: string }, glossary: Glossary): string {
-  return learnLinkTextOf({ ...learn, label: glossary.prose(learn.label) });
+export function composeGlossedLearnLinkText(learn: { label: string; url: string }, glossary: Glossary): string {
+  return composeLearnLinkText({ ...learn, label: glossary.prose(learn.label) });
 }
 
 /**
@@ -79,7 +79,7 @@ export function glossedLearnLinkText(learn: { label: string; url: string }, glos
  * derived from the amount, and the note only appears when the source's
  * spelling is actually in the quote and actually differs.
  */
-export function separatorNote(amount: number, quote: string): string {
+export function composeSeparatorNote(amount: number, quote: string): string {
   const ours = formatEUR(amount).replace("€", "").trim();
   if (!/[.,]/.test(ours)) return "";
   // The two separators swap places, so 50,700 becomes 50.700 and 45,934.20
@@ -87,11 +87,11 @@ export function separatorNote(amount: number, quote: string): string {
   const theirs = ours.replace(/[.,]/g, (separator) => (separator === "," ? "." : ","));
   const quoteSpellsItOnlyTheirWay = quote.includes(theirs) && !quote.includes(ours);
   if (theirs === ours || !quoteSpellsItOnlyTheirWay) return "";
-  return sameNumberNote(theirs, ours);
+  return saySameNumberNote(theirs, ours);
 }
 
 /** The frame for one quote: its language, its host and what needs saying. */
-export function quoteFrame(
+export function buildQuoteFrame(
   value: { source_url: string; quote: string },
   amount?: number,
 ): QuoteFrame {
@@ -99,10 +99,10 @@ export function quoteFrame(
   const languageName = lang ? LANGUAGE_NAMES[lang] : undefined;
   return {
     lang,
-    host: hostOf(value.source_url),
+    host: readHost(value.source_url),
     note: [
-      languageName ? languageNote(languageName, hostOf(value.source_url)) : "",
-      amount !== undefined ? separatorNote(amount, value.quote) : "",
+      languageName ? sayLanguageNote(languageName, readHost(value.source_url)) : "",
+      amount !== undefined ? composeSeparatorNote(amount, value.quote) : "",
     ].filter(Boolean).join(" "),
   };
 }
@@ -116,7 +116,7 @@ export function quoteFrame(
  */
 export const NOTE_SEPARATOR = " · ";
 
-export function noteHtml(note: string): string {
+export function drawNote(note: string): string {
   return note ? `<span class="note">${NOTE_SEPARATOR}${escapeHtml(note)}</span>` : "";
 }
 
@@ -151,7 +151,7 @@ export interface QuoteLineOptions {
 }
 
 /** A read date as a quote and a headline figure both print it. */
-export const readDateTime = (day: string): string => `<time datetime="${escapeAttribute(day)}">${escapeHtml(readOn(day))}</time>`;
+export const drawReadDateTime = (day: string): string => `<time datetime="${escapeAttribute(day)}">${escapeHtml(sayReadOn(day))}</time>`;
 
 /**
  * One quote line, wherever a quote is shown: the quote in its own language,
@@ -161,17 +161,17 @@ export const readDateTime = (day: string): string => `<time datetime="${escapeAt
  * screen's cards, notices and closed rows: one line, so the two screens
  * cannot print a quote two ways.
  */
-export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = pageGlossary()): string {
-  const { lang, host, note } = quoteFrame(value, options.amount);
-  const { shown, trimmed } = options.trimLong ? trimmedQuote(value.quote) : { shown: value.quote, trimmed: false };
+export function drawQuoteLine(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = createPageGlossary()): string {
+  const { lang, host, note } = buildQuoteFrame(value, options.amount);
+  const { shown, trimmed } = options.trimLong ? trimQuote(value.quote) : { shown: value.quote, trimmed: false };
   const citation = options.citation ?? (value.legal_basis ? glossary.prose(value.legal_basis) : "");
   return `<div class="source${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
         <span><q${lang ? ` lang="${escapeAttribute(lang)}"` : ""}>${escapeHtml(shown)}</q> · ${escapeHtml(host)}${
     options.label ? ` · ${escapeHtml(options.label)}` : ""}${options.afterLabelHtml ?? ""}${
-    citation ? ` · ${escapeHtml(citation)}` : ""} · <b>${readDateTime(value.retrieved_at)}</b>${
-    noteHtml(note)}</span>
-        <a ${tapInline()} href="${escapeAttribute(value.source_url)}" target="_blank" rel="noopener">${
-    escapeHtml(linkLabelOf(value.source_url))} &#8599;</a>
+    citation ? ` · ${escapeHtml(citation)}` : ""} · <b>${drawReadDateTime(value.retrieved_at)}</b>${
+    drawNote(note)}</span>
+        <a ${composeTapInlineClass()} href="${escapeAttribute(value.source_url)}" target="_blank" rel="noopener">${
+    escapeHtml(composeLinkLabel(value.source_url))} &#8599;</a>
       </div>`;
 }
 
@@ -185,7 +185,7 @@ export function quoteLineHtml(value: QuotedValue, options: QuoteLineOptions = {}
 /** The length past which a quote buries its card: a long sentence fits under it, the Türkiye notice's 640 characters do not. */
 const LONG_QUOTE_CHARACTERS = 200;
 
-function trimmedQuote(quote: string): { shown: string; trimmed: boolean } {
+function trimQuote(quote: string): { shown: string; trimmed: boolean } {
   if (quote.length <= LONG_QUOTE_CHARACTERS) return { shown: quote, trimmed: false };
   const end = quote.indexOf(". ");
   if (end < 0 || end > LONG_QUOTE_CHARACTERS) {

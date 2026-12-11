@@ -3,7 +3,7 @@ import {
   forEachCriterion, formatEURPer, periodOf, type Country, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { RAIL_LABEL, anotherRouteRow, otherRoutesRow, thisRouteRow } from "../../copy/route-page.js";
+import { RAIL_LABEL, sayAnotherRouteRow, sayOtherRoutesRow, sayThisRouteRow } from "../../copy/route-page.js";
 
 // ---------------------------------------------------------------------------
 // The rail
@@ -17,7 +17,7 @@ interface RailRow { amount: number; text: string; own: boolean }
  * put ten ticks under a German salary, half of them Spanish; this route's alone
  * would be a scale with one mark and nothing to read it against.
  */
-function railRows(country: Country, route: Route, own: ThresholdCriterion): RailRow[] {
+function buildRailRows(country: Country, route: Route, own: ThresholdCriterion): RailRow[] {
   const byAmount = new Map<number, { routes: Route[]; label?: string }>();
   for (const r of country.routes)
     forEachCriterion(r.criteria, (c) => {
@@ -29,7 +29,7 @@ function railRows(country: Country, route: Route, own: ThresholdCriterion): Rail
     });
   return [...byAmount.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([amount, entry]) => ({ amount, text: railRowText(entry, route), own: entry.routes.includes(route) }));
+    .map(([amount, entry]) => ({ amount, text: composeRailRowText(entry, route), own: entry.routes.includes(route) }));
 }
 
 /**
@@ -39,11 +39,11 @@ function railRows(country: Country, route: Route, own: ThresholdCriterion): Rail
  * disjunction — so "ours" is any amount this route states, not only the one
  * the card was built from.
  */
-function railRowText(entry: { routes: Route[]; label?: string }, route: Route): string {
-  if (entry.routes.includes(route)) return thisRouteRow(entry.label);
+function composeRailRowText(entry: { routes: Route[]; label?: string }, route: Route): string {
+  if (entry.routes.includes(route)) return sayThisRouteRow(entry.label);
   const others = entry.routes.filter((r) => r !== route);
-  if (others.length === 1) return anotherRouteRow(others[0].name);
-  return otherRoutesRow(others.length);
+  if (others.length === 1) return sayAnotherRouteRow(others[0].name);
+  return sayOtherRoutesRow(others.length);
 }
 
 /** What a rail is drawn against: the dataset, and the country and route the page is about. */
@@ -62,17 +62,17 @@ const TICK_MIN_PERCENT = 1;
 /** The rightmost a tick is drawn, in percent of the rail: a tick left-anchored at 100 would fall past its right end. */
 const TICK_MAX_PERCENT = 99;
 
-export function railHtml(page: RailPage, own: ThresholdCriterion): string {
+export function drawRouteRail(page: RailPage, own: ThresholdCriterion): string {
   const { dataset, country, route } = page;
-  const rows = railRows(country, route, own);
+  const rows = buildRailRows(country, route, own);
   if (rows.length < 2) return "";
   const floor = Math.min(...rows.map((r) => r.amount)) * RAIL_FLOOR_FACTOR;
   const ceiling = Math.max(...rows.map((r) => r.amount)) * RAIL_CEILING_FACTOR;
-  const percentAlong = (amount: number) =>
+  const computePercentAlong = (amount: number) =>
     Math.max(TICK_MIN_PERCENT, Math.min(TICK_MAX_PERCENT, ((amount - floor) / (ceiling - floor)) * 100));
   const period = periodOf(dataset, own.field);
   return `<div class="rail" aria-hidden="true">${
-    rows.map((r) => `<span class="tick" style="left:${percentAlong(r.amount).toFixed(1)}%"></span>`).join("")
+    rows.map((r) => `<span class="tick" style="left:${computePercentAlong(r.amount).toFixed(1)}%"></span>`).join("")
   }</div>
       <ul class="rail-list" aria-label="${escapeAttribute(RAIL_LABEL)}">${
     rows.map((r) => `<li><span>${r.own ? "<strong>" : ""}${escapeHtml(formatEURPer(r.amount, period))}${

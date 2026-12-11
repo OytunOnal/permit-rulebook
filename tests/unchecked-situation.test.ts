@@ -4,18 +4,18 @@ import {
   type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { writtenStateMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { writtenStateMarkFor } from "../src/lib/situations.js";
+import { drawWrittenStateMark } from "../src/lib/interview-screen/interview-screen.js";
+import { findWrittenStateMark } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
-import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
-import { countryHeadline } from "../src/lib/copy/country-page.js";
+import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
+import { sayCountryHeadline } from "../src/lib/copy/country-page.js";
 import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
-import { countryPage } from "../src/lib/country-page.js";
-import { countryAddresses } from "../src/lib/slug.js";
-import { dataPage } from "../src/lib/data-page.js";
+import { buildCountryPage } from "../src/lib/country-page.js";
+import { listCountryAddresses } from "../src/lib/slug.js";
+import { buildDataPage } from "../src/lib/data-page.js";
 import { drawnHomeDocument } from "./reader-pages.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
-import { url } from "../src/lib/site.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import {
   PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, everyDrawnRouteIn, groupsIn, paintedAsComposedScript, placed, verdictFor,
 } from "./verdict-cards.js";
@@ -46,7 +46,7 @@ const precondFor = (answers: Profile, route: string): string =>
  */
 describe("the interview knows which situations a destination's scored routes ask", () => {
   it("derives the France mark from the dataset, and links the quoted route that would have asked", () => {
-    const mark = writtenStateMarkFor(SHIPPED_DATASET, "fr", "research");
+    const mark = findWrittenStateMark(SHIPPED_DATASET, "fr", "research");
     expect(mark).not.toBeNull();
     expect(mark!.country).toBe("France");
     expect(mark!.quoted?.route.name).toBe("Talent — researcher (chercheur)"); // ruling 19: the route, not its address
@@ -71,9 +71,9 @@ describe("the interview knows which situations a destination's scored routes ask
   });
 
   it("the plain line, where no quoted route carries the situation", () => {
-    expect(notCheckedLine("France")).toBe("Not checked for France yet.");
-    expect(writtenStateMarkHtml({ country: "France" })).toBe("Not checked for France yet.");
-    expect(notCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
+    expect(sayNotCheckedLine("France")).toBe("Not checked for France yet.");
+    expect(drawWrittenStateMark({ country: "France" })).toBe("Not checked for France yet.");
+    expect(sayNotCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
       .toBe("Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.");
   });
 
@@ -89,16 +89,16 @@ function expectOnlyUnaskedSituationsMarked(): void {
   expect(asked.get("es")!.has("none")).toBe(false);
   for (const destination of ["de", "fr", "es", "nl", "all"])
     for (const o of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
-      const mark = writtenStateMarkFor(SHIPPED_DATASET, destination, o.value);
+      const mark = findWrittenStateMark(SHIPPED_DATASET, destination, o.value);
       if (o.is_fallback || asked.get(destination)!.has(o.value)) expect(mark, `${destination}:${o.value}`).toBeNull();
       else expect(mark, `${destination}:${o.value}`).not.toBeNull();
     }
   // Which leaves exactly one marked answer in the whole dataset today.
   const marked = ["de", "fr", "es", "nl", "all"].flatMap((d) =>
-    fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => writtenStateMarkFor(SHIPPED_DATASET, d, o.value)).map((o) => `${d}:${o.value}`));
+    fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => findWrittenStateMark(SHIPPED_DATASET, d, o.value)).map((o) => `${d}:${o.value}`));
   expect(marked).toEqual(["fr:research"]);
   // And no mark before the destination is known.
-  expect(writtenStateMarkFor(SHIPPED_DATASET, undefined, "research")).toBeNull();
+  expect(findWrittenStateMark(SHIPPED_DATASET, undefined, "research")).toBeNull();
 }
 
 /** Checks France's question 2 marks research alone, with its link, after a still-selectable button. */
@@ -108,8 +108,8 @@ function expectFranceResearchMarkedAfterItsButton(): void {
   expect(Object.keys(marks)).toEqual(["research"]);
   const country = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!;
   const route = country.routes.find((r) => r.id === "fr-talent-chercheur")!;
-  expect(marks.research!.replace(/<[^>]+>/g, "")).toBe(notCheckedQuotedLine(country.name, route.name));
-  expect(marks.research).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
+  expect(marks.research!.replace(/<[^>]+>/g, "")).toBe(sayNotCheckedQuotedLine(country.name, route.name));
+  expect(marks.research).toContain(`<a href="${resolveSiteUrl("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
   // The mark sits after its button, never inside it: a link inside a button is not a link.
   expect(html).toMatch(/<button class="opt" data-value="research"[^>]*>[\s\S]*?<\/button><small class="opt-mark"[^>]*data-for="research">/);
   expect(html).not.toMatch(/<button[^>]*>[^<]*(?:<(?!\/button)[^<]*)*<small class="opt-mark"/);
@@ -117,19 +117,19 @@ function expectFranceResearchMarkedAfterItsButton(): void {
   expect(html.match(/<button class="opt"/g)!.length).toBe(4);
 }
 
-/** Checks the mark escapes the country and route names it prints, and its address goes through `url`. */
+/** Checks the mark escapes the country and route names it prints, and its address goes through `resolveSiteUrl`. */
 function expectMarkEscapesTheNamesItPrints(): void {
   // Ruling 19: the mark carries a route and its country, and the address is
   // built from them. France's quoted route, renamed, its address a query.
-  const { country, route } = writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!.quoted!;
+  const { country, route } = findWrittenStateMark(SHIPPED_DATASET, "fr", "research")!.quoted!;
   const quoted = {
     country: { ...country, name: "A" },
     route: { ...route, name: "<x>", slug: "b?c=d&e" },
   };
-  const html = writtenStateMarkHtml({ country: "A & B", quoted });
+  const html = drawWrittenStateMark({ country: "A & B", quoted });
   expect(html).toContain("A &amp; B");
   expect(html).toContain("&lt;x&gt;");
-  // Through `url`, like every internal link: the page's slash, then the query.
+  // Through `resolveSiteUrl`, like every internal link: the page's slash, then the query.
   expect(html).toContain('href="/a/b/?c=d&amp;e"');
 }
 
@@ -139,7 +139,7 @@ describe("the zero-open result through a marked option is a written state", () =
     expect(v).toBeDefined();
     expect(v!.headline).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(v!.subline).toBe(FRANCE_RESEARCH_SUBLINE);
-    expect(v!.door).toEqual({ text: READ_ITS_RULES, href: url("/france/talent-researcher") });
+    expect(v!.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
   });
 
   it("is only for a marked situation: every other destination and answer leaves the verdicts as they were", () => {
@@ -158,7 +158,7 @@ describe("the zero-open result through a marked option is a written state", () =
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.sublineHtml).toBe(
       `France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: `
-      + `<a href="${url("/france/talent-researcher")}">read its rules</a>. `
+      + `<a href="${resolveSiteUrl("/france/talent-researcher")}">read its rules</a>. `
       + "The routes below need a job offer or an intra-corporate transfer.",
     );
     // Without it, the subline is text and text only, as it always was.
@@ -179,7 +179,7 @@ describe("the two walks' results, from the verdict", () => {
     const m = verdict.action.masthead;
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
-    expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([url("/france/talent-researcher"), "read its rules"]);
+    expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([resolveSiteUrl("/france/talent-researcher"), "read its rules"]);
     const body = textOf(drawVerdict(verdict));
     expect(m.announced + m.subline + body).not.toContain("Nothing open");
     // Then the not-yet list as today.
@@ -260,10 +260,10 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
 
 describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
-    const address = countryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
-    const page = countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-    expect(page.html).toContain(`<h1>${escapeHtml(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
-    const researcher = routePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
+    const address = listCountryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
+    const page = buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    expect(page.html).toContain(`<h1>${escapeHtml(sayCountryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
+    const researcher = buildRoutePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(textOf(researcher!.html))
       .toContain(scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));
@@ -272,7 +272,7 @@ describe("the quoted route, the counts and the data page follow", () => {
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
     // The pin moves with the dataset's schema: each schema change updates it here.
-    const text = textOf(dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    const text = textOf(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");
@@ -333,7 +333,7 @@ async function expectOnlyFranceMarkedInTheBrowser(): Promise<void> {
   expect(seen.fr!.marks).toEqual([{
     under: "research",
     text: "Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.",
-    href: url("/france/talent-researcher"),
+    href: resolveSiteUrl("/france/talent-researcher"),
   }]);
   for (const destination of ["de", "es", "nl", "all"]) expect(seen[destination]!.marks, destination).toEqual([]);
 }

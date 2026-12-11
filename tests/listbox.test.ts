@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-data";
-import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
-import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { sayMatchesHighlightedLine } from "../src/lib/copy/interview.js";
+import { QUERY_MAX_LENGTH, createCountrySearch, type SearchView } from "../src/lib/country-search/country-search.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { seededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -11,7 +11,7 @@ const countries = fieldOptions(SHIPPED_DATASET, "citizenship");
 /** A search over the passports that keeps what it commits. */
 function searchKeepingCommits() {
   const commits: Array<{ value: string; label: string }> = [];
-  const search = countrySearchOf(countries, { chosen: undefined, classed: null }, (value, label) => {
+  const search = createCountrySearch(countries, { chosen: undefined, classed: null }, (value, label) => {
     commits.push({ value, label });
   });
   const press = (key: string) => search.pressKey({ key, isComposing: false });
@@ -139,7 +139,7 @@ function expectTypingDrawsRankedRows() {
   expect(rowsOf(view).map((row) => row.value)).toEqual(["NE", "NG"]);
   expect(highlightedIn(view)).toBe("NE");
   expect(view.expanded).toBe(true);
-  expect(view.status).toBe(matchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
+  expect(view.status).toBe(sayMatchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
   expect(commits).toEqual([]);
 }
 
@@ -231,7 +231,7 @@ describe("the search is bounded by length (#25)", () => {
 
   it("the box takes no more than the cap", () => {
     const question = remainingQuestions(SHIPPED_DATASET, {}).find((q) => q.field === "citizenship")!;
-    const html = questionCardHtml({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 12 });
+    const html = drawQuestionCard({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 12 });
     expect(html).toMatch(new RegExp(`id="cfilter"[^>]*maxlength="${QUERY_MAX_LENGTH}"`));
   });
 });

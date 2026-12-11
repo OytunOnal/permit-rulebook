@@ -7,7 +7,7 @@ import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import {
   READ_ITS_RULES, sayWrittenStateHeadline, sayWrittenStateNamedRestLine, sayWrittenStateRestLine, sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
-import { url } from "../src/lib/site.js";
+import { resolveSiteUrl } from "../src/lib/site.js";
 import { countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, fourCountry, frenchResearcherWords } from "./four-country-walks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -128,7 +128,7 @@ describe("the named country gets the four-country headline", () => {
     const four = findWrittenState(fourCountry("research", "fr"))!;
     expect(four.headline).toBe(sayWrittenStateHeadline(country, situation));
     expect(four.subline).toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`);
-    expect(four.door).toEqual({ text: READ_ITS_RULES, href: url("/france/talent-researcher") });
+    expect(four.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
     expect(four.lead).toBe("fr");
     // The direct path, as s19 left it.
     expect(findWrittenState(direct("research", "fr"))!.subline)

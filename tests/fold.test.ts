@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { routePages } from "../src/lib/route-page/route-page.js";
-import { routeAddresses } from "../src/lib/slug.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
 import { withSite, skipReason } from "./browser-walk.js";
@@ -9,7 +9,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The general Blue Card's page, and its threshold as the page prints it. */
 const BLUE_CARD_PATH = "/germany/eu-blue-card-general";
-const blueCardThreshold = routeAddresses(SHIPPED_DATASET).find((a) => a.path === BLUE_CARD_PATH)!.route.criteria.flatMap(thresholdsUnder)[0]!;
+const blueCardThreshold = listRouteAddresses(SHIPPED_DATASET).find((a) => a.path === BLUE_CARD_PATH)!.route.criteria.flatMap(thresholdsUnder)[0]!;
 const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf(SHIPPED_DATASET, blueCardThreshold.field));
 
 /**
@@ -26,10 +26,10 @@ const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf
  */
 
 describe("the answer is above the fold", () => {
-  const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
   const scoredPages = () => {
-    const unscored = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));
+    const unscored = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));
     return pages.filter((p) => !unscored.has(p.path));
   };
 

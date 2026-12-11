@@ -1,11 +1,11 @@
 // @level presentation
 /**
  * The masthead and the stamp beside it. One masthead, one writer: which
- * screen a gesture leads to is `interviewAfter`'s, where a property test walks
+ * screen a gesture leads to is `stepInterview`'s, where a property test walks
  * every gesture in every order, so no path back into the interview can leave a
  * claim about a comparison standing.
  */
-import { isoDay, RECORD_GENERATED, RULES_READ } from "../../../copy/frame.js";
+import { formatIsoDay, RECORD_GENERATED, RULES_READ } from "../../../copy/frame.js";
 import type { Masthead, VerdictMasthead } from "../../../screen.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { draw, say } from "./paint.js";
@@ -20,7 +20,7 @@ export function drawStamp(surface: DrawingSurface, kind: "rules-read" | "record"
   const { stampLabel, stampDate, stampTime } = surface.elements;
   const record = kind === "record";
   stampLabel.textContent = record ? RECORD_GENERATED : RULES_READ;
-  const day = record ? isoDay(new Date()) : surface.rulesRead;
+  const day = record ? formatIsoDay(new Date()) : surface.rulesRead;
   stampDate.textContent = day;
   stampTime.setAttribute("datetime", day);
 }

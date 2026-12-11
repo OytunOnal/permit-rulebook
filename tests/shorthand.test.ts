@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, type Profile } from "permit-rulebook-data";
-import { countryPages } from "../src/lib/country-page.js";
-import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
@@ -95,10 +95,10 @@ function breachesOn(page: Page): string[] {
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...routePages(SHIPPED_DATASET, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
-  ...countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
-  ...deriveQuestions(SHIPPED_DATASET).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
-    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
+  ...buildRoutePages(SHIPPED_DATASET, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
+  ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
+  ...deriveQuestions(SHIPPED_DATASET).map((question) => markupPage(`question ${question.field}`, drawQuestionCard({
+    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   }))),
 ];
 

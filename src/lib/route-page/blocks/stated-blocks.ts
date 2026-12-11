@@ -4,11 +4,11 @@ import {
 } from "permit-rulebook-data";
 import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../copy/quotes.js";
+import { PAGE_ALSO_SAYS, sayUnsourcedReasonLine } from "../../copy/quotes.js";
 import {
   ALSO_REQUIRED_HEADING, AUTHORITY_REQUIRES_HEADING, READINGS_HEADING, UNSOURCED_CAVEATS_HEADING, WHO_THIS_DOES_NOT_BIND,
 } from "../../copy/route-page.js";
-import { quoteLineHtml } from "../../quote.js";
+import { drawQuoteLine } from "../../quote.js";
 
 // ---------------------------------------------------------------------------
 // The blocks beside the rules
@@ -23,21 +23,21 @@ import { quoteLineHtml } from "../../quote.js";
  * Nested inside the condition's own list item, because a carve-out that
  * floated free of the sentence it qualifies would be a sentence about nothing.
  */
-function carveOutBlock(statement: { except?: StatementException }, glossary: Glossary): string {
+function drawCarveOutBlock(statement: { except?: StatementException }, glossary: Glossary): string {
   const except = statement.except;
   if (!except) return "";
   return `<div class="except"><b>${escapeHtml(WHO_THIS_DOES_NOT_BIND)}</b> ${
-    escapeHtml(glossary.prose(except.text))}${quoteLineHtml(except.source, {}, glossary)}</div>`;
+    escapeHtml(glossary.prose(except.text))}${drawQuoteLine(except.source, {}, glossary)}</div>`;
 }
 
-export function statedBlocks(route: Route, glossary: Glossary): string {
+export function drawStatedBlocks(route: Route, glossary: Glossary): string {
   const preconditions = [
     ...(route.preconditions ?? []).map((t) => ({ text: t, source: undefined, except: undefined })),
     ...routeStatements(route).filter((s) => s.kind === "precondition"),
   ];
   const caveats = routeStatements(route).filter((s) => s.kind === "caveat");
   const readings = routeReadings(route);
-  const block = (className: string, heading: string, items: string[]): string =>
+  const drawBlock = (className: string, heading: string, items: string[]): string =>
     items.length
       ? `
       <div class="${escapeAttribute(className)}"><b>${escapeHtml(heading)}</b><ul>${
@@ -48,19 +48,19 @@ export function statedBlocks(route: Route, glossary: Glossary): string {
     // asks. A route the product does not score has no others, so on its page
     // the heading is what the section actually is: the authority's
     // requirements, all of them, none of them checked here.
-    block("precond", isScored(route) ? ALSO_REQUIRED_HEADING : AUTHORITY_REQUIRES_HEADING,
+    drawBlock("precond", isScored(route) ? ALSO_REQUIRED_HEADING : AUTHORITY_REQUIRES_HEADING,
       preconditions.map((s) =>
-        escapeHtml(glossary.prose(s.text)) + (s.source ? quoteLineHtml(s.source, {}, glossary) : "") + carveOutBlock(s, glossary))),
-    block("precond", PAGE_ALSO_SAYS, caveats.filter((s) => s.source).map((s) =>
-      escapeHtml(glossary.prose(s.text)) + quoteLineHtml(s.source!, {}, glossary) + carveOutBlock(s, glossary))),
+        escapeHtml(glossary.prose(s.text)) + (s.source ? drawQuoteLine(s.source, {}, glossary) : "") + drawCarveOutBlock(s, glossary))),
+    drawBlock("precond", PAGE_ALSO_SAYS, caveats.filter((s) => s.source).map((s) =>
+      escapeHtml(glossary.prose(s.text)) + drawQuoteLine(s.source!, {}, glossary) + drawCarveOutBlock(s, glossary))),
     // A caveat we could not find the wording for is still a fact in the
     // reader's favour, so it stays — under a heading that says plainly that no
     // quote covers it, with the declared reason and the day we last looked.
     // `statedNotAsked` counts it, so dropping it would name fewer limbs than
     // the page claims.
-    block("precond", UNSOURCED_CAVEATS_HEADING,
+    drawBlock("precond", UNSOURCED_CAVEATS_HEADING,
       caveats.filter((s) => !s.source).map((s) =>
-        `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>` + carveOutBlock(s, glossary))),
-    block("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossary.prose(r.text)))),
+        `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? sayUnsourcedReasonLine(s.unsourced) : "")}</i>` + drawCarveOutBlock(s, glossary))),
+    drawBlock("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossary.prose(r.text)))),
   ].join("");
 }

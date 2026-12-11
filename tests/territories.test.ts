@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   phraseOf, countryVocabulary, fieldOptions, findTerritory, matchOptions, territoryPhraseAtStartOf, territoryPhraseOf,
 } from "permit-rulebook-data";
-import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, territoryLine } from "../src/lib/copy/interview.js";
-import { countrySearchOf } from "../src/lib/country-search/country-search.js";
+import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, sayTerritoryLine } from "../src/lib/copy/interview.js";
+import { createCountrySearch } from "../src/lib/country-search/country-search.js";
 import { PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
@@ -26,7 +26,7 @@ const passports = fieldOptions(SHIPPED_DATASET, "citizenship");
 /** The line the search should draw for a territory, from the dataset's names. */
 const expectedTerritoryLine = (typed: string): string => {
   const found = findTerritory(typed)!;
-  return territoryLine(
+  return sayTerritoryLine(
     { atStart: territoryPhraseAtStartOf(found.territory), inSentence: territoryPhraseOf(found.territory) },
     phraseOf(found.country.code), found.country.name,
   );
@@ -35,7 +35,7 @@ const expectedTerritoryLine = (typed: string): string => {
 /** What the passport search draws for `typed`: its rows, the line the list
  * shows in their place, and what the live region reads. */
 function searchFor(typed: string) {
-  const view = countrySearchOf(passports, { chosen: undefined, classed: null }, () => {}).typeQuery(typed);
+  const view = createCountrySearch(passports, { chosen: undefined, classed: null }, () => {}).typeQuery(typed);
   return {
     rows: (view.listHtml.match(/role="option"/g) ?? []).length,
     line: view.listHtml.replace(/<[^>]*>/g, ""),
@@ -70,7 +70,7 @@ describe("the passport search's no-match decision", () => {
   });
 
   it("the template reads no country's or territory's name of its own", () => {
-    const line = territoryLine({ atStart: "T1", inSentence: "t1" }, "c1", "C1");
+    const line = sayTerritoryLine({ atStart: "T1", inSentence: "t1" }, "c1", "C1");
     const names = [
       ...passports.flatMap((o) => [o.label, ...(o.aliases ?? [])]),
       ...(countryVocabulary.territories ?? []).flatMap((t) => [t.name, ...(t.aliases ?? [])]),

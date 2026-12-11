@@ -38,7 +38,7 @@ export interface Glossary {
 export const ABBREVIATIONS: ReadonlyArray<readonly [token: string, words: string]> = Object.entries(ABBREVIATION_WORDS);
 
 /** Where an abbreviation stands as a word of its own. */
-const tokenPattern = (token: string): RegExp => new RegExp(`\\b${token}\\b`);
+const buildTokenPattern = (token: string): RegExp => new RegExp(`\\b${token}\\b`);
 
 /**
  * A section citation: the symbol, its number, and — where the citation carries
@@ -58,7 +58,7 @@ const SECTION = /\u00a7[\u00a0\u202f ]?([0-9]+[a-z]?)( (?:AufenthG|BeschV))?/;
  * citation is for. So inside a bracket the words go
  * after the whole run, and outside one they bring their own bracket.
  */
-function bracketRun(text: string, at: number): { open: number; close: number } | null {
+function findBracketRun(text: string, at: number): { open: number; close: number } | null {
   const open = text.lastIndexOf("(", at);
   if (open < 0) return null;
   const closed = text.slice(open, at).includes(")");
@@ -73,7 +73,7 @@ function bracketRun(text: string, at: number): { open: number; close: number } |
  * same act twice in one breath. The words never restate the citation or
  * explain the sign: either would stutter on whichever heading it landed on.
  */
-function actEntry(act: string | undefined, said: ReadonlySet<string>): readonly [token: string, words: string] | null {
+function findActEntry(act: string | undefined, said: ReadonlySet<string>): readonly [token: string, words: string] | null {
   const name = act?.trim();
   const entry = ABBREVIATIONS.find(([token]) => token === name);
   return !entry || said.has(entry[0]) ? null : entry;
@@ -92,17 +92,17 @@ interface Explained {
  * box survives whole — the words land after the citation, never in it. A
  * citation that names no act adds nothing: the sign carries no explainer.
  */
-function sectionExplained(text: string, said: ReadonlySet<string>): Explained {
+function explainSection(text: string, said: ReadonlySet<string>): Explained {
   const first = SECTION.exec(text);
   if (!first) return { text, spent: [] };
 
   const at = first.index;
-  const run = bracketRun(text, at);
+  const run = findBracketRun(text, at);
   if (!run) {
     // Outside a bracket the act's words follow the citation in a bracket of
     // their own, the form any abbreviation takes there: "§ 18g AufenthG (the
     // Residence Act)" (#151).
-    const entry = actEntry(first[2], said);
+    const entry = findActEntry(first[2], said);
     return entry
       ? { text: `${text.slice(0, at)}${first[0]} (${entry[1]})${text.slice(at + first[0].length)}`, spent: [entry[0]] }
       : { text, spent: [] };
@@ -113,7 +113,7 @@ function sectionExplained(text: string, said: ReadonlySet<string>): Explained {
   // BeschV") is left as it is, and the prose that follows explains the act.
   const inside = text.slice(run.open, run.close);
   const cited = [...inside.matchAll(new RegExp(SECTION.source, "g"))];
-  const entry = cited.length === 1 ? actEntry(cited[0]![2], said) : null;
+  const entry = cited.length === 1 ? findActEntry(cited[0]![2], said) : null;
   return entry
     ? { text: `${text.slice(0, run.close)}; ${entry[0]} = ${entry[1]}${text.slice(run.close)}`, spent: [entry[0]] }
     : { text, spent: [] };
@@ -125,7 +125,7 @@ function sectionExplained(text: string, said: ReadonlySet<string>): Explained {
  * dataset writes an abbreviation that way where it can, and a gloss after it
  * would say the same words twice.
  */
-function saidBefore(text: string, at: number, words: string): boolean {
+function wasSaidBefore(text: string, at: number, words: string): boolean {
   const before = text.slice(0, at).replace(/’/g, "'").toLowerCase();
   return before.endsWith(`${words.toLowerCase()} (`);
 }
@@ -136,37 +136,37 @@ function saidBefore(text: string, at: number, words: string): boolean {
  * stands in, or its own bracket after it elsewhere — the rule a citation's act
  * follows, so a bracket never opens inside another.
  */
-function explainedAt(text: string, at: number, [token, words]: readonly [string, string]): string {
-  if (saidBefore(text, at, words)) return text;
-  const run = bracketRun(text, at);
+function explainAt(text: string, at: number, [token, words]: readonly [string, string]): string {
+  if (wasSaidBefore(text, at, words)) return text;
+  const run = findBracketRun(text, at);
   if (run) return `${text.slice(0, run.close)}; ${token} = ${words}${text.slice(run.close)}`;
   const end = at + token.length;
   return `${text.slice(0, end)} (${words})${text.slice(end)}`;
 }
 
 /** A citation's act and every abbreviation: our prose, never a name. */
-function proseExplained(text: string, said: ReadonlySet<string>): Explained {
-  const section = sectionExplained(text, said);
+function explainProse(text: string, said: ReadonlySet<string>): Explained {
+  const section = explainSection(text, said);
   let out = section.text;
   const spent = [...section.spent];
   for (const entry of ABBREVIATIONS) {
-    const use = said.has(entry[0]) || spent.includes(entry[0]) ? null : tokenPattern(entry[0]).exec(out);
+    const use = said.has(entry[0]) || spent.includes(entry[0]) ? null : buildTokenPattern(entry[0]).exec(out);
     if (!use) continue;
     spent.push(entry[0]);
-    out = explainedAt(out, use.index, entry);
+    out = explainAt(out, use.index, entry);
   }
   return { text: out, spent };
 }
 
 /** A fresh glossary for one page, which has explained nothing yet. */
-export function pageGlossary(): Glossary {
+export function createPageGlossary(): Glossary {
   const said = new Set<string>();
   const spend = ({ text, spent }: Explained): string => {
     for (const token of spent) said.add(token);
     return text;
   };
   return {
-    section: (text) => spend(sectionExplained(text, said)),
-    prose: (text) => spend(proseExplained(text, said)),
+    section: (text) => spend(explainSection(text, said)),
+    prose: (text) => spend(explainProse(text, said)),
   };
 }

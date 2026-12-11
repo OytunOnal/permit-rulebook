@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   phraseAtStartOf, phraseOf, deriveBands, deriveQuestions, evaluate, fillRouteSlots, remainingQuestions, shortLabelOf, subjectOf,
 } from "permit-rulebook-data";
-import { arrivalOf, type ArrivalFacts } from "../src/lib/arrival.js";
-import { arrivalLineHtml } from "../src/lib/arrival-line.js";
-import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
+import { decideArrival, type ArrivalFacts } from "../src/lib/arrival.js";
+import { drawArrivalLine } from "../src/lib/arrival-line.js";
+import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
 import {
-  comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
+  sayComingFromRouteLine, sayPlaceAsksMoreClause, sayPlaceOnRecordLine, sayPlaceOnRecordNowLine,
 } from "../src/lib/copy/interview.js";
 import { restore, serialize } from "../src/lib/record.js";
 import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
@@ -44,7 +44,7 @@ const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, li
 /** Checks a German record arriving in France is re-scoped to France, keeping the facts France reads. */
 function expectGermanRecordAnswersAboutFrance() {
   const order = Object.keys(germanRecord);
-  const { record, line } = arrivalOf(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
+  const { record, line } = decideArrival(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
   expect(line?.movedFromAnotherCountry, "the move from Germany is not said as a move").toBe(true);
   expect(record.answers["destination"]).toBe("fr");
   // Facts France reads are hers still; facts only Germany reads are gone.
@@ -64,17 +64,17 @@ function expectGermanRecordAnswersAboutFrance() {
 describe("an arrival that names a country re-scopes the record", () => {
   it("the country in the link is where the record now stands", () => {
     // The arrival names a country; this is only the address it resolves to.
-    expect(arrivalOf(SHIPPED_DATASET, "?country=fr", noRecord).record.answers["destination"]).toBe("fr");
-    expect(arrivalOf(SHIPPED_DATASET, "?route=fr-talent-blue-card", noRecord).record.answers["destination"]).toBe("fr");
-    expect(arrivalOf(SHIPPED_DATASET, "?country=zz", noRecord)).toEqual(untouched);
-    expect(arrivalOf(SHIPPED_DATASET, "?route=de-does-not-exist", noRecord)).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "?country=fr", noRecord).record.answers["destination"]).toBe("fr");
+    expect(decideArrival(SHIPPED_DATASET, "?route=fr-talent-blue-card", noRecord).record.answers["destination"]).toBe("fr");
+    expect(decideArrival(SHIPPED_DATASET, "?country=zz", noRecord)).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "?route=de-does-not-exist", noRecord)).toEqual(untouched);
   });
 
   it("a German record arriving in France answers about France, keeping what it can", expectGermanRecordAnswersAboutFrance);
 
   it("arriving where the record already is changes nothing at all", () => {
     const order = Object.keys(germanRecord);
-    const arrival = arrivalOf(SHIPPED_DATASET, "?country=de", { answers: germanRecord, order });
+    const arrival = decideArrival(SHIPPED_DATASET, "?country=de", { answers: germanRecord, order });
     expect(arrival.line).toBeNull();
     expect(arrival.record).toEqual({ answers: germanRecord, order });
   });
@@ -188,7 +188,7 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const lineText = (facts: ArrivalFacts): string => plainTextOf(arrivalLineHtml(SHIPPED_DATASET, facts, pageGlossary()));
+const lineText = (facts: ArrivalFacts): string => plainTextOf(drawArrivalLine(SHIPPED_DATASET, facts, createPageGlossary()));
 /** A complete record for one country, every question answered. */
 const fullRecordFor = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
@@ -212,7 +212,7 @@ const fullRecordFor = (code: string): { answers: Profile; order: string[] } => {
  * fragment "it work"; and it was built from the answers the move DROPPED, so a
  * reader arriving in France was told five German questions were coming back
  * when what actually followed were two French ones. The line reads forwards,
- * off the facts `arrivalOf` returns: what survived, and how many questions
+ * off the facts `decideArrival` returns: what survived, and how many questions
  * this country still has.
  */
 describe("the arrival line says what actually happens next", () => {
@@ -224,25 +224,25 @@ describe("the arrival line says what actually happens next", () => {
 
   it("France three times: a country's own page names the country once before it says anything else", () => {
     const order = Object.keys(germanRecord);
-    const { line } = arrivalOf(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
+    const { line } = decideArrival(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
     expect(line?.route, "a country's own page is not a route").toBeNull();
     const text = lineText(line!);
-    expect(text.slice(0, text.indexOf(".") + 1)).toBe(placeOnRecordNowLine(phraseAtStartOf("FR")));
+    expect(text.slice(0, text.indexOf(".") + 1)).toBe(sayPlaceOnRecordNowLine(phraseAtStartOf("FR")));
   });
 
   it("the route's name is glossed with the screen's glossary, once", expectRouteNameGlossedOnce);
 
   it("is one status line, with the dataset's words escaped", () => {
-    const facts = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
+    const facts = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
-    const html = arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, pageGlossary());
+    const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, createPageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
     expect(plainTextOf(html)).toContain(route.name);
   });
 
   it("an arrival that changes nothing is not an event", () => {
     const record = fullRecordFor("DE");
-    expect(arrivalOf(SHIPPED_DATASET, "?country=de", record).line).toBeNull();
+    expect(decideArrival(SHIPPED_DATASET, "?country=de", record).line).toBeNull();
   });
 });
 
@@ -252,7 +252,7 @@ function expectArrivalLineNamesOnlyWhatComes() {
     for (const to of SHIPPED_DATASET.countries) {
       if (from.code === to.code) continue;
       const record = fullRecordFor(from.code);
-      const { record: after, line } = arrivalOf(SHIPPED_DATASET, `?country=${to.code.toLowerCase()}`, record);
+      const { record: after, line } = decideArrival(SHIPPED_DATASET, `?country=${to.code.toLowerCase()}`, record);
       const where = `${from.code} → ${to.code}`;
       expect(line?.movedFromAnotherCountry, `${where}: the move is not said as a move`).toBe(true);
 
@@ -300,30 +300,30 @@ function expectArrivalLineBuiltAsRuled() {
   // A move from a country's own page: the place on the record now, the
   // answers kept, and what the place still asks, said after them.
   const moved = lineText({ route: null, country: "FR", movedFromAnotherCountry: true, kept: ["citizenship", "german"], asks: 2 });
-  expect(moved.startsWith(placeOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
+  expect(moved.startsWith(sayPlaceOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
   expect(moved).toContain(`${subjectOf(SHIPPED_DATASET, "citizenship")} and ${subjectOf(SHIPPED_DATASET, "german")}`);
-  expect(moved.endsWith(`; ${placeAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
+  expect(moved.endsWith(`; ${sayPlaceAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
   // Nothing kept: no clause about answers, and the count opens its clause.
   expect(lineText({ route: null, country: "ES", movedFromAnotherCountry: true, kept: [], asks: 1 }))
-    .toBe(`${placeOnRecordNowLine(phraseAtStartOf("ES"))} ${placeAsksMoreClause(phraseAtStartOf("ES"), 1)}.`);
+    .toBe(`${sayPlaceOnRecordNowLine(phraseAtStartOf("ES"))} ${sayPlaceAsksMoreClause(phraseAtStartOf("ES"), 1)}.`);
   // A first arrival says where the record stands and no more: the reader has
   // answered nothing, and the question counter under the line already states
   // how many are coming.
   expect(lineText({ route: null, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
-    .toBe(placeOnRecordLine(phraseAtStartOf("DE")));
-  const route = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!.route!;
+    .toBe(sayPlaceOnRecordLine(phraseAtStartOf("DE")));
+  const route = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!.route!;
   expect(lineText({ route, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
-    .toBe(comingFromRouteLine(route.name, phraseOf("DE")));
+    .toBe(sayComingFromRouteLine(route.name, phraseOf("DE")));
 }
 
 /** Checks a route's name has its shorthand explained on the screen's first use, and not after. */
 function expectRouteNameGlossedOnce() {
-  const facts = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
+  const facts = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
   // No route's name cites a single section of an act today; one that did
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-  const glossary = pageGlossary();
-  expect(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
-  expect(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
+  const glossary = createPageGlossary();
+  expect(plainTextOf(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
+  expect(plainTextOf(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
 }

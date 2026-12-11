@@ -1,6 +1,6 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
-import { DATA_LICENCE_NAME, DISCLAIMER, OWNER, datasetDay } from "../../copy/frame.js";
+import { DATA_LICENCE_NAME, DISCLAIMER, OWNER, formatDatasetDay } from "../../copy/frame.js";
 import type { DatasetFacts } from "../../dataset-facts/reckon-dataset-facts.js";
 import { DATA_LICENCE_URL, REPO_DATA, SPONSOR_URL } from "../../site.js";
 import type { FooterFacts } from "./site-footer.js";
@@ -11,14 +11,14 @@ import type { FooterFacts } from "./site-footer.js";
  * footer because it needs the dataset and the footer must not:
  * `site-footer.ts` knows markup, not data.
  */
-export function footerFacts(dataset: Dataset, facts: DatasetFacts): FooterFacts {
+export function gatherFooterFacts(dataset: Dataset, facts: DatasetFacts): FooterFacts {
   const { readRange: read, watchRun: { lastRun, unread } } = facts;
   return {
     read,
     // The version is a date, and this product spells a date one way
     // (decision 12): "2026.09.07" beside a read date is a second date format on
     // the same line, which is the thing that rule exists to prevent.
-    datasetVersion: datasetDay(dataset.dataset_version),
+    datasetVersion: formatDatasetDay(dataset.dataset_version),
     lastRun,
     unread: unread.length,
     disclaimer: DISCLAIMER,

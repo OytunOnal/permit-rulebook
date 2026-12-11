@@ -37,16 +37,16 @@ import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../traffic-c
  */
 const INLINE_SCRIPTS = [MENU_SCRIPT, FIRST_PAINT_SCRIPT, COPY_SCRIPT];
 
-const sha256 = (source: string): string =>
+const hashSha256 = (source: string): string =>
   `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
 
-export function contentSecurityPolicy(): string {
+export function composeContentSecurityPolicy(): string {
   // `astro dev` injects inline scripts of its own (hot reload, the toolbar),
   // which this policy blocks — and hashing a dev server's changing script would
   // be hashing nothing. The policy ships with the BUILD, and the built site is
   // where it is proven: `npm run smoke` and the CSP cases both walk `dist`.
   if (import.meta.env?.DEV) return "";
-  const scripts = ["'self'", TRAFFIC_COUNTER_SCRIPT, ...INLINE_SCRIPTS.map(sha256)];
+  const scripts = ["'self'", TRAFFIC_COUNTER_SCRIPT, ...INLINE_SCRIPTS.map(hashSha256)];
   const policy = [
     "default-src 'self'",
     `script-src ${scripts.join(" ")}`,

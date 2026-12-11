@@ -4,7 +4,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { GET as countriesGet } from "../src/pages/countries.json.js";
 import { GET as datasetGet } from "../src/pages/dataset.json.js";
 import { GET as routeGet, getStaticPaths } from "../src/pages/[country]/[route].json.js";
-import { countriesJson } from "../src/lib/data-page.js";
+import { buildCountriesJson } from "../src/lib/data-page.js";
 
 /**
  * The site's three JSON doors answer alike: the value pretty-printed with two
@@ -22,7 +22,7 @@ describe("json endpoints", () => {
   });
 
   it("serves the country vocabulary as pretty-printed UTF-8 JSON", async () => {
-    await expectJsonAnswer(await countriesGet({} as APIContext), countriesJson());
+    await expectJsonAnswer(await countriesGet({} as APIContext), buildCountriesJson());
   });
 
   it("serves each route's data as pretty-printed UTF-8 JSON", async () => {

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { deriveBands, fillRouteSlots, type Profile } from "permit-rulebook-data";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { findChromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { whyNoBuild } from "./why-no-build.js";
@@ -116,7 +116,7 @@ export const topBandOf = (field: string): string => {
  * with any route it names said in full (#159). */
 export async function fieldOnScreen(page: BrowserPage): Promise<string> {
   const label = (await new InterviewPage({ page }).readScreen()).question;
-  const field = SHIPPED_DATASET.fields.find((f) => pageGlossary().prose(fillRouteSlots(f.label, SHIPPED_DATASET)) === label)?.id;
+  const field = SHIPPED_DATASET.fields.find((f) => createPageGlossary().prose(fillRouteSlots(f.label, SHIPPED_DATASET)) === label)?.id;
   if (!field) throw new Error(`no field for the question "${label}"`);
   return field;
 }

@@ -24,7 +24,7 @@ export const STAMP_IDS = {
 } as const;
 
 /** The seal, before the wordmark or on its own. */
-export function seal(): string {
+export function drawSeal(): string {
   return `<span class="seal" title="${escapeAttribute(PRODUCT_NAME)}" aria-hidden="true">${SEAL_LETTERS}</span>`;
 }
 
@@ -36,7 +36,7 @@ export function seal(): string {
  * the dataset itself was last read (decision 12): the interview's question
  * screens, the country pages and the 404 alike.
  */
-export function stamps(label: string, date: string, options: { live?: boolean } = {}): string {
+export function drawStampPair(label: string, date: string, options: { live?: boolean } = {}): string {
   const mark = `<span class="mark"${options.live ? "" : ' role="img"'} title="${escapeAttribute(PRODUCT_NAME)}"${
     options.live ? "" : ` aria-label="${escapeAttribute(PRODUCT_NAME)}"`}>${SEAL_LETTERS}</span>`;
   // The interview repaints its pair in place: the words and the date change
@@ -51,4 +51,4 @@ export function stamps(label: string, date: string, options: { live?: boolean } 
 }
 
 /** The pair a page shows when its own content is quoted from a source. */
-export const rulesRead = (date: string): string => stamps(RULES_READ, date);
+export const drawRulesReadStampPair = (date: string): string => drawStampPair(RULES_READ, date);

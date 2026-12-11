@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
-import { questionCardHtml, setAsideHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
-import { countryPages } from "../src/lib/country-page.js";
-import { dataPage } from "../src/lib/data-page.js";
-import { interviewPage } from "../src/lib/interview-page.js";
-import { routeAddresses } from "../src/lib/slug.js";
-import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
+import { drawQuestionCard, drawSetAside } from "../src/lib/interview-screen/interview-screen.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
+import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import {
   countryVocabulary, deriveBands, deriveQuestions, forEachCriterion, shortLabelOf, type Dataset, type Profile,
@@ -63,7 +63,7 @@ describe("nothing reaches an attribute unescaped", () => {
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
-    const html = routePage(wrecked, routeAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
+    const html = buildRoutePage(wrecked, listRouteAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
     expectNoBrokenAttribute([{ where: "route page", html }]);
     expect(html).not.toContain('href="https://example.org/a"b"');
     expect(html).toContain("&quot;");
@@ -105,8 +105,8 @@ const germanyJobOffer = (seen: Dataset): Profile => ({
 /** The asked-for line on the funds question of that walk, or "" where none is drawn. */
 function askedForLineOf(seen: Dataset): string {
   const question = deriveQuestions(seen).find((q) => q.field === "funds_eur_month")!;
-  const html = questionCardHtml({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
+  const html = drawQuestionCard({
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   });
   return /<p class="asked-for"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
 }
@@ -127,7 +127,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
   it("a field's short label with a tag in it is drawn as text in the set-aside line", () => {
     const wrecked = copyOfDataset();
     wrecked.fields.find((f) => f.id === "fr_degree")!.short_label = TAG;
-    const html = setAsideHtml(wrecked, ["fr_degree"]);
+    const html = drawSetAside(wrecked, ["fr_degree"]);
     expect(html, "no set-aside line drawn").toContain('data-set-aside="fr_degree"');
     expect(html).not.toContain("<img");
     expect(html).toContain(TAG_AS_TEXT);
@@ -267,7 +267,7 @@ describe("nothing from the dataset reaches the social card's markup (#25)", () =
   it("a country's name with a tag in it is drawn as text", () => {
     const wrecked = copyOfDataset();
     wrecked.countries[0]!.name = "<img src=https://example.org/x>";
-    const html = socialCardHtml(socialCardFacts(wrecked, reckonDatasetFacts(wrecked, PINNED_WATCH_STATE), {
+    const html = drawSocialCard(reckonSocialCardFacts(wrecked, reckonDatasetFacts(wrecked, PINNED_WATCH_STATE), {
       product: "P", tagline: "T", routesLineOf: (total, asked) => `${total} ${asked}`,
     }), "");
     expect(html).not.toContain("<img");
@@ -298,12 +298,12 @@ function wreckedWithQuotes(): Dataset {
 /** Every page and screen drawn from `seen`: the home page, each country and route page, the data page, every
  * question card on the German job offer's walk, and the explorer's and the Berlin offer's verdicts. */
 function screensDrawnOn(seen: Dataset): ReaderPage[] {
-  const { head, body, closing } = interviewPage(seen, PINNED_WATCH_STATE);
+  const { head, body, closing } = buildInterviewPage(seen, PINNED_WATCH_STATE);
   const pages = [
-    ...countryPages(seen, PINNED_WATCH_STATE), ...routePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
+    ...buildCountryPages(seen, PINNED_WATCH_STATE), ...buildRoutePages(seen, PINNED_WATCH_STATE), buildDataPage(seen, PINNED_WATCH_STATE),
   ];
-  const cards = deriveQuestions(seen).map((question) => questionCardHtml({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
+  const cards = deriveQuestions(seen).map((question) => drawQuestionCard({
+    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   }));
   return [
     { where: "/", html: head + body + closing },

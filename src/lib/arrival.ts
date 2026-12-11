@@ -11,7 +11,7 @@ import { findCountryByAnswer } from "./countries.js";
  * starts where the reader already is, and that route sorts first in whatever
  * group it lands in when the results come.
  *
- * The whole arrival is decided by `arrivalOf`, one call a test drives with the
+ * The whole arrival is decided by `decideArrival`, one call a test drives with the
  * address as a string; the line's words and markup are `arrival-line.ts`'.
  */
 interface RouteArrival {
@@ -32,7 +32,7 @@ interface RouteArrival {
  * results it can never appear in: the screen would promise a verdict on the one
  * route the whole page said it would never reach.
  */
-function arrivalFrom(dataset: Dataset, search: string): RouteArrival | null {
+function readRouteArrival(dataset: Dataset, search: string): RouteArrival | null {
   const id = new URLSearchParams(search).get("route");
   const found = id ? findRouteById(dataset, id) : null;
   return found && isScored(found.route) ? found : null;
@@ -57,7 +57,7 @@ function findRouteById(dataset: Dataset, id: string): RouteArrival | null {
  * louder than the question the reader is asking now; it is moved, and the
  * screen says so.
  */
-function destinationAnswerOf(country: Country): string {
+function readDestinationAnswer(country: Country): string {
   return country.code.toLowerCase();
 }
 
@@ -82,13 +82,13 @@ export function sortArrivalRouteFirst<T extends { route: { id: string } }>(rows:
  * A code the dataset does not have is ignored, for the reason a stale route id
  * is: a stranger with an old link gets the ordinary interview, not an error.
  */
-function countryArrivalFrom(dataset: Dataset, search: string): Country | null {
+function readCountryArrival(dataset: Dataset, search: string): Country | null {
   const params = new URLSearchParams(search);
   const code = params.get("country");
   if (code)
     return findCountryByAnswer(dataset, code.toLowerCase()) ?? null;
   // A route this product does not score still stands in a country, and the
-  // reader pressed the button on its page. `arrivalFrom` refuses it — rightly,
+  // reader pressed the button on its page. `readRouteArrival` refuses it — rightly,
   // because there is no verdict for it to sort first — and without this branch
   // the refusal would throw the country away with it, sending a reader who came
   // from a French permit's page to an interview about nowhere.
@@ -145,7 +145,7 @@ export interface RecordOnArrival {
  * Both are read off the record as it stands AFTER the move: the dropped
  * answers say nothing about what the new country will ask.
  */
-function arrivalPlan(
+function planArrival(
   dataset: Dataset, record: RecordOnArrival, destination: string,
 ): { answers: Profile; order: string[]; kept: string[]; asks: number; changed: boolean } {
   const { answers, order } = record;
@@ -210,13 +210,13 @@ export interface Arrival {
  * asking about France, whatever they asked yesterday. A route it names
  * sorts first whether or not the record moved.
  */
-export function arrivalOf(dataset: Dataset, search: string, record: RecordOnArrival): Arrival {
-  const cameFrom = arrivalFrom(dataset, search);
+export function decideArrival(dataset: Dataset, search: string, record: RecordOnArrival): Arrival {
+  const cameFrom = readRouteArrival(dataset, search);
   const arrivalRouteId = cameFrom ? cameFrom.route.id : null;
-  const country = cameFrom ? cameFrom.country : countryArrivalFrom(dataset, search);
+  const country = cameFrom ? cameFrom.country : readCountryArrival(dataset, search);
   const untouched = { answers: record.answers, order: [...record.order] };
   if (!country) return { record: untouched, arrivalRouteId, line: null };
-  const plan = arrivalPlan(dataset, record, destinationAnswerOf(country));
+  const plan = planArrival(dataset, record, readDestinationAnswer(country));
   // Nothing moved: the reader is already here, and a line saying so is a line
   // about nothing.
   if (!plan.changed) return { record: untouched, arrivalRouteId, line: null };

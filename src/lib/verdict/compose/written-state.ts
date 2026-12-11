@@ -5,9 +5,9 @@ import {
 import {
   READ_ITS_RULES, sayWrittenStateHeadline, sayWrittenStateNamedRestLine, sayWrittenStateRestLine, sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../../copy/verdict.js";
-import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
-import { url } from "../../site.js";
-import { routePath } from "../../slug.js";
+import { escapeHtml, drawSentenceWithLink } from "../../escape-html.js";
+import { resolveSiteUrl } from "../../site.js";
+import { composeRoutePath } from "../../slug.js";
 import type { WrittenStateMark } from "../../situations.js";
 import { phraseAnswer, phraseAnswerRef } from "./answer-phrase.js";
 import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
@@ -25,7 +25,7 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
 /** Where the quoted route's page is: the mark names the route and its
  * country, and the verdict builds the address (ruling 19). */
-const composeQuotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => url(routePath(quoted.country, quoted.route));
+const composeQuotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => resolveSiteUrl(composeRoutePath(quoted.country, quoted.route));
 
 /**
  * One country's summary line on the four-country result, when the declared
@@ -49,7 +49,7 @@ export interface WrittenStateTally {
 export function composeWrittenStateTally(dataset: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
   const phrase = phraseAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
   const text = sayWrittenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
-  const html = mark.quoted ? sentenceWithLinkHtml(text, mark.quoted.route.name, composeQuotedHref(mark.quoted)) : escapeHtml(text);
+  const html = mark.quoted ? drawSentenceWithLink(text, mark.quoted.route.name, composeQuotedHref(mark.quoted)) : escapeHtml(text);
   return { text, html };
 }
 

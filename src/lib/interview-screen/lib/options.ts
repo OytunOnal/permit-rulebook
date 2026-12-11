@@ -1,16 +1,16 @@
 // @level presentation
 import { optionMeans, type Question } from "permit-rulebook-data";
-import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../../copy/interview.js";
-import { countrySearchHtml } from "../../country-search/country-search.js";
+import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../../copy/interview.js";
+import { drawCountrySearch } from "../../country-search/country-search.js";
 import type { Glossary } from "../../gloss.js";
-import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
-import { url } from "../../site.js";
-import { routePath } from "../../slug.js";
+import { escapeHtml, escapeAttribute, drawSentenceWithLink } from "../../escape-html.js";
+import { resolveSiteUrl } from "../../site.js";
+import { composeRoutePath } from "../../slug.js";
 // Which situation answers a country's scored routes take, and the quoted
 // route that would have asked otherwise — derived, never typed; keyed by the
 // situation under a declared country, or by the country under a declared
 // situation.
-import { type WrittenStateMark, markUnder } from "../../situations.js";
+import { type WrittenStateMark, findMarkUnder } from "../../situations.js";
 import type { QuestionScreen } from "./question-screen.js";
 
 /** Above a dozen options the question becomes a filter over a list
@@ -21,10 +21,10 @@ export const LONG_LIST_ABOVE = 12;
 export const isLongList = (question: Question): boolean => question.options.length > LONG_LIST_ABOVE;
 
 /** The answers: a search over a long list, or a button each. */
-export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
+export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): string {
   const { dataset, question, answers, glossary } = screen;
   if (isLongList(question)) {
-    return countrySearchHtml(question, question.options.find((option) => option.value === answers[question.field]));
+    return drawCountrySearch(question, question.options.find((option) => option.value === answers[question.field]));
   }
   return `<div class="opts">
             ${question.options.map((option) => {
@@ -43,20 +43,20 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
               // route's page, and a link inside a button is not one. The button
               // is described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it.
-              const mark = markUnder(dataset, { field: question.field, value: option.value }, answers);
+              const mark = findMarkUnder(dataset, { field: question.field, value: option.value }, answers);
               return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(option.value)}"${
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
                 means ? `<small class="opt-means">${escapeHtml(glossary.prose(means))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${writtenStateMarkHtml(mark)}</small>` : ""}`;
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${drawWrittenStateMark(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
 
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
-export function writtenStateMarkHtml(mark: WrittenStateMark): string {
-  if (!mark.quoted) return escapeHtml(notCheckedLine(mark.country));
+export function drawWrittenStateMark(mark: WrittenStateMark): string {
+  if (!mark.quoted) return escapeHtml(sayNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
-  return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
+  return drawSentenceWithLink(sayNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, resolveSiteUrl(composeRoutePath(country, route)));
 }

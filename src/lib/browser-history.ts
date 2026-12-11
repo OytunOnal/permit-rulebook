@@ -5,7 +5,7 @@
  */
 import type { BrowserHistory } from "./interview-history/interview-history.js";
 
-export function browserHistoryOf(win: Window): BrowserHistory {
+export function wrapBrowserHistory(win: Window): BrowserHistory {
   return {
     state: () => win.history.state as unknown,
     push: (state) => win.history.pushState(state, ""),

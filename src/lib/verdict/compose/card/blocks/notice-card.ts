@@ -1,7 +1,7 @@
 // @level presentation
 import { noticeSources, type Notice } from "permit-rulebook-data";
 import type { Glossary } from "../../../../gloss.js";
-import { glossedLearnLinkText, quoteLineHtml } from "../../../../quote.js";
+import { composeGlossedLearnLinkText, drawQuoteLine } from "../../../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 
 /**
@@ -20,10 +20,10 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 export function drawNotice(notice: Notice, glossary: Glossary): string {
   const title = escapeHtml(glossary.prose(notice.title));
   const body = escapeHtml(glossary.prose(notice.body));
-  const sources = noticeSources(notice).map((value) => quoteLineHtml(value, { trimLong: true }, glossary)).join("");
+  const sources = noticeSources(notice).map((value) => drawQuoteLine(value, { trimLong: true }, glossary)).join("");
   const learnLinkHtml = notice.learn
     ? `<a class="next" href="${escapeAttribute(notice.learn.url)}" target="_blank" rel="noopener">${
-      escapeHtml(glossedLearnLinkText(notice.learn, glossary))}</a>`
+      escapeHtml(composeGlossedLearnLinkText(notice.learn, glossary))}</a>`
     : "";
   return `
         <article class="notice ${escapeAttribute(notice.kind)}">

@@ -5,12 +5,12 @@
  * there with the scroll the step asks for, the focus and the beat.
  */
 import { remainingQuestions, type Question } from "permit-rulebook-data";
-import { arrivalLineHtml } from "../../../arrival-line.js";
+import { drawArrivalLine } from "../../../arrival-line.js";
 import {
-  COUNTRY_SEARCH_IDS, countrySearchOf, hasClasses, mountCountrySearch,
+  COUNTRY_SEARCH_IDS, createCountrySearch, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
-import { pageGlossary } from "../../../gloss.js";
-import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
+import { createPageGlossary } from "../../../gloss.js";
+import { EXIT_IDS, isLongList, drawQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
@@ -35,7 +35,7 @@ function wireQuestion(surface: DrawingSurface, question: Question, chosen: strin
   };
   if (isLongList(question)) {
     const classed = hasClasses(question) ? { dataset: surface.dataset, field: question.field } : null;
-    mountCountrySearch(main, countrySearchOf(question.options, { chosen, classed }, answer));
+    mountCountrySearch(main, createCountrySearch(question.options, { chosen, classed }, answer));
   } else {
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
       btn.addEventListener("click", () => answer(btn.dataset.value!)));
@@ -67,14 +67,14 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
+function drawSurfaceCard(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
-  const glossary = pageGlossary();
+  const glossary = createPageGlossary();
   const remaining = remainingQuestions(surface.dataset, state.answers);
-  const arrival = lines.arrival ? arrivalLineHtml(surface.dataset, lines.arrival, glossary) : "";
-  return questionCardHtml({
+  const arrival = lines.arrival ? drawArrivalLine(surface.dataset, lines.arrival, glossary) : "";
+  return drawQuestionCard({
     dataset: surface.dataset, question, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
@@ -96,10 +96,10 @@ export function drawQuestionScreen(
     drawStamp(surface, "rules-read");
     app.dataset.state = "questions";
   }
-  drawMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
+  drawMasthead(surface, composeQuestionMasthead(screen), screen.started ? "started" : "fresh");
   announce("");
   drawLedger(surface, step, question.field);
-  paint(main, cardHtml(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
+  paint(main, drawSurfaceCard(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   meetQuestion(surface, step);
 }

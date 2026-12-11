@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
@@ -162,7 +162,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(flowed(site, "README.md")).toContain(PRODUCT_NAME);
   expect(flowed(data, "README.md")).toContain(PRODUCT_NAME);
   // The route pages, which the suite renders without a build.
-  const page = routePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
+  const page = buildRoutePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
   expect(page.title).toContain(PRODUCT_NAME);
   expect(page.html).not.toMatch(WORKING_NAME);
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");

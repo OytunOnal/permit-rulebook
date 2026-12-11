@@ -37,7 +37,7 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
  * outside the site. One helper, so there is one place that can be wrong — and
  * at the root it returns the path unchanged.
  */
-export const url = (path: string): string => {
+export const resolveSiteUrl = (path: string): string => {
   const joined = `${BASE}/${String(path).replace(/^[/]+/, "")}`;
   // A page's address ends in a slash, because that is the address the host
   // serves; a slash-less one answers 301, pointing a crawler at a redirect.
@@ -51,7 +51,7 @@ export const url = (path: string): string => {
 const ORIGIN = new URL(SITE_URL).origin;
 
 /** An absolute URL for an internal path, base included. */
-export const absolute = (path: string): string => `${ORIGIN}${url(path)}`;
+export const resolveAbsoluteUrl = (path: string): string => `${ORIGIN}${resolveSiteUrl(path)}`;
 
 /** The on-site data page — the header's destination and the footer's. */
 export const DATA_PATH = "/data";

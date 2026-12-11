@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { noticeSources, routeProvenance, type Dataset } from "permit-rulebook-data";
-import { dataPage, statusAlias } from "../src/lib/data-page.js";
-import { countryPage } from "../src/lib/country-page.js";
-import { feedbackPage } from "../src/lib/feedback-page.js";
-import { notFoundPage } from "../src/lib/not-found.js";
-import { sitemapEntries } from "../src/lib/sitemap.js";
-import { interviewFrameOf } from "../src/lib/frame/framed-page.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildDataPage, buildStatusAlias } from "../src/lib/data-page.js";
+import { buildCountryPage } from "../src/lib/country-page.js";
+import { buildFeedbackPage } from "../src/lib/feedback-page.js";
+import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { listSitemapEntries } from "../src/lib/sitemap.js";
+import { buildInterviewFrame } from "../src/lib/frame/framed-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { NEWEST_VALUE_CHANGED } from "../src/lib/copy/data-page.js";
-import { readRangeHtml } from "../src/lib/copy/frame.js";
+import { drawReadRange } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
-import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
+import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { footerIn, stampedDayOf } from "./frame-alone.js";
 import { watchStateAt } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -53,7 +53,7 @@ function withNoticeReadOn(day: string): Dataset {
 }
 
 /** The footer's read range as the copy words it, each day's `<time>` captured. */
-const READ_RANGE = new RegExp(readRangeHtml("1001", "1002").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const READ_RANGE = new RegExp(drawReadRange("1001", "1002").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
   .replace("1001", '<b><time datetime="([^"]*)">[\\s\\S]*?</b>').replace("1002", '<b><time datetime="([^"]*)">'));
 
 /** The two days of the footer's read range. Throws where the footer prints none. */
@@ -73,7 +73,7 @@ function dayUnder(html: string, term: string): string {
 describe("a notice re-read after every value", () => {
   const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET).at(-1)!, 1);
   const copy = withNoticeReadOn(NOTICE_DAY);
-  const html = dataPage(copy, RUN).html;
+  const html = buildDataPage(copy, RUN).html;
 
   it("is the newest read sentence of the copy, and newer than every value", () => {
     expect(quotedDays(copy).at(-1)).toBe(NOTICE_DAY);
@@ -105,30 +105,30 @@ describe("a notice re-read after every value, on every other page", () => {
   const copy = withNoticeReadOn(NOTICE_DAY);
 
   it("is the day the feedback page's, the 404's and /status's Rules read stamps print", () => {
-    expect(stampedDayOf(feedbackPage(copy, RUN).html), "/feedback/").toBe(NOTICE_DAY);
-    expect(stampedDayOf(notFoundPage(copy, RUN).html), "404").toBe(NOTICE_DAY);
-    expect(stampedDayOf(statusAlias(copy, RUN).html), "/status").toBe(NOTICE_DAY);
+    expect(stampedDayOf(buildFeedbackPage(copy, RUN).html), "/feedback/").toBe(NOTICE_DAY);
+    expect(stampedDayOf(buildNotFoundPage(copy, RUN).html), "404").toBe(NOTICE_DAY);
+    expect(stampedDayOf(buildStatusAlias(copy, RUN).html), "/status").toBe(NOTICE_DAY);
   });
 
   it("is the day the sitemap dates the interview, /data/ and /feedback/ by", () => {
-    const lastmod = new Map(sitemapEntries(copy, RUN).map((e) => [e.path, e.lastmod]));
+    const lastmod = new Map(listSitemapEntries(copy, RUN).map((e) => [e.path, e.lastmod]));
     for (const path of ["/", DATA_PATH, FEEDBACK_PATH]) expect(lastmod.get(path), path).toBe(NOTICE_DAY);
   });
 
   it("is the day the interview page's Rules read stamp prints", () => {
-    const stamp = interviewFrameOf(copy, reckonDatasetFacts(copy, RUN)).stamp;
+    const stamp = buildInterviewFrame(copy, reckonDatasetFacts(copy, RUN)).stamp;
     const day = /<div class="stamps"[\s\S]*?<time id="stamp-time" datetime="([^"]*)"/.exec(stamp);
     expect(day, "the interview's frame draws no live stamp").not.toBeNull();
     expect(day![1]).toBe(NOTICE_DAY);
   });
 
   it("dates each country page and its sitemap entry by the newest of its route pages' stamps", () => {
-    for (const address of countryAddresses(copy)) {
-      const routeStamps = routeAddresses(copy).filter((a) => a.country === address.country)
-        .map((a) => routePage(copy, a, RUN).readDate);
+    for (const address of listCountryAddresses(copy)) {
+      const routeStamps = listRouteAddresses(copy).filter((a) => a.country === address.country)
+        .map((a) => buildRoutePage(copy, a, RUN).readDate);
       const newest = routeStamps.sort().at(-1);
-      expect(stampedDayOf(countryPage(copy, address, RUN).html), address.path).toBe(newest);
-      const entry = sitemapEntries(copy, RUN).find((e) => e.path === address.path);
+      expect(stampedDayOf(buildCountryPage(copy, address, RUN).html), address.path).toBe(newest);
+      const entry = listSitemapEntries(copy, RUN).find((e) => e.path === address.path);
       expect(entry?.lastmod, address.path).toBe(newest);
     }
   });
@@ -144,6 +144,6 @@ describe("a notice read before every value", () => {
   });
 
   it("is the day the footer's range starts on", () => {
-    expect(footerRange(dataPage(copy, RUN).html).oldest).toBe(NOTICE_DAY);
+    expect(footerRange(buildDataPage(copy, RUN).html).oldest).toBe(NOTICE_DAY);
   });
 });

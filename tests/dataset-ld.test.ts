@@ -3,13 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
-import { datasetLd } from "../src/lib/dataset-ld.js";
+import { drawDatasetLd } from "../src/lib/dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
-import { countryPages } from "../src/lib/country-page.js";
-import { dataPage } from "../src/lib/data-page.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { LD_JSON_BLOCK, POLICY_TAG, drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
@@ -32,7 +32,7 @@ const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.u
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = whyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
-const blockText = datasetLd(dataset, DATA_PATH, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
+const blockText = drawDatasetLd(dataset, DATA_PATH, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
 const block = JSON.parse(blockText) as Record<string, unknown>;
 
 /** Checks the block names, describes, licenses and offers the dataset. */
@@ -89,7 +89,7 @@ function expectTheCountriesAsPlaces(): void {
 
 /** Checks the drawn data page carries the block, and that it parses. */
 function expectTheBlockInTheDataPage(): void {
-  const html = dataPage(dataset, PINNED_WATCH_STATE).html;
+  const html = buildDataPage(dataset, PINNED_WATCH_STATE).html;
   const script = html.match(LD_JSON_BLOCK);
   expect(script, "the data page carries no Dataset block").not.toBeNull();
   JSON.parse(script![1]!);
@@ -114,8 +114,8 @@ function expectTheHomePagesPolicyOnTheDataPage(): void {
 function expectNoBlockOffTheDataPage(): void {
   const pages = {
     "/": drawnHomeDocument(PINNED_WATCH_STATE),
-    "/germany": countryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
-    "/germany/eu-blue-card-general": routePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+    "/germany": buildCountryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
+    "/germany/eu-blue-card-general": buildRoutePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
   };
   for (const [page, html] of Object.entries(pages))
     expect(html, page).not.toContain("application/ld+json");

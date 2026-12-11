@@ -1,16 +1,16 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
-import { countryLinks } from "./slug.js";
+import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
+import { listCountryLinks } from "./slug.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   NOT_FOUND_COUNTRIES_HEADING, NOT_FOUND_HEADLINE, NOT_FOUND_LEDE, NOT_FOUND_START, NOT_FOUND_START_NOTE, NOT_FOUND_TITLE,
 } from "./copy/not-found.js";
 import { CHECK_YOUR_OWN_SITUATION, TAGLINE } from "./copy/frame.js";
-import { NOT_FOUND_PATH, url } from "./site.js";
+import { NOT_FOUND_PATH, resolveSiteUrl } from "./site.js";
 // One set of elements for the identity the shared CSS places.
-import { rulesRead } from "./identity.js";
+import { drawRulesReadStampPair } from "./identity.js";
 
 /**
  * The page a wrong address lands on.
@@ -35,25 +35,25 @@ import { rulesRead } from "./identity.js";
  */
 
 /** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts; it has no description, as it has no link preview. */
-export function notFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPage, "description"> {
+export function buildNotFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPage, "description"> {
   const facts = reckonDatasetFacts(dataset, state);
   const title = NOT_FOUND_TITLE;
   const read = facts.readRange.newest;
-  const countries = countryLinks(dataset);
+  const countries = listCountryLinks(dataset);
 
   const content = `<header class="masthead masthead-with-stamps">
     <div>
       <h1>${escapeHtml(NOT_FOUND_HEADLINE)} <em>${escapeHtml(TAGLINE)}</em></h1>
       <p class="lede">${escapeHtml(NOT_FOUND_LEDE)}</p>
     </div>
-    ${rulesRead(read)}
+    ${drawRulesReadStampPair(read)}
   </header>
 
   <main>
     <nav class="neighbours" aria-labelledby="countries-h">
       <h2 class="label" id="countries-h">${escapeHtml(NOT_FOUND_COUNTRIES_HEADING)}</h2>
       <ul>${countries.map((link) => `
-        <li><a class="tap-min" href="${escapeAttribute(url(link.path))}">${escapeHtml(link.label)}</a></li>`).join("")}
+        <li><a class="tap-min" href="${escapeAttribute(resolveSiteUrl(link.path))}">${escapeHtml(link.label)}</a></li>`).join("")}
       </ul>
     </nav>
 
@@ -62,11 +62,11 @@ export function notFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPag
         <h2 id="cta-h">${escapeHtml(NOT_FOUND_START)}</h2>
         <p>${escapeHtml(NOT_FOUND_START_NOTE)}</p>
       </div>
-      <a class="btn tap-min" href="${escapeAttribute(url("/"))}">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</a>
+      <a class="btn tap-min" href="${escapeAttribute(resolveSiteUrl("/"))}">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</a>
     </section>
   </main>`;
 
-  const html = framedPageHtml(dataset, {
+  const html = drawFramedPage(dataset, {
     title, headTags: ['<meta name="robots" content="noindex">'], facts, content,
   });
   return { path: NOT_FOUND_PATH, title, html };

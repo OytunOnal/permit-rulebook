@@ -8,9 +8,9 @@ import {
   sayJobOfferLine,
 } from "../../copy/verdict.js";
 import { FEEDBACK } from "../../copy/frame.js";
-import { countryOf } from "../../countries.js";
+import { findCountry } from "../../countries.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { FEEDBACK_PATH, url } from "../../site.js";
+import { FEEDBACK_PATH, resolveSiteUrl } from "../../site.js";
 import type { WrittenStateMark } from "../../situations.js";
 import { findField } from "../lib/field-of.js";
 import { phraseAnswer, phraseAnswerRef } from "./answer-phrase.js";
@@ -166,7 +166,7 @@ const drawStepsHeading = (country: string, words: string): string =>
 
 function drawCountrySection(drawing: BodyDrawing, section: CountrySection): string {
   const hasWrittenState = section.tally.mark !== null;
-  const name = countryOf(drawing.screen.dataset, section.country).name;
+  const name = findCountry(drawing.screen.dataset, section.country).name;
   // A section's open group never carries the Choice line: on this result it
   // stands once, above the sections.
   const additions: SectionAdditions = {
@@ -194,7 +194,7 @@ const drawFlatAdditions = (layout: ComparedLayout & { kind: "one-country" }): Se
  * results screen's own, so it never reaches a question screen.
  */
 const drawFeedbackLine = (): string =>
-  `<p class="say">${sayResultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`)}</p>`;
+  `<p class="say">${sayResultFeedbackLine(`<a href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`)}</p>`;
 
 /** The body under the notices, drawn from the layout and the cards drawn for
  * it: the strip, the flat groups or the Choice line where drawn and a section

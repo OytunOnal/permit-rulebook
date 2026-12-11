@@ -29,14 +29,14 @@ export interface DatasetCounts extends RouteCounts {
 }
 
 /** `routes`, counted. */
-export function routeCountsOf(routes: Route[]): RouteCounts {
+export function countRoutes(routes: Route[]): RouteCounts {
   const scored = routes.filter(isScored).length;
   return { scored, quotedOnly: routes.length - scored, total: routes.length };
 }
 
 /** The dataset-wide counts a page prints. */
-export function datasetCountsOf(dataset: Dataset): DatasetCounts {
+export function countDataset(dataset: Dataset): DatasetCounts {
   const routes = dataset.countries.flatMap((c) => c.routes);
   const quotedValues = routes.reduce((sum, route) => sum + routeProvenance(route).length, 0);
-  return { ...routeCountsOf(routes), countries: dataset.countries.length, quotedValues, prose: proseProvenance(dataset) };
+  return { ...countRoutes(routes), countries: dataset.countries.length, quotedValues, prose: proseProvenance(dataset) };
 }

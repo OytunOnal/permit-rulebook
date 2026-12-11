@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryOf } from "../src/lib/countries.js";
+import { findCountry } from "../src/lib/countries.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -8,12 +8,12 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 describe("a country is looked up by its code", () => {
   it("each of the dataset's codes finds its own country", () => {
-    for (const country of SHIPPED_DATASET.countries) expect(countryOf(SHIPPED_DATASET, country.code)).toBe(country);
+    for (const country of SHIPPED_DATASET.countries) expect(findCountry(SHIPPED_DATASET, country.code)).toBe(country);
   });
 
   it("a code the dataset lacks throws", () => {
     const missing = "XX";
     expect(SHIPPED_DATASET.countries.some((c) => c.code === missing), "the dataset has the code this case calls missing").toBe(false);
-    expect(() => countryOf(SHIPPED_DATASET, missing)).toThrow(/XX/);
+    expect(() => findCountry(SHIPPED_DATASET, missing)).toThrow(/XX/);
   });
 });

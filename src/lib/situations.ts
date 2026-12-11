@@ -41,7 +41,7 @@ export interface WrittenStateMark {
  * where a scored route takes it, where the destination is not one country,
  * or where the answer is the fallback.
  */
-export function writtenStateMarkFor(dataset: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
+export function findWrittenStateMark(dataset: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
   if (destination === undefined) return null;
   const option = fieldOptions(dataset, SITUATION_FIELD).find((o) => o.value === situation);
   const neverMarked = !option || option.is_fallback || option.is_unknown;
@@ -79,12 +79,12 @@ export interface QuestionOption {
  * situation is declared. One derivation either way; the renderer asks this
  * and never chooses a key itself.
  */
-export function markUnder(dataset: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
+export function findMarkUnder(dataset: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
   const { field, value } = option;
-  if (field === SITUATION_FIELD) return writtenStateMarkFor(dataset, answers[DESTINATION_FIELD], value);
+  if (field === SITUATION_FIELD) return findWrittenStateMark(dataset, answers[DESTINATION_FIELD], value);
   if (field === SITUATION_COUNTRY_FIELD) {
     const situation = answers[SITUATION_FIELD];
-    return situation === undefined ? null : writtenStateMarkFor(dataset, value, situation);
+    return situation === undefined ? null : findWrittenStateMark(dataset, value, situation);
   }
   return null;
 }

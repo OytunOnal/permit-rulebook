@@ -14,7 +14,7 @@
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
 import { drawNotice, type VerdictScreen } from "./compose/card/cards.js";
 import { escapeHtml } from "../escape-html.js";
-import { pageGlossary } from "../gloss.js";
+import { createPageGlossary } from "../gloss.js";
 import { drawCards } from "./compose/drawn-cards.js";
 import {
   reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
@@ -83,7 +83,7 @@ function composeComparedVerdict(screen: VerdictScreen, compared: ReckonedCompari
 
 /** The verdict on these answers: the reckoning's, drawn. */
 export function composeVerdict(dataset: Dataset, answers: Profile, interview: InterviewSoFar): Verdict {
-  const screen: VerdictScreen = { dataset, answers, glossary: pageGlossary(), cameFrom: interview.cameFrom };
+  const screen: VerdictScreen = { dataset, answers, glossary: createPageGlossary(), cameFrom: interview.cameFrom };
   const reckoned = reckonVerdict(dataset, answers, interview.cameFrom);
   return reckoned.kind === "answered-outright"
     ? composeOutrightVerdict(screen, reckoned)

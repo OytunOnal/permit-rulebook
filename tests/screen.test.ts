@@ -6,9 +6,9 @@ import {
   sayNearestLine, sayNoticeHeadline,
 } from "../src/lib/copy/verdict.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, stepInterview, bindInterviewRules, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
-import { questionMastheadOf } from "../src/lib/interview-screen/interview-screen.js";
+import { composeQuestionMasthead } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
 import { composeVerdict, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";
@@ -18,7 +18,7 @@ import { copyOfDataset } from "./copy-of-dataset.js";
 import { seededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const rules = interviewRulesOf(SHIPPED_DATASET);
+const rules = bindInterviewRules(SHIPPED_DATASET);
 
 /**
  * Whether a line makes a checkable statement about a comparison that happened,
@@ -44,14 +44,14 @@ function claimsAComparison(text: string): boolean {
 /** The masthead a step's screen shows: the question card's on a question
  * screen, the one the verdict composed on the verdict — as the page draws it. */
 function mastheadOn(step: InterviewStep): Masthead {
-  if (step.screen.kind === "question") return questionMastheadOf(step.screen);
+  if (step.screen.kind === "question") return composeQuestionMasthead(step.screen);
   const { answers, asked } = step.state;
   return composeVerdict(SHIPPED_DATASET, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
 }
 
 /** The step a gesture leads to, where it leads to one. */
 function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
-  const step = interviewAfter(rules, state, gesture);
+  const step = stepInterview(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
 }
@@ -147,7 +147,7 @@ function assertNoWalkClaimsAComparison(): void {
     for (let move = 0; move < 12; move++) {
       const gesture = gestureOn(rand, step);
       trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
-      step = interviewAfter(rules, step.state, gesture) ?? step;
+      step = stepInterview(rules, step.state, gesture) ?? step;
       // Only the verdict states what was compared.
       if (step.screen.kind === "verdict") continue;
       const { claims, where } = claimOn(step);
@@ -260,8 +260,8 @@ describe("the comparison has no subject called \"Code\"", () => {
 
   it("no masthead line, on any screen, has \"Code\" as the subject of the comparison", () => {
     const mastheads: Array<[string, Masthead]> = [
-      ["question, fresh", questionMastheadOf({ kind: "question", started: false })],
-      ["question, started", questionMastheadOf({ kind: "question", started: true })],
+      ["question, fresh", composeQuestionMasthead({ kind: "question", started: false })],
+      ["question, started", composeQuestionMasthead({ kind: "question", started: true })],
       ["results, open", verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER).action.masthead],
       ["results, nearest", verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).action.masthead],
       ["results, explore", verdictOn(SHIPPED_DATASET, FRANCE_NOTHING).action.masthead],

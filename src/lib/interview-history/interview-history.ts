@@ -15,9 +15,9 @@
  * The browser is a port, so the rule is tested in Node against a history in
  * memory; `browser-history.ts` is the adapter over `window.history`.
  */
-import { entryState, firstHeldStep, readEntry } from "./list/entry-state.js";
+import { buildEntryState, readFirstHeldStep, readEntry } from "./list/entry-state.js";
 import {
-  clampStep, emptyHistory, heldStepBehind, historyFor, recordAdvance, recordInPlace, screenAt,
+  clampStep, createEmptyHistory, findHeldStepBehind, rebuildHistory, recordAdvance, recordInPlace, findScreenAt,
   type HistoryWrite, type RecordedScreen, type ScreenHistory,
 } from "./list/screen-list.js";
 
@@ -93,8 +93,8 @@ interface HistoryMemory {
  * opened onto, before the history writes one of its own.
  */
 export function openInterviewHistory(browser: BrowserHistory, { asked, showing }: OpenedOn): InterviewHistory {
-  const list = historyFor(asked, showing);
-  list.firstHeld = firstHeldStep(browser.state(), list.current);
+  const list = rebuildHistory(asked, showing);
+  list.firstHeld = readFirstHeldStep(browser.state(), list.current);
   const memory: HistoryMemory = { list, restoring: false, show: null };
   write(browser, memory, "replace");
   browser.onMove((state) => showBrowserMove(memory, state));
@@ -105,15 +105,15 @@ export function openInterviewHistory(browser: BrowserHistory, { asked, showing }
     replaceScreen: (field) => {
       if (!memory.restoring) record(browser, memory, recordInPlace(memory.list, field));
     },
-    startOver: () => { memory.list = emptyHistory(); },
-    backTarget: (answered) => backTargetOf(memory.list, answered),
+    startOver: () => { memory.list = createEmptyHistory(); },
+    backTarget: (answered) => findBackTarget(memory.list, answered),
     back: (answered) => {
-      const held = heldStepBehind(memory.list);
+      const held = findHeldStepBehind(memory.list);
       if (held !== null) {
         browser.back(memory.list.current - held);
         return { kind: "browser" };
       }
-      const field = inPlaceTarget(answered);
+      const field = findInPlaceTarget(answered);
       return field === undefined ? { kind: "none" } : { kind: "in-place", field };
     },
     onMove: (show) => { memory.show = show; },
@@ -129,21 +129,21 @@ function record(browser: BrowserHistory, memory: HistoryMemory, recorded: Record
 /** Writes the entry the reader stands on. Every entry says how many held steps stand behind it, so a
  * reload or a return onto it can tell. */
 function write(browser: BrowserHistory, memory: HistoryMemory, how: HistoryWrite): void {
-  const state = entryState(memory.list);
+  const state = buildEntryState(memory.list);
   if (how === "push") browser.push(state);
   else browser.replace(state);
 }
 
 /** The question before the one on screen, or before the last answered: where a Back in place goes. */
-function inPlaceTarget({ asked, editing }: AnsweredSoFar): string | undefined {
+function findInPlaceTarget({ asked, editing }: AnsweredSoFar): string | undefined {
   const at = editing ? asked.indexOf(editing) : asked.length;
   return asked[at - 1];
 }
 
-function backTargetOf(list: ScreenHistory, answered: AnsweredSoFar): string | null {
-  const held = heldStepBehind(list);
-  if (held !== null) return screenAt(list, held)?.field ?? null;
-  return inPlaceTarget(answered) ?? null;
+function findBackTarget(list: ScreenHistory, answered: AnsweredSoFar): string | null {
+  const held = findHeldStepBehind(list);
+  if (held !== null) return findScreenAt(list, held)?.field ?? null;
+  return findInPlaceTarget(answered) ?? null;
 }
 
 /**
@@ -157,10 +157,10 @@ function showBrowserMove(memory: HistoryMemory, state: unknown): void {
   const { step } = readEntry(state);
   if (step === undefined || memory.show === null) return;
   const at = clampStep(memory.list, step);
-  const screen = screenAt(memory.list, at);
+  const screen = findScreenAt(memory.list, at);
   if (!screen) return;
   memory.list.current = at;
-  memory.list.firstHeld = firstHeldStep(state, at);
+  memory.list.firstHeld = readFirstHeldStep(state, at);
   memory.restoring = true;
   try {
     memory.show({ field: screen.field, ontoFirstScreen: at === 0 });

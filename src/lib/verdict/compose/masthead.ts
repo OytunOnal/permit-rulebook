@@ -3,7 +3,7 @@ import {
   EVERY_VALUE_BELOW_QUOTED, EXPLORE_ONE_COUNTRY, EXPLORE_SEVERAL_COUNTRIES, NOTHING_TO_COMPARE, sayAnswersCheckedLine,
   sayNearestLine, sayNoticeHeadline,
 } from "../../copy/verdict.js";
-import { escapeHtml, sentenceWithLinkHtml } from "../../escape-html.js";
+import { escapeHtml, drawSentenceWithLink } from "../../escape-html.js";
 import type { VerdictMasthead } from "../../screen.js";
 import type { WrittenState } from "./written-state.js";
 import type { Explore } from "../reckon/reckon-verdict.js";
@@ -41,7 +41,7 @@ const composeAnnouncement = ({ headline, emphasis }: Headline): string => (empha
  * a link only in the HTML form, so what is announced is what is read. */
 function composeWrittenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
   const { subline, door } = writtenState;
-  const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : escapeHtml(subline);
+  const sublineHtml = door ? drawSentenceWithLink(subline, door.text, door.href) : escapeHtml(subline);
   return { headline: drawHeadline(headline), subline, sublineHtml, announced: composeAnnouncement(headline) };
 }
 

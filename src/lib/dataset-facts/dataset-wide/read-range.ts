@@ -18,12 +18,12 @@ export interface ReadRange {
 }
 
 /** The newest of `days`, ISO dates, or empty where there are none. */
-export function newestDayOf(days: readonly string[]): string {
+export function findNewestDay(days: readonly string[]): string {
   return [...days].sort().at(-1) ?? "";
 }
 
 /** The read range of `days`, the days every quoted sentence was read on: their oldest and their newest. */
-export function readRangeOf(days: readonly string[]): ReadRange {
+export function reckonReadRange(days: readonly string[]): ReadRange {
   const sorted = [...days].sort();
-  return { oldest: sorted[0] ?? "", newest: newestDayOf(sorted) };
+  return { oldest: sorted[0] ?? "", newest: findNewestDay(sorted) };
 }

@@ -2,8 +2,8 @@
 import { joinAnd, phraseAtStartOf, phraseOf, shortLabelOf, subjectOf } from "permit-rulebook-data";
 import type { Dataset } from "permit-rulebook-data";
 import {
-  answersKeptClause, comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
-  startingFromRouteLine, UNNAMED_QUESTION_PHRASE,
+  sayAnswersKeptClause, sayComingFromRouteLine, sayPlaceAsksMoreClause, sayPlaceOnRecordLine, sayPlaceOnRecordNowLine,
+  sayStartingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
 import type { Glossary } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
@@ -18,9 +18,9 @@ import type { ArrivalFacts } from "./arrival.js";
  * route's name is glossed with the screen's own glossary, so an act it cites
  * is explained once on that screen, here or in the card below.
  */
-export function arrivalLineHtml(dataset: Dataset, facts: ArrivalFacts, glossary: Glossary): string {
+export function drawArrivalLine(dataset: Dataset, facts: ArrivalFacts, glossary: Glossary): string {
   const route = facts.route ? glossary.section(facts.route.name) : null;
-  return `<p class="recorded" role="status">${escapeHtml(arrivalSentence(dataset, { ...facts, route }))}</p>`;
+  return `<p class="recorded" role="status">${escapeHtml(composeArrivalSentence(dataset, { ...facts, route }))}</p>`;
 }
 
 /**
@@ -36,7 +36,7 @@ export function arrivalLineHtml(dataset: Dataset, facts: ArrivalFacts, glossary:
  * the short label verbatim if a field has no subject; and, if the dataset has
  * neither, a phrase that is still a sentence rather than a field id.
  */
-function questionPhrase(dataset: Dataset, field: string): string {
+function composeQuestionPhrase(dataset: Dataset, field: string): string {
   const subject = subjectOf(dataset, field);
   if (subject !== field) return subject;
   const short = shortLabelOf(dataset, field);
@@ -55,18 +55,18 @@ function questionPhrase(dataset: Dataset, field: string): string {
  * `route` is the route's name as the screen prints it, or null when the
  * reader came from the country's own page; `country` is the country's code.
  */
-function arrivalSentence(
+function composeArrivalSentence(
   dataset: Dataset, facts: Omit<ArrivalFacts, "route"> & { route: string | null },
 ): string {
   const place = phraseOf(facts.country);
   const placeOpening = phraseAtStartOf(facts.country);
-  const opening = arrivalOpening(facts, { place, placeOpening });
+  const opening = composeArrivalOpening(facts, { place, placeOpening });
   // A reader who has answered nothing has no answers to account for, and the
   // question counter under this line already says how many are coming.
   if (!facts.movedFromAnotherCountry) return opening;
   const clauses: string[] = [];
-  if (facts.kept.length) clauses.push(answersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
-  if (facts.asks > 0) clauses.push(placeAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
+  if (facts.kept.length) clauses.push(sayAnswersKeptClause(joinAnd(facts.kept.map((f) => composeQuestionPhrase(dataset, f)))));
+  if (facts.asks > 0) clauses.push(sayPlaceAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
   return clauses.length ? `${opening} ${clauses.join("; ")}.` : opening;
 }
 
@@ -75,11 +75,11 @@ function arrivalSentence(
  * page (`route` null) is not told they came from it: the sentence states the
  * place once. One sent from a route page is told which route.
  */
-function arrivalOpening(
+function composeArrivalOpening(
   { route, movedFromAnotherCountry }: { route: string | null; movedFromAnotherCountry: boolean },
   names: { place: string; placeOpening: string },
 ): string {
   if (route === null)
-    return movedFromAnotherCountry ? placeOnRecordNowLine(names.placeOpening) : placeOnRecordLine(names.placeOpening);
-  return movedFromAnotherCountry ? startingFromRouteLine(route, names.place) : comingFromRouteLine(route, names.place);
+    return movedFromAnotherCountry ? sayPlaceOnRecordNowLine(names.placeOpening) : sayPlaceOnRecordLine(names.placeOpening);
+  return movedFromAnotherCountry ? sayStartingFromRouteLine(route, names.place) : sayComingFromRouteLine(route, names.place);
 }

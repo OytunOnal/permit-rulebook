@@ -2,7 +2,7 @@
 /**
  * How a drawn screen meets the reader — a reveal, a landing (GLOSSARY:
  * Reveal / landing), or neither — and the focus it leaves them on.
- * `interviewAfter` names the meeting a gesture asks for; this turns it into a
+ * `stepInterview` names the meeting a gesture asks for; this turns it into a
  * scroll with the width read at the moment of the gesture.
  *
  * The first paint is not a gesture: nothing on it takes the focus from a
@@ -14,7 +14,7 @@ import type { Meeting } from "../../flow/interview-after.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 
 /** The motion a scroll of ours makes: none for a reader who asked for none. */
-const motionOf = (surface: DrawingSurface): ScrollBehavior => (surface.reducedMotion.matches ? "auto" : "smooth");
+const chooseMotion = (surface: DrawingSurface): ScrollBehavior => (surface.reducedMotion.matches ? "auto" : "smooth");
 
 /**
  * The reveal: the top of what was drawn comes into view when it is not, and
@@ -24,7 +24,7 @@ const motionOf = (surface: DrawingSurface): ScrollBehavior => (surface.reducedMo
 function reveal(surface: DrawingSurface, el: Element): void {
   const { top } = el.getBoundingClientRect();
   if (top >= 0 && top < window.innerHeight) return;
-  el.scrollIntoView({ block: "start", behavior: motionOf(surface) });
+  el.scrollIntoView({ block: "start", behavior: chooseMotion(surface) });
 }
 
 /**
@@ -38,7 +38,7 @@ function landUnderHeader(surface: DrawingSurface, card: Element, head: HTMLEleme
   const { height } = head.getBoundingClientRect();
   const gap = parseFloat(getComputedStyle(head).paddingBottom);
   const top = window.scrollY + card.getBoundingClientRect().top - height - gap;
-  window.scrollTo({ top, behavior: motionOf(surface) });
+  window.scrollTo({ top, behavior: chooseMotion(surface) });
 }
 
 /**
@@ -53,7 +53,7 @@ export function scrollToQuestion(surface: DrawingSurface, card: Element, meeting
   if (meeting === "untouched" || meeting === "browser-restored") return;
   // Start over: the header, the hero and the stamp in view, as a first visit has them.
   if (meeting === "page-top") {
-    window.scrollTo({ top: 0, behavior: motionOf(surface) });
+    window.scrollTo({ top: 0, behavior: chooseMotion(surface) });
     return;
   }
   const afterRestore = meeting === "land-after-restore";
@@ -84,7 +84,7 @@ export function focusFirst(card: Element): void {
 }
 
 /** The card the reader came from, marked when the verdict was drawn; null when they came from none. */
-function cameFromCardIn(main: HTMLElement): HTMLElement | null {
+function findCameFromCard(main: HTMLElement): HTMLElement | null {
   return main.querySelector<HTMLElement>("[data-came-from]");
 }
 
@@ -108,7 +108,7 @@ function showCard(card: HTMLElement): void {
  * every gesture-drawn verdict.
  */
 export function meetVerdict(surface: DrawingSurface, meeting: Meeting, drawnOver: "question" | "verdict"): void {
-  const cameFrom = cameFromCardIn(surface.elements.main);
+  const cameFrom = findCameFromCard(surface.elements.main);
   if (cameFrom) {
     showCard(cameFrom);
     return;

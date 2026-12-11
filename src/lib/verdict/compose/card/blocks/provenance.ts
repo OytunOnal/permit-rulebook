@@ -8,7 +8,7 @@ import {
 } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
 // One line for every quote the product shows (#387).
-import { quoteLineHtml, type QuoteLineOptions } from "../../../../quote.js";
+import { drawQuoteLine, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
 import { dropStatementsOfPathsNotTaken } from "./route-statements.js";
 
@@ -184,7 +184,7 @@ export function drawProvenance(screen: CardScreen, r: RouteResult, shown: Quotes
   // The same line the route pages draw a quote with: its frame, and its own
   // link to its source, with the card's additions (#387).
   const lines = keepLinesInView(listDistinctProvenanceLines(entries, glossary, (entry, citation) =>
-    quoteLineHtml(entry.value, composeCardLineOptions({ dataset, route: r.route, isContested }, entry, citation))), quotesInView);
+    drawQuoteLine(entry.value, composeCardLineOptions({ dataset, route: r.route, isContested }, entry, citation))), quotesInView);
 
   // The promise on the first screen is that every value shows its quote and
   // its read date. A route that decides nothing on a number has no AMOUNT to

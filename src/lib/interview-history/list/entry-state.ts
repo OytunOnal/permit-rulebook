@@ -17,7 +17,7 @@ export interface EntryState {
 
 /** The state for the entry the reader stands on: the one object every push
  * and replace writes, so the shape has one author. */
-export function entryState(history: ScreenHistory): EntryState {
+export function buildEntryState(history: ScreenHistory): EntryState {
   return { step: history.current, held: history.current - history.firstHeld };
 }
 
@@ -85,7 +85,7 @@ export function readEntry(state: unknown): { step: number | undefined; held: num
  * not, the count is believed even after a shallow grow or shrink in another
  * tab — safely, since every entry behind it names a step the list still has.
  */
-export function firstHeldStep(state: unknown, current: number): number {
+export function readFirstHeldStep(state: unknown, current: number): number {
   const top = Math.max(0, current);
   const { step, held } = readEntry(state);
   return step === top ? top - held : top;

@@ -9,7 +9,7 @@ import type { DatasetCounts } from "../dataset-facts/reckon-dataset-facts.js";
 import { PRODUCT_NAME, THE_DATA } from "./frame.js";
 
 /** `/data/`'s label for a country's routes as JSON; `country` is its phrase. */
-export const countryAsJsonLabel = (country: string): string => `${country} as JSON`;
+export const sayCountryAsJsonLabel = (country: string): string => `${country} as JSON`;
 
 /** `/data/`, which carries the whole exception sentence after it. */
 export const DAILY_CHECK_CLAIM = "Every source is re-read daily";
@@ -50,7 +50,7 @@ export const PROSE_OURS_TAIL = "written by us and marked as ours";
 /** The three counts every `/data/` sentence about the routes gives. */
 type RouteCounts = Pick<DatasetCounts, "scored" | "quotedOnly" | "countries">;
 
-/** The words around the route counts that `scoredAndQuotedOnlyClause` leaves to each sentence. */
+/** The words around the route counts that `sayScoredAndQuotedOnlyClause` leaves to each sentence. */
 interface RouteCountsWords {
   /** What follows the scored count, up to the quoted-only count. */
   readonly scoredAs: string;
@@ -65,7 +65,7 @@ interface RouteCountsWords {
  * scored, then those quoted and dated but not scored, then the countries.
  * Each sentence keeps its own words around the counts (`RouteCountsWords`).
  */
-const scoredAndQuotedOnlyClause = (
+const sayScoredAndQuotedOnlyClause = (
   { scored, quotedOnly, countries }: RouteCounts, { scoredAs, more, within }: RouteCountsWords,
 ): string =>
   `${scored} ${scoredAs} ${quotedOnly}${more ? " more" : ""} quoted and dated but not scored, ${within} ${countries} countries`;
@@ -83,13 +83,13 @@ const SCORED_AGAINST_YOUR_ANSWERS = "routes scored against your answers and";
  * closes the sentence around them.
  */
 export const DATA_LEDE_OPEN = "Everything this site shows is one open dataset:";
-export const dataLedeOpen = (scored: number, quotedOnly: number, countries: number): string =>
-  `${DATA_LEDE_OPEN} ${scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
+export const sayDataLedeOpen = (scored: number, quotedOnly: number, countries: number): string =>
+  `${DATA_LEDE_OPEN} ${sayScoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
     scoredAs: SCORED_AGAINST_YOUR_ANSWERS, more: true, within: "across",
   })}, every threshold and condition `
   + "carrying the authority's own sentence, the page it came from and the day we read it.";
 export const DATA_LEDE_CLOSE_TAIL = "tell us"; // the lede's last two words, the door's link text
-export const dataLedeClose = (door: string): string => `Take it, check it, and if something is wrong, ${door}.`;
+export const sayDataLedeClose = (door: string): string => `Take it, check it, and if something is wrong, ${door}.`;
 
 /**
  * How soon a person reads a flag, as the site promises it. It is the time the
@@ -119,7 +119,7 @@ export const FRESHNESS_HUMAN_HAND =
  * it lives with the site's other words rather than beside the JSON (#64). The counts are the page's own; the last sentence is the
  * page's own promise, in the same clause.
  */
-export const datasetDescription = ({ total, scored, quotedOnly, countries }: DatasetCounts): string =>
+export const sayDatasetDescription = ({ total, scored, quotedOnly, countries }: DatasetCounts): string =>
   `${total} employment-based work-permit routes across ${countries} European countries: `
   + `${scored} scored against a reader's declared answers and ${quotedOnly} quoted and dated `
   + "without being scored. Every value — salary threshold, qualification, experience, language level — carries the "
@@ -131,8 +131,8 @@ export const datasetDescription = ({ total, scored, quotedOnly, countries }: Dat
  * the page's own, so it is a function of them and not a string. Its tail names
  * only what the page offers: a description is a summary of the page.
  */
-export const dataMetaDescription = (scored: number, quotedOnly: number, countries: number): string =>
-  `What ${PRODUCT_NAME} holds today: ${scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
+export const sayDataMetaDescription = (scored: number, quotedOnly: number, countries: number): string =>
+  `What ${PRODUCT_NAME} holds today: ${sayScoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, {
     scoredAs: SCORED_AGAINST_YOUR_ANSWERS, more: false, within: "across",
   })}, every value carrying its source `
   + "and the day it was read — with the downloads and the checks.";
@@ -144,7 +144,7 @@ export const dataMetaDescription = (scored: number, quotedOnly: number, countrie
  * publishes only a scan, or a table — and it is usually zero. A zero is not a
  * fact a reader needs, so it prints only when not zero, in the reader's word.
  */
-export const proseProvenanceCounts = (sourced: number, ours: number, dated: number): string => [
+export const sayProseProvenanceCounts = (sourced: number, ours: number, dated: number): string => [
   `${sourced} sourced`, `${ours} ours`, ...(dated ? [`${dated} kept on a dated reason`] : []),
 ].join(", ");
 
@@ -157,11 +157,11 @@ export const HOLDS_HEADING = "What it holds today"; // the first section's headi
 export const DATASET_VERSION = "Dataset version"; // the dates list's first term
 export const SCHEMA_VERSION = "Schema version"; // the dates list's second term
 export const QUOTED_VALUES = "Quoted values"; // the counts list's first term
-export const quotedValuesCount = (count: number): string => `${count} with a source and a date`;
+export const sayQuotedValuesCount = (count: number): string => `${count} with a source and a date`;
 export const SENTENCES_OF_OURS = "Sentences of ours"; // the counts list's second term
 export const ROUTES_TERM = "Routes"; // the wide list's one term
-export const routesCount = (scored: number, quotedOnly: number, countries: number): string =>
-  scoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, { scoredAs: "scored,", more: false, within: "in" });
+export const sayRoutesCount = (scored: number, quotedOnly: number, countries: number): string =>
+  sayScoredAndQuotedOnlyClause({ scored, quotedOnly, countries }, { scoredAs: "scored,", more: false, within: "in" });
 
 /** What checks the dataset: the section's heading, the four gates, each by its name and what it holds, and the counter. */
 export const CHECKS_HEADING = "What checks it"; // the second section's heading
@@ -176,8 +176,8 @@ export const WATCH_COVERAGE = "Watch coverage"; // the third gate's name
 export const WATCH_COVERAGE_LINE = // what the third gate holds, after its name
   "every source a value cites is on the watchlist, and every entry on the watchlist backs a value.";
 export const PROSE_PROVENANCE = "Prose provenance"; // the fourth gate's name
-/** What the fourth gate holds, after its name; `counts` is `proseProvenanceCounts`'s. */
-export const proseProvenanceLine = (counts: string): string =>
+/** What the fourth gate holds, after its name; `counts` is `sayProseProvenanceCounts`'s. */
+export const sayProseProvenanceLine = (counts: string): string =>
   `anything in quotation marks carries the source it is quoting, and what is ours is declared ours: ${counts}.`;
 export const TRAFFIC_COUNTER_NOTE = // the line under the gates: what the counter records, and what it never does
   "A cookieless counter (Cloudflare Web Analytics) records each page load: the page's address, where you came from, your country, and your browser and operating system versions; nothing you answer, nothing that identifies you, and nothing while you answer.";
@@ -195,17 +195,17 @@ export const SERVED_ON_ITS_OWN = "Every route is also served on its own, with th
  * result reads about it.
  */
 export const STATUS_ALIAS_TITLE = `Moved to ${THE_DATA} · ${PRODUCT_NAME}`; // the old address's <title>
-export const movedHeadingHtml = (linkHtml: string): string => `This page is now ${linkHtml}.`;
+export const drawMovedHeading = (linkHtml: string): string => `This page is now ${linkHtml}.`;
 export const STATUS_ALIAS_LEDE = // the old address's lede
   "Same page, a better name: what the dataset holds today, what checks it, and where to download it. Your browser should be on its way; if it is not, the link above is it.";
-export const statusAliasDescription = (address: string): string => `This page is now called ${THE_DATA}, at ${address}.`;
+export const sayStatusAliasDescription = (address: string): string => `This page is now called ${THE_DATA}, at ${address}.`;
 
 /**
  * The Dataset block's words beside its description: the dataset's name, its
  * two downloads' names and its keywords, which a dataset index reads and a
  * person meets in its result. `countries` is the countries' names, joined.
  */
-export const datasetName = (countries: string): string => `${PRODUCT_NAME} — work-permit routes for ${countries}`;
-export const wholeDatasetDownloadName = (licenceName: string): string => `The whole dataset (${licenceName})`;
+export const sayDatasetName = (countries: string): string => `${PRODUCT_NAME} — work-permit routes for ${countries}`;
+export const sayWholeDatasetDownloadName = (licenceName: string): string => `The whole dataset (${licenceName})`;
 export const COUNTRIES_DOWNLOAD_NAME = "The countries and their routes"; // the countries.json download's name
 export const DATASET_KEYWORDS = ["work permit", "residence permit", "immigration", "eligibility", "open data"]; // before the countries' names

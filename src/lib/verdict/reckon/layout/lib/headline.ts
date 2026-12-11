@@ -1,5 +1,5 @@
 // @level application
-import { writtenStateMarkFor } from "../../../../situations.js";
+import { findWrittenStateMark } from "../../../../situations.js";
 import type { Compared } from "../../lib/in-view.js";
 import { findMeasuredCriterion } from "../../lib/money-shortfall.js";
 import { findNearestStep, composeStepKey } from "../../lib/steps.js";
@@ -36,7 +36,7 @@ function findWrittenStateKey(answeredDataset: AnsweredDataset, reads: HeadlineRe
   // Keyed by the named country where the destination is all four, and by the
   // destination itself everywhere else.
   const key = named ?? destination;
-  const mark = writtenStateMarkFor(answeredDataset.dataset, key, situation);
+  const mark = findWrittenStateMark(answeredDataset.dataset, key, situation);
   return mark ? { key, named, mark, situation } : null;
 }
 

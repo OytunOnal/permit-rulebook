@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { WHO_THIS_DOES_NOT_BIND } from "../src/lib/copy/route-page.js";
 import { scopeLine, type Dataset, type Profile } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from "../src/lib/copy/verdict.js";
-import { readOn } from "../src/lib/copy/quotes.js";
+import { sayReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
 import { resultOf, routeOf, statementOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
@@ -90,7 +90,7 @@ describe("the carve-out block on the Dutch highly skilled migrant route's card",
     // The quote itself goes where every quote on a card goes.
     const quotes = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "sources");
     expect(quotes).toContain(escapeHtml(SPONSOR_CARVE_OUT.source.quote));
-    expect(quotes).toContain(readOn(SPONSOR_CARVE_OUT.source.retrieved_at));
+    expect(quotes).toContain(sayReadOn(SPONSOR_CARVE_OUT.source.retrieved_at));
   });
 
   it("still tells this reader the application needs a provisional residence permit", () => {
@@ -118,7 +118,7 @@ describe("the Dutch highly skilled migrant route's page", () => {
     // own read date.
     expect(html).toContain(WHO_THIS_DOES_NOT_BIND);
     expect(html).toContain(escapeHtml(SPONSOR_CARVE_OUT.source.quote));
-    expect(html).toContain(readOn(SPONSOR_CARVE_OUT.source.retrieved_at));
+    expect(html).toContain(sayReadOn(SPONSOR_CARVE_OUT.source.retrieved_at));
   });
 });
 
@@ -173,7 +173,7 @@ describe("the other two permits the IND names, and the page that calls the block
   });
 
   it("a route page shows who the provisional residence permit does not bind", () => {
-    const page = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
+    const page = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
     expect(page, "no Dutch researcher page was built").toBeDefined();
     expect(page!.html).toContain(WHO_THIS_DOES_NOT_BIND);
     // Its own words, after the condition above it has explained the MVV.

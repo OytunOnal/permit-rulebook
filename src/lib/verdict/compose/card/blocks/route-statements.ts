@@ -8,7 +8,7 @@ import {
   NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, NO_OFFICIAL_WORDING_HEADING, OUR_READING_HEADING, ROUTE_DOOR,
   sayAskedHeading,
 } from "../../../../copy/verdict.js";
-import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../../../copy/quotes.js";
+import { PAGE_ALSO_SAYS, sayUnsourcedReasonLine } from "../../../../copy/quotes.js";
 import type { Glossary } from "../../../../gloss.js";
 import { findField } from "../../../lib/field-of.js";
 import type { CardScreen } from "./card-screen.js";
@@ -203,7 +203,7 @@ function drawUnsourcedCaveat(screen: CardScreen, route: Route): string {
     className: "caveat no-source", heading: NO_OFFICIAL_WORDING_HEADING,
     items: listStatementsBindingReader(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
-      .map((s) => `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>`),
+      .map((s) => `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? sayUnsourcedReasonLine(s.unsourced) : "")}</i>`),
   });
 }
 

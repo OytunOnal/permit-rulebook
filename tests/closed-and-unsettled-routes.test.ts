@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { NOT_FOR_KIND, notOpenTo } from "../src/lib/copy/route-page.js";
-import { readOn } from "../src/lib/copy/quotes.js";
+import { NOT_FOR_KIND, sayNotOpenTo } from "../src/lib/copy/route-page.js";
+import { sayReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { hostOf } from "../src/lib/quote.js";
+import { readHost } from "../src/lib/quote.js";
 import {
   closedBy, countryAdjective, criterionPhrase, evaluate, isClosed, noticeSources, notices, phraseOf,
   type Criterion, type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import {
   NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, sayFigureGapSentence, sayUnsettledHeadline,
 } from "../src/lib/copy/verdict.js";
@@ -68,8 +68,8 @@ function expectClosingReasonInAuthoritysWords() {
   // …and the page's own sentence under it, tagged as the French it is.
   expect(html).toContain(closing.source.quote);
   expect(html).toContain('lang="fr"');
-  expect(html).toContain(readOn(closing.source.retrieved_at));
-  expect(html).toContain(hostOf(closing.source.source_url));
+  expect(html).toContain(sayReadOn(closing.source.retrieved_at));
+  expect(html).toContain(readHost(closing.source.source_url));
   // Never a shortfall, and never a promise of "not yet".
   expect(html).not.toContain(STATUS_LABEL.hold);
   expect(html).not.toContain(NEEDS_OPENING);
@@ -148,8 +148,8 @@ function expectEverySideFramed() {
         .toContain(escapeHtml(source.quote.slice(0, 40)));
     }
     expect(card, source.source_url).toContain(source.legal_basis!);
-    expect(card, source.source_url).toContain(hostOf(source.source_url));
-    expect(card, source.source_url).toContain(readOn(source.retrieved_at));
+    expect(card, source.source_url).toContain(readHost(source.source_url));
+    expect(card, source.source_url).toContain(sayReadOn(source.retrieved_at));
   }
   // French from a French court, English from EUR-Lex — one voice per quote.
   expect(card).toContain('lang="fr"');
@@ -192,9 +192,9 @@ describe("a page is never quieter than a card", () => {
     const html = pageAt(SHIPPED_DATASET,ICT_PAGE);
     const closing = closingRuleOf(SHIPPED_DATASET);
     expect(html).toContain(NOT_FOR_KIND);
-    expect(html).toContain(notOpenTo(criterionPhrase(SHIPPED_DATASET, closing)));
+    expect(html).toContain(sayNotOpenTo(criterionPhrase(SHIPPED_DATASET, closing)));
     expect(html).toContain(closing.source.quote);
-    expect(html).toContain(readOn(closing.source.retrieved_at));
+    expect(html).toContain(sayReadOn(closing.source.retrieved_at));
   });
 
   it("carries the unsettled question on all four talent pages, in the notice's own words", () => {
@@ -223,7 +223,7 @@ describe("a page is never quieter than a card", () => {
     const bent = structuredClone(SHIPPED_DATASET);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
-    for (const built of routePages(bent, PINNED_WATCH_STATE))
+    for (const built of buildRoutePages(bent, PINNED_WATCH_STATE))
       expect(built.readDate === REREAD, built.path).toBe(TALENT_PAGES.includes(built.path));
   });
 });

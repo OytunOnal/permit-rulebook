@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { languageNote, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
+import { sayLanguageNote, sayReadOn, saySameNumberNote } from "../src/lib/copy/quotes.js";
 import {
   LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
   routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { routeAddresses, routePath } from "../src/lib/slug.js";
+import { listRouteAddresses, composeRoutePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
-import { NOTE_SEPARATOR, separatorNote } from "../src/lib/quote.js";
+import { NOTE_SEPARATOR, composeSeparatorNote } from "../src/lib/quote.js";
 import { plainTextOf } from "./text-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
@@ -26,7 +26,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * holds it, and nothing typed beside them.
  */
 
-const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** A criterion that holds a threshold: the salary floor a route sets. */
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
@@ -39,12 +39,12 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // 29: the 23 routes the product scores, plus the 6 it quotes, dates and
     // does not score. Every one of them is a page like any other.
     expect(pages.length).toBe(29);
-    expect(routeAddresses(SHIPPED_DATASET).length).toBe(29);
+    expect(listRouteAddresses(SHIPPED_DATASET).length).toBe(29);
     const germany = SHIPPED_DATASET.countries.find((c) => c.code === "DE")!;
     const blueCard = germany.routes.find((r) => r.id === "de-blue-card-general")!;
     // The address names the country as a person names it and the route as
     // the authority names it — never the dataset's own keys.
-    expect(routePath(germany, blueCard)).toBe("/germany/eu-blue-card-general");
+    expect(composeRoutePath(germany, blueCard)).toBe("/germany/eu-blue-card-general");
     expect(new Set(pages.map((p) => p.path)).size).toBe(29);
     for (const p of pages) expect(p.path, p.path).toMatch(/^\/[a-z-]+\/[a-z0-9-]+$/);
   });
@@ -57,8 +57,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * truth, because nothing on it is typed.
    */
   it("every amount and every quote on every page is the dataset's", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = plainTextOf(page.html);
       const route = address.route;
       let checked = 0;
@@ -93,8 +93,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const route = germany.routes.find((r) => r.id === "de-blue-card-general")!;
     const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
-    const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = plainTextOf(routePage(moved, address, PINNED_WATCH_STATE).html);
+    const address = listRouteAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
+    const text = plainTextOf(buildRoutePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -108,20 +108,20 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // And the frame says which language, in the reader's words.
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
     const salary = routeOf(SHIPPED_DATASET, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
-    const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
+    const frame = sayLanguageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
     expect(plainTextOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(plainTextOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
+    expect(plainTextOf(de.html)).toContain(`${sayReadOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
-    expect(separatorNote(50700, "welches im Jahr 2026 50.700 Euro beträgt"))
-      .toBe(sameNumberNote("50.700", "50,700"));
+    expect(composeSeparatorNote(50700, "welches im Jahr 2026 50.700 Euro beträgt"))
+      .toBe(saySameNumberNote("50.700", "50,700"));
     // No note where the source agrees with the page, or never spells it.
-    expect(separatorNote(50700, "at least 50,700 euro")).toBe("");
-    expect(separatorNote(50700, "the general threshold applies")).toBe("");
+    expect(composeSeparatorNote(50700, "at least 50,700 euro")).toBe("");
+    expect(composeSeparatorNote(50700, "the general threshold applies")).toBe("");
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(plainTextOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
+    expect(plainTextOf(de.html)).toContain(saySameNumberNote("50.700", "50,700"));
   });
 });
 
@@ -133,8 +133,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
     let amountsRead = 0;
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const body = page.html.slice(page.html.indexOf("</style>"));
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
@@ -171,8 +171,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every quoted sentence on a page is a quote the dataset holds for it", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
@@ -216,7 +216,7 @@ describe("a route page links to its authority's route page in its header", () =>
     const cardMarkup = [...new Set(onCards)];
     expect(onCards.length, "precondition: the results screen draws the link").toBeGreaterThan(0);
     expect(cardMarkup.length, `precondition: the card draws the link one way: ${cardMarkup.join(" | ")}`).toBe(1);
-    const addresses = routeAddresses(SHIPPED_DATASET);
+    const addresses = listRouteAddresses(SHIPPED_DATASET);
     expect(pages.length, "precondition: every route page is read").toBe(addresses.length);
     const offenders: string[] = [];
     addresses.forEach(({ route }, i) => {
@@ -247,7 +247,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const gte = route.criteria.find((c) => c.op === "gte");
     // On a listed host: a source's host is on a list, or the data gate refuses it (#158).
     if (gte && gte.op === "gte") gte.threshold.source_url = 'https://www.bamf.de/a"b';
-    const page = routePage(hostile, routeAddresses(hostile)[0], PINNED_WATCH_STATE);
+    const page = buildRoutePage(hostile, listRouteAddresses(hostile)[0], PINNED_WATCH_STATE);
     // The name reaches the attributes escaped, and no bare quote survives inside one.
     for (const attr of [...page.html.matchAll(/(?:href|content|title|aria-label)="([^"]*)"/g)])
       expect(attr[1], attr[0]).not.toContain("<");
@@ -257,7 +257,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   });
 
   it("every source on every page can name its language", () => {
-    for (const address of routeAddresses(SHIPPED_DATASET)) {
+    for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const route: Route = address.route;
       forEachCriterion(route.criteria, (c) => {
         for (const e of provenancedValuesOf(c))

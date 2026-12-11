@@ -170,9 +170,9 @@ click on the tracker link. Answers never leave the device.
   CSP, the icon links, the stylesheet), the header, the footer and the menu.
   One deep module, `src/lib/frame/` (#299). Its entry, `framed-page.ts`,
   draws the six pages built as strings (route, country, data, feedback, 404,
-  status) through `framedPageHtml`, a page handing over only what differs:
+  status) through `drawFramedPage`, a page handing over only what differs:
   its title, preview lines, own head lines, own style rules, place and
-  content. It gives the interview its pieces through `interviewFrameOf`. It
+  content. It gives the interview its pieces through `buildInterviewFrame`. It
   marks the header item for the page it draws, and imports no page. Each
   page hands it the page's dataset facts, and the footer prints them; the
   frame reckons none itself (#382). Each
@@ -368,10 +368,10 @@ click on the tracker link. Answers never leave the device.
   their route's dataset facts hand them. The rule card and the page's
   description read each card's kind and never decide it; only a choice of
   paths is read off the rule itself, for its layout (#505). Every quote line, here and on the
-  results screen, is drawn by one function, `quoteLineHtml` in `quote.ts`:
+  results screen, is drawn by one function, `drawQuoteLine` in `quote.ts`:
   the quote, its host, its citation, its read day and its own source link
   (#382). The link to the route's Authority's route page ("This route on
-  <host>") is drawn by one function too, `authorityRoutePageLinkHtml` in
+  <host>") is drawn by one function too, `drawAuthorityRoutePageLink` in
   `quote.ts`, from the route alone: in the route page's masthead under the
   lede, and on the result card under its door (a closed row: under its
   title), before the quotes, never at a card's foot (#401).
@@ -379,11 +379,11 @@ click on the tracker link. Answers never leave the device.
   entirely in the browser. The page, `index.astro` (`main`), is wiring alone
   around a bare `<html><head><body>` skeleton, kept there so the build can
   place its stylesheet links and its client script: it validates the
-  dataset, places the document `interviewPage` draws, and builds the
+  dataset, places the document `buildInterviewPage` draws, and builds the
   browser's history adapter and the record's store and starts the
   interview, one deep module, `src/lib/interview/`, entered through
   `start-interview.ts`'s `startInterview` (#309). The document is drawn in
-  Node by `interviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
+  Node by `buildInterviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
   every other page's is, returning its head, the body up to the client
   script, and what follows it, so a test draws the page with no build
   (#496). Each element id the interview reads is written once: the page's
@@ -392,14 +392,14 @@ click on the tracker link. Answers never leave the device.
   refuses a lookup by a typed id in `src/`, and a test fails when a
   stylesheet selects an id no module owns (#496). Every decision a gesture leads to (the screen,
   its lines, how it meets the reader, the beat, the save, the history move)
-  comes from one pure step, `interviewAfter`; the drawing only applies it.
+  comes from one pure step, `stepInterview`; the drawing only applies it.
   The drawing is a deep module nested in the interview, `draw/`, entered
   through `drawing.ts`'s `openDrawing` (uncover, drawStep); the screens it
   draws and their parts (the drawing surface with its beat, masthead, ledger,
   landing, paint) are private under `draw/screen/` (#261, #496).
   The question screen's markup, which the build's first paint and the
   drawing both draw from, is one deep module, `src/lib/interview-screen/`,
-  entered through `interview-screen.ts`: the card (`questionCardHtml`), its
+  entered through `interview-screen.ts`: the card (`drawQuestionCard`), its
   masthead, the ledger's rows and set-aside line, the resumed line and the
   first paint's stand-ins; the asked-for line, the options and the exits are
   private under its `lib/`, and the not-checked mark is drawn there too.
@@ -409,7 +409,7 @@ click on the tracker link. Answers never leave the device.
   Back names where it goes and never the screen it is on. The passport search
   is a module whose controller holds no DOM, `country-search`, entered through
   `country-search.ts` (#309), and an arrival is one call,
-  `arrivalOf` (#208). The verdict is one deep module, `src/lib/verdict/`
+  `decideArrival` (#208). The verdict is one deep module, `src/lib/verdict/`
   (#167), entered through `verdict.ts` (#310): `composeVerdict` decides everything
   the results screen says (the headline and masthead, the groups and their
   order, each card with its rail and gap, the steps, the job offer line, the
@@ -472,7 +472,7 @@ click on the tracker link. Answers never leave the device.
   the page. The box takes no room until the ledger after it is parsed, so a
   page arriving in pieces paints where it stays (#236).
   The masthead has one writer per screen: a question screen's is
-  `questionMastheadOf`, beside the question card; a results or notice
+  `composeQuestionMasthead`, beside the question card; a results or notice
   screen's is composed inside the verdict module and carried by the screen
   as data, so no question screen can carry a claim about a comparison (#172).
   Its own markup is one emphasis, and every other word, the dataset's

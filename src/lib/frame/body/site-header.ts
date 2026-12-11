@@ -2,9 +2,9 @@
 import {
   CHECK_YOURS, COUNTRIES, FEEDBACK, MENU, MENU_CLOSE, PRODUCT_NAME, SITE_NAV_LABEL, THE_DATA,
 } from "../../copy/frame.js";
-import { seal } from "../../identity.js";
+import { drawSeal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
+import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../../site.js";
 
 /**
  * The site header: the identity and the navigation, on every page from here.
@@ -44,23 +44,23 @@ export interface NavLink {
  * The `aria-current` a country's link carries on this page, or nothing: the
  * header's and the footer's mark, so the two cannot disagree.
  */
-export function countryMarkOf(link: NavLink, place: HeaderPlace): string {
+export function composeCountryMark(link: NavLink, place: HeaderPlace): string {
   const isThisCountry = Boolean(place.countryPath) && link.path === place.countryPath;
   return isThisCountry && place.current ? ` aria-current="${escapeAttribute(place.current)}"` : "";
 }
 
 /** The `aria-current` a header link carries on this page, or nothing. */
-function currentMarkOf(link: NavLink, place: HeaderPlace): string {
-  const countryMark = countryMarkOf(link, place);
+function composeCurrentMark(link: NavLink, place: HeaderPlace): string {
+  const countryMark = composeCountryMark(link, place);
   if (countryMark) return countryMark;
   if (place.here && link.path === place.here) return ' aria-current="page"';
   return "";
 }
 
 /** One link in the header's row or its countries' list, marked where it is this page. */
-function navItemHtml(link: NavLink, place: HeaderPlace): string {
-  return `<a class="tap-min${link.action ? " check" : ""}" href="${escapeAttribute(url(link.path))}"${
-    currentMarkOf(link, place)}>${escapeHtml(link.label)}</a>`;
+function drawNavItem(link: NavLink, place: HeaderPlace): string {
+  return `<a class="tap-min${link.action ? " check" : ""}" href="${escapeAttribute(resolveSiteUrl(link.path))}"${
+    composeCurrentMark(link, place)}>${escapeHtml(link.label)}</a>`;
 }
 
 /**
@@ -73,30 +73,30 @@ function navItemHtml(link: NavLink, place: HeaderPlace): string {
  * why the heading is markup rather than a second nav: one set of links, and
  * no country name written anywhere twice.
  */
-function countriesDisclosureHtml(countries: NavLink[], place: HeaderPlace): string {
+function drawCountriesDisclosure(countries: NavLink[], place: HeaderPlace): string {
   const here = countries.find((c) => c.path === place.countryPath);
   return `<details class="countries"><summary class="tap-min">${
     escapeHtml(here ? here.label : COUNTRIES)}</summary><div class="list"><span class="group">${
-    escapeHtml(COUNTRIES)}</span>${countries.map((link) => navItemHtml(link, place)).join("")}</div></details>`;
+    escapeHtml(COUNTRIES)}</span>${countries.map((link) => drawNavItem(link, place)).join("")}</div></details>`;
 }
 
-export function siteHeader(countries: NavLink[], place: HeaderPlace = {}): string {
-  const item = (link: NavLink): string => navItemHtml(link, place);
+export function drawSiteHeader(countries: NavLink[], place: HeaderPlace = {}): string {
+  const drawItem = (link: NavLink): string => drawNavItem(link, place);
   const links = [
-    countriesDisclosureHtml(countries, place),
+    drawCountriesDisclosure(countries, place),
     '<span class="sep" aria-hidden="true"></span>',
     // One name for it: the header says "Check yours" and so does the footer;
     // the page's own button says which country.
-    item({ path: "/", label: CHECK_YOURS, action: true }),
-    item({ path: DATA_PATH, label: THE_DATA }),
+    drawItem({ path: "/", label: CHECK_YOURS, action: true }),
+    drawItem({ path: DATA_PATH, label: THE_DATA }),
     // The word a reader meets the moment any page opens on a desktop, and one
     // tap behind Menu on a phone.
-    item({ path: FEEDBACK_PATH, label: FEEDBACK }),
+    drawItem({ path: FEEDBACK_PATH, label: FEEDBACK }),
   ].join("");
   // The button's two words ride on it as attributes: the script that swaps
   // them reads the button and never a word of its own.
   return `<header class="site-head">
-      <a class="wordmark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>
+      <a class="wordmark tap-min" href="${escapeAttribute(resolveSiteUrl("/"))}">${drawSeal()}${escapeHtml(PRODUCT_NAME)}</a>
       <button class="menu tap-min" type="button" aria-expanded="false" aria-controls="site-nav" data-word-closed="${
     escapeAttribute(MENU)}" data-word-open="${escapeAttribute(MENU_CLOSE)}">${escapeHtml(MENU)}</button>
       <nav class="nav" id="site-nav" aria-label="${escapeAttribute(SITE_NAV_LABEL)}">${links}</nav>

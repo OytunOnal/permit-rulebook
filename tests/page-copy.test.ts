@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   fieldOptions, forEachCriterion,
 } from "permit-rulebook-data";
-import { EITHER_PATH, dailyCheck } from "../src/lib/copy/route-page.js";
-import { proseProvenanceCounts } from "../src/lib/copy/data-page.js";
-import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
-import { questionCounter } from "../src/lib/copy/interview.js";
-import { pageGlossary } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
-import { dataPage } from "../src/lib/data-page.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { EITHER_PATH, sayDailyCheck } from "../src/lib/copy/route-page.js";
+import { sayProseProvenanceCounts } from "../src/lib/copy/data-page.js";
+import { LAST_RUN, READ_DAILY, sayUnreadLabel } from "../src/lib/copy/frame.js";
+import { sayQuestionCounter } from "../src/lib/copy/interview.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
-import { reckonDatasetFacts, routeFactsOf } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { routeAddresses } from "../src/lib/slug.js";
+import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
 import { blocksIn, drawnRouteOn, verdictFor } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
@@ -66,20 +66,20 @@ function expectOwnUnreadSourceSaid(page: string): void {
   expect(textOf(page)).toContain(
     "a daily check re-reads every source; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read.");
-  expect(dailyCheck(1)).toBe(
+  expect(sayDailyCheck(1)).toBe(
     "a daily check re-reads every source; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read");
-  expect(dailyCheck(2)).toContain("two of this route's sources; their values");
+  expect(sayDailyCheck(2)).toContain("two of this route's sources; their values");
   // No country in the sentence.
-  expect(dailyCheck(1)).not.toMatch(/German|Spanish|French|Dutch/);
+  expect(sayDailyCheck(1)).not.toMatch(/German|Spanish|French|Dutch/);
 }
 
 /** Checks, over every route page drawn with `own` unread, that only the pages citing it carry the clause. */
 function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): void {
   const state = watchStateAt(run, [own]);
-  const pages = routePages(SHIPPED_DATASET, state);
+  const pages = buildRoutePages(SHIPPED_DATASET, state);
   const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
-  const citing = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => routeFactsOf(facts, a.route).unread.length).map((a) => a.path));
+  const citing = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => findRouteFacts(facts, a.route).unread.length).map((a) => a.path));
   expect(citing.size).toBeGreaterThan(0);
   expect(citing.size).toBeLessThan(pages.length);
   for (const page of pages)
@@ -88,23 +88,23 @@ function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): v
 
 describe("the route page's liveness line names its own source or stays silent", () => {
   const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
-  const address = (id: string) => routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === id)!;
+  const address = (id: string) => listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === id)!;
   const { own, other } = unreadSources();
 
   it("a route whose own source went unread says so, and says the values still show their read day", () => {
-    expectOwnUnreadSourceSaid(routePage(SHIPPED_DATASET, address("de-chancenkarte"), watchStateAt(run, [own])).html);
+    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, address("de-chancenkarte"), watchStateAt(run, [own])).html);
   });
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
-    const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${dailyCheck(0)}. `);
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    expect(textOf(html)).toContain(`${sayDailyCheck(0)}. `);
     expect(textOf(html)).not.toContain("did not reach");
-    expect(dailyCheck(0)).toBe("a daily check re-reads every source");
+    expect(sayDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
-    const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${unreadLabel(2)})`);
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
   });
 
   it("over every route: only the pages citing the unread source carry the clause", () => {
@@ -112,7 +112,7 @@ describe("the route page's liveness line names its own source or stays silent", 
   });
 
   it("/data/ keeps s11's sentence", () => {
-    const html = dataPage(SHIPPED_DATASET, watchStateAt(run, [own])).html;
+    const html = buildDataPage(SHIPPED_DATASET, watchStateAt(run, [own])).html;
     const since = PINNED_WATCH_STATE.entries[own.id]!.retrieved_at;
     expect(textOf(html)).toContain(`A German source did not answer on the last run; the values it backs were read on ${since}`);
   });
@@ -123,15 +123,15 @@ describe("a citation never restates its number, and the sign carries no explaine
     // A citation never restates its own number, and the act it names is said
     // once, in the citation's own bracket; the sign is read as a reader reads
     // it, with no words of its own.
-    expect(pageGlossary().section("Opportunity Card (Chancenkarte, § 20a)"))
+    expect(createPageGlossary().section("Opportunity Card (Chancenkarte, § 20a)"))
       .toBe("Opportunity Card (Chancenkarte, § 20a)");
-    expect(pageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
+    expect(createPageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
       .toBe("Experienced worker (§ 19c / § 6 BeschV)");
-    expect(pageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
-    expect(pageGlossary().prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
-    expect(pageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
+    expect(createPageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
+    expect(createPageGlossary().prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
+    expect(createPageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
     // Once per page.
-    const glossary = pageGlossary();
+    const glossary = createPageGlossary();
     glossary.prose("§ 18g AufenthG");
     expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG");
   });
@@ -151,7 +151,7 @@ describe("a rule with limbs is one sentence", () => {
   it("a rule's limbs open on the copy module's lead-in, never 'Either of these answers this rule:'", () => {
     // The lead-in introduces one line per path: "either" for two paths, and
     // never for three (paths-named.test.ts).
-    const html = routePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "es-blue-card")!, PINNED_WATCH_STATE).html;
+    const html = buildRoutePage(SHIPPED_DATASET, listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === "es-blue-card")!, PINNED_WATCH_STATE).html;
     expect(textOf(html)).toContain(EITHER_PATH);
     expect(textOf(html)).not.toContain("Either of these");
   });
@@ -166,9 +166,9 @@ describe("the curator's note stays in the data", () => {
 
 describe("/data/'s provenance line", () => {
   it("counts what stands, and says nothing of a count of none", () => {
-    expect(proseProvenanceCounts(41, 12, 0)).toBe("41 sourced, 12 ours");
-    expect(proseProvenanceCounts(41, 12, 2)).toBe("41 sourced, 12 ours, 2 kept on a dated reason");
-    const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    expect(sayProseProvenanceCounts(41, 12, 0)).toBe("41 sourced, 12 ours");
+    expect(sayProseProvenanceCounts(41, 12, 2)).toBe("41 sourced, 12 ours, 2 kept on a dated reason");
+    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     expect(textOf(html)).not.toContain("standing on a dated reason");
     expect(textOf(html)).not.toMatch(/\b0 kept on a dated reason/);
   });
@@ -176,15 +176,15 @@ describe("/data/'s provenance line", () => {
 
 describe("the question counter", () => {
   it("says about, not up to", () => {
-    expect(questionCounter(1, 24)).toBe("Question 1 of about 24");
-    const html = questionCardHtml({
+    expect(sayQuestionCounter(1, 24)).toBe("Question 1 of about 24");
+    const html = drawQuestionCard({
       dataset: SHIPPED_DATASET, question: { field: "destination", label: "x", options: fieldOptions(SHIPPED_DATASET, "destination") },
       answers: {}, asked: [], editing: null, total: 24,
     });
     expect(textOf(html)).toContain("Question 1 of about 24");
     expect(textOf(html)).not.toContain("of up to");
     // The first paint too.
-    expect(textOf(interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body)).toContain("of about");
+    expect(textOf(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body)).toContain("of about");
   });
 });
 

@@ -6,7 +6,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // The question screens' masthead is drawn by the same function, server and
 // client alike, so "Start over" cannot leave a stale claim on question 1.
 import {
-  declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, standInsOverQuestionOneHtml,
+  drawDeclaration, drawHoldLine, drawQuestionCard, composeQuestionMasthead, drawStandInsOverQuestionOne,
 } from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
@@ -17,11 +17,11 @@ import { FIRST_PAINT_SCRIPT, FIRST_PAINT_STYLE } from "./first-paint.js";
 // preview, the header, the footer, the menu script and the counter's tag every
 // other page wears (#142), and the pair,
 // its stamp on the dataset's newest read day (#384).
-import { interviewFrameOf, type InterviewFrame } from "./frame/framed-page.js";
+import { buildInterviewFrame, type InterviewFrame } from "./frame/framed-page.js";
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
-import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
+import { START_OVER, YOU_DECLARED, sayDeclarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
@@ -42,31 +42,31 @@ export interface InterviewDocument {
  * the watch's state the page is built on: the live one, which is what the
  * build does, or a frozen copy, so a render is about the run it is handed.
  */
-export function interviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
+export function buildInterviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(dataset, state);
-  const frame = interviewFrameOf(dataset, facts);
+  const frame = buildInterviewFrame(dataset, facts);
   return {
-    head: interviewHeadHtml(frame),
-    body: interviewBodyHtml(dataset, frame),
+    head: drawInterviewHead(frame),
+    body: drawInterviewBody(dataset, frame),
     closing: frame.closing,
   };
 }
 
 /** Everything inside the head: the policy, the first paint, the title, the icons and the preview. */
-function interviewHeadHtml(frame: InterviewFrame): string {
+function drawInterviewHead(frame: InterviewFrame): string {
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${
     frame.policy}<script>${FIRST_PAINT_SCRIPT}</script><style>${FIRST_PAINT_STYLE}</style><title>${
     escapeHtml(HOME_TITLE)}</title>${frame.icons}${frame.meta}`;
 }
 
 /** The body up to the client script: the frame around the masthead and the box, then the menu's script. */
-function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
+function drawInterviewBody(dataset: Dataset, frame: InterviewFrame): string {
   // A verdict's Steps line sits under the masthead's rule and before the
   // declarations and the notices, so it is on a phone's first screen (#420).
   // Empty on every other screen.
-  return `<div class="wrap">${frame.header}${interviewMastheadHtml(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
-    boxAndLedgerHtml(dataset)}${frame.footer}</div>`
+  return `<div class="wrap">${frame.header}${drawInterviewMasthead(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
+    drawBoxAndLedger(dataset)}${frame.footer}</div>`
     + "<!-- The header's menu, from the same source the generated pages inline. -->"
     + `<script>${frame.menuScript}</script>`;
 }
@@ -89,11 +89,11 @@ function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
  * the results it becomes the record's own date. The box
  * never moves: only the words and the date inside it change.
  */
-function interviewMastheadHtml(frame: InterviewFrame): string {
-  const intro = questionMastheadOf({ kind: "question", started: false });
-  const started = questionMastheadOf({ kind: "question", started: true });
+function drawInterviewMasthead(frame: InterviewFrame): string {
+  const intro = composeQuestionMasthead({ kind: "question", started: false });
+  const started = composeQuestionMasthead({ kind: "question", started: true });
   return `<header class="masthead-with-stamps"><div><div class="brand">${escapeHtml(TAGLINE)}</div>${
-    holdLineHtml()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
+    drawHoldLine()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
     escapeHtml(intro.subline)}</span><span class="sub-started">${escapeHtml(started.subline)}</span></span></p></div>${
     frame.stamp}</header>`;
@@ -108,10 +108,10 @@ function interviewMastheadHtml(frame: InterviewFrame): string {
  * ledger; on a wide screen the grid puts the
  * ledger back on the left.
  */
-function boxAndLedgerHtml(dataset: Dataset): string {
+function drawBoxAndLedger(dataset: Dataset): string {
   const firstQuestions = remainingQuestions(dataset, {});
   return `<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.app)}" class="cols" data-state="questions"><main id="${
-    escapeAttribute(INTERVIEW_PAGE_IDS.main)}">${firstScreenHtml(dataset, firstQuestions)}</main>`
+    escapeAttribute(INTERVIEW_PAGE_IDS.main)}">${drawFirstScreen(dataset, firstQuestions)}</main>`
     + `<!--
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
@@ -119,7 +119,7 @@ function boxAndLedgerHtml(dataset: Dataset): string {
       dies with that card (Standards and Spec reviews, 2026-09-08).
     -->`
     + `<p class="visually-hidden" id="${escapeAttribute(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
-      ledgerHtml(dataset, firstQuestions[0])}</div>`;
+      drawFirstLedger(dataset, firstQuestions[0])}</div>`;
 }
 
 /**
@@ -133,21 +133,21 @@ function boxAndLedgerHtml(dataset: Dataset): string {
  * reader is never shown a question they have already answered while the
  * interview loads.
  */
-function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
-  return questionCardHtml({
+function drawFirstScreen(dataset: Dataset, firstQuestions: Question[]): string {
+  return drawQuestionCard({
     dataset, question: firstQuestions[0], answers: {}, asked: [], editing: null,
     total: firstQuestions.length,
-  }) + standInsOverQuestionOneHtml();
+  }) + drawStandInsOverQuestionOne();
 }
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
-function ledgerHtml(dataset: Dataset, first: Question): string {
+function drawFirstLedger(dataset: Dataset, first: Question): string {
   return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledger)}" open><summary><span class="decl-title">${
     escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledgerCount)}">${
-    escapeHtml(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
+    escapeHtml(sayDeclarationCount(0))}</span><span class="decl-set-aside-folded" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded)}"></span></summary><dl id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerList)}">${
-    declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
+    drawDeclaration(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAside)}"></div><a class="edit" href="#" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.restart)}" hidden>${escapeHtml(START_OVER)}</a></details>`;
 }

@@ -1,9 +1,9 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
-import { countryFactsOf, reckonDatasetFacts, routeFactsOf } from "./dataset-facts/reckon-dataset-facts.js";
+import { findCountryFacts, reckonDatasetFacts, findRouteFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeAttribute } from "./escape-html.js";
-import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, absolute } from "./site.js";
-import { countryAddresses, routeAddresses } from "./slug.js";
+import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, resolveAbsoluteUrl } from "./site.js";
+import { listCountryAddresses, listRouteAddresses } from "./slug.js";
 
 /**
  * What this site offers a crawler — generated from the dataset, never listed.
@@ -19,10 +19,10 @@ import { countryAddresses, routeAddresses } from "./slug.js";
  */
 
 /** Every page the build emits on `state`, including the one no crawler should index. */
-export function builtPaths(dataset: Dataset, state: WatchState): string[] {
+export function listBuiltPaths(dataset: Dataset, state: WatchState): string[] {
   // Everything the build emits: the indexed pages, the error page nobody is
   // invited to, and the old address of the data page.
-  return [...indexedPaths(dataset, state), NOT_FOUND_PATH, STATUS_PATH];
+  return [...listIndexedPaths(dataset, state), NOT_FOUND_PATH, STATUS_PATH];
 }
 
 /**
@@ -31,8 +31,8 @@ export function builtPaths(dataset: Dataset, state: WatchState): string[] {
  * deliberately absent — a sitemap is an invitation, and nobody should be
  * invited to a 404.
  */
-export function indexedPaths(dataset: Dataset, state: WatchState): string[] {
-  return sitemapEntries(dataset, state).map((e) => e.path);
+export function listIndexedPaths(dataset: Dataset, state: WatchState): string[] {
+  return listSitemapEntries(dataset, state).map((e) => e.path);
 }
 
 export interface SitemapEntry {
@@ -48,7 +48,7 @@ export interface SitemapEntry {
  * `state`'s reckoning of the dataset's facts, as the pages themselves print
  * them.
  */
-export function sitemapEntries(dataset: Dataset, state: WatchState): SitemapEntry[] {
+export function listSitemapEntries(dataset: Dataset, state: WatchState): SitemapEntry[] {
   const facts = reckonDatasetFacts(dataset, state);
   const newest = facts.readRange.newest;
   return [
@@ -60,32 +60,32 @@ export function sitemapEntries(dataset: Dataset, state: WatchState): SitemapEntr
     // A page reachable from the header is not an orphan, and a crawler is told
     // about it the way it is told about the others (`tests/feedback-in-the-frame.test.ts`).
     { path: FEEDBACK_PATH, lastmod: newest },
-    ...countryAddresses(dataset).map(({ country, path }) => ({
+    ...listCountryAddresses(dataset).map(({ country, path }) => ({
       path,
-      lastmod: countryFactsOf(facts, country).stamp,
+      lastmod: findCountryFacts(facts, country).stamp,
     })),
-    ...routeAddresses(dataset).map(({ route, path }) => ({
+    ...listRouteAddresses(dataset).map(({ route, path }) => ({
       path,
-      lastmod: routeFactsOf(facts, route).stamp,
+      lastmod: findRouteFacts(facts, route).stamp,
     })),
   ];
 }
 
 /**
  * The sitemap itself. Absolute, because a sitemap that is not is ignored, and
- * through `absolute()` so a build under a subpath names its own pages rather
+ * through `resolveAbsoluteUrl()` so a build under a subpath names its own pages rather
  * than the domain root's. Each page's date is the one it prints on `state`.
  *
  * Each value is escaped. A slug is lower-case letters and hyphens today and
- * `absolute()` is built from `SITE_URL`, so nothing here carries an ampersand —
+ * `resolveAbsoluteUrl()` is built from `SITE_URL`, so nothing here carries an ampersand —
  * but a sitemap that becomes invalid XML is dropped silently by every crawler
  * that reads it, and "nothing carries one today" is the reason to escape rather
  * than the reason not to. The attribute escaper
  * serves: its five entities are all valid XML.
  */
-export function sitemapXml(dataset: Dataset, state: WatchState): string {
-  const urls = sitemapEntries(dataset, state).map((e) =>
-    `  <url>\n    <loc>${escapeAttribute(absolute(e.path))}</loc>\n    <lastmod>${escapeAttribute(e.lastmod)}</lastmod>\n  </url>`);
+export function drawSitemapXml(dataset: Dataset, state: WatchState): string {
+  const urls = listSitemapEntries(dataset, state).map((e) =>
+    `  <url>\n    <loc>${escapeAttribute(resolveAbsoluteUrl(e.path))}</loc>\n    <lastmod>${escapeAttribute(e.lastmod)}</lastmod>\n  </url>`);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -106,12 +106,12 @@ export function sitemapXml(dataset: Dataset, state: WatchState): string {
  * instead — an inherent limit of that host, not something a static build can
  * fix, and the sitemap line inside it is absolute either way.
  */
-export function robotsTxt(): string {
+export function composeRobotsTxt(): string {
   return [
     "User-agent: *",
     "Allow: /",
     "",
-    `Sitemap: ${absolute("/sitemap.xml")}`,
+    `Sitemap: ${resolveAbsoluteUrl("/sitemap.xml")}`,
     "",
   ].join("\n");
 }

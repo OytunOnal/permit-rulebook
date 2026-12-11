@@ -10,7 +10,7 @@ import { drawFailDetail, drawFirstReason } from "./reason-lines.js";
 import { drawCarveOut, drawCaveat, drawPreconditions, drawReading } from "./route-statements.js";
 import { sayFigureGapSentence } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
-import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
+import { drawAuthorityRoutePageLink, drawQuoteLine } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 
@@ -42,7 +42,7 @@ export function drawNotYetRow(screen: VerdictScreen, route: ResultWithRouteStand
             ${drawCameFromNote(screen, routeResult)}
             ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossary.prose(routeResult.route.summary))}</p>` : ""}
             ${drawScope(screen, routeResult)}
-            ${authorityRoutePageLinkHtml(routeResult.route)}
+            ${drawAuthorityRoutePageLink(routeResult.route)}
             ${drawPreconditions(screen, routeResult.route)}
             ${drawCarveOut(screen, routeResult.route)}
             ${drawCaveat(screen, routeResult.route)}
@@ -74,11 +74,11 @@ export function drawClosedRow(routeResult: RouteResult, glossary: Glossary): str
   return `
         <article class="closed">
           <h3><span class="country">${escapeHtml(routeResult.country)}</span> ${escapeHtml(routeResult.route.name)}</h3>
-          ${authorityRoutePageLinkHtml(routeResult.route)}
+          ${drawAuthorityRoutePageLink(routeResult.route)}
           ${closures.map((cr) => {
     const criterion = cr.criterion;
     if (criterion.op !== "not-in") return "";
-    return `<p class="why">${escapeHtml(glossary.prose(criterion.text))}</p>${quoteLineHtml(criterion.source, { trimLong: true }, glossary)}`;
+    return `<p class="why">${escapeHtml(glossary.prose(criterion.text))}</p>${drawQuoteLine(criterion.source, { trimLong: true }, glossary)}`;
   }).join("")}
         </article>`;
 }

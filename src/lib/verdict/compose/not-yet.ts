@@ -3,7 +3,7 @@ import { declaredPlace, joinOr, type Dataset } from "permit-rulebook-data";
 import {
   sayRoutesInCountryWhereYouToldUs, sayRoutesInCountryYouAreNotLookingAt, sayRoutesNeed, sayRoutesNeedSeeStepsAbove,
 } from "../../copy/verdict.js";
-import { countryOf } from "../../countries.js";
+import { findCountry } from "../../countries.js";
 import { escapeHtml } from "../../escape-html.js";
 import { phraseAnswerRef } from "./answer-phrase.js";
 import type { VerdictScreen } from "./card/cards.js";
@@ -25,7 +25,7 @@ function composeNeedsPathAnswersSummary(dataset: Dataset, fold: Extract<Fold, { 
  * the reader declared one, the place they told us. */
 function composeElsewhereSummary(screen: VerdictScreen, fold: Extract<Fold, { kind: "elsewhere" }>): string {
   const told = declaredPlace(screen.dataset, screen.answers) ?? null;
-  const country = countryOf(screen.dataset, fold.country).name;
+  const country = findCountry(screen.dataset, fold.country).name;
   return told
     ? sayRoutesInCountryWhereYouToldUs(fold.routes.length, country, told)
     : sayRoutesInCountryYouAreNotLookingAt(fold.routes.length, country);

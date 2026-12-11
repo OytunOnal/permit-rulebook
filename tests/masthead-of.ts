@@ -4,7 +4,7 @@
  * itself, and the 404's sentence as a key.
  */
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
-import { pageGlossary } from "../src/lib/gloss.js";
+import { createPageGlossary } from "../src/lib/gloss.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 
 /** The masthead's own markup, from its opening tag to its close. */
@@ -19,7 +19,7 @@ export const mastheadOf = (html: string): string => {
 export const NOT_FOUND_SENTENCE_KEY = NOT_FOUND_START.toLowerCase().replace(/^or\s+/, "").replace(/[.]$/, "");
 
 /** The H1 a route page gives itself: its name, glossed once, escaped as it ships. */
-export const nameOf = (route: { name: string }): string => escapeHtml(pageGlossary().section(route.name));
+export const nameOf = (route: { name: string }): string => escapeHtml(createPageGlossary().section(route.name));
 
 /** The masthead's H1 and the element after it, as the markup carries them. */
 export const headerOf = (html: string): { h1: string; next: string } | null => {

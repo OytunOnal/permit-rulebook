@@ -1,12 +1,12 @@
 import type { Dataset } from "permit-rulebook-data";
-import { countryPages } from "../src/lib/country-page.js";
-import { dataPage } from "../src/lib/data-page.js";
+import { buildCountryPages } from "../src/lib/country-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
 import {
-  framedPageHtml, interviewFrameOf, type InterviewFrame, type PageInFrame,
+  drawFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses } from "../src/lib/slug.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { listRouteAddresses } from "../src/lib/slug.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -20,11 +20,11 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * Its facts are the dataset's on the pinned watch state, unless `page` hands its own.
  */
 export const frameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
-  framedPageHtml(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
+  drawFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
 
 /** The interview page's frame, on the dataset's facts on the pinned watch state. */
 export const interviewFrameAlone = (dataset: Dataset): InterviewFrame =>
-  interviewFrameOf(dataset, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
+  buildInterviewFrame(dataset, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
 
 /** The part of `html` from `open` to the end of the first `close` after it. Throws, naming the tag, where either is missing. */
 function partOf(html: string, open: string, close: string): string {
@@ -57,6 +57,6 @@ export const styleIn = (html: string): string => partOf(html, "<style>", "</styl
  * about what those pages draw between them.
  */
 export function collectPagesRules(dataset: Dataset): string {
-  const pages = [routePage(dataset, routeAddresses(dataset)[0]!, PINNED_WATCH_STATE), countryPages(dataset, PINNED_WATCH_STATE)[0]!, dataPage(dataset, PINNED_WATCH_STATE)];
+  const pages = [buildRoutePage(dataset, listRouteAddresses(dataset)[0]!, PINNED_WATCH_STATE), buildCountryPages(dataset, PINNED_WATCH_STATE)[0]!, buildDataPage(dataset, PINNED_WATCH_STATE)];
   return [...new Set(pages.flatMap((page) => styleIn(page.html).split("\n")))].join("\n");
 }

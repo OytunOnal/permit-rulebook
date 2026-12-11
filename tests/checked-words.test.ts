@@ -3,16 +3,16 @@ import {
   DESTINATION_FIELD, phraseAtStartOf, evaluate, isClosed, isScored, scopeLine, scopeWords,
   type Profile,
 } from "permit-rulebook-data";
-import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
-import { PRODUCT_NAME, TAGLINE, promise, routesCheckerAsksAbout } from "../src/lib/copy/frame.js";
+import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
+import { PRODUCT_NAME, TAGLINE, sayPromise, sayRoutesCheckerAsksAbout } from "../src/lib/copy/frame.js";
 import { sayAnswersCheckedLine } from "../src/lib/copy/verdict.js";
-import { countryHeadline } from "../src/lib/copy/country-page.js";
+import { sayCountryHeadline } from "../src/lib/copy/country-page.js";
 import {
-  ROUTES_TERM, dataLedeOpen, dataMetaDescription, datasetDescription, routesCount,
+  ROUTES_TERM, sayDataLedeOpen, sayDataMetaDescription, sayDatasetDescription, sayRoutesCount,
 } from "../src/lib/copy/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { DATA_PATH } from "../src/lib/site.js";
-import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
+import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -90,17 +90,17 @@ describe("the walk's own precondition", () => {
 });
 
 describe("the social card counts routes as the checker does", () => {
-  const facts = socialCardFacts(SHIPPED_DATASET, reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), {
-    product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
+  const facts = reckonSocialCardFacts(SHIPPED_DATASET, reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), {
+    product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: sayRoutesCheckerAsksAbout,
   });
 
   it("says how many routes there are and how many the checker asks about, from the dataset", () => {
-    expect(facts.routesLine).toBe(routesCheckerAsksAbout(routes.length, scoredRouteCount));
-    expect(socialCardHtml(facts, "")).toContain(routesCheckerAsksAbout(routes.length, scoredRouteCount));
+    expect(facts.routesLine).toBe(sayRoutesCheckerAsksAbout(routes.length, scoredRouteCount));
+    expect(drawSocialCard(facts, "")).toContain(sayRoutesCheckerAsksAbout(routes.length, scoredRouteCount));
   });
 
   it("carries no word on the avoid-list", () => {
-    expect(avoidListOffences([{ where: "social card", html: socialCardHtml(facts, "") }])).toEqual([]);
+    expect(avoidListOffences([{ where: "social card", html: drawSocialCard(facts, "") }])).toEqual([]);
   });
 });
 
@@ -130,19 +130,19 @@ describe("every page its builder draws", () => {
   it("says the checked-against-your-answers form on no page: country and route pages carry the asks form", () => {
     expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expect(answeredLinesOn(pages)).toEqual([]);
-    for (const { country, path } of countryAddresses(SHIPPED_DATASET)) {
+    for (const { country, path } of listCountryAddresses(SHIPPED_DATASET)) {
       const text = readerTextOf(page(path).html);
       for (const route of country.routes)
         expect(text, `${path}: ${route.id}`).toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
     }
-    for (const { route, path } of routeAddresses(SHIPPED_DATASET))
+    for (const { route, path } of listRouteAddresses(SHIPPED_DATASET))
       expect(readerTextOf(page(path).html), path)
         .toContain(scopeLine(route, { reader: "not-answered" }).toLowerCase());
   });
 
   it("heads each country page with its routes and how many the checker asks about, from the dataset", () => {
-    for (const { country, path } of countryAddresses(SHIPPED_DATASET)) {
-      const headline = countryHeadline(
+    for (const { country, path } of listCountryAddresses(SHIPPED_DATASET)) {
+      const headline = sayCountryHeadline(
         phraseAtStartOf(country.code), country.routes.length, country.routes.filter(isScored).length);
       expect(headingsOf(page(path).html).some((h) => h.startsWith(headline)), path).toBe(true);
     }
@@ -152,7 +152,7 @@ describe("every page its builder draws", () => {
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
     const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
-    expect(text).toContain(promise({ total: routes.length, scored: scoredRouteCount }).toLowerCase());
+    expect(text).toContain(sayPromise({ total: routes.length, scored: scoredRouteCount }).toLowerCase());
   });
 });
 
@@ -173,11 +173,11 @@ function expectDataPageKeepsItsTerms(html: string): void {
   const counts = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
   const { scored, quotedOnly } = counts;
   const countries = SHIPPED_DATASET.countries.length;
-  expect(plainTextOf(places.lede!)).toContain(dataLedeOpen(scored, quotedOnly, countries));
-  expect(plainTextOf(places.meta!)).toBe(dataMetaDescription(scored, quotedOnly, countries));
+  expect(plainTextOf(places.lede!)).toContain(sayDataLedeOpen(scored, quotedOnly, countries));
+  expect(plainTextOf(places.meta!)).toBe(sayDataMetaDescription(scored, quotedOnly, countries));
   expect((JSON.parse(places.ld!) as { description: string }).description)
-    .toBe(datasetDescription(counts));
-  expect(plainTextOf(places.routes!)).toBe(routesCount(scored, quotedOnly, countries));
+    .toBe(sayDatasetDescription(counts));
+  expect(plainTextOf(places.routes!)).toBe(sayRoutesCount(scored, quotedOnly, countries));
 }
 
 const notWalked = skipReason();

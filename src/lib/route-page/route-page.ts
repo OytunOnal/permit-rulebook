@@ -6,40 +6,40 @@ import {
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
 // say the same words for the same token.
-import { type Glossary, pageGlossary } from "../gloss.js";
+import { type Glossary, createPageGlossary } from "../gloss.js";
 // One set of elements for the identity the shared CSS places.
-import { rulesRead } from "../identity.js";
-import { framedPageHtml, type BuiltPage } from "../frame/framed-page.js";
+import { drawRulesReadStampPair } from "../identity.js";
+import { drawFramedPage, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
-  FEEDBACK_PATH, REPO_DATA, absolute, url,
+  FEEDBACK_PATH, REPO_DATA, resolveAbsoluteUrl, resolveSiteUrl,
 } from "../site.js";
 import {
-  reckonDatasetFacts, routeFactsOf, type PrintedQuotes, type RouteFacts, type RuleCardKind,
+  reckonDatasetFacts, findRouteFacts, type PrintedQuotes, type RouteFacts, type RuleCardKind,
 } from "../dataset-facts/reckon-dataset-facts.js";
 import {
   ROUTE_PAGE_ADDENDUM,
   ASKED_SCOPE_HEADING, BESIDE_THE_RULES, CHECK_ON_THIS_DEVICE, DATA_BEHIND_THIS_PAGE, EVERY_CONDITION_SOURCED,
   EVERY_NUMBER_SOURCED, GENERATED_FROM_DATASET,
   NOT_ASKED_SCOPE_HEADING, ROUTE_PAGE_UNSCORED_ADDENDUM, ROUTE_TAGLINE, RULES_HEADING, WHERE_DO_YOU_STAND,
-  alsoInHeading, askedRouteDescription, dailyCheck, everyConditionQuoted, everyNumberQuoted, notAskedRouteDescription,
-  onThisRouteHtml, thresholdInDescription,
+  sayAlsoInHeading, sayAskedRouteDescription, sayDailyCheck, sayEveryConditionQuoted, sayEveryNumberQuoted, sayNotAskedRouteDescription,
+  drawOnThisRoute, sayThresholdInDescription,
 } from "../copy/route-page.js";
 import {
   CHECK_YOUR_OWN_SITUATION, DATASET_ON_GITHUB, DATA_LICENCE_FULL, DATA_LICENCE_NAME, PRODUCT_NAME, ROUTE_AS_JSON,
-  checkYoursFor, reuseUnder,
+  sayCheckYoursFor, sayReuseUnder,
 } from "../copy/frame.js";
 import { WRONG_DOOR_LABEL } from "../copy/feedback.js";
 import {
-  countryCheckPath, countryPath, routeAddresses, routeCheckPath, routeJsonPath, routePath, type RouteAddress,
+  composeCountryCheckPath, composeCountryPath, listRouteAddresses, composeRouteCheckPath, composeRouteJsonPath, composeRoutePath, type RouteAddress,
 } from "../slug.js";
-import { gist, whoRoutesAreForSentence } from "../route-lines.js";
-import { authorityRoutePageLinkHtml } from "../quote.js";
-import { noticeSection } from "./blocks/notices.js";
-import { answerBlock } from "./blocks/route-figure.js";
-import { ruleCard, type RulePage } from "./blocks/rule-card.js";
-import { statedBlocks } from "./blocks/stated-blocks.js";
-import { tapMin } from "../tap.js";
+import { composeGist, composeWhoRoutesAreForSentence } from "../route-lines.js";
+import { drawAuthorityRoutePageLink } from "../quote.js";
+import { drawNoticeSection } from "./blocks/notices.js";
+import { drawAnswerBlock } from "./blocks/route-figure.js";
+import { drawRuleCard, type RulePage } from "./blocks/rule-card.js";
+import { drawStatedBlocks } from "./blocks/stated-blocks.js";
+import { composeTapMinClass } from "../tap.js";
 import ROUTE_PAGE_RULES from "./route-page.css?raw";
 
 /**
@@ -60,15 +60,15 @@ import ROUTE_PAGE_RULES from "./route-page.css?raw";
  * page's, and one date format throughout.
  */
 
-function neighbours(country: Country, route: Route, glossary: Glossary): string {
+function drawNeighbours(country: Country, route: Route, glossary: Glossary): string {
   const others = country.routes.filter((r) => r !== route);
   if (!others.length) return "";
   return `
     <nav class="neighbours" aria-labelledby="also-here">
-      <h2 class="label" id="also-here">${escapeHtml(alsoInHeading(phraseOf(country.code)))}</h2>
+      <h2 class="label" id="also-here">${escapeHtml(sayAlsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
-        <li><a ${tapMin()} href="${escapeAttribute(url(routePath(country, r)))}">${escapeHtml(r.name)}<small>${
-    escapeHtml(glossary.prose(gist(r)))}</small></a></li>`).join("")}
+        <li><a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, r)))}">${escapeHtml(r.name)}<small>${
+    escapeHtml(glossary.prose(composeGist(r)))}</small></a></li>`).join("")}
       </ul>
     </nav>`;
 }
@@ -91,22 +91,22 @@ export interface RoutePage extends BuiltPage {
 // meet.
 const UNLISTED_KINDS: ReadonlySet<RuleCardKind["name"]> = new Set(["threshold", "for", "not-for"]);
 
-function description(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes): string {
+function composeRouteDescription(dataset: Dataset, address: RouteAddress, printed: PrintedQuotes): string {
   const { country, route } = address;
   // A route the checker does not ask about has no criteria to describe, and
   // the other routes' sentence would come out as the country's name, the
   // route's name and an empty list. What a search result should promise is
   // what the page actually is.
-  if (!isScored(route)) return notAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
+  if (!isScored(route)) return sayNotAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
   const bits = route.criteria.flatMap(thresholdsUnder).map((t) =>
-    thresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
+    sayThresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
       shortLabelOf(dataset, t.field).toLowerCase()));
   for (const { criterion, kind } of printed.cards) {
     if (bits.length >= 3) break;
     if (UNLISTED_KINDS.has(kind.name)) continue;
     bits.push(criterionPhrase(dataset, criterion));
   }
-  return askedRouteDescription(possessiveAtStartOf(country.code), route.name, joinAnd(bits));
+  return sayAskedRouteDescription(possessiveAtStartOf(country.code), route.name, joinAnd(bits));
 }
 
 /**
@@ -120,45 +120,45 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
  * page that cannot change by itself. A render about another run is
  * handed a copy of the state that carries that run.
  */
-export function routePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
+export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
   const facts = reckonDatasetFacts(dataset, state);
   const { country, route } = address;
-  const routeFacts = routeFactsOf(facts, route);
+  const routeFacts = findRouteFacts(facts, route);
   const read = routeFacts.stamp;
   const title = `${route.name} · ${country.name} · ${PRODUCT_NAME}`;
-  const metaDescription = description(dataset, address, routeFacts.printed);
+  const metaDescription = composeRouteDescription(dataset, address, routeFacts.printed);
   const path = address.path;
-  const jsonPath = routeJsonPath(country, route);
+  const jsonPath = composeRouteJsonPath(country, route);
   // One page, one memory of which abbreviations it has already expanded. The
   // heading claims the section symbol before any citation can: it is where the
   // page states its own name, and a German route's name carries "§" whether
   // the reader has met the symbol before or not. The trail
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
-  const glossary = pageGlossary();
+  const glossary = createPageGlossary();
   const page: RulePage = { dataset, country, route, glossary };
-  const content = `${mastheadHtml(page, read)}
+  const content = `${drawRouteMasthead(page, read)}
 
   <div class="page">
-  ${mainHtml(page, routeFacts)}
-  ${asideHtml(page, jsonPath)}
+  ${drawMain(page, routeFacts)}
+  ${drawAside(page, jsonPath)}
   </div>`;
-  const html = framedPageHtml(dataset, {
+  const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
-    place: { countryPath: countryPath(country), current: "true", jsonPath, checkPath: countryCheckPath(country) },
+    place: { countryPath: composeCountryPath(country), current: "true", jsonPath, checkPath: composeCountryCheckPath(country) },
   });
-  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: routeRecord(dataset, address, read) };
+  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: buildRouteRecord(dataset, address, read) };
 }
 
 /** Every route page this dataset produces. 23 at launch. */
-export function routePages(dataset: Dataset, state: WatchState): RoutePage[] {
-  return routeAddresses(dataset).map((a) => routePage(dataset, a, state));
+export function buildRoutePages(dataset: Dataset, state: WatchState): RoutePage[] {
+  return listRouteAddresses(dataset).map((a) => buildRoutePage(dataset, a, state));
 }
 
 /** The masthead: the route's name, the tagline, the lede, the link to the
  * route's authority's route page as the result card draws it (#401)
  * and the read stamp. */
-function mastheadHtml(page: RulePage, read: string): string {
+function drawRouteMasthead(page: RulePage, read: string): string {
   const { country, route, glossary } = page;
   const heading = glossary.section(route.name);
   const scored = isScored(route);
@@ -170,22 +170,22 @@ function mastheadHtml(page: RulePage, read: string): string {
       <h1>${escapeHtml(heading)}</h1>
       <p class="tagline">${escapeHtml(ROUTE_TAGLINE)}</p>
       <p class="lede">${route.summary ? `${escapeHtml(glossary.prose(route.summary))} ` : ""}${escapeHtml(scored ? EVERY_NUMBER_SOURCED : EVERY_CONDITION_SOURCED)} ${
-    escapeHtml(whoRoutesAreForSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
-      ${authorityRoutePageLinkHtml(route)}
+    escapeHtml(composeWhoRoutesAreForSentence(country))} ${escapeHtml(scored ? ROUTE_PAGE_ADDENDUM : ROUTE_PAGE_UNSCORED_ADDENDUM)}</p>
+      ${drawAuthorityRoutePageLink(route)}
     </div>
-    ${rulesRead(read)}
+    ${drawRulesReadStampPair(read)}
   </header>`;
 }
 
 /** The main column: what sits above the rules, then the rules and the blocks stated beside them. */
-function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
+function drawMain(page: RulePage, routeFacts: RouteFacts): string {
   const { route, glossary } = page;
-  return `<main>${aboveTheRulesHtml(page, routeFacts)}
+  return `<main>${drawAboveTheRules(page, routeFacts)}
 
   <section class="rules" aria-labelledby="rules-h">
     <h2 class="visually-hidden" id="rules-h">${escapeHtml(RULES_HEADING)}</h2>${
-    routeFacts.printed.cards.map((card) => ruleCard(page, card)).join("")}${
-    statedBlocks(route, glossary)}
+    routeFacts.printed.cards.map((card) => drawRuleCard(page, card)).join("")}${
+    drawStatedBlocks(route, glossary)}
   </section>
 
 
@@ -197,54 +197,54 @@ function mainHtml(page: RulePage, routeFacts: RouteFacts): string {
  * answer block, the notices, the way into the checker and the scope; on one it
  * does not, the scope alone.
  */
-function aboveTheRulesHtml(page: RulePage, routeFacts: RouteFacts): string {
+function drawAboveTheRules(page: RulePage, routeFacts: RouteFacts): string {
   const { dataset, country, route, glossary } = page;
   // The footer counts every unread source a reader is looking at; the
   // sentence under the scope heading speaks for this page's own.
   const missed = routeFacts.unread.length;
   return isScored(route) ? `
-${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => noticeSection(n, glossary)).join("")}
+${drawAnswerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.map((n) => drawNoticeSection(n, glossary)).join("")}
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${tapMin("btn")} href="${escapeAttribute(url(routeCheckPath(route)))}">${escapeHtml(checkYoursFor(country.name, route.name))}</a>
+    <a ${composeTapMinClass("btn")} href="${escapeAttribute(resolveSiteUrl(composeRouteCheckPath(route)))}">${escapeHtml(sayCheckYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(ASKED_SCOPE_HEADING)}</b>
-    <p>${escapeHtml(everyNumberQuoted(dailyCheck(missed)))} ${
-    onThisRouteHtml(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
+    <p>${escapeHtml(sayEveryNumberQuoted(sayDailyCheck(missed)))} ${
+    drawOnThisRoute(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
   </section>` : `
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(NOT_ASKED_SCOPE_HEADING)}</b>
-    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(everyConditionQuoted(dailyCheck(missed)))}</p>
+    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(sayEveryConditionQuoted(sayDailyCheck(missed)))}</p>
   </section>`;
 }
 
 /** The aside: the data behind the page, and the country's other routes. */
-function asideHtml(page: RulePage, jsonPath: string): string {
+function drawAside(page: RulePage, jsonPath: string): string {
   const { country, route, glossary } = page;
   return `<aside aria-label="${escapeAttribute(BESIDE_THE_RULES)}">
   <section class="data" aria-labelledby="data-h">
     <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
-    <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(reuseUnder(DATA_LICENCE_FULL))}</p>
+    <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(sayReuseUnder(DATA_LICENCE_FULL))}</p>
     <nav aria-label="${escapeAttribute(DATA_BEHIND_THIS_PAGE)}">
-      <a ${tapMin()} href="${escapeAttribute(url(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
-      <a ${tapMin()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
-      <a ${tapMin()} href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
+      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
     </nav>
   </section>
-${neighbours(country, route, glossary)}
+${drawNeighbours(country, route, glossary)}
   </aside>`;
 }
 
 /** The route as the dataset holds it, plus where it came from: what the data door hands over. */
-function routeRecord(dataset: Dataset, address: RouteAddress, read: string): Record<string, unknown> {
+function buildRouteRecord(dataset: Dataset, address: RouteAddress, read: string): Record<string, unknown> {
   const { country, route } = address;
   return {
     country: { code: country.code, name: country.name },
     route,
-    page: absolute(address.path),
+    page: resolveAbsoluteUrl(address.path),
     dataset_version: dataset.dataset_version,
     schema_version: dataset.schema_version,
     licence: DATA_LICENCE_NAME,

@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { FOR_KIND, asksFor, whoRoutesAreForLine } from "../src/lib/copy/route-page.js";
+import { FOR_KIND, sayAsksFor, sayWhoRoutesAreForLine } from "../src/lib/copy/route-page.js";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
-import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { decideArrival, sortArrivalRouteFirst } from "../src/lib/arrival.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
+import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The German Blue Card's page address in the given dataset; throws when the dataset no longer carries it. */
 function blueCardAddressIn(data: Dataset): RouteAddress {
-  const address = routeAddresses(data).find((a) => a.route.id === "de-blue-card-general");
+  const address = listRouteAddresses(data).find((a) => a.route.id === "de-blue-card-general");
   if (!address) throw new Error("the dataset no longer carries the German Blue Card's page");
   return address;
 }
 
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
-  const page = routePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
+  const page = buildRoutePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
   const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
-  expect(page.html.indexOf(whoRoutesAreForLine("Germany")))
+  expect(page.html.indexOf(sayWhoRoutesAreForLine("Germany")))
     .toBeLessThan(page.html.indexOf('<article class="rule">'));
   // And its own sentence, with its quote, is the first rule card — not a
   // footnote at the bottom of seven rules she does not need.
@@ -42,13 +42,13 @@ describe("the Irish reader on a German page", () => {
   it("the page says who it is for before the first rule, in the authority's words", expectWhoForSaidBeforeTheFirstRule);
 
   it("the call to action leads to the notice, not to a rejection", () => {
-    const page = routePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
+    const page = buildRoutePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
     expect(page.html).toContain('href="/?route=de-blue-card-general"');
 
     // What the interview does with that link for an Irish reader: the
     // destination goes on the record, and the passport answers with a notice
     // that REPLACES the results rather than a screen of closed routes.
-    const { record } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: {}, order: [] });
+    const { record } = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: {}, order: [] });
     expect(record.answers["destination"]).toBe("de");
     const answers: Profile = { ...record.answers, citizenship: "IE" };
 
@@ -85,12 +85,12 @@ describe("a route page's card about the passport with a quote of its own", () =>
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
     const notice = noPermitNeededNoticeOf(bent);
-    const page = routePage(bent, address, PINNED_WATCH_STATE);
+    const page = buildRoutePage(bent, address, PINNED_WATCH_STATE);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();
     expect(card).toContain(OWN_QUOTE);
-    expect(card).toContain(escapeHtml(asksFor(criterionPhrase(bent, passport))));
+    expect(card).toContain(escapeHtml(sayAsksFor(criterionPhrase(bent, passport))));
     expect(card).not.toContain(escapeHtml(notice.body));
     expect(card).not.toContain(escapeHtml(notice.source.quote));
     expect(page.readDate).toBe(ownDay);
@@ -99,7 +99,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
 
 describe("arriving from a route page's call to action", () => {
   it("puts the route's country on the record and that route first", () => {
-    const arrival = arrivalOf(SHIPPED_DATASET, "?route=nl-orientation-year", { answers: {}, order: [] });
+    const arrival = decideArrival(SHIPPED_DATASET, "?route=nl-orientation-year", { answers: {}, order: [] });
     expect(arrival.arrivalRouteId).toBe("nl-orientation-year");
     expect(arrival.line?.route?.id).toBe("nl-orientation-year");
     expect(arrival.line?.country).toBe("NL");
@@ -118,7 +118,7 @@ describe("arriving from a route page's call to action", () => {
     // A reader standing on a country's page, pressing that page's own button,
     // is asking about that country.
     const dutch: Profile = { destination: "nl", citizenship: "TR", qualification: "degree" };
-    const { record, line } = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
+    const { record, line } = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", { answers: dutch, order: Object.keys(dutch) });
     expect(line?.movedFromAnotherCountry).toBe(true);
     expect(record.answers["destination"]).toBe("de");
     // Her own answers travel with her; only where she is asking has changed.
@@ -128,8 +128,8 @@ describe("arriving from a route page's call to action", () => {
 
   it("a route id nothing answers to is ignored, not reported", () => {
     const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null };
-    expect(arrivalOf(SHIPPED_DATASET, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
-    expect(arrivalOf(SHIPPED_DATASET, "", { answers: {}, order: [] })).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "?route=de-does-not-exist", { answers: {}, order: [] })).toEqual(untouched);
+    expect(decideArrival(SHIPPED_DATASET, "", { answers: {}, order: [] })).toEqual(untouched);
     const rows = [{ route: { id: "a" } }, { route: { id: "b" } }];
     expect(sortArrivalRouteFirst(rows, null)).toEqual(rows);
   });
@@ -138,23 +138,23 @@ describe("arriving from a route page's call to action", () => {
 /** Dates are one format, and it is ISO. */
 describe("one date format", () => {
   it("prints a day as ISO, in local time", () => {
-    expect(isoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
-    expect(isoDay(new Date(2026, 0, 1))).toBe("2026-01-01");
+    expect(formatIsoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
+    expect(formatIsoDay(new Date(2026, 0, 1))).toBe("2026-01-01");
     // Late on the last day of a month in a timezone ahead of UTC, a UTC-based
     // stamp would say tomorrow. The record's date is the reader's day.
-    expect(isoDay(new Date(2026, 11, 31, 23, 30))).toBe("2026-12-31");
+    expect(formatIsoDay(new Date(2026, 11, 31, 23, 30))).toBe("2026-12-31");
     // Today too, pinned against a locale that is ISO by definition.
-    expect(isoDay(new Date())).toBe(new Date().toLocaleDateString("sv-SE"));
+    expect(formatIsoDay(new Date())).toBe(new Date().toLocaleDateString("sv-SE"));
   });
 
   it("the page carries the element the results stamp is printed into", () => {
-    const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(body).toContain('id="stamp-date"');
   });
 
   it("the dataset version prints as a date, and a schema version does not", () => {
-    expect(datasetDay("2026.09.07")).toBe("2026-09-07");
-    expect(datasetDay("0.5.0")).toBe("0.5.0");
-    expect(datasetDay("2026.9.7")).toBe("2026.9.7");
+    expect(formatDatasetDay("2026.09.07")).toBe("2026-09-07");
+    expect(formatDatasetDay("0.5.0")).toBe("0.5.0");
+    expect(formatDatasetDay("2026.9.7")).toBe("2026.9.7");
   });
 });

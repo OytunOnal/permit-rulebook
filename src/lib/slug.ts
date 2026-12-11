@@ -13,7 +13,7 @@ import type { Country, Dataset, Route } from "permit-rulebook-data";
  * The slug is derived from the route's own name, with anything the authority
  * put in brackets — the local-language name, the statute number — dropped: it
  * is there to disambiguate on a card, and it makes an unreadable URL. What
- * remains has to be unique inside its country, which `routeAddresses` proves
+ * remains has to be unique inside its country, which `listRouteAddresses` proves
  * rather than assumes; a collision would silently overwrite one route's page
  * with another's at build time.
  *
@@ -27,7 +27,7 @@ const DIACRITICS = /\p{M}/gu;
  * at the first closing bracket, so "Researcher (Directive (EU) 2016/801)" would
  * keep its tail and address itself by a directive number nobody searches for.
  */
-const withoutBrackets = (s: string): string => {
+const stripBrackets = (s: string): string => {
   let out = s;
   for (;;) {
     const next = out.replace(/\([^()]*\)/g, " ");
@@ -37,12 +37,12 @@ const withoutBrackets = (s: string): string => {
 };
 
 const slugify = (s: string): string =>
-  withoutBrackets(s.normalize("NFD").replace(DIACRITICS, ""))
+  stripBrackets(s.normalize("NFD").replace(DIACRITICS, ""))
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-export const countrySlug = (country: Country): string => slugify(country.name);
+export const composeCountrySlug = (country: Country): string => slugify(country.name);
 
 /**
  * A route's address: its own `slug` where it has pinned one, and its name
@@ -51,25 +51,25 @@ export const countrySlug = (country: Country): string => slugify(country.name);
  * The name is for the reader and changes when it reads badly. The address is
  * a promise to everyone who linked to it, so a pinned slug holds it still.
  */
-export const routeSlug = (route: Route): string => route.slug ?? slugify(route.name);
+export const composeRouteSlug = (route: Route): string => route.slug ?? slugify(route.name);
 
-export const routePath = (country: Country, route: Route): string =>
-  `/${countrySlug(country)}/${routeSlug(route)}`;
+export const composeRoutePath = (country: Country, route: Route): string =>
+  `/${composeCountrySlug(country)}/${composeRouteSlug(route)}`;
 
 /**
  * The country's own page — the directory the route pages already live in.
  *
  * It is the address a person shortens a route's URL to, and the one a crawler
  * climbs to, so something must be served there. No trailing slash, so it is written the way every other internal
- * path here is written and reaches `url()` the same shape.
+ * path here is written and reaches `resolveSiteUrl()` the same shape.
  */
-export const countryPath = (country: Country): string => `/${countrySlug(country)}`;
+export const composeCountryPath = (country: Country): string => `/${composeCountrySlug(country)}`;
 
 /** The interview's address scoped to this country: where "Check yours" leads from its pages. */
-export const countryCheckPath = (country: Country): string => `/?country=${country.code.toLowerCase()}`;
+export const composeCountryCheckPath = (country: Country): string => `/?country=${country.code.toLowerCase()}`;
 
 /** The interview's address scoped to this route: where a route page's "Check yours" leads. */
-export const routeCheckPath = (route: Route): string => `/?route=${route.id}`;
+export const composeRouteCheckPath = (route: Route): string => `/?route=${route.id}`;
 
 /**
  * A country page's address. It lives beside the route pages' addresses, not in
@@ -83,11 +83,11 @@ export interface CountryAddress {
 }
 
 /** Every country page this dataset produces. Four at launch. */
-export function countryAddresses(dataset: Dataset): CountryAddress[] {
+export function listCountryAddresses(dataset: Dataset): CountryAddress[] {
   return dataset.countries.map((country) => ({
     country,
-    slug: countrySlug(country),
-    path: countryPath(country),
+    slug: composeCountrySlug(country),
+    path: composeCountryPath(country),
   }));
 }
 
@@ -103,13 +103,13 @@ export interface CountryLink {
   label: string;
 }
 
-export function countryLinks(dataset: Dataset): CountryLink[] {
-  return countryAddresses(dataset).map(({ country, path }) => ({ path, label: country.name }));
+export function listCountryLinks(dataset: Dataset): CountryLink[] {
+  return listCountryAddresses(dataset).map(({ country, path }) => ({ path, label: country.name }));
 }
 
 /** The data door: this one route, as the dataset holds it. */
-export const routeJsonPath = (country: Country, route: Route): string =>
-  `${routePath(country, route)}.json`;
+export const composeRouteJsonPath = (country: Country, route: Route): string =>
+  `${composeRoutePath(country, route)}.json`;
 
 export interface RouteAddress {
   country: Country;
@@ -125,16 +125,16 @@ export interface RouteAddress {
  * ships twenty-two pages where it promised twenty-three should not be quiet
  * about it.
  */
-export function routeAddresses(dataset: Dataset): RouteAddress[] {
+export function listRouteAddresses(dataset: Dataset): RouteAddress[] {
   const seen = new Map<string, string>();
   const out: RouteAddress[] = [];
   for (const country of dataset.countries)
     for (const route of country.routes) {
       const address = {
         country, route,
-        countrySlug: countrySlug(country),
-        routeSlug: routeSlug(route),
-        path: routePath(country, route),
+        countrySlug: composeCountrySlug(country),
+        routeSlug: composeRouteSlug(route),
+        path: composeRoutePath(country, route),
       };
       const clash = seen.get(address.path);
       if (clash)

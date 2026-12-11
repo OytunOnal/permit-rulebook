@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { interviewPage } from "../src/lib/interview-page.js";
+import { drawHoldLine } from "../src/lib/interview-screen/interview-screen.js";
+import { buildInterviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, withSite, skipReason, tapPencil } from "./browser-walk.js";
@@ -118,14 +118,14 @@ interface Hold {
  * read off the HTML, so emptying it or moving it turns this red.
  */
 describe("the hold line ships in the masthead", () => {
-  const { body } = interviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const masthead = /<header class="masthead-with-stamps">([\s\S]*?)<\/header>/.exec(body)?.[1] ?? "";
 
   it("is a sentence, the record line's own, under the eyebrow and above the headline", () => {
     const said = /<p class="stand-in stand-in-verdict">([^<]*)<\/p>/.exec(masthead)?.[1] ?? "";
     expect(said, "the hold line shipped empty, or not in the masthead").not.toBe("");
     expect(said).toBe(RETURNING_LINE);
-    expect(masthead).toContain(holdLineHtml());
+    expect(masthead).toContain(drawHoldLine());
     expect(masthead.indexOf('class="brand"')).toBeLessThan(masthead.indexOf("stand-in-verdict"));
     expect(masthead.indexOf("stand-in-verdict")).toBeLessThan(masthead.indexOf('id="headline"'));
   });

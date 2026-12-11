@@ -27,7 +27,7 @@ export function escapeAttribute(s: string): string {
  * anchor goes in through a function, so a `$` in the words or the address is
  * never read as a replacement pattern.
  */
-export function sentenceWithLinkHtml(sentence: string, linked: string, href: string): string {
+export function drawSentenceWithLink(sentence: string, linked: string, href: string): string {
   const anchor = `<a href="${escapeAttribute(href)}">${escapeHtml(linked)}</a>`;
   return escapeHtml(sentence).replace(escapeHtml(linked), () => anchor);
 }

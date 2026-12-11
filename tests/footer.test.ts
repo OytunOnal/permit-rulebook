@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, copyrightNotice, datasetDay,
-  readRangeHtml, unreadLabel,
+  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, sayCopyrightNotice, formatDatasetDay,
+  drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
-import { countryLinks } from "../src/lib/slug.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
-import { dataPage } from "../src/lib/data-page.js";
+import { listCountryLinks } from "../src/lib/slug.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { buildDataPage } from "../src/lib/data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
-import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url } from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
@@ -29,7 +29,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const ISO_DAY = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
 
 /** The read range's words before its first day, as the copy says them. */
-const READ_RANGE_OPENING = readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!;
+const READ_RANGE_OPENING = drawReadRange("\u0000", "\u0000").split("\u0000")[0]!;
 
 /**
  * What the footer's parenthesis says on the day the site is built against —
@@ -42,7 +42,7 @@ function readWatchDay(): { run: string; unread: number; parenthesis: string; day
   return {
     run,
     unread: unread.length,
-    parenthesis: `(${LAST_RUN} ${run}${unread.length ? ` \u00b7 ${unreadLabel(unread.length)}` : ""})`,
+    parenthesis: `(${LAST_RUN} ${run}${unread.length ? ` \u00b7 ${sayUnreadLabel(unread.length)}` : ""})`,
     day: unread.length
       ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
       : `a clean day, ${run}`,
@@ -73,18 +73,18 @@ function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
 /** Checks the footer differs only by the marked country or route and the route's own JSON. */
 function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
   // The current country is marked as the header marks it.
-  for (const page of pages.filter((p) => countryLinks(SHIPPED_DATASET).some((l) => p.where === l.path))) {
+  for (const page of pages.filter((p) => listCountryLinks(SHIPPED_DATASET).some((l) => p.where === l.path))) {
     const footer = footerIn(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
-  for (const route of routePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const footer = footerIn(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
-    expect(footer, route.path).toContain(`href="${url(`${route.path}.json`)}"`);
+    expect(footer, route.path).toContain(`href="${resolveSiteUrl(`${route.path}.json`)}"`);
   }
-  const routePaths = new Set(routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
+  const routePaths = new Set(buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
     expect(footerIn(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
@@ -92,8 +92,8 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 /** Checks every footer link on every page stays inside the site or goes to an allowed host, and none mails. */
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
-    ...countryLinks(SHIPPED_DATASET).map((l) => url(l.path)),
-    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => url(`${r.path}.json`)),
+    ...listCountryLinks(SHIPPED_DATASET).map((l) => resolveSiteUrl(l.path)),
+    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
   ]);
   // The tracker's links live on /feedback/, where they are named as the option
   // for a reader with an account; the footer's own outbound links are the
@@ -132,12 +132,12 @@ function expectDataLineStatesTheReadSpan() {
   const state = readWatchDay();
   expect(readerSees(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
   expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
-  expect(footer).toContain(`dataset ${datasetDay(SHIPPED_DATASET.dataset_version)}`);
+  expect(footer).toContain(`dataset ${formatDatasetDay(SHIPPED_DATASET.dataset_version)}`);
   // The oldest is really the oldest, and the two ends are different days.
   expect(read.oldest < read.newest, `${read.oldest}..${read.newest}`).toBe(true);
   // The schema version belongs to the data page now, not to every page.
   expect(footer).not.toContain(SHIPPED_DATASET.schema_version);
-  expect(footer).toContain(copyrightNotice(read.newest.slice(0, 4), OWNER));
+  expect(footer).toContain(sayCopyrightNotice(read.newest.slice(0, 4), OWNER));
 }
 
 describe("one footer, every page", () => {
@@ -281,7 +281,7 @@ function expectLastRunParenthesisHeld(texts: string[]) {
   if (state.unread) {
     expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY} \u00b7$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
-    expect(texts, `${state.day}: ${texts.join(" | ")}`).toContain(`${unreadLabel(state.unread)})`);
+    expect(texts, `${state.day}: ${texts.join(" | ")}`).toContain(`${sayUnreadLabel(state.unread)})`);
   } else {
     expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY}\\)$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
@@ -331,7 +331,7 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
-    const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);

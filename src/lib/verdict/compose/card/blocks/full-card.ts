@@ -14,8 +14,8 @@ import {
   LOWER_THRESHOLD_HINT, POINTS_FIGURE, POINTS_TABLE_HINT, RULES_MET, STATUS_LABEL,
   sayFigureGapSentence, sayShortByPoints, sayShortOn, sayShortfallNote, type PathTakenFrame,
 } from "../../../../copy/verdict.js";
-import { countryOf } from "../../../../countries.js";
-import { authorityRoutePageLinkHtml } from "../../../../quote.js";
+import { findCountry } from "../../../../countries.js";
+import { drawAuthorityRoutePageLink } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
 import { printShortfall } from "../../printed-shortfall.js";
@@ -106,7 +106,7 @@ export function drawFullCard(screen: VerdictScreen, route: ResultWithRouteStandi
   const notTaken = findPathsNotTaken(routeResult);
   return `
         <article class="route"${drawCameFromMark(screen, routeResult)}>
-          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(countryOf(dataset, routeResult.country).name)}</span>` : ""}
+          <div class="top">${look.chip === "country" ? `<span class="country">${escapeHtml(findCountry(dataset, routeResult.country).name)}</span>` : ""}
             <span class="badge ${badge.className}">${escapeHtml(badge.words)}</span>
           </div>
           <h3>${escapeHtml(nameRoute(screen, routeResult))}</h3>
@@ -114,7 +114,7 @@ export function drawFullCard(screen: VerdictScreen, route: ResultWithRouteStandi
           ${drawCameFromNote(screen, routeResult)}
           <p class="why">${drawLeadLine(screen, route)}</p>
           ${drawScope(screen, routeResult, notTaken)}
-          ${authorityRoutePageLinkHtml(routeResult.route)}
+          ${drawAuthorityRoutePageLink(routeResult.route)}
           ${drawPreconditions(screen, routeResult.route, notTaken)}
           ${drawCarveOut(screen, routeResult.route)}
           ${drawCaveat(screen, routeResult.route)}

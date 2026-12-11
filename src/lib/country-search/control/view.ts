@@ -1,10 +1,10 @@
 // @level presentation
 import { countryClasses, matchOptions, notices, type Dataset, type FieldOption } from "permit-rulebook-data";
 import {
-  NOTE_APPLIES_HINT, countriesToSearchLine, matchesHighlightedLine, moreMatchesLine,
+  NOTE_APPLIES_HINT, sayCountriesToSearchLine, sayMatchesHighlightedLine, sayMoreMatchesLine,
 } from "../../copy/interview.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { activeOption, composeNoMatchLine, rowId, shownOptions, type ListboxState } from "./listbox.js";
+import { findActiveOption, composeNoMatchLine, composeRowId, listShownOptions, type ListboxState } from "./listbox.js";
 
 /** The question's field and the dataset its rows' class hints are read from. */
 export interface ClassedField {
@@ -34,7 +34,7 @@ export interface SearchView {
  * the class the option implies, or the fact that a notice would fire on
  * this answer — never a string keyed to one country. A notice that adds
  * rights says so in its own title, so the hint names none. */
-function classHint({ dataset, field }: ClassedField, option: FieldOption): string {
+function composeClassHint({ dataset, field }: ClassedField, option: FieldOption): string {
   const extra = notices(dataset, { [field]: option.value }).find((n) => n.kind === "extra-rights");
   if (extra) return NOTE_APPLIES_HINT;
   const className = option.implies?.[0];
@@ -47,38 +47,38 @@ export interface SearchedList {
   marks: RowMarks;
 }
 
-function rowHtml(option: FieldOption, row: { index: number; active: boolean }, marks: RowMarks): string {
+function drawRow(option: FieldOption, row: { index: number; active: boolean }, marks: RowMarks): string {
   const chosen = marks.chosen === option.value;
-  return `<button class="copt${row.active ? " on" : ""}${chosen ? " sel" : ""}" role="option" id="${escapeAttribute(rowId(row.index))}"
+  return `<button class="copt${row.active ? " on" : ""}${chosen ? " sel" : ""}" role="option" id="${escapeAttribute(composeRowId(row.index))}"
                 aria-selected="${escapeAttribute(String(row.active))}" data-value="${escapeAttribute(option.value)}"><span>${escapeHtml(option.label)}${
                 chosen ? ` <span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
-                marks.classed ? `<span class="cls">${escapeHtml(classHint(marks.classed, option))}</span>` : ""}</button>`;
+                marks.classed ? `<span class="cls">${escapeHtml(composeClassHint(marks.classed, option))}</span>` : ""}</button>`;
 }
 
 /** The ranked rows, the highlight on one of them, and the count of what the
  * list leaves out. */
-function rowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
-  const shown = shownOptions(options, state);
-  const rows = shown.map((option, index) => rowHtml(option, { index, active: index === state.active }, marks));
-  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(moreMatchesLine(matches - shown.length))}</p>` : "";
+function buildRowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
+  const shown = listShownOptions(options, state);
+  const rows = shown.map((option, index) => drawRow(option, { index, active: index === state.active }, marks));
+  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(sayMoreMatchesLine(matches - shown.length))}</p>` : "";
   return {
     listHtml: rows.join("") + more,
-    status: matchesHighlightedLine(matches, activeOption(options, state)?.label),
-    activeRowId: state.active >= 0 ? rowId(state.active) : null,
+    status: sayMatchesHighlightedLine(matches, findActiveOption(options, state)?.label),
+    activeRowId: state.active >= 0 ? composeRowId(state.active) : null,
     expanded: true,
   };
 }
 
-export function viewOf(list: SearchedList, state: ListboxState): SearchView {
+export function buildView(list: SearchedList, state: ListboxState): SearchView {
   const expanded = state.open && state.query.trim() !== "";
   // An untouched or closed box shows no rows: typing finds a country by any
   // of its names, so opening on sixty rows is noise (tracker #4).
   if (!expanded) {
-    const listHtml = `<p class="cnone">${escapeHtml(countriesToSearchLine(list.options.length))}</p>`;
+    const listHtml = `<p class="cnone">${escapeHtml(sayCountriesToSearchLine(list.options.length))}</p>`;
     return { listHtml, status: "", activeRowId: null, expanded };
   }
   const matches = matchOptions(list.options, state.query).length;
-  if (matches > 0) return rowsView(list, state, matches);
+  if (matches > 0) return buildRowsView(list, state, matches);
   // An empty list says what to do about it, or, for a territory, whose
   // passport its people hold (#160).
   const said = composeNoMatchLine(state.query);

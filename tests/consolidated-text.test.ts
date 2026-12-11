@@ -3,10 +3,10 @@ import {
   CONSOLIDATED_TEXT_HOSTS, deriveQuestions, isScored, routeStatements, scopeLine,
   type Dataset, type Profile, type Route,
 } from "permit-rulebook-data";
-import { OFFICIAL_PAGE, consolidatedTextOn, thisRouteOn } from "../src/lib/copy/quotes.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
-import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
+import { OFFICIAL_PAGE, sayConsolidatedTextOn, sayThisRouteOn } from "../src/lib/copy/quotes.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
@@ -52,7 +52,7 @@ function checkedConsolidatedLinkCount(links: Link[]): number {
     return host ? [{ ...l, host }] : [];
   });
   for (const l of held) {
-    expect(l.text, `${l.where}: ${l.href}`).toContain(consolidatedTextOn(l.host));
+    expect(l.text, `${l.where}: ${l.href}`).toContain(sayConsolidatedTextOn(l.host));
     expect(l.text, `${l.where}: ${l.href}`).not.toContain(OFFICIAL_PAGE);
   }
   return held.length;
@@ -76,7 +76,7 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("every question card", () => {
   it("a learn link to a consolidated text carries that label, and not the authority's", () => {
-    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(questionCardHtml({
+    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(drawQuestionCard({
       dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     }), question.field));
     // The shortage question's learn link opens the statute at buzer.de.
@@ -105,8 +105,8 @@ describe("a notice that names no page of its own links its source by its kind", 
 
   it("on the route page it stands on", () => {
     const { dataset: altered, route } = datasetWithConsolidatedNotice();
-    const address = routeAddresses(altered).find((a) => a.route.id === route)!;
-    expect(checkedConsolidatedLinkCount(linksIn(routePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
+    const address = listRouteAddresses(altered).find((a) => a.route.id === route)!;
+    expect(checkedConsolidatedLinkCount(linksIn(buildRoutePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
   });
 });
 
@@ -124,7 +124,7 @@ describe("a card's link to its route's Authority's route page names the site it 
     const html = drawnRouteOn(verdictOn(altered, answers), "fr-ict");
     expect(html, "fr-ict is not closed to this reader").not.toBe("");
     const toItsPage = linksIn(html, "fr-ict").filter((l) => l.href === authorityRoutePageUrl);
-    expect(toItsPage.map((l) => l.text)).toEqual([thisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
+    expect(toItsPage.map((l) => l.text)).toEqual([sayThisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
     expect(toItsPage[0]!.text).not.toContain(OFFICIAL_PAGE);
   });
 });
@@ -155,7 +155,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
 }
 
 describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
-  const pages = routeAddresses(SHIPPED_DATASET).map((address) => ({ address, html: routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
+  const pages = listRouteAddresses(SHIPPED_DATASET).map((address) => ({ address, html: buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
   const quotingConsolidated = pages.filter(({ html }) => linksIn(html, "").some((l) => consolidatedHostOf(l.href)));
 
   it("a route page that quotes a consolidated text says in its scope paragraph where its quotes come from without 'official'", () => {
