@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
-import { DESK, PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
+import { DESK, PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./question-landing.js";
@@ -85,115 +85,125 @@ async function answerAndGoBack(site: PageOnSite) {
   return { cold, first, second, back, readOn, third, backFromScrolled };
 }
 
-describe.skipIf(skipped !== null)("on a phone every question after the first comes up under the header", () => {
-  for (const [name, viewport] of [
-    ["390x844", { width: 390, height: 844 }],
-    ["375x667, where a long first option was cut", { width: 375, height: 667 }],
+/** The short phone the critique measured beside `PHONE`, where a long first option was cut. */
+const SHORT_PHONE: Screen = { viewport: { width: 375, height: 667 }, mobile: true };
+
+/** Checks that on `screen`, a phone, every question after the first, and Back, lands under the header. */
+async function expectEachQuestionLandsUnderTheHeader(screen: Screen): Promise<void> {
+  const seen = await withSite(answerAndGoBack, screen);
+  expect(seen.cold.wide, "the breakpoint reads this width as wide").toBe(false);
+  // The first paint is not a gesture: the cold load scrolls nothing, and
+  // with nothing declared the question comes first (F8).
+  expect(seen.cold.scrollY).toBe(0);
+  expect(seen.cold.cardTop!, "with nothing declared the ledger is above the question").toBeLessThan(seen.cold.declTop);
+
+  expectLanded(seen.first, "after the first answer");
+  expect(seen.first.question).not.toBe(seen.cold.question);
+  expectLanded(seen.second, "after the second answer");
+  expect(seen.second.question).not.toBe(seen.first.question);
+  expectLanded(seen.back, "after Back");
+  expect(seen.back.question, "Back did not return to the question before").toBe(seen.first.question);
+
+  expect(seen.readOn.scrollY, "reading on did not move the page").toBeGreaterThan(seen.back.scrollY);
+  expectLanded(seen.third, "after the answer that followed reading on");
+  expectLanded(seen.backFromScrolled, "after Back to an entry the reader had scrolled on");
+  expect(seen.backFromScrolled.question).toBe(seen.back.question);
+
+  // The focus behaviour does not change: the first control holds it,
+  // and the page moved once to get there.
+  for (const [label, step] of [
+    ["first answer", seen.first], ["second answer", seen.second], ["Back", seen.back],
+    ["third answer", seen.third], ["Back from a scrolled entry", seen.backFromScrolled],
   ] as const)
-    it(`at ${name}: the first answer, the next, and Back`, async () => {
-      const seen = await withSite(answerAndGoBack, { viewport, mobile: true });
-      expect(seen.cold.wide, "the breakpoint reads this width as wide").toBe(false);
-      // The first paint is not a gesture: the cold load scrolls nothing, and
-      // with nothing declared the question comes first (F8).
-      expect(seen.cold.scrollY).toBe(0);
-      expect(seen.cold.cardTop!, "with nothing declared the ledger is above the question").toBeLessThan(seen.cold.declTop);
+    expect(step.activeIsFirst, `after the ${label} the focus is on ${step.active || "nothing"}`).toBe(true);
+}
 
-      expectLanded(seen.first, "after the first answer");
-      expect(seen.first.question).not.toBe(seen.cold.question);
-      expectLanded(seen.second, "after the second answer");
-      expect(seen.second.question).not.toBe(seen.first.question);
-      expectLanded(seen.back, "after Back");
-      expect(seen.back.question, "Back did not return to the question before").toBe(seen.first.question);
-
-      expect(seen.readOn.scrollY, "reading on did not move the page").toBeGreaterThan(seen.back.scrollY);
-      expectLanded(seen.third, "after the answer that followed reading on");
-      expectLanded(seen.backFromScrolled, "after Back to an entry the reader had scrolled on");
-      expect(seen.backFromScrolled.question).toBe(seen.back.question);
-
-      // The focus behaviour does not change: the first control holds it,
-      // and the page moved once to get there.
-      for (const [label, step] of [
-        ["first answer", seen.first], ["second answer", seen.second], ["Back", seen.back],
-        ["third answer", seen.third], ["Back from a scrolled entry", seen.backFromScrolled],
-      ] as const)
-        expect(step.activeIsFirst, `after the ${label} the focus is on ${step.active || "nothing"}`).toBe(true);
-    }, 180000);
-});
+/** Checks that with reduced motion a phone's landing is final in the same task as the tap. */
+async function expectReducedMotionLandsAtOnce(): Promise<void> {
+  const seen = await withSite(async (site) => {
+    const { page } = site;
+    // The feature in CDP's own form (a name and a value, not a query), and
+    // then the platform's query for it — spelled the way the page spells it
+    // in its script, which declares it as a literal and exports nothing.
+    // This only checks the harness applied the preference.
+    await page.emulateMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    const cold = await openOn(site, null);
+    const reduced = await page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
+    // Read again once the page is at rest: whatever would still move has
+    // moved by then, so a landing that kept going is caught.
+    const atOnce = await answerFirstAndReadAtOnce(page);
+    const later = await where(page);
+    return { cold, reduced, atOnce, later };
+  }, PHONE);
+  expect(seen.reduced, "the browser did not take the reduced-motion preference").toBe(true);
+  expectLanded(seen.atOnce, "in the same task as the tap");
+  expect(seen.later.scrollY, "the page kept moving after the instant landing").toBe(seen.atOnce.scrollY);
+}
 
 describe.skipIf(skipped !== null)("on a phone every question after the first comes up under the header", () => {
-  it("with reduced motion the landing is instant: final before the browser draws a frame", async () => {
-    const seen = await withSite(async (site) => {
-      const { page } = site;
-      // The feature in CDP's own form (a name and a value, not a query), and
-      // then the platform's query for it — spelled the way the page spells it
-      // in its script, which declares it as a literal and exports nothing.
-      // This only checks the harness applied the preference.
-      await page.emulateMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
-      const cold = await openOn(site, null);
-      const reduced = await page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
-      // Read again once the page is at rest: whatever would still move has
-      // moved by then, so a landing that kept going is caught.
-      const atOnce = await answerFirstAndReadAtOnce(page);
-      const later = await where(page);
-      return { cold, reduced, atOnce, later };
-    }, PHONE);
-    expect(seen.reduced, "the browser did not take the reduced-motion preference").toBe(true);
-    expectLanded(seen.atOnce, "in the same task as the tap");
-    expect(seen.later.scrollY, "the page kept moving after the instant landing").toBe(seen.atOnce.scrollY);
-  }, 180000);
+  for (const [name, screen] of [["390x844", PHONE], ["375x667, where a long first option was cut", SHORT_PHONE]] as const)
+    it(`at ${name}: the first answer, the next, and Back`, () => expectEachQuestionLandsUnderTheHeader(screen), 180000);
+
+  it("with reduced motion the landing is instant: final before the browser draws a frame",
+    expectReducedMotionLandsAtOnce, 180000);
 });
 
-describe.skipIf(skipped !== null)("what does not change", () => {
-  it("at 1280x900 an answer scrolls nothing: the card sits beside the ledger with room above it", async () => {
-    const seen = await withSite(async (site) => {
-      const interview = new InterviewPage(site);
-      const cold = await openOn(site, null);
-      await interview.answerFirstOffered();
-      const first = await where(site.page);
-      await interview.answerFirstOffered();
-      const second = await where(site.page);
-      return { cold, first, second };
-    }, DESK);
-    expect(seen.cold.wide, "the breakpoint reads this width as narrow").toBe(true);
-    expect(seen.first.state).toBe("questions");
-    expect(seen.first.scrollY, "the first answer moved a desktop reader").toBe(0);
-    expect(seen.second.scrollY, "the second answer moved a desktop reader").toBe(0);
-    expect(seen.first.activeIsFirst, `the focus is on ${seen.first.active || "nothing"}`).toBe(true);
-  }, 180000);
-});
+/** Checks that at the desktop an answer scrolls nothing: the card sits beside the ledger with room above it. */
+async function expectDeskAnswerScrollsNothing(): Promise<void> {
+  const seen = await withSite(async (site) => {
+    const interview = new InterviewPage(site);
+    const cold = await openOn(site, null);
+    await interview.answerFirstOffered();
+    const first = await where(site.page);
+    await interview.answerFirstOffered();
+    const second = await where(site.page);
+    return { cold, first, second };
+  }, DESK);
+  expect(seen.cold.wide, "the breakpoint reads this width as narrow").toBe(true);
+  expect(seen.first.state).toBe("questions");
+  expect(seen.first.scrollY, "the first answer moved a desktop reader").toBe(0);
+  expect(seen.second.scrollY, "the second answer moved a desktop reader").toBe(0);
+  expect(seen.first.activeIsFirst, `the focus is on ${seen.first.active || "nothing"}`).toBe(true);
+}
+
+/** Checks that at the desktop a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved. */
+async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
+  const seen = await withSite(async (site) => {
+    const { page } = site;
+    const cold = await openOn(site, null);
+    await new InterviewPage(site).answerFirstOffered();
+    const answered = await where(page);
+    // The reader reads a little way down — the card's top is still on the
+    // screen — then reopens the first row from the ledger beside it.
+    await page.evaluate(READ_ON);
+    const before = await where(page);
+    await tapPencil(page, "destination");
+    await page.waitUntilAtRest();
+    const corrected = await where(page);
+    return { cold, answered, before, corrected };
+  }, DESK);
+  // The ledger is beside the card, before and after an answer: the order
+  // the grid gives a wide screen does not change.
+  for (const [label, step] of [["cold", seen.cold], ["after an answer", seen.answered]] as const) {
+    expect(step.declLeft, `${label}: the ledger is not to the left of the card`).toBeLessThan(step.cardLeft!);
+    expect(Math.abs(step.declTop - step.cardTop!), `${label}: the ledger is not beside the card`)
+      .toBeLessThan(step.declBottom - step.declTop);
+  }
+  expect(seen.before.cardTop!).toBeGreaterThan(0);
+  expect(seen.before.cardTop!).toBeLessThan(seen.before.viewport);
+  expect(seen.corrected.state).toBe("questions");
+  expect(seen.corrected.question, "the correction did not reopen the first question").not.toBe(seen.answered.question);
+  // s20: the card is revealed only when its top is off the screen. It was
+  // on it, so the page stands where the reader left it.
+  expect(seen.corrected.scrollY, "a correction moved a card the reader could already see").toBe(seen.before.scrollY);
+  expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
+}
 
 describe.skipIf(skipped !== null)("what does not change", () => {
-  it("at 1280x900 a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved", async () => {
-    const seen = await withSite(async (site) => {
-      const { page } = site;
-      const cold = await openOn(site, null);
-      await new InterviewPage(site).answerFirstOffered();
-      const answered = await where(page);
-      // The reader reads a little way down — the card's top is still on the
-      // screen — then reopens the first row from the ledger beside it.
-      await page.evaluate(READ_ON);
-      const before = await where(page);
-      await tapPencil(page, "destination");
-      await page.waitUntilAtRest();
-      const corrected = await where(page);
-      return { cold, answered, before, corrected };
-    }, DESK);
-    // The ledger is beside the card, before and after an answer: the order
-    // the grid gives a wide screen does not change.
-    for (const [label, step] of [["cold", seen.cold], ["after an answer", seen.answered]] as const) {
-      expect(step.declLeft, `${label}: the ledger is not to the left of the card`).toBeLessThan(step.cardLeft!);
-      expect(Math.abs(step.declTop - step.cardTop!), `${label}: the ledger is not beside the card`)
-        .toBeLessThan(step.declBottom - step.declTop);
-    }
-    expect(seen.before.cardTop!).toBeGreaterThan(0);
-    expect(seen.before.cardTop!).toBeLessThan(seen.before.viewport);
-    expect(seen.corrected.state).toBe("questions");
-    expect(seen.corrected.question, "the correction did not reopen the first question").not.toBe(seen.answered.question);
-    // s20: the card is revealed only when its top is off the screen. It was
-    // on it, so the page stands where the reader left it.
-    expect(seen.corrected.scrollY, "a correction moved a card the reader could already see").toBe(seen.before.scrollY);
-    expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
-  }, 180000);
+  it("at 1280x900 an answer scrolls nothing: the card sits beside the ledger with room above it",
+    expectDeskAnswerScrollsNothing, 180000);
+  it("at 1280x900 a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved",
+    expectDeskCorrectionLeavesASeenCard, 180000);
 });
 
 describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back under the first question, the page to its top", () => {
@@ -264,7 +274,7 @@ const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_yea
 
 /** The finished reader's verdict, ✎ on the salary row from it, and another band answered: where the reader stood
  * after each. */
-async function verdictWalk(site: PageOnSite) {
+async function walkVerdictCorrectionAndReturn(site: PageOnSite) {
   const { page } = site;
   const verdict = await openOn(site, finished, { done: true });
   await tapPencil(page, "salary_eur_year");
@@ -287,12 +297,9 @@ function expectLedgerAboveResult(step: Where, label: string): void {
 }
 
 describe.skipIf(skipped !== null)("on a phone the ledger line sits above the result too (amendment 7)", () => {
-  for (const [name, viewport] of [
-    ["390x844", { width: 390, height: 844 }],
-    ["375x667", { width: 375, height: 667 }],
-  ] as const)
+  for (const [name, screen] of [["390x844", PHONE], ["375x667", SHORT_PHONE]] as const)
     it(`at ${name}: the verdict, ✎ from it, and the way back`, async () => {
-      const seen = await withSite(verdictWalk, { viewport, mobile: true });
+      const seen = await withSite(walkVerdictCorrectionAndReturn, screen);
       expect(seen.verdict.answered).toBe(true);
       expectLedgerAboveResult(seen.verdict, "on arrival");
       // ✎ from the verdict: the correction landing (amendment 6).
@@ -312,7 +319,7 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
     }, 180000);
 
   it("at 1280x900 the ledger stays beside the result", async () => {
-    const seen = await withSite(verdictWalk, DESK);
+    const seen = await withSite(walkVerdictCorrectionAndReturn, DESK);
     for (const [label, step] of [["on arrival", seen.verdict], ["after the answer", seen.returned]] as const) {
       expect(step.state, label).toBe("results");
       expect(step.declLeft, `${label}: the ledger is not to the left of the result`).toBeLessThan(step.mainLeft);
@@ -323,10 +330,7 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
 });
 
 describe.skipIf(skipped !== null)("on a phone a correction lands too (amendment 6)", () => {
-  for (const [name, viewport] of [
-    ["390x844", { width: 390, height: 844 }],
-    ["375x667", { width: 375, height: 667 }],
-  ] as const)
+  for (const [name, screen] of [["390x844", PHONE], ["375x667", SHORT_PHONE]] as const)
     it(`at ${name}: the ledger opened, ✎ tapped — the ledger closes and lands, the question under it`, async () => {
       const seen = await withSite(async (site) => {
         const { page } = site;
@@ -337,7 +341,7 @@ describe.skipIf(skipped !== null)("on a phone a correction lands too (amendment 
         await page.waitUntilAtRest();
         const corrected = await where(page);
         return { answered, corrected };
-      }, { viewport, mobile: true });
+      }, screen);
       expect(seen.corrected.question, "the correction did not reopen the first question").not.toBe(seen.answered.question);
       expect(seen.corrected.declOpen, "the ledger stayed open above the reopened question").toBe(false);
       expectLanded(seen.corrected, "after ✎");
