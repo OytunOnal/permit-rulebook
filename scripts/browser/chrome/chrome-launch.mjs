@@ -24,8 +24,9 @@ let nextProfile = 0;
 // Starts the name of every profile this harness makes, so the sweep removes only its own; the pid after it says whose.
 const PROFILE_PREFIX = "permit-rulebook-browser-";
 
-// The codes a profile still locked by a browser that has not let go of it fails its removal with, on Windows.
-const PROFILE_LOCKED_CODES = ["EBUSY", "EPERM"];
+// The codes a profile's removal fails with while its browser has not let go of it: EBUSY and EPERM for a
+// profile still locked on Windows, ENOTEMPTY for one still being written on Linux, which reads as not empty.
+const PROFILE_LOCKED_CODES = ["EBUSY", "EPERM", "ENOTEMPTY"];
 
 /** Removes the profiles left by runs that are over. A dead pid cannot still be browsing. */
 export function sweepStaleProfiles() {
