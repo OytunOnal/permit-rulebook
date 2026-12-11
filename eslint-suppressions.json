@@ -44,11 +44,6 @@
       "count": 1
     }
   },
-  "src/lib/interview-history/list/entry-state.ts": {
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
   "src/lib/interview/flow/interview-after.ts": {
     "roadkeeper/constant-reason": {
       "count": 2
