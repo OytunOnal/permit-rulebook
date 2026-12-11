@@ -25,7 +25,7 @@ import { resolve } from "node:path";
 import { makeCloneQuestions } from "./disk/clone-questions.mjs";
 import { readCloneDatasetVersion, readCloneHead, findDataClonePath, readDataDependencyPath } from "./disk/data-clone.mjs";
 import { readNewestDataMaster } from "./disk/data-master.mjs";
-import { findLockPath, readLockText, siteLockPath, writeLockText } from "./disk/lock-file.mjs";
+import { composeLockPath, readLockText, siteLockPath, writeLockText } from "./disk/lock-file.mjs";
 import { CHOOSE_COMMIT_REFUSALS, decideDataCommit } from "./rules/data-commit.mjs";
 import { LockRefusal } from "./rules/lock-refusal.mjs";
 import {
@@ -70,7 +70,7 @@ export function pinData({ lockPath = siteLockPath, clonePath } = {}) {
  * @param {{ sha: string, datasetVersion: string, siteDir?: string }} built
  */
 export function pinBuiltCommit({ sha, datasetVersion, siteDir = "." }) {
-  const lockPath = findLockPath(siteDir);
+  const lockPath = composeLockPath(siteDir);
   writeLockText(lockPath, pinLockText(readLockText(lockPath), { sha, datasetVersion }));
   return { sha, datasetVersion };
 }
@@ -81,7 +81,7 @@ export function pinBuiltCommit({ sha, datasetVersion, siteDir = "." }) {
  * names no single 40-hex sha.
  */
 export function readLockedCommit(siteDir = ".") {
-  return readLockedSha(readLockText(findLockPath(siteDir)));
+  return readLockedSha(readLockText(composeLockPath(siteDir)));
 }
 
 /**
@@ -120,7 +120,7 @@ export function readLockAndClone({ lockPath, clonePath } = {}) {
 export function chooseDataCommit({ eventName, runAttempt, payloadSha, dataRepositoryUrl, siteDir = "." }) {
   const site = resolve(siteDir);
   return decideDataCommit(
-    { dependencyPath: readDataDependencyPath(site), lockText: readLockText(findLockPath(site)), eventName, runAttempt, payloadSha },
+    { dependencyPath: readDataDependencyPath(site), lockText: readLockText(composeLockPath(site)), eventName, runAttempt, payloadSha },
     () => readNewestDataMaster(dataRepositoryUrl, site),
   );
 }

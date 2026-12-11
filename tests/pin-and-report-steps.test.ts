@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readLockedSha, parseLock, pinLockText } from "../scripts/data-lock/data-lock.mjs";
-import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, sayReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { CUT_SHA_LENGTH, composeGoodLockText, dropLine, addSecondLine, cutShaShort } from "./broken-lock.js";
 import { type StepRun, listAnnotations, expectRefusedStep, runStepCommand, readWorkflowStepValue } from "./step-run.js";
 import { LF, runInThrowawayFolder } from "./throwaway-folder.js";
@@ -112,7 +112,7 @@ describe("pin-built writes nothing it has not checked", () => {
       expectRefused(run, PIN_BUILT_REFUSALS, { lock: lockText, refusal: "datasetVersion" });
       const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(wordReason(PIN_BUILT_REFUSALS.datasetVersion));
+      expect(annotations[0]).toContain(sayReason(PIN_BUILT_REFUSALS.datasetVersion));
     });
   });
 });
@@ -159,7 +159,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
       expectRefused(run, READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused: cutSha });
       const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(1);
-      expect(annotations[0]).toContain(wordReason(READ_LOCKED_COMMIT_REFUSALS.lock));
+      expect(annotations[0]).toContain(sayReason(READ_LOCKED_COMMIT_REFUSALS.lock));
     });
   });
 });

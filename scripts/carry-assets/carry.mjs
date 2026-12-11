@@ -83,7 +83,7 @@ import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-d
 import { LIVE_PAGE_REASONS, readLivePageAssetNames } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
 import { classifyOutcome } from "./outcome/outcome.mjs";
-import { wordBoundedList, wordError, pickWordForCount } from "../log-wording.mjs";
+import { sayBoundedList, sayError, pickWordForCount } from "../log-wording.mjs";
 
 // The digest list's name, why a page's reference is declined with the longest
 // name taken, and why the live page and the carry left something behind, which
@@ -204,7 +204,7 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   try {
     record = await runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
   } catch (e) {
-    record.problems.push(`anything: ${wordError(e)}`);
+    record.problems.push(`anything: ${sayError(e)}`);
   }
   return { ...record, outcome: classifyOutcome(record), digestList };
 }
@@ -272,7 +272,7 @@ async function runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, 
   const page = await readLivePageAssetNames(address.pageUrl, run);
   if (page.needed.length === 0) return makeCarryRecord(page);
   const list = await readLiveDigestsMatchingPage(page, run);
-  const listProblems = wordLiveDigestsProblems(list);
+  const listProblems = sayLiveDigestsProblems(list);
   if (!list.digests) return makeCarryRecord({ ...page, problems: [...page.problems, ...listProblems] });
   const carry = await carryAttestedAssets(page, list.digests, run);
   return makeCarryRecord({ ...page, carried: carry.carried, problems: [...page.problems, ...listProblems, ...carry.problems] });
@@ -283,11 +283,11 @@ const LIST_REFUSAL_WORDS = new Map([
   [LIST_REFUSALS.unanswered, ({ why }) => why],
   [LIST_REFUSALS.notPublished, ({ status }) => `answered ${status} — the live deploy published no digest list for this one to check bytes against`],
   [LIST_REFUSALS.bodyUnread, ({ why }) => `its body ${why}`],
-  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${wordUnreadableList(listRefusal)}`],
+  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${sayUnreadableList(listRefusal)}`],
 ]);
 
 /** Why `generation/digest-list.mjs` refused a list's text, in words, from its `refused` code and values. */
-function wordUnreadableList({ refused, line, name }) {
+function sayUnreadableList({ refused, line, name }) {
   if (refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
   if (refused === "not-a-digest-line") return `line ${line} is not a sha256 and a name`;
   if (refused === "named-twice") return `names ${name} twice`;
@@ -298,11 +298,11 @@ function wordUnreadableList({ refused, line, name }) {
  * The problems the digest-list phase's answer comes to, worded: its refusal,
  * which ends the run, or the needed names its list does not carry.
  */
-function wordLiveDigestsProblems({ refusal, unlisted }) {
+function sayLiveDigestsProblems({ refusal, unlisted }) {
   if (refusal?.code === LIST_REFUSALS.otherDeploy) {
     const { names } = refusal;
     return [
-      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${wordBoundedList(names)})`
+      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${sayBoundedList(names)})`
       + " — the page and the list are from different deploys, so there is nothing to check these bytes against",
     ];
   }
@@ -313,7 +313,7 @@ function wordLiveDigestsProblems({ refusal, unlisted }) {
   }
   if (!unlisted.length) return [];
   return [
-    `${wordBoundedList(unlisted)}: ${DIGESTS_NAME} does not name ${pickWordForCount(unlisted.length, "it", "them")},`
+    `${sayBoundedList(unlisted)}: ${DIGESTS_NAME} does not name ${pickWordForCount(unlisted.length, "it", "them")},`
     + " so there is nothing to check those bytes against",
   ];
 }
@@ -381,7 +381,7 @@ function parsePageUrl(origin) {
   }
   let home;
   try { home = new URL(given); } catch {
-    // Not `wordError(e)` either: the error's wording is the runtime's,
+    // Not `sayError(e)` either: the error's wording is the runtime's,
     // which is free to start putting the input it refused into it.
     const problem = `anything: ${ORIGIN_VAR} is not a URL, so it is not somewhere to read a page from`;
     return { pageUrl: "", problems: [problem], where: unparsed };

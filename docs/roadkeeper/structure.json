@@ -9787,12 +9787,12 @@
     "exported": false
    },
    {
-    "name": "wordUnreadableList",
+    "name": "sayUnreadableList",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "wordLiveDigestsProblems",
+    "name": "sayLiveDigestsProblems",
     "kind": "fn",
     "exported": false
    },
@@ -10931,17 +10931,17 @@
   ],
   "scripts/cli-carry-assets.mjs": [
    {
-    "name": "makeCarryLogLines",
+    "name": "sayCarryLogLines",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "makeDigestListLines",
+    "name": "sayDigestListLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeRunLogLines",
+    "name": "sayRunLogLines",
     "kind": "fn",
     "exported": false
    },
@@ -10956,7 +10956,7 @@
     "exported": false
    },
    {
-    "name": "makeDeclinedLine",
+    "name": "sayDeclinedLine",
     "kind": "fn",
     "exported": false
    },
@@ -10971,17 +10971,17 @@
     "exported": false
    },
    {
-    "name": "wordProblem",
+    "name": "sayProblem",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeVerdictLines",
+    "name": "sayVerdictLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeGiveUpLine",
+    "name": "sayGiveUpLine",
     "kind": "fn",
     "exported": true
    }
@@ -11015,7 +11015,7 @@
     "exported": false
    },
    {
-    "name": "wordUnreadReason",
+    "name": "sayUnreadReason",
     "kind": "fn",
     "exported": false
    }
@@ -11155,7 +11155,7 @@
   ],
   "scripts/log-wording.mjs": [
    {
-    "name": "wordBoundedList",
+    "name": "sayBoundedList",
     "kind": "fn",
     "exported": true
    },
@@ -11180,7 +11180,7 @@
     "exported": true
    },
    {
-    "name": "wordError",
+    "name": "sayError",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6f98fda4175d316469730c7b0b1dd26465b7168bd09266c5d6530b38dc38fce4"
+ "digest": "8d5d452c214b503aa3790d0c18584818c6b27111eeb277864741327358746981"
 }

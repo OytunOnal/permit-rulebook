@@ -14,7 +14,7 @@
  * files would otherwise be four hundred lines in a deploy's log, which is the
  * same thing as no log at all.
  */
-export const wordBoundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
+export const sayBoundedList = (names) => (names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`);
 
 /** `one` when `count` is 1, else `many`: the word a line uses for what it names. */
 export const pickWordForCount = (count, one, many) => (count === 1 ? one : many);
@@ -47,7 +47,7 @@ export const shortenForLog = (text) => (text.length > MAX_LOGGED_LENGTH ? `${tex
 export const flattenToOneLine = (text) => text.replace(/[\u0000-\u001f\u007f]+/g, " ");
 
 /** An error as a sentence, with the cause `fetch failed` always hides. */
-export const wordError = (e) => {
+export const sayError = (e) => {
   const message = e instanceof Error ? e.message : String(e);
   const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
   return cause && !message.includes(cause) ? `${message} (${cause})` : message;

@@ -44,7 +44,7 @@ export function makeRunFinding(finding) {
   const runLine = `${DEPLOY_FINDING_WORDS.run}${finding.runUrl}`;
   if (finding.kind === "green") return { kind: "green", closing: `${DEPLOY_FINDING_WORDS.closing} ${runLine}` };
   if (finding.kind === "unread") {
-    const unreadLine = `${DEPLOY_FINDING_WORDS.unread}${wordUnreadReason(finding.reason)}.`;
+    const unreadLine = `${DEPLOY_FINDING_WORDS.unread}${sayUnreadReason(finding.reason)}.`;
     return makeRedBody(finding.reason.code === "noRunUrl" ? [unreadLine] : [unreadLine, runLine]);
   }
   const jobsAndResultsText = finding.jobsNotPassed.map(({ job, result }) => `${job} (${result})`).join(", ");
@@ -64,5 +64,5 @@ const makeRedBody = (lines) => ({ kind: "red", body: [DEPLOY_FINDING_WORDS.red, 
  * @param {UnreadReason} reason
  * @returns {string}
  */
-const wordUnreadReason = (reason) =>
+const sayUnreadReason = (reason) =>
   reason.code === "noKnownResult" ? DEPLOY_FINDING_WORDS.unreadReasons.noKnownResult(reason.job) : DEPLOY_FINDING_WORDS.unreadReasons[reason.code];

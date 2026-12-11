@@ -11,7 +11,7 @@
  * ignores that is `readBodyWithin`'s, and what to do with one that lies about it
  * is the digest's.
  */
-import { wordError } from "./log-wording.mjs";
+import { sayError } from "./log-wording.mjs";
 
 /** @typedef {import("./carry-assets/carry.mjs").LiveAnswer} LiveAnswer */
 
@@ -35,7 +35,7 @@ export async function fetchLiveAnswerOverHttp(url, { byteCeiling, timeoutMs }) {
       headers: { "accept-encoding": "identity" },
     });
   } catch (e) {
-    return { ok: false, why: wordError(e) };
+    return { ok: false, why: sayError(e) };
   }
   return {
     ok: true,
@@ -90,7 +90,7 @@ async function readBodyWithin(response, limit) {
       chunks.push(bytes);
     }
   } catch (e) {
-    return { ok: false, why: wordError(e) };
+    return { ok: false, why: sayError(e) };
   }
   if (promised && total !== declared) return { ok: false, why: `is ${total} bytes, not the ${declared} it declared` };
   return { ok: true, bytes: Buffer.concat(chunks, total) };

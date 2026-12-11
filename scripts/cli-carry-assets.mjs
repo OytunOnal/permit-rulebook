@@ -5,15 +5,15 @@
  * `carry-assets.mjs`, prints what this returns.
  */
 import { ATTESTED_REASONS, DECLINED, DIGESTS_NAME, LIVE_PAGE_REASONS, MAX_NAME } from "./carry-assets/carry.mjs";
-import { wordBoundedList, flattenToOneLine, wordError, shortenForLog, pickWordForCount } from "./log-wording.mjs";
+import { sayBoundedList, flattenToOneLine, sayError, shortenForLog, pickWordForCount } from "./log-wording.mjs";
 
 /**
  * Every line the step prints about one run, in order: whether this build's
  * digest list was published, then what the run carried and left behind, and
  * its outcome.
  */
-export function makeCarryLogLines(result, { dryRun }) {
-  return [...makeDigestListLines(result.digestList), ...makeRunLogLines(result, result.outcome, { dryRun })];
+export function sayCarryLogLines(result, { dryRun }) {
+  return [...sayDigestListLines(result.digestList), ...sayRunLogLines(result, result.outcome, { dryRun })];
 }
 
 /**
@@ -26,7 +26,7 @@ export function makeCarryLogLines(result, { dryRun }) {
  *
  * @param {import("./carry-assets/carry.mjs").DigestListPublish} digestList
  */
-function makeDigestListLines(digestList) {
+function sayDigestListLines(digestList) {
   switch (digestList.status) {
     case "no build": return [];
     case "dry run": return [`would publish ${DIGESTS_NAME} for the next deploy`];
@@ -36,7 +36,7 @@ function makeDigestListLines(digestList) {
     // nothing to say, so a failed publish reads exactly like a healthy deploy
     // — while the NEXT deploy is guaranteed to carry nothing, which is the
     // window this step exists to close.
-    default: return [flattenToOneLine(`::warning::could not publish ${DIGESTS_NAME} — ${wordError(digestList.error)}; the next deploy has nothing to check a carried byte against, so it will carry nothing and the window is open on it`)];
+    default: return [flattenToOneLine(`::warning::could not publish ${DIGESTS_NAME} — ${sayError(digestList.error)}; the next deploy has nothing to check a carried byte against, so it will carry nothing and the window is open on it`)];
   }
 }
 
@@ -48,15 +48,15 @@ function makeDigestListLines(digestList) {
  * Anything but nothing to do is a `::warning::` on the run summary, as the
  * IndexNow step already uses for "nothing sent", and each says which it is.
  * The failed digest publish is annotated where it is worded, in
- * `makeDigestListLines`.
+ * `sayDigestListLines`.
  */
-function makeRunLogLines(record, outcome, { dryRun }) {
+function sayRunLogLines(record, outcome, { dryRun }) {
   const lines = [];
   for (const { name, bytes, sha256 } of record.carried) {
     lines.push(flattenToOneLine(`${dryRun ? "would carry" : "carried"} ${name}  ${bytes} bytes  sha256:${sha256}`));
   }
-  for (const declined of record.declined) lines.push(flattenToOneLine(`could not carry ${makeDeclinedLine(declined)}`));
-  for (const problem of record.problems) lines.push(flattenToOneLine(`could not carry ${wordProblem(problem)}`));
+  for (const declined of record.declined) lines.push(flattenToOneLine(`could not carry ${sayDeclinedLine(declined)}`));
+  for (const problem of record.problems) lines.push(flattenToOneLine(`could not carry ${sayProblem(problem)}`));
   // Where the page came from, and only ever the parse: `where` is `from` — set
   // the moment `new URL` succeeds — whenever there is one, so this names a host
   // exactly when a request was built for one. With no parse there is no
@@ -67,7 +67,7 @@ function makeRunLogLines(record, outcome, { dryRun }) {
     + `from ${record.where}, `
     + `${record.alreadyBuilt.length} already in this build, ${record.declined.length + record.problems.length} left behind`,
   ));
-  return [...lines, ...makeVerdictLines(outcome)];
+  return [...lines, ...sayVerdictLines(outcome)];
 }
 
 /**
@@ -90,7 +90,7 @@ const WHY_DECLINED = {
 };
 
 /** The line one declined reference gets: what it is shown as, and why it is not carried. */
-function makeDeclinedLine(declined) {
+function sayDeclinedLine(declined) {
   return `${shortenReference(declined)}: it ${WHY_DECLINED[declined.reason](declined)}`;
 }
 
@@ -120,9 +120,9 @@ const ATTESTED_SENTENCES = new Map([
   [ATTESTED_REASONS.emptyBody, ({ name }) => `${name}: answered 200 with an empty body`],
   [ATTESTED_REASONS.digestMismatch, ({ name, byteCount, digest, recordedDigest }) =>
     `${name}: its ${byteCount} bytes are sha256:${digest}, not the sha256:${recordedDigest} the build that published this page recorded`],
-  [ATTESTED_REASONS.unwritable, ({ name, error }) => `${name}: it could not be written — ${wordError(error)}`],
-  [ATTESTED_REASONS.pastCeiling, ({ names, ceiling }) => `${wordBoundedList(names)}: this run had already asked the origin for its ceiling of ${ceiling} assets`],
-  [ATTESTED_REASONS.pastBudget, ({ names, budgetMs }) => `${wordBoundedList(names)}: the run's ${budgetMs} ms budget was spent`],
+  [ATTESTED_REASONS.unwritable, ({ name, error }) => `${name}: it could not be written — ${sayError(error)}`],
+  [ATTESTED_REASONS.pastCeiling, ({ names, ceiling }) => `${sayBoundedList(names)}: this run had already asked the origin for its ceiling of ${ceiling} assets`],
+  [ATTESTED_REASONS.pastBudget, ({ names, budgetMs }) => `${sayBoundedList(names)}: the run's ${budgetMs} ms budget was spent`],
 ]);
 
 /**
@@ -131,19 +131,19 @@ const ATTESTED_SENTENCES = new Map([
  * hand over their sentences. A reason with no words here is named rather than
  * thrown on, because this step may not fail the deploy.
  */
-function wordProblem(problem) {
+function sayProblem(problem) {
   if (typeof problem === "string") return problem;
   const sentence = LIVE_PAGE_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
   return sentence ? sentence(problem) : `anything: the reason "${problem.reason}" has no words in cli-carry-assets.mjs`;
 }
 
 /** The annotations that say which of the three outcomes happened; none on the quiet one. */
-function makeVerdictLines(outcome) {
+function sayVerdictLines(outcome) {
   if (outcome.kind === "nothing to do") return [];
   if (outcome.kind === "could not look") {
     return [flattenToOneLine(
       "::warning::could not read the live page, so this deploy does not know whether a reader holding it"
-      + ` still finds its assets: ${outcome.why === undefined ? "no reason was given" : wordProblem(outcome.why)}`,
+      + ` still finds its assets: ${outcome.why === undefined ? "no reason was given" : sayProblem(outcome.why)}`,
     )];
   }
   const { noReferenceMatched, lacking, unserved } = outcome;
@@ -156,14 +156,14 @@ function makeVerdictLines(outcome) {
   }
   if (lacking.length) {
     lines.push(flattenToOneLine(
-      `::warning::the live page references ${wordBoundedList(lacking)}, which this build does not have`
+      `::warning::the live page references ${sayBoundedList(lacking)}, which this build does not have`
       + ` — a reader holding that page asks for ${pickWordForCount(lacking.length, "it", "them")} and gets a 404`,
     ));
   }
   if (unserved.length) {
     const count = unserved.length;
     lines.push(flattenToOneLine(
-      `::warning::the live page references ${wordBoundedList(unserved.map(shortenReference))}, which ${pickWordForCount(count, "does", "do")} not resolve to this deploy's assets`
+      `::warning::the live page references ${sayBoundedList(unserved.map(shortenReference))}, which ${pickWordForCount(count, "does", "do")} not resolve to this deploy's assets`
       + ` — a reader holding that page asks for ${pickWordForCount(count, "that URL", "those URLs")} and gets a 404, and this step does not carry ${pickWordForCount(count, "it", "them")}`,
     ));
   }
@@ -179,4 +179,4 @@ function makeVerdictLines(outcome) {
  *
  * @param {unknown} error
  */
-export const makeGiveUpLine = (error) => flattenToOneLine(`could not carry anything: ${wordError(error)}`);
+export const sayGiveUpLine = (error) => flattenToOneLine(`could not carry anything: ${sayError(error)}`);

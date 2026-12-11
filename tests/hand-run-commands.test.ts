@@ -4,7 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findChromePath } from "../scripts/browser/browser.mjs";
 import { findDataClonePath, parseLock, PIN_REFUSALS, pinLockText } from "../scripts/data-lock/data-lock.mjs";
-import { wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { sayReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { type CommandRun, runNode, readScriptArguments } from "./script-run.js";
@@ -108,7 +108,7 @@ describe("npm run data:pin", () => {
       const { lock, lockText } = writeUnpinnedLock(folder);
       const run = await runNode([...readScriptArguments("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
       expect(run.status, run.out).not.toBe(0);
-      expect(run.out, "the refusal does not say why").toContain(wordReason(PIN_REFUSALS.datasetVersion));
+      expect(run.out, "the refusal does not say why").toContain(sayReason(PIN_REFUSALS.datasetVersion));
       expect(run.out, "the refusal prints the value it refused").not.toContain(malformed);
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
     }));
