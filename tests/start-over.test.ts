@@ -5,6 +5,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   fieldOnScreen, openAtRest, skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
+import { FINISHED } from "./personas.js";
 
 /**
  * #215 — Start over lands at the top and arrives again, and a returned-to
@@ -15,12 +16,6 @@ import {
 const skipped = skipReason();
 if (skipped) warnNotWalked("START OVER AND THE RETURN", skipped);
 
-/** s20's finished persona: an offer in Germany, a Turkish passport, every question answered. */
-const FINISHED_IN_GERMANY: Profile = {
-  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-};
 /** In the page: where the reader stands, the record and the question card aside: the screen, the scroll and the
  * resumed line over the body, as JSON. */
 function readWhereInPage(): string {
@@ -69,7 +64,7 @@ async function settledAfterStartOver(page: BrowserPage): Promise<Where> {
 /** A kept finished record opened at `path`: the verdict, the first screen of a return. */
 async function openOnKeptVerdict(site: PageOnSite, path: string): Promise<Where> {
   const interview = new InterviewPage(site);
-  await interview.seed(FINISHED_IN_GERMANY, { done: true });
+  await interview.seed(FINISHED, { done: true });
   await interview.open(path);
   await site.page.waitUntilAtRest();
   return where(site.page);

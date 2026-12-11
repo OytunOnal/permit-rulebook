@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset } from "permit-rulebook-data";
+import type { Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, withSite, skipReason, tapPencil } from "./browser-walk.js";
+import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -46,14 +47,6 @@ if (skipped)
     "",
   ].join(String.fromCharCode(10)));
 
-
-/** s20's finished persona: an offer in Germany, a Turkish passport, every
- * question answered, so the record restores straight to a verdict. */
-const finished = {
-  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-};
 /**
  * In the page: what is on the screen, read as a reader reads it: which
  * elements have any room on the page, where the eyebrow and the line are, and
@@ -173,7 +166,7 @@ function isBuildPaintLaidOutInPage(): boolean {
 async function walkHeldThenDrawn(viewport: { width: number; height: number }, mobile: boolean): Promise<{ held: Hold; drawn: Hold }> {
   return (await walkSite({ site: { folder: dist, delayJsMs: HELD_MS }, screen: { viewport, mobile } }, async (site) => {
     const { page, url } = site;
-    await new InterviewPage(site).seed(finished, { done: true });
+    await new InterviewPage(site).seed(FINISHED, { done: true });
     await page.navigate(url("/"));
     // The build's paint, before the module runs: the cover on, the
     // document parsed, every stylesheet in.
@@ -255,11 +248,6 @@ interface Focus {
   viewport: number;
 }
 
-/** The walk's last step: the first band the salary question offers other than the one held, so the verdict it
- * returns to is a new one. */
-const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
-  .options.find((o) => o.value !== finished.salary_eur_year)!.value;
-
 describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
   for (const [name, viewport, mobile] of [
     ["390x1400, the tall phone",{ width: 390, height: 1400 }, true],
@@ -272,7 +260,7 @@ describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
   for (const [name, path, record] of [
     ["a cold /", "/", null],
     ["a country page's link", "/?country=fr", null],
-    ["a finished record", "/", finished],
+    ["a finished record", "/", FINISHED],
   ] as const)
     it(`a first arrival takes no focus: ${name}`, async () => {
       const seen = await withSite(async (site) => {
@@ -291,7 +279,7 @@ async function expectCorrectionFocusesTheHeadline(viewport: { width: number; hei
   const seen = await withSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
-    await interview.seed(finished, { done: true });
+    await interview.seed(FINISHED, { done: true });
     await interview.open();
     await page.waitUntilAtRest();
     const arrived = await readFocus(page);
@@ -299,7 +287,7 @@ async function expectCorrectionFocusesTheHeadline(viewport: { width: number; hei
     await tapPencil(page, "salary_eur_year", { scrollToRow: true });
     await page.waitUntilAtRest();
     const onQuestion = await readFocus(page);
-    await interview.answer("salary_eur_year", ANOTHER_BAND);
+    await interview.answer("salary_eur_year", ANOTHER_SALARY_BAND);
     const back = await readFocus(page);
     return { arrived, onQuestion, back };
   }, { viewport, mobile });
@@ -368,7 +356,7 @@ describe.skipIf(skipped !== null)("the gutter is stable (point 3)", () => {
         await interview.open();
         await page.waitUntilAtRest();
         const question = JSON.parse(await page.evaluate(EDGE)) as Edge;
-        await interview.seed(finished, { done: true });
+        await interview.seed(FINISHED, { done: true });
         await interview.open();
         await page.waitUntilAtRest();
         const verdict = JSON.parse(await page.evaluate(EDGE)) as Edge;

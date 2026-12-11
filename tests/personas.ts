@@ -1,5 +1,5 @@
 import dataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveBands, deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 
 /**
  * The readers the verdict's tests walk, each written once: the v1.2.2
@@ -70,6 +70,19 @@ export const DUTCH_GRADUATE: Profile = {
   age_band: "u30", nl_recent_grad: "yes", top200_grad: "no", occupation_it: "no",
   salary_eur_month: bandFor("salary_eur_month", 3500),
 };
+
+/** s20's finished reader: an offer in Germany, a Turkish passport, the band
+ * just under the Blue Card line, every question the interview asks today
+ * answered — a record that restores straight to a verdict. */
+export const FINISHED: Profile = {
+  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
+  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
+  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
+};
+
+/** The first band the salary question offers other than the one `FINISHED` holds: the correction a walk answers. */
+export const ANOTHER_SALARY_BAND = deriveQuestions(dataset as unknown as Dataset).find((q) => q.field === "salary_eur_year")!
+  .options.find((o) => o.value !== FINISHED.salary_eur_year)!.value;
 
 /** The Algerian reader with a French offer, on €50,700–€59,373. */
 export const ALGERIAN: Profile = {

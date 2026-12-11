@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { declarationCount } from "../src/lib/copy/interview.js";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
+import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./question-landing.js";
 
 /**
@@ -30,7 +30,6 @@ import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./que
  * the card the reopened question sat below it and s20's reveal did nothing.
  */
 
-const ds = rawDataset as unknown as Dataset;
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE QUESTION'S LANDING", skipped);
 
@@ -262,26 +261,15 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
   }, 180000);
 });
 
-/** s20's finished reader: an offer in Germany, a Turkish passport, the
- * band just under the Blue Card line — a record that says it is done. */
-const finished = {
-  destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-  occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-  salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-};
-/** The first band the salary question offers other than the one the finished reader holds. */
-const ANOTHER_BAND = deriveQuestions(ds).find((q) => q.field === "salary_eur_year")!
-  .options.find((o) => o.value !== finished.salary_eur_year)!.value;
-
 /** The finished reader's verdict, ✎ on the salary row from it, and another band answered: where the reader stood
  * after each. */
 async function walkVerdictCorrectionAndReturn(site: PageOnSite) {
   const { page } = site;
-  const verdict = await openOn(site, finished, { done: true });
+  const verdict = await openOn(site, FINISHED, { done: true });
   await tapPencil(page, "salary_eur_year");
   await page.waitUntilAtRest();
   const corrected = await where(page);
-  await new InterviewPage(site).answer("salary_eur_year", ANOTHER_BAND);
+  await new InterviewPage(site).answer("salary_eur_year", ANOTHER_SALARY_BAND);
   const returned = await where(page);
   return { verdict, corrected, returned };
 }
