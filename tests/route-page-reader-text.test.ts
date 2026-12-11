@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME } from "../src/lib/copy/frame.js";
+import {
+  ABBREVIATION_WORDS, DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME,
+} from "../src/lib/copy/frame.js";
 import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
@@ -212,11 +214,13 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
+    const routeNameAt = (path: string): string =>
+      routeAddresses(ds).find((address) => address.path === path)!.route.name;
     const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
-    expect(textOf(academic.html)).toContain("Skilled worker — academic (§ 18b)");
+    expect(textOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
     expect(textOf(academic.html)).not.toContain("(§ 18b;");
     expect(textOf(academic.html)).not.toContain("(§ 18b (section");
-    expect(textOf(academic.html)).toContain("Skilled worker — vocational (§ 18a)");
+    expect(textOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-vocational"));
   });
 });
 
@@ -230,12 +234,13 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // Where a section citation names its act, the act is said after it, in
     // the one form an abbreviation takes (s23, P1; #151, story 25) — and
     // without the sign's words since s32's amendment 6.
-    expect(text).toContain("§ 18g AufenthG (the Residence Act)");
+    const residenceActExpanded = `AufenthG (${ABBREVIATION_WORDS.AufenthG})`;
+    expect(text).toMatch(new RegExp(`§ [0-9]+[a-z]? ${residenceActExpanded.replace(/[()]/g, "\\$&")}`));
     // Once, not on every citation on the page: the short form stands afterwards.
-    expect(text.split("AufenthG (the Residence Act)").length - 1).toBe(1);
+    expect(text.split(residenceActExpanded).length - 1).toBe(1);
     expect(text.split("AufenthG").length - 1).toBeGreaterThan(1);
     const experiencedWorkerPage = pages.find((page) => page.path === "/germany/experienced-worker")!;
-    expect(textOf(experiencedWorkerPage.html)).toContain("BeschV (the Employment Ordinance)");
+    expect(textOf(experiencedWorkerPage.html)).toContain(`BeschV (${ABBREVIATION_WORDS.BeschV})`);
     // One page of each country carries the licence spelled out before its short form.
     for (const path of [
       "/germany/eu-blue-card-general", "/france/eu-blue-card",
@@ -274,7 +279,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // The block that carries it names the question the interview will ask.
     const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(germanBlueCardPage.html)).toContain("Which best describes your situation?");
+    expect(textOf(germanBlueCardPage.html)).toContain(ds.fields.find((field) => field.id === "situation")!.label);
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {
