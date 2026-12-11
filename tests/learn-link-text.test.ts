@@ -8,7 +8,8 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { learnLinkTextOf } from "../src/lib/quote.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
-import { plainTextOf, walkFrom } from "./reader-pages.js";
+import { walkFrom } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { fieldOnScreen, withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {

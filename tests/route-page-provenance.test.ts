@@ -11,7 +11,7 @@ import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
 import { NOTE_SEPARATOR, separatorNote } from "../src/lib/quote.js";
-import { textOf } from "./text-of.js";
+import { plainTextOf } from "./text-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
@@ -19,6 +19,7 @@ import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { routeOf } from "./route-of.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * A route page holds the dataset's figures and sentences, each as the dataset
@@ -26,7 +27,7 @@ import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /** A criterion that holds a threshold: the salary floor a route sets. */
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
@@ -58,8 +59,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every amount and every quote on every page is the dataset's", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
-      const text = textOf(page.html);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
+      const text = plainTextOf(page.html);
       const route = address.route;
       let checked = 0;
       forEachCriterion(route.criteria, (c) => {
@@ -94,7 +95,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
     const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = textOf(routePage(moved, address).html);
+    const text = plainTextOf(routePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -109,9 +110,9 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
     const salary = routeOf(ds, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
     const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
-    expect(textOf(de.html)).toContain(frame);
+    expect(plainTextOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(textOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
+    expect(plainTextOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
@@ -121,7 +122,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(separatorNote(50700, "at least 50,700 euro")).toBe("");
     expect(separatorNote(50700, "the general threshold applies")).toBe("");
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
+    expect(plainTextOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
   });
 });
 
@@ -134,7 +135,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
     let amountsRead = 0;
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const body = page.html.slice(page.html.indexOf("</style>"));
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
@@ -172,7 +173,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every quoted sentence on a page is a quote the dataset holds for it", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
@@ -247,7 +248,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const gte = route.criteria.find((c) => c.op === "gte");
     // On a listed host: a source's host is on a list, or the data gate refuses it (#158).
     if (gte && gte.op === "gte") gte.threshold.source_url = 'https://www.bamf.de/a"b';
-    const page = routePage(hostile, routeAddresses(hostile)[0]);
+    const page = routePage(hostile, routeAddresses(hostile)[0], PINNED_WATCH_STATE);
     // The name reaches the attributes escaped, and no bare quote survives inside one.
     for (const attr of [...page.html.matchAll(/(?:href|content|title|aria-label)="([^"]*)"/g)])
       expect(attr[1], attr[0]).not.toContain("<");

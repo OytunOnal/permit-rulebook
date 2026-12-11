@@ -10,7 +10,7 @@ import { expectNothingLeft } from "./wire.js";
 import { DESK, PHONE, walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./s26-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country-walks.js";
 
 /**
  * s26 — one reader, one hierarchy.

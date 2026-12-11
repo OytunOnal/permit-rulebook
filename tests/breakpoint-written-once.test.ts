@@ -7,8 +7,9 @@ import { feedbackPage } from "../src/lib/feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { builtPages, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
+import { builtPagePaths, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * The site's one narrow/wide breakpoint is written once (#388, ruling 5 on
@@ -88,7 +89,7 @@ const WRITTEN_ONCE = "the breakpoint is written once";
 
 describe(WRITTEN_ONCE, () => {
   it("every built page's narrow/wide queries carry the first paint's width, with no name left", () => {
-    const pages = builtPages();
+    const pages = builtPagePaths();
     const routes = ds.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
       .toBeGreaterThan(routes + ds.countries.length);
@@ -103,10 +104,10 @@ describe(WRITTEN_ONCE, () => {
     // own and the route, country, data and feedback pages' rules.
     const pages = {
       frame: frameAlone(ds),
-      route: routePage(ds, routeAddresses(ds)[0]!).html,
-      country: countryPages(ds)[0]!.html,
-      data: dataPage(ds).html,
-      feedback: feedbackPage(ds).html,
+      route: routePage(ds, routeAddresses(ds)[0]!, PINNED_WATCH_STATE).html,
+      country: countryPages(ds, PINNED_WATCH_STATE)[0]!.html,
+      data: dataPage(ds, PINNED_WATCH_STATE).html,
+      feedback: feedbackPage(ds, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
       expectTurnsAtFirstPaintOnly(breakpointOf(inlineSheetsOf(html).join("\n")), `the ${page} page`);

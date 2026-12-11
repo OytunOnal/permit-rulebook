@@ -5,7 +5,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { declarationCount } from "../src/lib/copy/interview.js";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
-import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./question-landing.js";
+import { answerFirstAndReadAtOnce, expectLanded, readWhere, type Where } from "./question-landing.js";
 
 /**
  * s30 — on a phone the next question comes up to meet the reader.
@@ -57,7 +57,7 @@ async function openOn(site: PageOnSite, answers: Profile | null, options?: { don
   if (answers) await interview.seed(answers, options);
   await interview.open();
   await site.page.waitUntilAtRest();
-  return where(site.page);
+  return readWhere(site.page);
 }
 
 /** From a cold start: two answers, Back, reading on, a third answer and Back
@@ -67,21 +67,21 @@ async function answerAndGoBack(site: PageOnSite) {
   const interview = new InterviewPage(site);
   const cold = await openOn(site, null);
   await interview.answerFirstOffered();
-  const first = await where(page);
+  const first = await readWhere(page);
   await interview.answerFirstOffered();
-  const second = await where(page);
+  const second = await readWhere(page);
   await pressBack(page);
-  const back = await where(page);
+  const back = await readWhere(page);
   // The reader reads on down the page, answers, and comes back: the
   // browser restores the scroll they LEFT the entry at, which is not
   // where the question is (Spec review, 2026-09-18: 622, card top
   // -177 at 390).
   await page.evaluate(READ_ON);
-  const readOn = await where(page);
+  const readOn = await readWhere(page);
   await interview.answerFirstOffered();
-  const third = await where(page);
+  const third = await readWhere(page);
   await pressBack(page);
-  const backFromScrolled = await where(page);
+  const backFromScrolled = await readWhere(page);
   return { cold, first, second, back, readOn, third, backFromScrolled };
 }
 
@@ -95,7 +95,7 @@ async function expectEachQuestionLandsUnderTheHeader(screen: Screen): Promise<vo
   // The first paint is not a gesture: the cold load scrolls nothing, and
   // with nothing declared the question comes first (F8).
   expect(seen.cold.scrollY).toBe(0);
-  expect(seen.cold.cardTop!, "with nothing declared the ledger is above the question").toBeLessThan(seen.cold.declTop);
+  expect(seen.cold.cardTop!, "with nothing declared the ledger is above the question").toBeLessThan(seen.cold.ledgerTop);
 
   expectLanded(seen.first, "after the first answer");
   expect(seen.first.question).not.toBe(seen.cold.question);
@@ -132,7 +132,7 @@ async function expectReducedMotionLandsAtOnce(): Promise<void> {
     // Read again once the page is at rest: whatever would still move has
     // moved by then, so a landing that kept going is caught.
     const atOnce = await answerFirstAndReadAtOnce(page);
-    const later = await where(page);
+    const later = await readWhere(page);
     return { cold, reduced, atOnce, later };
   }, PHONE);
   expect(seen.reduced, "the browser did not take the reduced-motion preference").toBe(true);
@@ -154,9 +154,9 @@ async function expectDeskAnswerScrollsNothing(): Promise<void> {
     const interview = new InterviewPage(site);
     const cold = await openOn(site, null);
     await interview.answerFirstOffered();
-    const first = await where(site.page);
+    const first = await readWhere(site.page);
     await interview.answerFirstOffered();
-    const second = await where(site.page);
+    const second = await readWhere(site.page);
     return { cold, first, second };
   }, DESK);
   expect(seen.cold.wide, "the breakpoint reads this width as narrow").toBe(true);
@@ -172,22 +172,22 @@ async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
     const { page } = site;
     const cold = await openOn(site, null);
     await new InterviewPage(site).answerFirstOffered();
-    const answered = await where(page);
+    const answered = await readWhere(page);
     // The reader reads a little way down — the card's top is still on the
     // screen — then reopens the first row from the ledger beside it.
     await page.evaluate(READ_ON);
-    const before = await where(page);
+    const before = await readWhere(page);
     await tapPencil(page, "destination");
     await page.waitUntilAtRest();
-    const corrected = await where(page);
+    const corrected = await readWhere(page);
     return { cold, answered, before, corrected };
   }, DESK);
   // The ledger is beside the card, before and after an answer: the order
   // the grid gives a wide screen does not change.
   for (const [label, step] of [["cold", seen.cold], ["after an answer", seen.answered]] as const) {
-    expect(step.declLeft, `${label}: the ledger is not to the left of the card`).toBeLessThan(step.cardLeft!);
-    expect(Math.abs(step.declTop - step.cardTop!), `${label}: the ledger is not beside the card`)
-      .toBeLessThan(step.declBottom - step.declTop);
+    expect(step.ledgerLeft, `${label}: the ledger is not to the left of the card`).toBeLessThan(step.cardLeft!);
+    expect(Math.abs(step.ledgerTop - step.cardTop!), `${label}: the ledger is not beside the card`)
+      .toBeLessThan(step.ledgerBottom - step.ledgerTop);
   }
   expect(seen.before.cardTop!).toBeGreaterThan(0);
   expect(seen.before.cardTop!).toBeLessThan(seen.before.viewport);
@@ -218,15 +218,15 @@ describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back u
       // The reader reads a little way down — the card's top stays on the
       // screen — then starts over from the resumed line.
       await page.evaluate(READ_ON);
-      const before = await where(page);
+      const before = await readWhere(page);
       await evaluateAtRest(page, 'document.querySelector("#main .resumed #restart").click()');
-      const reset = await where(page);
+      const reset = await readWhere(page);
       return { restored, before, reset };
     }, PHONE);
     // With answers on the device the ledger line is above from the first
     // paint, and the first paint scrolls nothing.
     expect(seen.restored.answered).toBe(true);
-    expect(seen.restored.declTop).toBeLessThan(seen.restored.cardTop!);
+    expect(seen.restored.ledgerTop).toBeLessThan(seen.restored.cardTop!);
     expect(seen.restored.scrollY).toBe(0);
     expect(seen.before.cardTop!).toBeGreaterThan(0);
     expect(seen.before.cardTop!).toBeLessThan(seen.before.viewport);
@@ -234,7 +234,7 @@ describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back u
     // again (F8), and the page opens at its top, as a first visit does (#56).
     expect(seen.before.scrollY, "precondition: the reader read on").toBeGreaterThan(0);
     expect(seen.reset.answered).toBe(false);
-    expect(seen.reset.cardTop!, "the ledger did not go back under the question").toBeLessThan(seen.reset.declTop);
+    expect(seen.reset.cardTop!, "the ledger did not go back under the question").toBeLessThan(seen.reset.ledgerTop);
     expect(seen.reset.question).not.toBe(seen.restored.question);
     expect(seen.reset.scrollY, "Start over left the page mid-way").toBe(0);
   }, 180000);
@@ -246,7 +246,7 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
       const { page } = site;
       await new InterviewPage(site).open("/?country=zz");
       await page.waitUntilAtRest();
-      const landed = await where(page);
+      const landed = await readWhere(page);
       const count = await page.evaluate('document.getElementById("decl-count").textContent');
       return { landed, count };
     }, PHONE);
@@ -256,7 +256,7 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
     // after the module lands (s10).
     expect(seen.landed.state).toBe("questions");
     expect(seen.landed.answered).toBe(true);
-    expect(seen.landed.declTop).toBeLessThan(seen.landed.cardTop!);
+    expect(seen.landed.ledgerTop).toBeLessThan(seen.landed.cardTop!);
     expect(seen.count).toBe(declarationCount(0));
   }, 180000);
 });
@@ -268,9 +268,9 @@ async function walkVerdictCorrectionAndReturn(site: PageOnSite) {
   const verdict = await openOn(site, FINISHED, { done: true });
   await tapPencil(page, "salary_eur_year");
   await page.waitUntilAtRest();
-  const corrected = await where(page);
+  const corrected = await readWhere(page);
   await new InterviewPage(site).answer("salary_eur_year", ANOTHER_SALARY_BAND);
-  const returned = await where(page);
+  const returned = await readWhere(page);
   return { verdict, corrected, returned };
 }
 
@@ -279,9 +279,9 @@ async function walkVerdictCorrectionAndReturn(site: PageOnSite) {
 function expectLedgerAboveResult(step: Where, label: string): void {
   expect(step.state, `${label}: not a verdict`).toBe("results");
   expect(step.stripTop, `${label}: no summary strip`).not.toBeNull();
-  expect(step.declTop, `${label}: the ledger (${step.declTop}) is not under the masthead (bottom ${step.mastheadBottom})`)
+  expect(step.ledgerTop, `${label}: the ledger (${step.ledgerTop}) is not under the masthead (bottom ${step.mastheadBottom})`)
     .toBeGreaterThanOrEqual(step.mastheadBottom);
-  expect(step.declBottom, `${label}: the ledger (bottom ${step.declBottom}) is not above the strip (${step.stripTop})`)
+  expect(step.ledgerBottom, `${label}: the ledger (bottom ${step.ledgerBottom}) is not above the strip (${step.stripTop})`)
     .toBeLessThanOrEqual(step.stripTop!);
 }
 
@@ -292,7 +292,7 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
       expect(seen.verdict.answered).toBe(true);
       expectLedgerAboveResult(seen.verdict, "on arrival");
       // ✎ from the verdict: the correction landing (amendment 6).
-      expect(seen.corrected.declOpen).toBe(false);
+      expect(seen.corrected.ledgerOpen).toBe(false);
       expectLanded(seen.corrected, "after ✎ from the verdict");
       expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
       // The new band: the verdict re-drawn, on its masthead (s20's return),
@@ -311,9 +311,9 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
     const seen = await withSite(walkVerdictCorrectionAndReturn, DESK);
     for (const [label, step] of [["on arrival", seen.verdict], ["after the answer", seen.returned]] as const) {
       expect(step.state, label).toBe("results");
-      expect(step.declLeft, `${label}: the ledger is not to the left of the result`).toBeLessThan(step.mainLeft);
-      expect(Math.abs(step.declTop - step.mainTop), `${label}: the ledger is not level with the result`)
-        .toBeLessThan(step.declBottom - step.declTop);
+      expect(step.ledgerLeft, `${label}: the ledger is not to the left of the result`).toBeLessThan(step.mainLeft);
+      expect(Math.abs(step.ledgerTop - step.mainTop), `${label}: the ledger is not level with the result`)
+        .toBeLessThan(step.ledgerBottom - step.ledgerTop);
     }
   }, 180000);
 });
@@ -325,14 +325,14 @@ describe.skipIf(skipped !== null)("on a phone a correction lands too (amendment 
         const { page } = site;
         await openOn(site, null);
         await new InterviewPage(site).answerFirstOffered();
-        const answered = await where(page);
+        const answered = await readWhere(page);
         await tapPencil(page, "destination");
         await page.waitUntilAtRest();
-        const corrected = await where(page);
+        const corrected = await readWhere(page);
         return { answered, corrected };
       }, screen);
       expect(seen.corrected.question, "the correction did not reopen the first question").not.toBe(seen.answered.question);
-      expect(seen.corrected.declOpen, "the ledger stayed open above the reopened question").toBe(false);
+      expect(seen.corrected.ledgerOpen, "the ledger stayed open above the reopened question").toBe(false);
       expectLanded(seen.corrected, "after ✎");
       expect(seen.corrected.activeIsFirst, `the focus is on ${seen.corrected.active || "nothing"}`).toBe(true);
     }, 180000);

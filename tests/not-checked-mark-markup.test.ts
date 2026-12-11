@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { url } from "../src/lib/site.js";
-import { marksOn, situationScreen, unscoredOf } from "./situation-marks.js";
+import { marksOn, situationScreen, writtenStateOf } from "./situation-marks.js";
 
 /**
  * The not-checked mark's markup as question 2 draws it, whole, and the
@@ -13,6 +13,6 @@ describe("s19 — the interview knows which situations a destination's scored ro
       "Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: "
       + `<a href="${url("/france/talent-researcher")}">read it here</a>.`,
     );
-    expect(unscoredOf({ destination: "fr", situation: "research" })?.door?.href).toBe(url("/france/talent-researcher"));
+    expect(writtenStateOf({ destination: "fr", situation: "research" })?.door?.href).toBe(url("/france/talent-researcher"));
   });
 });

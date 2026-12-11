@@ -22,7 +22,7 @@ import {
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { marksOn, situationScreen, unscoredOf } from "./situation-marks.js";
+import { marksOn, situationScreen, writtenStateOf } from "./situation-marks.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
@@ -137,7 +137,7 @@ function expectMarkEscapesTheNamesItPrints(): void {
 
 describe("the zero-open result through a marked option is a written state", () => {
   it("the headline names the country and the situation, the subline names the route and what the rest need", () => {
-    const v = unscoredOf({ destination: "fr", situation: "research" });
+    const v = writtenStateOf({ destination: "fr", situation: "research" });
     expect(v).toBeDefined();
     expect(v!.headline).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(v!.subline).toBe(FRANCE_RESEARCH_SUBLINE);
@@ -145,11 +145,11 @@ describe("the zero-open result through a marked option is a written state", () =
   });
 
   it("is only for a marked situation: every other destination and answer leaves the verdicts as they were", () => {
-    expect(unscoredOf({ destination: "es", situation: "research" })).toBeUndefined();
-    expect(unscoredOf({ destination: "fr", situation: "offer" })).toBeUndefined();
-    expect(unscoredOf({ destination: "fr", situation: "none" })).toBeUndefined();
-    expect(unscoredOf({ destination: "all", situation: "research" })).toBeUndefined();
-    expect(unscoredOf({ situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "es", situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "fr", situation: "offer" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "fr", situation: "none" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "all", situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ situation: "research" })).toBeUndefined();
   });
 
   it("the masthead carries it with the door as the only markup, and announces the words", () => {
@@ -263,7 +263,7 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
 describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = countryAddresses(ds).find((a) => a.country.code === "FR")!;
-    const page = countryPage(ds, address);
+    const page = countryPage(ds, address, PINNED_WATCH_STATE);
     expect(page.html).toContain(`<h1>${escapeHtml(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
     const researcher = routePages(ds, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
@@ -274,7 +274,7 @@ describe("the quoted route, the counts and the data page follow", () => {
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
     // The pin moves with the dataset's schema: each schema change updates it here.
-    const text = textOf(dataPage(ds).html);
+    const text = textOf(dataPage(ds, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");

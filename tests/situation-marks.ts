@@ -23,7 +23,7 @@ export interface WrittenState {
  * its masthead is the only one whose subline is drawn in markup, for the door
  * in it.
  */
-export function unscoredOf(answers: Profile): WrittenState | undefined {
+export function writtenStateOf(answers: Profile): WrittenState | undefined {
   const m = verdictFor(answers).action.masthead;
   if (m.sublineHtml === undefined) return undefined;
   const door = /<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml);

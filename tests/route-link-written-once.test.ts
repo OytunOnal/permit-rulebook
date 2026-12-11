@@ -3,7 +3,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { warnNotWalked } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
-import { builtPages, builtSheetsOf } from "./built-sheets.js";
+import { builtPagePaths, builtSheetsOf } from "./built-sheets.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { blocksIn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 
@@ -45,7 +45,7 @@ const SITE_PAGES = ["dist/index.html", "dist/404.html", "dist/data/index.html", 
  * are among them and that there are more than one per route and one per
  * country. */
 function everyBuiltPage(): string[] {
-  const pages = builtPages();
+  const pages = builtPagePaths();
   const routes = dataset.countries.flatMap((country) => country.routes).length;
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")

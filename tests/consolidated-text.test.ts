@@ -12,10 +12,12 @@ import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { builtPages, plainTextOf } from "./reader-pages.js";
+import { builtPages } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { routeOf } from "./route-of.js";
 import { blocksIn, drawnRouteOn, verdictFor, verdictOn } from "./verdict-cards.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -106,7 +108,7 @@ describe("a notice that names no page of its own links its source by its kind", 
   it("on the route page it stands on", () => {
     const { dataset: altered, route } = datasetWithConsolidatedNotice();
     const address = routeAddresses(altered).find((a) => a.route.id === route)!;
-    expect(checkedConsolidatedLinkCount(linksIn(routePage(altered, address).html, route))).toBeGreaterThan(0);
+    expect(checkedConsolidatedLinkCount(linksIn(routePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
   });
 });
 
@@ -155,7 +157,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
 }
 
 describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
-  const pages = routeAddresses(ds).map((address) => ({ address, html: routePage(ds, address).html }));
+  const pages = routeAddresses(ds).map((address) => ({ address, html: routePage(ds, address, PINNED_WATCH_STATE).html }));
   const quotingConsolidated = pages.filter(({ html }) => linksIn(html, "").some((l) => consolidatedHostOf(l.href)));
 
   it("a route page that quotes a consolidated text says in its scope paragraph where its quotes come from without 'official'", () => {

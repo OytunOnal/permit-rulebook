@@ -12,7 +12,7 @@ import { resumedLine } from "../src/lib/copy/interview.js";
 import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
 import { resultOf } from "./route-of.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
@@ -27,8 +27,8 @@ const src = fileURLToPath(new URL("../src", import.meta.url));
  * row helpers, and carries no literal of the old answers. A record written
  * before this slice loses its experience answers and is asked again; the
  * resumed line counts what was kept. This file holds the cases read from the
- * dataset, the site's source and the drawn HTML; `s25-walk.test.ts` holds the
- * walks.
+ * dataset, the site's source and the drawn HTML; `experience-questions-walk.test.ts`
+ * holds the walks.
  */
 
 /** The points tally on the Opportunity Card the verdict for these answers draws. */

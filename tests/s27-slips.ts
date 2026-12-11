@@ -1,5 +1,5 @@
 /**
- * What both halves of s27's suite (`s27.test.ts`, `five-slips-walk.test.ts`) read:
+ * What both halves of s27's suite (`five-slips.test.ts`,`five-slips-walk.test.ts`) read:
  * the shipped dataset, the 404's sentence as a key, a route page's masthead
  * as its markup carries it, and the two four-country readers the walks draw.
  */

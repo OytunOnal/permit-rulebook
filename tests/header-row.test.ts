@@ -4,25 +4,19 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { withSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import { ds, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
+import { dataset, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 
 /**
- * s13 — the feedback door: the header that carries the word *Feedback*,
- * measured rather than assumed.
+ * The header row that carries the word *Feedback*, measured rather than
+ * assumed: the row with the generic stack forced, and the opened list against
+ * every other item's box.
  *
- * The 2026-09-08 measurement warned that six items filled 94% of the row on
- * CI's fonts. The countries are under one word now and the row holds four
- * items — but "fewer items" is an argument, not a measurement, so the row is
- * measured with the generic stack forced, and the opened list is measured
- * against every other item's box.
- *
- * NOT at 761 px, the width first named for it. Below 960 px the header
- * folds behind Menu, since the row is too wide to sit beside the wordmark
- * there even on the wide side, so at 761 there is no row to measure — every item's box is 0 by 0, and the first draft of this
- * case passed on exactly that. The row is measured at the narrowest width it
- * IS a row, 960 px, where the header's container is at its tightest; 761 is
- * asserted for what it actually is there, the folded header.
+ * Below 960 px the header folds behind Menu, since the row is too wide to sit
+ * beside the wordmark there even on the wide side, and every item's box is 0
+ * by 0: a row measured there holds anything. So the row is measured at the
+ * narrowest width it is a row, 960 px, where the header's container is at its
+ * tightest, and the narrow/wide breakpoint is asserted folded.
  */
 
 const { PHONE } = await import("../scripts/browser/browser.mjs");
@@ -53,8 +47,8 @@ function readOpenListInPage(): string {
   const d = nav.querySelector("details")!;
   const list = d.querySelector(".list")!.getBoundingClientRect();
   const roundBox = (r: DOMRect) => [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
-  // The separator too: the list ran 45 px under it on the shortest word
-  // before the disclosure was given its margin (the human's walk, 2026-09-16).
+  // The separator too: on the shortest word the list overhangs the most, and
+  // only the disclosure's margin keeps it off the separator.
   const hits = [...nav.querySelectorAll(":scope > a, :scope > .sep")].map((a) => {
     const r = a.getBoundingClientRect();
     const overlap = !(r.right <= list.left || r.left >= list.right || r.bottom <= list.top || r.top >= list.bottom);
@@ -80,6 +74,33 @@ interface OpenedListSeen { opened: Opened; escaped: Opened; again: Opened; outsi
 /** What `ROW` hands back, as the cases read it. */
 interface RowSeen { items: { text: string; width: number }[]; rows: number; have: number; need: number }
 
+/** Opens `path` with the generic font stack forced, and waits for the page to come to rest. */
+async function openWithFallbackStack(tab: BrowserPage, url: (path: string) => string, path: string): Promise<void> {
+  await tab.goto(url(path));
+  await tab.evaluate(FALLBACK_STACK);
+  await tab.waitUntilAtRest();
+}
+
+/** Opens the row's countries list by a click on its summary. */
+async function openCountriesList(tab: BrowserPage): Promise<void> {
+  await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
+}
+
+/** The list opened on every word the summary can be, by page path, with the generic font stack forced when
+ * `forceStack` is set. */
+async function listOpenedOnEveryWord(
+  tab: BrowserPage, url: (path: string) => string, forceStack: boolean,
+): Promise<Record<string, Opened>> {
+  const words: Record<string, Opened> = {};
+  for (const path of ["/", ...countryLinks(dataset).map((l) => `${l.path}/`)]) {
+    if (forceStack) await openWithFallbackStack(tab, url, path);
+    else await tab.goto(url(path));
+    await openCountriesList(tab);
+    words[path] = JSON.parse(await tab.evaluate(OPEN_LIST));
+  }
+  return words;
+}
+
 /** Checks the row at 960 px holds four drawn items on one line, with 12% to spare, on every kind of page. */
 async function expectRowHoldsAt960(): Promise<void> {
   const seen = await withSite(async ({ page: tab, url }) => {
@@ -88,9 +109,7 @@ async function expectRowHoldsAt960(): Promise<void> {
       ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],
       ["country", "/germany/"], ["data", "/data/"], ["feedback", "/feedback/"],
     ] as const) {
-      await tab.goto(url(path));
-      await tab.evaluate(FALLBACK_STACK);
-      await tab.waitUntilAtRest();
+      await openWithFallbackStack(tab, url, path);
       at[name] = JSON.parse(await tab.evaluate(ROW));
     }
     return at;
@@ -115,16 +134,14 @@ async function expectRowHoldsAt960(): Promise<void> {
 async function openedListThroughCloses(
   tab: BrowserPage, url: (path: string) => string,
 ): Promise<Omit<OpenedListSeen, "words">> {
-  await tab.goto(url("/germany/"));
-  await tab.evaluate(FALLBACK_STACK);
-  await tab.waitUntilAtRest();
-  await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
+  await openWithFallbackStack(tab, url, "/germany/");
+  await openCountriesList(tab);
   const opened = JSON.parse(await tab.evaluate(OPEN_LIST));
   await tab.evaluate(
     'document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))',
   );
   const escaped = JSON.parse(await tab.evaluate(OPEN_LIST));
-  await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
+  await openCountriesList(tab);
   const again = JSON.parse(await tab.evaluate(OPEN_LIST));
   await tab.evaluate('document.querySelector("h1").click()');
   const outside = JSON.parse(await tab.evaluate(OPEN_LIST));
@@ -135,16 +152,8 @@ async function openedListThroughCloses(
 function openedListSeen(): Promise<OpenedListSeen> {
   return withSite<OpenedListSeen>(async ({ page: tab, url }) => {
     // Every word the summary can be, because the list is centred on the
-    // word and the shortest word overhangs the most: "Spain" ran 45 px
-    // under the separator where "Netherlands" ran 15 (measured, 2026-09-16).
-    const words: Record<string, Opened> = {};
-    for (const path of ["/", ...countryLinks(ds).map((l) => `${l.path}/`)]) {
-      await tab.goto(url(path));
-      await tab.evaluate(FALLBACK_STACK);
-      await tab.waitUntilAtRest();
-      await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
-      words[path] = JSON.parse(await tab.evaluate(OPEN_LIST));
-    }
+    // word and the shortest word overhangs the most.
+    const words = await listOpenedOnEveryWord(tab, url, true);
     const { opened, escaped, again, outside } = await openedListThroughCloses(tab, url);
     return { opened, escaped, again, outside, words };
   }, { viewport: { width: 960, height: 900 }, mobile: false });
@@ -180,15 +189,10 @@ async function expectOpenedListCoversNothingAndCloses(): Promise<void> {
 
 /** Checks the list opened on every word at 1240 px clears the separator. */
 async function expectListClearsSeparatorAt1240(): Promise<void> {
-  const seen = await withSite(async ({ page: tab, url }) => {
-    const words: Record<string, unknown> = {};
-    for (const path of ["/", ...countryLinks(ds).map((l) => `${l.path}/`)]) {
-      await tab.goto(url(path));
-      await tab.evaluate('document.querySelector(".site-head .nav details > summary").click()');
-      words[path] = JSON.parse(await tab.evaluate(OPEN_LIST));
-    }
-    return words;
-  }, { viewport: { width: 1240, height: 900 }, mobile: false }) as Record<string, Opened>;
+  const seen = await withSite(
+    ({ page: tab, url }) => listOpenedOnEveryWord(tab, url, false),
+    { viewport: { width: 1240, height: 900 }, mobile: false },
+  );
 
   expectListClearsRowOnEveryWord(seen, false);
 }
@@ -196,9 +200,7 @@ async function expectListClearsSeparatorAt1240(): Promise<void> {
 /** Checks at `width` the header shows Menu, hides the row and does not scroll sideways. */
 async function expectFoldedBehindMenuAt(width: number): Promise<void> {
   const seen = JSON.parse(await withSite(async ({ page: tab, url }) => {
-    await tab.goto(url("/"));
-    await tab.evaluate(FALLBACK_STACK);
-    await tab.waitUntilAtRest();
+    await openWithFallbackStack(tab, url, "/");
     return tab.evaluate(
       'JSON.stringify({ menuShown: getComputedStyle(document.querySelector(".menu")).display !== "none",'
       + ' navShown: getComputedStyle(document.querySelector(".site-head .nav")).display !== "none",'
@@ -239,13 +241,13 @@ async function expectPhoneMenuAt390(): Promise<void> {
   // heading is always the word.
   expect(seen.summaryShown, "the disclosure's word is shown twice on the phone").toBe(false);
   expect(seen.rows).toEqual([
-    ...countryLinks(ds).map((l) => l.label), CHECK_YOURS, THE_DATA, FEEDBACK,
+    ...countryLinks(dataset).map((l) => l.label), CHECK_YOURS, THE_DATA, FEEDBACK,
   ]);
   for (const [i, tap] of seen.taps.entries())
     expect(tap, `"${seen.rows[i]}" is ${tap} px`).toBeGreaterThanOrEqual(44);
 }
 
-describe.skipIf(skipped !== null)("the header row, measured at the fold", () => {
+describe.skipIf(walkSkipReason !== null)("the header row, measured at the fold", () => {
   it("at 960 px holds its four items on one line with fonts this machine has never seen",
     () => expectRowHoldsAt960(), 180000);
 

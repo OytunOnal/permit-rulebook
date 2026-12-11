@@ -9,7 +9,7 @@ import {
   wouldThenBeShortOnly,
 } from "../src/lib/copy/verdict.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { routeOf } from "./route-of.js";
 import type { RouteStanding, StepPlace, Verdict } from "../src/lib/verdict/verdict.js";
 import {
