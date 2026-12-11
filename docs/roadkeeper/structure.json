@@ -6502,6 +6502,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "scripts/run-git.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-errors-expected.test.ts",
    "to": "eslint.config.mjs",
    "kind": "dependency"
@@ -7674,36 +7709,6 @@
   {
    "from": "tests/s13-header-row.test.ts",
    "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/read-text.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/text-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -13898,5 +13903,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "81372c0e7f4cc742bc6bed76b2923843c291464d8d140ea94e2d241a692d68e4"
+ "digest": "0e72c80c4f87776ba8cf73d35d8b3d85d3320ee53ae4b9693f4d71d113702722"
 }
