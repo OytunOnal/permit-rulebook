@@ -11,7 +11,7 @@ import {
 } from "../../../country-search/country-search.js";
 import { composePageGlossary } from "../../../gloss.js";
 import { EXIT_IDS, isLongList, drawQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
-import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
+import type { InterviewScreen, InterviewStep } from "../../flow/step-interview.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
 import { drawStamp, drawMasthead } from "./masthead.js";

@@ -25,13 +25,13 @@ import { clearRecord, loadRecord, saveRecord, type RecordStore } from "../record
 import { openDrawing } from "./draw/drawing.js";
 import {
   EMPTY_INTERVIEW, stepInterview, type Gesture, type HistoryCall, type InterviewRules, type InterviewStep,
-} from "./flow/interview-after.js";
+} from "./flow/step-interview.js";
 
-export { EMPTY_INTERVIEW, stepInterview } from "./flow/interview-after.js";
+export { EMPTY_INTERVIEW, stepInterview } from "./flow/step-interview.js";
 export type {
   Gesture, HistoryCall, InterviewLines, InterviewRules, InterviewScreen, InterviewState, InterviewStep, KeepTarget,
   KeptRecord, Meeting,
-} from "./flow/interview-after.js";
+} from "./flow/step-interview.js";
 
 /** The rules the interview's decisions read, filled from the dataset and the data package's engine. */
 export function bindInterviewRules(dataset: Dataset): InterviewRules {

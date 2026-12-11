@@ -3,7 +3,7 @@ import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-ru
 import { composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { composeLearnLinkText } from "../src/lib/quote.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";

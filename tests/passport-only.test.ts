@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { routeStatements, type Profile, type Route } from "permit-rulebook-data";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { findRoute } from "./route-of.js";
 import { readDrawnRoute, composeVerdictFor, dropGlosses } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";

@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { sayConsolidatedTextOn } from "../src/lib/copy/quotes.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { readBuiltPages, listHeadings, drawQuestionCards } from "./reader-pages.js";

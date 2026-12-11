@@ -1,6 +1,6 @@
 // @level presentation
 import type { APIRoute } from "astro";
-import { makeCountriesJson } from "../lib/data-page.js";
+import { makeCountriesJson } from "../lib/make-data-page.js";
 import { respondWithJson } from "../lib/json-response.js";
 
 /**

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { composeRouteFigure } from "../src/lib/route-lines.js";
-import { makeCountryPages } from "../src/lib/country-page.js";
-import { makeDataPage } from "../src/lib/data-page.js";
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { makeNotFoundPage } from "../src/lib/not-found.js";
-import { drawDatasetLd } from "../src/lib/dataset-ld.js";
+import { drawDatasetLd } from "../src/lib/draw-dataset-ld.js";
 import { listSitemapEntries } from "../src/lib/sitemap.js";
 import { ANSWER_SOURCED } from "../src/lib/copy/route-page.js";
 import { formatDatasetDay } from "../src/lib/copy/frame.js";

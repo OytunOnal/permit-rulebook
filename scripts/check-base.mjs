@@ -23,7 +23,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { makeChildEnv } from "./child-env.mjs";
+import { makeChildEnv } from "./make-child-env.mjs";
 import { listFilesUnder } from "./list-files-under.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "./site-paths.mjs";
 

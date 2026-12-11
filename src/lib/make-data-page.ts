@@ -28,7 +28,7 @@ import {
 } from "./dataset-facts/reckon-dataset-facts.js";
 import { drawRulesReadStampPair } from "./identity.js";
 import { composeRouteJsonPath } from "./slug.js";
-import { drawDatasetLd } from "./dataset-ld.js";
+import { drawDatasetLd } from "./draw-dataset-ld.js";
 import DATA_PAGE_RULES from "./data-page.css?raw";
 
 /**

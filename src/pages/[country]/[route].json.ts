@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
 import { listRouteAddresses } from "../../lib/slug.js";
-import { makeRoutePage } from "../../lib/route-page/route-page.js";
+import { makeRoutePage } from "../../lib/route-page/make-route-page.js";
 import { respondWithJson } from "../../lib/json-response.js";
 import { dataset } from "../../lib/valid-dataset.js";
 

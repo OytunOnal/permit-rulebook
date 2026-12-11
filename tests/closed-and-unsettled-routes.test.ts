@@ -7,7 +7,7 @@ import {
   closedBy, countryAdjective, criterionPhrase, evaluate, isClosed, noticeSources, notices, phraseOf,
   type Criterion, type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import {
   NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, sayFigureGapSentence, sayUnsettledHeadline,
 } from "../src/lib/copy/verdict.js";

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { sendBody } from "./html-in-pieces.mjs";
 import { closeOnExit } from "../exit-register/close-on-exit.mjs";
-import { composeAbsoluteUrl, readSiteBase } from "../../site-base.mjs";
+import { composeAbsoluteUrl, readSiteBase } from "../../read-site-base.mjs";
 
 // The content type of each kind of file the built site holds, by extension; any other goes as bytes.
 const TYPES = {

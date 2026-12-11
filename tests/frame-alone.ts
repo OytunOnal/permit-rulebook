@@ -1,11 +1,11 @@
 import type { Dataset } from "permit-rulebook-data";
-import { makeCountryPages } from "../src/lib/country-page.js";
-import { makeDataPage } from "../src/lib/data-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import {
   drawFramedPage, makeInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 

@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { OFFICIAL_PAGE, sayConsolidatedTextOn, sayThisRouteOn } from "../src/lib/copy/quotes.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

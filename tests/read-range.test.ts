@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { noticeSources, routeProvenance, type Dataset } from "permit-rulebook-data";
-import { makeDataPage, makeStatusAlias } from "../src/lib/data-page.js";
-import { makeCountryPage } from "../src/lib/country-page.js";
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeDataPage, makeStatusAlias } from "../src/lib/make-data-page.js";
+import { makeCountryPage } from "../src/lib/make-country-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { listSitemapEntries } from "../src/lib/sitemap.js";
 import { makeInterviewFrame } from "../src/lib/frame/framed-page.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { NEWEST_VALUE_CHANGED } from "../src/lib/copy/data-page.js";
 import { drawReadRange } from "../src/lib/copy/frame.js";

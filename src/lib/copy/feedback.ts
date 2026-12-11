@@ -1,6 +1,6 @@
 // @level presentation
 /**
- * `/feedback/`'s own words (`lib/feedback-page.ts`).
+ * `/feedback/`'s own words (`lib/make-feedback-page.ts`).
  *
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).

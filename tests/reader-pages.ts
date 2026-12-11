@@ -4,14 +4,14 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
   type Notice, type Profile, type Question, type WatchState,
 } from "permit-rulebook-data";
-import { makeCountryPages } from "../src/lib/country-page.js";
-import { makeDataPage, makeStatusAlias } from "../src/lib/data-page.js";
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage, makeStatusAlias } from "../src/lib/make-data-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { composePageGlossary } from "../src/lib/gloss.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";

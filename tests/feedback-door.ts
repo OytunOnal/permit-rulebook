@@ -1,4 +1,4 @@
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { skipReason } from "./browser-walk.js";
 import type { Profile } from "permit-rulebook-data";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";

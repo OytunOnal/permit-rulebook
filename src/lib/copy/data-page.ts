@@ -1,6 +1,6 @@
 // @level presentation
 /**
- * `/data/`'s own words (`lib/data-page.ts`, `lib/dataset-ld.ts`).
+ * `/data/`'s own words (`lib/make-data-page.ts`, `lib/draw-dataset-ld.ts`).
  *
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).

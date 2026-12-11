@@ -8,7 +8,7 @@ import { drawArrivalLine } from "../../../arrival-line.js";
 import { composePageGlossary } from "../../../gloss.js";
 import { drawResumedLine } from "../../../interview-screen/interview-screen.js";
 import { drawVerdict, composeVerdict, type Verdict } from "../../../verdict/verdict.js";
-import type { InterviewStep } from "../../flow/interview-after.js";
+import type { InterviewStep } from "../../flow/step-interview.js";
 import { meetVerdict } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
 import { drawStamp, drawMasthead } from "./masthead.js";

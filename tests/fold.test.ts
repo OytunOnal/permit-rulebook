@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";

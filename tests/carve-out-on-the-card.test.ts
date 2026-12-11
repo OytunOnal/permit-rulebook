@@ -4,7 +4,7 @@ import { scopeLine, type Dataset, type Profile } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { sayReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { readCardBlocks, readDrawnRoute, findPlaced, composeVerdictFor, composeVerdictOn, dropGlosses } from "./verdict-cards.js";
 import { findResult, findRoute, findStatement } from "./route-of.js";
 import { drawRoutePageAt } from "./route-page-at.js";

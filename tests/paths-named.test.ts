@@ -4,7 +4,7 @@ import {
   type Criterion, type Profile, type Route,
 } from "permit-rulebook-data";
 import { ANY_PATH, EITHER_PATH } from "../src/lib/copy/route-page.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";

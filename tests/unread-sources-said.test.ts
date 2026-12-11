@@ -5,8 +5,8 @@ import { unreadSentence, unreadSources, type Dataset, type Route, type WatchStat
 import { DAILY_CHECK_CLAIM } from "../src/lib/copy/data-page.js";
 import { sayDailyCheck } from "../src/lib/copy/route-page.js";
 import { LAST_RUN, READ_DAILY, sayUnreadLabel } from "../src/lib/copy/frame.js";
-import { makeDataPage } from "../src/lib/data-page.js";
-import { makeRoutePages, type RoutePage } from "../src/lib/route-page/route-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
+import { makeRoutePages, type RoutePage } from "../src/lib/route-page/make-route-page.js";
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";

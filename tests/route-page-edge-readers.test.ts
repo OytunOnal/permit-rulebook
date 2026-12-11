@@ -3,10 +3,10 @@ import { FOR_KIND, sayAsksFor, sayWhoRoutesAreForLine } from "../src/lib/copy/ro
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { decideArrival, sortArrivalRouteFirst } from "../src/lib/arrival.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";

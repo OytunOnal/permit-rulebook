@@ -4,8 +4,8 @@ import {
   drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { listCountryLinks } from "../src/lib/slug.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
-import { makeDataPage } from "../src/lib/data-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";

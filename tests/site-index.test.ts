@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
-import { makeCountryPage, makeCountryPages } from "../src/lib/country-page.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeCountryPage, makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
@@ -9,7 +9,7 @@ import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
 import {
   CLOSED_HEADING, NOTHING_OPEN_HEADLINE, OPEN_HEADING, RULES_MET, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL,

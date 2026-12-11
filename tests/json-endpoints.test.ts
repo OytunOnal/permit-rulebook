@@ -4,7 +4,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { GET as countriesGet } from "../src/pages/countries.json.js";
 import { GET as datasetGet } from "../src/pages/dataset.json.js";
 import { GET as routeGet, getStaticPaths } from "../src/pages/[country]/[route].json.js";
-import { makeCountriesJson } from "../src/lib/data-page.js";
+import { makeCountriesJson } from "../src/lib/make-data-page.js";
 
 /**
  * The site's three JSON doors answer alike: the value pretty-printed with two

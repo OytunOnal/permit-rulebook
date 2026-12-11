@@ -37,8 +37,8 @@ import { composeGist, composeWhoRoutesAreForSentence } from "../route-lines.js";
 import { drawAuthorityRoutePageLink } from "../quote.js";
 import { drawNoticeSection } from "./blocks/notices.js";
 import { drawAnswerBlock } from "./blocks/route-figure.js";
-import { drawRuleCard, type RulePage } from "./blocks/rule-card.js";
-import { drawStatedBlocks } from "./blocks/stated-blocks.js";
+import { drawRuleCard, type RulePage } from "./blocks/draw-rule-card.js";
+import { drawStatedBlocks } from "./blocks/draw-stated-blocks.js";
 import { composeTapMinClassAttribute } from "../tap.js";
 import ROUTE_PAGE_RULES from "./route-page.css?raw";
 

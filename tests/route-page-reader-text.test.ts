@@ -6,7 +6,7 @@ import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/co
 import {
   criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion,
 } from "permit-rulebook-data";
-import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { composeWhoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { listRouteAddresses } from "../src/lib/slug.js";

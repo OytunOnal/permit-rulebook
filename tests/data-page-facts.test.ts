@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Dataset } from "permit-rulebook-data";
-import { makeDataPage } from "../src/lib/data-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import {
   DAILY_CHECK_CLAIM, DATASET_VERSION, LAST_CHECKED, NEWEST_VALUE_CHANGED, QUOTED_VALUES, ROUTES_TERM, SCHEMA_VERSION,
   SENTENCES_OF_OURS,

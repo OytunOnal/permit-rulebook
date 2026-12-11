@@ -4,7 +4,7 @@ import {
   LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
   routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
-import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { listRouteAddresses, composeRoutePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows

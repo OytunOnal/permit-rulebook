@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, type Profile } from "permit-rulebook-data";
-import { makeCountryPages } from "../src/lib/country-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
 import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";

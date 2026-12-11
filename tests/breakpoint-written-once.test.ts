@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { makeCountryPages } from "../src/lib/country-page.js";
-import { makeDataPage } from "../src/lib/data-page.js";
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { listBuiltPagePaths, readBuiltSheets, listInlineSheets } from "./built-sheets.js";
 import { drawFrameAlone } from "./frame-alone.js";

@@ -6,7 +6,7 @@
  */
 import { drawDeclaration, drawSetAside } from "../../../interview-screen/interview-screen.js";
 import { sayDeclarationCount } from "../../../copy/interview.js";
-import type { InterviewStep } from "../../flow/interview-after.js";
+import type { InterviewStep } from "../../flow/step-interview.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { draw, paint, say } from "./paint.js";
 

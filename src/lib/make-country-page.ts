@@ -35,7 +35,7 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
  * It keeps no route page orphaned: one click from the home page's footer, one
  * click from here to any route.
  *
- * It is built as a string for the reason `route-page.ts` is: what ships has to
+ * It is built as a string for the reason `make-route-page.ts` is: what ships has to
  * be readable by a test. It wears the frame that page wears, minus everything
  * a country has no business claiming — no stamp of its own, no rules, no
  * verdict vocabulary — and its own few rules sit beside it, in

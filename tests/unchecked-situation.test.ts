@@ -10,11 +10,11 @@ import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/co
 import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { sayCountryHeadline } from "../src/lib/copy/country-page.js";
 import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
-import { makeCountryPage } from "../src/lib/country-page.js";
+import { makeCountryPage } from "../src/lib/make-country-page.js";
 import { listCountryAddresses } from "../src/lib/slug.js";
-import { makeDataPage } from "../src/lib/data-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import { drawHomeDocument } from "./reader-pages.js";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, listEveryDrawnRoute, listGroups, composePaintedAsComposedScript, findPlaced, composeVerdictFor,

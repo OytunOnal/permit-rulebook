@@ -2,7 +2,7 @@
 // @level presentation
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
-import { makeCountryPage } from "../../lib/country-page.js";
+import { makeCountryPage } from "../../lib/make-country-page.js";
 import { listCountryAddresses } from "../../lib/slug.js";
 import { dataset } from "../../lib/valid-dataset.js";
 
@@ -10,7 +10,7 @@ import { dataset } from "../../lib/valid-dataset.js";
  * One page per country, at `/germany/` and its like: the only entry point the
  * route pages have.
  *
- * The page is built in `lib/country-page.ts` and handed over as a string, for
+ * The page is built in `lib/make-country-page.ts` and handed over as a string, for
  * the reason `[route].astro` does the same: what ships has to be readable by a
  * test, and nothing here composes markup that could drift from what the
  * invariants check.

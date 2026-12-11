@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   phraseAtStartOf, isScored, scopeLine, scopeWords, routeStatements, type Country, type Route,
 } from "permit-rulebook-data";
-import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
-import { makeCountryPage } from "../src/lib/country-page.js";
-import { makeDataPage } from "../src/lib/data-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/make-route-page.js";
+import { makeCountryPage } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import { listIndexedPaths } from "../src/lib/sitemap.js";
 import { listCountryAddresses, listRouteAddresses, composeRoutePath, type RouteAddress } from "../src/lib/slug.js";
 import { decideArrival } from "../src/lib/arrival.js";

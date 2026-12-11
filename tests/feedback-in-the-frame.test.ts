@@ -13,7 +13,7 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { composeVerdictFor } from "./verdict-cards.js";
 import { readSiteFooter, drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { LAYOUTS, allRecord, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";

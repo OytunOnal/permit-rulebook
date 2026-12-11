@@ -1,5 +1,5 @@
 import type { Dataset } from "permit-rulebook-data";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /** The rendered route page, by the address a person reads it at, on the pinned

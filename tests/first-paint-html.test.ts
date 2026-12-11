@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { drawQuestionCard, drawStandInsOverQuestionOne } from "../src/lib/interview-screen/interview-screen.js";
 import { FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";

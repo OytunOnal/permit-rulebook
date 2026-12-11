@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { drawSeal, drawStampPair } from "../src/lib/identity.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { listBuiltPagePaths, readBuiltSheets, read, resolveFromRoot } from "./built-sheets.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { drawHomeDocument } from "./reader-pages.js";

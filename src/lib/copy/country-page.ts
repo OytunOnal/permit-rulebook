@@ -1,6 +1,6 @@
 // @level presentation
 /**
- * A country page's own words (`lib/country-page.ts`).
+ * A country page's own words (`lib/make-country-page.ts`).
  *
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).

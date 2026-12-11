@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { drawHoldLine } from "../src/lib/interview-screen/interview-screen.js";
-import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";

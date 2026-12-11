@@ -6,7 +6,7 @@ import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
-import { makeRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";

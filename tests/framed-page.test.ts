@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeCountryPages } from "../src/lib/country-page.js";
-import { makeDataPage, makeStatusAlias } from "../src/lib/data-page.js";
-import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage, makeStatusAlias } from "../src/lib/make-data-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { makeNotFoundPage } from "../src/lib/not-found.js";
-import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { composeCountryPath, listRouteAddresses } from "../src/lib/slug.js";
 import { readSiteFooter, drawFrameAlone, readSiteHeader, drawInterviewFrameAlone, readStyle } from "./frame-alone.js";

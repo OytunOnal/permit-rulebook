@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SCREEN_PLACE_PHRASES, screenPlacePhrasesIn, textsCheckedForScreenPlace, type CheckedText,
 } from "permit-rulebook-data";
-import { makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { DEFAULT_PASSPORT, listNoticePassports, sayResultsWhere, listUnknowingWalks, listWalks } from "./reader-pages.js";
 import { readPlainText } from "./text-of.js";
 import { listEveryDrawnRoute, composeVerdictFor, dropGlosses } from "./verdict-cards.js";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COPIED, FEEDBACK_DOORS } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_ADDRESS, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
-import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
+import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/make-feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
 import { walkBuiltSite } from "./browser-walk.js";
