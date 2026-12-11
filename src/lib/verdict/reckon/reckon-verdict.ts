@@ -9,9 +9,9 @@
  * reckon again (ruling 8 on #322).
  */
 import { unlocks, type Dataset, type Notice, type Profile } from "permit-rulebook-data";
-import { groupedRoutesOf, resultsInViewOf, type ResultsInView } from "./lib/in-view.js";
+import { groupRoutes, reckonResultsInView, type ResultsInView } from "./lib/in-view.js";
 import { reckonLayout } from "./layout/layout.js";
-import { arrangeSteps, arrangedRowsOf, indexStepsByKey, routesAJobOfferFreesFor, type Step } from "./lib/steps.js";
+import { arrangeSteps, keepArrangedRows, indexStepsByKey, listRoutesAJobOfferFrees, type Step } from "./lib/steps.js";
 import type { ComparedLayout } from "./lib/verdict-layout.js";
 
 export type { ResultsInView } from "./lib/in-view.js";
@@ -55,8 +55,8 @@ export type ReckonedVerdict = ReckonedNoticeScreen | ReckonedComparison;
  * apart (#175).
  */
 export function reckonVerdict(dataset: Dataset, answers: Profile, cameFrom: string | null): ReckonedVerdict {
-  const inView = resultsInViewOf(dataset, answers, cameFrom);
-  const whole = groupedRoutesOf(inView.results, inView.closed, inView.unsettledIds);
+  const inView = reckonResultsInView(dataset, answers, cameFrom);
+  const whole = groupRoutes(inView.results, inView.closed, inView.unsettledIds);
   const zeroOpen = whole.met.length + whole.near.length === 0;
   const outright = inView.notices.filter((n) => n.kind === "no-permit-needed");
   if (outright.length && zeroOpen)
@@ -64,7 +64,7 @@ export function reckonVerdict(dataset: Dataset, answers: Profile, cameFrom: stri
   const rows = unlocks(dataset, answers);
   const steps = arrangeSteps(dataset, rows);
   const layout = reckonLayout({ dataset, answers }, {
-    inView, whole, zeroOpen, steps, arranged: arrangedRowsOf(rows), freed: routesAJobOfferFreesFor(dataset, answers),
+    inView, whole, zeroOpen, steps, arranged: keepArrangedRows(rows), freed: listRoutesAJobOfferFrees(dataset, answers),
   });
   return { kind: "compare", inView, steps: indexStepsByKey(steps), layout };
 }

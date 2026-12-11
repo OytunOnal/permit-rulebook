@@ -1,8 +1,8 @@
 // @level application
 import { writtenStateMarkFor } from "../../../../situations.js";
 import type { Compared } from "../../lib/in-view.js";
-import { measuredCriterionOf } from "../../lib/money-shortfall.js";
-import { nearestStep, stepKeyOf } from "../../lib/steps.js";
+import { findMeasuredCriterion } from "../../lib/money-shortfall.js";
+import { findNearestStep, composeStepKey } from "../../lib/steps.js";
 import type { AnsweredDataset, HeadlineLayout, MeasuredOn, WrittenStateKey } from "../../lib/verdict-layout.js";
 
 /** One route's result as the engine hands it. */
@@ -43,7 +43,7 @@ function findWrittenStateKey(answeredDataset: AnsweredDataset, reads: HeadlineRe
 /** The money criterion a route short on money is measured against; a route
  * short on money against no threshold throws. */
 function findMeasuredCriterionOrThrow(answeredDataset: AnsweredDataset, routeResult: RouteResult): ThresholdCriterion {
-  const measured = measuredCriterionOf(answeredDataset.dataset, routeResult, answeredDataset.answers);
+  const measured = findMeasuredCriterion(answeredDataset.dataset, routeResult, answeredDataset.answers);
   if (!measured) throw new Error(`${routeResult.route.id} is short on money against no threshold`);
   return measured;
 }
@@ -101,8 +101,8 @@ function findNearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: He
  * counted or named (#175); with neither, nothing open, pointing at country
  * sections only where there are some. */
 function reckonStepsOrNothingOpenHeadline(compared: Compared): HeadlineLayout {
-  const nearest = nearestStep(compared.steps);
-  if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: stepKeyOf(nearest) };
+  const nearest = findNearestStep(compared.steps);
+  if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: composeStepKey(nearest) };
   return { kind: "nothing-open", explore: compared.inView.visible.length === 1 ? "one-country" : "several-countries" };
 }
 

@@ -3,7 +3,7 @@ import {
   deriveBands, gapCriterionOf, type Band, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
 
-export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
+export const findBand = (dataset: Dataset, field: string, answers: Profile) =>
   deriveBands(dataset, field).find((b) => b.id === answers[field]);
 
 /**
@@ -16,7 +16,7 @@ export const bandOf = (dataset: Dataset, field: string, answers: Profile) =>
  * reader with a good salary and too little in the bank told her salary is
  * short.
  */
-export const measuredCriterionOf = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
+export const findMeasuredCriterion = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
   gapCriterionOf(dataset, routeResult, answers) as ThresholdCriterion | undefined;
 
 /**
@@ -44,15 +44,15 @@ export interface MoneyGap {
  * gap. The one place a money gap is decided. */
 export function decideMoneyShortfall(dataset: Dataset, { criterion, gap }: MoneyGap, answers: Profile): MoneyShortfall {
   const { field } = criterion;
-  const band = bandOf(dataset, field, answers);
+  const band = findBand(dataset, field, answers);
   if (band && band.min === undefined) return { kind: "open-below", field, line: criterion.threshold.amount, band };
   return { kind: "bounded", field, gap };
 }
 
 /** The money shortfall of a result on the answers it was evaluated on, or
  * undefined where it has no money gap. */
-export function moneyShortfallOf(dataset: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
-  const measured = measuredCriterionOf(dataset, routeResult, answers);
+export function reckonMoneyShortfall(dataset: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
+  const measured = findMeasuredCriterion(dataset, routeResult, answers);
   if (!routeResult.gap_max || !measured) return undefined;
   return decideMoneyShortfall(dataset, { criterion: measured, gap: routeResult.gap_max }, answers);
 }

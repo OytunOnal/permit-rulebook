@@ -5,13 +5,13 @@ import {
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD, writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
 import {
-  EVERY_COUNTRY_ANSWER, groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes,
+  EVERY_COUNTRY_ANSWER, groupRoutes, listRouteIds, type Compared, type GroupedRoutes,
 } from "../lib/in-view.js";
 import { reckonHeadline, type HeadlineReads } from "./lib/headline.js";
 import { reckonNotYetGroup, type NotYetDataReads } from "./lib/not-yet-group.js";
 import { reckonRouteStandings } from "./lib/route-standing.js";
 import {
-  countRoutesOpenedByArrangedAnswers, isExploring, reckonRouteWithStepTaken, stepKeyOf, titlesABoundedGap, type Step,
+  countRoutesOpenedByArrangedAnswers, isExploring, reckonRouteWithStepTaken, composeStepKey, titlesABoundedGap, type Step,
 } from "../lib/steps.js";
 import type {
   AnsweredDataset, ArrangedLine, ComparedLayout, CountryHolding, CountrySection, HeadlineLayout, JobOfferLine, RouteGroupKind,
@@ -60,7 +60,7 @@ interface Section {
 const notYetDataReads: NotYetDataReads = { fieldOptions, isPlacedElsewhere, isStepGated };
 
 const reckonRouteGroup = (kind: RouteGroupKind, rows: RouteResult[]): VerdictGroup | null =>
-  rows.length ? { kind, routes: routeIdsOf(rows) } : null;
+  rows.length ? { kind, routes: listRouteIds(rows) } : null;
 
 /** The job-search sentence stands under the steps for the reader it is true
  * of: an explorer with an open job-search permit above. */
@@ -130,7 +130,7 @@ function placeSteps(answeredDataset: AnsweredDataset, steps: Step[], section: Se
   return steps.map((step) => {
     const routes = section.listRoutesOfStep(step);
     return {
-      id: `${section.code}/${stepKeyOf(step)}`, step: stepKeyOf(step), routes: routeIdsOf(routes),
+      id: `${section.code}/${composeStepKey(step)}`, step: composeStepKey(step), routes: listRouteIds(routes),
       titleIsBoundedGap: titlesABoundedGap(answeredDataset, step),
       withStepTaken: Object.fromEntries(routes.map((r) => [r.route.id, reckonRouteWithStepTaken(answeredDataset, step, r)])),
     };
@@ -147,7 +147,7 @@ interface ComparedWithRouteStandings extends Compared {
  * standing the map holds for one of the rows: an unknown on a hard-failed
  * route is moot, and no learn box offers to resolve it. */
 function countOpenUnknowns(routeStandings: RouteStandings, rows: RouteResult[]): number {
-  const inRows = new Set(routeIdsOf(rows));
+  const inRows = new Set(listRouteIds(rows));
   return Object.entries(routeStandings)
     .filter(([id, routeStanding]) => inRows.has(id) && routeStanding.liveUnknowns.length > 0).length;
 }
@@ -209,7 +209,7 @@ interface SectionPlace {
 /** The routes in one country some arranged answer would open, each counted
  * once, however many answers would open it. */
 const countDistinctRoutesOpenedByArrangedAnswers = (compared: Compared, code: string): number =>
-  new Set(compared.arranged.flatMap((u) => routeIdsOf(u.routes.filter((r) => r.country === code)))).size;
+  new Set(compared.arranged.flatMap((u) => listRouteIds(u.routes.filter((r) => r.country === code)))).size;
 
 /** Whether a section holds anything the reader can act on (ruling 6 of
  * #187): an open, unsettled or short-on-a-figure route, a step, an arranged
@@ -235,7 +235,7 @@ function reckonCountrySection(answeredDataset: AnsweredDataset, compared: Compar
   const code = country.code;
   const { inView } = compared;
   const countryResults = inView.results.filter((r) => r.country === code);
-  const grouped = groupedRoutesOf(countryResults, inView.closed.filter((r) => r.country === code), inView.unsettledIds);
+  const grouped = groupRoutes(countryResults, inView.closed.filter((r) => r.country === code), inView.unsettledIds);
   const listRoutesOfStep = (step: Step) => step.unlock.routes.filter((r) => r.country === code);
   const steps = placeSteps(answeredDataset, compared.steps, { code, listRoutesOfStep }).filter((place) => place.routes.length);
   const section: Section = { grouped, steps, ...reckonLines(compared, code), results: countryResults };

@@ -1,13 +1,13 @@
 // @level application
 import { fieldOf } from "../../../lib/field-of.js";
-import { routeIdsOf } from "../../lib/in-view.js";
+import { listRouteIds } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
 // The data package's types, named through the project's own files, so this
 // level imports nothing outside the project.
 type Dataset = AnsweredDataset["dataset"];
 type Answers = AnsweredDataset["answers"];
-type RouteResult = Parameters<typeof routeIdsOf>[0][number];
+type RouteResult = Parameters<typeof listRouteIds>[0][number];
 type Criterion = RouteResult["criteria"][number]["criterion"];
 
 /** What the not-yet group reads from the data package, handed over by the
@@ -67,8 +67,8 @@ function listPathAnswersNamedFor(reads: NotYetDataReads, dataset: Dataset, rows:
  * fact they gave us themselves. One such route keeps its own row.
  */
 function listElsewhereItems(rows: RouteResult[]): (string | Fold)[] {
-  if (rows.length < ELSEWHERE_FOLD_MIN_ROWS) return routeIdsOf(rows);
-  return [{ kind: "elsewhere", country: rows[0]!.country, routes: routeIdsOf(rows) }];
+  if (rows.length < ELSEWHERE_FOLD_MIN_ROWS) return listRouteIds(rows);
+  return [{ kind: "elsewhere", country: rows[0]!.country, routes: listRouteIds(rows) }];
 }
 
 /**
@@ -88,8 +88,8 @@ export function reckonNotYetGroup(reads: NotYetDataReads, answeredDataset: Answe
     else if (reads.isStepGated(answeredDataset.dataset, routeResult, answeredDataset.answers)) gated.push(routeResult);
     else individual.push(routeResult);
   }
-  const items: (string | Fold)[] = routeIdsOf(individual);
-  if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...routeIdsOf(gated));
+  const items: (string | Fold)[] = listRouteIds(individual);
+  if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...listRouteIds(gated));
   else {
     const pathAnswers = listPathAnswersNamedFor(reads, answeredDataset.dataset, gated);
     // Open when it is the only thing on screen: collapsed, it would fold away
@@ -97,7 +97,7 @@ export function reckonNotYetGroup(reads: NotYetDataReads, answeredDataset: Answe
     const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
     items.push({
       kind: "needs-path-answers", pathAnswers, pointsAtStepsAbove: stepsAndLinesAbove > 0,
-      opensByItself: isAloneOnScreen, routes: routeIdsOf(gated),
+      opensByItself: isAloneOnScreen, routes: listRouteIds(gated),
     });
   }
   items.push(...listElsewhereItems(elsewhere));

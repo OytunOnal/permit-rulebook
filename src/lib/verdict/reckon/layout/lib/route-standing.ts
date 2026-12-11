@@ -2,9 +2,9 @@
 import {
   decidingCriteria, liveUnknowns, type Band, type RouteResult, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { figureGapsOf } from "../../lib/figure-gaps.js";
+import { decideFigureGaps } from "../../lib/figure-gaps.js";
 import type { ResultsInView } from "../../lib/in-view.js";
-import { bandOf, measuredCriterionOf, moneyShortfallOf, type MoneyShortfall } from "../../lib/money-shortfall.js";
+import { findBand, findMeasuredCriterion, reckonMoneyShortfall, type MoneyShortfall } from "../../lib/money-shortfall.js";
 import type {
   AnsweredDataset, BandAgainstThreshold, MeasuredOn, RouteStanding, RouteStandings, ThresholdAsked,
 } from "../../lib/verdict-layout.js";
@@ -49,16 +49,16 @@ const decideThresholdsAsked = (routeResult: RouteResult, criterion: ThresholdCri
  * amount decides it. */
 function decideMeasuredOn(answeredDataset: AnsweredDataset, routeResult: RouteResult): MeasuredOn | null {
   const { dataset, answers } = answeredDataset;
-  const criterion = measuredCriterionOf(dataset, routeResult, answers);
+  const criterion = findMeasuredCriterion(dataset, routeResult, answers);
   if (!criterion) return null;
-  const band = bandOf(dataset, criterion.field, answers) ?? null;
+  const band = findBand(dataset, criterion.field, answers) ?? null;
   return { criterion, band, thresholds: decideThresholdsAsked(routeResult, criterion, band) };
 }
 
 /** What a route is short of on money, or null: only a route within reach is
  * short of anything. */
 const decideShortfallWithinReach = (answeredDataset: AnsweredDataset, routeResult: RouteResult): MoneyShortfall | null =>
-  routeResult.status === "near" ? moneyShortfallOf(answeredDataset.dataset, routeResult, answeredDataset.answers) ?? null : null;
+  routeResult.status === "near" ? reckonMoneyShortfall(answeredDataset.dataset, routeResult, answeredDataset.answers) ?? null : null;
 
 /** One route's standing on the answers given (#372, ruling 4 on #322); its
  * row opens on a live unknown, or where it is the route the reader came from
@@ -68,7 +68,7 @@ function reckonRouteStanding(answeredDataset: AnsweredDataset, routeResult: Rout
   return {
     shortfall: decideShortfallWithinReach(answeredDataset, routeResult),
     measuredOn: decideMeasuredOn(answeredDataset, routeResult),
-    figureGaps: figureGapsOf(answeredDataset.dataset, routeResult, answeredDataset.answers),
+    figureGaps: decideFigureGaps(answeredDataset.dataset, routeResult, answeredDataset.answers),
     liveUnknowns: live,
     rowOpens: live.length > 0 || routeResult.route.id === cameFrom,
   };
