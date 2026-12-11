@@ -3,7 +3,7 @@ import { carryAssets, LIST_REFUSALS, type BuildDirectory } from "../../scripts/c
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
 import { readFixedClock, runFlowInProcess } from "./carry-runs.js";
-import { CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, makeLiveDeployAnswers, hashSha256 } from "./deploy-fixtures.js";
+import { CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, makeDigestListAnswer, makeLiveDeployAnswers, hashSha256 } from "./deploy-fixtures.js";
 import { readLiveAnswerInMemory, openLiveSiteInMemory } from "./live-site-in-memory.js";
 
 /**
@@ -37,7 +37,7 @@ async function carryAgainstList(list: string): Promise<{ carried: string[]; aske
 /** `carryAgainstList`, with the problems the run's record names and the log the step prints besides. */
 async function carryWithProblemsAgainstList(list: string): Promise<{ carried: string[]; asked: string[]; problems: unknown[]; out: string }> {
   const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
-  answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: Buffer.from(list, "utf8") };
+  answers[`/${DIGESTS}`] = makeDigestListAnswer(Buffer.from(list, "utf8"));
   const live = openLiveSiteInMemory(answers);
   try {
     const { out, result } = await runFlowInProcess(live.url, openBuildDirectoryInMemory());
