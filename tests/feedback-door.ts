@@ -1,4 +1,4 @@
-import dataset from "permit-rulebook-data/data/dataset.json";
+import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { skipReason } from "./browser-walk.js";
 import type { Dataset, Profile } from "permit-rulebook-data";
@@ -9,10 +9,10 @@ import type { Dataset, Profile } from "permit-rulebook-data";
  * on, and whether the browser walks can run here.
  */
 
-export const ds = dataset as unknown as Dataset;
+export const dataset = rawDataset as unknown as Dataset;
 
 /** The /feedback/ page as the build makes it. */
-export const feedbackPageBuilt = feedbackPage(ds);
+export const feedbackPageBuilt = feedbackPage(dataset);
 
 /**
  * The two seeds the browser cases walk with, each ANSWERED THROUGH: a
@@ -42,15 +42,15 @@ export const allRecord: Profile = {
 export const LAYOUTS = [["one country", frRecord, "/?country=fr", 0], ["four countries", allRecord, "/", 4]] as const;
 
 /** Why the browser walks cannot run here, or null when they can. */
-export const skipped = skipReason();
+export const walkSkipReason = skipReason();
 
 /** Says, loudly, that the feedback door's walks did not run, so a skipped
  * suite is not read as a passing one. */
 export function warnFeedbackDoorNotWalked(): void {
-  if (skipped)
+  if (walkSkipReason)
     process.stderr.write([
       "",
-      `  !! THE FEEDBACK DOOR WAS NOT WALKED IN A BROWSER: ${skipped}.`,
+      `  !! THE FEEDBACK DOOR WAS NOT WALKED IN A BROWSER: ${walkSkipReason}.`,
       "     Run: npm run build && npm test",
       "",
       "",

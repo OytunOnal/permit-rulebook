@@ -11,7 +11,7 @@ import {
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
 import { countryLinks } from "../src/lib/slug.js";
-import { ds, feedbackPageBuilt } from "./feedback-door.js";
+import { dataset, feedbackPageBuilt } from "./feedback-door.js";
 
 /**
  * The feedback page itself, and what its mail carries.
@@ -241,11 +241,11 @@ function expectGmailIsCopyAndAddressOnly(): void {
 
 /** Checks no mail link on the page names a country, a route id or an arrival query. */
 function expectNoMailLinkNamesAnAnswer(): void {
-  const fields = new Set(ds.countries.flatMap((c) => c.routes.map((r) => r.id)));
+  const fields = new Set(dataset.countries.flatMap((c) => c.routes.map((r) => r.id)));
   expect(gmails(feedbackPageBuilt.html).length, "no Gmail links on the page").toBe(FEEDBACK_DOORS.length);
   for (const href of [...mailtos(feedbackPageBuilt.html), ...gmails(feedbackPageBuilt.html)]) {
     const decoded = decodeURIComponent(href).toLowerCase();
-    for (const link of countryLinks(ds))
+    for (const link of countryLinks(dataset))
       expect(decoded.includes(link.label.toLowerCase()), `${href} names ${link.label}`).toBe(false);
     for (const id of fields)
       expect(decoded.includes(id.toLowerCase()), `${href} names ${id}`).toBe(false);

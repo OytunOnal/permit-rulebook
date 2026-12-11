@@ -5,7 +5,7 @@ import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite } from "./browser-walk.js";
-import { LAYOUTS, ds, frRecord, skipped, warnFeedbackDoorNotWalked } from "./feedback-door.js";
+import { LAYOUTS, dataset, frRecord, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { Profile } from "permit-rulebook-data";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -49,7 +49,7 @@ async function expectLineOnResultsScreen(profile: Profile, arrival: string): Pro
       // interview, which drops what it would not ask (France never
       // asks the five-year question).
       painted: JSON.parse(await tab.evaluate(paintedAsComposedScript(
-        verdictFor(replayRecord(ds, profile, Object.keys(profile)).answers),
+        verdictFor(replayRecord(dataset, profile, Object.keys(profile)).answers),
       ))),
     };
   }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as {
@@ -118,7 +118,7 @@ async function expectNoQuestionScreenCarriesLine(): Promise<void> {
   expect(seen.second.present, "question two offers a line about a result").toBe(false);
 }
 
-describe.skipIf(skipped !== null)("the walk: a record, a results screen, the line", () => {
+describe.skipIf(walkSkipReason !== null)("the walk: a record, a results screen, the line", () => {
   // A saved record and an arrival that names the country it is already for:
   // the flat, one-country layout, which has no country sections at all. And
   // the multi-country layout, which an arrival cannot produce: one
@@ -241,7 +241,7 @@ async function expectTapFloorAt(width: number, height: number, mobile: boolean):
     .toBeLessThanOrEqual(0);
 }
 
-describe.skipIf(skipped !== null)("/feedback/ itself, at both widths", () => {
+describe.skipIf(walkSkipReason !== null)("/feedback/ itself, at both widths", () => {
   it("the Copy button puts the address on the clipboard and says so for two seconds",
     () => expectCopyButtonCopiesAndSays(), 180000);
 
