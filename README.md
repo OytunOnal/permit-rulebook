@@ -25,23 +25,21 @@ daily until the project stopped. This repository is the site; that one is the ru
 wants the rules rather than an opinion — and anyone who needs the ruleset
 itself.
 
-**What it does now** — v1.2.8, from its
-[release](https://github.com/OytunOnal/permit-rulebook/releases/tag/v1.2.8):
+**What it does now** — v1.2.9, the last release, from its
+[release](https://github.com/OytunOnal/permit-rulebook/releases/tag/v1.2.9):
 
 > Public at https://permitrulebook.com: 29 routes across Germany, France,
 > Spain and the Netherlands — 23 checked against a reader's answers, 6 quoted
-> and dated but not checked, each with a page of its own — and 189 quoted
-> values, each carrying the authority's sentence, its page and the day it was
-> read. The watch re-reads the sources every morning. What changed since
-> v1.2.7: a result comparing the four countries leads with the one the
-> reader's offer is in; each sentence is quoted once on a card, the ones the
-> reader met it through first, with the rest one tap away; the steps that
-> would unlock more and, where several routes are open, the fact that
-> choosing is the reader's, stand on the first screen; each quote's link is
-> its own source, apart from the authority's page about the route; a note
-> about one passport reaches only its holders; and on a phone every country
-> header is easy to tap. The isolated walk: 38/50 on RUBRIC 1.3, no blocker.
-> 1436 + 1384 tests. (2026-11-23)
+> and dated but not checked, each with a page of its own — and every value
+> carrying the authority's sentence, its page and the day it was read. The
+> sources were last checked on 2026-12-11 and are no longer re-read; the site
+> says so on every page. What changed since v1.2.8 is mostly under the hood:
+> the local check goes red only for a real error, and the deploy lock, the
+> phone tap check, the browser tests' record and the result's layout each live
+> in one tested module. The Dutch amounts were re-read in the IND's new
+> notation, the figures unchanged. The isolated walk: 35/50 on RUBRIC 1.3; its
+> one blocker, the stale "re-read daily" line, is cleared. 1761 + 1384 tests.
+> (2026-12-11)
 
 **How to run it.** Both repositories side by side — the site reads the dataset
 package from the sibling directory its manifest names. Tried from a fresh clone
