@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason } from "./browser-walk.js";
+import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
 
 /**
  * What looks like a control on the results, and where the status badge
@@ -18,8 +18,7 @@ import { withSite, skipReason } from "./browser-walk.js";
  * alone on that line where it does not.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE VERDICT'S LOOK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE VERDICT'S LOOK", skipped);
 
 /** An offer in Spain, a recognised degree, the middle bands: Spain's two
  * open routes, one titled on one line at 390 and one on two. */
