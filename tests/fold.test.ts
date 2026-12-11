@@ -5,6 +5,7 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder, type Dataset } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
 import { withSite, skipReason } from "./browser-walk.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -27,7 +28,7 @@ const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf
  */
 
 describe("the answer is above the fold", () => {
-  const pages = routePages(ds);
+  const pages = routePages(ds, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
   const scoredPages = () => {
     const unscored = new Set(routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path));

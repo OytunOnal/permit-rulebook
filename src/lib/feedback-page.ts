@@ -10,7 +10,7 @@ import {
 } from "./copy/feedback.js";
 import { FEEDBACK, PRODUCT_NAME } from "./copy/frame.js";
 import {
-  FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL, watchState,
+  FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL,
 } from "./site.js";
 import { rulesRead } from "./identity.js";
 import { COPY_SCRIPT } from "./clipboard.js";
@@ -97,7 +97,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
  * `state`. Nothing else about a reader's answers or the routes reaches
  * this render, which is what keeps the mail links constants.
  */
-export function feedbackPage(dataset: Dataset, state: WatchState = watchState): BuiltPage {
+export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;

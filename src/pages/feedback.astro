@@ -1,5 +1,7 @@
 ---
 // @level presentation
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { feedbackPage } from "../lib/feedback-page.js";
 import { dataset } from "../lib/valid-dataset.js";
 
@@ -8,6 +10,6 @@ import { dataset } from "../lib/valid-dataset.js";
  * named. The header's word, the footer's row and the line under the verdict all
  * lead here (s13).
  */
-const { html } = feedbackPage(dataset);
+const { html } = feedbackPage(dataset, watchState);
 ---
 <Fragment set:html={html} />

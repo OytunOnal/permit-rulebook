@@ -1,5 +1,7 @@
 // @level presentation
 import type { APIRoute } from "astro";
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { sitemapXml } from "../lib/sitemap.js";
 import { dataset } from "../lib/valid-dataset.js";
 
@@ -9,6 +11,6 @@ import { dataset } from "../lib/valid-dataset.js";
  * cannot fall out of step with the pages the same dataset produces.
  */
 export const GET: APIRoute = () =>
-  new Response(sitemapXml(dataset), {
+  new Response(sitemapXml(dataset, watchState), {
     headers: { "content-type": "application/xml; charset=utf-8" },
   });

@@ -12,7 +12,7 @@ import { resumedLine } from "../src/lib/copy/interview.js";
 import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
 import { resultOf } from "./route-of.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));

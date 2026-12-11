@@ -134,8 +134,8 @@ describe("the footer's Feedback column", () => {
 
 describe("the map and the sitemap", () => {
   it("the sitemap invites a crawler to the page", () => {
-    expect(sitemapXml(dataset)).toContain(`<loc>${absolute(FEEDBACK_PATH)}</loc>`);
-    expect(indexedPaths(dataset)).toContain(FEEDBACK_PATH);
+    expect(sitemapXml(dataset, PINNED_WATCH_STATE)).toContain(`<loc>${absolute(FEEDBACK_PATH)}</loc>`);
+    expect(indexedPaths(dataset, PINNED_WATCH_STATE)).toContain(FEEDBACK_PATH);
   });
 
   it("the site map's graph has the page as a node, with ways in and ways out", () => {
@@ -165,7 +165,7 @@ describe("the results line", () => {
   it("is built from the copy module", () => {
     // The words live in the copy module and the verdict takes them from
     // there, on both layouts, with the one link and nothing else. Where the
-    // line sits, and what it says, the browser cases (s13-feedback-walk) read
+    // line sits, and what it says, the browser cases (feedback-walk) read
     // off the screen.
     const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])

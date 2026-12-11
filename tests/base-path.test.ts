@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { routePages } from "../src/lib/route-page/route-page.js";
@@ -79,20 +79,31 @@ describe("the root build is what it was", () => {
 describe("the same paths under a subpath", () => {
   const BASE = "/permit-rulebook";
 
+  /** `url` as a build under `BASE` has it: Astro hands the base over in `BASE_URL`, with its trailing slash. */
+  let urlUnderBase: typeof url;
+  beforeAll(async () => {
+    vi.stubEnv("BASE_URL", `${BASE}/`);
+    vi.resetModules();
+    ({ url: urlUnderBase } = await import("../src/lib/site.js"));
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
   it("every internal path is prefixed once, and only once", () => {
-    expect(url("/", BASE)).toBe(`${BASE}/`);
-    expect(url("/favicon.svg", BASE)).toBe(`${BASE}/favicon.svg`);
-    expect(url("/germany/eu-blue-card-general", BASE)).toBe(`${BASE}/germany/eu-blue-card-general/`);
-    expect(url("/germany/eu-blue-card-general.json", BASE)).toBe(`${BASE}/germany/eu-blue-card-general.json`);
-    // A base Astro hands over with its trailing slash, and a path without a
-    // leading one, both land in the same place — no doubled or missing slash.
-    expect(url("germany/x", `${BASE}/`)).toBe(`${BASE}/germany/x/`);
-    expect(url("/germany/x", `${BASE}/`)).toBe(`${BASE}/germany/x/`);
+    expect(urlUnderBase("/")).toBe(`${BASE}/`);
+    expect(urlUnderBase("/favicon.svg")).toBe(`${BASE}/favicon.svg`);
+    expect(urlUnderBase("/germany/eu-blue-card-general")).toBe(`${BASE}/germany/eu-blue-card-general/`);
+    expect(urlUnderBase("/germany/eu-blue-card-general.json")).toBe(`${BASE}/germany/eu-blue-card-general.json`);
+    // A path without a leading slash lands in the same place: no doubled or missing slash.
+    expect(urlUnderBase("germany/x")).toBe(`${BASE}/germany/x/`);
+    expect(urlUnderBase("/germany/x")).toBe(`${BASE}/germany/x/`);
   });
 
   it("nothing it returns is root-absolute any more", () => {
     for (const path of ["/", "/favicon.ico", "/social-card.png", "/germany/x", "/status"]) {
-      const under = url(path, BASE);
+      const under = urlUnderBase(path);
       expect(under.startsWith(`${BASE}/`), `${path} escaped the base`).toBe(true);
       expect(under.includes("//"), `${path} doubled a slash`).toBe(false);
     }
