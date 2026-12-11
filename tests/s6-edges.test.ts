@@ -24,7 +24,7 @@ const ds = dataset as unknown as Dataset;
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
   const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
-  const page = routePage(ds, address);
+  const page = routePage(ds, address, PINNED_WATCH_STATE);
   const notice = noPermitNeededNoticeOf(ds);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
@@ -47,7 +47,7 @@ describe("s6 step 10 — the Irish reader on a German page", () => {
 
   it("the call to action leads to the notice, not to a rejection", () => {
     const address = routeAddresses(ds).find((a) => a.route.id === "de-blue-card-general")!;
-    const page = routePage(ds, address);
+    const page = routePage(ds, address, PINNED_WATCH_STATE);
     expect(page.html).toContain('href="/?route=de-blue-card-general"');
 
     // What the interview does with that link for an Irish reader: the
@@ -91,7 +91,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
     const notice = noPermitNeededNoticeOf(bent);
-    const page = routePage(bent, address);
+    const page = routePage(bent, address, PINNED_WATCH_STATE);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();

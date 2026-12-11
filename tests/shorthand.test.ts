@@ -8,7 +8,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * #156 (#151, ruling 8): shorthand is explained the first time each page uses
@@ -98,7 +98,7 @@ function breachesOn(page: Page): string[] {
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
   ...routePages(shippedDataset, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
-  ...countryPages(shippedDataset).map((p) => markupPage(p.path, p.html)),
+  ...countryPages(shippedDataset, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
   ...deriveQuestions(shippedDataset).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
     dataset: shippedDataset, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }))),

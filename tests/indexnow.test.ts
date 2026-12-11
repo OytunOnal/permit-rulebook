@@ -12,6 +12,7 @@ import { readText } from "./read-text.js";
 import { jobOf, pagesYaml as pages } from "./workflow-text.js";
 import { inThrowawayFolder } from "./throwaway-folder.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * The deploy tells Bing what changed (IndexNow).
@@ -171,9 +172,9 @@ describe.skipIf(!posixShellPath)("the workflow's own extraction reads every <loc
     // under test here: the shell half is where a quote goes wrong.
     const expression = line!.trim().replace(/^\w+=\$\(/, "").split("| jq")[0]!.replace("dist/sitemap.xml", "sitemap.xml");
     await inThrowawayFolder((dir) => {
-      writeFileSync(join(dir, "sitemap.xml"), sitemapXml(ds));
+      writeFileSync(join(dir, "sitemap.xml"), sitemapXml(ds, PINNED_WATCH_STATE));
       const out = execFileSync(posixShellPath!, ["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
-      expect(out).toEqual(sitemapEntries(ds).map((e) => absolute(e.path)));
+      expect(out).toEqual(sitemapEntries(ds, PINNED_WATCH_STATE).map((e) => absolute(e.path)));
       expect(out.length).toBeGreaterThan(20);
     });
   });

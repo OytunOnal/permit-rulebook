@@ -22,7 +22,6 @@ import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
 import { readOn } from "./copy/quotes.js";
 import {
   COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url,
-  watchState,
 } from "./site.js";
 import {
   reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
@@ -198,7 +197,7 @@ function takeSectionHtml(context: DataPageContext): string {
  * does, or a copy that carries another run, so a render can be asked about a
  * run other than today's.
  */
-export function dataPage(dataset: Dataset, state: WatchState = watchState): BuiltPage {
+export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
@@ -235,7 +234,7 @@ export function dataPage(dataset: Dataset, state: WatchState = watchState): Buil
  * ignores the refresh. Its stamp and its footer come from `state`'s reckoning
  * of the dataset's facts, the page's it points to.
  */
-export function statusAlias(dataset: Dataset, state: WatchState = watchState): BuiltPage {
+export function statusAlias(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const target = url(DATA_PATH);
   const title = STATUS_ALIAS_TITLE;
