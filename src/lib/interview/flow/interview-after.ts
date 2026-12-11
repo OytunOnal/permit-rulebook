@@ -13,14 +13,29 @@
  * a comparison standing (product-critique v0.7, B4). A verdict's masthead is
  * the verdict's.
  */
-import { remainingQuestions, type Dataset, type Profile, type Question } from "permit-rulebook-data";
 import type { BrowserMove } from "../../interview-history/interview-history.js";
 import type { RecordToKeep, StoredRecord } from "../../record.js";
-import { arrivalOf, replayRecord, type ArrivalFacts, type RecordOnArrival } from "../../arrival.js";
+import type { Arrival, ArrivalFacts, RecordOnArrival } from "../../arrival.js";
+
+/** The reader's answers, by field. */
+type Answers = RecordOnArrival["answers"];
+
+/**
+ * What the interview reads of the rules: the port its entry fills from the
+ * data package, so this level imports nothing outside the project.
+ */
+export interface InterviewRules {
+  /** The questions the rules still ask of these answers, in the order they ask them. */
+  questionsLeft(answers: Answers): readonly { field: string }[];
+  /** What the address's arrival does to the record. */
+  arrivalOn(search: string, record: RecordOnArrival): Arrival;
+  /** The record replayed against the rules as they stand, and the answers the replay set aside. */
+  replayedRecord(answers: Answers, order: readonly string[]): { answers: Answers; order: string[]; setAside: string[] };
+}
 
 /** Where the interview stands between gestures. */
 export interface InterviewState {
-  answers: Profile;
+  answers: Answers;
   /** The answered fields, in the order they were asked. */
   asked: string[];
   /** The answered field being reconsidered, from a ledger row or from Back. */
@@ -116,6 +131,7 @@ export interface InterviewStep {
   history: HistoryCall[];
 }
 
+/** A screen that says nothing once above what it draws: the lines every gesture starts from. */
 const NO_LINES: InterviewLines = { arrival: null, resumed: null, setAside: [], justRecorded: null };
 
 /** How a screen was reached: what its meeting, its beat and its history move follow from. */
@@ -131,6 +147,7 @@ interface Reach {
   verdictCall: "pushScreen" | null;
 }
 
+/** The page's first paint: the browser's own scroll, no beat, and no history call, since the history opens on it. */
 const FIRST_PAINT: Reach = {
   questionMeeting: "untouched", verdictMeeting: "untouched", beat: false, questionCall: null, verdictCall: null,
 };
@@ -162,23 +179,23 @@ const BY_BROWSER_ONTO_FIRST: Reach = { ...BY_BROWSER, questionMeeting: "browser-
  * The step a gesture leads to. Null where it changes nothing: a ledger row
  * whose answer is not on the record, or an answer with no question on screen.
  */
-export function interviewAfter(dataset: Dataset, state: InterviewState, gesture: Gesture): InterviewStep | null {
+export function interviewAfter(rules: InterviewRules, state: InterviewState, gesture: Gesture): InterviewStep | null {
   switch (gesture.kind) {
     case "loaded":
-      return afterLoad(dataset, gesture);
+      return afterLoad(rules, gesture);
     case "answered":
-      return afterAnswer(dataset, state, gesture);
+      return afterAnswer(rules, state, gesture);
     case "editedRow":
       if (!state.asked.includes(gesture.field)) return null;
-      return stepOnto(dataset, BY_EDIT, { state: { ...state, editing: gesture.field } });
+      return stepOnto(rules, BY_EDIT, { state: { ...state, editing: gesture.field } });
     case "back":
-      return stepOnto(dataset, BY_EDIT, { state: { ...state, editing: gesture.field } });
+      return stepOnto(rules, BY_EDIT, { state: { ...state, editing: gesture.field } });
     case "kept":
-      return stepOnto(dataset, BY_ANSWER, { state: { ...state, editing: null } });
+      return stepOnto(rules, BY_ANSWER, { state: { ...state, editing: null } });
     case "restarted":
-      return afterRestart(dataset, gesture.search);
+      return afterRestart(rules, gesture.search);
     case "browserMoved":
-      return afterBrowserMove(dataset, state, gesture);
+      return afterBrowserMove(rules, state, gesture);
   }
 }
 
@@ -192,15 +209,15 @@ export function interviewAfter(dataset: Dataset, state: InterviewState, gesture:
  * device keeps nothing of the reader: the arrival's record lives on screen,
  * and the next answer saves it as every answer does.
  */
-function afterRestart(dataset: Dataset, search: string): InterviewStep {
-  const { state, lines } = arrivedOn(dataset, search, { answers: {}, order: [] });
-  const step = stepOnto(dataset, BY_RESTART, { state, lines });
+function afterRestart(rules: InterviewRules, search: string): InterviewStep {
+  const { state, lines } = arrivedOn(rules, search, { answers: {}, order: [] });
+  const step = stepOnto(rules, BY_RESTART, { state, lines });
   return { ...step, save: "clear", history: [{ call: "startOver" }, ...step.history] };
 }
 
 /** The interview an address's arrival leaves on `record`, and the arrival line where it moved it. */
-function arrivedOn(dataset: Dataset, search: string, record: RecordOnArrival): Required<Onto> {
-  const arrival = arrivalOf(dataset, search, record);
+function arrivedOn(rules: InterviewRules, search: string, record: RecordOnArrival): Required<Onto> {
+  const arrival = rules.arrivalOn(search, record);
   const state: InterviewState = {
     answers: arrival.record.answers, asked: arrival.record.order, editing: null, arrivalRouteId: arrival.arrivalRouteId,
   };
@@ -214,11 +231,11 @@ function arrivedOn(dataset: Dataset, search: string, record: RecordOnArrival): R
  * screen writes no entry of its own.
  */
 function afterBrowserMove(
-  dataset: Dataset, state: InterviewState, move: Extract<Gesture, { kind: "browserMoved" }>,
+  rules: InterviewRules, state: InterviewState, move: Extract<Gesture, { kind: "browserMoved" }>,
 ): InterviewStep {
   const reach = move.ontoFirstScreen ? BY_BROWSER_ONTO_FIRST : BY_BROWSER;
   if (move.field === null) return verdictStep(reach, { state: { ...state, editing: null } });
-  return stepOnto(dataset, reach, { state: { ...state, editing: move.field } });
+  return stepOnto(rules, reach, { state: { ...state, editing: move.field } });
 }
 
 /**
@@ -229,12 +246,12 @@ function afterBrowserMove(
  * and not where an arrival line already narrates what came back — one
  * sentence about it, not two.
  */
-function afterLoad(dataset: Dataset, gesture: Extract<Gesture, { kind: "loaded" }>): InterviewStep {
-  const replayed = replayRecord(dataset, gesture.record.answers, gesture.record.history);
-  const { state, lines } = arrivedOn(dataset, gesture.search, replayed);
+function afterLoad(rules: InterviewRules, gesture: Extract<Gesture, { kind: "loaded" }>): InterviewStep {
+  const replayed = rules.replayedRecord(gesture.record.answers, gesture.record.history);
+  const { state, lines } = arrivedOn(rules, gesture.search, replayed);
   const resumes = !lines.arrival && state.asked.length > 0;
-  const step = stepOnto(dataset, FIRST_PAINT, { state, lines: { ...lines, resumed: resumes ? state.asked.length : null } });
-  return { ...step, save: lines.arrival ? recordToKeep(dataset, state) : null };
+  const step = stepOnto(rules, FIRST_PAINT, { state, lines: { ...lines, resumed: resumes ? state.asked.length : null } });
+  return { ...step, save: lines.arrival ? recordToKeep(rules, state) : null };
 }
 
 /**
@@ -244,25 +261,25 @@ function afterLoad(dataset: Dataset, gesture: Extract<Gesture, { kind: "loaded" 
  * survive is named on the next screen (#137).
  */
 function afterAnswer(
-  dataset: Dataset, state: InterviewState, gesture: Extract<Gesture, { kind: "answered" }>,
+  rules: InterviewRules, state: InterviewState, gesture: Extract<Gesture, { kind: "answered" }>,
 ): InterviewStep | null {
-  const field = fieldOnScreen(dataset, state);
+  const field = fieldOnScreen(rules, state);
   if (field === null) return null;
-  const answers: Profile = { ...state.answers, [field]: gesture.value };
+  const answers: Answers = { ...state.answers, [field]: gesture.value };
   const replayed = state.editing
-    ? replayRecord(dataset, answers, state.asked)
+    ? rules.replayedRecord(answers, state.asked)
     : { answers, order: [...state.asked, field], setAside: [] };
   const next: InterviewState = { ...state, answers: replayed.answers, asked: replayed.order, editing: null };
   const justRecorded = gesture.recordedAs === undefined ? null : { field, label: gesture.recordedAs };
   const lines = { ...NO_LINES, setAside: replayed.setAside, justRecorded };
-  const step = stepOnto(dataset, BY_ANSWER, { state: next, lines });
-  return { ...step, save: recordToKeep(dataset, next) };
+  const step = stepOnto(rules, BY_ANSWER, { state: next, lines });
+  return { ...step, save: recordToKeep(rules, next) };
 }
 
 /** The question on screen: the one being edited, or the next one the rules
  * still ask; null on the verdict. */
-function fieldOnScreen(dataset: Dataset, state: InterviewState): string | null {
-  return state.editing ?? remainingQuestions(dataset, state.answers)[0]?.field ?? null;
+function fieldOnScreen(rules: InterviewRules, state: InterviewState): string | null {
+  return state.editing ?? rules.questionsLeft(state.answers)[0]?.field ?? null;
 }
 
 /** A state to draw, and the lines its screen says once. */
@@ -273,8 +290,8 @@ interface Onto {
 
 /** The question the state puts on screen — the one being edited, or the next
  * one the rules still ask — or the verdict when nothing is left to ask. */
-function stepOnto(dataset: Dataset, reach: Reach, { state, lines = NO_LINES }: Onto): InterviewStep {
-  const remaining = remainingQuestions(dataset, state.answers);
+function stepOnto(rules: InterviewRules, reach: Reach, { state, lines = NO_LINES }: Onto): InterviewStep {
+  const remaining = rules.questionsLeft(state.answers);
   if (!state.editing && remaining.length === 0) return verdictStep(reach, { state, lines });
   const field = state.editing ?? remaining[0].field;
   return {
@@ -287,7 +304,7 @@ function stepOnto(dataset: Dataset, reach: Reach, { state, lines = NO_LINES }: O
 
 /** Where Keep goes from an edit: what `kept` puts on screen once the edit is
  * let go, with the same answers and so the same questions left. */
-function keepTargetOf(remaining: readonly Question[]): KeepTarget {
+function keepTargetOf(remaining: readonly { field: string }[]): KeepTarget {
   return remaining.length ? { kind: "question", field: remaining[0].field } : { kind: "verdict" };
 }
 
@@ -304,8 +321,8 @@ function verdictStep(reach: Reach, { state, lines = NO_LINES }: Onto): Interview
 /** What a save keeps, with the one bit the verdict implies: whether the
  * interview had nothing left to ask, so the next visit can paint for a
  * verdict before the engine has run (s22). */
-function recordToKeep(dataset: Dataset, state: InterviewState): RecordToKeep {
+function recordToKeep(rules: InterviewRules, state: InterviewState): RecordToKeep {
   return {
-    answers: state.answers, history: state.asked, done: remainingQuestions(dataset, state.answers).length === 0,
+    answers: state.answers, history: state.asked, done: rules.questionsLeft(state.answers).length === 0,
   };
 }

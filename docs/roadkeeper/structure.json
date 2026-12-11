@@ -2621,7 +2621,7 @@
   {
    "from": "src/lib/interview/flow/interview-after.ts",
    "to": "src/lib/arrival.ts",
-   "kind": "dependency"
+   "kind": "type-only"
   },
   {
    "from": "src/lib/interview/flow/interview-after.ts",
@@ -2632,6 +2632,11 @@
    "from": "src/lib/interview/flow/interview-after.ts",
    "to": "src/lib/record.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/interview/start-interview.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/interview/start-interview.ts",
@@ -9955,6 +9960,11 @@
   ],
   "src/lib/interview/start-interview.ts": [
    {
+    "name": "interviewRulesOf",
+    "kind": "fn",
+    "exported": true
+   },
+   {
     "name": "InterviewPorts",
     "kind": "type",
     "exported": true
@@ -14530,5 +14540,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "aac1f48812f2000c0a8ebe2020ae9e46dae5b133fe0de47b7618117f2378e524"
+ "digest": "c936730579db69fd4247c5c0de24aacc233c546b354fb4b905799fd095598dc1"
 }
