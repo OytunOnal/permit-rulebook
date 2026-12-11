@@ -1,5 +1,5 @@
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
-import { openWithRecord, screensToOpen, walks } from "./reader-pages.js";
+import { openWithRecord, listScreensToOpen, listWalks } from "./reader-pages.js";
 
 /**
  * The reader-pages walk's screens drawn a second time with their text
@@ -41,11 +41,11 @@ export interface WidenedScreen {
   widenedWidth: number | null;
 }
 
-/** Each of the screens `screensToOpen` names for `walksTaken`, opened again
+/** Each of the screens `listScreensToOpen` names for `walksTaken`, opened again
  * and drawn with its text widened. */
-export async function widenedScreens(site: PageOnSite, walksTaken = walks()): Promise<WidenedScreen[]> {
+export async function readWidenedScreens(site: PageOnSite, walksTaken = listWalks()): Promise<WidenedScreen[]> {
   const screens: WidenedScreen[] = [];
-  for (const { where, path, record } of screensToOpen(walksTaken)) {
+  for (const { where, path, record } of listScreensToOpen(walksTaken)) {
     try {
       await openWithRecord(site, path, record);
     } catch (e) {
@@ -60,6 +60,6 @@ export async function widenedScreens(site: PageOnSite, walksTaken = walks()): Pr
 
 /** Each of `screens` that laid out at another width than `screenWidth`, with
  * the width it laid out at. */
-export const widenedFailuresOf = (screens: WidenedScreen[], screenWidth: number): string[] =>
+export const listWidenedFailures = (screens: WidenedScreen[], screenWidth: number): string[] =>
   screens.flatMap((s) => (s.widenedWidth === null || s.widenedWidth === screenWidth ? []
     : [`${s.where}, its text widened: the page laid out at innerWidth ${s.widenedWidth}, not the screen's ${screenWidth}`]));

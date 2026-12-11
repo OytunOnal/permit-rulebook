@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { drawSeal, drawStampPair } from "../src/lib/identity.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
-import { builtPagePaths, builtSheetsOf, read, root } from "./built-sheets.js";
-import { frameAlone, styleIn } from "./frame-alone.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { listBuiltPagePaths, readBuiltSheets, read, resolveFromRoot } from "./built-sheets.js";
+import { drawFrameAlone, readStyle } from "./frame-alone.js";
+import { drawHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -29,7 +29,7 @@ const identity = IDENTITY_AS_BUILT.split("\r\n").join("\n");
 /** Every stylesheet the built interview page carries, as the browser receives them: the page's
  * own (the tokens, the identity), the interview's and the verdict's, minified together. */
 function builtStylesheetsOfTheInterview(): string {
-  const css = builtSheetsOf("dist/index.html");
+  const css = readBuiltSheets("dist/index.html");
   expect(css, "precondition: the built page carries its stylesheets").not.toBe("");
   return css;
 }
@@ -68,7 +68,7 @@ describe(ONE_DEFINITION, () => {
   });
 
   it("the route page inlines that file rather than a copy of it", () => {
-    expect(styleIn(frameAlone(SHIPPED_DATASET))).toContain(identity);
+    expect(readStyle(drawFrameAlone(SHIPPED_DATASET))).toContain(identity);
   });
 });
 
@@ -89,7 +89,7 @@ describe(ONE_DEFINITION, () => {
     expect(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
-      expect(drawnHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
+      expect(drawHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
         .not.toContain(`.stamp{${property}`);
   });
 
@@ -135,13 +135,13 @@ describe(ONE_DEFINITION, () => {
     for (const rule of pairRulesOf(own))
       ownProperties.set(rule.selector, new Set([...ownProperties.get(rule.selector) ?? [], ...rule.properties]));
     expect(drawingsOf(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
-    const pages = builtPagePaths();
+    const pages = listBuiltPagePaths();
     const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
     expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
       .toBe(SITE_PAGES.length + routes + SHIPPED_DATASET.countries.length);
     for (const page of pages) {
-      const css = withoutPrint(builtSheetsOf(page));
+      const css = withoutPrint(readBuiltSheets(page));
       expect(drawingsOf(css), `${page} draws the pair as often as identity.css does`).toBe(drawingsOf(own));
       for (const rule of pairRulesOf(css))
         for (const property of rule.properties)
@@ -186,7 +186,7 @@ const MARKS = [markIn(drawStampPair("", "")), markIn(drawStampPair("", "", { liv
 
 /** Every built page, after checking the site's own are among them. */
 function everyBuiltPage(): string[] {
-  const pages = builtPagePaths();
+  const pages = listBuiltPagePaths();
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   return pages;
 }
@@ -243,6 +243,6 @@ describe(ONE_SET_OF_ELEMENTS, () => {
       expect((html.match(/rel="icon"/g) ?? []).length, page).toBe(3);
     }
     for (const file of ["favicon.ico", "favicon.svg", "favicon-96.png", "favicon-180.png"])
-      expect(existsSync(root(`dist/${file}`)), `${file} is linked but not built`).toBe(true);
+      expect(existsSync(resolveFromRoot(`dist/${file}`)), `${file} is linked but not built`).toBe(true);
   });
 });

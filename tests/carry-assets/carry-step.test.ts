@@ -6,7 +6,7 @@ import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { readFixedClock } from "./carry-runs.js";
-import { whyNoBuild } from "../why-no-build.js";
+import { sayWhyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
 import { readText } from "../read-text.js";
 import { pagesYaml } from "../workflow-text.js";
@@ -23,7 +23,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
  * reading the script's source.
  */
 const dist = join(root, "dist");
-const missing = whyNoBuild("dist/");
+const missing = sayWhyNoBuild("dist/");
 
 /**
  * The carrier reads ONE live page, so the whole exposure has to be one page.

@@ -7,11 +7,11 @@ import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { listRouteAddresses, composeRoutePath } from "../src/lib/slug.js";
-import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
+import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { NOT_FOUND_SENTENCE_KEY, headerOf, nameOf } from "./masthead-of.js";
+import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { NOT_FOUND_SENTENCE_KEY, readMastheadHeader, drawRouteName } from "./masthead-of.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country-walks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -190,7 +190,7 @@ function readDoor(): string {
 const EXPERIENCED = (() => {
   const germany = SHIPPED_DATASET.countries.find((c) => c.code === "DE")!;
   const route = germany.routes.find((r) => r.id === "de-experienced-worker")!;
-  return { path: composeRoutePath(germany, route), name: nameOf(route) };
+  return { path: composeRoutePath(germany, route), name: drawRouteName(route) };
 })();
 
 interface Header {
@@ -225,7 +225,7 @@ describe.skipIf(skipped !== null)("the five slips in the browser", () => {
 
 /** Checks the menu button reads Menu, then Close, then Menu again after Escape and after a tap outside. */
 async function expectMenuButtonSaysWhatItDoes(screen: Screen): Promise<void> {
-  const seen = await withSite<MenuButtonSeen>(async ({ page, url: addressOf }) => {
+  const seen = await walkBuiltSite<MenuButtonSeen>(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     const closed = JSON.parse(await page.evaluate(BUTTON));
     await page.evaluate('document.querySelector(".menu").click()');
@@ -253,10 +253,10 @@ function toggleEverySectionInPage(): string {
 
 /** Checks, on the four-country result, the mark is within 0.6 em of the name, closed and open, on every section. */
 async function expectMarkBesideTheNameOnEverySection(name: string, screen: Screen): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     await walkToFour(site);
-    const painted = JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(WALKED_TO_NOTHING_OPEN))));
+    const painted = JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictFor(WALKED_TO_NOTHING_OPEN))));
     const asDrawn = JSON.parse(await page.evaluate(SECTIONS)) as Section[];
     await evaluateAtRest(page, `(${toggleEverySectionInPage})()`);
     const toggled = JSON.parse(await page.evaluate(SECTIONS)) as Section[];
@@ -296,7 +296,7 @@ function expectMarkBesideTheName(where: string, s: Section, screen: Screen): voi
 
 /** Checks the 404 carries the sentence once, as the visible heading its section is labelled by. */
 async function expectNotFoundSaysItOnce(screen: Screen): Promise<void> {
-  const seen = JSON.parse(await withSite(async ({ page, url: addressOf }) => {
+  const seen = JSON.parse(await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/404.html"));
     return page.evaluate(`(${readNotFoundHeading})(${JSON.stringify(NOT_FOUND_SENTENCE_KEY)})`);
   }, screen) as string) as { tag: string; text: string; visible: boolean; carriers: number; carrierIsLabel: boolean };
@@ -310,7 +310,7 @@ async function expectNotFoundSaysItOnce(screen: Screen): Promise<void> {
 
 /** Checks a route page's H1 is the name, and the tagline is the next element, in the type the em had. */
 async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
-  const seen = await withSite(async ({ page, url: addressOf }) => {
+  const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf(EXPERIENCED.path));
     const route = JSON.parse(await page.evaluate(HEADER)) as Header;
     // The country page keeps the em: the type the tagline must match.
@@ -333,7 +333,7 @@ async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
 /** Checks, in the ledger, over every answer the dataset offers, the pen sits on the answer's last line and never as its first glyph. */
 async function expectPenOnTheAnswersLastLine(): Promise<void> {
   const rows = ledgerRows();
-  const seen = await withSite(async ({ page, url: addressOf }) => {
+  const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
     await openAtRest(page, addressOf("/"));
     await evaluateAtRest(page, `document.getElementById("decl-list").innerHTML = ${JSON.stringify(rows)}`);
     return { pens: JSON.parse(await page.evaluate(PENS)) as Pen[] };
@@ -357,7 +357,7 @@ interface Door { decoration: string; color: string; band: string; beneath: boole
 
 /** Checks under the open card the door is underlined, in the prose-link colour, on a line of its own beneath the scope line, at the tap size. */
 async function expectDoorDrawnAsADoor(name: string, screen: Screen): Promise<void> {
-  const door = await withSite(async (site) => {
+  const door = await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     await interview.seed(WALKED_TO_A_GERMAN_ROUTE);
     await interview.open();
@@ -382,9 +382,9 @@ function expectEveryBuiltRoutePageHeadedByItsName(): void {
   for (const address of addresses) {
     const built = join(dist, address.path, "index.html");
     expect(existsSync(built), `${address.path} was not built`).toBe(true);
-    const header = headerOf(read(built));
+    const header = readMastheadHeader(read(built));
     expect(header, `${address.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
-    expect(header!.h1, address.path).toBe(nameOf(address.route));
+    expect(header!.h1, address.path).toBe(drawRouteName(address.route));
     expect(header!.h1, address.path).not.toMatch(/\.$/);
     expect(header!.next, address.path).toBe(ROUTE_TAGLINE);
   }

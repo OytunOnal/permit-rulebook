@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { basename } from "node:path";
 import { readText } from "./read-text.js";
 import {
-  checkoutRefOf, concurrencyOf, jobConditionOf, jobNamesOf, jobOf, jobPermissionsOf, pagesYaml as pages,
-  stepConditionOf, stepsOf, triggerPathsOf, workflowPaths,
+  readCheckoutRef, readConcurrency, readJobCondition, listJobNames, readJob, listJobPermissions, pagesYaml as pages,
+  readStepCondition, listJobSteps, listTriggerPaths, workflowPaths,
 } from "./workflow-text.js";
 
 /**
@@ -41,19 +41,19 @@ const namesOnlyOtherEvents = (part: string): boolean => PART_NAMING_EVENTS.test(
 const shutsOutPullRequest = (condition: string): boolean =>
   conjunctsOf(condition).some((part) => part === "github.event_name != 'pull_request'" || namesOnlyOtherEvents(part));
 
-const buildJob = jobOf(pages, "build");
+const buildJob = readJob(pages, "build");
 
 /** The jobs a pull request runs: each whose `if:` does not shut it out. */
-const pullRequestJobNames = jobNamesOf(pages).filter((name) => !shutsOutPullRequest(jobConditionOf(jobOf(pages, name))));
+const pullRequestJobNames = listJobNames(pages).filter((name) => !shutsOutPullRequest(readJobCondition(readJob(pages, name))));
 
 /** The checkout steps of the pages.yml job named. */
-const checkoutsOf = (name: string): string[] => stepsOf(jobOf(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
+const checkoutsOf = (name: string): string[] => listJobSteps(readJob(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
 
 describe("a pull request is checked on its own head, through a trigger of its own", () => {
   it("the pull_request trigger carries the push trigger's paths, in the same order", () => {
-    const pushPaths = triggerPathsOf(pages, "push");
+    const pushPaths = listTriggerPaths(pages, "push");
     expect(pushPaths, "the push trigger lists no paths, so this case would pass vacuously").not.toEqual([]);
-    expect(triggerPathsOf(pages, "pull_request"), "a pull request is checked on other paths than a push to master rebuilds")
+    expect(listTriggerPaths(pages, "pull_request"), "a pull request is checked on other paths than a push to master rebuilds")
       .toEqual(pushPaths);
   });
 
@@ -68,9 +68,9 @@ describe("a pull request is checked on its own head, through a trigger of its ow
   // the merge guard does not read. On every other event the expression is
   // empty, which checks out that event's own commit.
   it("on a pull request the build checks out the pull request's head", () => {
-    const siteCheckout = stepsOf(buildJob).find((step) => /^ {10}path: site$/m.test(step) && step.includes("uses: actions/checkout@"));
+    const siteCheckout = listJobSteps(buildJob).find((step) => /^ {10}path: site$/m.test(step) && step.includes("uses: actions/checkout@"));
     expect(siteCheckout, "the build checks out no site").toBeDefined();
-    expect(checkoutRefOf(siteCheckout!)).toBe("${{ github.event.pull_request.head.sha }}");
+    expect(readCheckoutRef(siteCheckout!)).toBe("${{ github.event.pull_request.head.sha }}");
   });
 
   // These jobs run a stranger's pull request's code, so no checkout leaves
@@ -87,14 +87,14 @@ describe("a pull request is checked on its own head, through a trigger of its ow
 describe("a pull request deploys, pins, announces and files nothing", () => {
   it("deploy, pin, indexnow and report cannot run on a pull request", () => {
     for (const name of ["deploy", "pin", "indexnow", "report"]) {
-      const job = jobOf(pages, name);
+      const job = readJob(pages, name);
       expect(job, `pages.yml has no ${name} job`).not.toBe("");
-      expect(shutsOutPullRequest(jobConditionOf(job)), `${name} runs on a pull request: if: ${jobConditionOf(job)}`).toBe(true);
+      expect(shutsOutPullRequest(readJobCondition(job)), `${name} runs on a pull request: if: ${readJobCondition(job)}`).toBe(true);
     }
   });
 
   it("the build's addresses, carry and upload steps skip a pull request", () => {
-    const steps = stepsOf(buildJob);
+    const steps = listJobSteps(buildJob);
     const deployOnlySteps = {
       addresses: steps.find((step) => /^ {8}id: urls$/m.test(step)),
       carry: steps.find((step) => /^ {8}run: node scripts\/carry-assets\.mjs$/m.test(step)),
@@ -102,19 +102,19 @@ describe("a pull request deploys, pins, announces and files nothing", () => {
     };
     for (const [what, step] of Object.entries(deployOnlySteps)) {
       expect(step, `the build has no ${what} step`).toBeDefined();
-      expect(shutsOutPullRequest(stepConditionOf(step!)), `the ${what} step runs on a pull request`).toBe(true);
+      expect(shutsOutPullRequest(readStepCondition(step!)), `the ${what} step runs on a pull request`).toBe(true);
     }
   });
 });
 
 describe("a pull request runs the deploy's checks and the audit, and each only reads", () => {
   it("audit carries no condition that skips a pull request", () => {
-    const audit = jobOf(pages, "audit");
+    const audit = readJob(pages, "audit");
     expect(audit, "pages.yml has no audit job").not.toBe("");
-    expect(jobConditionOf(audit)).toBe("");
-    const steps = stepsOf(audit);
+    expect(readJobCondition(audit)).toBe("");
+    const steps = listJobSteps(audit);
     expect(steps, "the audit job has no steps this case can read").not.toEqual([]);
-    expect(steps.map(stepConditionOf).filter((condition) => condition !== "")).toEqual([]);
+    expect(steps.map(readStepCondition).filter((condition) => condition !== "")).toEqual([]);
   });
 
   // Both of a pull request's checks speak of the one commit reviewed, and
@@ -122,7 +122,7 @@ describe("a pull request runs the deploy's checks and the audit, and each only r
   it("audit checks out the pull request's head and leaves no token on disk", () => {
     const checkouts = checkoutsOf("audit");
     expect(checkouts, "the audit no longer checks out the site alone, so this case would not read it").toHaveLength(1);
-    expect(checkoutRefOf(checkouts[0]!)).toBe("${{ github.event.pull_request.head.sha }}");
+    expect(readCheckoutRef(checkouts[0]!)).toBe("${{ github.event.pull_request.head.sha }}");
     expect(checkouts[0]).toMatch(/^ {10}persist-credentials: false$/m);
   });
 
@@ -130,7 +130,7 @@ describe("a pull request runs the deploy's checks and the audit, and each only r
   it("the jobs a pull request runs are data-commit, data-check, build and audit, and none raises its permissions past reading", () => {
     expect([...pullRequestJobNames].sort()).toEqual(["audit", "build", "data-check", "data-commit"]);
     for (const name of pullRequestJobNames) {
-      const granted = jobPermissionsOf(jobOf(pages, name));
+      const granted = listJobPermissions(readJob(pages, name));
       expect(granted, `${name} states no permissions block`).not.toEqual([]);
       expect(granted.filter((scope) => !scope.endsWith(": read")), `${name} runs on a pull request with more than reading`)
         .toEqual([]);
@@ -143,7 +143,7 @@ describe("a pull request waits in a queue of its own", () => {
   // group, where a newer push would cancel it, or let a pull request's run
   // displace a deploy waiting in `pages`.
   it("each pull request's runs share a group of their own, cancelling the older; every other event keeps pages, never cancelled", () => {
-    const { group, cancelInProgress } = concurrencyOf(pages);
+    const { group, cancelInProgress } = readConcurrency(pages);
     expect(group).toBe("github.event_name == 'pull_request' && format('pull-request-{0}', github.event.pull_request.number) || 'pages'");
     expect(cancelInProgress).toBe("github.event_name == 'pull_request'");
   });

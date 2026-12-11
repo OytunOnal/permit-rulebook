@@ -5,7 +5,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
-import { frameAlone, styleIn } from "./frame-alone.js";
+import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -245,7 +245,7 @@ function expectCountryPagesHoldTheirParts(): void {
     expect(page.html, page.path).toContain(`href="${resolveSiteUrl("/")}"`);
     expect(text, page.path).toContain(DISCLAIMER);
     // The page's stylesheet opens with the frame's, not a second copy of it.
-    expect(page.html, page.path).toContain(`<style>${styleIn(frameAlone(SHIPPED_DATASET))}`);
+    expect(page.html, page.path).toContain(`<style>${readStyle(drawFrameAlone(SHIPPED_DATASET))}`);
   }
 }
 

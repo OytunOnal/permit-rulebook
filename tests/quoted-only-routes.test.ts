@@ -14,10 +14,10 @@ import {
 } from "../src/lib/copy/country-page.js";
 import { sayDataLedeOpen, sayDataMetaDescription, sayRoutesCount } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, PRODUCT_NAME } from "../src/lib/copy/frame.js";
-import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const WATCH_STATE = watchStateAt("2026-09-10"); // one run for every page, so a data update does not move them
+const WATCH_STATE = composeWatchState("2026-09-10"); // one run for every page, so a data update does not move them
 const pages = buildRoutePages(SHIPPED_DATASET, WATCH_STATE);
 
 /** The route page at an address, drawn against the one pinned watch state. */

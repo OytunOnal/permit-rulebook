@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { sayMoreQuotes } from "../src/lib/copy/verdict.js";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { RECOGNISED_A } from "./personas.js";
-import { routeOf } from "./route-of.js";
-import { distanceBetween, inksOnGroundIn, type InkOnGround, type TextBox } from "./screenshot-ink.js";
+import { findRoute } from "./route-of.js";
+import { measureDistance, readInksOnGroundIn, type InkOnGround, type TextBox } from "./screenshot-ink.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -23,7 +23,7 @@ function findRouteCard(name: string): Element | undefined {
 }
 
 /** The shortage Blue Card's name, as the probes below are handed it. */
-const SHORTAGE_NAME = JSON.stringify(routeOf(SHIPPED_DATASET, "de-blue-card-shortage").name);
+const SHORTAGE_NAME = JSON.stringify(findRoute(SHIPPED_DATASET, "de-blue-card-shortage").name);
 
 /** The two colour schemes a reader's device may ask for, each set explicitly.
  * The site has no dark palette, so dark draws the light page; both run so a
@@ -135,7 +135,7 @@ async function quoteInksOf(page: BrowserPage, count: number): Promise<QuoteInk[]
     await page.evaluate(`(${scrollQuoteToMiddle})(${findRouteCard}, ${SHORTAGE_NAME}, ${i})`);
     await page.waitUntilAtRest();
     const line = (await laidOutCard(page)).lines[i]!;
-    const [ink] = await inksOnGroundIn(page, [line.quote]);
+    const [ink] = await readInksOnGroundIn(page, [line.quote]);
     read.push({ ink: ink!, isNotTaken: line.isNotTaken });
   }
   return read;
@@ -170,14 +170,14 @@ async function seenIn(site: PageOnSite, scheme: ColourScheme): Promise<SchemeSee
   if (!beforeTap.control) return { scheme, isSet, beforeTap, beforeTapInks: [], opened: beforeTap, openedInks: [] };
   const { text, under } = beforeTap.control;
   const inView = beforeTap.lines.filter((l) => isDrawn(l.quote)).map((l) => l.quote);
-  const beforeTapInks = await inksOnGroundIn(page, [...inView, text, under]);
+  const beforeTapInks = await readInksOnGroundIn(page, [...inView, text, under]);
   await page.clickAt(text.left + text.width / 2, text.top + text.height / 2);
   await page.waitUntilAtRest();
   const opened = await laidOutCard(page);
   return { scheme, isSet, beforeTap, beforeTapInks, opened, openedInks: await quoteInksOf(page, opened.lines.length) };
 }
 
-const contrastOf = ({ ink, ground }: InkOnGround): number => distanceBetween(ink, ground);
+const contrastOf = ({ ink, ground }: InkOnGround): number => measureDistance(ink, ground);
 
 /** Folded: the first two quotes are laid out and drawn, the rest nowhere; the
  * control is drawn, and under it the card's ground is blank to its foot. */
@@ -206,7 +206,7 @@ function expectOpenedAndDimmed({ scheme, opened, openedInks }: SchemeSeen): void
 
 describe.skipIf(skipped !== null)("More quotes on a phone, read from a screenshot's pixels", () => {
   it("the met shortage Blue Card shows two of its five quote lines under \"3 more quotes\"; one tap shows them all; a quote of a path not taken is dimmed — at 390 px, in the light and the dark scheme", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const read: SchemeSeen[] = [];
       for (const scheme of COLOUR_SCHEMES) read.push(await seenIn(site, scheme));
       return read;

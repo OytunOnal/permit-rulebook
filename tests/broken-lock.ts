@@ -17,20 +17,20 @@ const siteLockText = readText(fileURLToPath(new URL("../data.lock", import.meta.
 type LockKey = "sha" | "dataset_version";
 
 /** A good lock: the site's own, every other line kept, pinned through the entry to `sha` and `datasetVersion`. */
-export function goodLockText({ sha, datasetVersion }: { sha: string; datasetVersion: string }): string {
+export function composeGoodLockText({ sha, datasetVersion }: { sha: string; datasetVersion: string }): string {
   return pinLockText(siteLockText, { sha, datasetVersion });
 }
 
 /** `lock` with a second `key=` line after its own, naming `value`. */
-export const withSecondLine = (lock: string, key: LockKey, value: string): string => `${lock}${key}=${value}${LF}`;
+export const addSecondLine = (lock: string, key: LockKey, value: string): string => `${lock}${key}=${value}${LF}`;
 
 /** `lock` with its `key=` line dropped. */
-export const withLineDropped = (lock: string, key: LockKey): string =>
+export const dropLine = (lock: string, key: LockKey): string =>
   lock.split(LF).filter((line) => !line.startsWith(`${key}=`)).join(LF);
 
 /** How many of its characters a sha cut short keeps: git's short form, never the 40 a lock names. */
 export const CUT_SHA_LENGTH = 12;
 
 /** `lock` with its sha cut short to its first `CUT_SHA_LENGTH` characters. */
-export const withShaCutShort = (lock: string): string =>
+export const cutShaShort = (lock: string): string =>
   lock.split(LF).map((line) => (line.startsWith("sha=") ? line.slice(0, "sha=".length + CUT_SHA_LENGTH) : line)).join(LF);

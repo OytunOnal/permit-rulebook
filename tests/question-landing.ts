@@ -23,7 +23,7 @@ function readWhereInPage(wideQuery: string): string {
   const masthead = document.querySelector(".masthead-with-stamps")!.getBoundingClientRect();
   const strip = document.querySelector("#main .strip");
   const active = document.activeElement;
-  const nameOf = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
+  const nameElement = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
   return JSON.stringify({
     state: document.getElementById("app")!.dataset.state,
     wide: matchMedia(wideQuery).matches,
@@ -42,7 +42,7 @@ function readWhereInPage(wideQuery: string): string {
     headline: (document.getElementById("headline")!.textContent || "").trim(),
     headerHeight: head.getBoundingClientRect().height,
     gap: parseFloat(getComputedStyle(head).paddingBottom),
-    active: active ? nameOf(active) : "",
+    active: active ? nameElement(active) : "",
   });
 }
 
@@ -79,7 +79,7 @@ type Stood = Omit<Where, "question" | "cardTop" | "cardLeft" | "activeIsFirst">;
 /** Where the reader stands, of what the page read as `stood` and the card's layout `card` as the interview reads it:
  * the card's top and left, and whether the focus is on its first control (a button for a choice, the box for a
  * search, the card's heading where there is neither). */
-function standingOf(stood: string, card: CardLayout | null): Omit<Where, "question"> {
+function readStanding(stood: string, card: CardLayout | null): Omit<Where, "question"> {
   return {
     ...(JSON.parse(stood) as Stood),
     cardTop: card ? card.top : null,
@@ -92,7 +92,7 @@ function standingOf(stood: string, card: CardLayout | null): Omit<Where, "questi
 export async function readWhere(page: BrowserPage): Promise<Where> {
   const interview = new InterviewPage({ page });
   const stood = await page.evaluate(`(${readWhereInPage})(${JSON.stringify(WIDE_QUERY)})`);
-  return { ...standingOf(stood, await interview.readCardLayout()), question: (await interview.readScreen()).question };
+  return { ...readStanding(stood, await interview.readCardLayout()), question: (await interview.readScreen()).question };
 }
 
 /** The first answer the question on the screen offers tapped, and the reader's position read in the same task,
@@ -100,7 +100,7 @@ export async function readWhere(page: BrowserPage): Promise<Where> {
 export async function answerFirstAndReadAtOnce(page: BrowserPage): Promise<Omit<Where, "question">> {
   const { layoutAtOnce, readAtOnce } = await new InterviewPage({ page })
     .answerFirstOffered({ readAtOnce: { probe: readWhereInPage, args: [WIDE_QUERY] } });
-  return standingOf(String(readAtOnce), layoutAtOnce);
+  return readStanding(String(readAtOnce), layoutAtOnce);
 }
 
 /** The question card's top sits one header and one gap under the viewport's

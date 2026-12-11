@@ -7,8 +7,8 @@ import { findDataClonePath, parseLock, PIN_REFUSALS, pinLockText } from "../scri
 import { wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { type CommandRun, runNode, scriptArgumentsOf } from "./script-run.js";
-import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder, LF } from "./throwaway-folder.js";
+import { type CommandRun, runNode, readScriptArguments } from "./script-run.js";
+import { commitInThrowaway, initThrowawayRepository, runInThrowawayFolder, LF } from "./throwaway-folder.js";
 
 /**
  * The commands a person runs by hand, run the way they run them: `data:pin`,
@@ -83,30 +83,30 @@ describe("npm run data:pin", () => {
   it("writes the data clone's HEAD and its dataset version into the lock it is given", async () => {
     const head = runGit(dataClone, "rev-parse", "HEAD");
     const version = JSON.parse(readFileSync(join(dataClone, "data", "dataset.json"), "utf8")).dataset_version;
-    await expectSiteLockUnwrittenBy(() => inThrowawayFolder(async (folder) => {
+    await expectSiteLockUnwrittenBy(() => runInThrowawayFolder(async (folder) => {
       const { lock } = writeUnpinnedLock(folder);
-      const run = await runNode([...scriptArgumentsOf("data:pin"), "--lock", lock]);
+      const run = await runNode([...readScriptArguments("data:pin"), "--lock", lock]);
       expect(run.status, run.out).toBe(0);
       expect(parseLock(readFileSync(lock, "utf8"))).toEqual({ sha: head, datasetVersion: version });
     }));
   }, 60000);
 
   it("writes the HEAD and dataset version of the data clone --clone names", async () => {
-    await expectSiteLockUnwrittenBy(() => inThrowawayFolder(async (folder) => {
+    await expectSiteLockUnwrittenBy(() => runInThrowawayFolder(async (folder) => {
       const head = cloneCarryingVersion(join(folder, "permit-rulebook-data"), "2001.02.03");
       const { lock } = writeUnpinnedLock(folder);
-      const run = await runNode([...scriptArgumentsOf("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
+      const run = await runNode([...readScriptArguments("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
       expect(run.status, run.out).toBe(0);
       expect(parseLock(readFileSync(lock, "utf8"))).toEqual({ sha: head, datasetVersion: "2001.02.03" });
     }));
   }, 60000);
 
   it("refuses a data clone whose dataset version is not YYYY.MM.DD: exits non-zero, says why without the value, leaves the lock as it was", async () => {
-    await expectSiteLockUnwrittenBy(() => inThrowawayFolder(async (folder) => {
+    await expectSiteLockUnwrittenBy(() => runInThrowawayFolder(async (folder) => {
       const malformed = "2001-02-03";
       cloneCarryingVersion(join(folder, "permit-rulebook-data"), malformed);
       const { lock, lockText } = writeUnpinnedLock(folder);
-      const run = await runNode([...scriptArgumentsOf("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
+      const run = await runNode([...readScriptArguments("data:pin"), "--lock", lock, "--clone", join(folder, "permit-rulebook-data")]);
       expect(run.status, run.out).not.toBe(0);
       expect(run.out, "the refusal does not say why").toContain(wordReason(PIN_REFUSALS.datasetVersion));
       expect(run.out, "the refusal prints the value it refused").not.toContain(malformed);
@@ -132,7 +132,7 @@ function cloneCarryingVersion(clone: string, version: string): string {
 
 describe("the lock's run entry refuses a subcommand it does not name", () => {
   // The entry data:pin and data:check both run, without their subcommand.
-  const entry = () => scriptArgumentsOf("data:pin")[0]!;
+  const entry = () => readScriptArguments("data:pin")[0]!;
 
   /**
    * The subcommands the entry is run with: `package.json`'s `data:pin` and
@@ -156,7 +156,7 @@ describe("the lock's run entry refuses a subcommand it does not name", () => {
   }, 60000);
 
   it.each([["a missing", []], ["an unknown", ["unpin"]]])("%s subcommand: exits non-zero, names every subcommand, writes no lock", async (_what, words) => {
-    await expectSiteLockUnwrittenBy(() => inThrowawayFolder(async (folder) => {
+    await expectSiteLockUnwrittenBy(() => runInThrowawayFolder(async (folder) => {
       const { lock, lockText } = writeUnpinnedLock(folder);
       expectRefusalNamingEverySubcommand(await runNode([entry(), ...words, "--lock", lock]));
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
@@ -185,7 +185,7 @@ type CheckRun = { status: number; report: CheckReport; out: string };
 
 /** `npm run data:check` run with its words after it, its exit code and the report line it printed. */
 async function runDataCheck(...args: string[]): Promise<CheckRun> {
-  const run = await runNode([...scriptArgumentsOf("data:check"), ...args]);
+  const run = await runNode([...readScriptArguments("data:check"), ...args]);
   const reportLine = run.out.split(LF).filter((line) => line.startsWith("{")).at(-1);
   expect(reportLine, `data:check printed no report line: ${run.out}`).toBeDefined();
   return { status: run.status, report: JSON.parse(reportLine!), out: run.out };
@@ -196,7 +196,7 @@ async function runDataCheck(...args: string[]): Promise<CheckRun> {
  * shas; the site's own lock is asserted unwritten after.
  */
 async function onThrowawayClone(count: number, body: (clone: string, shas: string[]) => Promise<void>): Promise<void> {
-  await expectSiteLockUnwrittenBy(() => inThrowawayFolder(async (folder) => {
+  await expectSiteLockUnwrittenBy(() => runInThrowawayFolder(async (folder) => {
     const clone = join(folder, "permit-rulebook-data");
     await body(clone, cloneWithCommits(clone, count));
   }));
@@ -304,8 +304,8 @@ const RENDERED_ASSETS = [
 describe.skipIf(renderSkipReason !== null)("npm run assets", () => {
   it("writes the icons, the .ico, the social card at 1200x630 and its sidecar", async () => {
     const before = writtenTimesIn("public");
-    await inThrowawayFolder(async (folder) => {
-      const run = await runNode([...scriptArgumentsOf("assets"), "--out", folder]);
+    await runInThrowawayFolder(async (folder) => {
+      const run = await runNode([...readScriptArguments("assets"), "--out", folder]);
       expect(run.status, run.out).toBe(0);
       expect(readdirSync(folder).sort()).toEqual(RENDERED_ASSETS);
       for (const size of [16, 32, 64, 96, 180]) expect(pngSizeOf(join(folder, `favicon-${size}.png`))).toBe(`${size}x${size}`);
@@ -321,8 +321,8 @@ describe.skipIf(renderSkipReason !== null)("npm run assets", () => {
 
   it("renders into a folder given relative to the folder it runs in", async () => {
     const before = writtenTimesIn("public");
-    await inThrowawayFolder(async (folder) => {
-      const run = await runNode([...scriptArgumentsOf("assets"), "--out", relative(root, folder)]);
+    await runInThrowawayFolder(async (folder) => {
+      const run = await runNode([...readScriptArguments("assets"), "--out", relative(root, folder)]);
       expect(run.status, run.out).toBe(0);
       expect(readdirSync(folder).sort()).toEqual(RENDERED_ASSETS);
     });
@@ -333,7 +333,7 @@ describe.skipIf(renderSkipReason !== null)("npm run assets", () => {
 describe.skipIf(walkSkipReason !== null)("node scripts/main-shot.mjs <out.png>", () => {
   it("writes a PNG of the frame's size where it is told", async () => {
     const before = writtenTimesIn(join("docs", "media"));
-    await inThrowawayFolder(async (folder) => {
+    await runInThrowawayFolder(async (folder) => {
       const out = join(folder, "results.png");
       const run = await runNode([join("scripts", "main-shot.mjs"), out]);
       expect(run.status, run.out).toBe(0);
@@ -349,13 +349,13 @@ const surfacesNamedIn = (out: string): string[] => [...new Set([...out.matchAll(
 
 describe.skipIf(walkSkipReason !== null)("npm run smoke", () => {
   it("walks dist/ alone under --dist, exits 0 on the healthy build and non-zero on a broken page", async () => {
-    const healthy = await runNode([...scriptArgumentsOf("smoke"), "--dist"]);
+    const healthy = await runNode([...readScriptArguments("smoke"), "--dist"]);
     expect(healthy.status, healthy.out).toBe(0);
     expect(surfacesNamedIn(healthy.out)).toEqual(["dist"]);
     // The build walked under a base it was not built for: a route page's call
     // to action then leads out of the site, a broken page by the walk's own
     // checks, with nothing written into dist/.
-    const broken = await runNode([...scriptArgumentsOf("smoke"), "--dist"],
+    const broken = await runNode([...readScriptArguments("smoke"), "--dist"],
       { ...process.env, SITE_URL: "https://example.org/a-base-the-build-never-saw/" });
     expect(surfacesNamedIn(broken.out), broken.out).toEqual(["dist"]);
     expect(broken.status, broken.out).not.toBe(0);
@@ -364,7 +364,7 @@ describe.skipIf(walkSkipReason !== null)("npm run smoke", () => {
   // The dev surface is a local developer check (human ruling, 2026-09-08), so
   // CI, which walks the deployable dist/, does not start a dev server here either.
   it.skipIf(Boolean(process.env.CI))("walks the dev server alone under smoke:dev", async () => {
-    const dev = await runNode(scriptArgumentsOf("smoke:dev"));
+    const dev = await runNode(readScriptArguments("smoke:dev"));
     expect(dev.status, dev.out).toBe(0);
     expect(surfacesNamedIn(dev.out)).toEqual(["dev"]);
   }, 180000);

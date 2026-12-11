@@ -19,9 +19,9 @@ import { InterviewTab, QUESTIONS, type Store, type Where } from "./interview-tab
 const questionAt = (n: number) => QUESTIONS[n]!;
 const newStore = (): Store => ({ asked: [] });
 // the screen's "← Back", as a gesture changedThenBack taps
-const SCREEN_BACK = (tab: InterviewTab) => tab.screenBack();
+const SCREEN_BACK = (tab: InterviewTab) => tab.pressScreenBack();
 // the browser's own Back, as a gesture changedThenBack taps
-const BROWSER_BACK = (tab: InterviewTab) => tab.browserBack();
+const BROWSER_BACK = (tab: InterviewTab) => tab.pressBrowserBack();
 
 /** The first proof: three screen Backs from the outside entrance, each a
  * question back, none of them off the site. */
@@ -29,7 +29,7 @@ function expectThreeStepsBack() {
   const tab = new InterviewTab(newStore());
   const entrance = tab.openFromOutside(3);
   expect(entrance.question, "the record did not restore to the fourth question").toBe(questionAt(3));
-  const backs = [tab.screenBack(), tab.screenBack(), tab.screenBack()];
+  const backs = [tab.pressScreenBack(), tab.pressScreenBack(), tab.pressScreenBack()];
   backs.forEach((screen, i) => {
     expect(screen.path, `tap ${i + 1} of the screen's Back left the site`).toBe("/");
     expect(screen.question, `tap ${i + 1} is not the question before`).toBe(questionAt(2 - i));
@@ -138,13 +138,13 @@ describe("Back on a restored record", () => {
     expect(advanced.step).toBe((entrance.step as number) + 1);
     expect(advanced.length, "an answer is one entry").toBe(entrance.length + 1);
     // The first Back goes onto the entry the answer pushed: the screen it opened on.
-    const back1 = tab.screenBack();
+    const back1 = tab.pressScreenBack();
     expect([back1.path, back1.question, back1.step]).toEqual(["/", questionAt(3), entrance.step]);
     // The second is behind the first held step: in place, not off the site.
-    const back2 = tab.screenBack();
+    const back2 = tab.pressScreenBack();
     expect([back2.path, back2.question], "the second Back left the site").toEqual(["/", questionAt(2)]);
     // From there nothing of ours is behind in the browser, so its Back leaves.
-    expect(tab.browserBack().path).toBe("/data/");
+    expect(tab.pressBrowserBack().path).toBe("/data/");
   });
 });
 
@@ -158,13 +158,13 @@ describe("Back on a restored record", () => {
     const tab = new InterviewTab(newStore());
     tab.openFromOutside(3);
     expect(tab.reload().question).toBe(questionAt(3));
-    const afterReload = tab.screenBack();
+    const afterReload = tab.pressScreenBack();
     expect([afterReload.path, afterReload.question], "after a reload the screen's Back left the site")
       .toEqual(["/", questionAt(2)]);
     tab.openFromOutside(3);
-    expect(tab.browserBack().path).toBe("/data/");
-    expect(tab.browserForward().question).toBe(questionAt(3));
-    const afterReturn = tab.screenBack();
+    expect(tab.pressBrowserBack().path).toBe("/data/");
+    expect(tab.pressBrowserForward().question).toBe(questionAt(3));
+    const afterReturn = tab.pressScreenBack();
     expect([afterReturn.path, afterReturn.question], "after a return the screen's Back left the site")
       .toEqual(["/", questionAt(2)]);
   });
@@ -189,7 +189,7 @@ describe("Back on a restored record", () => {
     // The reload restores what tab B left: two questions further on.
     const reloaded = tabA.reload();
     expect(reloaded.question).toBe(inB[2]!.question);
-    const back = tabA.screenBack();
+    const back = tabA.pressScreenBack();
     expect(back.path, "the screen's Back left the site").toBe("/");
     expect(back.question).toBe(inB[1]!.question);
     expect(back.length, "stepping back in place pushed an entry").toBe(reloaded.length);
@@ -264,7 +264,7 @@ describe("Back on a restored record", () => {
     const walk = (answerOn: "entrance" | "back-in-place", goBack: (tab: InterviewTab) => Where) => {
       const tab = new InterviewTab(newStore());
       let answeredOn = tab.openFromOutside(3);
-      if (answerOn === "back-in-place") answeredOn = tab.screenBack();
+      if (answerOn === "back-in-place") answeredOn = tab.pressScreenBack();
       const answered = tab.answer();
       return { answeredOn, answered, back: goBack(tab) };
     };

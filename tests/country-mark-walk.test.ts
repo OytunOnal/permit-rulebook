@@ -5,13 +5,13 @@ import { sayRoutesNeed } from "../src/lib/copy/verdict.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { drawVerdict, type Tally } from "../src/lib/verdict/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, answerWordsOf, countryNamed, countrySectionsOf, paintedAsComposedScript, saidLineOf, verdictOn,
+  PAINTED_AS_COMPOSED, sayAnswerWords, readCountryName, listCountrySections, composePaintedAsComposedScript, readSaidLine, composeVerdictOn,
 } from "./verdict-cards.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { countryQuestion } from "./country-question.js";
+import { findCountryQuestion } from "./country-question.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { drawHomeDocument } from "./reader-pages.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -39,20 +39,20 @@ describe("the walk's result, from the verdict", () => {
 });
 
 /** A section of the four-country verdict: one country's line and groups. */
-type CountrySection = Extract<ReturnType<typeof verdictOn>["layout"], { kind: "countries" }>["sections"][number];
+type CountrySection = Extract<ReturnType<typeof composeVerdictOn>["layout"], { kind: "countries" }>["sections"][number];
 
 /** Checks the walk's verdict: France's written state heads it, France's line carries the sentence and link, the rest stay. */
 function expectWalkedVerdictSaysItOnFranceLine(): void {
-  const verdict = verdictOn(SHIPPED_DATASET, WALKED);
+  const verdict = composeVerdictOn(SHIPPED_DATASET, WALKED);
   expect(verdict.notices).not.toContain("Both cannot be true");
   // The named country's headline and leading section are pinned in
   // named-country-headline.test.ts; this case's own is the sentence with its
   // link on France's line.
   expect(verdict.action.masthead.announced).toBe("No route we check in France takes a research hosting agreement.");
-  const sections = countrySectionsOf(verdict);
-  expect(sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
+  const sections = listCountrySections(verdict);
+  expect(sections.map((s) => readCountryName(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
   const [fr, germany, spain, netherlands] = sections;
-  const said = saidLineOf(verdict, fr!);
+  const said = readSaidLine(verdict, fr!);
   expect(said!.text).toBe(
     "No route we check in France takes a research hosting agreement — Talent — researcher (chercheur) is quoted, not checked.",
   );
@@ -80,7 +80,7 @@ function expectFranceNotYetRows(fr: CountrySection, routeCards: Record<string, s
   expect(notYet.count).toBe(5);
   const fold = notYet.items.flatMap((i) => (typeof i !== "string" && i.kind === "needs-path-answers" ? [i] : []))[0];
   if (!fold) throw new Error("France's rows gated on a path answer do not fold");
-  const named = fold.pathAnswers.map((a) => answerWordsOf(a.field, a.value));
+  const named = fold.pathAnswers.map((a) => sayAnswerWords(a.field, a.value));
   expect(sayRoutesNeed(fold.routes.length, joinOr(named))).toBe("4 routes need a job offer or an intra-corporate transfer");
   const ownRows = notYet.items.flatMap((i) => (typeof i === "string" ? [routeCards[i]!] : []));
   expect(ownRows.join("")).toContain("Needs a job offer and a university degree");
@@ -113,10 +113,10 @@ const LINK_GLYPHS = `(${readLinkGlyphsInPage})()`;
 // The cold HTML is the builder's, so this block needs no browser.
 describe("the cold page", () => {
   it("question 3 is never in the cold HTML; the mark is drawn from the two answers before it", () => {
-    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
+    const cold = drawHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
     expect(cold).not.toContain("aria-describedby");
-    expect(cold).not.toContain(countryQuestion().label);
+    expect(cold).not.toContain(findCountryQuestion().label);
   });
 });
 
@@ -139,7 +139,7 @@ type AllFourWalk = {
 
 /** Walks all four → research → France in the browser to the result, and returns what each screen read. */
 async function walkAllFourResearchThroughFrance(): Promise<AllFourWalk> {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     await interview.seed({ destination: "all", situation: "research" });
@@ -161,7 +161,7 @@ async function walkAllFourResearchThroughFrance(): Promise<AllFourWalk> {
     const result = {
       state: (await interview.readScreen()).screen,
       glyphs: JSON.parse(await page.evaluate(LINK_GLYPHS)),
-      painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictOn(SHIPPED_DATASET, WALKED)))),
+      painted: JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictOn(SHIPPED_DATASET, WALKED)))),
     };
     return { q3, q4, result };
   }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as AllFourWalk;
@@ -170,7 +170,7 @@ async function walkAllFourResearchThroughFrance(): Promise<AllFourWalk> {
 /** Checks the walk marked France at question 3, announced, with an internal link, and ended on the verdict its answers compose. */
 function expectAllFourResearchWalk(seen: AllFourWalk): void {
   const { q3, q4, result } = seen;
-  expect(q3.question).toBe(countryQuestion().label);
+  expect(q3.question).toBe(findCountryQuestion().label);
   expect(q3.marks).toEqual([{
     under: "fr",
     id: q3.marks[0]?.id,

@@ -11,9 +11,9 @@ import { sayOrAbove, sayPointsOfNeeded } from "../src/lib/copy/verdict.js";
 import { sayResumedLine } from "../src/lib/copy/interview.js";
 import { drawDeclaration, drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
-import { resultOf } from "./route-of.js";
+import { readCardBlocks, readDrawnRoute, listSteps, composeVerdictFor, composeVerdictOn } from "./verdict-cards.js";
+import { FIVE, JOB_OFFER, SEVEN, ds, readCollapsedText, makeExperienceReader } from "./experience-reader.js";
+import { findResult } from "./route-of.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
@@ -33,9 +33,9 @@ const src = fileURLToPath(new URL("../src", import.meta.url));
 
 /** The points tally on the Opportunity Card the verdict for these answers draws. */
 const tallyFor = (profile: Profile): string =>
-  blocksIn(drawnRouteOn(verdictFor(profile), "de-chancenkarte"), "points-line met", "points-line short");
+  readCardBlocks(readDrawnRoute(composeVerdictFor(profile), "de-chancenkarte"), "points-line met", "points-line short");
 /** The titles of the steps the verdict for these answers offers. */
-const stepTitles = (data: Dataset, answers: Profile): string[] => stepsIn(verdictOn(data, answers)).map((s) => s.title);
+const stepTitles = (data: Dataset, answers: Profile): string[] => listSteps(composeVerdictOn(data, answers)).map((s) => s.title);
 /** The short label the dataset gives this field. */
 const shortLabelOfField = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
 /** The label the dataset gives this answer to this field. */
@@ -111,10 +111,10 @@ describe("the two questions are asked from the dataset, in order, after recognit
   });
 
   it("the declared rows carry the short labels and the chosen labels", () => {
-    const answers = withExperience("2plus", "3to5");
+    const answers = makeExperienceReader("2plus", "3to5");
     const html = drawDeclaration(ds, { answers, asked: [FIVE, SEVEN], currentField: null });
-    expect(textOf(html)).toContain(`${shortLabelOfField(FIVE)} ${optionLabelOf(FIVE, "2plus")}`);
-    expect(textOf(html)).toContain(`${shortLabelOfField(SEVEN)} ${optionLabelOf(SEVEN, "3to5")}`);
+    expect(readCollapsedText(html)).toContain(`${shortLabelOfField(FIVE)} ${optionLabelOf(FIVE, "2plus")}`);
+    expect(readCollapsedText(html)).toContain(`${shortLabelOfField(SEVEN)} ${optionLabelOf(SEVEN, "3to5")}`);
   });
 });
 
@@ -236,27 +236,27 @@ describe("the ladder fold reads a two-field points item through its rows", () =>
 
 describe("the Opportunity Card's tally names the winning row's field", () => {
   it("2 years or more / 3 to under 5: experienced worker met, +2 for the five-year row", () => {
-    const profile = withExperience("2plus", "3to5");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
-    const line = textOf(tallyFor(profile));
+    const profile = makeExperienceReader("2plus", "3to5");
+    expect(findResult(ds, profile, "de-experienced-worker").status).toBe("met");
+    const line = readCollapsedText(tallyFor(profile));
     expect(line).toContain(sayPointsOfNeeded(5, 6));
     expect(line).toContain(`${shortLabelOfField(FIVE)} +2`);
     expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
 
   it("under 2 years / 3 to under 5: experienced worker not yet, no experience in the tally", () => {
-    const profile = withExperience("lt2", "3to5");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("hold");
-    const line = textOf(tallyFor(profile));
+    const profile = makeExperienceReader("lt2", "3to5");
+    expect(findResult(ds, profile, "de-experienced-worker").status).toBe("hold");
+    const line = readCollapsedText(tallyFor(profile));
     expect(line).toContain(sayPointsOfNeeded(3, 6));
     expect(line).not.toContain(shortLabelOfField(FIVE));
     expect(line).not.toContain(shortLabelOfField(SEVEN));
   });
 
   it("2 years or more / 5 years or more: +3 for the seven-year row, never 2 + 3", () => {
-    const profile = withExperience("2plus", "5plus");
-    expect(resultOf(ds, profile, "de-experienced-worker").status).toBe("met");
-    const line = textOf(tallyFor(profile));
+    const profile = makeExperienceReader("2plus", "5plus");
+    expect(findResult(ds, profile, "de-experienced-worker").status).toBe("met");
+    const line = readCollapsedText(tallyFor(profile));
     expect(line).toContain(sayPointsOfNeeded(6, 6));
     expect(line).toContain(`${shortLabelOfField(SEVEN)} +3`);
     expect(line).not.toContain(shortLabelOfField(FIVE));

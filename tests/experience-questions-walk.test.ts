@@ -4,15 +4,15 @@ import { STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { sayResumedLine } from "../src/lib/copy/interview.js";
 import { createPageGlossary } from "../src/lib/gloss.js";
 import { walkFrom } from "./reader-pages.js";
-import { plainTextOf } from "./text-of.js";
+import { readPlainText } from "./text-of.js";
 import { type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import {
-  PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, paintedAsComposedScript, placed, verdictFor,
+  PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, composePaintedAsComposedScript, findPlaced, composeVerdictFor,
 } from "./verdict-cards.js";
-import { routeOf } from "./route-of.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
+import { findRoute } from "./route-of.js";
+import { FIVE, JOB_OFFER, SEVEN, ds, readCollapsedText, makeExperienceReader } from "./experience-reader.js";
 
 /**
  * The experience ladder is two questions (v1.1 critique F2).
@@ -47,11 +47,11 @@ const WAYS = [
 /** The answers the interview ends on, from the seeded record, answering each
  * question it asks from the reader's profile. */
 const walkedTo = (five: string, seven: string): Profile =>
-  walkFrom(SEEDED, (q) => withExperience(five, seven)[q.field]!).answers;
+  walkFrom(SEEDED, (q) => makeExperienceReader(five, seven)[q.field]!).answers;
 
 /** The § 6 BeschV sentence the five-year rule quotes. */
 const FIVE_YEAR_QUOTE = (() => {
-  const route = routeOf(ds, "de-experienced-worker");
+  const route = findRoute(ds, "de-experienced-worker");
   const rule = route.criteria.find((c) => "field" in c && c.field === FIVE) as { source?: { quote: string } };
   return rule.source!.quote;
 })();
@@ -59,18 +59,18 @@ const FIVE_YEAR_QUOTE = (() => {
 describe("the walked results, from the verdict", () => {
   for (const [five, seven, expected] of WAYS)
     it(`${five} / ${seven}: the experienced worker is placed as ${expected.worker}, the Opportunity Card's tally ${expected.tally ?? "names no experience"}`, () => {
-      const verdict = verdictFor(walkedTo(five, seven));
-      const worker = placed(verdict, "de-experienced-worker");
+      const verdict = composeVerdictFor(walkedTo(five, seven));
+      const worker = findPlaced(verdict, "de-experienced-worker");
       if (expected.worker === STATUS_LABEL.met) {
         expect(worker?.kind).toBe("open");
         expect(worker!.html).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
         // The § 6 BeschV sentence the rule quotes, on the met card, verbatim
         // from the dataset.
-        expect(plainTextOf(worker!.html)).toContain(FIVE_YEAR_QUOTE);
+        expect(readPlainText(worker!.html)).toContain(FIVE_YEAR_QUOTE);
       } else {
         expect(worker?.kind).toBe("not-yet");
       }
-      const tally = textOf(blocksIn(drawnRouteOn(verdict, "de-chancenkarte"), "points-line met", "points-line short"));
+      const tally = readCollapsedText(readCardBlocks(readDrawnRoute(verdict, "de-chancenkarte"), "points-line met", "points-line short"));
       expect(tally, "the Opportunity Card has no tally").not.toBe("");
       if (expected.tally) expect(tally).toContain(expected.tally);
       else {
@@ -126,13 +126,13 @@ function readLedgerFieldsInPage(): string {
 describe.skipIf(skipped !== null)("in the browser", () => {
   for (const [five, seven, expected] of WAYS)
     it(`${five} / ${seven}: the experienced worker reads ${expected.worker}, the card's tally ${expected.tally ?? "names no experience"}`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         const interview = new InterviewPage(site);
         await interview.seed(SEEDED);
         await interview.open();
         const resumed = await site.page.evaluate(RESUMED);
         const first = (await interview.readScreen()).question;
-        const walked = await walk(site, withExperience(five, seven), paintedAsComposedScript(verdictFor(walkedTo(five, seven))));
+        const walked = await walk(site, makeExperienceReader(five, seven), composePaintedAsComposedScript(composeVerdictFor(walkedTo(five, seven))));
         return { resumed, first, ...walked };
       }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
         { resumed: string; first: string; asked: string[]; painted: typeof PAINTED_AS_COMPOSED };
@@ -146,7 +146,7 @@ describe.skipIf(skipped !== null)("in the browser", () => {
     }, 120_000);
 
   it("an old record with y3in7 restores without it and says how many answers were kept", async () => {
-    const seen = await withSite(async ({ page, url }) => {
+    const seen = await walkBuiltSite(async ({ page, url }) => {
       const interview = new InterviewPage({ page, url });
       await interview.seed({ ...SEEDED, experience: "y3in7", experience_7y: "yes" });
       await interview.open();

@@ -11,10 +11,10 @@ import {
 import { restore, serialize } from "../src/lib/record.js";
 import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
 import type { Profile } from "permit-rulebook-data";
-import { plainTextOf } from "./text-of.js";
-import { everyDrawnRouteIn, verdictOn } from "./verdict-cards.js";
-import { routeOf } from "./route-of.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { readPlainText } from "./text-of.js";
+import { listEveryDrawnRoute, composeVerdictOn } from "./verdict-cards.js";
+import { findRoute } from "./route-of.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -93,11 +93,11 @@ describe("a route arrival, from the verdict", () => {
   it("the card of the route the reader came from is the one marked, and says so", () => {
     // The German record arriving from Germany's researcher page: the record
     // stands where it is, and the route the link names is the one marked.
-    const verdict = verdictOn(SHIPPED_DATASET, germanRecord, "de-researcher");
-    const marked = everyDrawnRouteIn(verdict).filter((c) => c.html.includes("data-came-from="));
+    const verdict = composeVerdictOn(SHIPPED_DATASET, germanRecord, "de-researcher");
+    const marked = listEveryDrawnRoute(verdict).filter((c) => c.html.includes("data-came-from="));
     expect(marked.map((c) => c.route), "no card is marked as the one the reader came from").toEqual(["de-researcher"]);
     expect(marked[0]!.html).toContain(`data-came-from="de-researcher"`);
-    expect(plainTextOf(marked[0]!.html)).toContain(routeOf(SHIPPED_DATASET, "de-researcher").name);
+    expect(readPlainText(marked[0]!.html)).toContain(findRoute(SHIPPED_DATASET, "de-researcher").name);
     expect(marked[0]!.html).toContain(CAME_FROM_LINE);
   });
 });
@@ -145,7 +145,7 @@ function readArrivedVerdicts(): string {
 
 /** Checks a German record following France's "Check yours" lands on French verdicts and a line saying so. */
 async function expectFranceCheckYoursShowsFrance() {
-  const seen = JSON.parse(await withSite(async (site) => {
+  const seen = JSON.parse(await walkBuiltSite(async (site) => {
     const { page } = site;
     await openWithTheGermanRecord(site, "/france/");
     await page.evaluate(CLICK_CHECK_YOURS);
@@ -162,7 +162,7 @@ async function expectFranceCheckYoursShowsFrance() {
 
 /** Checks a route arrival lands on that route's card: marked, unfolded and in view. */
 async function expectRouteArrivalLandsOnItsCard() {
-  const seen = JSON.parse(await withSite(async (site) => {
+  const seen = JSON.parse(await walkBuiltSite(async (site) => {
     const { page } = site;
     await openWithTheGermanRecord(site, "/germany/researcher/");
     await page.evaluate(CLICK_CHECK_YOURS);
@@ -188,7 +188,7 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const lineText = (facts: ArrivalFacts): string => plainTextOf(drawArrivalLine(SHIPPED_DATASET, facts, createPageGlossary()));
+const lineText = (facts: ArrivalFacts): string => readPlainText(drawArrivalLine(SHIPPED_DATASET, facts, createPageGlossary()));
 /** A complete record for one country, every question answered. */
 const fullRecordFor = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
@@ -237,7 +237,7 @@ describe("the arrival line says what actually happens next", () => {
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
     const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, createPageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
-    expect(plainTextOf(html)).toContain(route.name);
+    expect(readPlainText(html)).toContain(route.name);
   });
 
   it("an arrival that changes nothing is not an event", () => {
@@ -324,6 +324,6 @@ function expectRouteNameGlossedOnce() {
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
   const glossary = createPageGlossary();
-  expect(plainTextOf(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
-  expect(plainTextOf(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
+  expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
+  expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
 }

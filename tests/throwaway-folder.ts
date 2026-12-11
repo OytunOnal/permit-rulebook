@@ -16,7 +16,7 @@ export const LF = String.fromCharCode(10);
 const THROWAWAY_IDENTITY = ["-c", "user.name=throwaway", "-c", "user.email=throwaway@example.invalid"];
 
 /** `body` run on a fresh folder of the OS temp folder, by its real path, removed after whatever it did. */
-export async function inThrowawayFolder(body: (folder: string) => void | Promise<void>): Promise<void> {
+export async function runInThrowawayFolder(body: (folder: string) => void | Promise<void>): Promise<void> {
   const folder = realpathSync.native(mkdtempSync(join(tmpdir(), "permit-rulebook-throwaway-")));
   try {
     await body(folder);

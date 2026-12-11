@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basename } from "node:path";
 import { readText } from "./read-text.js";
-import { jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, workflowPaths } from "./workflow-text.js";
+import { readJobCondition, listJobNames, listJobNeeds, readJob, pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
 /**
  * The toolchain the deploy runs on (#24).
@@ -16,9 +16,9 @@ import { jobConditionOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, work
 
 /** The one job that runs `npm audit`, by its name; a job that only says the words is not it. */
 function findAuditJob(): { name: string; body: string } {
-  const names = jobNamesOf(pages).filter((name) => /^\s*run:\s*npm audit\b/m.test(jobOf(pages, name)));
+  const names = listJobNames(pages).filter((name) => /^\s*run:\s*npm audit\b/m.test(readJob(pages, name)));
   expect(names, "no job, or more than one, runs npm audit").toHaveLength(1);
-  return { name: names[0]!, body: jobOf(pages, names[0]!) };
+  return { name: names[0]!, body: readJob(pages, names[0]!) };
 }
 
 describe("the dependencies are audited on every run (#47)", () => {
@@ -30,12 +30,12 @@ describe("the dependencies are audited on every run (#47)", () => {
 
   it("in a job the deploy never waits on, whose red shows on the run", () => {
     const { name, body } = findAuditJob();
-    for (const job of jobNamesOf(pages)) {
-      const jobBody = jobOf(pages, job);
+    for (const job of listJobNames(pages)) {
+      const jobBody = readJob(pages, job);
       // The report waits on the audit to say its red, and runs whatever the
       // audit's result (#117, decision 13): a red audit stops nothing there.
-      if (/^always\(\)/.test(jobConditionOf(jobBody))) continue;
-      expect(jobNeedsOf(jobBody),`${job} waits on the audit`).not.toContain(name);
+      if (/^always\(\)/.test(readJobCondition(jobBody))) continue;
+      expect(listJobNeeds(jobBody),`${job} waits on the audit`).not.toContain(name);
     }
     // A job allowed to fail would turn green over a known advisory.
     expect(body).not.toContain("continue-on-error");

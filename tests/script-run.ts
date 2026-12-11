@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export type CommandRun = { status: number; out: string };
 
 /** What `npm run <name>` hands node: the script's words after `node`. */
-export function scriptArgumentsOf(name: string): string[] {
+export function readScriptArguments(name: string): string[] {
   const scripts = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts;
   const words = String(scripts[name] ?? "").split(" ").filter(Boolean);
   expect(words[0], `package.json's script ${name} is not a node command`).toBe("node");
@@ -24,7 +24,7 @@ export function scriptArgumentsOf(name: string): string[] {
 }
 
 /** A child's exit code from execFile's error: 0 for none, 1 when it never gave a number (not started, killed). */
-function exitCodeOf(error: Error | null): number {
+function readExitCode(error: Error | null): number {
   if (!error) return 0;
   const code = (error as { code?: unknown }).code;
   return typeof code === "number" ? code : 1;
@@ -38,7 +38,7 @@ function exitCodeOf(error: Error | null): number {
 export function runNode(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<CommandRun> {
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd: root, encoding: "utf8", env, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
-      resolve({ status: exitCodeOf(error), out: `${stdout}${stderr}` });
+      resolve({ status: readExitCode(error), out: `${stdout}${stderr}` });
     });
   });
 }

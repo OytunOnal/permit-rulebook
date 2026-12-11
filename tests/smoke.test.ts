@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { PageLoad } from "../scripts/smoke/smoke.mjs";
 import { THE_DATA } from "../src/lib/copy/frame.js";
-import { inThrowawayFolder } from "./throwaway-folder.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { runInThrowawayFolder } from "./throwaway-folder.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 
 /**
  * Does the site actually run in a browser?
@@ -26,10 +26,10 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 const { serve, ERRORS_KEPT } = await import("../scripts/browser/browser.mjs");
 const { smoke, CHECKS, DEFAULT_SURFACES, findWhyNotOurDevServer } = await import("../scripts/smoke/smoke.mjs");
-const { dist, skipReason, whyNoChrome } = await import("./browser-walk.js");
+const { dist, skipReason, sayWhyNoChrome } = await import("./browser-walk.js");
 
 /** Why the built site cannot be served here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the harness's refusal of the built site served statically", noBuild);
 
 const skipped = skipReason();
@@ -138,8 +138,8 @@ const QUIET_SITE: Record<string, string> = {
 /** Smoke's results on the `dist` surface over `pages`, served from a folder made for this walk alone and removed after it. */
 async function smokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
   let results: PageLoad[] = [];
-  // inThrowawayFolder gives its body's value back to no one, so the walk's results are kept here.
-  await inThrowawayFolder(async (folder) => {
+  // runInThrowawayFolder gives its body's value back to no one, so the walk's results are kept here.
+  await runInThrowawayFolder(async (folder) => {
     for (const [name, html] of Object.entries(pages)) {
       mkdirSync(dirname(join(folder, name)), { recursive: true });
       writeFileSync(join(folder, name), html);
@@ -149,7 +149,7 @@ async function smokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
   return results;
 }
 
-const noChrome = whyNoChrome();
+const noChrome = sayWhyNoChrome();
 
 describe.skipIf(noChrome !== null)("smoke's results over fixture pages", () => {
   it("a page that throws fails that page's check with the page-threw reason, carrying its error", async () => {
@@ -190,7 +190,7 @@ for (let i = 0; i < ${ERRORS_KEPT + pastTheCap}; i++) console.error("logged erro
 
 describe("smoke over a build that is not there", () => {
   it("refuses to walk with the no-build reason, carrying the build directory and no sentence", async () => {
-    await inThrowawayFolder(async (folder) => {
+    await runInThrowawayFolder(async (folder) => {
       const buildDirectory = join(folder, "dist");
       await expect(smoke({ buildDirectory, surfaces: ["dist"] })).rejects.toMatchObject(
         { name: "SmokeRefusal", reason: "no-build", values: { buildDirectory }, message: "no-build" });

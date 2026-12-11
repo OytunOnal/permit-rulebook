@@ -3,7 +3,7 @@ import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-
 import { sayMatchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, createCountrySearch, type SearchView } from "../src/lib/country-search/country-search.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { seededRandom } from "./seeded-random.js";
+import { makeSeededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const countries = fieldOptions(SHIPPED_DATASET, "citizenship");
@@ -41,7 +41,7 @@ function typeThenPress(query: string, keys: string[]) {
 }
 
 function expectCommitEqualsHighlightOverRandomNeedles() {
-  const rand = seededRandom(1861);
+  const rand = makeSeededRandom(1861);
   const keys = ["ArrowDown", "ArrowUp", "ArrowDown", "Home", "End", "ArrowUp"];
   for (let i = 0; i < 400; i++) {
     // A needle a person would plausibly type: a prefix of some country name.
@@ -72,7 +72,7 @@ function expectUntouchedBoxHighlightsNothing() {
 }
 
 function expectHighlightStaysOnTheList() {
-  const rand = seededRandom(4242);
+  const rand = makeSeededRandom(4242);
   for (let i = 0; i < 200; i++) {
     const { search, press } = searchKeepingCommits();
     let view = search.typeQuery("an");

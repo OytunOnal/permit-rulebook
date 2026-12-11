@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DESTINATION_FIELD, SITUATION_FIELD, phraseOf, type Profile } from "permit-rulebook-data";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
-import { questionCards, walks } from "./reader-pages.js";
-import { plainTextOf } from "./text-of.js";
-import { verdictFor } from "./verdict-cards.js";
+import { drawQuestionCards, listWalks } from "./reader-pages.js";
+import { readPlainText } from "./text-of.js";
+import { composeVerdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -30,11 +30,11 @@ function declaredCode(answers: Profile): string | undefined {
 /** The text of each element of `className` in the markup. */
 function textsOfClass(html: string, className: string): string[] {
   return [...html.matchAll(new RegExp(`<(\\w+) class="${className}"[^>]*>([\\s\\S]*?)</\\1>`, "g"))]
-    .map((match) => plainTextOf(match[2]!));
+    .map((match) => readPlainText(match[2]!));
 }
 
 /** What each of the situation question's options means, per card drawn. */
-const situationMeans = questionCards()
+const situationMeans = drawQuestionCards()
   .filter((card) => card.field === SITUATION_FIELD)
   .map((card) => ({ where: card.where, code: declaredCode(card.before), means: textsOfClass(card.html, "opt-means") }));
 
@@ -65,7 +65,7 @@ describe("the situation question's options", () => {
 /** Each unlock card's heading and the sentence under it, where it has one. */
 function unlockCardsOf(html: string): { head: string; means: string }[] {
   return [...html.matchAll(/<article class="unlock">([\s\S]*?)<\/article>/g)].flatMap((match) => {
-    const head = plainTextOf(/<h3>([\s\S]*?)<\/h3>/.exec(match[1]!)?.[1] ?? "");
+    const head = readPlainText(/<h3>([\s\S]*?)<\/h3>/.exec(match[1]!)?.[1] ?? "");
     const means = textsOfClass(match[1]!, "unlock-means")[0];
     return means ? [{ head, means }] : [];
   });
@@ -78,8 +78,8 @@ const headedCode = (head: string): string | undefined =>
 describe("an unlock card that fills a place", () => {
   it("carries the country's phrase the card or the walk declares, and never 'there'", () => {
     // The results body each walk ends on, as the verdict composes it.
-    const cards = walks().flatMap((walk) =>
-      unlockCardsOf(drawVerdict(verdictFor(walk.answers))).map((card) => ({
+    const cards = listWalks().flatMap((walk) =>
+      unlockCardsOf(drawVerdict(composeVerdictFor(walk.answers))).map((card) => ({
         where: `results for ${JSON.stringify(walk.answers)}: ${card.head}`, ...card,
         code: headedCode(card.head) ?? declaredCode(walk.answers),
       })));

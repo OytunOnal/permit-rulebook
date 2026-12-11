@@ -8,14 +8,14 @@ import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { composeLearnLinkText } from "../src/lib/quote.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { walkFrom } from "./reader-pages.js";
-import { plainTextOf } from "./text-of.js";
-import { fieldOnScreen, withSite, skipReason } from "./browser-walk.js";
+import { readPlainText } from "./text-of.js";
+import { readFieldOnScreen, walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, everyDrawnRouteIn, paintedAsComposedScript, standingOn, verdictFor,
-  verdictOn,
+  PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, listEveryDrawnRoute, composePaintedAsComposedScript, findStanding, composeVerdictFor,
+  composeVerdictOn,
 } from "./verdict-cards.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { composeWatchState } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -93,8 +93,8 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
   ] as const) {
     const seen = withLabel(field, SYMBOL_LABEL);
     const door = seen.fields.find((f) => f.id === field)!.learn!;
-    const verdict = verdictOn(seen, answers);
-    const html = blocksIn(drawnRouteOn(verdict, route), "learn");
+    const verdict = composeVerdictOn(seen, answers);
+    const html = readCardBlocks(readDrawnRoute(verdict, route), "learn");
     const [link, ...rest] = anchorsOf(html);
     expect(rest, "the box carries more than the one door").toEqual([]);
     // Whether anything above the box on this screen has already named the act.
@@ -171,13 +171,13 @@ function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: 
   const result = evaluate(SHIPPED_DATASET, profile).find((r) => r.route.id === route)!;
   expect(result.status, `${route} is not on hold`).toBe("hold");
   const door = SHIPPED_DATASET.fields.find((f) => f.id === field)!.learn!;
-  const box = blocksIn(drawnRouteOn(verdictFor(profile), route), "learn");
+  const box = readCardBlocks(readDrawnRoute(composeVerdictFor(profile), route), "learn");
   expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
 }
 
 describe("the three surfaces agree", () => {
   const doors = SHIPPED_DATASET.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
-  const pages = buildRoutePages(SHIPPED_DATASET, watchStateAt("1970-01-01"));
+  const pages = buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01"));
 
   it("there are doors to agree on", () => {
     expect(doors.length).toBeGreaterThan(0);
@@ -232,15 +232,15 @@ describe("the walk's result, from the verdict", () => {
     const door = SHIPPED_DATASET.fields.find((f) => f.id === SHORTAGE)!.learn!;
     const answers = walked();
     expect(answers[SHORTAGE], "the walk did not answer the shortage question unsure").toBe("unknown");
-    const verdict = verdictFor(answers);
+    const verdict = composeVerdictFor(answers);
     // The one route the unknown still binds, and its row opens on it (#376,
     // ruling 7 on #322).
-    const live = everyDrawnRouteIn(verdict).filter((c) => standingOn(verdict, c.route).liveUnknowns.length > 0);
+    const live = listEveryDrawnRoute(verdict).filter((c) => findStanding(verdict, c.route).liveUnknowns.length > 0);
     expect(live.map((c) => c.route)).toEqual(["de-blue-card-shortage"]);
-    expect(standingOn(verdict, "de-blue-card-shortage").rowOpens).toBe(true);
-    const box = blocksIn(drawnRouteOn(verdict, "de-blue-card-shortage"), "learn");
+    expect(findStanding(verdict, "de-blue-card-shortage").rowOpens).toBe(true);
+    const box = readCardBlocks(readDrawnRoute(verdict, "de-blue-card-shortage"), "learn");
     expect(anchorsOf(box)).toEqual([{ href: escapeAttribute(door.url), text: escapeHtml(firstUseLink(door)) }]);
-    expect(plainTextOf(box)).not.toContain(ACT_EXPANSION);
+    expect(readPlainText(box)).not.toContain(ACT_EXPANSION);
   });
 });
 
@@ -255,18 +255,18 @@ describe("a route standing carries its live unknowns and whether its row opens (
     const result = evaluate(SHIPPED_DATASET, NO_OFFER).find((r) => r.route.id === route)!;
     expect(result.hard_fail, `${route} is not hard-failed`).toBe(true);
     expect(result.unknown_fields, `${route} leaves the shortage answer unknown`).toContain(SHORTAGE);
-    expect(standingOn(verdictFor(NO_OFFER), route).liveUnknowns).toEqual([]);
+    expect(findStanding(composeVerdictFor(NO_OFFER), route).liveUnknowns).toEqual([]);
   });
 
   it("the route the reader came from opens with no live unknown", () => {
-    const standing = standingOn(verdictOn(SHIPPED_DATASET, NO_OFFER, route), route);
+    const standing = findStanding(composeVerdictOn(SHIPPED_DATASET, NO_OFFER, route), route);
     expect(standing.liveUnknowns).toEqual([]);
     expect(standing.rowOpens).toBe(true);
-    expect(standingOn(verdictFor(NO_OFFER), route).rowOpens, "it opens with no arrival behind it").toBe(false);
+    expect(findStanding(composeVerdictFor(NO_OFFER), route).rowOpens, "it opens with no arrival behind it").toBe(false);
   });
 
   it("a route with a live unknown opens", () => {
-    const standing = standingOn(verdictFor(UNSURE), route);
+    const standing = findStanding(composeVerdictFor(UNSURE), route);
     expect(standing.liveUnknowns).toEqual([SHORTAGE]);
     expect(standing.rowOpens).toBe(true);
   });
@@ -306,7 +306,7 @@ interface Walk {
 describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("Germany → offer → degree → Türkiye → not sure on the shortage list → … : the box is the sentence as one link; the route page says the same", async () => {
     const door = SHIPPED_DATASET.fields.find((f) => f.id === SHORTAGE)!.learn!;
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page, url } = site;
       const interview = new InterviewPage(site);
       await interview.seed(WALK_START);
@@ -315,9 +315,9 @@ describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
       // The shortage question is next; its help line is the door.
       const help = JSON.parse(await page.evaluate(LINKS(".qlearn a"))) as Link[];
       const helpText = await page.evaluate('document.querySelector(".qlearn") ? document.querySelector(".qlearn").textContent.trim() : ""');
-      for (const value of WALK_TAPS) await interview.answer(await fieldOnScreen(page), value);
+      for (const value of WALK_TAPS) await interview.answer(await readFieldOnScreen(page), value);
       const state = (await interview.readScreen()).screen;
-      const painted = JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(walked()))));
+      const painted = JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictFor(walked()))));
       await page.goto(url("/germany/eu-blue-card-shortage-occupation/"));
       // Nothing thrown on the route page is read once it is at rest.
       await page.waitUntilAtRest();

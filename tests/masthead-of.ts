@@ -8,7 +8,7 @@ import { createPageGlossary } from "../src/lib/gloss.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 
 /** The masthead's own markup, from its opening tag to its close. */
-export const mastheadOf = (html: string): string => {
+export const readMasthead = (html: string): string => {
   const start = html.indexOf('<header class="masthead');
   return start < 0 ? "" : html.slice(start, html.indexOf("</header>", start));
 };
@@ -19,10 +19,10 @@ export const mastheadOf = (html: string): string => {
 export const NOT_FOUND_SENTENCE_KEY = NOT_FOUND_START.toLowerCase().replace(/^or\s+/, "").replace(/[.]$/, "");
 
 /** The H1 a route page gives itself: its name, glossed once, escaped as it ships. */
-export const nameOf = (route: { name: string }): string => escapeHtml(createPageGlossary().section(route.name));
+export const drawRouteName = (route: { name: string }): string => escapeHtml(createPageGlossary().section(route.name));
 
 /** The masthead's H1 and the element after it, as the markup carries them. */
-export const headerOf = (html: string): { h1: string; next: string } | null => {
-  const m = /<h1>([^<]*)<\/h1>\s*<p class="tagline">([^<]*)<\/p>/.exec(mastheadOf(html));
+export const readMastheadHeader = (html: string): { h1: string; next: string } | null => {
+  const m = /<h1>([^<]*)<\/h1>\s*<p class="tagline">([^<]*)<\/p>/.exec(readMasthead(html));
   return m ? { h1: m[1]!, next: m[2]! } : null;
 };

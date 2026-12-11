@@ -7,9 +7,9 @@ import type { Dataset } from "permit-rulebook-data";
 import { escapeAttribute } from "../src/lib/escape-html.js";
 import * as counter from "../src/lib/traffic-counter.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { interviewFrameAlone } from "./frame-alone.js";
+import { drawInterviewFrameAlone } from "./frame-alone.js";
 import { MOVES_EARLY_AND_ON_A_TAP, tapAndWaitUntilAtRest, waitUntilItsEarlyMoveIsReported } from "./layout-shifts.js";
-import { inThrowawayFolder } from "./throwaway-folder.js";
+import { runInThrowawayFolder } from "./throwaway-folder.js";
 
 /**
  * The browser walk (`walkSite`, from `scripts/browser/browser.mjs`), over
@@ -130,7 +130,7 @@ for (let i = 0; i < ${ERRORS_LOGGED}; i++) console.error("logged error " + i);
 window.__logged = true;
 </script></body></html>`,
   "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${
-    interviewFrameAlone(dataset as unknown as Dataset).closing}</body></html>`,
+    drawInterviewFrameAlone(dataset as unknown as Dataset).closing}</body></html>`,
   "aborts.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>aborts its requests</p><script>
 (${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(counter.TRAFFIC_COUNTER_REPORTS)});
 </script></body></html>`,
@@ -186,7 +186,7 @@ const openingTheManyErrors: Parameters<typeof walkSite>[1] = async ({ page, url 
 
 /** `body` run on a throwaway folder holding the fixture pages, removed after. */
 const inAFolderOfThePages = (body: (folder: string) => Promise<void>): Promise<void> =>
-  inThrowawayFolder(async (folder) => {
+  runInThrowawayFolder(async (folder) => {
     for (const [name, html] of Object.entries(PAGES)) writeFileSync(join(folder, name), html);
     await body(folder);
   });

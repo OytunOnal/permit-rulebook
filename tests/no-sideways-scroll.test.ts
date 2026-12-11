@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, withSite } from "./browser-walk.js";
+import { skipReason, walkBuiltSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 
 const notMeasured = skipReason();
@@ -82,7 +82,7 @@ const WIDER_STAMP = (extra: string): string =>
  */
 describe.skipIf(notMeasured !== null)(NO_SIDEWAYS_SCROLL, () => {
   it("the interview, the results, a route page, a country page and the data page", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page, url } = site;
       const at: Record<string, unknown> = {};
       for (const [name, path] of [
@@ -128,7 +128,7 @@ describe.skipIf(notMeasured !== null)(NO_SIDEWAYS_SCROLL, () => {
  */
 describe.skipIf(notMeasured !== null)(NO_SIDEWAYS_SCROLL, () => {
   it("keeps its longest label on one line under a font wider than the runner's", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const interview = new InterviewPage(site);
       await interview.seed(FINISHED);

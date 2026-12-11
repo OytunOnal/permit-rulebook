@@ -9,9 +9,9 @@ import { openInterviewHistory, type InterviewHistory } from "../src/lib/intervie
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  fieldOnScreen, skipReason, warnNotWalked, withSite,
+  readFieldOnScreen, skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
-import { FakeTab, stepOf } from "./fake-tab.js";
+import { FakeTab, readStep } from "./fake-tab.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -74,7 +74,7 @@ describe(BACKS_TARGET, () => {
     const shown: (string | null)[] = [];
     history.onMove((move) => shown.push(move.field));
     expect(history.back({ asked: ASKED, editing: "situation" })).toEqual({ kind: "browser" });
-    expect([shown, stepOf(tab)]).toEqual([["citizenship"], 1]);
+    expect([shown, readStep(tab)]).toEqual([["citizenship"], 1]);
   });
 
   it("Back past entries that show the question on screen, down to the first held step: the question before, in place", () => {
@@ -85,7 +85,7 @@ describe(BACKS_TARGET, () => {
     history.replaceScreen("situation");
     expect(history.backTarget({ asked: ASKED, editing: "situation" })).toBe("citizenship");
     expect(history.back({ asked: ASKED, editing: "situation" })).toEqual({ kind: "in-place", field: "citizenship" });
-    expect(stepOf(tab)).toBe(4);
+    expect(readStep(tab)).toBe(4);
   });
 });
 
@@ -218,7 +218,7 @@ const keepNames = (words: string | null): string | null =>
 /** The screen the interview shows: a question's field, or the result. */
 async function screenOf(page: BrowserPage): Promise<string> {
   const { screen } = await new InterviewPage({ page }).readScreen();
-  return screen === "results" ? RESULT : fieldOnScreen(page);
+  return screen === "results" ? RESULT : readFieldOnScreen(page);
 }
 
 /** A real click on `selector`, then the page at rest. */
@@ -241,7 +241,7 @@ const GO_WHERE_LABELS_SAY = "Back and Keep this answer go where their labels say
 
 describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
   it("on an edit screen, Back lands on the question its label names, and Keep on the next question its label names", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const editing = await editingOnRecord(site, { destination: "de", citizenship: "IN", situation: "offer" }, "situation");
       await tapAndWait(page, "#main #back");
@@ -257,7 +257,7 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
   }, 180_000);
 
   it("on an edit screen with nothing left to ask, Keep's label names the result, and Keep shows it", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const editing = await editingOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
       await tapAndWait(site.page, "#main #done");
       return { editing, kept: await screenOf(site.page) };
@@ -269,7 +269,7 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
 describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
   /** The Spec axis's repro (#216, ruling 1): Keep to the result, then the same row's ✎ again. */
   it("✎, Keep to the result, ✎ on the same row: Back names the question before, and lands there", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await editingOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
       await tapAndWait(page, "#main #done");

@@ -11,13 +11,13 @@ import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.j
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { buildDataPage } from "../src/lib/data-page.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
-import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
+import { PINNED_WATCH_STATE, composeWatchState } from "./watch-state-at.js";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
-import { blocksIn, drawnRouteOn, verdictFor } from "./verdict-cards.js";
+import { readCardBlocks, readDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
-import { routeOf } from "./route-of.js";
-import { drawnPages } from "./reader-pages.js";
+import { findRoute } from "./route-of.js";
+import { drawPages } from "./reader-pages.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const textOf = (html: string): string =>
@@ -48,7 +48,7 @@ function unreadSources(): { own: WatchedSource; other: WatchedSource } {
    * citizenship card's, which every scored page prints.
    */
   const pointsTables: string[] = [];
-  forEachCriterion(routeOf(SHIPPED_DATASET, "de-chancenkarte").criteria, (c) => {
+  forEachCriterion(findRoute(SHIPPED_DATASET, "de-chancenkarte").criteria, (c) => {
     if (c.op === "points") pointsTables.push(c.required.source_url);
   });
   const ownUrl = pointsTables[0]!;
@@ -76,7 +76,7 @@ function expectOwnUnreadSourceSaid(page: string): void {
 
 /** Checks, over every route page drawn with `own` unread, that only the pages citing it carry the clause. */
 function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): void {
-  const state = watchStateAt(run, [own]);
+  const state = composeWatchState(run, [own]);
   const pages = buildRoutePages(SHIPPED_DATASET, state);
   const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
   const citing = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => findRouteFacts(facts, a.route).unread.length).map((a) => a.path));
@@ -92,18 +92,18 @@ describe("the route page's liveness line names its own source or stays silent", 
   const { own, other } = unreadSources();
 
   it("a route whose own source went unread says so, and says the values still show their read day", () => {
-    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, address("de-chancenkarte"), watchStateAt(run, [own])).html);
+    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, address("de-chancenkarte"), composeWatchState(run, [own])).html);
   });
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
-    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
     expect(textOf(html)).toContain(`${sayDailyCheck(0)}. `);
     expect(textOf(html)).not.toContain("did not reach");
     expect(sayDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
-    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
     expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
   });
 
@@ -112,7 +112,7 @@ describe("the route page's liveness line names its own source or stays silent", 
   });
 
   it("/data/ keeps s11's sentence", () => {
-    const html = buildDataPage(SHIPPED_DATASET, watchStateAt(run, [own])).html;
+    const html = buildDataPage(SHIPPED_DATASET, composeWatchState(run, [own])).html;
     const since = PINNED_WATCH_STATE.entries[own.id]!.retrieved_at;
     expect(textOf(html)).toContain(`A German source did not answer on the last run; the values it backs were read on ${since}`);
   });
@@ -159,7 +159,7 @@ describe("a rule with limbs is one sentence", () => {
 
 describe("the curator's note stays in the data", () => {
   it("no card and no page carries it", () => {
-    expect(blocksIn(drawnRouteOn(verdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "sources")).not.toContain("times out");
+    expect(readCardBlocks(readDrawnRoute(composeVerdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "sources")).not.toContain("times out");
     for (const { path, text } of pagesAsText()) expect(text, path).not.toContain("times out");
   });
 });
@@ -190,4 +190,4 @@ describe("the question counter", () => {
 
 /** Every page's text, each drawn by its builder, for the sweeps above. */
 const pagesAsText = (): { path: string; text: string }[] =>
-  drawnPages(PINNED_WATCH_STATE).map(({ where, html }) => ({ path: where, text: textOf(html) }));
+  drawPages(PINNED_WATCH_STATE).map(({ where, html }) => ({ path: where, text: textOf(html) }));

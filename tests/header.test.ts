@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dist, withSite, skipReason } from "./browser-walk.js";
+import { dist, walkBuiltSite, skipReason } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { DESK, PHONE, walkSite, type Screen } from "../scripts/browser/browser.mjs";
 
@@ -73,7 +73,7 @@ async function wordmarkPlacesAt(screen: Screen): Promise<{ interview: MarkPlace;
  */
 describe.skipIf(notMeasured !== null)("the header is one object, measured", () => {
   it("the same box, wordmark and seal on the interview and on a route page", async () => {
-    const seen = await withSite(async ({ page, url }) => {
+    const seen = await walkBuiltSite(async ({ page, url }) => {
       const at: Record<string, unknown> = {};
       for (const [name, path] of [
         ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],
@@ -113,7 +113,7 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
 
 /** Each page's header row, as `row` reads it, at 1100 px with the generic font stack forced. */
 async function headerRowsOnTheFallbackStack(row: string) {
-  return await withSite(async ({ page, url }) => {
+  return await walkBuiltSite(async ({ page, url }) => {
     const at: Record<string, unknown> = {};
     for (const [name, path] of [
       ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],

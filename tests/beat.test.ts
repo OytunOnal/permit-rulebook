@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type Point, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { BEAT_MS, skipReason, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";
-import { shiftScoreSince } from "./layout-shifts.js";
+import { BEAT_MS, skipReason, waitUntilPastTheBeat, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { measureShiftScoreSince } from "./layout-shifts.js";
 
 /**
  * #86 — a fast second click answers the next question.
@@ -203,13 +203,13 @@ describe.skipIf(skipped !== null)("a question card a gesture draws takes no clic
     expectEnterInTheSearchHeldByTheBeat, 120000);
 
   it("← Back draws its card with a beat", async () => {
-    expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
+    expectTheBeatHeld(await walkBuiltSite((site) => pressedAroundTheBeat(site, {
       walkUp: answerTwoQuestions, gesture: (page) => page.tapOn("#back"),
     }), DESK));
   }, 120000);
 
   it("✎, a correction, draws its card with a beat", async () => {
-    expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
+    expectTheBeatHeld(await walkBuiltSite((site) => pressedAroundTheBeat(site, {
       walkUp: answerTwoQuestions, gesture: (page) => page.tapOn("[data-field]"),
     }), DESK));
   }, 120000);
@@ -218,7 +218,7 @@ describe.skipIf(skipped !== null)("a question card a gesture draws takes no clic
   it("Start over draws its card with no beat: a click at once answers", expectStartOverDrawnWithNoBeat, 120000);
 
   it("the browser's Back draws its card with a beat", async () => {
-    expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
+    expectTheBeatHeld(await walkBuiltSite((site) => pressedAroundTheBeat(site, {
       walkUp: answerTwoQuestions, gesture: (page) => page.back(),
     }), DESK));
   }, 120000);
@@ -231,7 +231,7 @@ describe.skipIf(skipped !== null)("a question card a gesture draws takes no clic
 
 /** Checks two clicks at one point within the beat leave one answer. */
 async function expectTwoClicksWithinTheBeatLeaveOneAnswer(): Promise<void> {
-  const seen = await withSite(async (site) => ({ twice: await doubleClickOnAnOption(site) }), DESK);
+  const seen = await walkBuiltSite(async (site) => ({ twice: await doubleClickOnAnOption(site) }), DESK);
   expect(seen.twice, "no option's centre lands on an option of the card its click draws").not.toBeNull();
   const { cold, drawn, under, spanMs, beatMs, after } = seen.twice!;
   expect(drawn.answers, "the first click did not answer").toBe(1);
@@ -243,7 +243,7 @@ async function expectTwoClicksWithinTheBeatLeaveOneAnswer(): Promise<void> {
 
 /** Checks a click after the beat answers. */
 async function expectAClickAfterTheBeatAnswers(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     await coldStart(site);
     const first = await answerFirstOptions(page, 1);
@@ -256,7 +256,7 @@ async function expectAClickAfterTheBeatAnswers(): Promise<void> {
 
 /** Checks two fast Enters on the focused first option leave one answer. */
 async function expectTwoFastEntersLeaveOneAnswer(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const at = await coldStart(site);
     await page.clickAt(at.x, at.y);
@@ -275,7 +275,7 @@ async function expectTwoFastEntersLeaveOneAnswer(): Promise<void> {
 
 /** Checks Enter in the search box ← Back has drawn commits nothing within the beat, and commits after it. */
 async function expectEnterInTheSearchHeldByTheBeat(): Promise<void> {
-  const seen = await withSite((site) => pressedAroundTheBeat(site, {
+  const seen = await walkBuiltSite((site) => pressedAroundTheBeat(site, {
     walkUp: async (page) => {
       let now = await readWhereTheReaderIs(page);
       for (let i = 0; i < 10 && !now.search; i++) now = await answerFirstOptions(page, 1);
@@ -298,7 +298,7 @@ async function expectEnterInTheSearchHeldByTheBeat(): Promise<void> {
 
 /** Checks Keep this answer draws its card with a beat. */
 async function expectKeepThisAnswerDrawnWithABeat(): Promise<void> {
-  expectTheBeatHeld(await withSite((site) => pressedAroundTheBeat(site, {
+  expectTheBeatHeld(await walkBuiltSite((site) => pressedAroundTheBeat(site, {
     walkUp: async (page) => {
       await answerTwoQuestions(page);
       await page.tapOn("[data-field]");
@@ -310,7 +310,7 @@ async function expectKeepThisAnswerDrawnWithABeat(): Promise<void> {
 
 /** Checks Start over draws its card with no beat: a click at once answers. */
 async function expectStartOverDrawnWithNoBeat(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     await coldStart(site);
     await answerFirstOptions(page, 2);
@@ -329,7 +329,7 @@ async function expectStartOverDrawnWithNoBeat(): Promise<void> {
 
 /** Checks after an answer the focus is on the new card's first option, zero Tabs away. */
 async function expectFocusOnTheNewFirstOption(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const at = await coldStart(site);
     await page.clickAt(at.x, at.y);
@@ -342,7 +342,7 @@ async function expectFocusOnTheNewFirstOption(): Promise<void> {
 
 /** Checks with reduced motion the guard holds and the card runs no animation. */
 async function expectReducedMotionGuardHolds(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     await page.emulateMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
     const at = await coldStart(site);
@@ -360,11 +360,11 @@ async function expectReducedMotionGuardHolds(): Promise<void> {
 
 /** Checks nothing on the page shifts across an answer: CLS stays 0. */
 async function expectNoShiftAcrossAnAnswer(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     await coldStart(site);
     await answerFirstOptions(page, 2);
-    return { cls: await shiftScoreSince(page), after: await readWhereTheReaderIs(page) };
+    return { cls: await measureShiftScoreSince(page), after: await readWhereTheReaderIs(page) };
   }, DESK);
   expect(seen.after.answers).toBe(2);
   expect(seen.cls).toBe(0);
@@ -372,7 +372,7 @@ async function expectNoShiftAcrossAnAnswer(): Promise<void> {
 
 /** Checks the first paint has no beat: an option answers at once. */
 async function expectFirstPaintHasNoBeat(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const at = await coldStart(site);
     const cold = await readWhereTheReaderIs(page);

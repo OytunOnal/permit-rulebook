@@ -11,11 +11,11 @@ import {
 import { composeQuestionMasthead } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
 import { composeVerdict, type Verdict } from "../src/lib/verdict/verdict.js";
-import { stepsIn } from "./verdict-cards.js";
+import { listSteps } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
-import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { seededRandom } from "./seeded-random.js";
+import { makeSeededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const rules = bindInterviewRules(SHIPPED_DATASET);
@@ -138,7 +138,7 @@ function assertNoWalkClaimsAComparison(): void {
   // A claim can outlive the answers it was about when a gesture clears them
   // and leaves the masthead standing, so the walk is what is tested: every
   // gesture the page can make, in any order, Start over and an edit included.
-  const rand = seededRandom(2718);
+  const rand = makeSeededRandom(2718);
   const trails: string[][] = [];
   for (let walk = 0; walk < 300; walk++) {
     let step = openOnto({});
@@ -220,7 +220,7 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
     const { action } = verdictOn(SHIPPED_DATASET, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe(sayNoticeHeadline(noPermitNeededNoticeOf(SHIPPED_DATASET).title));
+    expect(action.masthead.headline).toBe(sayNoticeHeadline(findNoPermitNeededNotice(SHIPPED_DATASET).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
@@ -241,7 +241,7 @@ describe("the masthead has exactly one author", () => {
   it("a nearest near-miss and an explore hint never fight over the same sentence", () => {
     const verdict = verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     const { subline } = verdict.action.masthead;
-    const steps = stepsIn(verdict).map((s) => s.title);
+    const steps = listSteps(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
     expect(steps.some((title) => subline.endsWith(sayNearestLine(title))), subline).toBe(true);
     expect(subline).not.toContain(EXPLORE_ONE_COUNTRY);
@@ -328,7 +328,7 @@ describe("the headline escapes what the dataset says", () => {
 
   it("a notice's title", () => {
     const data = copyOfDataset();
-    noPermitNeededNoticeOf(data).title = HOSTILE;
+    findNoPermitNeededNotice(data).title = HOSTILE;
     const { action } = verdictOn(data, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(hasTagOtherThanBold(action.masthead.headline)).toBe(false);

@@ -32,7 +32,7 @@ export const OUTSIDE = "a file next to the served folder";
 export interface Served { port: number; site: string; root: string }
 
 /** Serves a fresh temporary folder before each case and removes it after; what it returns holds the running case's server. */
-export function servedFolder(): Served {
+export function serveFolder(): Served {
   const served: Served = { port: 0, site: "", root: "" };
   let server: { port: number; close: () => void };
 

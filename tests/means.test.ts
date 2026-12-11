@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SITUATION_FIELD, fieldOptions, optionMeans, phraseOf, type Profile } from "permit-rulebook-data";
 import { sayWithStepHtml } from "../src/lib/copy/verdict.js";
-import { plainTextOf } from "./text-of.js";
-import { PAINTED_AS_COMPOSED, answerWordsOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
+import { readPlainText } from "./text-of.js";
+import { PAINTED_AS_COMPOSED, sayAnswerWords, composePaintedAsComposedScript, listSteps, composeVerdictFor } from "./verdict-cards.js";
 import { findLabel } from "./interview-on-site.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -36,10 +36,10 @@ const situationOption = (value: string) => {
 };
 
 /** A step's heading as a reader reads it, from the step's own words. */
-const stepHeading = (stepWords: string): string => plainTextOf(sayWithStepHtml(stepWords));
+const stepHeading = (stepWords: string): string => readPlainText(sayWithStepHtml(stepWords));
 
 /** The job-offer step's heading: the answer's short words alone, no subject or place. */
-const JOB_OFFER_HEADING = stepHeading(answerWordsOf(SITUATION_FIELD, "offer"));
+const JOB_OFFER_HEADING = stepHeading(sayAnswerWords(SITUATION_FIELD, "offer"));
 
 /** An answer's own sentence from the dataset, its {place} filled with a country's phrase. */
 const meansIn = (value: string, code: string): string =>
@@ -80,9 +80,9 @@ const EXPLORER = {
 /** Each step card the verdict for these answers draws: its heading, and the
  * sentence beside it, or null where it has none. */
 const stepRowsFor = (answers: Profile): { head: string; means: string | null }[] =>
-  stepsIn(verdictFor(answers)).map((s) => {
+  listSteps(composeVerdictFor(answers)).map((s) => {
     const means = /<p class="unlock-means">([\s\S]*?)<\/p>/.exec(s.html);
-    return { head: plainTextOf(/<h3>([\s\S]*?)<\/h3>/.exec(s.html)![1]!), means: means ? plainTextOf(means[1]!) : null };
+    return { head: readPlainText(/<h3>([\s\S]*?)<\/h3>/.exec(s.html)![1]!), means: means ? readPlainText(means[1]!) : null };
   });
 
 describe("the step says what it means, from the verdict", () => {
@@ -96,7 +96,7 @@ describe("the step says what it means, from the verdict", () => {
     // A step with nothing to distinguish stays one line; a hosting agreement
     // is an arranged answer, no step card at all (#175).
     expect(rows.filter((r) => r !== step).filter((r) => r.means !== null)).toEqual([]);
-    const hostingHeading = stepHeading(answerWordsOf(SITUATION_FIELD, "research"));
+    const hostingHeading = stepHeading(sayAnswerWords(SITUATION_FIELD, "research"));
     expect(rows.find((r) => r.head.startsWith(hostingHeading))).toBeUndefined();
   });
 
@@ -111,7 +111,7 @@ describe("the step says what it means, from the verdict", () => {
     const germany = phraseOf("DE");
     const german = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING) && r.head.includes(germany));
     expect(german, "the German fork of the job-offer step is gone").toBeDefined();
-    expect(german!.head).toBe(stepHeading(`${answerWordsOf(SITUATION_FIELD, "offer")} in ${germany}`));
+    expect(german!.head).toBe(stepHeading(`${sayAnswerWords(SITUATION_FIELD, "offer")} in ${germany}`));
     expect(german!.means).toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "de" }));
     // The offer country's answers are subjects, written to follow "Needs".
     const subjects = fieldOptions(SHIPPED_DATASET, "situation_country").map((o) => o.short!);
@@ -136,7 +136,7 @@ if (skipped)
 
 /** The situation question and its answers' sentences, and the walk's results as painted, read in the browser. */
 async function whatThePageShowsWhereTheReaderStood() {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     // 1. The situation question, with the destination already declared.
@@ -149,7 +149,7 @@ async function whatThePageShowsWhereTheReaderStood() {
     // above reads, as painted.
     await interview.seed(WALK);
     await interview.open();
-    const painted = JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(WALK))));
+    const painted = JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictFor(WALK))));
     return { question, options, painted };
   }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as {
     question: string;

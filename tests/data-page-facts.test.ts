@@ -7,10 +7,10 @@ import {
 } from "../src/lib/copy/data-page.js";
 import { RULES_READ, formatDatasetDay, drawReadRange } from "../src/lib/copy/frame.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
-import { readerSees } from "./text-of.js";
-import { stampedDayOf } from "./frame-alone.js";
+import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
+import { readSeenText } from "./text-of.js";
+import { readStampedDay } from "./frame-alone.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -33,7 +33,7 @@ function factLists(html: string): { kind: string; rows: [string, string][] }[] {
   return [...html.matchAll(/<dl class="facts([^"]*)">([\s\S]*?)<\/dl>/g)].map((list) => ({
     kind: list[1]!.trim(),
     rows: [...list[2]!.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)]
-      .map((row) => [readerSees(row[1]!), readerSees(row[2]!)] as [string, string]),
+      .map((row) => [readSeenText(row[1]!), readSeenText(row[2]!)] as [string, string]),
   }));
 }
 
@@ -72,17 +72,17 @@ describe("what /data/ says about when a value changed", () => {
   it("does not follow a notice's read date, though the stamp on the same page does", () => {
     const NOTICE_DAY = "2026-11-30";
     const fake = structuredClone(SHIPPED_DATASET);
-    noPermitNeededNoticeOf(fake).source.retrieved_at = NOTICE_DAY;
+    findNoPermitNeededNotice(fake).source.retrieved_at = NOTICE_DAY;
 
     expect(NOTICE_DAY > datasetFactsOf(fake).newestValueChanged, "the bent date is not newer than every value")
       .toBe(true);
     expect(datasetFactsOf(fake).readRange.newest, "the bent notice did not reach the stamp").toBe(NOTICE_DAY);
 
-    const html = buildDataPage(fake, watchStateAt("2026-09-30")).html;
+    const html = buildDataPage(fake, composeWatchState("2026-09-30")).html;
     expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED), "a re-read notice moved a row about values changing")
       .toBe(datasetFactsOf(fake).newestValueChanged);
-    expect(stampedDayOf(html), "the stamp lost the newest date the site published").toBe(NOTICE_DAY);
-    expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED)).not.toBe(stampedDayOf(html));
+    expect(readStampedDay(html), "the stamp lost the newest date the site published").toBe(NOTICE_DAY);
+    expect(valueUnderTerm(html, NEWEST_VALUE_CHANGED)).not.toBe(readStampedDay(html));
   });
 });
 
@@ -97,18 +97,18 @@ describe("what /data/ says about when everything was last checked", () => {
   // second reading of the state would be a second fact that could disagree.
   it("is the run the sentence below it prints, never a second copy", () => {
     for (const run of ["2026-09-15", "1970-01-01"]) {
-      const html = buildDataPage(SHIPPED_DATASET, watchStateAt(run)).html;
+      const html = buildDataPage(SHIPPED_DATASET, composeWatchState(run)).html;
       expect(valueUnderTerm(html, LAST_CHECKED)).toBe(run);
-      expect(readerSees(html)).toContain(`last run ${run}`);
+      expect(readSeenText(html)).toContain(`last run ${run}`);
     }
   });
 
   // On a day a source went unread the row is still the run's date; the sentence
   // below has the room to say which sources and since when.
   it("states the run and leaves the exception to the sentence that can carry it", () => {
-    const html = buildDataPage(SHIPPED_DATASET, watchStateAt("2026-09-15", [spain])).html;
+    const html = buildDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15", [spain])).html;
     expect(valueUnderTerm(html, LAST_CHECKED)).toBe("2026-09-15");
-    expect(readerSees(html)).toContain("A Spanish source did not answer on the last run");
+    expect(readSeenText(html)).toContain("A Spanish source did not answer on the last run");
   });
 
   /**
@@ -117,17 +117,17 @@ describe("what /data/ says about when everything was last checked", () => {
    * for a machine to read as a fact.
    */
   it("prints no row at all when the state has no run", () => {
-    const html = buildDataPage(SHIPPED_DATASET, watchStateAt("")).html;
+    const html = buildDataPage(SHIPPED_DATASET, composeWatchState("")).html;
     expect(termsOf(html)).not.toContain(LAST_CHECKED);
     expect(html).not.toContain(LAST_CHECKED);
     expect(html, "an empty date is on the page for a machine to read").not.toContain(`datetime=""`);
-    expect(readerSees(html)).toContain(`${DAILY_CHECK_CLAIM}.`);
+    expect(readSeenText(html)).toContain(`${DAILY_CHECK_CLAIM}.`);
   });
 });
 
 describe("how the two rows are built", () => {
   it("both are dates, marked up as dates, like the rows around them", () => {
-    const html = buildDataPage(SHIPPED_DATASET, watchStateAt("2026-09-15")).html;
+    const html = buildDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15")).html;
     const newest = datasetFactsOf(SHIPPED_DATASET).newestValueChanged;
     expect(html).toContain(`<dt>${NEWEST_VALUE_CHANGED}</dt><dd><time datetime="${newest}">${newest}</time></dd>`);
     expect(html).toContain(`<dt>${LAST_CHECKED}</dt><dd><time datetime="2026-09-15">2026-09-15</time></dd>`);
@@ -139,7 +139,7 @@ describe("how the two rows are built", () => {
    * is what a second copy typed into the template would break.
    */
   it("says each label once, in the words the copy module holds", () => {
-    const html = buildDataPage(SHIPPED_DATASET, watchStateAt("2026-09-15")).html;
+    const html = buildDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15")).html;
     for (const label of [NEWEST_VALUE_CHANGED, LAST_CHECKED])
       expect(html.split(label).length - 1, label).toBe(1);
   });
@@ -192,11 +192,11 @@ describe("what this slice does not touch", () => {
    */
   it("leaves the stamp, the quote dates and the footer's range alone", () => {
     const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
-    const seen = readerSees(html);
+    const seen = readSeenText(html);
     expect(seen).toContain(RULES_READ);
     expect(seen).toContain(drawReadRange("\u0000", "\u0000").split("\u0000")[0]!.trim());
     expect(html).toContain("<small>read ");
-    expect(stampedDayOf(html)).toBe(datasetFactsOf(SHIPPED_DATASET).readRange.newest);
+    expect(readStampedDay(html)).toBe(datasetFactsOf(SHIPPED_DATASET).readRange.newest);
   });
 
   /** And every fact that was in the list is still in it, once. */

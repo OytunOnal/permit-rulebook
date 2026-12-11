@@ -11,9 +11,9 @@ import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { dist } from "./browser-walk.js";
-import { frameAlone, headerIn } from "./frame-alone.js";
+import { drawFrameAlone, readSiteHeader } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { drawPages, type ReaderPage } from "./reader-pages.js";
 import { readText } from "./read-text.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -49,11 +49,11 @@ const unmarked = (header: string): string =>
     .replace(/\s+/g, " ").trim();
 
 describe("one header, every page", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
 
   it("every page carries the header, and it is the same markup on all of them", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-    const reference = unmarked(headerIn(frameAlone(SHIPPED_DATASET)));
+    const reference = unmarked(readSiteHeader(drawFrameAlone(SHIPPED_DATASET)));
     for (const page of pages) {
       const header = headerOf(page.html);
       expect(header, `${page.where} has no site header`).not.toBe("");
@@ -124,7 +124,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
 }
 
 describe("everything is reachable, and not only from a footer", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
 
   it("every route page is two clicks from the interview", () => expectEveryRouteTwoClicksFromInterview(pages));
 
@@ -132,7 +132,7 @@ describe("everything is reachable, and not only from a footer", () => {
     // Every country page, the data page and the feedback page are in the
     // header, which is above the fold on every screen: the footer is a second
     // way, never the only one.
-    const header = headerIn(frameAlone(SHIPPED_DATASET));
+    const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET));
     for (const link of [...listCountryLinks(SHIPPED_DATASET).map((l) => l.path), "/", DATA_PATH, FEEDBACK_PATH])
       expect(header, `${link} is only reachable from a footer`).toContain(`href="${resolveSiteUrl(link)}"`);
   });

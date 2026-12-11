@@ -5,8 +5,8 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, HOSTILE, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
+import { readPlainText } from "./text-of.js";
+import { makeLayoutPin, findSection, readSummaryRow, composeVerdictFor, type LayoutPin } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -221,13 +221,13 @@ const GUARDED: [string, Profile, LayoutPin][] = [
 describe("the verdict's layout, as data, at its entry", () => {
   for (const [reader, answers, pin] of GUARDED)
     it(`${reader}: the layout is today's`, () => {
-      expect(layoutPinOf(verdictFor(answers))).toEqual(pin);
+      expect(makeLayoutPin(composeVerdictFor(answers))).toEqual(pin);
     });
 });
 
 /** Each country section's name and whether it opens, in the order drawn. */
 function sectionsOpenIn(answers: Profile): [string, boolean][] {
-  const { sections } = layoutPinOf(verdictFor(answers));
+  const { sections } = makeLayoutPin(composeVerdictFor(answers));
   if (!sections) throw new Error("this verdict draws no country sections");
   return sections.map((s) => [s.country, s.open]);
 }
@@ -239,7 +239,7 @@ const PERSONA_C_WITH_GERMAN_OFFER: Profile = {
 };
 
 /** A country's summary row as the reader reads it, without its markup. */
-const summaryRowTextOf = (answers: Profile, name: string): string => plainTextOf(summaryRowOf(verdictFor(answers), name));
+const summaryRowTextOf = (answers: Profile, name: string): string => readPlainText(readSummaryRow(composeVerdictFor(answers), name));
 
 describe("a country with something to act on opens, and its row names each action", () => {
   // Ruling 6 of #187: France opens on its job offer line, the Netherlands on
@@ -262,9 +262,9 @@ describe("a country with something to act on opens, and its row names each actio
   // check and the routes the arranged line would open — Spain's transfer and
   // hosting agreement open one route each.
   it("persona C: France's and Spain's summary rows count the job offer line's and the arranged line's routes", () => {
-    const verdict = verdictFor(PERSONA_C);
-    expect(sectionNamed(verdict, "France").tally).toMatchObject({ checkedWithJobOffer: 3, openedByArrangedAnswers: 0 });
-    expect(sectionNamed(verdict, "Spain").tally).toMatchObject({ checkedWithJobOffer: 2, openedByArrangedAnswers: 2 });
+    const verdict = composeVerdictFor(PERSONA_C);
+    expect(findSection(verdict, "France").tally).toMatchObject({ checkedWithJobOffer: 3, openedByArrangedAnswers: 0 });
+    expect(findSection(verdict, "Spain").tally).toMatchObject({ checkedWithJobOffer: 2, openedByArrangedAnswers: 2 });
     expect(summaryRowTextOf(PERSONA_C, "France")).toBe([sayNotYetCount(5), sayMoreWithJobOfferCount(3)].join(" · "));
     expect(summaryRowTextOf(PERSONA_C, "Spain"))
       .toBe([sayNotYetCount(4), sayMoreWithJobOfferCount(2), sayMoreWithDifferentSituationCount(2)].join(" · "));
@@ -289,7 +289,7 @@ const FRANCE_RESEARCH_MARK = { country: "France", quoted: { country: { code: "FR
 // written-state headline; a country's mark per country, on its tally.
 describe("the written state's key and each country's mark ride on the layout", () => {
   it("on the direct path, the written-state headline carries its key: the destination, no named country, the mark and the situation", () => {
-    const { layout } = verdictFor(FRENCH_RESEARCHER_DIRECT);
+    const { layout } = composeVerdictFor(FRENCH_RESEARCHER_DIRECT);
     if (layout.kind === "notice") throw new Error("the direct verdict draws a notice screen");
     expect(layout.headline).toMatchObject({
       kind: "written-state",
@@ -298,7 +298,7 @@ describe("the written state's key and each country's mark ride on the layout", (
   });
 
   it("on the four-country path, the written-state headline carries the named country as its key", () => {
-    expect(verdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
+    expect(composeVerdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
       kind: "countries",
       headline: {
         kind: "written-state",
@@ -309,10 +309,10 @@ describe("the written state's key and each country's mark ride on the layout", (
 
   it("a country whose scored routes do not take the reader's situation carries its mark on its tally; one whose routes take it carries none", () => {
     for (const answers of [FRENCH_RESEARCHER_ON_FOUR, FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE]) {
-      const verdict = verdictFor(answers);
-      expect(sectionNamed(verdict, "France").tally).toMatchObject({ mark: FRANCE_RESEARCH_MARK });
+      const verdict = composeVerdictFor(answers);
+      expect(findSection(verdict, "France").tally).toMatchObject({ mark: FRANCE_RESEARCH_MARK });
       for (const name of ["Germany", "Spain", "Netherlands"])
-        expect(sectionNamed(verdict, name).tally.mark, name).toBeNull();
+        expect(findSection(verdict, name).tally.mark, name).toBeNull();
     }
   });
 });
@@ -327,7 +327,7 @@ const DUTCH_HOSTING_ON_FOUR: Profile = { ...SPANISH_TRANSFER_ON_FOUR, situation:
 
 /** The country the layout leads with, by name, or null. */
 function leadIn(answers: Profile): string | null {
-  const { lead } = layoutPinOf(verdictFor(answers));
+  const { lead } = makeLayoutPin(composeVerdictFor(answers));
   if (lead === undefined) throw new Error("this verdict draws no country sections");
   return lead;
 }
@@ -358,9 +358,9 @@ describe("on the four-country result, the country named at question 3 leads, ope
   });
 
   it("a named country holding only not-yet rows, a route open in Germany: France first and open all the same", () => {
-    const verdict = verdictFor(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE);
-    expect(layoutPinOf(verdict).strip.open).toBeGreaterThan(0);
-    expect(sectionNamed(verdict, "France").groups.map((g) => g.kind)).toEqual(["not-yet"]);
+    const verdict = composeVerdictFor(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE);
+    expect(makeLayoutPin(verdict).strip.open).toBeGreaterThan(0);
+    expect(findSection(verdict, "France").groups.map((g) => g.kind)).toEqual(["not-yet"]);
     expect(sectionsOpenIn(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE)).toEqual([
       ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
     ]);

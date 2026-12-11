@@ -11,8 +11,8 @@ import { listCountryLinks } from "../src/lib/slug.js";
 import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
-import { verdictFor } from "./verdict-cards.js";
-import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
+import { composeVerdictFor } from "./verdict-cards.js";
+import { readSiteFooter, drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -38,7 +38,7 @@ const headerOf = (html: string): string => {
 
 /** Checks a page of no country shows the closed Countries word, the four in its list, and the row's four items. */
 function expectCountriesWordOffCountry(): void {
-  const header = headerIn(frameAlone(SHIPPED_DATASET));
+  const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET));
   expect(header).toContain(`<summary class="tap-min">${COUNTRIES}</summary>`);
   expect(header).not.toContain("<details open");
   // The four are in the list, and the row itself holds four items.
@@ -53,7 +53,7 @@ function expectCountriesWordOffCountry(): void {
 /** Checks France's page shows France as the word and marks its row, and only that one. */
 function expectCountryWordOnItsPage(): void {
   const france = listCountryLinks(SHIPPED_DATASET).find((l) => l.label === "France")!;
-  const header = headerIn(frameAlone(SHIPPED_DATASET, { place: { countryPath: france.path, current: "page" } }));
+  const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET, { place: { countryPath: france.path, current: "page" } }));
   expect(header).toContain(`<summary class="tap-min">France</summary>`);
   expect(header).toContain(`href="${resolveSiteUrl(france.path)}" aria-current="page"`);
   // And only that one.
@@ -62,7 +62,7 @@ function expectCountryWordOnItsPage(): void {
 
 /** Checks the phone menu shows the Countries heading, then the three links after the last country. */
 function expectPhoneMenuGroupsCountries(): void {
-  const header = headerIn(frameAlone(SHIPPED_DATASET));
+  const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET));
   // The heading is markup the phone shows and the desktop hides: one nav,
   // one set of links, no second copy of a country name anywhere.
   expect(header).toContain(`<span class="group">${COUNTRIES}</span>`);
@@ -73,14 +73,14 @@ function expectPhoneMenuGroupsCountries(): void {
 
 /** Checks no inline script names a country, and the menu and copy scripts store, name and send nothing. */
 function expectScriptsNameAndRememberNothing(): void {
-  for (const script of [interviewFrameAlone(SHIPPED_DATASET).menuScript, FIRST_PAINT_SCRIPT, COPY_SCRIPT])
+  for (const script of [drawInterviewFrameAlone(SHIPPED_DATASET).menuScript, FIRST_PAINT_SCRIPT, COPY_SCRIPT])
     for (const link of listCountryLinks(SHIPPED_DATASET))
       expect(script.includes(link.label), `an inline script names ${link.label}`).toBe(false);
   // The disclosure is not remembered: no storage key mentions it, and the
   // menu script writes nothing at all. The copy script likewise — and it
   // names no address either: the text it copies is the page's, read at the
   // click, and its "done" word is the button's own attribute.
-  for (const script of [interviewFrameAlone(SHIPPED_DATASET).menuScript, COPY_SCRIPT]) {
+  for (const script of [drawInterviewFrameAlone(SHIPPED_DATASET).menuScript, COPY_SCRIPT]) {
     expect(script).not.toContain("localStorage");
     expect(script).not.toContain("sessionStorage");
     expect(script).not.toContain("cookie");
@@ -110,7 +110,7 @@ describe("the header: four countries under one word", () => {
 });
 
 describe("the footer's Feedback column", () => {
-  const footer = footerIn(frameAlone(SHIPPED_DATASET));
+  const footer = readSiteFooter(drawFrameAlone(SHIPPED_DATASET));
 
   it("is exactly two rows: the page, then the sponsorship", () => {
     // The mail address is no row here: it lives on /feedback/ only.
@@ -157,7 +157,7 @@ describe("the map and the sitemap", () => {
   });
 
   it("it is reachable from the header on every built page, not only from a footer", () => {
-    expect(headerIn(frameAlone(SHIPPED_DATASET))).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}"`);
+    expect(readSiteHeader(drawFrameAlone(SHIPPED_DATASET))).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}"`);
   });
 });
 
@@ -170,7 +170,7 @@ describe("the results line", () => {
     // off the screen.
     const line = sayResultFeedbackLine(`<a href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
-      expect(drawVerdict(verdictFor(record))).toContain(line);
+      expect(drawVerdict(composeVerdictFor(record))).toContain(line);
   });
 
   it("is nowhere in the first paint: a cold / is a question, not a result", () => {
@@ -184,7 +184,7 @@ describe("the results line", () => {
 describe("the results line, from the verdict", () => {
   for (const [name, profile, , sections] of LAYOUTS)
     it(`the line is under the strip on the ${name} layout, and its link is the page`, () => {
-      const verdict = verdictFor(profile);
+      const verdict = composeVerdictFor(profile);
       // The layout this case is named for is the one the verdict composes.
       const drawn = verdict.layout.kind === "countries" ? verdict.layout.sections.length : 0;
       expect(drawn, `${name}: ${drawn} country sections`).toBe(sections);

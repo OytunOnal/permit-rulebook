@@ -17,7 +17,7 @@ export const LIVE_WATCH_STATE: WatchState = watchStateFile;
  * reading stays the state's own, so a date a page prints for an unread source
  * comes off the file, never off the case (#382, ruling 22).
  */
-export const watchStateAt = (run: string, unread: UnreadEntry[] = []): WatchState =>
+export const composeWatchState = (run: string, unread: UnreadEntry[] = []): WatchState =>
   ({ ...LIVE_WATCH_STATE, last_run: run, unread });
 
 /**
@@ -25,4 +25,4 @@ export const watchStateAt = (run: string, unread: UnreadEntry[] = []): WatchStat
  * what it draws: the pin only keeps a data update from moving the pages (#496,
  * Q538).
  */
-export const PINNED_WATCH_STATE = watchStateAt("2026-09-15");
+export const PINNED_WATCH_STATE = composeWatchState("2026-09-15");

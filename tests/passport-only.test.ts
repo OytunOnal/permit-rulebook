@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { routeStatements, type Profile, type Route } from "permit-rulebook-data";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { routeOf } from "./route-of.js";
-import { drawnRouteOn, verdictFor, withoutGlosses } from "./verdict-cards.js";
+import { findRoute } from "./route-of.js";
+import { readDrawnRoute, composeVerdictFor, dropGlosses } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -12,7 +12,7 @@ const ORIENTATION_YEAR = "nl-orientation-year";
 /** The orientation year's caveat about Turkish passports, as the dataset
  * writes it. */
 const turkishCaveat = (): string =>
-  routeStatements(routeOf(SHIPPED_DATASET, ORIENTATION_YEAR))
+  routeStatements(findRoute(SHIPPED_DATASET, ORIENTATION_YEAR))
     .find((s) => s.id === "turkish-citizens-differ")!.text;
 
 /** A graduate of a Dutch university looking for work in the Netherlands,
@@ -24,7 +24,7 @@ const graduate = (passport?: string): Profile => ({
 
 /** The orientation year's card on this reader's verdict, read without the
  * explainers. */
-const cardFor = (answers: Profile): string => withoutGlosses(drawnRouteOn(verdictFor(answers), ORIENTATION_YEAR));
+const cardFor = (answers: Profile): string => dropGlosses(readDrawnRoute(composeVerdictFor(answers), ORIENTATION_YEAR));
 
 /**
  * A Passport-only statement on the screens a reader sees
@@ -49,6 +49,6 @@ describe("the orientation year's caveat about Turkish passports", () => {
   it("is on the orientation-year route page", () => {
     const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).filter((p) => (p.json.route as Route).id === ORIENTATION_YEAR);
     expect(pages.length).toBe(1);
-    expect(withoutGlosses(pages[0]!.html)).toContain(turkishCaveat());
+    expect(dropGlosses(pages[0]!.html)).toContain(turkishCaveat());
   });
 });

@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  fieldOnScreen, openAtRest, skipReason, warnNotWalked, withSite,
+  readFieldOnScreen, openAtRest, skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { FINISHED } from "./personas.js";
 
@@ -84,7 +84,7 @@ function focusStartOverFromTheFoot(): string {
 describe.skipIf(skipped !== null)("Start over lands at the page's top", () => {
   for (const [name, screen] of [["390", PHONE], ["1280", DESK]] as const)
     it(`at ${name}, from the foot of a verdict: scrollY is 0 and the focus is on the first control`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         const verdict = await openOnKeptVerdict(site, "/");
         const focused = await site.page.evaluate(`(${focusStartOverFromTheFoot})()`);
         await site.page.waitUntilAtRest();
@@ -103,11 +103,11 @@ describe.skipIf(skipped !== null)("Start over lands at the page's top", () => {
 
 describe.skipIf(skipped !== null)("a kept verdict at a country's address, and Start over there", () => {
   it("from /?country=de: the resumed line is drawn, and Start over asks the question after the destination", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const returned = await openOnKeptVerdict(site, "/?country=de");
       await site.page.tapOn("#restart");
       const restarted = await settledAfterStartOver(site.page);
-      return { returned, restarted, field: await fieldOnScreen(site.page) };
+      return { returned, restarted, field: await readFieldOnScreen(site.page) };
     }, DESK);
     expect(seen.returned.state, "precondition: the kept record opens on the verdict").toBe("results");
     expect(seen.returned.resumed, "the returned-to verdict does not say it is from earlier").toBe(true);
@@ -121,13 +121,13 @@ describe.skipIf(skipped !== null)("a kept verdict at a country's address, and St
   /** A shared device keeps nothing of a reader after Start over (#216, ruling 2): the next
    * person to open `/` meets question one, and nothing says it is continuing. */
   it("after Start over on /?country=de the stored record is empty, and / then shows question one with no resumed line", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       await openOnKeptVerdict(site, "/?country=de");
       await site.page.tapOn("#restart");
       const restarted = await settledAfterStartOver(site.page);
       await openAtRest(site.page, site.url("/"));
       const nextReader = await where(site.page);
-      return { restarted, nextReader, field: await fieldOnScreen(site.page) };
+      return { restarted, nextReader, field: await readFieldOnScreen(site.page) };
     }, DESK);
     expect(seen.restarted.storedAnswers, "the device kept something after Start over").toBeNull();
     expect([seen.nextReader.state, seen.field]).toEqual(["questions", "destination"]);

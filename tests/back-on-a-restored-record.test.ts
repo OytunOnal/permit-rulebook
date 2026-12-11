@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -126,7 +126,7 @@ const WIDE: Screen = { viewport: { width: 1100, height: 900 }, mobile: false };
 
 /** `walk` in a fresh browser of `size` over the built site; the cases assert the tabs' errors themselves. */
 function walkInBrowser<T>(size: Screen, walk: (tab: Walker, site: PageOnSite) => Promise<T>): Promise<T> {
-  return withSite((site: PageOnSite) => walk(walker(site.page, site.url), site), size);
+  return walkBuiltSite((site: PageOnSite) => walk(walker(site.page, site.url), site), size);
 }
 
 const skipped = skipReason();

@@ -8,9 +8,9 @@ import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { walkFrom } from "./reader-pages.js";
-import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
+import { PAINTED_AS_COMPOSED, listEveryDrawnRoute, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -128,7 +128,7 @@ describe("#155 a results card names a failed criterion with paths by its label, 
 
     // Each card the verdict draws whose title names the route, and its
     // verdict line: a row's reason, or a card's sentence under its title.
-    const lines = everyDrawnRouteIn(verdictFor(reader))
+    const lines = listEveryDrawnRoute(composeVerdictFor(reader))
       .filter((c) => unescaped(/<(?:h3|span class="hold-name")>([\s\S]*?)<\/(?:h3|span)>/.exec(c.html)?.[1] ?? "").includes(name))
       .map((c) => unescaped(/<(?:span class="hold-why"|p class="why")>([\s\S]*?)<\/(?:span|p)>/.exec(c.html)?.[1] ?? ""));
     expect(lines, "the shortage card is not on the results").toHaveLength(1);
@@ -144,13 +144,13 @@ describe.skipIf(skipped !== null)("#155 a results card names a failed criterion 
     // The card and its line are the verdict's (the case above); the page
     // paints the verdict the reader's record composes.
     const reader = readerFailingEveryPath();
-    const seen = await withSite(async (site: PageOnSite) => {
+    const seen = await walkBuiltSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
       await interview.seed(reader);
       await interview.open();
       return {
         state: (await interview.readScreen()).screen,
-        painted: JSON.parse(await site.page.evaluate(paintedAsComposedScript(verdictFor(reader)))),
+        painted: JSON.parse(await site.page.evaluate(composePaintedAsComposedScript(composeVerdictFor(reader)))),
       };
     }, DESK) as { state: string; painted: typeof PAINTED_AS_COMPOSED };
 

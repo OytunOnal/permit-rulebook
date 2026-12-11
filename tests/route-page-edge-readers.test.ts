@@ -7,7 +7,7 @@ import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
-import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -21,7 +21,7 @@ function blueCardAddressIn(data: Dataset): RouteAddress {
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
   const page = buildRoutePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
-  const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
+  const notice = findNoPermitNeededNotice(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
   expect(page.html.indexOf(sayWhoRoutesAreForLine("Germany")))
@@ -84,7 +84,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     if (!passport || salary?.op !== "gte") throw new Error("the German Blue Card no longer carries a card about the passport and a salary");
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
-    const notice = noPermitNeededNoticeOf(bent);
+    const notice = findNoPermitNeededNotice(bent);
     const page = buildRoutePage(bent, address, PINNED_WATCH_STATE);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));

@@ -24,7 +24,7 @@ export const catchMessage = (run: Promise<unknown>): Promise<string | null> => r
 
 /** Walks the built site on `screen` (the desk by default), handing `run` an interview on its page, and the page
  * for a gesture or a read the interview does not make. */
-export async function withInterview<T>(run: (interview: InterviewPage, page: BrowserPage) => Promise<T>, screen: Screen = DESK): Promise<T> {
+export async function walkWithInterview<T>(run: (interview: InterviewPage, page: BrowserPage) => Promise<T>, screen: Screen = DESK): Promise<T> {
   const { returned } = await walkSite({ site: { folder: dist }, screen }, (site) => run(new InterviewPage(site), site.page));
   return returned;
 }

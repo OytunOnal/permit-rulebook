@@ -3,7 +3,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -111,7 +111,7 @@ function readCountryPageFoldInPage(readPageY: (el: Element | null) => number): s
 describe.skipIf(skipped !== null)("measured in a browser", () => {
   for (const [width, height, mobile] of [[1100, 900, false], [390, 844, true]] as const)
     it(`the number, the read date and the way in are in the first screen at ${width} px`, async () => {
-      const seen = JSON.parse(await withSite(async ({ page, url }) => {
+      const seen = JSON.parse(await walkBuiltSite(async ({ page, url }) => {
         await page.goto(url(`${BLUE_CARD_PATH}/`));
         return page.evaluate(`(${readRoutePageFoldInPage})(${readPageYInPage}, ${JSON.stringify(blueCardFigure)})`);
       }, { viewport: { width, height }, mobile }) as string) as
@@ -135,7 +135,7 @@ describe.skipIf(skipped !== null)("measured in a browser", () => {
 describe.skipIf(skipped !== null)("a country page's first route is in the first screen", () => {
   for (const [width, height, mobile] of [[1100, 900, false], [390, 844, true]] as const)
     it(`the first card is above the fold at ${width} px`, async () => {
-      const seen = JSON.parse(await withSite(async ({ page, url }) => {
+      const seen = JSON.parse(await walkBuiltSite(async ({ page, url }) => {
         await page.goto(url("/germany/"));
         return page.evaluate(`(${readCountryPageFoldInPage})(${readPageYInPage})`);
       }, { viewport: { width, height }, mobile }) as string) as

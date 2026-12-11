@@ -17,7 +17,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
 import { CARD_LINK, type CardLink } from "./card-link.js";
 import { decode, squeeze } from "./text-of.js";
-import { whyNoBuild } from "./why-no-build.js";
+import { sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -46,8 +46,8 @@ export interface ReaderPage {
 const DEEPEST_PAGE_FOLDER = 6;
 
 /** Every HTML page the build wrote (home, country, route, `/data/` and the rest), its line ends read as LF. Throws where there is no build. */
-export function builtPages(): ReaderPage[] {
-  const noBuild = whyNoBuild("dist/");
+export function readBuiltPages(): ReaderPage[] {
+  const noBuild = sayWhyNoBuild("dist/");
   if (noBuild !== null) throw new Error(noBuild);
   const pages: ReaderPage[] = [];
   const walk = (dir: string, depth: number) => {
@@ -66,16 +66,16 @@ export function builtPages(): ReaderPage[] {
 /** Every page the site ships, each drawn by its builder on `state`, under its
  * address: the home page (its builder's three parts in order), each country
  * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
-export function drawnPages(state: WatchState): ReaderPage[] {
+export function drawPages(state: WatchState): ReaderPage[] {
   const pages = [
     ...buildCountryPages(SHIPPED_DATASET, state), ...buildRoutePages(SHIPPED_DATASET, state),
     buildDataPage(SHIPPED_DATASET, state), buildStatusAlias(SHIPPED_DATASET, state), buildFeedbackPage(SHIPPED_DATASET, state), buildNotFoundPage(SHIPPED_DATASET, state),
   ];
-  return [{ where: "/", html: drawnHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
+  return [{ where: "/", html: drawHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
 }
 
 /** The home page's whole document as its builder draws it on `state`: its head, body and closing, in order. */
-export function drawnHomeDocument(state: WatchState): string {
+export function drawHomeDocument(state: WatchState): string {
   const { head, body, closing } = buildInterviewPage(SHIPPED_DATASET, state);
   return head + body + closing;
 }
@@ -92,7 +92,7 @@ export const DEFAULT_PASSPORT = "IN";
 
 /** The passport a reader gives that meets `named`: that passport, or, where
  * `named` is a class of passports, the first passport in it. */
-function passportMeeting(named: string): string {
+function findPassportMeeting(named: string): string {
   const options = fieldOptions(SHIPPED_DATASET, PASSPORT_FIELD);
   const option = options.find((o) => o.value === named) ?? options.find((o) => o.implies?.includes(named));
   if (!option) throw new Error(`precondition: a passport meets "${named}", which a Notice names`);
@@ -101,16 +101,16 @@ function passportMeeting(named: string): string {
 
 /** A passport for each passport or class a Notice's condition names, read
  * from the dataset, each once. */
-export function noticePassports(): string[] {
+export function listNoticePassports(): string[] {
   const named = (SHIPPED_DATASET.notices ?? [])
     .filter((notice) => notice.when.field === PASSPORT_FIELD)
     .flatMap((notice) => (notice.when.value === undefined ? notice.when.values ?? [] : [notice.when.value]));
-  return [...new Set(named.map(passportMeeting))];
+  return [...new Set(named.map(findPassportMeeting))];
 }
 
 /** The answer a walk gives a question: `passport` for the passport, and
  * otherwise the first option that is neither "I don't know" nor the fallback. */
-const walkAnswerWith = (passport: string) => (question: Question): string => {
+const makeWalkAnswerer = (passport: string) => (question: Question): string => {
   if (question.field === PASSPORT_FIELD) return passport;
   return (question.options.find((o) => !o.is_unknown && !o.is_fallback) ?? question.options[0]!).value;
 };
@@ -118,8 +118,8 @@ const walkAnswerWith = (passport: string) => (question: Question): string => {
 /** The answer a reader gives who knows their passport and nothing else they are
  * asked: "I don't know" wherever the question offers it, the walk's answer
  * elsewhere. */
-const unknowingAnswer = (question: Question): string =>
-  question.options.find((o) => o.is_unknown)?.value ?? walkAnswerWith(DEFAULT_PASSPORT)(question);
+const pickUnknowingAnswer = (question: Question): string =>
+  question.options.find((o) => o.is_unknown)?.value ?? makeWalkAnswerer(DEFAULT_PASSPORT)(question);
 
 /** The most questions a walk answers before it calls the interview endless:
  * above the count any interview asks (about 24), so only a walk that never
@@ -151,7 +151,7 @@ export function walkFrom(start: Profile, answerOf: (question: Question) => strin
 }
 
 /** A whole interview for every destination answer under every situation a reader can hold, each question after them answered by `answerOf`. */
-function walksAnsweredBy(answerOf: (question: Question) => string): Walk[] {
+function listWalksAnsweredBy(answerOf: (question: Question) => string): Walk[] {
   const out: Walk[] = [];
   const situations = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => !o.is_unknown);
   for (const destination of fieldOptions(SHIPPED_DATASET, DESTINATION_FIELD))
@@ -166,14 +166,14 @@ function walksAnsweredBy(answerOf: (question: Question) => string): Walk[] {
 /** A whole interview for every destination answer under every situation a
  * reader can hold, taken with `passport`: each question card and each results
  * screen the dataset can draw for them. */
-export function walks(passport = DEFAULT_PASSPORT): Walk[] {
-  return walksAnsweredBy(walkAnswerWith(passport));
+export function listWalks(passport = DEFAULT_PASSPORT): Walk[] {
+  return listWalksAnsweredBy(makeWalkAnswerer(passport));
 }
 
 /** The same interviews, taken by a reader who answers "I don't know" wherever
  * a question offers it: the results that draw a card's Learn links. */
-export function unknowingWalks(): Walk[] {
-  return walksAnsweredBy(unknowingAnswer);
+export function listUnknowingWalks(): Walk[] {
+  return listWalksAnsweredBy(pickUnknowingAnswer);
 }
 
 /** A question card, with its question's field and the answers given before it. */
@@ -183,9 +183,9 @@ export interface QuestionCard extends ReaderPage {
 }
 
 /** Every question card each walk meets, drawn on the answers given before it. */
-export function questionCards(): QuestionCard[] {
+export function drawQuestionCards(): QuestionCard[] {
   const cards: QuestionCard[] = [];
-  for (const { answers, order } of walks())
+  for (const { answers, order } of listWalks())
     order.forEach((field, i) => {
       const before: Profile = Object.fromEntries(order.slice(0, i).map((f) => [f, answers[f]!]));
       const remaining = remainingQuestions(SHIPPED_DATASET, before);
@@ -237,7 +237,7 @@ const DRAWN = `(${readDrawnScreen})(${CARD_LINK})`;
  * failure on opening it is kept on the screen rather than thrown, so a case
  * names every screen laid out at another width, not the first; nothing more is
  * read from that screen. Any other failure is thrown as it is. */
-async function screenDrawnAt(site: PageOnSite, path: string, record: Walk | null): Promise<Omit<DrawnScreen, "where">> {
+async function readScreenDrawnAt(site: PageOnSite, path: string, record: Walk | null): Promise<Omit<DrawnScreen, "where">> {
   try {
     await openWithRecord(site, path, record);
   } catch (e) {
@@ -264,7 +264,7 @@ export const CARD_DOOR = "#main article.route .scoped .door";
  * card `cardPart` selects (CARD_AUTHORITY_LINK, CARD_DOOR), and hands back
  * that walk. Throws where no walk's does. */
 export async function openOnAFullCard(site: PageOnSite, cardPart: string): Promise<Walk> {
-  for (const walk of walks()) {
+  for (const walk of listWalks()) {
     await openWithRecord(site, "/", walk);
     if (await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(cardPart)}))`)) return walk;
   }
@@ -274,7 +274,7 @@ export async function openOnAFullCard(site: PageOnSite, cardPart: string): Promi
 /** Where the results at the end of `walk` were read, as a drawn screen names
  * it: its destination, situation and passport, and each field it answered
  * "I don't know". */
-export function resultsWhere({ answers }: Walk): string {
+export function sayResultsWhere({ answers }: Walk): string {
   const passport = answers[PASSPORT_FIELD] ?? "never asked";
   const unknown = Object.keys(answers)
     .filter((field) => fieldOptions(SHIPPED_DATASET, field).some((o) => o.is_unknown && o.value === answers[field]));
@@ -283,9 +283,9 @@ export function resultsWhere({ answers }: Walk): string {
 }
 
 /** The results — masthead and cards — the module draws at the end of each of `walksTaken`. */
-export async function drawnResults(site: PageOnSite, walksTaken: Walk[]): Promise<DrawnScreen[]> {
+export async function readDrawnResults(site: PageOnSite, walksTaken: Walk[]): Promise<DrawnScreen[]> {
   const results: DrawnScreen[] = [];
-  for (const walk of walksTaken) results.push({ where: resultsWhere(walk), ...(await screenDrawnAt(site, "/", walk)) });
+  for (const walk of walksTaken) results.push({ where: sayResultsWhere(walk), ...(await readScreenDrawnAt(site, "/", walk)) });
   return results;
 }
 
@@ -303,9 +303,9 @@ export interface ScreenToOpen {
  * country page and each country's first route page, for a reader with no
  * record and for one whose record is another country's.
  */
-export function screensToOpen(walksTaken = walks()): ScreenToOpen[] {
-  const screens: ScreenToOpen[] = walksTaken.map((walk) => ({ where: resultsWhere(walk), path: "/", record: walk }));
-  const all = walks();
+export function listScreensToOpen(walksTaken = listWalks()): ScreenToOpen[] {
+  const screens: ScreenToOpen[] = walksTaken.map((walk) => ({ where: sayResultsWhere(walk), path: "/", record: walk }));
+  const all = listWalks();
   for (const country of SHIPPED_DATASET.countries) {
     const code = country.code.toLowerCase();
     const elsewhere = all.find((w) => w.answers[DESTINATION_FIELD] !== code && w.answers[DESTINATION_FIELD] !== EVERY_DESTINATION)!;
@@ -318,15 +318,15 @@ export function screensToOpen(walksTaken = walks()): ScreenToOpen[] {
   return screens;
 }
 
-/** Each of the screens `screensToOpen` names for `walksTaken`, as the module draws it. */
-export async function drawnScreens(site: PageOnSite, walksTaken = walks()): Promise<DrawnScreen[]> {
+/** Each of the screens `listScreensToOpen` names for `walksTaken`, as the module draws it. */
+export async function readDrawnScreens(site: PageOnSite, walksTaken = listWalks()): Promise<DrawnScreen[]> {
   const screens: DrawnScreen[] = [];
-  for (const { where, path, record } of screensToOpen(walksTaken)) screens.push({ where, ...(await screenDrawnAt(site, path, record)) });
+  for (const { where, path, record } of listScreensToOpen(walksTaken)) screens.push({ where, ...(await readScreenDrawnAt(site, path, record)) });
   return screens;
 }
 
 /** Each screen of `screens` the harness's width check failed on opening, with its failure. */
-export const failuresOf = (screens: DrawnScreen[]): string[] =>
+export const listFailures = (screens: DrawnScreen[]): string[] =>
   screens.flatMap((s) => (s.failure === null ? [] : [`${s.where}: ${s.failure}`]));
 
 /** Whether `heading` is `notice`'s title as a card draws it: bare, or glossed
@@ -335,7 +335,7 @@ const isHeadingOf = (notice: Notice, heading: string): boolean =>
   heading === notice.title || heading === createPageGlossary().prose(notice.title);
 
 /** The id of each Notice in the dataset that no screen of `screens` draws. */
-export const noticesDrawnOnNone = (screens: DrawnScreen[]): string[] =>
+export const listNoticesDrawnOnNone = (screens: DrawnScreen[]): string[] =>
   (SHIPPED_DATASET.notices ?? [])
     .filter((notice) => !screens.some((s) => s.noticeHeadings.some((heading) => isHeadingOf(notice, heading))))
     .map((notice) => notice.id);
@@ -347,27 +347,27 @@ export interface CardLinkOnScreen extends CardLink {
 
 /** Every foot link of `screens`, with the screen it is on; only those on
  * `notice`'s card where a notice is given. */
-export const footLinksOf = (screens: DrawnScreen[], notice?: Notice): CardLinkOnScreen[] =>
+export const listFootLinks = (screens: DrawnScreen[], notice?: Notice): CardLinkOnScreen[] =>
   screens.flatMap((s) => s.footLinks
     .filter((link) => notice === undefined || isHeadingOf(notice, link.card))
     .map((link) => ({ ...link, where: s.where })));
 
 /** Every link to a route's authority's route page on `screens`, with the screen it is on. */
-export const authorityLinksOf = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
+export const listAuthorityLinks = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
   screens.flatMap((s) => s.authorityLinks.map((link) => ({ ...link, where: s.where })));
 
 /** Every Learn link of `screens`, with the screen it is on. */
-export const learnLinksOf = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
+export const listLearnLinks = (screens: DrawnScreen[]): CardLinkOnScreen[] =>
   screens.flatMap((s) => s.learnLinks.map((link) => ({ ...link, where: s.where })));
 
 /** Our own words on a page: without the markup a reader never reads as text,
  * and without the authority's quotes, which are its words and never ours. */
-const ourWordsOf = (html: string): string =>
+const readOurWords = (html: string): string =>
   html.replace(/<(script|style|svg|noscript|q|blockquote)\b[\s\S]*?<\/\1>/gi, " ");
 
 /** Every heading of a page — its title and each h1 to h6 — as text. */
-export function headingsOf(html: string): string[] {
-  return [...ourWordsOf(html).matchAll(/<(title|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+export function listHeadings(html: string): string[] {
+  return [...readOurWords(html).matchAll(/<(title|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map((m) => squeeze(decode(m[2]!.replace(/<[^>]+>/g, ""))))
     .filter((h) => h !== "");
 }
@@ -384,9 +384,9 @@ const DESCRIPTION = /<meta\s+(?:name|property)="(?:description|og:description|tw
  * pieces that end on one — a label or a heading is not a sentence. The page's
  * descriptions count, since a search result prints them as sentences.
  */
-export function sentencesOf(html: string): string[] {
+export function listSentences(html: string): string[] {
   const descriptions = [...html.matchAll(DESCRIPTION)].map((m) => m[1]!);
-  const blocks = ourWordsOf(html).replace(BLOCK, "\n").replace(/<[^>]+>/g, "").split("\n");
+  const blocks = readOurWords(html).replace(BLOCK, "\n").replace(/<[^>]+>/g, "").split("\n");
   return [...descriptions, ...blocks]
     .map((block) => squeeze(decode(block)))
     .flatMap((block) => block.split(/(?<=[.!?][”"’)]?)\s+(?=\S)/))

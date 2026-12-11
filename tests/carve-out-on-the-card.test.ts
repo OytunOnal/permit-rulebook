@@ -5,9 +5,9 @@ import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from 
 import { sayReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
-import { resultOf, routeOf, statementOf } from "./route-of.js";
-import { pageAt } from "./route-page-at.js";
+import { readCardBlocks, readDrawnRoute, findPlaced, composeVerdictFor, composeVerdictOn, dropGlosses } from "./verdict-cards.js";
+import { findResult, findRoute, findStatement } from "./route-of.js";
+import { drawRoutePageAt } from "./route-page-at.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -15,21 +15,21 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * first use on the screen (#156), so the blocks below are read without the
  * explainers. */
 const statementText = (route: string, statement: string): string =>
-  statementOf(SHIPPED_DATASET, route, statement).text;
+  findStatement(SHIPPED_DATASET, route, statement).text;
 
 const carveOutText = (route: string, statement: string): string =>
-  statementOf(SHIPPED_DATASET, route, statement).except!.text;
+  findStatement(SHIPPED_DATASET, route, statement).except!.text;
 
 /** A route's card on the verdict these answers read, on the shipped dataset
  * or on one a test writes. */
 const cardFor = (answers: Profile, route: string, data: Dataset = SHIPPED_DATASET): string =>
-  drawnRouteOn(verdictOn(data, answers), route);
+  readDrawnRoute(composeVerdictOn(data, answers), route);
 /** What else the card says is required, and what it says the passport is not
  * required to do — each read without the explainers. */
 const precondOf = (answers: Profile, route: string): string =>
-  withoutGlosses(blocksIn(cardFor(answers, route), "preconditions", "preconditions asked"));
+  dropGlosses(readCardBlocks(cardFor(answers, route), "preconditions", "preconditions asked"));
 const carveOutOf = (answers: Profile, route: string, data: Dataset = SHIPPED_DATASET): string =>
-  withoutGlosses(blocksIn(cardFor(answers, route, data), "caveat carveout"));
+  dropGlosses(readCardBlocks(cardFor(answers, route, data), "caveat carveout"));
 
 /**
  * The reader: a job offer in the Netherlands, a salary above
@@ -49,7 +49,7 @@ const SPONSOR_ID = "employer-must-be-a-recognised-sponsor";
 const SPONSOR = statementText("nl-hsm-30plus", SPONSOR_ID);
 /** The carve-out that releases a Turkish passport from it, with its own quote
  * and read day. */
-const SPONSOR_CARVE_OUT = statementOf(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).except!;
+const SPONSOR_CARVE_OUT = findStatement(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).except!;
 
 /**
  * On the screens a reader actually sees, the product asks which passport a
@@ -59,8 +59,8 @@ const SPONSOR_CARVE_OUT = statementOf(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_
  */
 describe("the card for a Turkish passport on the Dutch highly skilled migrant route", () => {
   it("shows the route as it does today — a carve-out changes what is stated, never what is scored", () => {
-    expect(resultOf(SHIPPED_DATASET, turkish, "nl-hsm-30plus").status).toBe("met");
-    expect(resultOf(SHIPPED_DATASET, japanese, "nl-hsm-30plus").status).toBe("met");
+    expect(findResult(SHIPPED_DATASET, turkish, "nl-hsm-30plus").status).toBe("met");
+    expect(findResult(SHIPPED_DATASET, japanese, "nl-hsm-30plus").status).toBe("met");
   });
 
   it("does not state the recognised-sponsor condition to this reader", () => {
@@ -73,8 +73,8 @@ describe("the card for a Turkish passport on the Dutch highly skilled migrant ro
   });
 
   it("does not count a condition that does not bind this reader among the ones stated", () => {
-    const route = routeOf(SHIPPED_DATASET, "nl-hsm-30plus");
-    const line = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "scoped");
+    const route = findRoute(SHIPPED_DATASET, "nl-hsm-30plus");
+    const line = readCardBlocks(cardFor(turkish, "nl-hsm-30plus"), "scoped");
     expect(line).toContain(scopeLine(route, { reader: "answered", profile: turkish }));
     expect(line).not.toContain(scopeLine(route, { reader: "answered", profile: {} }));
     // Every card links on to the page that states the rules in full.
@@ -88,7 +88,7 @@ describe("the carve-out block on the Dutch highly skilled migrant route's card",
     expect(html).toContain(NOT_REQUIRED_FOR_YOUR_PASSPORT);
     expect(html).toContain(carveOutText("nl-hsm-30plus", SPONSOR_ID));
     // The quote itself goes where every quote on a card goes.
-    const quotes = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "sources");
+    const quotes = readCardBlocks(cardFor(turkish, "nl-hsm-30plus"), "sources");
     expect(quotes).toContain(escapeHtml(SPONSOR_CARVE_OUT.source.quote));
     expect(quotes).toContain(sayReadOn(SPONSOR_CARVE_OUT.source.retrieved_at));
   });
@@ -110,10 +110,10 @@ describe("the carve-out block on the Dutch highly skilled migrant route's card",
 
 describe("the Dutch highly skilled migrant route's page", () => {
   it("shows both halves on the route page, which has no reader", () => {
-    const html = pageAt(SHIPPED_DATASET, "highly-skilled-migrant-30-or-older");
+    const html = drawRoutePageAt(SHIPPED_DATASET, "highly-skilled-migrant-30-or-older");
     // The condition, as it stands for everybody.
     expect(html).toContain(SPONSOR);
-    expect(html).toContain(escapeHtml(statementOf(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).source!.quote));
+    expect(html).toContain(escapeHtml(findStatement(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).source!.quote));
     // And, under it, who it does not bind — its own words, its own quote, its
     // own read date.
     expect(html).toContain(WHO_THIS_DOES_NOT_BIND);
@@ -125,7 +125,7 @@ describe("the Dutch highly skilled migrant route's page", () => {
 describe("every card block reads the reader's passport", () => {
   it("escapes what it prints, like every other block", () => {
     const altered = structuredClone(SHIPPED_DATASET);
-    statementOf(altered, "nl-hsm-30plus", SPONSOR_ID).except!.text = "a & b <em>c</em>";
+    findStatement(altered, "nl-hsm-30plus", SPONSOR_ID).except!.text = "a & b <em>c</em>";
     expect(carveOutOf(turkish, "nl-hsm-30plus", altered)).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
 
@@ -164,9 +164,9 @@ describe("the other two permits the IND names, and the page that calls the block
   it("the results page calls the carve-out block on both card layouts", () => {
     // The Turkish reader's open card for 30 or older and not-yet row for
     // under 30 both say what the IND releases them from.
-    const verdict = verdictFor(turkish);
-    const card = placed(verdict, "nl-hsm-30plus");
-    const row = placed(verdict, "nl-hsm-under30");
+    const verdict = composeVerdictFor(turkish);
+    const card = findPlaced(verdict, "nl-hsm-30plus");
+    const row = findPlaced(verdict, "nl-hsm-under30");
     expect(card?.kind).toBe("open");
     expect(row?.kind).toBe("not-yet");
     for (const { html } of [card!, row!]) expect(html).toContain('<div class="caveat carveout">');

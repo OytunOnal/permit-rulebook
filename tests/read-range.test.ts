@@ -12,8 +12,8 @@ import { NEWEST_VALUE_CHANGED } from "../src/lib/copy/data-page.js";
 import { drawReadRange } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
 import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
-import { footerIn, stampedDayOf } from "./frame-alone.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { readSiteFooter, readStampedDay } from "./frame-alone.js";
+import { composeWatchState } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -29,7 +29,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** A fixed run, so no case reads the watch's live state. */
-const RUN = watchStateAt("2026-09-30");
+const RUN = composeWatchState("2026-09-30");
 
 /** Every day a value was read on, oldest first. */
 const valueDays = (d: Dataset): string[] =>
@@ -58,7 +58,7 @@ const READ_RANGE = new RegExp(drawReadRange("1001", "1002").replace(/[.*+?^${}()
 
 /** The two days of the footer's read range. Throws where the footer prints none. */
 function footerRange(html: string): { oldest: string; newest: string } {
-  const range = READ_RANGE.exec(footerIn(html));
+  const range = READ_RANGE.exec(readSiteFooter(html));
   if (!range) throw new Error("the footer prints no read range");
   return { oldest: range[1]!, newest: range[2]! };
 }
@@ -81,7 +81,7 @@ describe("a notice re-read after every value", () => {
   });
 
   it("is the day /data/'s Rules read stamp and the end of the footer's range both print", () => {
-    expect(stampedDayOf(html), "the stamp").toBe(NOTICE_DAY);
+    expect(readStampedDay(html), "the stamp").toBe(NOTICE_DAY);
     expect(footerRange(html).newest, "the end of the footer's range").toBe(NOTICE_DAY);
   });
 
@@ -105,9 +105,9 @@ describe("a notice re-read after every value, on every other page", () => {
   const copy = withNoticeReadOn(NOTICE_DAY);
 
   it("is the day the feedback page's, the 404's and /status's Rules read stamps print", () => {
-    expect(stampedDayOf(buildFeedbackPage(copy, RUN).html), "/feedback/").toBe(NOTICE_DAY);
-    expect(stampedDayOf(buildNotFoundPage(copy, RUN).html), "404").toBe(NOTICE_DAY);
-    expect(stampedDayOf(buildStatusAlias(copy, RUN).html), "/status").toBe(NOTICE_DAY);
+    expect(readStampedDay(buildFeedbackPage(copy, RUN).html), "/feedback/").toBe(NOTICE_DAY);
+    expect(readStampedDay(buildNotFoundPage(copy, RUN).html), "404").toBe(NOTICE_DAY);
+    expect(readStampedDay(buildStatusAlias(copy, RUN).html), "/status").toBe(NOTICE_DAY);
   });
 
   it("is the day the sitemap dates the interview, /data/ and /feedback/ by", () => {
@@ -127,7 +127,7 @@ describe("a notice re-read after every value, on every other page", () => {
       const routeStamps = listRouteAddresses(copy).filter((a) => a.country === address.country)
         .map((a) => buildRoutePage(copy, a, RUN).readDate);
       const newest = routeStamps.sort().at(-1);
-      expect(stampedDayOf(buildCountryPage(copy, address, RUN).html), address.path).toBe(newest);
+      expect(readStampedDay(buildCountryPage(copy, address, RUN).html), address.path).toBe(newest);
       const entry = listSitemapEntries(copy, RUN).find((e) => e.path === address.path);
       expect(entry?.lastmod, address.path).toBe(newest);
     }

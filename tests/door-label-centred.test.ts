@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { CARD_DOOR, openOnAFullCard, resultsWhere } from "./reader-pages.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { CARD_DOOR, openOnAFullCard, sayResultsWhere } from "./reader-pages.js";
 
 /**
  * A full result card's door ("Read the rules of this route") is a box of the
@@ -51,7 +51,7 @@ interface DoorLaidOut {
 async function readDoorLaidOut(site: PageOnSite): Promise<DoorLaidOut> {
   const walk = await openOnAFullCard(site, CARD_DOOR);
   await site.page.waitUntilAtRest();
-  return { where: resultsWhere(walk), ...(JSON.parse(await site.page.evaluate(`(${readDoorLaidOutInPage})(${JSON.stringify(CARD_DOOR)})`)) as Omit<DoorLaidOut, "where">) };
+  return { where: sayResultsWhere(walk), ...(JSON.parse(await site.page.evaluate(`(${readDoorLaidOutInPage})(${JSON.stringify(CARD_DOOR)})`)) as Omit<DoorLaidOut, "where">) };
 }
 
 const notWalked = skipReason();
@@ -59,7 +59,7 @@ if (notWalked) warnNotWalked("the door's label on a full card", notWalked);
 
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("sets a full result card's door's label in the vertical middle of its box of the tap's height, at the desk", async () => {
-    const door = await withSite(readDoorLaidOut, DESK);
+    const door = await walkBuiltSite(readDoorLaidOut, DESK);
     expect(door.lines, `precondition, ${door.where}: the door's label is read`).toBeGreaterThan(0);
     expect(door.tapMin, `precondition, ${door.where}: the door is held to a tap height`).toBeGreaterThan(0);
     expect(Math.abs(door.boxHeight - door.tapMin),

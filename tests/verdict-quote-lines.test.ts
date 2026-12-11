@@ -7,12 +7,12 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { composeGlossedLearnLinkText, composeLinkLabel } from "../src/lib/quote.js";
 import { createPageGlossary } from "../src/lib/gloss.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, sayPerPeriod } from "../src/lib/copy/verdict.js";
-import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
+import { findAuthorityRoutePageLinks } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
 import {
-  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, verdictFor, type QuoteLine,
+  readCardBlocks, readDrawnRoute, listEveryDrawnRoute, drawQuoteEnd, listQuoteLines, composeVerdictFor, type QuoteLine,
 } from "./verdict-cards.js";
-import { routeOf } from "./route-of.js";
+import { findRoute } from "./route-of.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -40,7 +40,7 @@ function quotedOn(line: QuoteLine, candidates: Quoted[]): Quoted {
 
 /** Each line that does not carry a link to its own quote's source, named. */
 function linesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
-  return quoteLinesIn(html).flatMap((line) => {
+  return listQuoteLines(html).flatMap((line) => {
     const { source_url } = quotedOn(line, candidates);
     const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(composeLinkLabel(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
@@ -69,11 +69,11 @@ describe(LINKED, () => {
     let severalSources = 0;
     for (const [name, answers] of CARD_READERS) {
       const results = evaluate(SHIPPED_DATASET, answers);
-      for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
+      for (const drawn of listEveryDrawnRoute(composeVerdictFor(answers))) {
         const result = results.find((r) => r.route.id === drawn.route)!;
         const quoted = resultProvenance(result, answers).map((e) => e.value);
-        const sources = blocksIn(drawn.html, "sources");
-        if (new Set(quoteLinesIn(sources).map((l) => quotedOn(l, quoted).source_url)).size > 1) severalSources++;
+        const sources = readCardBlocks(drawn.html, "sources");
+        if (new Set(listQuoteLines(sources).map((l) => quotedOn(l, quoted).source_url)).size > 1) severalSources++;
         offenders.push(...linesWithoutTheirSource(sources, quoted, `${name}: ${drawn.route}`));
       }
     }
@@ -98,11 +98,11 @@ function noticeArticleOf(html: string, notice: Notice): string {
 }
 
 /** A foot's markup with its quote lines taken out: what it carries beside them. */
-const besideQuoteLines = (foot: string): string => foot.replace(blocksIn(foot, "sources"), "");
+const besideQuoteLines = (foot: string): string => foot.replace(readCardBlocks(foot, "sources"), "");
 
 /** Each link a notice's foot carries beside its quote lines: its address and its words. */
 function footLinksOf(article: string): { href: string; text: string }[] {
-  const foot = blocksIn(article, "foot");
+  const foot = readCardBlocks(article, "foot");
   if (!foot) throw new Error(`a notice drawn with no foot: ${article.slice(0, 120)}`);
   return [...besideQuoteLines(foot).matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1]!, text: m[2]! }));
 }
@@ -110,7 +110,7 @@ function footLinksOf(article: string): { href: string; text: string }[] {
 /** Every notice the notice readers are shown, each with the article it is drawn in. */
 const drawnNotices = (): { notice: Notice; article: string }[] =>
   NOTICE_READERS.flatMap((answers) => {
-    const html = verdictFor(answers).notices;
+    const html = composeVerdictFor(answers).notices;
     return notices(SHIPPED_DATASET, answers).map((notice) => ({ notice, article: noticeArticleOf(html, notice) }));
   });
 
@@ -121,7 +121,7 @@ describe(LINKED, () => {
     const drawn = drawnNotices();
     expect(new Set(drawn.map(({ notice }) => notice.id)).size, "precondition: the readers draw every notice").toBe(SHIPPED_DATASET.notices!.length);
     for (const { notice, article } of drawn) {
-      lines += quoteLinesIn(article).length;
+      lines += listQuoteLines(article).length;
       offenders.push(...linesWithoutTheirSource(article, noticeSources(notice), `notice ${notice.id}`));
     }
     expect(lines, "precondition: the notices print quotes").toBeGreaterThan(3);
@@ -131,8 +131,8 @@ describe(LINKED, () => {
   it("under a closed route's row, every quote line carries a link to its own source", () => {
     const result = evaluate(SHIPPED_DATASET, TRANSFERRED_ALGERIAN).find((r) => r.route.id === "fr-ict")!;
     const quoted = closedBy(result).flatMap((cr) => (cr.criterion.op === "not-in" ? [cr.criterion.source] : []));
-    const row = drawnRouteOn(verdictFor(TRANSFERRED_ALGERIAN), "fr-ict");
-    expect(quoteLinesIn(row).length, "precondition: the row prints its closing sentence").toBeGreaterThan(0);
+    const row = readDrawnRoute(composeVerdictFor(TRANSFERRED_ALGERIAN), "fr-ict");
+    expect(listQuoteLines(row).length, "precondition: the row prints its closing sentence").toBeGreaterThan(0);
     expect(linesWithoutTheirSource(row, quoted, "fr-ict")).toEqual([]);
   });
 });
@@ -161,8 +161,8 @@ describe(NOTICE_FOOT, () => {
 /** The line on the graduate's under-30 card whose quote ends on this amount:
  * the amount's own quote, not a statement that also names it in passing. */
 function graduateLineQuoting(amount: string): QuoteLine {
-  const lines = quoteLinesIn(blocksIn(drawnRouteOn(verdictFor(DUTCH_GRADUATE), "nl-hsm-under30"), "sources"));
-  const line = lines.find((l) => l.html.includes(quoteEndingOn(amount)));
+  const lines = listQuoteLines(readCardBlocks(readDrawnRoute(composeVerdictFor(DUTCH_GRADUATE), "nl-hsm-under30"), "sources"));
+  const line = lines.find((l) => l.html.includes(drawQuoteEnd(amount)));
   if (!line) throw new Error(`no line quotes ${amount}`);
   return line;
 }
@@ -188,7 +188,7 @@ function shapeOf(html: string): "card" | "not-yet row" | "closed row" {
  * the door (a card and a not-yet row) or the title (a closed row). Empty where
  * it carries exactly one, in its place. */
 function authorityLinkPlacementProblems(html: string, authorityRoutePageUrl: string): string[] {
-  const links = authorityRoutePageLinksIn(html, authorityRoutePageUrl);
+  const links = findAuthorityRoutePageLinks(html, authorityRoutePageUrl);
   if (links.length !== 1) return [`${links.length} links to ${authorityRoutePageUrl}`];
   const { at } = links[0]!;
   const firstQuote = html.indexOf('<div class="source');
@@ -207,8 +207,8 @@ describe(AUTHORITY_LINK_STANDS_APART,() => {
     const offenders: string[] = [];
     const shapes = new Set<string>();
     for (const [name, answers] of SHAPE_READERS)
-      for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
-        const route = routeOf(SHIPPED_DATASET, drawn.route);
+      for (const drawn of listEveryDrawnRoute(composeVerdictFor(answers))) {
+        const route = findRoute(SHIPPED_DATASET, drawn.route);
         shapes.add(shapeOf(drawn.html));
         offenders.push(...authorityLinkPlacementProblems(drawn.html, route.info_url).map((p) => `${name}: ${drawn.route}: ${p}`));
       }
@@ -220,8 +220,8 @@ describe(AUTHORITY_LINK_STANDS_APART,() => {
     const offenders: string[] = [];
     let feet = 0;
     for (const [name, answers] of SHAPE_READERS)
-      for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
-        const foot = blocksIn(drawn.html, "foot");
+      for (const drawn of listEveryDrawnRoute(composeVerdictFor(answers))) {
+        const foot = readCardBlocks(drawn.html, "foot");
         if (foot) feet++;
         if (besideQuoteLines(foot).includes("<a ")) offenders.push(`${name}: ${drawn.route}`);
       }
@@ -248,7 +248,7 @@ describe(KEPT, () => {
     const quoted = notices(SHIPPED_DATASET, ALGERIAN).flatMap((notice) => noticeSources(notice));
     const long = quoted.filter((q) => q.quote.length > 200);
     expect(long.length, "precondition: the Algerian notices quote a long passage").toBeGreaterThan(0);
-    const html = verdictFor(ALGERIAN).notices;
+    const html = composeVerdictFor(ALGERIAN).notices;
     const shown = html.replace(/ title="[^"]*"/g, "");
     for (const q of long) {
       expect(html, q.source_url).toContain(`title="${escapeAttribute(q.quote)}"`);

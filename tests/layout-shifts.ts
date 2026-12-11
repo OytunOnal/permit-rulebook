@@ -15,7 +15,7 @@ const SHIFTS_CHROME_BUFFERS = 150;
  * the page's clock (0: since the page loaded), summed as CLS sums them: one
  * measure for every case that asserts nothing shifted.
  */
-export async function shiftScoreSince(page: Pick<BrowserPage, "readLayoutShifts">, sinceMs = 0): Promise<number> {
+export async function measureShiftScoreSince(page: Pick<BrowserPage, "readLayoutShifts">, sinceMs = 0): Promise<number> {
   const { reported, counted } = await page.readLayoutShifts();
   if (reported.length >= SHIFTS_CHROME_BUFFERS)
     throw new Error(`Chrome kept ${reported.length} shifts and dropped any after: the score cannot be read`);
@@ -57,13 +57,13 @@ export const MOVES_EARLY_AND_ON_A_TAP = `<!doctype html><html><head>
 export interface ShiftsSeen {
   every: LayoutShifts["reported"];
   counted: number[];
-  /** What `shiftScoreSince` reads since the page loaded. */
+  /** What `measureShiftScoreSince` reads since the page loaded. */
   score: number;
 }
 
-const shiftsSeenOn = async (page: Pick<BrowserPage, "readLayoutShifts">): Promise<ShiftsSeen> => {
+const readShiftsSeen = async (page: Pick<BrowserPage, "readLayoutShifts">): Promise<ShiftsSeen> => {
   const { reported, counted } = await page.readLayoutShifts();
-  return { every: reported, counted: counted.map((e) => e.value), score: await shiftScoreSince(page) };
+  return { every: reported, counted: counted.map((e) => e.value), score: await measureShiftScoreSince(page) };
 };
 
 /** The page that moves early and on a tap, as its steps drive it. */
@@ -86,12 +86,12 @@ export async function tapAndWaitUntilAtRest(page: MovingPage, tap: () => Promise
  * The page that moves early and on a tap, read once at rest after its own
  * move and again after the tap: what a phone row's measure can see.
  */
-export async function shiftsBeforeAndAfterATap(
+export async function readShiftsBeforeAndAfterATap(
   page: Pick<BrowserPage, "goto" | "readLayoutShifts" | "clickAt"> & MovingPage,
 ): Promise<{ before: ShiftsSeen; after: ShiftsSeen }> {
   await page.goto(`data:text/html,${encodeURIComponent(MOVES_EARLY_AND_ON_A_TAP)}`);
   await waitUntilItsEarlyMoveIsReported(page);
-  const before = await shiftsSeenOn(page);
+  const before = await readShiftsSeen(page);
   await tapAndWaitUntilAtRest(page, () => page.clickAt(100, 300));
-  return { before, after: await shiftsSeenOn(page) };
+  return { before, after: await readShiftsSeen(page) };
 }

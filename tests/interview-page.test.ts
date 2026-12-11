@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { FIRST_ANSWER, catchMessage, firstQuestion, withInterview } from "./interview-on-site.js";
+import { FIRST_ANSWER, catchMessage, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 
 /**
@@ -12,7 +12,7 @@ const skipped = skipReason();
 if (skipped) warnNotWalked("THE INTERVIEW PAGE", skipped);
 
 /** Reads the screen answering the first question from a cold start reaches, and the one a record of that answer opens on. */
-const readAnsweredAndSeededScreens = () => withInterview(async (interview) => {
+const readAnsweredAndSeededScreens = () => walkWithInterview(async (interview) => {
   await interview.open();
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!);
   const answered = await interview.readScreen();
@@ -22,7 +22,7 @@ const readAnsweredAndSeededScreens = () => withInterview(async (interview) => {
 });
 
 /** Answers the first question from a cold start, reading the screen before and after, and the record after. */
-const answerFromCold = () => withInterview(async (interview) => {
+const answerFromCold = () => walkWithInterview(async (interview) => {
   await interview.open();
   const before = await interview.readScreen();
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!);
@@ -30,7 +30,7 @@ const answerFromCold = () => withInterview(async (interview) => {
 });
 
 /** Seeds a record and clears it, reading the record on the device once opened, and once cleared. */
-const seedAndClear = () => withInterview(async (interview) => {
+const seedAndClear = () => walkWithInterview(async (interview) => {
   await interview.seed(FIRST_ANSWER);
   await interview.open();
   const seeded = await interview.readRecord();
@@ -39,19 +39,19 @@ const seedAndClear = () => withInterview(async (interview) => {
 });
 
 /** Catches what an answer the first question does not offer throws, from a cold start. */
-const catchRefusedAnswer = () => withInterview(async (interview) => {
+const catchRefusedAnswer = () => walkWithInterview(async (interview) => {
   await interview.open();
   return catchMessage(interview.answer(firstQuestion.field, "no-such-answer"));
 });
 
 /** Catches what reading the screen throws on the page a seed leaves, outside the interview. */
-const catchScreenReadOffTheInterview = () => withInterview(async (interview) => {
+const catchScreenReadOffTheInterview = () => walkWithInterview(async (interview) => {
   await interview.seed(FIRST_ANSWER);
   return catchMessage(interview.readScreen());
 });
 
 /** Answers France's last question to its verdict, reading the screen the answer draws and the headline it shows. */
-const readVerdictAnswered = () => withInterview(async (interview, page) => {
+const readVerdictAnswered = () => walkWithInterview(async (interview, page) => {
   await interview.seed({ destination: "fr" });
   await interview.open();
   await interview.answer("situation", "research");
@@ -84,7 +84,7 @@ describe.skipIf(skipped !== null)("InterviewPage drives the interview on the bui
 
   it("readRecord() reads back what seed wrote", async () => {
     const history = [firstQuestion.field];
-    const record = await withInterview(async (interview) => {
+    const record = await walkWithInterview(async (interview) => {
       await interview.seed(FIRST_ANSWER, { history, done: true });
       return interview.readRecord();
     });

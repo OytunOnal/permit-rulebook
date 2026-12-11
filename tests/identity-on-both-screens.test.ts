@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, withSite } from "./browser-walk.js";
+import { skipReason, walkBuiltSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
@@ -185,7 +185,7 @@ const readStampOnEveryScreenInTheFallbackStack = (site: PageOnSite) =>
 async function measureBothScreens(
   probe: (readStampText: typeof readStampTextInPage) => string, viewport: { width: number; height: number }, fonts: (typeof STACKS)[number],
 ): Promise<Record<string, Measure>> {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const { page, url } = site;
     const out: Record<string, Measure> = {};
     for (const path of [RESULTS, ROUTE]) {
@@ -296,7 +296,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
     ["the fallback stack", readStampOnEveryScreenInTheFallbackStack],
   ] as const)
   it(`states the rules-read date on the questions and the record's date on the results, in ${stack}`, async () => {
-    const seen = await withSite(
+    const seen = await walkBuiltSite(
       (site) => readStamp(site),
       { viewport: { width: 1100, height: 1000 }, mobile: false },
     ) as Record<string, Measure>;
@@ -323,7 +323,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
    */
   for (const { name: stack, force } of STACKS)
   it(`keeps the tagline on a line of its own, at every width, in ${stack}`, async () => {
-    const seen = await withSite(async ({ page, url }) => {
+    const seen = await walkBuiltSite(async ({ page, url }) => {
       const out: Record<string, Measure> = {};
       for (const [label, path] of [["interview", "/"], ["route", ROUTE]] as const) {
         await page.goto(url(path));

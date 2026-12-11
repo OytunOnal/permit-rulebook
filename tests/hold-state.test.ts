@@ -4,7 +4,7 @@ import { drawHoldLine } from "../src/lib/interview-screen/interview-screen.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { dist, withSite, skipReason, tapPencil } from "./browser-walk.js";
+import { dist, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -260,7 +260,7 @@ describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
     ["a finished record", "/", FINISHED],
   ] as const)
     it(`a first arrival takes no focus: ${name}`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         const interview = new InterviewPage(site);
         if (record) await interview.seed(record, { done: true });
         await interview.open(path);
@@ -273,7 +273,7 @@ describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
 
 /** Checks that after s20's correction the headline holds the focus, says what the live region says, and is on the screen. */
 async function expectCorrectionFocusesTheHeadline(viewport: { width: number; height: number }, mobile: boolean): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     await interview.seed(FINISHED, { done: true });

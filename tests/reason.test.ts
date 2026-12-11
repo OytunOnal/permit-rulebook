@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
-import { seededRandom } from "./seeded-random.js";
-import { plainTextOf } from "./text-of.js";
+import { listEveryDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
+import { makeSeededRandom } from "./seeded-random.js";
+import { readPlainText } from "./text-of.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const fieldIds = dataset.fields.map((field) => field.id);
@@ -36,7 +36,7 @@ function randomProfile(random: () => number, answerChance: number): Profile {
 /** One entry per line as it is read: the card's own line, and each unfolded row. */
 function phrasesOf(html: string): string[] {
   const rows = html.match(/<li[^>]*>[\s\S]*?<\/li>/g);
-  return (rows ?? [html]).map(plainTextOf).filter((phrase) => phrase.length > 0);
+  return (rows ?? [html]).map(readPlainText).filter((phrase) => phrase.length > 0);
 }
 
 /** The markup of the first element a pattern finds in a card, or "" where it finds none. */
@@ -58,10 +58,10 @@ function reasonsOf(route: string, html: string): Array<[string, string]> {
  * of readers is shown, the way the page draws them. */
 function renderedReasons(): Array<[string, string]> {
   const reasons: Array<[string, string]> = [];
-  const random = seededRandom(SEED);
+  const random = makeSeededRandom(SEED);
   for (let i = 0; i < PROFILE_COUNT; i++) {
     const profile = randomProfile(random, random() < ALL_ANSWERED_CHANCE ? 1 : PARTIAL_ANSWER_CHANCE);
-    for (const { route, html } of everyDrawnRouteIn(verdictFor(profile))) reasons.push(...reasonsOf(route, html));
+    for (const { route, html } of listEveryDrawnRoute(composeVerdictFor(profile))) reasons.push(...reasonsOf(route, html));
   }
   return reasons;
 }
@@ -83,7 +83,7 @@ function expectSomethingDrawnForFailingRoutes(): void {
 function expectNoIdentifierShapedIdOnScreen(): void {
   const leaks: string[] = [];
   for (const [where, html] of rendered) {
-    const text = plainTextOf(html);
+    const text = readPlainText(html);
     for (const id of identifierShaped) if (text.includes(id)) leaks.push(`${where}: "${text}" leaks ${id}`);
   }
   expect(leaks).toEqual([]);

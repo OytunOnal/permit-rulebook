@@ -8,8 +8,8 @@ import {
   READ_ITS_RULES, sayWrittenStateHeadline, sayWrittenStateNamedRestLine, sayWrittenStateRestLine, sayWrittenStateRouteLine, sayWrittenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
-import { countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, fourCountry, frenchResearcherWords } from "./four-country-walks.js";
+import { listCountrySections, readSaidLine, composeVerdictFor } from "./verdict-cards.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, makeFourCountryAnswers, frenchResearcherWords } from "./four-country-walks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
@@ -33,7 +33,7 @@ interface WrittenState {
  * leads the sections.
  */
 function findWrittenState(answers: Profile): WrittenState | null {
-  const { action, layout } = verdictFor(answers);
+  const { action, layout } = composeVerdictFor(answers);
   const m = action.masthead;
   if (m.sublineHtml === undefined) return null;
   const door = /<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml);
@@ -78,7 +78,7 @@ function expectFourCountryReadsTheDirectHeadlineAtEveryPair(): void {
   const pairs: string[] = [];
   for (const s of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
     for (const c of fieldOptions(SHIPPED_DATASET, SITUATION_COUNTRY_FIELD)) {
-      const four = findWrittenState(fourCountry(s.value, c.value));
+      const four = findWrittenState(makeFourCountryAnswers(s.value, c.value));
       const one = findWrittenState(direct(s.value, c.value));
       const takenByScoredRoutes = s.is_fallback || s.is_unknown || asked.get(c.value)!.has(s.value);
       if (takenByScoredRoutes) {
@@ -125,7 +125,7 @@ describe("the named country gets the four-country headline", () => {
 
   it("the France researcher, both ways: the same words, the door to the quoted route", () => {
     const { country, opening, situation, route, steps } = frenchResearcherWords;
-    const four = findWrittenState(fourCountry("research", "fr"))!;
+    const four = findWrittenState(makeFourCountryAnswers("research", "fr"))!;
     expect(four.headline).toBe(sayWrittenStateHeadline(country, situation));
     expect(four.subline).toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateNamedRestLine(opening, steps)}`);
     expect(four.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
@@ -137,16 +137,16 @@ describe("the named country gets the four-country headline", () => {
 
   it("is keyed by the named country only where the destination is all four: no country named, or a country that takes the situation, leaves the verdicts as they were", () => {
     expect(findWrittenState({ [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" })).toBeNull();
-    expect(findWrittenState(fourCountry("research", "de"))).toBeNull();
-    expect(findWrittenState(fourCountry("offer", "fr"))).toBeNull();
-    expect(findWrittenState(fourCountry("none", "fr"))).toBeNull();
+    expect(findWrittenState(makeFourCountryAnswers("research", "de"))).toBeNull();
+    expect(findWrittenState(makeFourCountryAnswers("offer", "fr"))).toBeNull();
+    expect(findWrittenState(makeFourCountryAnswers("none", "fr"))).toBeNull();
     // A stray country answer under a one-country destination is not a key: the direct path never asks it.
     expect(findWrittenState({ ...direct("research", "es"), [SITUATION_COUNTRY_FIELD]: "fr" })).toBeNull();
   });
 });
 
 /** The country sections the verdict draws, in order. */
-const sectionsOf = (answers: Profile) => countrySectionsOf(verdictFor(answers));
+const sectionsOf = (answers: Profile) => listCountrySections(composeVerdictFor(answers));
 /** The order the result draws, by country code. */
 const order = (answers: Profile): string[] => sectionsOf(answers).map((s) => s.country);
 /** The country the verdict leads with, where its headline names one. */
@@ -163,7 +163,7 @@ function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   expect(first.isOpen).toBe(true);
   // Its line keeps s21's sentence and link.
   const { country, situation, route } = frenchResearcherWords;
-  expect(saidLineOf(verdictFor(walk), first)!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
+  expect(readSaidLine(composeVerdictFor(walk), first)!.text).toBe(sayWrittenStateTallyLine(country, situation, route));
 }
 
 describe("the named country's section leads", () => {

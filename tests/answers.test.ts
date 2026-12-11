@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { createPageGlossary } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { plainTextOf } from "./text-of.js";
-import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
-import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
+import { readPlainText } from "./text-of.js";
+import { PAINTED_AS_COMPOSED, listEveryDrawnRoute, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -32,7 +32,7 @@ const CONSISTENT: Profile = { ...CONTRADICTED, qualification: "degree" };
 
 /** The clash lines a verdict draws above everything, as text. */
 const clashesOn = (answers: Profile): string[] =>
-  [...verdictFor(answers).notices.matchAll(/<p class="clash"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => plainTextOf(m[1]!));
+  [...composeVerdictFor(answers).notices.matchAll(/<p class="clash"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => readPlainText(m[1]!));
 
 describe("two answers that cannot both be true, from the verdict", () => {
   it("says so when two answers cannot both be true, before any verdict", () => {
@@ -42,7 +42,7 @@ describe("two answers that cannot both be true, from the verdict", () => {
     expect(clashesOn(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
     // It says it beside the verdicts, which are still shown: this reports on
     // the answers, it does not withhold the result.
-    expect(everyDrawnRouteIn(verdictFor(CONTRADICTED)).filter((c) => c.html.includes('<span class="badge ')).length).toBeGreaterThan(0);
+    expect(listEveryDrawnRoute(composeVerdictFor(CONTRADICTED)).filter((c) => c.html.includes('<span class="badge ')).length).toBeGreaterThan(0);
     // And a reader whose answers agree is not accused of anything.
     expect(clashesOn(CONSISTENT)).toEqual([]);
   });
@@ -60,7 +60,7 @@ function readQuestionHelpInPage(): string {
 
 /** Checks the German recognition question carries its Anabin lookup at the question itself. */
 async function expectLookupAtTheRecognitionQuestion() {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     // Answered up to the German recognition question, and no further — with
     // a real passport, since the record keeps only answers a question
@@ -88,8 +88,8 @@ async function expectClashPaintedAsComposed() {
   // verdict's ("two answers that cannot both be true, from the verdict");
   // the page paints it, over the record as it restores it.
   const painted = (answers: Profile) =>
-    paintedAsComposedScript(verdictFor(replayRecord(SHIPPED_DATASET, answers, Object.keys(answers)).answers));
-  const seen = await withSite(async (site) => {
+    composePaintedAsComposedScript(composeVerdictFor(replayRecord(SHIPPED_DATASET, answers, Object.keys(answers)).answers));
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     await interview.seed(CONTRADICTED);
@@ -116,7 +116,7 @@ async function expectClashPaintedAsComposed() {
  * (#151, ruling 8).
  */
 async function expectShortageHelpInTheDatasetsWords() {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     // `occupation_it` on the record: Germany asks it before the shortage
     // question since the shortage Blue Card's IT path reads it (#134), and

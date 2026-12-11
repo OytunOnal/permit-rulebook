@@ -11,7 +11,7 @@ import { composeWhoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { collectPagesRules } from "./frame-alone.js";
-import { plainTextOf } from "./text-of.js";
+import { readPlainText } from "./text-of.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -57,7 +57,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       "looks open", "your eligibility", "you appear to meet",
     ];
     for (const page of pages) {
-      const said = `${plainTextOf(page.html)} ${page.title} ${page.description}`.toLowerCase();
+      const said = `${readPlainText(page.html)} ${page.title} ${page.description}`.toLowerCase();
       for (const word of forbidden)
         expect(said, `${page.path}: "${word}"`).not.toContain(word);
     }
@@ -81,7 +81,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every page states its scope in plain words", () => {
     for (const page of pages) {
-      const text = plainTextOf(page.html);
+      const text = readPlainText(page.html);
       const route = listRouteAddresses(SHIPPED_DATASET).find((a) => a.path === page.path)!.route;
       // The reader's words, counted for this route, in the form for a page
       // with no answers (#151).
@@ -109,7 +109,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-      const text = plainTextOf(page.html);
+      const text = readPlainText(page.html);
       const whoFor = composeWhoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
       // Before the rules, not after the last of them. Anchored on the section
@@ -121,7 +121,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
   it("the disclaimer is one sentence, from one source, on every page", () => {
     for (const page of pages) {
-      const text = plainTextOf(page.html);
+      const text = readPlainText(page.html);
       expect(text, page.path).toContain(DISCLAIMER);
       // Each page carries the addendum written for what it is: the scored
       // pages say they describe rather than decide, and the ones the checker
@@ -176,7 +176,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // inventing a source. The rule is about OUR words, so the quotes come out
     // before the scan.
     for (const page of pages) {
-      const ours = plainTextOf(page.html.replace(/<q[^>]*>[\s\S]*?<\/q>/g, " ")).toLowerCase();
+      const ours = readPlainText(page.html.replace(/<q[^>]*>[\s\S]*?<\/q>/g, " ")).toLowerCase();
       for (const word of ["modelled", "modeled", "modelling", "criterion", "criteria", "field id", "pipeline"])
         expect(ours, `${page.path}: ${word}`).not.toContain(word);
     }
@@ -193,7 +193,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const german = pages.filter((page) => page.path.startsWith("/germany/"));
     expect(german.length).toBeGreaterThan(0);
     for (const page of german) {
-      const text = plainTextOf(page.html);
+      const text = readPlainText(page.html);
       expect((text.match(/§/g) ?? []).length, page.path).toBeGreaterThan(0);
       // No page explains the sign in words.
       expect(text, page.path).not.toContain("§ = section");
@@ -213,10 +213,10 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const routeNameAt = (path: string): string =>
       listRouteAddresses(SHIPPED_DATASET).find((address) => address.path === path)!.route.name;
     const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
-    expect(plainTextOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
-    expect(plainTextOf(academic.html)).not.toContain("(§ 18b;");
-    expect(plainTextOf(academic.html)).not.toContain("(§ 18b (section");
-    expect(plainTextOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-vocational"));
+    expect(readPlainText(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
+    expect(readPlainText(academic.html)).not.toContain("(§ 18b;");
+    expect(readPlainText(academic.html)).not.toContain("(§ 18b (section");
+    expect(readPlainText(academic.html)).toContain(routeNameAt("/germany/skilled-worker-vocational"));
   });
 });
 
@@ -226,7 +226,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("expands an abbreviation the first time a page uses it, and not after", () => {
     const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
-    const text = plainTextOf(germanBlueCardPage.html);
+    const text = readPlainText(germanBlueCardPage.html);
     // Where a section citation names its act, the act is said after it, in
     // the one form an abbreviation takes, and without the sign's words.
     const residenceActExpanded = `AufenthG (${ABBREVIATION_WORDS.AufenthG})`;
@@ -235,14 +235,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(text.split(residenceActExpanded).length - 1).toBe(1);
     expect(text.split("AufenthG").length - 1).toBeGreaterThan(1);
     const experiencedWorkerPage = pages.find((page) => page.path === "/germany/experienced-worker")!;
-    expect(plainTextOf(experiencedWorkerPage.html)).toContain(`BeschV (${ABBREVIATION_WORDS.BeschV})`);
+    expect(readPlainText(experiencedWorkerPage.html)).toContain(`BeschV (${ABBREVIATION_WORDS.BeschV})`);
     // One page of each country carries the licence spelled out before its short form.
     for (const path of [
       "/germany/eu-blue-card-general", "/france/eu-blue-card",
       "/spain/eu-blue-card", "/netherlands/orientation-year",
     ]) {
       const page = pages.find((candidate) => candidate.path === path)!;
-      const said = plainTextOf(page.html);
+      const said = readPlainText(page.html);
       expect(said, path).toContain(DATA_LICENCE_FULL);
       expect(said.indexOf(DATA_LICENCE_FULL), path)
         .toBeLessThan(said.lastIndexOf(DATA_LICENCE_NAME));
@@ -274,7 +274,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // The block that carries it names the question the interview will ask.
     const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
-    expect(plainTextOf(germanBlueCardPage.html)).toContain(SHIPPED_DATASET.fields.find((field) => field.id === "situation")!.label);
+    expect(readPlainText(germanBlueCardPage.html)).toContain(SHIPPED_DATASET.fields.find((field) => field.id === "situation")!.label);
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {

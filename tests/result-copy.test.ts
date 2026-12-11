@@ -5,9 +5,9 @@ import {
 } from "permit-rulebook-data";
 import { SEEK_HINT, WOULD_BE_MET, sayNearestLine, sayOrAbove, sayPointsOfNeeded } from "../src/lib/copy/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, blocksIn, countrySectionsOf, drawnRouteOn, hintsIn, paintedAsComposedScript, placed, standingOn, stepsIn, verdictFor,
+  PAINTED_AS_COMPOSED, readCardBlocks, listCountrySections, readDrawnRoute, readHints, composePaintedAsComposedScript, findPlaced, findStanding, listSteps, composeVerdictFor,
 } from "./verdict-cards.js";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -37,7 +37,7 @@ interface OfferedStep { title: string; field: string; html: string }
  */
 function stepsOffered(answers: Profile): OfferedStep[] {
   const raw = unlocks(SHIPPED_DATASET, answers);
-  return stepsIn(verdictFor(answers)).map((step) => {
+  return listSteps(composeVerdictFor(answers)).map((step) => {
     const row = raw.find((u) => [unlockTitleOf(SHIPPED_DATASET, u, answers), sayOrAbove(unlockTitleOf(SHIPPED_DATASET, u, answers))].includes(step.title));
     if (!row) throw new Error(`no unlock row is titled ${step.title}`);
     return { title: step.title, field: row.field, html: step.html };
@@ -46,9 +46,9 @@ function stepsOffered(answers: Profile): OfferedStep[] {
 
 /** The step the verdict's masthead names, where it names one. */
 function nearestNamed(answers: Profile): string | undefined {
-  const verdict = verdictFor(answers);
+  const verdict = composeVerdictFor(answers);
   const { subline } = verdict.action.masthead;
-  return stepsIn(verdict).map((s) => s.title).find((title) => subline.includes(sayNearestLine(title)));
+  return listSteps(verdict).map((s) => s.title).find((title) => subline.includes(sayNearestLine(title)));
 }
 
 describe("the job-search sentence reaches only a reader without an offer", () => {
@@ -59,7 +59,7 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
 
   it("an explorer with an open job-search permit is told it is exactly for this", () => {
     expect(seekOpen(EXPLORER), "the profile no longer opens a job-search route").toBe(true);
-    const html = hintsIn(verdictFor(EXPLORER));
+    const html = readHints(composeVerdictFor(EXPLORER));
     expect(html).toContain(SEEK_HINT);
     expect(SEEK_HINT).toContain("job-search permit above");
   });
@@ -67,7 +67,7 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
   it("an offer-holder, a transferee and a researcher never see it — whatever their cards say", () => {
     for (const situation of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => !o.is_fallback && !o.is_unknown)) {
       const declared = { ...EXPLORER, [SITUATION_FIELD]: situation.value };
-      expect(hintsIn(verdictFor(declared)), situation.value).toBe("");
+      expect(readHints(composeVerdictFor(declared)), situation.value).toBe("");
     }
     // Derived from the option the dataset marks as the fallback, not from a typed "none".
     expect(fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).find((o) => o.is_fallback)?.value).toBe(PRIYA_EXPLORING_ALL[SITUATION_FIELD]);
@@ -77,14 +77,14 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
     // The sentence stands under a section's steps, so a section that offers
     // none carries none, and only the section that holds the open job-search
     // permit carries it.
-    for (const section of countrySectionsOf(verdictFor(EXPLORER))) {
+    for (const section of listCountrySections(composeVerdictFor(EXPLORER))) {
       const steps = section.groups.find((g) => g.kind === "steps");
       const drawsSeekHint = steps?.kind === "steps" && steps.drawsSeekHint;
       const seeks = evaluate(SHIPPED_DATASET, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"
         && r.country === section.country);
       if (!steps || !seeks) expect(drawsSeekHint, section.country).toBe(false);
     }
-    expect(hintsIn(verdictFor(PRIYA_EXPLORING_ALL))).toBe("");
+    expect(readHints(composeVerdictFor(PRIYA_EXPLORING_ALL))).toBe("");
   });
 });
 
@@ -155,13 +155,13 @@ function expectNoStepWhereOnlyArrangedAnswersOpenMore(): void {
   // A verdict with no step to take names none: France, no offer and no qualification.
   const stuck: Profile = { destination: "fr", citizenship: "TR", situation: "none", qualification: "none" };
   expect(unlocks(SHIPPED_DATASET, stuck)).toEqual([]);
-  expect(stepsIn(verdictFor(stuck))).toEqual([]);
+  expect(listSteps(composeVerdictFor(stuck))).toEqual([]);
   expect(nearestNamed(stuck)).toBeUndefined();
 }
 
 /** The points tally on the Opportunity Card the verdict for these answers draws. */
 const tallyFor = (answers: Profile): string =>
-  blocksIn(drawnRouteOn(verdictFor(answers), "de-chancenkarte"), "points-line met", "points-line short");
+  readCardBlocks(readDrawnRoute(composeVerdictFor(answers), "de-chancenkarte"), "points-line met", "points-line short");
 
 /** Checks the not-yet Opportunity Card carries the open card's tally line, from the same scorer, in its own colour. */
 function expectNotYetCardCarriesTheTally(): void {
@@ -177,7 +177,7 @@ function expectNotYetCardCarriesTheTally(): void {
   expect(textOf(tallyFor(partial)).startsWith(`${sayPointsOfNeeded(card.points!.scored, 6)} · `)).toBe(true);
   expect(tallyFor(partial)).toContain('class="points-line met"');
   // A route that scores no points has no line.
-  expect(blocksIn(drawnRouteOn(verdictFor(DENIZ), "de-experienced-worker"), "points-line met", "points-line short")).toBe("");
+  expect(readCardBlocks(readDrawnRoute(composeVerdictFor(DENIZ), "de-experienced-worker"), "points-line met", "points-line short")).toBe("");
 }
 
 /** Checks Priya's German rungs A2, B1 and B2 fold into one "German at A2 … or above" step, and nothing else folds. */
@@ -253,23 +253,23 @@ describe("the Anabin link carries no stray full stop", () => {
     // box is left open on it. Out of IT, the degree path's open recognition
     // is the box this case reads.
     const outOfIt: Profile = { ...DENIZ, occupation_it: "no" };
-    const html = blocksIn(drawnRouteOn(verdictFor(outOfIt), "de-blue-card-shortage"), "learn");
+    const html = readCardBlocks(readDrawnRoute(composeVerdictFor(outOfIt), "de-blue-card-shortage"), "learn");
     expect(html).toContain("anabin");
     expect(html).toMatch(/<\/a><\/div>$/);
     expect(textOf(html)).not.toMatch(/↗ ?\.$/);
     expect(textOf(html)).not.toMatch(/\.$/);
     // A route with nothing left open has no live unknown, so no box links one.
-    expect(standingOn(verdictFor(DENIZ), "de-experienced-worker").liveUnknowns).toEqual([]);
+    expect(findStanding(composeVerdictFor(DENIZ), "de-experienced-worker").liveUnknowns).toEqual([]);
   });
 });
 
 describe("the result screen, decided by the verdict", () => {
   it("Priya's not-yet Opportunity Card shows its tally; her steps start with one she can take; the German rungs are one", () => {
-    const verdict = verdictFor(PRIYA_EXPLORING_ALL);
-    const ck = placed(verdict, "de-chancenkarte");
+    const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
+    const ck = findPlaced(verdict, "de-chancenkarte");
     expect(ck?.kind, "the not-yet Opportunity Card").toBe("not-yet");
     expect(textOf(ck!.html)).toContain(sayPointsOfNeeded(5, 6));
-    const steps = stepsIn(verdict).map((s) => s.title);
+    const steps = listSteps(verdict).map((s) => s.title);
     expect(steps.length).toBeGreaterThan(3);
     expect(steps[0]).not.toMatch(/transfer|hosting agreement/);
     expect(steps.filter((s) => s.includes("German at"))).toHaveLength(1);
@@ -278,7 +278,7 @@ describe("the result screen, decided by the verdict", () => {
     expect(steps.filter((s) => /transfer|hosting agreement/.test(s))).toEqual([]);
     expect(verdict.action.masthead.subline).not.toMatch(/Nearest: an intra-corporate transfer|Nearest: a research hosting agreement/);
     // No offer, no open job-search permit: no hint either way.
-    expect(hintsIn(verdict)).toBe("");
+    expect(readHints(verdict)).toBe("");
   });
 });
 
@@ -289,13 +289,13 @@ if (skipped)
 
 describe.skipIf(skipped !== null)("the result screen, as drawn", () => {
   it("Priya's not-yet Opportunity Card shows its tally; her steps start with one she can take; the German rungs are one", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const interview = new InterviewPage(site);
       await interview.seed(PRIYA_EXPLORING_ALL);
       await interview.open();
       return {
         state: (await interview.readScreen()).screen,
-        painted: JSON.parse(await site.page.evaluate(paintedAsComposedScript(verdictFor(PRIYA_EXPLORING_ALL)))),
+        painted: JSON.parse(await site.page.evaluate(composePaintedAsComposedScript(composeVerdictFor(PRIYA_EXPLORING_ALL)))),
       };
     }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
       { state: string; painted: typeof PAINTED_AS_COMPOSED };

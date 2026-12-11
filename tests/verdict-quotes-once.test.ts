@@ -6,10 +6,10 @@ import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import {
   ALGERIAN, DENIZ, DUTCH_GRADUATE, PERSONA_A, PERSONA_C, PRIYA, PRIYA_EXPLORING_ALL, RECOGNISED_A,
 } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { routeOf } from "./route-of.js";
+import { readPlainText } from "./text-of.js";
+import { findRoute } from "./route-of.js";
 import {
-  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteLinesIn, verdictFor, verdictOn, type QuoteLine,
+  readCardBlocks, readDrawnRoute, listEveryDrawnRoute, listQuoteLines, composeVerdictFor, composeVerdictOn, type QuoteLine,
 } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -36,12 +36,12 @@ const READERS: [string, Profile][] = [
 ];
 
 /** The quote lines of a card's source list, in order. */
-const printedQuotesOf = (card: string): QuoteLine[] => quoteLinesIn(blocksIn(card, "sources"));
+const printedQuotesOf = (card: string): QuoteLine[] => listQuoteLines(readCardBlocks(card, "sources"));
 
 /** Each drawn route of every reader, named for a failure. */
 const everyCard = (): { where: string; quotes: QuoteLine[] }[] =>
   READERS.flatMap(([name, answers]) =>
-    everyDrawnRouteIn(verdictFor(answers)).map((d) => ({ where: `${name}: ${d.route}`, quotes: printedQuotesOf(d.html) })));
+    listEveryDrawnRoute(composeVerdictFor(answers)).map((d) => ({ where: `${name}: ${d.route}`, quotes: printedQuotesOf(d.html) })));
 
 describe("a card reads each sentence once", () => {
   it("over every drawn route of the shipped dataset, no card prints a quote line twice", () => {
@@ -64,9 +64,9 @@ describe("a card reads each sentence once", () => {
   });
 
   it("fr-talent-qualifie's card prints \"Avoir un contrat de travail de plus de 3 mois\" once, inside the salary line", () => {
-    const card = drawnRouteOn(verdictFor(FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie");
+    const card = readDrawnRoute(composeVerdictFor(FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie");
     const carrying = printedQuotesOf(card).filter((q) => q.sentence.includes(escapeHtml("Avoir un contrat de travail de plus de 3 mois")));
-    const salary = routeProvenance(routeOf(SHIPPED_DATASET, "fr-talent-qualifie")).find((e) => e.amount !== undefined);
+    const salary = routeProvenance(findRoute(SHIPPED_DATASET, "fr-talent-qualifie")).find((e) => e.amount !== undefined);
     expect(salary, "precondition: the route quotes its salary threshold").toBeDefined();
     expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(salary!.value.quote)]);
   });
@@ -74,12 +74,12 @@ describe("a card reads each sentence once", () => {
   it("a shorter quote ending on its full stop is still contained in a longer one whose sentence runs on, on a written dataset", () => {
     const opening = "Avoir un contrat de travail de plus de 3 mois";
     const written = structuredClone(SHIPPED_DATASET);
-    const shorter = routeProvenance(routeOf(written, "fr-talent-qualifie")).filter((e) => e.value.quote === opening);
+    const shorter = routeProvenance(findRoute(written, "fr-talent-qualifie")).filter((e) => e.value.quote === opening);
     expect(shorter.length, "precondition: values quoting the salary sentence's opening words").toBeGreaterThan(0);
     for (const entry of shorter) entry.value.quote = `${opening}.`;
-    const carrying = printedQuotesOf(drawnRouteOn(verdictOn(written, FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie"))
+    const carrying = printedQuotesOf(readDrawnRoute(composeVerdictOn(written, FRENCH_QUALIFIED_OFFER), "fr-talent-qualifie"))
       .filter((q) => q.sentence.includes(escapeHtml(opening)));
-    expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(routeProvenance(routeOf(written, "fr-talent-qualifie")).find((e) => e.amount !== undefined)!.value.quote)]);
+    expect(carrying.map((q) => q.sentence)).toEqual([escapeHtml(routeProvenance(findRoute(written, "fr-talent-qualifie")).find((e) => e.amount !== undefined)!.value.quote)]);
   });
 });
 
@@ -93,13 +93,13 @@ interface QuotesAsMet {
 
 /** The quote lines of a card's source list, split at its More quotes control. */
 function quotesAsMetOf(card: string): QuotesAsMet {
-  const sources = blocksIn(card, "sources");
+  const sources = readCardBlocks(card, "sources");
   const fold = /<details class="more-quotes">\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/.exec(sources);
   const sentencesIn = (html: string) => printedQuotesOf(`<div class="sources">${html}</div>`).map((q) => q.sentence);
   if (!fold) return { inView: sentencesIn(sources), control: null, behind: [] };
   return {
     inView: sentencesIn(sources.slice(0, fold.index)),
-    control: plainTextOf(fold[1]!),
+    control: readPlainText(fold[1]!),
     behind: sentencesIn(fold[2]!),
   };
 }
@@ -111,7 +111,7 @@ describe("a route's card shows its first two quote lines, the rest under More qu
     ["de-skilled-academic", 2, null],
   ] as const)
     it(`a card with ${lines} quote lines shows the first two${control ? ` and folds the rest under "${control}"` : " and draws no control"} (${route}, persona A recognised)`, () => {
-      const card = drawnRouteOn(verdictFor(RECOGNISED_A), route);
+      const card = readDrawnRoute(composeVerdictFor(RECOGNISED_A), route);
       const all = printedQuotesOf(card).map((q) => q.sentence);
       expect(all.length, "precondition: the card's quote lines").toBe(lines);
       const asMet = quotesAsMetOf(card);
@@ -121,14 +121,14 @@ describe("a route's card shows its first two quote lines, the rest under More qu
     });
 
   it("a not-yet row keeps every quote line in its own row fold, with no More quotes control (de-chancenkarte, persona A)", () => {
-    const row = drawnRouteOn(verdictFor(PERSONA_A), "de-chancenkarte");
+    const row = readDrawnRoute(composeVerdictFor(PERSONA_A), "de-chancenkarte");
     expect(row.trim().startsWith('<details class="route-hold"'), "precondition: a not-yet row").toBe(true);
     expect(printedQuotesOf(row).length, "precondition: the row prints more than two quote lines").toBeGreaterThan(2);
     expect(quotesAsMetOf(row).control).toBeNull();
   });
 
   it("a Notice's card keeps every quote in view (the Algerian reader's Notice)", () => {
-    const notice = /<article class="notice[\s\S]*?<\/article>/.exec(verdictFor(ALGERIAN).notices)?.[0];
+    const notice = /<article class="notice[\s\S]*?<\/article>/.exec(composeVerdictFor(ALGERIAN).notices)?.[0];
     expect(notice, "precondition: the Algerian reader's result draws a Notice").toBeDefined();
     expect(printedQuotesOf(notice!).length, "precondition: the Notice quotes more than two lines").toBeGreaterThan(2);
     expect(quotesAsMetOf(notice!).control).toBeNull();
@@ -147,7 +147,7 @@ function itPathOf(route: Route): DisjunctionPath {
 
 /** The sentences the shortage Blue Card's IT-specialist path is decided on, as the dataset writes them. */
 function itPathSentences(): string[] {
-  const route = routeOf(SHIPPED_DATASET, SHORTAGE_ROUTE_ID);
+  const route = findRoute(SHIPPED_DATASET, SHORTAGE_ROUTE_ID);
   return routeProvenance({ ...route, criteria: itPathOf(route).criteria, statements: [] }).map((e) => e.value.quote);
 }
 
@@ -158,7 +158,7 @@ function itPathSentences(): string[] {
  */
 function withOwnSentenceInsideNotTaken(): { written: Dataset; own: string } {
   const written = structuredClone(SHIPPED_DATASET);
-  const route = routeOf(written, SHORTAGE_ROUTE_ID);
+  const route = findRoute(written, SHORTAGE_ROUTE_ID);
   const notTaken = itPathOf(route).criteria.find((c) => c.source)?.source;
   if (!notTaken) throw new Error("the IT path quotes no condition");
   const own = routeStatements(route).find((s) => s.path === undefined && s.source?.source_url === notTaken.source_url)?.source;
@@ -169,7 +169,7 @@ function withOwnSentenceInsideNotTaken(): { written: Dataset; own: string } {
 
 describe("a card's first quotes are the ones its route was met through", () => {
   it("the met shortage Blue Card, recognised-degree path: that path's quotes first, the IT path's after, each dimmed and marked \"does not apply to you\"", () => {
-    const quotes = printedQuotesOf(drawnRouteOn(verdictFor(RECOGNISED_A), SHORTAGE_ROUTE_ID));
+    const quotes = printedQuotesOf(readDrawnRoute(composeVerdictFor(RECOGNISED_A), SHORTAGE_ROUTE_ID));
     const itPath = itPathSentences().map(escapeHtml);
     expect(itPath.length, "precondition: the IT path quotes sentences").toBeGreaterThan(0);
     const firstNotTaken = quotes.findIndex((q) => itPath.includes(q.sentence));
@@ -189,7 +189,7 @@ describe("a card's first quotes are the ones its route was met through", () => {
 
   it("a line of the reader's own path is never dropped for a dimmed line of a path not taken that contains its sentence, on a written dataset", () => {
     const { written, own } = withOwnSentenceInsideNotTaken();
-    const quotes = printedQuotesOf(drawnRouteOn(verdictOn(written, RECOGNISED_A), SHORTAGE_ROUTE_ID));
+    const quotes = printedQuotesOf(readDrawnRoute(composeVerdictOn(written, RECOGNISED_A), SHORTAGE_ROUTE_ID));
     const containing = quotes.filter((q) => q.sentence !== escapeHtml(own) && q.sentence.includes(escapeHtml(own)));
     expect(containing.map((q) => q.html.startsWith('<div class="source unapplied"')), "precondition: one dimmed line contains the sentence")
       .toEqual([true]);

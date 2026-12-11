@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PHONE } from "../scripts/browser/browser.mjs";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 
 /**
  * The Orientation lens (RUBRIC 1.3), which the site map's own birth demanded:
@@ -68,7 +68,7 @@ const CLICK_MENU = `(${clickInPage})(".menu")`;
 
 /** Checks the nav at `width` is folded behind Menu or an open row, as `folded` says. */
 async function expectNavFoldedAt(width: number, folded: boolean) {
-  const seen = JSON.parse(await withSite(async ({ page, url: addressOf }) => {
+  const seen = JSON.parse(await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     return page.evaluate(STATE);
   }, { viewport: { width, height: 900 }, mobile: false }) as string) as MenuState;
@@ -84,7 +84,7 @@ function chooseACountryHeldInPage(): void {
 
 /** The menu's state at phone width: closed, opened, after Escape inside it, and after a choice. */
 async function menuStatesAtPhoneWidth() {
-  return await withSite(async ({ page, url: addressOf }) => {
+  return await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     const closed = JSON.parse(await page.evaluate(STATE));
     await page.evaluate(CLICK_MENU);
@@ -123,7 +123,7 @@ async function expectMenuOpensAndCloses() {
 
 /** Checks Escape pressed outside the menu, and a tap outside it, both close it. */
 async function expectEscapeAndTapOutsideClose() {
-  const seen = await withSite(async ({ page, url: addressOf }) => {
+  const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
     const state = async () => JSON.parse(await page.evaluate(STATE)) as MenuState;
     await page.goto(addressOf("/germany/"));
     // Escape pressed on the document, with the focus nowhere near the menu.
@@ -181,7 +181,7 @@ function readJsonListHeadsInPage(): string {
 describe.skipIf(skipped !== null)("the data page's headings sit clear of their lists", () => {
   for (const [width, height] of [[1100, 900], [390, 844]] as const)
     it(`no country heading is overlapped at ${width} px`, async () => {
-      const heads = JSON.parse(await withSite(async ({ page, url: addressOf }) => {
+      const heads = JSON.parse(await walkBuiltSite(async ({ page, url: addressOf }) => {
         await page.goto(addressOf("/data/"));
         return page.evaluate(`(${readJsonListHeadsInPage})()`);
       }, { viewport: { width, height }, mobile: width < 500 }) as string) as
@@ -211,7 +211,7 @@ function openTheMenuInPage(): string | null {
  * fails on anything the policy refused on any of them, naming its page. */
 describe.skipIf(skipped !== null)("nothing the site does is refused by its own policy", () => {
   it("every kind of page loads, renders and opens its menu with no CSP violation", async () => {
-    const seen = await withSite(async ({ page, url: addressOf }) => {
+    const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
       const out: Record<string, string> = {};
       for (const [name, path] of [
         ["interview", "/"], ["country", "/germany/"], ["data", "/data/"],

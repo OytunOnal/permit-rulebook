@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { drawnRoutesIn, groupsIn, routeIdsIn, verdictFor } from "./verdict-cards.js";
+import { listDrawnRoutes, listGroups, listRouteIds, composeVerdictFor } from "./verdict-cards.js";
 
 /**
  * A reader of the Netherlands alone, with an offer there: the orientation
@@ -15,11 +15,11 @@ const DUTCH_JOB_OFFER: Profile = {
 
 describe("verdictOf — the one-country layout's groups", () => {
   it("a one-country reader's groups come in the order open, within reach, not yet, each listing its routes", () => {
-    const verdict = verdictFor(DUTCH_JOB_OFFER);
+    const verdict = composeVerdictFor(DUTCH_JOB_OFFER);
     expect(verdict.layout.kind).toBe("one-country");
     if (verdict.layout.kind !== "one-country") return;
     const routeGroups = verdict.layout.groups.filter((g) => g.kind !== "steps" && g.kind !== "arranged");
-    expect(routeGroups.map((g) => ({ kind: g.kind, routes: routeIdsIn(g) }))).toEqual([
+    expect(routeGroups.map((g) => ({ kind: g.kind, routes: listRouteIds(g) }))).toEqual([
       { kind: "open", routes: ["nl-orientation-year"] },
       { kind: "within-reach", routes: ["nl-hsm-under30"] },
       { kind: "not-yet", routes: ["nl-hsm-30plus", "nl-blue-card", "nl-ict", "nl-researcher"] },
@@ -40,10 +40,10 @@ function firstLineOf(card: string): string[] | null {
 
 /** The cards of the open, unsettled and within-reach groups: the whole cards. */
 function wholeCardsOf(answers: Profile): string[] {
-  const verdict = verdictFor(answers);
-  return groupsIn(verdict)
+  const verdict = composeVerdictFor(answers);
+  return listGroups(verdict)
     .filter((g) => g.kind === "open" || g.kind === "unsettled" || g.kind === "within-reach")
-    .flatMap((g) => drawnRoutesIn(verdict, g).map((c) => c.html));
+    .flatMap((g) => listDrawnRoutes(verdict, g).map((c) => c.html));
 }
 
 describe("verdictHtml's cards — the badge's one home (#95; ruling 10 on #55)", () => {

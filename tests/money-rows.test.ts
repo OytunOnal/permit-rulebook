@@ -4,7 +4,7 @@ import { DESK, type BrowserPage, type PageOnSite } from "../scripts/browser/brow
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 import {
-  middleBandOf, skipReason, walkTo, warnNotWalked, withSite,
+  findMiddleBand, skipReason, walkTo, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -45,8 +45,8 @@ const readerFor = (destination: "de" | "nl"): Profile => ({
   destination, situation: "offer", situation_country: destination, citizenship: "TR",
   qualification: "vocational", qualification_recent: "no", recognition_de: "not_assessed",
   experience_5y: "2plus", experience_7y: "3to5", occupation_shortage: "yes", occupation_it: "no",
-  salary_eur_year: middleBandOf("salary_eur_year"), salary_eur_month: middleBandOf("salary_eur_month"),
-  funds_eur_month: middleBandOf("funds_eur_month"),
+  salary_eur_year: findMiddleBand("salary_eur_year"), salary_eur_month: findMiddleBand("salary_eur_month"),
+  funds_eur_month: findMiddleBand("funds_eur_month"),
   fr_degree: "no", fr_innovative_employer: "no", fr_local_contract: "no", nl_recent_grad: "no", top200_grad: "no",
   german: "a1", english: "b2", age_band: "a30to35", de_stay6m: "no", partner_ck: "no",
 });
@@ -122,7 +122,7 @@ const WALKS = [
 describe.skipIf(skipped !== null)("a money row answered with its open unknown is a declaration like any other (#136)", () => {
   for (const { field, destination } of WALKS) {
     it(`${field} answered with its open unknown draws an answered row with its pencil`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
         await walkToUnknown(site, readerFor(destination), field);
         return { recorded: await recordedFor(page, field), row: await rowOf(page, field) };
@@ -132,8 +132,8 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
     }, 120_000);
 
     it(`${field}'s pencil reopens its question, and another answer replaces the open unknown`, async () => {
-      const band = middleBandOf(field);
-      const seen = await withSite(async (site) => {
+      const band = findMiddleBand(field);
+      const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
         await walkToUnknown(site, readerFor(destination), field);
         const before = await rowOf(page, field);

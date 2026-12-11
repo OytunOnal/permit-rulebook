@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  fieldOnScreen, skipReason, warnNotWalked, withSite,
+  readFieldOnScreen, skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { FINISHED } from "./personas.js";
 
@@ -40,7 +40,7 @@ async function walkToTheVerdict(site: PageOnSite, reader: Profile): Promise<stri
   const asked: string[] = [];
   for (let i = 0; i < 30; i++) {
     if ((await interview.readScreen()).screen === "results") return asked;
-    const field = await fieldOnScreen(page);
+    const field = await readFieldOnScreen(page);
     const value = reader[field];
     if (value === undefined) throw new Error(`the reader has no answer for ${field}`);
     await interview.answer(field, value, { by: "hand" });
@@ -64,11 +64,11 @@ async function screenAfterMove(page: BrowserPage, move: () => Promise<void>): Pr
   await move();
   const { screen: state } = await interview.waitUntilScreenChanges(before);
   await page.waitUntilAtRest();
-  return { state, field: state === "questions" ? await fieldOnScreen(page) : "" };
+  return { state, field: state === "questions" ? await readFieldOnScreen(page) : "" };
 }
 
 async function backAndForward(reader: Profile): Promise<AroundTheVerdict> {
-  return withSite(async (site) => {
+  return walkBuiltSite(async (site) => {
     const { page } = site;
     const asked = await walkToTheVerdict(site, reader);
     const afterBack = await screenAfterMove(page, () => page.back());

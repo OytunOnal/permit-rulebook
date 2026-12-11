@@ -6,8 +6,8 @@ import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.j
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -95,7 +95,7 @@ function breachesOn(page: Page): string[] {
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...buildRoutePages(SHIPPED_DATASET, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
+  ...buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => markupPage(p.path, p.html)),
   ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
   ...deriveQuestions(SHIPPED_DATASET).map((question) => markupPage(`question ${question.field}`, drawQuestionCard({
     dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: createPageGlossary(),
@@ -153,7 +153,7 @@ function readResultsInPage(): string {
 
 describe.skipIf(skipped !== null)("the results screen explains its shorthand the same way", () => {
   it("each reader's results explain each token on the list at first use, a citation as the route page does; no quote is glossed", async () => {
-    const resultsByReader = await withSite(async (site: PageOnSite) => {
+    const resultsByReader = await walkBuiltSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
       const results: Record<string, { state: string; prose: string; quotes: string[] }> = {};
       for (const [name, answers] of Object.entries(READERS)) {

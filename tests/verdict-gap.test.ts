@@ -9,7 +9,7 @@ import {
 import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
 import { HOSTILE } from "./personas.js";
-import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdictFor } from "./verdict-cards.js";
+import { readCardBlocks, readDrawnRoute, listEveryDrawnRoute, findStanding, listSteps, composeVerdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -59,7 +59,7 @@ const asked = (): number => nearOn({ ...HOSTILE, [SALARY]: lowest.id }).threshol
 
 /** The headline's emphasis, as the page draws it. */
 const emphasisOf = (answers: Profile): string => {
-  const emphasis = /<b>([\s\S]*)<\/b>/.exec(verdictFor(answers).action.masthead.headline);
+  const emphasis = /<b>([\s\S]*)<\/b>/.exec(composeVerdictFor(answers).action.masthead.headline);
   expect(emphasis, "the headline carries no emphasis").not.toBeNull();
   return emphasis![1]!;
 };
@@ -95,7 +95,7 @@ function answerMarkOf(rail: string): { bar?: { left: number; width: number }; po
 
 /** Every rail the verdict on these answers draws, by route. */
 const railsOn = (answers: Profile): [string, string][] =>
-  everyDrawnRouteIn(verdictFor(answers)).map((c) => [c.route, blocksIn(c.html, "rail")] as [string, string])
+  listEveryDrawnRoute(composeVerdictFor(answers)).map((c) => [c.route, readCardBlocks(c.html, "rail")] as [string, string])
     .filter(([, rail]) => rail !== "");
 
 describe("a band open at the bottom names the line", () => {
@@ -109,12 +109,12 @@ describe("a band open at the bottom names the line", () => {
   });
 
   it("the card names the line and the reader's band", () => {
-    const verdict = verdictFor(answers);
+    const verdict = composeVerdictFor(answers);
     // The reckoning: the route is short of the line, with the reader's band,
     // never of a bounded gap (ruling 7 on #322).
-    expect(standingOn(verdict, route).shortfall).toEqual({ kind: "open-below", field: SALARY, line: threshold, band: lowest });
+    expect(findStanding(verdict, route).shortfall).toEqual({ kind: "open-below", field: SALARY, line: threshold, band: lowest });
     // The words: the card's note says it in the copy's.
-    const note = blocksIn(drawnRouteOn(verdict, route), "gap-note");
+    const note = readCardBlocks(readDrawnRoute(verdict, route), "gap-note");
     const field = shortLabelOf(SHIPPED_DATASET, SALARY).toLowerCase();
     const { lead, rest } = sayShortfallNote({ kind: "open-below", line, band: lowest.label }, field);
     expect(note).toContain(`<b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}`);
@@ -135,11 +135,11 @@ describe("a band open at the bottom names the line", () => {
 /** The gap as the headline, the card's note and the rail's row print it. */
 function printedGaps(answers: Profile) {
   const { route } = nearOn(answers);
-  const card = drawnRouteOn(verdictFor(answers), route);
-  const rows = rowsOf(blocksIn(card, "rail"));
+  const card = readDrawnRoute(composeVerdictFor(answers), route);
+  const rows = rowsOf(readCardBlocks(card, "rail"));
   return {
     headline: filledIn(sayShortByUpToLine, emphasisOf(answers)),
-    card: filledIn(sayShortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
+    card: filledIn(sayShortByUpTo, stressedIn(readCardBlocks(card, "gap-note"))),
     rail: rows.map((row) => filledIn(sayUpToShort, row)).find((g) => g !== undefined),
   };
 }
@@ -190,7 +190,7 @@ const STEPPER: Profile = {
 /** What the verdict's steps print after "would then be short only" (ruling
  * 9 on #187). */
 const leftShortLinesIn = (answers: Profile): string[] =>
-  stepsIn(verdictFor(answers)).flatMap((step) =>
+  listSteps(composeVerdictFor(answers)).flatMap((step) =>
     [...step.html.matchAll(new RegExp(`${WOULD_THEN_BE_SHORT_ONLY} ([^<]*)`, "g"))].map((m) => m[1]!));
 /** Whether one of the steps' printed gaps carries these words. */
 const printsAmong = (printed: string[], words: string): boolean => printed.some((p) => p.includes(words));
@@ -270,7 +270,7 @@ const READERS = (): Profile[] => [
  * engine's result for it. */
 function drawnResultsOn(answers: Profile): { answers: Profile; result: RouteResult }[] {
   const results = new Map(evaluate(SHIPPED_DATASET, answers).map((r) => [r.route.id, r]));
-  return everyDrawnRouteIn(verdictFor(answers)).map(({ route }) => {
+  return listEveryDrawnRoute(composeVerdictFor(answers)).map(({ route }) => {
     const result = results.get(route);
     if (!result) throw new Error(`the verdict draws ${route}, which the engine did not evaluate`);
     return { answers, result };
@@ -295,14 +295,14 @@ interface MeasuredRoute {
 
 /** Each route the verdict on these answers draws, as `MeasuredRoute` says. */
 function measuredRoutesOn(answers: Profile): MeasuredRoute[] {
-  const verdict = verdictFor(answers);
+  const verdict = composeVerdictFor(answers);
   return drawnResultsOn(answers).map(({ result }) => {
     const criterion = gapCriterionOf(SHIPPED_DATASET, result, answers);
     const band = criterion && deriveBands(SHIPPED_DATASET, criterion.field).find((b) => b.id === answers[criterion.field]);
     return {
-      route: result.route.id, measuredOn: standingOn(verdict, result.route.id).measuredOn,
+      route: result.route.id, measuredOn: findStanding(verdict, result.route.id).measuredOn,
       byTheEngine: criterion ? { criterion, band: band ?? null } : null,
-      rail: blocksIn(drawnRouteOn(verdict, result.route.id), "rail"),
+      rail: readCardBlocks(readDrawnRoute(verdict, result.route.id), "rail"),
     };
   });
 }
@@ -312,7 +312,7 @@ describe("a route standing carries its money shortfall and what it is measured o
     const band = boundedBelowTheLine();
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
     const { route, threshold } = nearOn(answers);
-    expect(standingOn(verdictFor(answers), route).shortfall)
+    expect(findStanding(composeVerdictFor(answers), route).shortfall)
       .toEqual({ kind: "bounded", field: SALARY, gap: expect.closeTo(threshold - band.min!, 2) });
   });
 
@@ -321,7 +321,7 @@ describe("a route standing carries its money shortfall and what it is measured o
     expect(new Set(notShort.map(({ result }) => result.status)), "precondition: open, within reach on points, not yet")
       .toEqual(new Set(["met", "near", "hold"]));
     for (const { answers, result } of notShort)
-      expect(standingOn(verdictFor(answers), result.route.id).shortfall, result.route.id).toBeNull();
+      expect(findStanding(composeVerdictFor(answers), result.route.id).shortfall, result.route.id).toBeNull();
   });
 
   it("each route is measured on the engine's deciding criterion and the reader's band there, which its rail draws", () => {
@@ -343,7 +343,7 @@ describe("a route standing's money gap carries its shortfall decided (#375)", ()
     const band = boundedBelowTheLine();
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
     const { route, threshold } = nearOn(answers);
-    expect(standingOn(verdictFor(answers), route).figureGaps).toEqual([
+    expect(findStanding(composeVerdictFor(answers), route).figureGaps).toEqual([
       { kind: "money", shortfall: { kind: "bounded", field: SALARY, gap: expect.closeTo(threshold - band.min!, 2) } },
     ]);
   });
@@ -351,7 +351,7 @@ describe("a route standing's money gap carries its shortfall decided (#375)", ()
   it("from a band open at the bottom, its figure gap is the line, with the reader's band", () => {
     const answers: Profile = { ...HOSTILE, [SALARY]: lowest.id };
     const { route, threshold } = nearOn(answers);
-    expect(standingOn(verdictFor(answers), route).figureGaps).toEqual([
+    expect(findStanding(composeVerdictFor(answers), route).figureGaps).toEqual([
       { kind: "money", shortfall: { kind: "open-below", field: SALARY, line: threshold, band: lowest } },
     ]);
   });
@@ -381,7 +381,7 @@ describe("a route standing says where the reader's band stands against each thre
     const band = boundedBelowTheLine();
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
     const { route, threshold } = nearOn(answers);
-    expect(standingOn(verdictFor(answers), route).measuredOn?.thresholds).toEqual([{
+    expect(findStanding(composeVerdictFor(answers), route).measuredOn?.thresholds).toEqual([{
       criterion: expect.objectContaining({ field: SALARY, threshold: expect.objectContaining({ amount: threshold }) }),
       bandStands: { kind: "short", gap: expect.closeTo(threshold - band.min!, 2) },
     }]);

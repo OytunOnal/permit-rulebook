@@ -11,7 +11,7 @@ import { escapeHtml } from "../src/lib/escape-html.js";
 import {
   drawVerdict, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
-import { answerWordsOf, groupsIn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
+import { sayAnswerWords, listGroups, listSteps, composeVerdictFor, composeVerdictOn } from "./verdict-cards.js";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -49,7 +49,7 @@ function arrangedIn(answers: Profile, code: string): { field: string; value: str
 }
 
 /** The job offer, as the line names it. */
-const JOB_OFFER = answerWordsOf(SITUATION_FIELD, "offer");
+const JOB_OFFER = sayAnswerWords(SITUATION_FIELD, "offer");
 
 /** A job offer line's words, from the layout's data: the dataset's phrases. */
 const jobOfferWordsOf = (line: JobOfferLine) => ({
@@ -58,7 +58,7 @@ const jobOfferWordsOf = (line: JobOfferLine) => ({
 
 /** An arranged line's words, from the layout's data: the dataset's phrases. */
 const arrangedWordsOf = (line: ArrangedLine) => ({
-  country: phraseOf(line.country), answers: line.answers.map((a) => ({ answer: answerWordsOf(a.field, a.value), routes: a.routes })),
+  country: phraseOf(line.country), answers: line.answers.map((a) => ({ answer: sayAnswerWords(a.field, a.value), routes: a.routes })),
 });
 
 const groupOf = <K extends VerdictGroup["kind"]>(groups: VerdictGroup[], kind: K) =>
@@ -73,10 +73,10 @@ const nearestIn = (verdict: Verdict, titles: string[]): string | undefined =>
 
 describe("#175 — an arranged answer is never a step", () => {
   it("the explorer's steps, Nearest and tallies leave a transfer and a hosting agreement out", () => {
-    const verdict = verdictFor(PRIYA_EXPLORING_ALL);
+    const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
     const arranged = arrangedTitles(PRIYA_EXPLORING_ALL);
     expect(arranged.length, "the explorer no longer has an arranged answer that opens a route").toBeGreaterThan(0);
-    const steps = stepsIn(verdict).map((s) => s.title);
+    const steps = listSteps(verdict).map((s) => s.title);
     for (const title of arranged) expect(steps).not.toContain(title);
     expect(nearestIn(verdict, arranged)).toBeUndefined();
     for (const section of sectionsOf(verdict)) {
@@ -86,7 +86,7 @@ describe("#175 — an arranged answer is never a step", () => {
   });
 
   it("the arranged line stands in each country it opens a route in, naming only that country's routes", () => {
-    const verdict = verdictFor(PRIYA_EXPLORING_ALL);
+    const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
     const sections = sectionsOf(verdict);
     expect(sections.length).toBeGreaterThan(1);
     let drawn = 0;
@@ -108,10 +108,10 @@ describe("#175 — an arranged answer is never a step", () => {
 
 describe("#175 — an arranged answer is never a step", () => {
   it("an offer-holder's steps hold none, and the line after them says what one would open", () => {
-    const verdict = verdictFor(DENIZ);
+    const verdict = composeVerdictFor(DENIZ);
     if (verdict.layout.kind !== "one-country") throw new Error("Deniz's verdict is not one country flat");
     const { groups } = verdict.layout;
-    const steps = stepsIn(verdict).map((s) => s.title);
+    const steps = listSteps(verdict).map((s) => s.title);
     expect(steps.length).toBeGreaterThan(0);
     for (const title of arrangedTitles(DENIZ)) expect(steps).not.toContain(title);
     const kinds = groups.map((g) => g.kind);
@@ -126,12 +126,12 @@ describe("#175 — where only an arranged answer would open something", () => {
   it("the headline is the nothing-open one with its explore sentence, and the arranged line stands alone", () => {
     expect(arrangedIn(SPAIN_JOB_OFFER, "ES").length, "a hosting agreement no longer opens a Spanish route").toBeGreaterThan(0);
     expect(unlocks(SHIPPED_DATASET, SPAIN_JOB_OFFER).every((u) => u.option.is_arranged)).toBe(true);
-    const verdict = verdictFor(SPAIN_JOB_OFFER);
+    const verdict = composeVerdictFor(SPAIN_JOB_OFFER);
     const { headline, subline } = verdict.action.masthead;
     expect(headline).toBe(escapeHtml(NOTHING_OPEN_HEADLINE));
     expect(subline).toContain(EXPLORE_ONE_COUNTRY);
     expect(nearestIn(verdict, arrangedTitles(SPAIN_JOB_OFFER))).toBeUndefined();
-    const groups = groupsIn(verdict);
+    const groups = listGroups(verdict);
     expect(groupOf(groups, "steps")).toBeUndefined();
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(SPAIN_JOB_OFFER, "ES"));
@@ -145,7 +145,7 @@ describe("#175 — the job offer line", () => {
   it("opens the explorer's steps block in each country an offer frees routes in", () => {
     const freed = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     expect(freed.length, "an offer frees nothing for the explorer").toBeGreaterThan(0);
-    const verdict = verdictFor(PRIYA_EXPLORING_ALL);
+    const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
     const html = drawVerdict(verdict);
     for (const section of sectionsOf(verdict)) {
       const here = freed.find((f) => f.country === section.country);
@@ -169,7 +169,7 @@ describe("#175 — the job offer line", () => {
 describe("#175 — the job offer line", () => {
   // A job offer line promises a check, never a verdict: no group's words (ruling 9 on #187).
   it("never says met or short on a figure, and is in neither the headline's count nor Nearest", () => {
-    const verdict = verdictFor(PRIYA_EXPLORING_ALL);
+    const verdict = composeVerdictFor(PRIYA_EXPLORING_ALL);
     const lines = sectionsOf(verdict).flatMap((s) => {
       const block = groupOf(s.groups, "steps");
       return block?.jobOfferLine ? [sayJobOfferLine(jobOfferWordsOf(block.jobOfferLine))] : [];
@@ -181,7 +181,7 @@ describe("#175 — the job offer line", () => {
       expect(line.toLowerCase()).not.toContain(STATUS_LABEL.met.toLowerCase());
       expect(verdict.action.masthead.subline).not.toContain(line);
     }
-    const titles = [...new Set(stepsIn(verdict).map((s) => s.title))];
+    const titles = [...new Set(listSteps(verdict).map((s) => s.title))];
     expect(verdict.action.masthead.headline).toBe(escapeHtml(sayStepsWouldChangeHeadline(titles.length)));
     expect(nearestIn(verdict, titles)).toBe(titles[0]);
   });
@@ -189,8 +189,8 @@ describe("#175 — the job offer line", () => {
   it("with no step to take, the steps heading stands over the job offer line", () => {
     const explorer: Profile = { destination: "fr", citizenship: "TR", situation: "none", qualification: "none" };
     expect(unlocks(SHIPPED_DATASET, explorer).filter((u) => !u.option.is_arranged)).toEqual([]);
-    const verdict = verdictFor(explorer);
-    const block = groupOf(groupsIn(verdict), "steps");
+    const verdict = composeVerdictFor(explorer);
+    const block = groupOf(listGroups(verdict), "steps");
     expect(block?.steps).toEqual([]);
     const html = drawVerdict(verdict);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
@@ -206,12 +206,12 @@ describe("#175 — the job offer line", () => {
     const withoutSubject = (entry: Dataset["fields"][number]) =>
       entry.id === field ? Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "subject")) : entry;
     const unnamed = { ...SHIPPED_DATASET, fields: SHIPPED_DATASET.fields.map(withoutSubject) } as unknown as Dataset;
-    expect(() => verdictOn(unnamed, PRIYA_EXPLORING_ALL)).toThrow(field);
+    expect(() => composeVerdictOn(unnamed, PRIYA_EXPLORING_ALL)).toThrow(field);
   });
 
   it("an offer-holder never gets it", () => {
     for (const answers of [DENIZ, SPAIN_JOB_OFFER])
-      for (const group of groupsIn(verdictFor(answers)))
+      for (const group of listGroups(composeVerdictFor(answers)))
         if (group.kind === "steps") expect(group.jobOfferLine ?? null).toBeNull();
   });
 });
@@ -243,7 +243,7 @@ describe("#175 — the not-yet fold points up only at something above it", () =>
   it("'see the steps above' appears exactly when the steps, the job offer line or the arranged line stands above", () => {
     const seen = new Set<boolean>();
     for (const answers of PROFILES)
-      for (const [code, groups] of sectionGroups(verdictFor(answers), answers)) {
+      for (const [code, groups] of sectionGroups(composeVerdictFor(answers), answers)) {
         const notYet = groupOf(groups, "not-yet");
         const fold = notYet?.items.find((i) => typeof i !== "string" && i.kind === "needs-path-answers");
         const isPathAnswersFold = fold !== undefined && typeof fold !== "string" && fold.kind === "needs-path-answers";
@@ -261,8 +261,8 @@ describe("Nearest names a step as its card titles it", () => {
     // Priya with no English: nothing is open, and the nearest step is German's ladder.
     const answers: Profile = { ...PRIYA_EXPLORING_ALL, english: "none" };
     const lowest = unlocks(SHIPPED_DATASET, answers).find((u) => u.field === "german")!;
-    const verdict = verdictFor(answers);
-    const nearest = nearestIn(verdict, stepsIn(verdict).map((s) => s.title));
+    const verdict = composeVerdictFor(answers);
+    const nearest = nearestIn(verdict, listSteps(verdict).map((s) => s.title));
     expect(nearest).toBe(sayOrAbove(unlockTitleOf(SHIPPED_DATASET, lowest, answers)));
   });
 });

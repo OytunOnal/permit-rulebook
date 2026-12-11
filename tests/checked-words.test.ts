@@ -14,14 +14,14 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import { DATA_PATH } from "../src/lib/site.js";
 import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import {
-  LD_JSON_BLOCK, drawnHomeDocument, drawnPages, drawnScreens, failuresOf, headingsOf, questionCards, resultsWhere, screensToOpen,
-  walks, type ReaderPage,
+  LD_JSON_BLOCK, drawHomeDocument, drawPages, readDrawnScreens, listFailures, listHeadings, drawQuestionCards, sayResultsWhere, listScreensToOpen,
+  listWalks, type ReaderPage,
 } from "./reader-pages.js";
-import { plainTextOf } from "./text-of.js";
+import { readPlainText } from "./text-of.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -45,7 +45,7 @@ function readerTextOf(html: string): string {
   const page = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ");
   const attributes = [...page.matchAll(/\s(?:aria-label|alt|title|placeholder|content|data-[\w-]+)="([^"]*)"/gi)]
     .map((m) => m[1]!);
-  return plainTextOf([...ld, ...attributes, page].join("\n")).toLowerCase();
+  return readPlainText([...ld, ...attributes, page].join("\n")).toLowerCase();
 }
 
 const avoidListWordsIn = (text: string): string[] =>
@@ -74,7 +74,7 @@ const answeredLinesOn = (pages: ReaderPage[]): string[] =>
 
 /** The scope line on each results card, as the card prints it. */
 const scopedLinesOf = (html: string): string[] =>
-  [...html.matchAll(/<div class="scoped">([^<]*)</g)].map((m) => plainTextOf(m[1]!));
+  [...html.matchAll(/<div class="scoped">([^<]*)</g)].map((m) => readPlainText(m[1]!));
 /** A screen without its results cards' scope lines. */
 const withoutScopedLines = (html: string): string => html.replace(/<div class="scoped">[^<]*</g, "<");
 
@@ -106,7 +106,7 @@ describe("the social card counts routes as the checker does", () => {
 
 describe("every question card the interview draws", () => {
   it("carries no word on the avoid-list, and never says it checked against answers", () => {
-    const cards = questionCards();
+    const cards = drawQuestionCards();
     expect(cards.length).toBeGreaterThan(0);
     expect(avoidListOffences(cards)).toEqual([]);
     expect(answeredLinesOn(cards)).toEqual([]);
@@ -114,7 +114,7 @@ describe("every question card the interview draws", () => {
 });
 
 describe("every page its builder draws", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
   const page = (where: string) => pages.find((p) => p.where === where)!;
 
   it("carries no word on the avoid-list, on every page but /data/", () => {
@@ -144,14 +144,14 @@ describe("every page its builder draws", () => {
     for (const { country, path } of listCountryAddresses(SHIPPED_DATASET)) {
       const headline = sayCountryHeadline(
         phraseAtStartOf(country.code), country.routes.length, country.routes.filter(isScored).length);
-      expect(headingsOf(page(path).html).some((h) => h.startsWith(headline)), path).toBe(true);
+      expect(listHeadings(page(path).html).some((h) => h.startsWith(headline)), path).toBe(true);
     }
   });
 });
 
 describe("the home page its builder draws", () => {
   it("describes the home page with the same count", () => {
-    const text = readerTextOf(drawnHomeDocument(PINNED_WATCH_STATE));
+    const text = readerTextOf(drawHomeDocument(PINNED_WATCH_STATE));
     expect(text).toContain(sayPromise({ total: routes.length, scored: scoredRouteCount }).toLowerCase());
   });
 });
@@ -173,11 +173,11 @@ function expectDataPageKeepsItsTerms(html: string): void {
   const counts = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
   const { scored, quotedOnly } = counts;
   const countries = SHIPPED_DATASET.countries.length;
-  expect(plainTextOf(places.lede!)).toContain(sayDataLedeOpen(scored, quotedOnly, countries));
-  expect(plainTextOf(places.meta!)).toBe(sayDataMetaDescription(scored, quotedOnly, countries));
+  expect(readPlainText(places.lede!)).toContain(sayDataLedeOpen(scored, quotedOnly, countries));
+  expect(readPlainText(places.meta!)).toBe(sayDataMetaDescription(scored, quotedOnly, countries));
   expect((JSON.parse(places.ld!) as { description: string }).description)
     .toBe(sayDatasetDescription(counts));
-  expect(plainTextOf(places.routes!)).toBe(sayRoutesCount(scored, quotedOnly, countries));
+  expect(readPlainText(places.routes!)).toBe(sayRoutesCount(scored, quotedOnly, countries));
 }
 
 const notWalked = skipReason();
@@ -200,12 +200,12 @@ const countSentence = (): RegExp => new RegExp(sayAnswersCheckedLine(1001, 1002)
 const WALK_FLOOR_MS = 120_000;
 /** Each screen the walk opens: about 0.3 s alone (36 screens in 11 s, 2026-12-10), held some thirty times over for a loaded run. */
 const WALK_MS_PER_SCREEN = 10_000;
-const walkLimitMs = WALK_FLOOR_MS + WALK_MS_PER_SCREEN * screensToOpen().length;
+const walkLimitMs = WALK_FLOOR_MS + WALK_MS_PER_SCREEN * listScreensToOpen().length;
 
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("carries no avoid-list word; only a results card says checked against your answers; the masthead counts routes from the dataset", async () => {
-    const screens = await withSite(drawnScreens, DESK);
-    expect(failuresOf(screens)).toEqual([]);
+    const screens = await walkBuiltSite(readDrawnScreens, DESK);
+    expect(listFailures(screens)).toEqual([]);
     expect(avoidListOffences(screens)).toEqual([]);
 
     // A results card says the answered form; nothing else on any screen does.
@@ -218,11 +218,11 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
     expect(cards, "no results card drew a scope line").toBeGreaterThan(0);
     expect(answeredLinesOn(screens.map((s) => ({ where: s.where, html: withoutScopedLines(s.html) })))).toEqual([]);
 
-    const results = new Map(walks().map((w) => [resultsWhere(w), w]));
+    const results = new Map(listWalks().map((w) => [sayResultsWhere(w), w]));
     let counted = 0;
     for (const screen of screens.filter((s) => results.has(s.where))) {
       const walk = results.get(screen.where)!;
-      const count = plainTextOf(screen.html).match(countSentence());
+      const count = readPlainText(screen.html).match(countSentence());
       if (!count) continue;
       counted++;
       expect([Number(count[1]), Number(count[2])], screen.where)

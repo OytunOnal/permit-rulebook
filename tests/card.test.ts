@@ -10,21 +10,21 @@ import {
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { NOTE_SEPARATOR, readHost } from "../src/lib/quote.js";
 import {
-  blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, standingOn, verdictOn, withoutGlosses,
+  readCardBlocks, readDrawnRoute, listEveryDrawnRoute, drawQuoteEnd, listQuoteLines, findStanding, composeVerdictOn, dropGlosses,
 } from "./verdict-cards.js";
-import { DUTCH_GRADUATE, bandFor } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { routeOf } from "./route-of.js";
+import { DUTCH_GRADUATE, findBand } from "./personas.js";
+import { readPlainText } from "./text-of.js";
+import { findRoute } from "./route-of.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The card or row a route is drawn with on the verdict these answers read. */
-const drawnRouteFor = (answers: Profile, id: string, data: Dataset = SHIPPED_DATASET): string => drawnRouteOn(verdictOn(data, answers), id);
+const drawnRouteFor = (answers: Profile, id: string, data: Dataset = SHIPPED_DATASET): string => readDrawnRoute(composeVerdictOn(data, answers), id);
 
 /** The verdict of a reader who has answered nothing: every route of every
  * country on the screen, each card drawn for no reader in particular. */
-let blankVerdict: ReturnType<typeof verdictOn> | undefined;
-const blankVerdictOnce = (): ReturnType<typeof verdictOn> => (blankVerdict ??= verdictOn(SHIPPED_DATASET, {}));
-const blankDrawnRoute = (id: string): string => drawnRouteOn(blankVerdictOnce(), id);
+let blankVerdict: ReturnType<typeof composeVerdictOn> | undefined;
+const blankVerdictOnce = (): ReturnType<typeof composeVerdictOn> => (blankVerdict ??= composeVerdictOn(SHIPPED_DATASET, {}));
+const blankDrawnRoute = (id: string): string => readDrawnRoute(blankVerdictOnce(), id);
 
 /** The status the engine gives a route on these answers. */
 const statusOf = (answers: Profile, id: string): string => {
@@ -38,7 +38,7 @@ const statusOf = (answers: Profile, id: string): string => {
 const EXPERIENCED_WORKER: Profile = {
   destination: "de", citizenship: "TR", situation: "offer", qualification: "degree",
   recognition_de: "recognized", occupation_shortage: "yes", experience_5y: "2plus", experience_7y: "3to5",
-  salary_eur_year: bandFor("salary_eur_year", 48000),
+  salary_eur_year: findBand("salary_eur_year", 48000),
 };
 
 /** How much of a source list follows a quote's end: enough to hold its
@@ -47,18 +47,18 @@ const QUOTE_ROW_LENGTH = 400;
 
 /** The stretch of a source list from where the quote ending on `amount` ends. */
 const quoteRowNear = (html: string, amount: string): string => {
-  const at = html.indexOf(quoteEndingOn(amount));
+  const at = html.indexOf(drawQuoteEnd(amount));
   return html.slice(at, at + QUOTE_ROW_LENGTH);
 };
 
 /** A card's blocks, by the piece that draws them: what else is required, and
  * what the source qualifies, sourced or not. */
-const precondOf = (card: string): string => blocksIn(card, "preconditions", "preconditions asked");
-const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat no-source");
-const sourcedCaveatOf = (card: string): string => blocksIn(card, "caveat");
-const unsourcedCaveatOf = (card: string): string => blocksIn(card, "caveat no-source");
-const railOf = (card: string): string => blocksIn(card, "rail");
-const sourcesOf = (card: string): string => blocksIn(card, "sources");
+const precondOf = (card: string): string => readCardBlocks(card, "preconditions", "preconditions asked");
+const caveatsOf = (card: string): string => readCardBlocks(card, "caveat", "caveat no-source");
+const sourcedCaveatOf = (card: string): string => readCardBlocks(card, "caveat");
+const unsourcedCaveatOf = (card: string): string => readCardBlocks(card, "caveat no-source");
+const railOf = (card: string): string => readCardBlocks(card, "rail");
+const sourcesOf = (card: string): string => readCardBlocks(card, "sources");
 
 /** The shipped dataset with one route replaced, so a card can carry what no
  * shipped route does. */
@@ -72,12 +72,12 @@ const withRoute = (route: Route): Dataset => {
 /** The amounts a route's rail asks of a reader with these answers, as its
  * route standing carries them; none where it is measured on no band. */
 const amountsTheRailAsks = (answers: Profile, id: string): number[] =>
-  standingOn(verdictOn(SHIPPED_DATASET, answers), id).measuredOn?.thresholds.map((t) => t.criterion.threshold.amount) ?? [];
+  findStanding(composeVerdictOn(SHIPPED_DATASET, answers), id).measuredOn?.thresholds.map((t) => t.criterion.threshold.amount) ?? [];
 
 /** A threshold of a shipped route, by the field it measures and its amount. */
 function thresholdOf(id: string, field: string, amount: number): ThresholdCriterion {
   let found: ThresholdCriterion | undefined;
-  forEachCriterion(routeOf(SHIPPED_DATASET, id).criteria, (c) => {
+  forEachCriterion(findRoute(SHIPPED_DATASET, id).criteria, (c) => {
     if (c.op !== "gte") return;
     const isThisOne = c.field === field && c.threshold.amount === amount;
     if (isThisOne) found = c;
@@ -114,11 +114,11 @@ function statementOf(route: Route, id: string): RouteStatement {
 }
 
 /** A shipped route's statement as a card prints it. */
-const statementTextOf = (route: string, id: string): string => escapeHtml(statementOf(routeOf(SHIPPED_DATASET, route), id).text);
+const statementTextOf = (route: string, id: string): string => escapeHtml(statementOf(findRoute(SHIPPED_DATASET, route), id).text);
 
 /** A shipped route's caveats as a card prints them. */
 const caveatTextsOf = (route: string): string[] =>
-  (routeOf(SHIPPED_DATASET, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
+  (findRoute(SHIPPED_DATASET, route).statements ?? []).filter((s) => s.kind === "caveat").map((s) => escapeHtml(s.text));
 
 /** A recent Dutch graduate who already has a job offer. */
 const GRADUATE_WITH_OFFER: Profile = {
@@ -128,7 +128,7 @@ const GRADUATE_WITH_OFFER: Profile = {
 
 /** The orientation year with markup in its prose, which a card must print as text. */
 const MARKUP_IN_PROSE: Route = {
-  ...routeOf(SHIPPED_DATASET, "nl-orientation-year"),
+  ...findRoute(SHIPPED_DATASET, "nl-orientation-year"),
   preconditions: ["<script>alert(1)</script>"],
   statements: [{
     id: "x", kind: "caveat", text: "a & b <em>c</em>",
@@ -215,7 +215,7 @@ const UNDECIDED: Profile = {
  * route has two, and the mark is decided per entry, not per card. */
 function sourcesWithAnUndecidedChoice(): string {
   const twoChoices = structuredClone(SHIPPED_DATASET);
-  routeOf(twoChoices, "nl-hsm-under30").criteria.push({
+  findRoute(twoChoices, "nl-hsm-under30").criteria.push({
     op: "any", label: "living costs", paths: [{ label: "the living-costs threshold", criteria: [FUNDS] }],
   });
   return sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30", twoChoices));
@@ -224,7 +224,7 @@ function sourcesWithAnUndecidedChoice(): string {
 /** A source list's quote line holding this markup, whole: a dimmed line wears
  * its extra class; a list with none fails the case. */
 function sourceRowHolding(html: string, markup: string): string {
-  const row = quoteLinesIn(html).find((line) => line.html.includes(markup));
+  const row = listQuoteLines(html).find((line) => line.html.includes(markup));
   if (row === undefined) throw new Error(`no source row holds ${markup}`);
   return row.html;
 }
@@ -232,7 +232,7 @@ function sourceRowHolding(html: string, markup: string): string {
 describe("the source list says which quote applied to this reader", () => {
   it("both quotes still render — the other threshold exists and the reader may want it", () => {
     const html = sourcesOf(drawnRouteFor(DUTCH_GRADUATE, "nl-hsm-under30"));
-    for (const threshold of [REDUCED, FULL]) expect(html).toContain(quoteEndingOn(quoteOf(threshold)));
+    for (const threshold of [REDUCED, FULL]) expect(html).toContain(drawQuoteEnd(quoteOf(threshold)));
   });
 
   it("exactly one of them is marked as theirs, and the other as not", () => {
@@ -246,7 +246,7 @@ describe("the source list says which quote applied to this reader", () => {
   it("an undecided route marks nothing — it has ruled the reader out of nothing", () => {
     expect(statusOf(UNDECIDED, "nl-hsm-under30")).toBe("hold");
     const html = sourcesOf(drawnRouteFor(UNDECIDED, "nl-hsm-under30"));
-    for (const threshold of [REDUCED, FULL]) expect(html).toContain(quoteEndingOn(quoteOf(threshold)));
+    for (const threshold of [REDUCED, FULL]) expect(html).toContain(drawQuoteEnd(quoteOf(threshold)));
     expect(html).not.toContain(DOES_NOT_APPLY_TO_YOU);
     expect(html).not.toContain(APPLIES_TO_YOU);
   });
@@ -262,7 +262,7 @@ describe("the source list says which quote applied to this reader", () => {
     expect(fundsRow).not.toContain(DOES_NOT_APPLY_TO_YOU);
     expect(fundsRow.startsWith(`<div class="source"`), "an undecided row must not be dimmed as ruled out").toBe(true);
     // The ruled-out row still is dimmed, so the check above is not vacuous.
-    expect(sourceRowHolding(html, quoteEndingOn(quoteOf(FULL))).startsWith(`<div class="source unapplied"`)).toBe(true);
+    expect(sourceRowHolding(html, drawQuoteEnd(quoteOf(FULL))).startsWith(`<div class="source unapplied"`)).toBe(true);
   });
 
   it("a route with a single threshold marks nothing — there is nothing to tell apart", () => {
@@ -274,7 +274,7 @@ describe("the source list says which quote applied to this reader", () => {
  * exception exists, so the card has to render it honestly; the text is a real
  * caveat's, so what a reader would see is what is under test. */
 const unsourcedRoute = (): Route => ({
-  ...routeOf(SHIPPED_DATASET, "es-blue-card"),
+  ...findRoute(SHIPPED_DATASET, "es-blue-card"),
   statements: [{
     id: "reduced-also-for-shortage-occupations",
     kind: "caveat",
@@ -304,20 +304,20 @@ const CARRIERS = ["nl-hsm-30plus", "nl-hsm-under30", "de-experienced-worker", "e
  * card, never something demanded of them. */
 describe("nothing that says \"you may qualify for less\" renders as a requirement", () => {
   it("no caveat text ever appears under the \"Also required\" heading", () => {
-    const drawnRoutes = everyDrawnRouteIn(blankVerdictOnce());
+    const drawnRoutes = listEveryDrawnRoute(blankVerdictOnce());
     expect(drawnRoutes.length, "every scored route is on this screen, so every one is read").toBe(evaluate(SHIPPED_DATASET, {}).length);
     for (const { route, html } of drawnRoutes)
-      for (const caveat of caveatTextsOf(route)) expect(withoutGlosses(precondOf(html)), route).not.toContain(caveat);
+      for (const caveat of caveatTextsOf(route)) expect(dropGlosses(precondOf(html)), route).not.toContain(caveat);
   });
 
   it("each moved line now renders as an aside instead", () => {
     for (const id of CARRIERS)
-      for (const caveat of caveatTextsOf(id)) expect(withoutGlosses(caveatsOf(blankDrawnRoute(id))), id).toContain(caveat);
+      for (const caveat of caveatTextsOf(id)) expect(dropGlosses(caveatsOf(blankDrawnRoute(id))), id).toContain(caveat);
   });
 
   it("the card's aside is one block the page asks for, not two it glues", () => {
     // The card piece orders the blocks: sourced caveats first, unsourced straight after.
-    for (const { route, html } of everyDrawnRouteIn(blankVerdictOnce()))
+    for (const { route, html } of listEveryDrawnRoute(blankVerdictOnce()))
       expect(caveatsOf(html), route).toBe(sourcedCaveatOf(html) + unsourcedCaveatOf(html));
     expect(caveatsOf(unsourcedDrawnRoute())).toContain(NO_OFFICIAL_WORDING_HEADING);
     expect(caveatsOf(blankDrawnRoute("de-chancenkarte"))).toContain(`${PAGE_ALSO_SAYS}:`);
@@ -332,9 +332,9 @@ describe("nothing that says \"you may qualify for less\" renders as a requiremen
   it("the one with no quote says so, in the open, and says why", () => {
     const html = unsourcedCaveatOf(unsourcedDrawnRoute());
     expect(html).toContain(NO_OFFICIAL_WORDING_HEADING);
-    expect(withoutGlosses(html)).toContain(unsourcedCaveat().text);
+    expect(dropGlosses(html)).toContain(unsourcedCaveat().text);
     expect(html).toContain(unsourcedCaveat().note);
-    expect(withoutGlosses(sourcedCaveatOf(unsourcedDrawnRoute())), "passed off as the page's words").not.toContain(unsourcedCaveat().text);
+    expect(dropGlosses(sourcedCaveatOf(unsourcedDrawnRoute())), "passed off as the page's words").not.toContain(unsourcedCaveat().text);
   });
 
   it("the Opportunity Card's 20-hour limit is an aside about the permit, not a bar", () => {
@@ -374,7 +374,7 @@ describe("a quote on the results card is framed the way it is on a route page", 
   });
 
   it("the read date and the language note never run into each other", () => {
-    const text = plainTextOf(blueCardSources());
+    const text = readPlainText(blueCardSources());
     const readDate = sayReadOn(BLUE_CARD_SALARY.threshold.retrieved_at);
     expect(text, text).not.toContain(`${readDate}${germanNote()}`);
     expect(text, text).toContain(`${readDate}${NOTE_SEPARATOR}${germanNote()}`);

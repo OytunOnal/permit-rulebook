@@ -4,8 +4,8 @@ import { sayShortByUpToLine, sayUnsettledHeadline } from "../src/lib/copy/verdic
 import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { groupsIn, layoutPinOf, verdictFor, verdictOn } from "./verdict-cards.js";
+import { readPlainText } from "./text-of.js";
+import { listGroups, makeLayoutPin, composeVerdictFor, composeVerdictOn } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -34,7 +34,7 @@ const PRIYA_EVERYWHERE: Profile = {
 
 /** The route a headline's second sentence names, from the layout. */
 const headlineRouteOf = (answers: Profile, data: Dataset = SHIPPED_DATASET): string | null =>
-  layoutPinOf(verdictOn(data, answers)).headline.route;
+  makeLayoutPin(composeVerdictOn(data, answers)).headline.route;
 
 /** A copy of the shipped dataset with each named route's criteria rewritten. */
 function datasetWithRewrittenCriteria(rewrites: Record<string, (criteria: Criterion[]) => Criterion[]>): Dataset {
@@ -85,7 +85,7 @@ describe("the headline names the nearest route short on a figure", () => {
 function stressedNoteOf(verdict: Verdict): string {
   const stressed = /<b>([\s\S]*)<\/b>/.exec(verdict.action.masthead.headline);
   if (!stressed) throw new Error("the headline stresses no note");
-  return plainTextOf(stressed[1]!);
+  return readPlainText(stressed[1]!);
 }
 
 // Ruling 2 on #362: still ranked across every country on screen; on the
@@ -93,27 +93,27 @@ function stressedNoteOf(verdict: Verdict): string {
 describe("the headline's nearest gap says its country on the four-country result", () => {
   it("Priya on all four: the Dutch Blue Card's gap in the Netherlands, then the German Blue Card's in Germany", () => {
     const data = datasetWithRewrittenCriteria({ "de-blue-card-general": offerAnywhere });
-    expect(stressedNoteOf(verdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_1" })))
+    expect(stressedNoteOf(composeVerdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_1" })))
       .toBe(sayShortByUpToLine("€1,585/month", phraseOf("NL")));
-    expect(stressedNoteOf(verdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_3" })))
+    expect(stressedNoteOf(composeVerdictOn(data, { ...PRIYA_EVERYWHERE, salary_eur_year: "band_3" })))
       .toBe(sayShortByUpToLine("€9,343.64/year", phraseOf("DE")));
   });
 
   it("the critique's reader with a job offer in the Netherlands: the note names the nearest route's country", () => {
     expect(headlineRouteOf(DUTCH_JOB_OFFER_ON_FOUR)).toBe("nl-hsm-30plus");
-    expect(stressedNoteOf(verdictFor(DUTCH_JOB_OFFER_ON_FOUR))).toBe(sayShortByUpToLine("€1,188/month", phraseOf("NL")));
+    expect(stressedNoteOf(composeVerdictFor(DUTCH_JOB_OFFER_ON_FOUR))).toBe(sayShortByUpToLine("€1,188/month", phraseOf("NL")));
   });
 
   it("a one-country result names no country", () => {
-    expect(stressedNoteOf(verdictFor(PRIYA))).toBe(sayShortByUpToLine("€1,585/month"));
-    expect(stressedNoteOf(verdictFor(ALGERIAN))).toBe(sayShortByUpToLine("€8,673/year"));
+    expect(stressedNoteOf(composeVerdictFor(PRIYA))).toBe(sayShortByUpToLine("€1,585/month"));
+    expect(stressedNoteOf(composeVerdictFor(ALGERIAN))).toBe(sayShortByUpToLine("€8,673/year"));
   });
 });
 
 describe("with nothing open, a route whose rules are met leads the headline", () => {
   it("the Algerian reader in France on €50,700–€59,373: the unsettled route first, the nearest gap second", () => {
-    const verdict = verdictFor(ALGERIAN);
-    expect(layoutPinOf(verdict).headline).toEqual({ kind: "unsettled", route: "fr-talent-blue-card", step: null });
+    const verdict = composeVerdictFor(ALGERIAN);
+    expect(makeLayoutPin(verdict).headline).toEqual({ kind: "unsettled", route: "fr-talent-blue-card", step: null });
     expect(verdict.action.masthead.announced).toBe(`${sayUnsettledHeadline(1)} ${sayShortByUpToLine("€8,673/year")}`);
   });
 });
@@ -156,7 +156,7 @@ const noActionAnswers = (): string[] => SHIPPED_DATASET.fields.flatMap((f) => fi
 function stepsReadAcross(profiles: Profile[], noAction: string[]): number {
   let stepsRead = 0;
   for (const answers of profiles)
-    for (const group of groupsIn(verdictFor(answers))) {
+    for (const group of listGroups(composeVerdictFor(answers))) {
       if (group.kind !== "steps") continue;
       for (const place of group.steps) {
         stepsRead++;

@@ -7,9 +7,9 @@ import { listSitemapEntries, drawSitemapXml } from "../src/lib/sitemap.js";
 import { resolveAbsoluteUrl } from "../src/lib/site.js";
 import { findOnPath } from "../scripts/find-on-path.mjs";
 import { readText } from "./read-text.js";
-import { jobOf, pagesYaml as pages } from "./workflow-text.js";
-import { inThrowawayFolder } from "./throwaway-folder.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { readJob, pagesYaml as pages } from "./workflow-text.js";
+import { runInThrowawayFolder } from "./throwaway-folder.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -30,7 +30,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const publicDir = join(root, "public");
 const dist = join(root, "dist");
 /** Why the built site cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the key file in the built site", noBuild);
 /** The key file's name IS the key: 32 lowercase hex characters, `.txt`. */
 const KEY_FILE = /^([0-9a-f]{32})\.txt$/;
@@ -59,7 +59,7 @@ describe("a key file at the root", () => {
 });
 
 describe("one job after a green deploy", () => {
-  const job = jobOf(pages, "indexnow");
+  const job = readJob(pages, "indexnow");
 
   it("runs after both the build and the deploy, and never fails the run", () => {
     expect(job, "pages.yml has no job \"indexnow\"").not.toBe("");
@@ -131,7 +131,7 @@ function expectKeyReadFromTheFileAlone(job: string): void {
 
 /** Checks the indexnow job announces, through the environment, the addresses the build read from the sitemap. */
 function expectAnnouncesTheSitemapsAddresses(job: string): void {
-  const build = jobOf(pages, "build");
+  const build = readJob(pages, "build");
   expect(build).toContain("dist/sitemap.xml");
   expect(build).toMatch(/^\s{6}urls: \$\{\{ steps\.\w+\.outputs\.urls \}\}$/m);
   // Through the environment, never interpolated into the script body.
@@ -168,7 +168,7 @@ describe.skipIf(!posixShellPath)("the workflow's own extraction reads every <loc
     // The expression up to the JSON step, which needs jq and is not what is
     // under test here: the shell half is where a quote goes wrong.
     const expression = line!.trim().replace(/^\w+=\$\(/, "").split("| jq")[0]!.replace("dist/sitemap.xml", "sitemap.xml");
-    await inThrowawayFolder((dir) => {
+    await runInThrowawayFolder((dir) => {
       writeFileSync(join(dir, "sitemap.xml"), drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
       const out = execFileSync(posixShellPath!, ["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
       expect(out).toEqual(listSitemapEntries(SHIPPED_DATASET, PINNED_WATCH_STATE).map((e) => resolveAbsoluteUrl(e.path)));

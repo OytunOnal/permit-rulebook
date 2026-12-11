@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
-import { distanceBetween, inksOnGroundIn, type InkOnGround, type Rgb, type TextBox } from "./screenshot-ink.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
+import { measureDistance, readInksOnGroundIn, type InkOnGround, type Rgb, type TextBox } from "./screenshot-ink.js";
 
 /**
  * What looks like a control on the results, and where the status badge
@@ -181,7 +181,7 @@ function toggleInkSwatch(): string {
 /** The ink as the screen draws it: the swatch's own colour, from a screenshot. */
 async function inkOnScreen(page: BrowserPage): Promise<Rgb> {
   const swatch = JSON.parse(await page.evaluate(`(${toggleInkSwatch})()`)) as TextBox;
-  const [read] = await inksOnGroundIn(page, [swatch]);
+  const [read] = await readInksOnGroundIn(page, [swatch]);
   await page.evaluate(`(${toggleInkSwatch})()`);
   return read!.ground;
 }
@@ -197,7 +197,7 @@ async function inksOfPart(page: BrowserPage, target: PartOf): Promise<InkOnGroun
   await page.evaluate(`(${scrollToMiddle})(${JSON.stringify(target.selector)}, ${target.index}, ${drawnOf})`);
   await page.waitUntilAtRest();
   const boxes = JSON.parse(await page.evaluate(`(${readPartBoxes})(${JSON.stringify(target)}, ${drawnOf})`)) as TextBox[];
-  return inksOnGroundIn(page, boxes);
+  return readInksOnGroundIn(page, boxes);
 }
 
 /** The ground and the ink of the `part` of each drawn element `selector` finds, each read on its own. */
@@ -227,7 +227,7 @@ interface SchemeSeen<T> {
 /** The results screen these answers draw, on `screen`, in each colour scheme set in turn, read by `read` once
  * drawn. */
 async function seenInEachScheme<T>(screen: Screen, answers: Profile, read: (page: BrowserPage) => Promise<T>): Promise<SchemeSeen<T>[]> {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     const out: SchemeSeen<T>[] = [];
@@ -256,7 +256,7 @@ function expectEachSchemeOnResults(seen: SchemeSeen<unknown>[]): void {
 /** The results screens these answers draw, each a finished record so the page draws its verdict on arrival, read
  * once each is drawn. */
 async function looksAt(screen: Screen, profiles: Profile[]): Promise<Look[]> {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     const out: Look[] = [];
     for (const answers of profiles) {
@@ -319,14 +319,14 @@ async function expectBadgeOnTheCardsFirstLine(screen: Screen): Promise<void> {
 /** Asserts the link is drawn, and in a colour that is not ink, so a text in the link's colour fails. */
 function expectLinkNotInInk(scheme: ColourScheme, link: Rgb | null, ink: Rgb): void {
   expect(link, `precondition, ${scheme}: a card's link is drawn`).not.toBeNull();
-  expect(distanceBetween(link!, ink), `precondition, ${scheme}: the link is drawn ${link}, the ink is ${ink}`)
+  expect(measureDistance(link!, ink), `precondition, ${scheme}: the link is drawn ${link}, the ink is ${ink}`)
     .toBeGreaterThan(INK_TOLERANCE);
 }
 
 /** Asserts `what` is drawn in ink. */
 function expectInInk(what: string, read: InkOnGround, ink: Rgb): void {
-  expect(distanceBetween(read.ink, read.ground), `precondition: ${what} is drawn`).toBeGreaterThan(DRAWN_AT_LEAST);
-  expect(distanceBetween(read.ink, ink), `${what} is drawn ${read.ink}, the ink is ${ink}`).toBeLessThan(INK_TOLERANCE);
+  expect(measureDistance(read.ink, read.ground), `precondition: ${what} is drawn`).toBeGreaterThan(DRAWN_AT_LEAST);
+  expect(measureDistance(read.ink, ink), `${what} is drawn ${read.ink}, the ink is ${ink}`).toBeLessThan(INK_TOLERANCE);
 }
 
 /** Checks, on this screen and in each colour scheme, each step heading and its step's name are drawn in ink, not
@@ -370,10 +370,10 @@ async function expectCountersWithoutBorder(screen: Screen): Promise<void> {
   for (const { scheme, seen: counters } of seen) {
     expect(counters.length, `precondition, ${scheme}: counters on the strip`).toBeGreaterThan(0);
     for (const [i, [box, ...edges]] of counters.entries()) {
-      expect(distanceBetween(box!.ink, box!.ground), `precondition, ${scheme}: counter ${i + 1} is drawn`)
+      expect(measureDistance(box!.ink, box!.ground), `precondition, ${scheme}: counter ${i + 1} is drawn`)
         .toBeGreaterThan(DRAWN_AT_LEAST);
       for (const [side, edge] of ["top", "right", "bottom", "left"].map((s, j) => [s, edges[j]!] as const))
-        expect(distanceBetween(edge.ground, box!.ground), `${scheme}: counter ${i + 1}'s ${side} edge reads ${edge.ground}`)
+        expect(measureDistance(edge.ground, box!.ground), `${scheme}: counter ${i + 1}'s ${side} edge reads ${edge.ground}`)
           .toBeLessThan(BORDER_TOLERANCE);
     }
   }

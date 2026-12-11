@@ -11,7 +11,7 @@ export interface AuthorityRoutePageLink {
 
 /** Each link in `html` to `authorityRoutePageUrl` in the copy module's words
  * for a link to a route's Authority's route page. */
-export const authorityRoutePageLinksIn = (html: string, authorityRoutePageUrl: string): AuthorityRoutePageLink[] =>
+export const findAuthorityRoutePageLinks = (html: string, authorityRoutePageUrl: string): AuthorityRoutePageLink[] =>
   [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)<\/a>/g)]
     .filter((m) => m[1] === escapeAttribute(authorityRoutePageUrl) && m[2] === escapeHtml(sayThisRouteOn(readHost(authorityRoutePageUrl))))
     .map((m) => ({ markup: m[0], at: m.index }));

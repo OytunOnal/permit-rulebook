@@ -10,11 +10,11 @@ import { deriveBands, deriveQuestions, type Dataset, type Profile } from "permit
 export const NO_AMOUNT = "unknown";
 
 /** The id of the shipped dataset's band of `field` that holds `amount`. */
-export function bandFor(field: string, amount: number): string {
+export function findBand(field: string, amount: number): string {
   const band = deriveBands(dataset as unknown as Dataset, field).find(
     (b) => (b.min === undefined || amount >= b.min) && (b.max === undefined || amount < b.max),
   );
-  if (!band) throw new Error(`bandFor: no band of ${field} holds ${amount}`);
+  if (!band) throw new Error(`findBand: no band of ${field} holds ${amount}`);
   return band.id;
 }
 
@@ -68,7 +68,7 @@ export const DENIZ: Profile = {
 export const DUTCH_GRADUATE: Profile = {
   destination: "nl", citizenship: "TR", situation: "offer", qualification: "degree",
   age_band: "u30", nl_recent_grad: "yes", top200_grad: "no", occupation_it: "no",
-  salary_eur_month: bandFor("salary_eur_month", 3500),
+  salary_eur_month: findBand("salary_eur_month", 3500),
 };
 
 /** The critique's hostile walk: a Nigerian passport, Germany, a job offer, no

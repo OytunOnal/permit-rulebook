@@ -7,12 +7,12 @@ import {
 import { resolveSiteUrl } from "../src/lib/site.js";
 import type { CountrySection, Verdict, VerdictGroup } from "../src/lib/verdict/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, countryNamed, countrySectionsOf, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
+  PAINTED_AS_COMPOSED, readCountryName, listCountrySections, composePaintedAsComposedScript, listRouteIds, readSaidLine, composeVerdictFor,
 } from "./verdict-cards.js";
 import { expectNothingLeft } from "./expect-nothing-left.js";
 import { DESK, PHONE, walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";
+import { dist, readFieldOnScreen, skipReason } from "./browser-walk.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords } from "./four-country-walks.js";
 
 /**
@@ -29,8 +29,8 @@ import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords
 type ReadSection = CountrySection & { name: string; said: { text: string; html: string } | null };
 /** The country sections the verdict for these answers draws, each with its name and its line. */
 const sectionsOf = (answers: Profile): ReadSection[] => {
-  const verdict = verdictFor(answers);
-  return countrySectionsOf(verdict).map((s) => ({ ...s, name: countryNamed(s.country), said: saidLineOf(verdict, s) }));
+  const verdict = composeVerdictFor(answers);
+  return listCountrySections(verdict).map((s) => ({ ...s, name: readCountryName(s.country), said: readSaidLine(verdict, s) }));
 };
 /** The link in a country's line, where its line carries one. */
 const linkIn = (section: ReadSection): { text: string; href: string } | null => {
@@ -40,7 +40,7 @@ const linkIn = (section: ReadSection): { text: string; href: string } | null => 
 /** The count a group's heading prints; the steps heading prints none. */
 const countHeaded = (g: VerdictGroup): number | undefined => {
   if (g.kind === "steps") return undefined;
-  return g.kind === "not-yet" ? g.count : routeIdsIn(g).length;
+  return g.kind === "not-yet" ? g.count : listRouteIds(g).length;
 };
 /** The groups a section draws under a heading, each with the count it
  * prints; the arranged line stands under none. */
@@ -50,7 +50,7 @@ const headed = (section: CountrySection) =>
 /** Checks the walk to nothing open reads France's written state, France's
  * section leading open and Germany's line its count. */
 function expectNothingOpenWalkReadsFrancesWrittenState(): void {
-  const { action, layout } = verdictFor(WALKED_TO_NOTHING_OPEN);
+  const { action, layout } = composeVerdictFor(WALKED_TO_NOTHING_OPEN);
   const m = action.masthead;
   const { country, opening, situation, route, steps } = frenchResearcherWords;
   // The headline is France's written state — the one s19 writes on the France path.
@@ -102,27 +102,27 @@ function otherFourCountryReaders(): { explorer: Profile; readerWithJobOffer: Pro
 function expectOtherFourCountryResults(): void {
   const { explorer, readerWithJobOffer, researcher } = otherFourCountryReaders();
   for (const [name, answers] of Object.entries({ explorer, readerWithJobOffer, researcher })) {
-    expect(verdictFor(answers).layout, name).toMatchObject({ kind: "countries", strip: { open: 0, withinReach: 0 } });
+    expect(composeVerdictFor(answers).layout, name).toMatchObject({ kind: "countries", strip: { open: 0, withinReach: 0 } });
   }
   // The explorer: dataset order. What would open more in Germany and Spain
   // is a transfer or a hosting agreement — arranged answers, no step (#175)
   // — so the nothing-open headline; the two sections where one would open
   // a route open on it (critique #4). France and the Netherlands open on
   // their job offer lines (ruling 6 of #187).
-  expect(verdictFor(explorer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
+  expect(composeVerdictFor(explorer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
   expect(sectionsOf(explorer).map((s) => [s.name, s.isOpen])).toEqual([
     ["Germany", true], ["France", true], ["Spain", true], ["Netherlands", true],
   ]);
   expect(sectionsOf(explorer).every((s) => linkIn(s) === null)).toBe(true);
   // The offer in Germany: the same headline, Germany first, open on its arranged line.
-  expect(verdictFor(readerWithJobOffer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
+  expect(composeVerdictFor(readerWithJobOffer).action.masthead.announced).toBe(NOTHING_OPEN_HEADLINE);
   expect(sectionsOf(readerWithJobOffer).map((s) => [s.name, s.isOpen])).toEqual([
     ["Germany", true], ["France", false], ["Spain", false], ["Netherlands", false],
   ]);
   expect(sectionsOf(readerWithJobOffer).every((s) => linkIn(s) === null)).toBe(true);
   // France leads, open, with its sentence; Germany, second, is open on its steps.
   const { country, situation, route } = frenchResearcherWords;
-  expect(verdictFor(researcher).action.masthead.announced).toBe(sayWrittenStateHeadline(country, situation));
+  expect(composeVerdictFor(researcher).action.masthead.announced).toBe(sayWrittenStateHeadline(country, situation));
   const [france, germany] = sectionsOf(researcher);
   expect(sectionsOf(researcher).map((s) => [s.name, s.isOpen])).toEqual([
     ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
@@ -144,7 +144,7 @@ describe("the results the walks end on, from the verdict", () => {
 
   it("the walk that opens a German route reads the open headline, France first and open, its line doing the saying, Germany open second", () => {
     const { country, situation, route } = frenchResearcherWords;
-    const m = verdictFor(WALKED_TO_A_GERMAN_ROUTE).action.masthead;
+    const m = composeVerdictFor(WALKED_TO_A_GERMAN_ROUTE).action.masthead;
     expect(m.announced.startsWith(sayRoutesOpenHeadline(1, 1)), m.announced).toBe(true);
     expect(m.announced + m.subline).not.toContain(sayWrittenStateHeadline(country, situation));
     expect(m.sublineHtml).toBeUndefined();
@@ -196,7 +196,7 @@ function readRoutesLinkedInPage(): string {
 const readResult = async (interview: InterviewPage, page: BrowserPage, verdict: Verdict): Promise<Result> => ({
   state: (await interview.readScreen()).screen,
   status: (await interview.readScreen()).announced,
-  painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdict))),
+  painted: JSON.parse(await page.evaluate(composePaintedAsComposedScript(verdict))),
   declared: Object.values((await interview.readRecord())?.answers ?? {}),
   routes: JSON.parse(await page.evaluate(`(${readRoutesLinkedInPage})()`)),
   sent: page.readRequests(),
@@ -217,9 +217,9 @@ const walkFrom = async (site: PageOnSite, walk: Walk): Promise<Result> => {
   // The walk's own requests: from the load that draws question 3 on.
   site.page.forgetRequests();
   await interview.open();
-  for (const value of ["fr", ...taps]) await interview.answer(await fieldOnScreen(site.page), value);
+  for (const value of ["fr", ...taps]) await interview.answer(await readFieldOnScreen(site.page), value);
   // The last answer left the page at rest: what it sent has been sent.
-  return readResult(interview, site.page, verdictFor(reader));
+  return readResult(interview, site.page, composeVerdictFor(reader));
 };
 
 describe.skipIf(skipped !== null)("the named country's walk, in the browser", () => {

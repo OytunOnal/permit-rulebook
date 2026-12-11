@@ -7,7 +7,7 @@ import { createCountrySearch } from "../src/lib/country-search/country-search.js
 import { PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  skipReason, warnNotWalked, withSite,
+  skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -91,7 +91,7 @@ const BEFORE_PASSPORT = { destination: "de", situation: "offer", qualification: 
 
 describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("typing \"Puerto Rico\" into the passport search shows the territory line and no row", async () => {
-    const seen = await withSite(async (site: PageOnSite) => {
+    const seen = await walkBuiltSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
       await interview.seed(BEFORE_PASSPORT);
       await interview.open();

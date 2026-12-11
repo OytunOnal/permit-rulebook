@@ -18,9 +18,9 @@ import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
-import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
+import { readBuiltPages, drawPages, type ReaderPage } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -35,7 +35,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the attributes the build writes", noBuild);
 
 /** Checks no attribute on `pages` runs into markup, which is what an unescaped
@@ -70,14 +70,14 @@ describe("nothing reaches an attribute unescaped", () => {
   });
 
   it("and no page carries a broken attribute", () => {
-    const pages = drawnPages(PINNED_WATCH_STATE);
+    const pages = drawPages(PINNED_WATCH_STATE);
     expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expectNoBrokenAttribute(pages);
   });
 
   // The policy, the stylesheet links and the client script's tag are written by the build alone.
   it.skipIf(noBuild !== null)("and the build writes no broken attribute into a built page", () => {
-    const pages = builtPages();
+    const pages = readBuiltPages();
     expectAtLeastTheFewestPages(pages, "the build wrote too few pages");
     expectNoBrokenAttribute(pages);
   });

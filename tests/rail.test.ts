@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deriveBands, evaluate, forEachCriterion, formatEURPer, type Profile } from "permit-rulebook-data";
 import { ABOVE_THE_AMOUNT, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, sayUpToShort } from "../src/lib/copy/verdict.js";
-import { blocksIn, everyDrawnRouteIn, placed, verdictFor } from "./verdict-cards.js";
+import { readCardBlocks, listEveryDrawnRoute, findPlaced, composeVerdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -21,9 +21,9 @@ const WALK: Profile = {
 /** The rail a route's card draws on the verdict these answers read, or "" where
  * the card draws none. */
 const railFor = (profile: Profile, id: string): string => {
-  const drawnRoute = placed(verdictFor(profile), id);
+  const drawnRoute = findPlaced(composeVerdictFor(profile), id);
   if (!drawnRoute) throw new Error(`${id} is not on this verdict`);
-  return blocksIn(drawnRoute.html, "rail");
+  return readCardBlocks(drawnRoute.html, "rail");
 };
 
 const ticksOf = (html: string) => [...html.matchAll(/class="rail-tick" style="left:([^"]+)"/g)].map((m) => m[1]);
@@ -84,8 +84,8 @@ function expectEveryDrawnRailNamesItsTicks() {
   // Every route, every band: as many ticks as named amounts, always.
   let drawn = 0;
   for (const country of SHIPPED_DATASET.countries)
-    for (const drawnRoute of everyDrawnRouteIn(verdictFor({ ...WALK, destination: country.code.toLowerCase() }))) {
-      const html = blocksIn(drawnRoute.html, "rail");
+    for (const drawnRoute of listEveryDrawnRoute(composeVerdictFor({ ...WALK, destination: country.code.toLowerCase() }))) {
+      const html = readCardBlocks(drawnRoute.html, "rail");
       if (!html) continue;
       drawn++;
       const ticks = ticksOf(html).length;

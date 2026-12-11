@@ -5,8 +5,8 @@ import { buildFeedbackPage } from "../src/lib/feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
-import { builtPagePaths, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
-import { frameAlone } from "./frame-alone.js";
+import { listBuiltPagePaths, readBuiltSheets, listInlineSheets } from "./built-sheets.js";
+import { drawFrameAlone } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -86,11 +86,11 @@ const WRITTEN_ONCE = "the breakpoint is written once";
 
 describe(WRITTEN_ONCE, () => {
   it("every built page's narrow/wide queries carry the first paint's width, with no name left", () => {
-    const pages = builtPagePaths();
+    const pages = listBuiltPagePaths();
     const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
       .toBeGreaterThan(routes + SHIPPED_DATASET.countries.length);
-    for (const page of pages) expectTurnsAtFirstPaintOnly(breakpointOf(builtSheetsOf(page)), page);
+    for (const page of pages) expectTurnsAtFirstPaintOnly(breakpointOf(readBuiltSheets(page)), page);
   });
 });
 
@@ -100,14 +100,14 @@ describe(WRITTEN_ONCE, () => {
     // each page that inlines a sheet with a breakpoint is drawn here: the frame's
     // own and the route, country, data and feedback pages' rules.
     const pages = {
-      frame: frameAlone(SHIPPED_DATASET),
+      frame: drawFrameAlone(SHIPPED_DATASET),
       route: buildRoutePage(SHIPPED_DATASET, listRouteAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
       country: buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html,
       data: buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
       feedback: buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
-      expectTurnsAtFirstPaintOnly(breakpointOf(inlineSheetsOf(html).join("\n")), `the ${page} page`);
+      expectTurnsAtFirstPaintOnly(breakpointOf(listInlineSheets(html).join("\n")), `the ${page} page`);
     }
   });
 });

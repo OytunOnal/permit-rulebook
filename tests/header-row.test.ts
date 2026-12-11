@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHECK_YOURS, COUNTRIES, FEEDBACK, THE_DATA } from "../src/lib/copy/frame.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { listCountryLinks } from "../src/lib/slug.js";
-import { withSite } from "./browser-walk.js";
+import { walkBuiltSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
@@ -104,7 +104,7 @@ async function listOpenedOnEveryWord(
 
 /** Checks the row at 960 px holds four drawn items on one line, with 12% to spare, on every kind of page. */
 async function expectRowHoldsAt960(): Promise<void> {
-  const seen = await withSite(async ({ page: tab, url }) => {
+  const seen = await walkBuiltSite(async ({ page: tab, url }) => {
     const at: Record<string, unknown> = {};
     for (const [name, path] of [
       ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],
@@ -151,7 +151,7 @@ async function openedListThroughCloses(
 
 /** The list opened on every word the summary can be, then opened and closed on `/germany/`, at 960 px. */
 function openedListSeen(): Promise<OpenedListSeen> {
-  return withSite<OpenedListSeen>(async ({ page: tab, url }) => {
+  return walkBuiltSite<OpenedListSeen>(async ({ page: tab, url }) => {
     // Every word the summary can be, because the list is centred on the
     // word and the shortest word overhangs the most.
     const words = await listOpenedOnEveryWord(tab, url, true);
@@ -190,7 +190,7 @@ async function expectOpenedListCoversNothingAndCloses(): Promise<void> {
 
 /** Checks the list opened on every word at 1240 px clears the separator. */
 async function expectListClearsSeparatorAt1240(): Promise<void> {
-  const seen = await withSite(
+  const seen = await walkBuiltSite(
     ({ page: tab, url }) => listOpenedOnEveryWord(tab, url, false),
     { viewport: { width: 1240, height: 900 }, mobile: false },
   );
@@ -200,7 +200,7 @@ async function expectListClearsSeparatorAt1240(): Promise<void> {
 
 /** Checks at `width` the header shows Menu, hides the row and does not scroll sideways. */
 async function expectFoldedBehindMenuAt(width: number): Promise<void> {
-  const seen = JSON.parse(await withSite(async ({ page: tab, url }) => {
+  const seen = JSON.parse(await walkBuiltSite(async ({ page: tab, url }) => {
     await openWithFallbackStack(tab, url, "/");
     return tab.evaluate(
       'JSON.stringify({ menuShown: getComputedStyle(document.querySelector(".menu")).display !== "none",'
@@ -229,7 +229,7 @@ function readPhoneMenuInPage(): string {
 
 /** Checks the phone menu at 390 shows the Countries heading, the four, then the three, each tap-sized. */
 async function expectPhoneMenuAt390(): Promise<void> {
-  const seen = JSON.parse(await withSite(async ({ page: tab, url }) => {
+  const seen = JSON.parse(await walkBuiltSite(async ({ page: tab, url }) => {
     await tab.goto(url("/france/"));
     await tab.evaluate('document.querySelector(".menu").click()');
     await tab.waitUntilAtRest();

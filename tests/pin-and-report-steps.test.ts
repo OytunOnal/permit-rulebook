@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readLockedSha, parseLock, pinLockText } from "../scripts/data-lock/data-lock.mjs";
 import { PIN_BUILT_REFUSALS, READ_LOCKED_COMMIT_REFUSALS, wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
-import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, annotationsOf, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
-import { LF, inThrowawayFolder } from "./throwaway-folder.js";
+import { CUT_SHA_LENGTH, composeGoodLockText, dropLine, addSecondLine, cutShaShort } from "./broken-lock.js";
+import { type StepRun, listAnnotations, expectRefusedStep, runStepCommand, readWorkflowStepValue } from "./step-run.js";
+import { LF, runInThrowawayFolder } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
-import { pagesYaml as pages, stepWithId } from "./workflow-text.js";
+import { pagesYaml as pages, findStepWithId } from "./workflow-text.js";
 
 /**
  * The deploy's write of the lock and the report's read of it, each the run
@@ -31,14 +31,14 @@ const VERSION = "2026.11.24";
 /** The commit a good lock names before the pin job writes it, other than the built one. */
 const LOCKED = "fedcba9876543210fedcba9876543210fedcba98";
 /** A good lock, which each malformed one below breaks by a named step. */
-const goodLock = goodLockText({ sha: LOCKED, datasetVersion: "2026.11.17" });
+const goodLock = composeGoodLockText({ sha: LOCKED, datasetVersion: "2026.11.17" });
 
 /** A run of a step that may write the lock, and the lock's text after it. */
 type LockStepRun = StepRun & { lockAfter: string };
 
 /** The step `step` run in a site of `folder` holding `lock`, in the step's own working folder, under `env`. */
 function runLockStep(step: string, folder: string, { lock, env }: { lock: string; env: Record<string, string> }): LockStepRun {
-  const site = join(folder, workflowStepValueOf(step, 8, "working-directory") || "site");
+  const site = join(folder, readWorkflowStepValue(step, 8, "working-directory") || "site");
   mkdirSync(site, { recursive: true });
   writeFileSync(join(site, "data.lock"), lock);
   const run = runStepCommand(step, site, env);
@@ -47,11 +47,11 @@ function runLockStep(step: string, folder: string, { lock, env }: { lock: string
 
 /** The pin job's write run on a site holding `lock` (the site's own by default), its BUILT and VERSION laid over the good ones. */
 const runPinBuilt = (folder: string, env: Record<string, string> = {}, lock = lockText): LockStepRun =>
-  runLockStep(stepWithId(pages, "pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
+  runLockStep(findStepWithId(pages, "pin", "pinned"), folder, { lock, env: { BUILT, VERSION, GITHUB_ACTIONS: "", ...env } });
 
 /** `report`'s lock read run on a site holding `lock`. */
 const runReadLockedCommit = (folder: string, lock: string, env: Record<string, string> = {}): LockStepRun =>
-  runLockStep(stepWithId(pages, "report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
+  runLockStep(findStepWithId(pages, "report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
 
 /** The JSON lines a run printed, parsed. */
 const jsonLinesOf = (printed: string): Record<string, string>[] =>
@@ -67,7 +67,7 @@ function expectRefused<Reasons extends Readonly<Record<string, string>>>(
 
 describe("the pin job writes the built commit and version into the lock, through the run module's pin-built", () => {
   it("the lock names the built commit and version, every other line kept, and the outputs and the log name both", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runPinBuilt(folder);
       expect(run.exitCode, run.printed).toBe(0);
       expect(run.lockAfter).toBe(pinLockText(lockText, { sha: BUILT, datasetVersion: VERSION }));
@@ -93,24 +93,24 @@ describe("pin-built writes nothing it has not checked", () => {
     ["a version with a second line", { env: { VERSION: `${VERSION}${LF}${secondLine}` }, reason: "datasetVersion", refused: secondLine }],
     ["no version", { env: { VERSION: "" }, reason: "datasetVersion" }],
   ])("%s is refused, the lock unwritten and no output, saying why without the value", async (_what, { env, reason, refused }) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefused(runPinBuilt(folder, env), PIN_BUILT_REFUSALS, { lock: lockText, refusal: reason, refused });
     });
   });
 
   // A line pinning cannot find is a line it cannot write (Q326).
   it.each(["sha", "dataset_version"] as const)("a lock missing its %s= line is refused, the lock unwritten and no output", async (key) => {
-    const lock = withLineDropped(goodLock, key);
-    await inThrowawayFolder((folder) => {
+    const lock = dropLine(goodLock, key);
+    await runInThrowawayFolder((folder) => {
       expectRefused(runPinBuilt(folder, {}, lock), PIN_BUILT_REFUSALS, { lock, refusal: "lock" });
     });
   });
 
   it("a refusal under Actions also prints its annotation", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runPinBuilt(folder, { VERSION: "2026-11-24", GITHUB_ACTIONS: "true" });
       expectRefused(run, PIN_BUILT_REFUSALS, { lock: lockText, refusal: "datasetVersion" });
-      const annotations = annotationsOf(run.printed);
+      const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(wordReason(PIN_BUILT_REFUSALS.datasetVersion));
     });
@@ -120,8 +120,8 @@ describe("pin-built writes nothing it has not checked", () => {
 // A second line would keep its old value beside the written one (Q327).
 describe("pin-built refuses a lock with a line twice", () => {
   it.each([["sha", LOCKED], ["dataset_version", VERSION]] as const)("a lock with a second %s= line is refused, the lock unwritten and no output", async (key, value) => {
-    const lock = withSecondLine(goodLock, key, value);
-    await inThrowawayFolder((folder) => {
+    const lock = addSecondLine(goodLock, key, value);
+    await runInThrowawayFolder((folder) => {
       expectRefused(runPinBuilt(folder, {}, lock), PIN_BUILT_REFUSALS, { lock, refusal: "lock" });
     });
   });
@@ -129,7 +129,7 @@ describe("pin-built refuses a lock with a line twice", () => {
 
 describe("report reads the lock's commit through the run module's read-locked-commit", () => {
   it("the lock's sha is handed on, and the log names it", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runReadLockedCommit(folder, lockText);
       expect(run.exitCode, run.printed).toBe(0);
       expect(run.outputLines).toEqual([`sha=${readLockedSha(lockText)}`]);
@@ -143,21 +143,21 @@ describe("report reads the lock's commit through the run module's read-locked-co
   const cutSha = LOCKED.slice(0, CUT_SHA_LENGTH);
   const secondLine = "second-line";
   it.each<[string, string, string | undefined]>([
-    ["not 40 hex", withShaCutShort(goodLock), cutSha],
-    ["a second sha line", withSecondLine(goodLock, "sha", secondLine), secondLine],
-    ["no sha", withLineDropped(goodLock, "sha"), undefined],
+    ["not 40 hex", cutShaShort(goodLock), cutSha],
+    ["a second sha line", addSecondLine(goodLock, "sha", secondLine), secondLine],
+    ["no sha", dropLine(goodLock, "sha"), undefined],
   ])("a lock with %s is refused, before any output, saying why without the value", async (_what, lock, refused) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefused(runReadLockedCommit(folder, lock), READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused });
     });
   });
 
   it("a refusal under Actions also prints its annotation", async () => {
-    await inThrowawayFolder((folder) => {
-      const lock = withShaCutShort(goodLock);
+    await runInThrowawayFolder((folder) => {
+      const lock = cutShaShort(goodLock);
       const run = runReadLockedCommit(folder, lock, { GITHUB_ACTIONS: "true" });
       expectRefused(run, READ_LOCKED_COMMIT_REFUSALS, { lock, refusal: "lock", refused: cutSha });
-      const annotations = annotationsOf(run.printed);
+      const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(wordReason(READ_LOCKED_COMMIT_REFUSALS.lock));
     });

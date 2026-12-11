@@ -5,7 +5,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
-import { collectPagesRules, styleIn } from "./frame-alone.js";
+import { collectPagesRules, readStyle } from "./frame-alone.js";
 import { readText } from "./read-text.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -73,7 +73,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("inlines the token file itself, not a retyping of it", () => {
     const tokens = readText(fileURLToPath(new URL("../tokens.css", import.meta.url)));
-    expect(styleIn(pages[0]!.html)).toContain(tokens);
+    expect(readStyle(pages[0]!.html)).toContain(tokens);
   });
 });
 

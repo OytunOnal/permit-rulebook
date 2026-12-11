@@ -12,7 +12,7 @@ import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/fram
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
-import { readerSees } from "./text-of.js";
+import { readSeenText } from "./text-of.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -25,14 +25,14 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The page as a reader meets it: the body, without its styles and scripts. */
 const bodyText = (html: string): string =>
-  readerSees(html.slice(html.indexOf("<body")).replace(/<(style|script)[\s\S]*?<\/\1>/g, ""));
+  readSeenText(html.slice(html.indexOf("<body")).replace(/<(style|script)[\s\S]*?<\/\1>/g, ""));
 
 /** The whole document but its styles and scripts — the head's descriptions included. */
 const wholeDocument = (html: string): string => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, "");
 
 /** The rows of "What it holds today", whichever list holds them. */
 const facts = (html: string): [string, string][] =>
-  [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map((row) => [readerSees(row[1]!), readerSees(row[2]!)]);
+  [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map((row) => [readSeenText(row[1]!), readSeenText(row[2]!)]);
 
 /** Every `<a>` in a `<nav>` of the given label, as [href, attributes, text]. */
 function doorsOf(html: string, navLabel: string): { href: string; tag: string; text: string }[] {
@@ -41,7 +41,7 @@ function doorsOf(html: string, navLabel: string): { href: string; tag: string; t
   return [...nav![1]!.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: /href="([^"]*)"/.exec(m[1]!)?.[1] ?? "",
     tag: m[1]!,
-    text: readerSees(m[2]!),
+    text: readSeenText(m[2]!),
   }));
 }
 
@@ -103,9 +103,9 @@ function expectTakeItDoors(html: string): void {
  */
 function expectLedeClosingOnTheDoor(html: string): void {
   const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)![1]!;
-  expect(readerSees(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
-  expect(readerSees(lede)).not.toContain("tell us it is wrong");
-  expect(readerSees(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
+  expect(readSeenText(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
+  expect(readSeenText(lede)).not.toContain("tell us it is wrong");
+  expect(readSeenText(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
   const link = /<a ([^>]*)>([^<]*)<\/a>/.exec(lede);
   expect(link, "the lede has no link").toBeTruthy();
   expect(link![2]).toBe("tell us");

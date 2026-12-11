@@ -7,9 +7,9 @@ import { SITUATION_COUNTRY_FIELD, findMarkUnder, findWrittenStateMark } from "..
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { sayWrittenStateHeadline, sayWrittenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
-import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
-import { countryQuestion } from "./country-question.js";
-import { marksOn } from "./situation-marks.js";
+import { readCountryName, listCountrySections, readSaidLine, composeVerdictOn, type SaidLine } from "./verdict-cards.js";
+import { findCountryQuestion } from "./country-question.js";
+import { readMarks } from "./situation-marks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const france = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!;
@@ -21,14 +21,14 @@ const researcher = france.routes.find((r) => r.id === "fr-talent-chercheur")!;
  */
 function tallyLinesFor(situation: string | undefined, data: Dataset = SHIPPED_DATASET): Map<string, SaidLine | null> {
   const answers = { [DESTINATION_FIELD]: "all", ...(situation === undefined ? {} : { [SITUATION_FIELD]: situation }) };
-  const verdict = verdictOn(data, answers);
-  return new Map(countrySectionsOf(verdict).map((s) => [countryNamed(s.country), saidLineOf(verdict, s)]));
+  const verdict = composeVerdictOn(data, answers);
+  return new Map(listCountrySections(verdict).map((s) => [readCountryName(s.country), readSaidLine(verdict, s)]));
 }
 
 /** Question 3, drawn by the one renderer, for a reader on the four-country path who declared this situation. */
 const countryScreen = (situation: string): string =>
   drawQuestionCard({
-    dataset: SHIPPED_DATASET, question: countryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
+    dataset: SHIPPED_DATASET, question: findCountryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
     asked: [DESTINATION_FIELD, SITUATION_FIELD], editing: null, total: 15,
   });
 
@@ -40,9 +40,9 @@ const countryScreen = (situation: string): string =>
  */
 describe("question 3 marks a country the declared situation cannot use", () => {
   it("the country question is the third on the four-country path, and its options are the destination answers", () => {
-    expect(countryQuestion().field).toBe(SITUATION_COUNTRY_FIELD);
+    expect(findCountryQuestion().field).toBe(SITUATION_COUNTRY_FIELD);
     const destinations = new Set(fieldOptions(SHIPPED_DATASET, DESTINATION_FIELD).map((o) => o.value));
-    for (const o of countryQuestion().options) expect(destinations.has(o.value), o.value).toBe(true);
+    for (const o of findCountryQuestion().options) expect(destinations.has(o.value), o.value).toBe(true);
   });
 
   it("one derivation, keyed either way: the mark under a country option is question 2's mark for that country and the declared situation", () => {
@@ -55,7 +55,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
 
   it("draws question 2's mark under France — same words, same link — and the option stays a button", () => {
     const html = countryScreen("research");
-    const marks = marksOn(html);
+    const marks = readMarks(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
     expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(sayNotCheckedQuotedLine(france.name, researcher.name));
     expect(marks.fr).toContain(`<a href="${resolveSiteUrl("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
@@ -91,15 +91,15 @@ function expectOneDerivationKeyedEitherWay(): void {
 /** Checks that over every situation × country, question 3 marks exactly the countries situationsAsked leaves out. */
 function expectMarksExactlyWhereSituationsAskedSays(): void {
   const asked = situationsAsked(SHIPPED_DATASET);
-  const countries = countryQuestion().options.map((o) => o.value);
+  const countries = findCountryQuestion().options.map((o) => o.value);
   for (const s of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
-    const marked = Object.keys(marksOn(countryScreen(s.value)));
+    const marked = Object.keys(readMarks(countryScreen(s.value)));
     const expected = s.is_fallback || s.is_unknown ? [] : countries.filter((c) => !asked.get(c)!.has(s.value));
     expect(marked, s.value).toEqual(expected);
   }
   // Which is one country under one answer in the whole dataset today.
   const all = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).flatMap((s) =>
-    Object.keys(marksOn(countryScreen(s.value))).map((c) => `${s.value}:${c}`));
+    Object.keys(readMarks(countryScreen(s.value))).map((c) => `${s.value}:${c}`));
   expect(all).toEqual(["research:fr"]);
 }
 

@@ -19,15 +19,15 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * A page with nothing of its own in the frame, but for what `page` hands it: the frame alone, as a document.
  * Its facts are the dataset's on the pinned watch state, unless `page` hands its own.
  */
-export const frameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
+export const drawFrameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
   drawFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
 
 /** The interview page's frame, on the dataset's facts on the pinned watch state. */
-export const interviewFrameAlone = (dataset: Dataset): InterviewFrame =>
+export const drawInterviewFrameAlone = (dataset: Dataset): InterviewFrame =>
   buildInterviewFrame(dataset, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
 
 /** The part of `html` from `open` to the end of the first `close` after it. Throws, naming the tag, where either is missing. */
-function partOf(html: string, open: string, close: string): string {
+function readPart(html: string, open: string, close: string): string {
   const start = html.indexOf(open);
   if (start < 0) throw new Error(`the page has no ${open}`);
   const end = html.indexOf(close, start);
@@ -36,20 +36,20 @@ function partOf(html: string, open: string, close: string): string {
 }
 
 /** The site header in a page's HTML. Throws where it has none. */
-export const headerIn = (html: string): string => partOf(html, '<header class="site-head">', "</header>");
+export const readSiteHeader = (html: string): string => readPart(html, '<header class="site-head">', "</header>");
 
 /** The site footer in a page's HTML. Throws where it has none. */
-export const footerIn = (html: string): string => partOf(html, '<footer class="site-foot">', "</footer>");
+export const readSiteFooter = (html: string): string => readPart(html, '<footer class="site-foot">', "</footer>");
 
 /** The day in a page's "Rules read" stamp. Throws where it has none. */
-export function stampedDayOf(html: string): string {
+export function readStampedDay(html: string): string {
   const stamp = /<div class="stamps">[\s\S]*?<time datetime="([^"]*)"/.exec(html);
   if (!stamp) throw new Error("the page carries no stamp");
   return stamp[1]!;
 }
 
 /** The rules of a page's first `<style>`. Throws where it has none. */
-export const styleIn = (html: string): string => partOf(html, "<style>", "</style>").slice("<style>".length, -"</style>".length);
+export const readStyle = (html: string): string => readPart(html, "<style>", "</style>").slice("<style>".length, -"</style>".length);
 
 /**
  * Every rule a route page, a country page and the data page carry, each line
@@ -58,5 +58,5 @@ export const styleIn = (html: string): string => partOf(html, "<style>", "</styl
  */
 export function collectPagesRules(dataset: Dataset): string {
   const pages = [buildRoutePage(dataset, listRouteAddresses(dataset)[0]!, PINNED_WATCH_STATE), buildCountryPages(dataset, PINNED_WATCH_STATE)[0]!, buildDataPage(dataset, PINNED_WATCH_STATE)];
-  return [...new Set(pages.flatMap((page) => styleIn(page.html).split("\n")))].join("\n");
+  return [...new Set(pages.flatMap((page) => readStyle(page.html).split("\n")))].join("\n");
 }

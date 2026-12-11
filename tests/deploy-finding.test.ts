@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeRunFinding } from "../scripts/cli-deploy-finding.mjs";
 import { type DeployFinding, makeDeployFinding } from "../scripts/deploy-finding.mjs";
-import { jobNeedsOf, jobOf, pagesYaml as pages } from "./workflow-text.js";
+import { listJobNeeds, readJob, pagesYaml as pages } from "./workflow-text.js";
 
 /**
  * The deploy's finding (#117, decision 13; site seam 7): what a scheduled or
@@ -25,7 +25,7 @@ const ALL_PASSED = {
 // jobs the report waits on, so the two are held equal.
 describe("the cases follow the workflow", () => {
   it("the cases read every job the report waits on, and no other", () => {
-    expect(Object.keys(ALL_PASSED).sort()).toEqual(jobNeedsOf(jobOf(pages, "report")).sort());
+    expect(Object.keys(ALL_PASSED).sort()).toEqual(listJobNeeds(readJob(pages, "report")).sort());
   });
 });
 

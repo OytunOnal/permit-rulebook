@@ -5,19 +5,19 @@ import {
   type FieldDef, type Profile, type Route, type RouteResult,
 } from "permit-rulebook-data";
 import {
-  blocksIn, drawnRouteOn, drawnRoutesIn, everyDrawnRouteIn, groupsIn, placed, quoteLinesIn, verdictFor, verdictOn,
-  withoutGlosses,
+  readCardBlocks, readDrawnRoute, listDrawnRoutes, listEveryDrawnRoute, listGroups, findPlaced, listQuoteLines, composeVerdictFor, composeVerdictOn,
+  dropGlosses,
 } from "./verdict-cards.js";
 import { NO_THRESHOLD_ON_ROUTE, OUR_READING_HEADING } from "../src/lib/copy/verdict.js";
-import { topBandOf } from "./browser-walk.js";
-import { routeOf } from "./route-of.js";
-import { seededRandom } from "./seeded-random.js";
+import { findTopBand } from "./browser-walk.js";
+import { findRoute } from "./route-of.js";
+import { makeSeededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const routes = (): Route[] => SHIPPED_DATASET.countries.flatMap((c) => c.routes);
-let blankVerdict: ReturnType<typeof verdictFor> | undefined;
+let blankVerdict: ReturnType<typeof composeVerdictFor> | undefined;
 /** A route's card on the verdict of a reader who has answered nothing. */
-const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdictFor({})), id);
+const blankCard = (id: string): string => readDrawnRoute((blankVerdict ??= composeVerdictFor({})), id);
 
 /** Every card the verdict draws for these answers, with the result it was
  * drawn from. Every block reads the reader's answers — a condition the
@@ -26,18 +26,18 @@ const blankCard = (id: string): string => drawnRouteOn((blankVerdict ??= verdict
  * the verdict draws them, never composed here. */
 function* cardsFor(answers: Profile): Generator<{ result: RouteResult; answers: Profile; html: string }> {
   const results = evaluate(SHIPPED_DATASET, answers);
-  for (const drawnRoute of everyDrawnRouteIn(verdictFor(answers)))
+  for (const drawnRoute of listEveryDrawnRoute(composeVerdictFor(answers)))
     yield { result: results.find((x) => x.route.id === drawnRoute.route)!, answers, html: drawnRoute.html };
 }
 
 /** The card blocks by the piece that draws them. */
-const precondOf = (card: string): string => blocksIn(card, "preconditions", "preconditions asked");
-const caveatsOf = (card: string): string => blocksIn(card, "caveat", "caveat no-source");
-const readingOf = (card: string): string => blocksIn(card, "caveat ours");
-const sourcesOf = (card: string): string => blocksIn(card, "sources");
+const precondOf = (card: string): string => readCardBlocks(card, "preconditions", "preconditions asked");
+const caveatsOf = (card: string): string => readCardBlocks(card, "caveat", "caveat no-source");
+const readingOf = (card: string): string => readCardBlocks(card, "caveat ours");
+const sourcesOf = (card: string): string => readCardBlocks(card, "sources");
 
 /** The provenance list's quote lines, as markup — the one place an authority's words may appear. */
-const sourceLines = (html: string): string[] => quoteLinesIn(html).map((line) => line.html);
+const sourceLines = (html: string): string[] => listQuoteLines(html).map((line) => line.html);
 
 /** Markup with each `<q>` written as the marks the stylesheet draws round it,
  * so a quote line reads as a person reads it (#387). */
@@ -63,7 +63,7 @@ const optionValues = (def: FieldDef): string[] =>
     : fieldOptions(SHIPPED_DATASET, def.id).map((o) => o.value);
 
 function* generatedCards(seed: number, runs: number, answerChance = 0.7) {
-  const random = seededRandom(seed);
+  const random = makeSeededRandom(seed);
   for (let i = 0; i < runs; i++) {
     const answers: Profile = {};
     for (const def of SHIPPED_DATASET.fields)
@@ -134,7 +134,7 @@ describe("what is ours says so, in words a stranger understands", () => {
         expect(precondOf(html), where).not.toContain(reading.text);
         expect(caveatsOf(html), where).not.toContain(reading.text);
         for (const line of sourceLines(html)) expect(line, where).not.toContain(reading.text);
-        expect(withoutGlosses(readingOf(html)), where).toContain(reading.text);
+        expect(dropGlosses(readingOf(html)), where).toContain(reading.text);
       }
   });
 
@@ -151,13 +151,13 @@ describe("what is ours says so, in words a stranger understands", () => {
 describe("what is ours reaches the page as text, on every card layout", () => {
   it("dataset prose reaches the page as text, never as markup", () => {
     const route: Route = {
-      ...routeOf(SHIPPED_DATASET, "de-blue-card-general"),
+      ...findRoute(SHIPPED_DATASET, "de-blue-card-general"),
       readings: [{ id: "x", text: "a & b <em>c</em>" }],
     };
     const altered = structuredClone(SHIPPED_DATASET);
     for (const country of altered.countries)
       country.routes = country.routes.map((r) => (r.id === route.id ? route : r));
-    expect(readingOf(drawnRouteOn(verdictOn(altered, {}), route.id))).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
+    expect(readingOf(readDrawnRoute(composeVerdictOn(altered, {}), route.id))).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
 
   it("the page renders the block — on the full card and on a collapsed row alike", () => {
@@ -168,11 +168,11 @@ describe("what is ours reaches the page as text, on every card layout", () => {
     const answers: Profile = {
       destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr", qualification: "degree",
       fr_degree: "yes", fr_innovative_employer: "no", fr_local_contract: "no", experience_5y: "2plus",
-      experience_7y: "5plus", salary_eur_year: topBandOf("salary_eur_year"),
+      experience_7y: "5plus", salary_eur_year: findTopBand("salary_eur_year"),
     };
-    const verdict = verdictFor(answers);
-    const card = placed(verdict, "fr-talent-qualifie");
-    const row = placed(verdict, "fr-ict");
+    const verdict = composeVerdictFor(answers);
+    const card = findPlaced(verdict, "fr-talent-qualifie");
+    const row = findPlaced(verdict, "fr-ict");
     expect(card?.kind).toBe("open");
     expect(row?.kind).toBe("not-yet");
     for (const { html } of [card!, row!]) expect(html).toContain('<div class="caveat ours">');
@@ -193,14 +193,14 @@ const weak = (destination: string): Profile => {
  * but the routes the authority closes to the passport, which carry their
  * closing sentence and no source list. */
 const scoredCardsOf = (answers: Profile) => {
-  const verdict = verdictFor(answers);
-  return groupsIn(verdict).filter((g) => g.kind !== "closed").flatMap((g) => drawnRoutesIn(verdict, g));
+  const verdict = composeVerdictFor(answers);
+  return listGroups(verdict).filter((g) => g.kind !== "closed").flatMap((g) => listDrawnRoutes(verdict, g));
 };
 
 /** The IND's sentence behind the Dutch Blue Card's six-months contract line,
  * which its `situation` criterion rests on too. */
 const SIX_MONTHS_CONTRACT = ((): string => {
-  const statement = routeStatements(routeOf(SHIPPED_DATASET, "nl-blue-card"))
+  const statement = routeStatements(findRoute(SHIPPED_DATASET, "nl-blue-card"))
     .find((s) => s.id === "employment-contract-valid-for-six-months");
   if (!statement?.source) throw new Error("precondition: nl-blue-card quotes its six-months contract line");
   return statement.source.quote;
@@ -230,7 +230,7 @@ describe("the card's source list grew without burying the verdict", () => {
     const offer: Profile = { destination: "nl", citizenship: "TR", situation: "offer" };
     const blueCard = evaluate(SHIPPED_DATASET, offer).find((x) => x.route.id === "nl-blue-card")!;
     expect(resultProvenance(blueCard, {}).filter((e) => e.value.quote === SIX_MONTHS_CONTRACT).length).toBe(2);
-    expect(sourceLines(sourcesOf(drawnRouteOn(verdictFor(offer), "nl-blue-card")))
+    expect(sourceLines(sourcesOf(readDrawnRoute(composeVerdictFor(offer), "nl-blue-card")))
       .filter((l) => l.includes(SIX_MONTHS_CONTRACT)).length).toBe(1);
   });
 

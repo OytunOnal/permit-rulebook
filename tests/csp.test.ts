@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
-import { interviewFrameAlone } from "./frame-alone.js";
-import { POLICY_TAG, builtPages, type ReaderPage } from "./reader-pages.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { drawInterviewFrameAlone } from "./frame-alone.js";
+import { POLICY_TAG, readBuiltPages, type ReaderPage } from "./reader-pages.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/traffic-counter.js";
@@ -21,14 +21,14 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The menu script, read through the frame's entry: the frame keeps it private. */
-const MENU_SCRIPT = interviewFrameAlone(SHIPPED_DATASET).menuScript;
+const MENU_SCRIPT = drawInterviewFrameAlone(SHIPPED_DATASET).menuScript;
 
 /** A script's hash as a policy names it: CSP's `'sha256-…'` source, over the script's UTF-8 bytes. */
 const sha256 = (source: string): string =>
   `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
 
 /** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 
 /**
  * The policy as SHIPPED. It is read off a built page rather than recomputed
@@ -142,7 +142,7 @@ if (noBuild) warnBuildNotTested("the built pages' content policy", noBuild);
 
 describe.skipIf(noBuild !== null)("every page states what may run on it", () => {
   // Read only where there is a build: a skipped describe's body still runs, and the read throws without one.
-  const pages = noBuild === null ? builtPages() : [];
+  const pages = noBuild === null ? readBuiltPages() : [];
 
   beforeAll(() => {
     expectAtLeastTheFewestPages(pages, "nothing is built — run npm run build");
