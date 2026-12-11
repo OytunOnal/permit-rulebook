@@ -9,7 +9,7 @@ import { ask, servedFolder } from "./served-folder.js";
 
 const server = servedFolder();
 
-describe("the test server serves only what is inside its folder (#245)", () => {
+describe("the test server serves only what is inside its folder", () => {
   it("a path that cannot be decoded is a bad request, and the server goes on serving", async () => {
     expect((await ask(server.port, "/%E0%A4%A")).status).toBe(400);
     expect((await ask(server.port, "/index.html")).status).toBe(200);

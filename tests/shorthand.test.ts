@@ -24,7 +24,7 @@ import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
  * every page with the route names taken out.
  */
 
-const ds = dataset as unknown as Dataset;
+const shippedDataset = dataset as unknown as Dataset;
 
 /** One page as a reader reads it: our prose, and the quotes it shows. */
 interface Page { name: string; prose: string; quotes: string[] }
@@ -33,19 +33,19 @@ interface Page { name: string; prose: string; quotes: string[] }
 const ENTITIES: Readonly<Record<string, string>> = {
   "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&nbsp;": " ",
 };
-const decode = (s: string): string =>
-  s.replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENTITIES[e]!)
+const decode = (text: string): string =>
+  text.replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (e) => ENTITIES[e]!)
     .replace(/&#([0-9]+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
 
 /** Every route's name, longest first, so a name inside another goes with it. */
-const ROUTE_NAMES = ds.countries.flatMap((c) => c.routes.map((r) => r.name)).sort((a, b) => b.length - a.length);
+const ROUTE_NAMES = shippedDataset.countries.flatMap((c) => c.routes.map((r) => r.name)).sort((a, b) => b.length - a.length);
 
 /** The page's text with the apostrophe our sentences and the list spell two ways made one. */
-const plain = (s: string): string => s.replace(/’/g, "'").replace(/\s+/g, " ");
+const plain = (text: string): string => text.replace(/’/g, "'").replace(/\s+/g, " ");
 
 function pageOf(name: string, prose: string, quotes: string[]): Page {
   let text = prose;
-  for (const n of ROUTE_NAMES) text = text.split(n).join(" ¶ ");
+  for (const routeName of ROUTE_NAMES) text = text.split(routeName).join(" ¶ ");
   return { name, prose: plain(text), quotes: quotes.map(plain) };
 }
 
@@ -64,59 +64,59 @@ function markupPage(name: string, html: string): Page {
   return pageOf(name, decode(rest.replace(/<[^>]*>/g, " ")), quotes);
 }
 
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeForRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** What the gloss adds after a token: its words in a bracket, or "TOKEN = words" after a bracket's run. */
 const addedPattern = (token: string, words: string): RegExp =>
-  new RegExp(`\\b${escapeRe(token)} \\(${escapeRe(plain(words))}\\)|\\b${escapeRe(token)} = ${escapeRe(plain(words))}`, "g");
+  new RegExp(`\\b${escapeForRegExp(token)} \\(${escapeForRegExp(plain(words))}\\)|\\b${escapeForRegExp(token)} = ${escapeForRegExp(plain(words))}`, "g");
 
 /** Each way a page breaks the rule, said with the words around it. */
-function findingsOn(page: Page): string[] {
-  const out: string[] = [];
+function breachesOn(page: Page): string[] {
+  const breaches: string[] = [];
   const text = page.prose;
   const around = (i: number): string => text.slice(Math.max(0, i - 70), i + 70);
   for (const [token, words] of ABBREVIATIONS) {
     // A use is the token as a word, not the one an act's "X = words" restates.
-    const uses = [...text.matchAll(new RegExp(`\\b${escapeRe(token)}\\b(?! = )`, "g"))].map((m) => m.index!);
+    const uses = [...text.matchAll(new RegExp(`\\b${escapeForRegExp(token)}\\b(?! = )`, "g"))].map((m) => m.index!);
     const added = [...text.matchAll(addedPattern(token, words))].map((m) => m.index!);
     if (!uses.length) continue;
     const first = uses[0]!;
-    const ours = new RegExp(`${escapeRe(plain(words))} \\($`, "i").test(text.slice(0, first));
+    const ours = new RegExp(`${escapeForRegExp(plain(words))} \\($`, "i").test(text.slice(0, first));
     const attached = added.length > 0 && added[0]! >= first && (uses.length < 2 || added[0]! < uses[1]!);
     if (!ours && !attached)
-      out.push(`${page.name}: ${token} is not explained at its first use: "…${around(first)}…"`);
+      breaches.push(`${page.name}: ${token} is not explained at its first use: "…${around(first)}…"`);
     if (added.length !== (ours ? 0 : 1))
-      out.push(`${page.name}: ${token} is explained ${added.length + (ours ? 1 : 0)} times: "…${
+      breaches.push(`${page.name}: ${token} is explained ${added.length + (ours ? 1 : 0)} times: "…${
         around(added[ours ? 0 : 1] ?? first)}…"`);
   }
   for (const quote of page.quotes)
     for (const [token, words] of ABBREVIATIONS)
-      if (addedPattern(token, words).test(quote)) out.push(`${page.name}: a quote is glossed: "${quote}"`);
-  return out;
+      if (addedPattern(token, words).test(quote)) breaches.push(`${page.name}: a quote is glossed: "${quote}"`);
+  return breaches;
 }
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...routePages(ds, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
-  ...countryPages(ds, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
-  ...deriveQuestions(ds).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
-    dataset: ds, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
+  ...routePages(shippedDataset, watchStateAt("1970-01-01")).map((p) => markupPage(p.path, p.html)),
+  ...countryPages(shippedDataset, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
+  ...deriveQuestions(shippedDataset).map((question) => markupPage(`question ${question.field}`, questionCardHtml({
+    dataset: shippedDataset, question, answers: {}, asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }))),
 ];
 
 /** The names #151 adds to the list. */
 const ADDED_BY_151 = ["MVV", "IELTS", "Schengen", "ISCO-08"];
 
-describe("shorthand is explained on first use, on every page (#156)", () => {
+describe("shorthand is explained on first use, on every page", () => {
   it("the four names #151 adds are on the gloss list, and each is met on a page the walk draws", () => {
     expect(ABBREVIATIONS.map(([token]) => token)).toEqual(expect.arrayContaining(ADDED_BY_151));
     for (const token of ADDED_BY_151)
-      expect(READERLESS.some((p) => new RegExp(`\\b${escapeRe(token)}\\b`).test(p.prose)), `${token} is on no page`).toBe(true);
+      expect(READERLESS.some((p) => new RegExp(`\\b${escapeForRegExp(token)}\\b`).test(p.prose)), `${token} is on no page`).toBe(true);
   });
 
   it("every route page, country page and question card explains each token on the list at its first use, and not again; no quote is glossed", () => {
     expect(READERLESS.length).toBeGreaterThan(30);
-    expect(READERLESS.flatMap(findingsOn)).toEqual([]);
+    expect(READERLESS.flatMap(breachesOn)).toEqual([]);
   });
 });
 
@@ -148,31 +148,31 @@ const READERS: Record<string, Profile> = {
 /** In the page: the results screen's text, every block apart and the quotes taken out, as JSON. */
 function readResultsInPage(): string {
   const root = document.getElementById("main")!.cloneNode(true) as HTMLElement;
-  const quotes = [...root.querySelectorAll(".source i, q")].map((e) => { const t = e.textContent; e.remove(); return t; });
+  const quotes = [...root.querySelectorAll(".source i, q")].map((element) => { const quote = element.textContent; element.remove(); return quote; });
   root.querySelectorAll("*").forEach((e) => e.append(" "));
   return JSON.stringify({ state: document.getElementById("app")!.dataset.state, prose: root.textContent, quotes });
 }
 
-describe.skipIf(skipped !== null)("the results screen explains its shorthand the same way (#156)", () => {
+describe.skipIf(skipped !== null)("the results screen explains its shorthand the same way", () => {
   it("each reader's results explain each token on the list at first use, a citation as the route page does; no quote is glossed", async () => {
-    const read = await withSite(async (site: PageOnSite) => {
+    const resultsByReader = await withSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
-      const out: Record<string, { state: string; prose: string; quotes: string[] }> = {};
+      const results: Record<string, { state: string; prose: string; quotes: string[] }> = {};
       for (const [name, answers] of Object.entries(READERS)) {
         await interview.seed(answers);
         await interview.open();
-        out[name] = JSON.parse(await site.page.evaluate(`(${readResultsInPage})()`));
+        results[name] = JSON.parse(await site.page.evaluate(`(${readResultsInPage})()`));
         await interview.clearRecord();
       }
-      return out;
+      return results;
     }, { viewport: { width: 1100, height: 1200 }, mobile: false });
 
-    for (const [name, r] of Object.entries(read)) expect(r.state, `${name} did not reach a result`).toBe("results");
-    const pages = Object.entries(read).map(([name, r]) => pageOf(`results: ${name}`, r.prose, r.quotes));
+    for (const [name, result] of Object.entries(resultsByReader)) expect(result.state, `${name} did not reach a result`).toBe("results");
+    const pages = Object.entries(resultsByReader).map(([name, result]) => pageOf(`results: ${name}`, result.prose, result.quotes));
     // The German reader's cards cite the Residence Act, and the shortage door is open on one.
-    const act = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-    expect(pages[0]!.prose).toMatch(addedPattern(...act));
+    const residenceAct = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
+    expect(pages[0]!.prose).toMatch(addedPattern(...residenceAct));
     expect(pages[0]!.prose).toMatch(/\bISCO-08\b/);
-    expect(pages.flatMap(findingsOn)).toEqual([]);
+    expect(pages.flatMap(breachesOn)).toEqual([]);
   }, 240000);
 });
