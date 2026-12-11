@@ -5901,6 +5901,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/four-country-walks.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/frame-alone.ts",
    "to": "src/lib/country-page.ts",
    "kind": "dependency"
@@ -6707,7 +6712,7 @@
   },
   {
    "from": "tests/named-country-headline.test.ts",
-   "to": "tests/s26-walks.ts",
+   "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
@@ -7947,7 +7952,7 @@
   },
   {
    "from": "tests/s26-walk.test.ts",
-   "to": "tests/s26-walks.ts",
+   "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
@@ -7958,11 +7963,6 @@
   {
    "from": "tests/s26-walk.test.ts",
    "to": "tests/wire.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walks.ts",
-   "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
   {
@@ -14002,5 +14002,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5d5cc0b42f52ab0129e32da3a62560992eba5c475983bd5bd658fda193151621"
+ "digest": "824d1380bfc6fef37251bfd264886f6fdd5a7c8f9299ab223f961fafb2c1eec3"
 }
