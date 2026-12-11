@@ -12,11 +12,14 @@ import { findNewestDay } from "../dataset-wide/read-range.ts";
 
 /**
  * What a route page's facts read from the data package, handed over by the
- * module's entry: the questions' order, a criterion's walk, fields, values and
- * thresholds, whether a criterion only places a route and whether a route is
- * scored, and the sources a route's statements and a notice print.
+ * module's entry: the passport question's field, the questions' order, a
+ * criterion's walk, fields, values and thresholds, whether a criterion only
+ * places a route and whether a route is scored, and the sources a route's
+ * statements and a notice print.
  */
 export interface RouteFactsReads<T extends DataTypes> {
+  /** The field of the question that asks the reader's passport, as the data package names it. */
+  citizenshipField: string;
   deriveQuestions: (dataset: T["Dataset"]) => { field: string }[];
   forEachCriterion: (criteria: T["Criterion"][], visit: (criterion: T["Criterion"]) => void) => void;
   isLocalization: (criterion: T["Criterion"]) => boolean;
@@ -116,7 +119,7 @@ function decideRuleCardKind<T extends DataTypes>(
   if (thresholdCriterion) return { name: "threshold", thresholdCriterion };
   if (criterion.op === "points") return { name: "points", required: criterion.required.value };
   if (criterion.op === "not-in") return { name: "not-for", text: criterion.text };
-  if ("field" in criterion && criterion.field === "citizenship")
+  if ("field" in criterion && criterion.field === reads.citizenshipField)
     return { name: "for", borrowed: ownQuotes.length === 0 ? notice : undefined };
   return { name: "condition" };
 }

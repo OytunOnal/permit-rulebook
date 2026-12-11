@@ -12,7 +12,7 @@
  * plain Node with no build step, reaches it as the site and the suite do.
  */
 import {
-  DESTINATION_FIELD, SITUATION_FIELD,
+  CITIZENSHIP_FIELD, DESTINATION_FIELD, SITUATION_FIELD,
   deriveQuestions, fieldOptions, forEachCriterion, isLocalization, isScored, noticeSources, phraseOf, proseProvenance,
   provenancedValuesOf, referencedFields, remainingQuestions, routeProvenance, routeStatements, situationsAsked,
   statementSources, thresholdsUnder, unreadSources,
@@ -49,6 +49,7 @@ export const fieldIds: FieldIds = { destination: DESTINATION_FIELD, situation: S
 /** What the dataset's facts read from the data package. */
 export const datasetFactsReads: DatasetFactsReads<PackageTypes> = {
   isScored, isLocalization, deriveQuestions, forEachCriterion,
+  citizenshipField: CITIZENSHIP_FIELD,
   countProse: proseProvenance,
   listNoticeSources: noticeSources,
   listProvenancedValues: provenancedValuesOf,
