@@ -4997,6 +4997,56 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/s21-country-question.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark-walk.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/country-mark.test.ts",
    "to": "src/lib/copy/interview.ts",
    "kind": "dependency"
@@ -5383,12 +5433,12 @@
   },
   {
    "from": "tests/experience-questions.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/experience-reader.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/experience-questions.test.ts",
-   "to": "tests/s25-experience.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
@@ -5519,6 +5569,51 @@
   {
    "from": "tests/feedback-page.test.ts",
    "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -7712,51 +7807,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "src/lib/arrival.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s13-header-row.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -7797,56 +7847,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s21-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/situations.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/s21-country-question.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s21-walk.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s25-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -7878,17 +7878,17 @@
   },
   {
    "from": "tests/s25-walk.test.ts",
+   "to": "tests/experience-reader.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s25-walk.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s25-walk.test.ts",
    "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-walk.test.ts",
-   "to": "tests/s25-experience.ts",
    "kind": "dependency"
   },
   {
@@ -13928,5 +13928,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "f8a1c00c500f5fce63ce3d09ebe75e419b22465b0351543d3a4e699a429859fd"
+ "digest": "3eaa638c13b24ca8993fc21babd888c1b606ef5417cb138d6f73fc8c23c6977b"
 }
