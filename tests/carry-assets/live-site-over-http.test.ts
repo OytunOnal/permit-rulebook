@@ -206,6 +206,37 @@ async function expectReaderRefusesBodyShortOfDeclared(): Promise<void> {
   expect(body.ok, JSON.stringify(body)).toBe(false);
 }
 
+/**
+ * The ceiling is counted in bytes: a body of two-byte characters, past one
+ * socket read and with no declared length, is refused under a ceiling its
+ * characters fit and its bytes do not, and handed back whole at a ceiling of
+ * exactly its bytes.
+ */
+async function expectReaderCountsBytesNotCharacters(): Promise<void> {
+  const characters = 60_000;
+  const body = Buffer.from("ü".repeat(characters), "utf8");
+  expect(body.length, "ü is two bytes in UTF-8").toBe(2 * characters);
+  const raw = { headers: ["content-type: text/css; charset=utf-8"], body };
+  const between = characters + 1_000;
+  // The reason, or a short word for a body handed back: a 120,000-byte body
+  // in a failed assertion's diff is a page of numbers.
+  const refused = await readBodyServedAs({ raw }, between);
+  expect(refused.ok ? "handed back" : refused.why).toBe(`is over the ${between}-byte ceiling`);
+  const exact = await readBodyServedAs({ raw }, body.length);
+  if (!exact.ok) throw new Error(`no body at a ceiling of exactly its bytes: ${exact.why}`);
+}
+
+/**
+ * A declared length the body does not meet is refused with the reader's own
+ * sentence where undici lets it through: a 304's `content-length` describes
+ * the 200 it stands for, and fetch hands back a 304 with no body at all.
+ */
+async function expectReaderRefusesBodylessAnswerDeclaringLength(): Promise<void> {
+  const raw = { headers: ["content-type: text/css", "content-length: 100"], body: Buffer.alloc(0) };
+  const body = await readBodyServedAs({ raw, status: 304 }, 4 * 1024 * 1024);
+  expect(body).toEqual({ ok: false, why: "is 0 bytes, not the 100 it declared" });
+}
+
 /** Gzip bytes under an `identity` header are refused by their digest. */
 async function expectGzipCallingItselfIdentityRefused(): Promise<void> {
   // The header says what the origin chose to say; the bytes are gzip. Nothing
@@ -240,5 +271,7 @@ describe("the live site's answers, read over HTTP", () => {
   it("the reader refuses a body counted past the ceiling when nothing declares a length",
     expectReaderRefusesCountedOverCeiling);
   it("the reader refuses a body that ends short of the length it declared", expectReaderRefusesBodyShortOfDeclared);
+  it("the reader counts a body's bytes, not its characters, against the ceiling", expectReaderCountsBytesNotCharacters);
+  it("the reader refuses an answer with no body that declares a length", expectReaderRefusesBodylessAnswerDeclaringLength);
   it("refuses gzip bytes that call themselves identity", expectGzipCallingItselfIdentityRefused);
 });
