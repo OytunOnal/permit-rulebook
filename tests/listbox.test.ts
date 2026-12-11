@@ -213,7 +213,7 @@ describe("the search's controller, through createCountrySearch", () => {
   });
 });
 
-describe("the search is bounded by length (#25)", () => {
+describe("the search is bounded by length", () => {
   it("a query is cut to the cap before anything matches it", () => {
     // Past the cap, "zzz" would leave nothing to match; cut, the needle is the
     // name and its padding.

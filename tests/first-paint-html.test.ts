@@ -63,7 +63,7 @@ function expectAStandInSentencePerReader(inMain: string): void {
  * the screen is there before any script is, and it is the renderer's own
  * output — not a second copy of the markup kept in step by hand.
  */
-describe("the first question ships in the HTML (s10)", () => {
+describe("the first question ships in the HTML", () => {
   const { body } = makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const inMain = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
 
@@ -75,7 +75,7 @@ describe("the first question ships in the HTML (s10)", () => {
     expectTheNoScriptSentence(inMain);
   });
 
-  it("offers no feedback line: the cold / is a question, and the line is the verdict's (s13)", () => {
+  it("offers no feedback line: the cold / is a question, and the line is the verdict's", () => {
     // The line under the verdict — "Something to say about this result?" —
     // appears on a results screen only, never on a question, never before an
     // answer (`tests/feedback-in-the-frame.test.ts`). The drawn first paint is question one

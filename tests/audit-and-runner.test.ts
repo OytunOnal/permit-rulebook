@@ -21,7 +21,7 @@ function findAuditJob(): { name: string; body: string } {
   return { name: names[0]!, body: readJob(pages, names[0]!) };
 }
 
-describe("the dependencies are audited on every run (#47)", () => {
+describe("the dependencies are audited on every run", () => {
   it("over every dependency, dev ones included, red at high and above", () => {
     const { body } = findAuditJob();
     expect(body).toMatch(/npm audit\b.*--audit-level=high\b/);

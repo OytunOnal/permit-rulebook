@@ -229,7 +229,7 @@ describe("a step prints the gap it leaves the same way", () => {
   });
 });
 
-describe("a route within reach on points is said in points (#174)", () => {
+describe("a route within reach on points is said in points", () => {
   it("the headline says how many points away the route within reach is", () => {
     const results = evaluate(SHIPPED_DATASET, POINTS_SHORT);
     const near = results.filter((r) => r.status === "near");
@@ -307,7 +307,7 @@ function listMeasuredRoutes(answers: Profile): MeasuredRoute[] {
   });
 }
 
-describe("a route standing carries its money shortfall and what it is measured on (#374)", () => {
+describe("a route standing carries its money shortfall and what it is measured on", () => {
   it("a route within reach on money from a bounded band carries its bounded gap", () => {
     const band = findBoundedBelowTheLine();
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
@@ -338,7 +338,7 @@ describe("a route standing carries its money shortfall and what it is measured o
   });
 });
 
-describe("a route standing's money gap carries its shortfall decided (#375)", () => {
+describe("a route standing's money gap carries its shortfall decided", () => {
   it("from a bounded band, its figure gap is the bounded gap", () => {
     const band = findBoundedBelowTheLine();
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };

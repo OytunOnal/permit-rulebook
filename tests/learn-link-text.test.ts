@@ -112,7 +112,7 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
   expect(branches.size, `only the ${[...branches].join()} screen was reached`).toBe(2);
 }
 
-describe("link text is glossed on the screen's memory (#151, ruling 8)", () => {
+describe("link text is glossed on the screen's memory", () => {
   it("the card's box explains the act in a label on a screen that has explained nothing, and not on one that has", () => {
     expectBoxExplainsTheActOnlyOnAFreshScreen();
   });
@@ -248,7 +248,7 @@ describe("the walk's result, from the verdict", () => {
  * Card fails on her situation, which nothing she finds out can change. */
 const NO_OFFER: Profile = { ...UNSURE, situation: "none" };
 
-describe("a route standing carries its live unknowns and whether its row opens (#376)", () => {
+describe("a route standing carries its live unknowns and whether its row opens", () => {
   const route = "de-blue-card-shortage";
 
   it("an unknown on a hard-failed route is not live", () => {

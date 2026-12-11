@@ -260,7 +260,7 @@ function expectLedgerFitsTheWidth(screen: Screen): void {
     .toBe(screen.viewport.width >= WIDE_FROM_PX);
 }
 
-describe.skipIf(skipped !== null)("the page as it first paints is already the page (s10)", () => {
+describe.skipIf(skipped !== null)("the page as it first paints is already the page", () => {
   beforeAll(() => measureEveryArrival(), 600000);
 
   for (const screen of VIEWPORTS)
@@ -269,13 +269,13 @@ describe.skipIf(skipped !== null)("the page as it first paints is already the pa
         it(`${arrival.name}: nothing the reader did not ask for moves`, () => expectNothingMoves(screen, arrival));
         it(`${arrival.name}: the box says something true before the module lands`,
           () => expectTheBoxSaysSomethingTrue(screen, arrival));
-        it(`${arrival.name}: the resumed line is there exactly when the reader resumed (s20)`,
+        it(`${arrival.name}: the resumed line is there exactly when the reader resumed`,
           () => expectResumedLineExactlyOnResume(screen, arrival));
-        it(`${arrival.name}: lands on the screen the row names (s22)`, () => expectLandsOnItsScreen(screen, arrival));
+        it(`${arrival.name}: lands on the screen the row names`, () => expectLandsOnItsScreen(screen, arrival));
         it(`${arrival.name}: nothing above the box moves`, () => expectNothingAboveTheBoxMoves(screen, arrival));
-        it(`${arrival.name}: the footer takes room only once the reader's screen is drawn (#66)`,
+        it(`${arrival.name}: the footer takes room only once the reader's screen is drawn`,
           () => expectFooterRoomOnlyOnceDrawn(screen, arrival));
-        it(`${arrival.name}: the ledger's count is unseen until it is the reader's (#66)`,
+        it(`${arrival.name}: the ledger's count is unseen until it is the reader's`,
           () => expectCountUnseenUntilTheReaders(screen, arrival));
       }
 
