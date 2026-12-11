@@ -17,18 +17,18 @@ import watchState from "permit-rulebook-data/watch/state.json" with { type: "jso
 import { PRODUCT_NAME, TAGLINE, routesCheckerAsksAbout } from "../src/lib/copy/frame.ts";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.ts";
 import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH, socialCardFacts, socialCardHtml } from "../src/lib/social-card.ts";
-import { assetsAskedBy, checkReportOf, renderReportOf } from "./cli-render-assets.mjs";
+import { parseAssetsOptions, makeCheckReport, makeRenderReport } from "./cli-render-assets.mjs";
 import { printReport } from "./print-report.mjs";
 import { checkAssets, readTokensStylesheet, renderAssets } from "./render-assets.mjs";
 
-const asked = assetsAskedBy(process.argv.slice(2));
+const asked = parseAssetsOptions(process.argv.slice(2));
 const facts = socialCardFacts(dataset, reckonDatasetFacts(dataset, watchState), {
   product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
 });
 const cardSize = { width: SOCIAL_CARD_WIDTH, height: SOCIAL_CARD_HEIGHT };
 
 const report = asked.isCheck
-  ? checkReportOf(checkAssets(facts, cardSize), facts)
-  : renderReportOf(renderAssets({ facts, cardHtml: socialCardHtml(facts, readTokensStylesheet()), cardSize, outDir: asked.outDir }), facts);
+  ? makeCheckReport(checkAssets(facts, cardSize), facts)
+  : makeRenderReport(renderAssets({ facts, cardHtml: socialCardHtml(facts, readTokensStylesheet()), cardSize, outDir: asked.outDir }), facts);
 printReport(report);
 process.exit(report.exitCode);

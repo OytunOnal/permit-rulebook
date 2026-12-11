@@ -11,7 +11,7 @@
  * child is part of the test run — one is the site, the other builds it — so
  * both get the environment the site would have.
  */
-export function childEnv(extra = {}) {
+export function makeChildEnv(extra = {}) {
   const env = { ...process.env, ...extra };
   for (const key of Object.keys(env)) if (/^VITEST(_|$)/.test(key)) delete env[key];
   return env;

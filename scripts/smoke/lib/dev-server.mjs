@@ -2,8 +2,8 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
-import { childEnv } from "../../child-env.mjs";
-import { makeSiteAddress, siteBase } from "../../site-base.mjs";
+import { makeChildEnv } from "../../child-env.mjs";
+import { makeSiteAddress, readSiteBase } from "../../site-base.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "../../site-paths.mjs";
 
 /**
@@ -107,7 +107,7 @@ function spawnAstroDev(port) {
       // with `--ignore-lock` no lock file is written or read, so this server is
       // invisible to `astro dev status` and dies with the process that started
       // it — which is the point.
-      env: childEnv({ ASTRO_DEV_BACKGROUND: "0" }),
+      env: makeChildEnv({ ASTRO_DEV_BACKGROUND: "0" }),
     });
   const dev = { child, output: [], exited: null };
   child.stdout.on("data", (c) => dev.output.push(c.toString()));
@@ -159,7 +159,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
   const origin = `http://127.0.0.1:${port}`;
   // The dev server serves ONLY under its base, so the readiness probe asks
   // under the base: the bare origin answers 404 however long it is up.
-  const base = siteBase();
+  const base = readSiteBase();
   const home = makeSiteAddress(origin, base, "/");
   const dev = spawnAstroDev(port);
   const close = makeCloser(dev.child);

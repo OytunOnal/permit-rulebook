@@ -13,13 +13,13 @@ import { findOptionValue } from "./find-option-value.mjs";
  * folder after `--out`, undefined when none is named, so the render writes
  * `public/`. Throws when `--out` names no folder.
  */
-export function assetsAskedBy(argv) {
+export function parseAssetsOptions(argv) {
   const outDir = findOptionValue(argv, "--out", "--out names no folder: npm run assets -- --out <dir>");
   return { isCheck: argv.includes("--check"), outDir };
 }
 
 /** The render's report: one line naming the files written and the facts drawn, and exit 0. */
-export function renderReportOf(rendered, facts) {
+export function makeRenderReport(rendered, facts) {
   return {
     out: [JSON.stringify({ level: "info", msg: "assets rendered", files: rendered.files, routes: facts.routesLine, read: facts.read })],
     exitCode: 0,
@@ -27,7 +27,7 @@ export function renderReportOf(rendered, facts) {
 }
 
 /** Why the check fails, one message, or undefined when the committed assets are present and true. */
-function checkFailureOf(checked) {
+function findCheckFailure(checked) {
   if (checked.missing.length > 0) return `public/${checked.missing.join(", public/")} missing — run: npm run assets`;
   const { size, wantedSize, isWantedSize } = checked.card;
   if (!isWantedSize)
@@ -39,8 +39,8 @@ function checkFailureOf(checked) {
 }
 
 /** The check's report: one line saying the assets are present and true and exit 0, or why not on stderr and exit 1. */
-export function checkReportOf(checked, facts) {
-  const failure = checkFailureOf(checked);
+export function makeCheckReport(checked, facts) {
+  const failure = findCheckFailure(checked);
   if (failure !== undefined) return { err: [failure], exitCode: 1 };
   const { width, height } = checked.card.size;
   return {

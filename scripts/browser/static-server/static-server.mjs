@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { sendBody } from "./html-in-pieces.mjs";
 import { closeOnExit } from "../exit-register/close-on-exit.mjs";
-import { makeSiteAddress, siteBase } from "../../site-base.mjs";
+import { makeSiteAddress, readSiteBase } from "../../site-base.mjs";
 
 // The content type of each kind of file the built site holds, by extension; any other goes as bytes.
 const TYPES = {
@@ -72,7 +72,7 @@ function refuse(res, status, why) {
  * reached through a link or junction in `dir` that leads out of it, and a path
  * whose escapes cannot be decoded is a bad request, never a thrown error (#245).
  */
-export async function serve(dir, { base = siteBase(), delayJsMs = 0, htmlInPieces = /** @type {{ before: string, heldMs: number } | null} */ (null) } = {}) {
+export async function serve(dir, { base = readSiteBase(), delayJsMs = 0, htmlInPieces = /** @type {{ before: string, heldMs: number } | null} */ (null) } = {}) {
   const folder = resolve(dir);
   const server = createServer((req, res) => {
     let path = "";

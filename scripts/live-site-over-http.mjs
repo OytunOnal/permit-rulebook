@@ -8,10 +8,10 @@
  * A redirect is an error rather than a hop: following one would walk off the
  * origin the carry is allowed to read. The request asks for `identity`,
  * because the carry writes what arrives: what to do with an answer that
- * ignores that is `bodyWithin`'s, and what to do with one that lies about it
+ * ignores that is `readBodyWithin`'s, and what to do with one that lies about it
  * is the digest's.
  */
-import { sentenceOfError } from "./log-wording.mjs";
+import { wordError } from "./log-wording.mjs";
 
 /** @typedef {import("./carry-assets/carry.mjs").LiveAnswer} LiveAnswer */
 
@@ -35,13 +35,13 @@ export async function fetchLiveAnswerOverHttp(url, { byteCeiling, timeoutMs }) {
       headers: { "accept-encoding": "identity" },
     });
   } catch (e) {
-    return { ok: false, why: sentenceOfError(e) };
+    return { ok: false, why: wordError(e) };
   }
   return {
     ok: true,
     status: response.status,
     contentType: response.headers.get("content-type") ?? "",
-    readBody: () => bodyWithin(response, byteCeiling),
+    readBody: () => readBodyWithin(response, byteCeiling),
   };
 }
 
@@ -66,7 +66,7 @@ export async function fetchLiveAnswerOverHttp(url, { byteCeiling, timeoutMs }) {
  * notices. Nothing here decides that a body is the right file — only its
  * digest does.
  */
-async function bodyWithin(response, limit) {
+async function readBodyWithin(response, limit) {
   const encoding = (response.headers.get("content-encoding") ?? "").trim().toLowerCase();
   if (encoding && encoding !== "identity") return { ok: false, why: `arrived ${encoding}-encoded, which is not the bytes the page asks for` };
 
@@ -90,7 +90,7 @@ async function bodyWithin(response, limit) {
       chunks.push(bytes);
     }
   } catch (e) {
-    return { ok: false, why: sentenceOfError(e) };
+    return { ok: false, why: wordError(e) };
   }
   if (promised && total !== declared) return { ok: false, why: `is ${total} bytes, not the ${declared} it declared` };
   return { ok: true, bytes: Buffer.concat(chunks, total) };

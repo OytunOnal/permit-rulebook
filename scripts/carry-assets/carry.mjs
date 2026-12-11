@@ -83,7 +83,7 @@ import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-d
 import { LIVE_PAGE_REASONS, readLivePageAssetNames } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
 import { classifyOutcome } from "./outcome/outcome.mjs";
-import { boundedList, sentenceOfError, wordForCount } from "../log-wording.mjs";
+import { wordBoundedList, wordError, pickWordForCount } from "../log-wording.mjs";
 
 // The digest list's name, why a page's reference is declined with the longest
 // name taken, and why the live page and the carry left something behind, which
@@ -204,7 +204,7 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   try {
     record = await runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
   } catch (e) {
-    record.problems.push(`anything: ${sentenceOfError(e)}`);
+    record.problems.push(`anything: ${wordError(e)}`);
   }
   return { ...record, outcome: classifyOutcome(record), digestList };
 }
@@ -302,7 +302,7 @@ function wordLiveDigestsProblems({ refusal, unlisted }) {
   if (refusal?.code === LIST_REFUSALS.otherDeploy) {
     const { names } = refusal;
     return [
-      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${boundedList(names)})`
+      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${wordBoundedList(names)})`
       + " — the page and the list are from different deploys, so there is nothing to check these bytes against",
     ];
   }
@@ -313,7 +313,7 @@ function wordLiveDigestsProblems({ refusal, unlisted }) {
   }
   if (!unlisted.length) return [];
   return [
-    `${boundedList(unlisted)}: ${DIGESTS_NAME} does not name ${wordForCount(unlisted.length, "it", "them")},`
+    `${wordBoundedList(unlisted)}: ${DIGESTS_NAME} does not name ${pickWordForCount(unlisted.length, "it", "them")},`
     + " so there is nothing to check those bytes against",
   ];
 }
@@ -352,7 +352,7 @@ function makeCarryRecord({ carried = [], declined = [], problems, alreadyBuilt =
  * `scripts/cli-carry-assets.mjs` and the carry loop print unparsed all the time and must:
  * they are how a deploy's log says which reference it refused and why, there
  * may be four hundred of them, and nobody's secret is in them. Their rule is
- * `scripts/log-wording.mjs`'s — bounded by `shortenForLog`, flattened by `oneLine` —
+ * `scripts/log-wording.mjs`'s — bounded by `shortenForLog`, flattened by `flattenToOneLine` —
  * and `could not carry http://[/_astro/x.css: it is not a URL` obeys it
  * rather than breaking this one.
  *
@@ -381,7 +381,7 @@ function parsePageUrl(origin) {
   }
   let home;
   try { home = new URL(given); } catch {
-    // Not `sentenceOfError(e)` either: the error's wording is the runtime's,
+    // Not `wordError(e)` either: the error's wording is the runtime's,
     // which is free to start putting the input it refused into it.
     const problem = `anything: ${ORIGIN_VAR} is not a URL, so it is not somewhere to read a page from`;
     return { pageUrl: "", problems: [problem], where: unparsed };

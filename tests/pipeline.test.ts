@@ -198,7 +198,7 @@ describe("the data commit is pinned, to a commit that exists", () => {
  * `deploy run failed` (#117, decisions 3 to 5 and 13; site seam 8). A red
  * scheduled or dispatched deploy has nobody at the other end, so the `report`
  * job keeps one issue for it; a push and a hand dispatch have a person
- * watching, and keep nothing. What the run found is `deployFindingOf`'s
+ * watching, and keep nothing. What the run found is `makeDeployFinding`'s
  * (`tests/deploy-finding.test.ts`); which runs keep the issue, and with what
  * token, lives only here in the YAML, so it is pinned here.
  */

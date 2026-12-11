@@ -8,12 +8,12 @@
  *   JOB_RESULTS='{"build":"success",...}' RUN_URL=<url> node scripts/main-deploy-finding.mjs
  *
  * Both arrive as environment values, never as argv or in a script's body. A
- * missing value is read as empty, and `deployFindingOf` turns either one
+ * missing value is read as empty, and `makeDeployFinding` turns either one
  * empty into unread, worded red: empty results are not JSON, and a green
  * needs a run to link.
  */
-import { runFindingOf } from "./cli-deploy-finding.mjs";
-import { deployFindingOf } from "./deploy-finding.mjs";
+import { makeRunFinding } from "./cli-deploy-finding.mjs";
+import { makeDeployFinding } from "./deploy-finding.mjs";
 
-const finding = deployFindingOf(process.env.JOB_RESULTS ?? "", process.env.RUN_URL ?? "");
-process.stdout.write(`${JSON.stringify(runFindingOf(finding))}\n`);
+const finding = makeDeployFinding(process.env.JOB_RESULTS ?? "", process.env.RUN_URL ?? "");
+process.stdout.write(`${JSON.stringify(makeRunFinding(finding))}\n`);

@@ -9,7 +9,7 @@ import { printReport } from "./print-report.mjs";
 import { smoke, parseSmokeOptions, makeSmokeRefusalReport, makeSmokeReport, SmokeRefusal } from "./smoke/smoke.mjs";
 
 /** The report of the walk `args` ask for, or of its `SmokeRefusal`. */
-async function reportOfRun(args) {
+async function makeRunReport(args) {
   try {
     return makeSmokeReport(await smoke(parseSmokeOptions(args)));
   } catch (error) {
@@ -18,6 +18,6 @@ async function reportOfRun(args) {
   }
 }
 
-const report = await reportOfRun(process.argv.slice(2));
+const report = await makeRunReport(process.argv.slice(2));
 printReport(report);
 process.exit(report.exitCode);

@@ -34,7 +34,7 @@ export const JOB_RESULTS_LIMIT = 1024;
  * @param {string} runUrl the run the finding links
  * @returns {DeployFinding}
  */
-export function deployFindingOf(jobResults, runUrl) {
+export function makeDeployFinding(jobResults, runUrl) {
   if (runUrl === "") return { kind: "unread", reason: { code: "noRunUrl" }, runUrl };
   const reading = readJobResults(jobResults);
   if (reading.kind === "unread") return { kind: "unread", reason: reading.reason, runUrl };

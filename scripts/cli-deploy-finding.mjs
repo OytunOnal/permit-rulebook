@@ -40,16 +40,16 @@ export const DEPLOY_FINDING_WORDS = {
  * @param {DeployFinding} finding
  * @returns {RunFinding}
  */
-export function runFindingOf(finding) {
+export function makeRunFinding(finding) {
   const runLine = `${DEPLOY_FINDING_WORDS.run}${finding.runUrl}`;
   if (finding.kind === "green") return { kind: "green", closing: `${DEPLOY_FINDING_WORDS.closing} ${runLine}` };
   if (finding.kind === "unread") {
-    const unreadLine = `${DEPLOY_FINDING_WORDS.unread}${unreadReasonWordsOf(finding.reason)}.`;
-    return redBodyOf(finding.reason.code === "noRunUrl" ? [unreadLine] : [unreadLine, runLine]);
+    const unreadLine = `${DEPLOY_FINDING_WORDS.unread}${wordUnreadReason(finding.reason)}.`;
+    return makeRedBody(finding.reason.code === "noRunUrl" ? [unreadLine] : [unreadLine, runLine]);
   }
   const jobsAndResultsText = finding.jobsNotPassed.map(({ job, result }) => `${job} (${result})`).join(", ");
   const publishedLine = finding.published ? DEPLOY_FINDING_WORDS.published : DEPLOY_FINDING_WORDS.notPublished;
-  return redBodyOf([`${DEPLOY_FINDING_WORDS.jobsNotPassed}${jobsAndResultsText}`, publishedLine, runLine]);
+  return makeRedBody([`${DEPLOY_FINDING_WORDS.jobsNotPassed}${jobsAndResultsText}`, publishedLine, runLine]);
 }
 
 /**
@@ -58,11 +58,11 @@ export function runFindingOf(finding) {
  * @param {string[]} lines
  * @returns {RunFinding}
  */
-const redBodyOf = (lines) => ({ kind: "red", body: [DEPLOY_FINDING_WORDS.red, ...lines].join("\n") });
+const makeRedBody = (lines) => ({ kind: "red", body: [DEPLOY_FINDING_WORDS.red, ...lines].join("\n") });
 
 /**
  * @param {UnreadReason} reason
  * @returns {string}
  */
-const unreadReasonWordsOf = (reason) =>
+const wordUnreadReason = (reason) =>
   reason.code === "noKnownResult" ? DEPLOY_FINDING_WORDS.unreadReasons.noKnownResult(reason.job) : DEPLOY_FINDING_WORDS.unreadReasons[reason.code];

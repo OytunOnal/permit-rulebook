@@ -34,7 +34,7 @@ afterEach(sweepTemporary);
 async function expectIdentityAsked(): Promise<void> {
   // What the live host answers each way, and why that matters, is the
   // reading in `scripts/live-site-over-http.mjs`, at
-  // `bodyWithin`. It is not what makes a carried byte trustworthy — the
+  // `readBodyWithin`. It is not what makes a carried byte trustworthy — the
   // digest list is — but it is what makes the file on disk the file rather
   // than an archive of it.
   const live = await serveStandInOrigin(liveDeployAnswers({ [CSS_NAME]: CSS }));
