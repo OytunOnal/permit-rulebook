@@ -6,7 +6,7 @@ import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { escapeAttribute } from "../src/lib/escape-html.js";
 import * as counter from "../src/lib/traffic-counter.js";
-import { skipReason, warnNotWalked } from "./browser-walk.js";
+import { catchMessage, skipReason, warnNotWalked } from "./browser-walk.js";
 import { drawInterviewFrameAlone } from "./frame-alone.js";
 import { MOVES_EARLY_AND_ON_A_TAP, tapAndWaitUntilAtRest, waitUntilItsEarlyMoveIsReported } from "./layout-shifts.js";
 import { runInThrowawayFolder } from "./throwaway-folder.js";
@@ -191,21 +191,18 @@ const runInAFolderOfThePages = (body: (folder: string) => Promise<void>): Promis
     await body(folder);
   });
 
-/** The message a walk failed with, or "" when it did not fail. */
-const readFailure = (walked: Promise<unknown>): Promise<string> => walked.then(() => "", (e: Error) => e.message);
-
 /** A walker that opens one fixture page and returns once it has drawn. */
 const openOnePage = (path: string): Parameters<typeof walkSite>[1] => async ({ page, url }) => { await page.goto(url(path)); };
 
 describe.skipIf(skipped !== null)("the browser walk's width check", () => {
   it("a phone walk over a page with no viewport meta fails, naming the screen's width and the page's", () => runInAFolderOfThePages(async (folder) => {
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/no-viewport-meta.html")));
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/no-viewport-meta.html")));
     expect(failure).toContain("390");
     expect(failure).toContain("980");
   }), 60000);
 
   it("a phone walk that moves from a page with the viewport meta to one without fails, naming both widths", () => runInAFolderOfThePages(async (folder) => {
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/quiet.html"));
       await page.goto(url("/no-viewport-meta.html"));
     }));
@@ -216,14 +213,14 @@ describe.skipIf(skipped !== null)("the browser walk's width check", () => {
 
 describe.skipIf(skipped !== null)("the browser walk's errors", () => {
   it("a page that throws fails the walk with the error listed, and with errors expected the walk returns it", () => runInAFolderOfThePages(async (folder) => {
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/throws.html")));
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/throws.html")));
     expect(failure).toContain(THROWN);
     const { errors } = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, openOnePage("/throws.html"));
     expect(errors.map((e) => e.message).join("\n")).toContain(THROWN);
   }), 60000);
 
   it("a walker that throws fails the walk with the pages' errors listed under its own failure, each with its address", () => runInAFolderOfThePages(async (folder) => {
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/throws.html"));
       throw new Error(WALKER_GAVE_UP);
     }));
@@ -233,8 +230,8 @@ describe.skipIf(skipped !== null)("the browser walk's errors", () => {
 
   it("the walk keeps the first errors up to its cap and says how many more there were", () => runInAFolderOfThePages(async (folder) => {
     const leftOut = ERRORS_LOGGED - ERRORS_KEPT;
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openTheManyErrors));
-    expect(failure.split("\n").filter((line) => line.includes("logged error")).length).toBe(ERRORS_KEPT);
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, openTheManyErrors));
+    expect((failure ?? "").split("\n").filter((line) => line.includes("logged error")).length).toBe(ERRORS_KEPT);
     expect(failure).toContain(`${leftOut} more`);
     const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, openTheManyErrors);
     expect(walked.errors.map((e) => e.message)).toEqual(
@@ -244,7 +241,7 @@ describe.skipIf(skipped !== null)("the browser walk's errors", () => {
 
   it("a walk that throws on its first page and navigates to a quiet second fails, naming the first page's address and the error", () => runInAFolderOfThePages(async (folder) => {
     let first = "";
-    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+    const failure = await catchMessage(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       first = url("/throws.html");
       await page.goto(first);
       await page.goto(url("/quiet.html"));
