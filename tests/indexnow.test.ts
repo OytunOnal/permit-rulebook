@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listSitemapEntries, drawSitemapXml } from "../src/lib/sitemap.js";
-import { resolveAbsoluteUrl } from "../src/lib/site.js";
+import { composeAbsoluteUrl } from "../src/lib/site.js";
 import { findOnPath } from "../scripts/find-on-path.mjs";
 import { readText } from "./read-text.js";
 import { readJob, pagesYaml as pages } from "./workflow-text.js";
@@ -171,7 +171,7 @@ describe.skipIf(!posixShellPath)("the workflow's own extraction reads every <loc
     await runInThrowawayFolder((dir) => {
       writeFileSync(join(dir, "sitemap.xml"), drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
       const out = execFileSync(posixShellPath!, ["-c", expression], { cwd: dir, encoding: "utf8" }).trim().split("\n");
-      expect(out).toEqual(listSitemapEntries(SHIPPED_DATASET, PINNED_WATCH_STATE).map((e) => resolveAbsoluteUrl(e.path)));
+      expect(out).toEqual(listSitemapEntries(SHIPPED_DATASET, PINNED_WATCH_STATE).map((e) => composeAbsoluteUrl(e.path)));
       expect(out.length).toBeGreaterThan(20);
     });
   });

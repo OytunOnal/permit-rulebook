@@ -8,7 +8,7 @@ import { hasUnbalancedQuotationMark, quotedSpans, routeProvenance } from "permit
 import { buildNotFoundPage } from "../src/lib/not-found.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
-import { DATA_PATH, FEEDBACK_PATH, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
+import { DATA_PATH, FEEDBACK_PATH, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { dist } from "./browser-walk.js";
 import { drawFrameAlone, readSiteHeader } from "./frame-alone.js";
@@ -139,12 +139,12 @@ describe("everything is reachable, and not only from a footer", () => {
 
   it("the sitemap invites a crawler to the country pages and to the data page", () => {
     const xml = drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE);
-    for (const link of listCountryLinks(SHIPPED_DATASET)) expect(xml).toContain(`<loc>${resolveAbsoluteUrl(link.path)}</loc>`);
-    expect(xml).toContain(`<loc>${resolveAbsoluteUrl(DATA_PATH)}</loc>`);
+    for (const link of listCountryLinks(SHIPPED_DATASET)) expect(xml).toContain(`<loc>${composeAbsoluteUrl(link.path)}</loc>`);
+    expect(xml).toContain(`<loc>${composeAbsoluteUrl(DATA_PATH)}</loc>`);
     expect(listIndexedPaths(SHIPPED_DATASET, PINNED_WATCH_STATE)).toContain(DATA_PATH);
     // And not to the error page, or to the data page's old address.
-    expect(xml).not.toContain(`<loc>${resolveAbsoluteUrl("/404")}</loc>`);
-    expect(xml).not.toContain(`<loc>${resolveAbsoluteUrl("/status")}</loc>`);
+    expect(xml).not.toContain(`<loc>${composeAbsoluteUrl("/404")}</loc>`);
+    expect(xml).not.toContain(`<loc>${composeAbsoluteUrl("/status")}</loc>`);
   });
 
   it("the old data address still answers, and says where the page went", () => {

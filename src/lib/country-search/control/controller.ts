@@ -1,6 +1,6 @@
 // @level presentation
 import type { FieldOption } from "permit-rulebook-data";
-import { LISTBOX_KEYS, applyKey, createStateFor, type ListboxKey, type ListboxState } from "./listbox.js";
+import { LISTBOX_KEYS, applyKey, makeStateFor, type ListboxKey, type ListboxState } from "./listbox.js";
 import { buildView, type RowMarks, type SearchView } from "./view.js";
 
 /** A key as the search reads it: an IME's composing Enter is the IME's. */
@@ -36,10 +36,10 @@ export function createCountrySearch(
   options: FieldOption[], marks: RowMarks, onCommit: (value: string, label: string) => void,
 ): CountrySearch {
   const list = { options, marks };
-  let state: ListboxState = createStateFor("");
+  let state: ListboxState = makeStateFor("");
   return {
     typeQuery(value) {
-      state = createStateFor(value);
+      state = makeStateFor(value);
       return buildView(list, state);
     },
     pressKey(event) {

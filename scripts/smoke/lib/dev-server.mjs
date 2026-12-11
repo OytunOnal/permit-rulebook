@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { makeChildEnv } from "../../child-env.mjs";
-import { makeSiteAddress, readSiteBase } from "../../site-base.mjs";
+import { composeAbsoluteUrl, readSiteBase } from "../../site-base.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "../../site-paths.mjs";
 
 /**
@@ -160,7 +160,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
   // The dev server serves ONLY under its base, so the readiness probe asks
   // under the base: the bare origin answers 404 however long it is up.
   const base = readSiteBase();
-  const home = makeSiteAddress(origin, base, "/");
+  const home = composeAbsoluteUrl(origin, base, "/");
   const dev = spawnAstroDev(port);
   const close = makeCloser(dev.child);
 
@@ -168,7 +168,7 @@ export async function startDev({ timeoutMs = 90000 } = {}) {
     await waitUntilAnswering(dev, home, timeoutMs);
     // Answering is not the same as serving this project.
     await assertServingThisProject(dev, home);
-    return { origin, base, url: (path) => makeSiteAddress(origin, base, path), close };
+    return { origin, base, url: (path) => composeAbsoluteUrl(origin, base, path), close };
   } catch (e) {
     close();
     throw e;

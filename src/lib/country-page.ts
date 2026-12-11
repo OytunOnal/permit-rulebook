@@ -12,7 +12,7 @@ import {
   findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import {
-  composeGist, buildRouteFigure, composeWhoRoutesAreForSentence,
+  composeGist, composeRouteFigure, composeWhoRoutesAreForSentence,
 } from "./route-lines.js";
 import { TAGLINE, capitalise, sayCheckYoursFor } from "./copy/frame.js";
 import {
@@ -79,7 +79,7 @@ interface CountryCardContext {
 function drawRouteCard(context: CountryCardContext, route: Route): string {
   const { dataset, facts, country, glossary } = context;
   const { printed, stamp } = findRouteFacts(facts, route);
-  const figure = isScored(route) ? buildRouteFigure(dataset, route, printed) : undefined;
+  const figure = isScored(route) ? composeRouteFigure(dataset, route, printed) : undefined;
   return `
       <li><a class="card tap-min" href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, route)))}"><span class="name">${
     escapeHtml(glossary.section(route.name))}</span><p class="gist">${escapeHtml(glossary.prose(composeGist(route)))}</p><p class="meta">${

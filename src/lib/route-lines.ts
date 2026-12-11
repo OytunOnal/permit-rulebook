@@ -67,7 +67,7 @@ export function gatherFigures(route: Route, printed: PrintedQuotes): { amounts: 
   return { amounts, points: route.criteria.find((c): c is Points => c.op === "points") };
 }
 
-export function buildRouteFigure(dataset: Dataset, route: Route, printed: PrintedQuotes): RouteFigure {
+export function composeRouteFigure(dataset: Dataset, route: Route, printed: PrintedQuotes): RouteFigure {
   const { amounts, points } = gatherFigures(route, printed);
   if (amounts.length) {
     const lowest = amounts[0]!;

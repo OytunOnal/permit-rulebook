@@ -10,7 +10,7 @@ import type { Glossary } from "../../gloss.js";
 // pages cannot describe the same sentence differently.
 import { composeGlossedLearnLinkText, drawQuoteLine } from "../../quote.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { composeTapInlineClass } from "../../tap.js";
+import { composeTapInlineClassAttribute } from "../../tap.js";
 import {
   ANY_PATH, CONDITION_KIND, EITHER_PATH, FIND_OUT_YOURSELF, FOR_KIND, NOT_FOR_KIND, POINTS_KIND, THRESHOLD_KIND,
   WHAT_THE_CHECKER_ASKS, drawAsksAtLeast, sayAsksFor, sayCountsPointsLine, sayNotOpenTo,
@@ -125,7 +125,7 @@ function drawAsksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossa
   return `
         <div class="asks"><b>${escapeHtml(WHAT_THE_CHECKER_ASKS)}</b><ul>${
     fields.map((f) => `<li>${escapeHtml(glossary.prose(fillRouteSlots(f.label, dataset)))}</li>`).join("")}</ul>${
-    learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${composeTapInlineClass()} href="${
+    learn.map((l) => `<p>${escapeHtml(FIND_OUT_YOURSELF)} <a ${composeTapInlineClassAttribute()} href="${
       escapeAttribute(l.url)}" target="_blank" rel="noopener">${
       escapeHtml(composeGlossedLearnLinkText(l, glossary))} &#8599;</a></p>`).join("")}</div>`;
 }

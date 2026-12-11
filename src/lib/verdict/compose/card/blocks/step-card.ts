@@ -1,6 +1,6 @@
 // @level presentation
 import { unlockMeansOf, unlockTitleOf, type RouteResult } from "permit-rulebook-data";
-import { printFigureGaps, nameRoute } from "./card-parts.js";
+import { listPrintedFigureGaps, nameRoute } from "./card-parts.js";
 import type { VerdictScreen } from "./card-screen.js";
 import {
   WOULD_BE_MET, sayOrAbove, sayUpToTitle, sayWithStepHtml, sayWouldThenBeShortOnly,
@@ -28,7 +28,7 @@ function findRouteWithStepTaken(place: StepPlace, routeResult: RouteResult): Rou
  * #187). */
 function drawUnlockedRoute(screen: VerdictScreen, routeResult: RouteResult, withStepTaken: RouteWithStepTaken): string {
   if (withStepTaken.kind === "met") return `<li>${escapeHtml(nameRoute(screen, routeResult))} — <b>${escapeHtml(WOULD_BE_MET)}</b></li>`;
-  const gaps = printFigureGaps(screen, withStepTaken.figureGaps);
+  const gaps = listPrintedFigureGaps(screen, withStepTaken.figureGaps);
   return `<li>${escapeHtml(nameRoute(screen, routeResult))} — <i>${escapeHtml(sayWouldThenBeShortOnly(gaps))}</i></li>`;
 }
 

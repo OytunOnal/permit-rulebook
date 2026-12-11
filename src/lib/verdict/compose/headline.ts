@@ -8,7 +8,7 @@ import { composeStepTitle, type VerdictScreen } from "./card/cards.js";
 import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-standing.js";
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
-import { printShortfall } from "./printed-shortfall.js";
+import { composePrintedShortfall } from "./printed-shortfall.js";
 import { composeWrittenState } from "./written-state.js";
 
 /**
@@ -26,7 +26,7 @@ function composeNearNote(screen: VerdictScreen, compared: ReckonedComparison, ne
   if (!named) throw new Error(`the results hold no nearest route ${nearest}`);
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
-  if (money) return sayShortfallHeadline(printShortfall(screen.dataset, money), country);
+  if (money) return sayShortfallHeadline(composePrintedShortfall(screen.dataset, money), country);
   if (named.gap_points) return sayPointsAwayLine(named.gap_points, country);
   return "";
 }

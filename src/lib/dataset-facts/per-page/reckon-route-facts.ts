@@ -145,7 +145,7 @@ function listRuleCriteria(dataset: Dataset, route: Route): Criterion[] {
  * heading; it says instead what the interview will ask. A quoted card says it
  * for the unquoted rules inside its paths.
  */
-function buildPrintedCard(criterion: Criterion, notice?: Notice): PrintedCard {
+function composePrintedCard(criterion: Criterion, notice?: Notice): PrintedCard {
   const ownQuotes = listValuesUnder(criterion);
   const kind = decideRuleCardKind(criterion, ownQuotes, notice);
   const borrowed = kind.name === "for" ? kind.borrowed : undefined;
@@ -189,7 +189,7 @@ function findNoPermitNeededNotice(dataset: Dataset): Notice | undefined {
 function gatherPrintedQuotes(dataset: Dataset, route: Route): PrintedQuotes {
   const noPermitNeededNotice = findNoPermitNeededNotice(dataset);
   return {
-    cards: listRuleCriteria(dataset, route).map((c) => buildPrintedCard(c, noPermitNeededNotice)),
+    cards: listRuleCriteria(dataset, route).map((c) => composePrintedCard(c, noPermitNeededNotice)),
     notices: listPrintedNotices(dataset, route),
   };
 }

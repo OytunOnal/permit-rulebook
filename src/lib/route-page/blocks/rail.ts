@@ -17,7 +17,7 @@ interface RailRow { amount: number; text: string; own: boolean }
  * put ten ticks under a German salary, half of them Spanish; this route's alone
  * would be a scale with one mark and nothing to read it against.
  */
-function buildRailRows(country: Country, route: Route, own: ThresholdCriterion): RailRow[] {
+function listRailRows(country: Country, route: Route, own: ThresholdCriterion): RailRow[] {
   const byAmount = new Map<number, { routes: Route[]; label?: string }>();
   for (const r of country.routes)
     forEachCriterion(r.criteria, (c) => {
@@ -64,7 +64,7 @@ const TICK_MAX_PERCENT = 99;
 
 export function drawRouteRail(page: RailPage, own: ThresholdCriterion): string {
   const { dataset, country, route } = page;
-  const rows = buildRailRows(country, route, own);
+  const rows = listRailRows(country, route, own);
   if (rows.length < 2) return "";
   const floor = Math.min(...rows.map((r) => r.amount)) * RAIL_FLOOR_FACTOR;
   const ceiling = Math.max(...rows.map((r) => r.amount)) * RAIL_CEILING_FACTOR;

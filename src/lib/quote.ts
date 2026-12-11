@@ -5,7 +5,7 @@ import {
 } from "./copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { type Glossary, createPageGlossary } from "./gloss.js";
-import { composeTapInlineClass } from "./tap.js";
+import { composeTapInlineClassAttribute } from "./tap.js";
 
 /**
  * How a quote is framed, wherever one is shown.
@@ -91,7 +91,7 @@ export function composeSeparatorNote(amount: number, quote: string): string {
 }
 
 /** The frame for one quote: its language, its host and what needs saying. */
-export function buildQuoteFrame(
+export function composeQuoteFrame(
   value: { source_url: string; quote: string },
   amount?: number,
 ): QuoteFrame {
@@ -162,7 +162,7 @@ export const drawReadDateTime = (day: string): string => `<time datetime="${esca
  * cannot print a quote two ways.
  */
 export function drawQuoteLine(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = createPageGlossary()): string {
-  const { lang, host, note } = buildQuoteFrame(value, options.amount);
+  const { lang, host, note } = composeQuoteFrame(value, options.amount);
   const { shown, trimmed } = options.trimLong ? trimQuote(value.quote) : { shown: value.quote, trimmed: false };
   const citation = options.citation ?? (value.legal_basis ? glossary.prose(value.legal_basis) : "");
   return `<div class="source${options.lineClass ? ` ${escapeAttribute(options.lineClass)}` : ""}"${trimmed ? ` title="${escapeAttribute(value.quote)}"` : ""}>
@@ -170,7 +170,7 @@ export function drawQuoteLine(value: QuotedValue, options: QuoteLineOptions = {}
     options.label ? ` · ${escapeHtml(options.label)}` : ""}${options.afterLabelHtml ?? ""}${
     citation ? ` · ${escapeHtml(citation)}` : ""} · <b>${drawReadDateTime(value.retrieved_at)}</b>${
     drawNote(note)}</span>
-        <a ${composeTapInlineClass()} href="${escapeAttribute(value.source_url)}" target="_blank" rel="noopener">${
+        <a ${composeTapInlineClassAttribute()} href="${escapeAttribute(value.source_url)}" target="_blank" rel="noopener">${
     escapeHtml(composeLinkLabel(value.source_url))} &#8599;</a>
       </div>`;
 }

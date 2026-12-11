@@ -1,7 +1,7 @@
 // @level presentation
 import type { Dataset } from "permit-rulebook-data";
 import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
-import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, resolveAbsoluteUrl } from "./site.js";
+import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, composeAbsoluteUrl } from "./site.js";
 import { DATA_LICENCE_NAME, OWNER } from "./copy/frame.js";
 import {
   COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, sayDatasetDescription, sayDatasetName, sayWholeDatasetDownloadName,
@@ -47,13 +47,13 @@ function listDatasetDownloads(): Record<string, string>[] {
       "@type": "DataDownload",
       name: sayWholeDatasetDownloadName(DATA_LICENCE_NAME),
       encodingFormat: "application/json",
-      contentUrl: resolveAbsoluteUrl(DATASET_JSON_PATH),
+      contentUrl: composeAbsoluteUrl(DATASET_JSON_PATH),
     },
     {
       "@type": "DataDownload",
       name: COUNTRIES_DOWNLOAD_NAME,
       encodingFormat: "application/json",
-      contentUrl: resolveAbsoluteUrl(COUNTRIES_JSON_PATH),
+      contentUrl: composeAbsoluteUrl(COUNTRIES_JSON_PATH),
     },
   ];
 }
@@ -80,7 +80,7 @@ export function drawDatasetLd(dataset: Dataset, path: string, facts: DatasetFact
     // and the last sentence is the page's own promise of when a flag is read
     // (#62).
     description: sayDatasetDescription(counts),
-    url: resolveAbsoluteUrl(path),
+    url: composeAbsoluteUrl(path),
     sameAs: REPO_DATA,
     version: dataset.dataset_version,
     license: CC_BY_4,

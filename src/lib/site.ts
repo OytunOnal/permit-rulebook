@@ -51,7 +51,7 @@ export const resolveSiteUrl = (path: string): string => {
 const ORIGIN = new URL(SITE_URL).origin;
 
 /** An absolute URL for an internal path, base included. */
-export const resolveAbsoluteUrl = (path: string): string => `${ORIGIN}${resolveSiteUrl(path)}`;
+export const composeAbsoluteUrl = (path: string): string => `${ORIGIN}${resolveSiteUrl(path)}`;
 
 /** The on-site data page — the header's destination and the footer's. */
 export const DATA_PATH = "/data";

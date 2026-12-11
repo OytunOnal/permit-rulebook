@@ -12,7 +12,7 @@ import { drawRulesReadStampPair } from "../identity.js";
 import { drawFramedPage, type BuiltPage } from "../frame/framed-page.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import {
-  FEEDBACK_PATH, REPO_DATA, resolveAbsoluteUrl, resolveSiteUrl,
+  FEEDBACK_PATH, REPO_DATA, composeAbsoluteUrl, resolveSiteUrl,
 } from "../site.js";
 import {
   reckonDatasetFacts, findRouteFacts, type PrintedQuotes, type RouteFacts, type RuleCardKind,
@@ -39,7 +39,7 @@ import { drawNoticeSection } from "./blocks/notices.js";
 import { drawAnswerBlock } from "./blocks/route-figure.js";
 import { drawRuleCard, type RulePage } from "./blocks/rule-card.js";
 import { drawStatedBlocks } from "./blocks/stated-blocks.js";
-import { composeTapMinClass } from "../tap.js";
+import { composeTapMinClassAttribute } from "../tap.js";
 import ROUTE_PAGE_RULES from "./route-page.css?raw";
 
 /**
@@ -67,7 +67,7 @@ function drawNeighbours(country: Country, route: Route, glossary: Glossary): str
     <nav class="neighbours" aria-labelledby="also-here">
       <h2 class="label" id="also-here">${escapeHtml(sayAlsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
-        <li><a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, r)))}">${escapeHtml(r.name)}<small>${
+        <li><a ${composeTapMinClassAttribute()} href="${escapeAttribute(resolveSiteUrl(composeRoutePath(country, r)))}">${escapeHtml(r.name)}<small>${
     escapeHtml(glossary.prose(composeGist(r)))}</small></a></li>`).join("")}
       </ul>
     </nav>`;
@@ -207,7 +207,7 @@ ${drawAnswerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notic
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${composeTapMinClass("btn")} href="${escapeAttribute(resolveSiteUrl(composeRouteCheckPath(route)))}">${escapeHtml(sayCheckYoursFor(country.name, route.name))}</a>
+    <a ${composeTapMinClassAttribute("btn")} href="${escapeAttribute(resolveSiteUrl(composeRouteCheckPath(route)))}">${escapeHtml(sayCheckYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">
@@ -229,9 +229,9 @@ function drawAside(page: RulePage, jsonPath: string): string {
     <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
     <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(sayReuseUnder(DATA_LICENCE_FULL))}</p>
     <nav aria-label="${escapeAttribute(DATA_BEHIND_THIS_PAGE)}">
-      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
-      <a ${composeTapMinClass()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
-      <a ${composeTapMinClass()} href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
+      <a ${composeTapMinClassAttribute()} href="${escapeAttribute(resolveSiteUrl(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
+      <a ${composeTapMinClassAttribute()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
+      <a ${composeTapMinClassAttribute()} href="${escapeAttribute(resolveSiteUrl(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
     </nav>
   </section>
 ${drawNeighbours(country, route, glossary)}
@@ -244,7 +244,7 @@ function buildRouteRecord(dataset: Dataset, address: RouteAddress, read: string)
   return {
     country: { code: country.code, name: country.name },
     route,
-    page: resolveAbsoluteUrl(address.path),
+    page: composeAbsoluteUrl(address.path),
     dataset_version: dataset.dataset_version,
     schema_version: dataset.schema_version,
     licence: DATA_LICENCE_NAME,

@@ -1,7 +1,7 @@
 // @level presentation
 import { escapeAttribute } from "../../escape-html.js";
 import { PRODUCT_NAME, TAGLINE } from "../../copy/frame.js";
-import { SOCIAL_CARD_PATH, resolveAbsoluteUrl } from "../../site.js";
+import { SOCIAL_CARD_PATH, composeAbsoluteUrl } from "../../site.js";
 import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH } from "../../social-card.js";
 
 /**
@@ -27,18 +27,18 @@ export function drawHeadMeta(page: {
   const preview = page.preview ?? `${TAGLINE} ${page.description}`;
   return [
     `<meta name="description" content="${escapeAttribute(page.description)}">`,
-    `<link rel="canonical" href="${escapeAttribute(resolveAbsoluteUrl(page.path))}">`,
+    `<link rel="canonical" href="${escapeAttribute(composeAbsoluteUrl(page.path))}">`,
     `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
     `<meta property="og:title" content="${escapeAttribute(page.title)}">`,
     `<meta property="og:description" content="${escapeAttribute(preview)}">`,
     `<meta property="og:type" content="${escapeAttribute(page.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escapeAttribute(resolveAbsoluteUrl(page.path))}">`,
-    `<meta property="og:image" content="${escapeAttribute(resolveAbsoluteUrl(SOCIAL_CARD_PATH))}">`,
+    `<meta property="og:url" content="${escapeAttribute(composeAbsoluteUrl(page.path))}">`,
+    `<meta property="og:image" content="${escapeAttribute(composeAbsoluteUrl(SOCIAL_CARD_PATH))}">`,
     `<meta property="og:image:width" content="${SOCIAL_CARD_WIDTH}">`,
     `<meta property="og:image:height" content="${SOCIAL_CARD_HEIGHT}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
     `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
-    `<meta name="twitter:image" content="${escapeAttribute(resolveAbsoluteUrl(SOCIAL_CARD_PATH))}">`,
+    `<meta name="twitter:image" content="${escapeAttribute(composeAbsoluteUrl(SOCIAL_CARD_PATH))}">`,
   ].join("\n");
 }
