@@ -484,6 +484,7 @@
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
+  "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
   "scripts/print-report.mjs": "presentation",
@@ -11315,6 +11316,73 @@
     "exported": false
    }
   ],
+  "scripts/main-run-cases.mjs": [
+   {
+    "name": "OUT",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "SKIPPED_CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAMED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "readArguments",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "matchExactly",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "decodeAttribute",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "dropLeftOut",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "out",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "file",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "keep",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "vitest",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ran",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-shot.mjs": [
    {
     "name": "report",
@@ -14629,6 +14697,7 @@
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
+  "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
   "scripts/print-report.mjs",
@@ -14695,5 +14764,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "03fae121376bc3b1529f61ee5e0a567345a81a9b3a7d923e8c39ba737962f05e"
+ "digest": "4814176722e25337be840c077e328619044b0d4ca2a9b2645aa75391f187a24e"
 }

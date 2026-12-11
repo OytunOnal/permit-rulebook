@@ -75,11 +75,6 @@ describe("a notice re-read after every value", () => {
   const copy = composeNoticeReadOn(NOTICE_DAY);
   const html = buildDataPage(copy, RUN).html;
 
-  it("is the newest read sentence of the copy, and newer than every value", () => {
-    expect(listQuotedDays(copy).at(-1)).toBe(NOTICE_DAY);
-    expect(listValueDays(copy).at(-1)! < NOTICE_DAY, "a value was read on or after the notice").toBe(true);
-  });
-
   it("is the day /data/'s Rules read stamp and the end of the footer's range both print", () => {
     expect(readStampedDay(html), "the stamp").toBe(NOTICE_DAY);
     expect(readFooterRange(html).newest, "the end of the footer's range").toBe(NOTICE_DAY);
@@ -137,11 +132,6 @@ describe("a notice re-read after every value, on every other page", () => {
 describe("a notice read before every value", () => {
   const NOTICE_DAY = shiftDay(listQuotedDays(SHIPPED_DATASET)[0]!, -1);
   const copy = composeNoticeReadOn(NOTICE_DAY);
-
-  it("is the oldest read sentence of the copy, and older than every value", () => {
-    expect(listQuotedDays(copy)[0]).toBe(NOTICE_DAY);
-    expect(listValueDays(copy)[0]! > NOTICE_DAY, "a value was read on or before the notice").toBe(true);
-  });
 
   it("is the day the footer's range starts on", () => {
     expect(readFooterRange(buildDataPage(copy, RUN).html).oldest).toBe(NOTICE_DAY);

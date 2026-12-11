@@ -67,7 +67,7 @@ function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
   const reference = dropPermittedDifferences(readSiteFooter(drawFrameAlone(SHIPPED_DATASET)));
   for (const page of pages) {
     expect(() => readSiteFooter(page.html), `${page.where} has no site footer`).not.toThrow();
-    expect(dropPermittedDifferences(readSiteFooter(page.html)),`${page.where}'s footer differs from every other page's`).toBe(reference);
+    expect(dropPermittedDifferences(readSiteFooter(page.html)), `${page.where}'s footer differs from every other page's`).toBe(reference);
   }
 }
 

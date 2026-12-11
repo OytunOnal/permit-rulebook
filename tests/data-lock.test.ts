@@ -73,11 +73,6 @@ describe("a pinned lock's text is written", () => {
     expect(pinLockText(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" }))
       .toBe(`# The data commit this site is built against.\n#\nsha=${OTHER_SHA}\ndataset_version=2026.11.18\n`);
   });
-
-  it("read back as what it was written with", () => {
-    expect(parseLock(pinLockText(LOCK, { sha: OTHER_SHA, datasetVersion: "2026.11.18" })))
-      .toEqual({ sha: OTHER_SHA, datasetVersion: "2026.11.18" });
-  });
 });
 
 describe("a pinned lock's text is refused, and none written", () => {

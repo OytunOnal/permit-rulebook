@@ -107,7 +107,7 @@ function readReaderPlaceInPage(): string {
  * card's first control, and what the live region announces, as the interview reads them, beside the rest. The first control is whatever the card offers
  * first — a button for a choice, the box for a search — and the card's heading where there is neither. */
 async function readReaderPlace(page: BrowserPage): Promise<ReaderPlace> {
-  const stood = JSON.parse(await page.evaluate(`(${readReaderPlaceInPage})()`)) as Omit<ReaderPlace,"live" | "cardTop" | "firstShown" | "activeIsFirst" | "activeInCard">;
+  const stood = JSON.parse(await page.evaluate(`(${readReaderPlaceInPage})()`)) as Omit<ReaderPlace, "live" | "cardTop" | "firstShown" | "activeIsFirst" | "activeInCard">;
   const interview = new InterviewPage({ page });
   const card = await interview.readCardLayout();
   return {
