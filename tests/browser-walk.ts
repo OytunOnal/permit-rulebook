@@ -34,7 +34,7 @@ export function warnNotWalked(what: string, reason: string): void {
     "     Run: npm run build && npm test",
     "",
     "",
-  ].join(String.fromCharCode(10)));
+  ].join("\n"));
 }
 
 /** Walks the built site on `screen`, handing `run` the page on the site, and
@@ -111,16 +111,6 @@ export const topBandOf = (field: string): string => {
   return bands[bands.length - 1]!.id;
 };
 
-/** The page as an answer drives it: a gesture's page, the address it opens, and the reader's own gestures
- * `InterviewPage` may make on it. */
-type AnsweringPage = GesturedPage & Pick<BrowserPage, "goto" | "tapOn" | "type" | "pressEnter">;
-
-/** Answers the question on the screen with `value` once its beat is over,
- * and returns once the screen has moved on and the page is at rest. */
-export async function answer(page: AnsweringPage, field: string, value: string): Promise<void> {
-  await new InterviewPage({ page }).answer(field, value);
-}
-
 /** The field of the question on the screen, from its label as the card draws
  * it: the first words on the card, glossed on the card's own memory (#156),
  * with any route it names said in full (#159). */
@@ -129,11 +119,6 @@ export async function fieldOnScreen(page: BrowserPage): Promise<string> {
   const field = SHIPPED_DATASET.fields.find((f) => pageGlossary().prose(fillRouteSlots(f.label, SHIPPED_DATASET)) === label)?.id;
   if (!field) throw new Error(`no field for the question "${label}"`);
   return field;
-}
-
-/** The interview's first screen, with nothing on the record. */
-export async function openCold(site: PageOnSite): Promise<void> {
-  await new InterviewPage(site).open();
 }
 
 /**
@@ -152,7 +137,7 @@ export async function walkTo(site: PageOnSite, reader: Profile, target: string):
     if (field === target) return asked;
     const value = reader[field];
     if (value === undefined) throw new Error(`the reader has no answer for ${field}`);
-    await answer(page, field, value);
+    await interview.answer(field, value);
     asked.push(field);
   }
   throw new Error(`${target} was never asked; asked ${asked.join(", ")}`);

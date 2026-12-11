@@ -5,10 +5,11 @@ import { feedbackGmail, feedbackMailto } from "../src/lib/feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite } from "./browser-walk.js";
-import { LAYOUTS, dataset, frRecord, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
+import { LAYOUTS, frRecord, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { Profile } from "permit-rulebook-data";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * s13 — the feedback door, walked in a browser: the line under the verdict on
@@ -49,7 +50,7 @@ async function expectLineOnResultsScreen(profile: Profile, arrival: string): Pro
       // interview, which drops what it would not ask (France never
       // asks the five-year question).
       painted: JSON.parse(await tab.evaluate(paintedAsComposedScript(
-        verdictFor(replayRecord(dataset, profile, Object.keys(profile)).answers),
+        verdictFor(replayRecord(SHIPPED_DATASET, profile, Object.keys(profile)).answers),
       ))),
     };
   }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as {

@@ -1,19 +1,17 @@
-import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { skipReason } from "./browser-walk.js";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * What the feedback door's suites share: the dataset, the built
+ * What the feedback door's suites share: the built
  * /feedback/ page, the two answered-through records the results line is read
  * on, and whether the browser walks can run here.
  */
 
-export const dataset = rawDataset as unknown as Dataset;
-
 /** The /feedback/ page as the build makes it. */
-export const feedbackPageBuilt = feedbackPage(dataset, PINNED_WATCH_STATE);
+export const feedbackPageBuilt = feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /**
  * The two seeds the browser cases walk with, each ANSWERED THROUGH: a

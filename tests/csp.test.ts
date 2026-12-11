@@ -1,7 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { interviewFrameAlone } from "./frame-alone.js";
 import { POLICY_TAG, builtPages, type ReaderPage } from "./reader-pages.js";
@@ -9,6 +7,7 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/traffic-counter.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The traffic counter is the first third-party script this site runs
@@ -22,7 +21,7 @@ import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/traf
  */
 
 /** The menu script, read through the frame's entry: the frame keeps it private. */
-const MENU_SCRIPT = interviewFrameAlone(dataset as unknown as Dataset).menuScript;
+const MENU_SCRIPT = interviewFrameAlone(SHIPPED_DATASET).menuScript;
 
 /** A script's hash as a policy names it: CSP's `'sha256-…'` source, over the script's UTF-8 bytes. */
 const sha256 = (source: string): string =>

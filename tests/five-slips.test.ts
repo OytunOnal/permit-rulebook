@@ -12,14 +12,15 @@ import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { NOT_FOUND_SENTENCE_KEY, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./four-country-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country-walks.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** The qualification answer's label as the dataset words it. */
-const DEGREE = ds.fields.find((f) => f.id === "qualification")!.options!.find((o) => o.value === "degree")!.label;
+const DEGREE = SHIPPED_DATASET.fields.find((f) => f.id === "qualification")!.options!.find((o) => o.value === "degree")!.label;
 
 /**
  * Five small slips (v1.1 gate critique, P8).
@@ -34,8 +35,8 @@ const DEGREE = ds.fields.find((f) => f.id === "qualification")!.options!.find((o
 
 describe("the menu button says what it does", () => {
   it("the two words live in the copy module and reach the button as attributes; the script carries neither", () => {
-    const header = headerIn(frameAlone(ds));
-    const menuScript = interviewFrameAlone(ds).menuScript;
+    const header = headerIn(frameAlone(SHIPPED_DATASET));
+    const menuScript = interviewFrameAlone(SHIPPED_DATASET).menuScript;
     const button = /<button class="menu[^"]*"([^>]*)>([^<]*)<\/button>/.exec(header);
     expect(button, "no menu button in the header").not.toBeNull();
     // Closed at rest, and says so.
@@ -54,7 +55,7 @@ describe("the menu button says what it does", () => {
 
 describe("the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = notFoundPage(ds, PINNED_WATCH_STATE);
+    const { html } = notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -77,7 +78,7 @@ describe("the 404 says it once", () => {
 
 describe("the pencil never stands alone", () => {
   it("the row binds the pen to the last word of the answer with a space that cannot break", () => {
-    const html = declarationHtml(ds, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
+    const html = declarationHtml(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
     expect(html).toContain(`${DEGREE}&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
     expect(textOf(html)).toContain(`${DEGREE} ✎`);
@@ -86,10 +87,10 @@ describe("the pencil never stands alone", () => {
 
 describe("a route's H1 is its name", () => {
   it("on every route page the H1 is the name the data gives it — no full stop after it — and the tagline follows as a line of its own", () => {
-    const addresses = routeAddresses(ds);
+    const addresses = routeAddresses(SHIPPED_DATASET);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const header = headerOf(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(nameOf(address.route));
@@ -100,8 +101,8 @@ describe("a route's H1 is its name", () => {
   });
 
   it("the <title> and the social preview do not move", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);
@@ -118,7 +119,7 @@ describe("the tagline ends in a colon", () => {
 
 describe("the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
-    const address = routeAddresses(ds).find((a) => a.route.id === "de-chancenkarte")!;
+    const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-chancenkarte")!;
     const html = blocksIn(drawnRouteOn(verdictFor(WALKED_TO_A_GERMAN_ROUTE), "de-chancenkarte"), "scoped");
     const m = /^<div class="scoped">([^<]*)<a class="door route-link" href="([^"]+)">([^<]*)<\/a><\/div>$/.exec(html);
     expect(m, html).not.toBeNull();
@@ -130,7 +131,7 @@ describe("the card's door is a door", () => {
     expect(href!.startsWith("/")).toBe(true);
     expect(html).not.toContain(" · <a");
     // And that card is one the walk below draws: the first whole card on its screen.
-    expect(evaluate(ds, WALKED_TO_A_GERMAN_ROUTE).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
+    expect(evaluate(SHIPPED_DATASET, WALKED_TO_A_GERMAN_ROUTE).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
     expect(everyDrawnRouteIn(verdictFor(WALKED_TO_A_GERMAN_ROUTE)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
   });
 });

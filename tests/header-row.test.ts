@@ -4,8 +4,9 @@ import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { withSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
-import { dataset, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
+import { walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The header row that carries the word *Feedback*, measured rather than
@@ -92,7 +93,7 @@ async function listOpenedOnEveryWord(
   tab: BrowserPage, url: (path: string) => string, forceStack: boolean,
 ): Promise<Record<string, Opened>> {
   const words: Record<string, Opened> = {};
-  for (const path of ["/", ...countryLinks(dataset).map((l) => `${l.path}/`)]) {
+  for (const path of ["/", ...countryLinks(SHIPPED_DATASET).map((l) => `${l.path}/`)]) {
     if (forceStack) await openWithFallbackStack(tab, url, path);
     else await tab.goto(url(path));
     await openCountriesList(tab);
@@ -241,7 +242,7 @@ async function expectPhoneMenuAt390(): Promise<void> {
   // heading is always the word.
   expect(seen.summaryShown, "the disclosure's word is shown twice on the phone").toBe(false);
   expect(seen.rows).toEqual([
-    ...countryLinks(dataset).map((l) => l.label), CHECK_YOURS, THE_DATA, FEEDBACK,
+    ...countryLinks(SHIPPED_DATASET).map((l) => l.label), CHECK_YOURS, THE_DATA, FEEDBACK,
   ]);
   for (const [i, tap] of seen.taps.entries())
     expect(tap, `"${seen.rows[i]}" is ${tap} px`).toBeGreaterThanOrEqual(44);
