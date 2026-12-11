@@ -4363,6 +4363,11 @@
   },
   {
    "from": "tests/built-sheets.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/built-sheets.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -13928,5 +13933,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "09863c728672536aae69470e08a188c7cfa5d1365bddf9f73118c208c4c431f9"
+ "digest": "a87c05fd3b2bdd3a6f4611d7beb289fa30751e68319610e4533820b9bfab6f17"
 }
