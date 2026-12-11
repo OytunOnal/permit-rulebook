@@ -5648,6 +5648,11 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/s26-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -7954,6 +7959,11 @@
   {
    "from": "tests/s27.test.ts",
    "to": "tests/masthead-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s27.test.ts",
+   "to": "tests/s26-walks.ts",
    "kind": "dependency"
   },
   {
@@ -13928,5 +13938,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "892e0cf28c478e72d0d7a996d4cfc19ef9e70d6b310f647cc2c783a6d412ca87"
+ "digest": "faa6206ea3ecfe9f91ed474512983bdc3b9f4970c6118c5766eecb20a722afdc"
 }
