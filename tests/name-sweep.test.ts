@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findDataClonePath } from "../scripts/data-lock/data-lock.mjs";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
 import { drawHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -33,17 +33,15 @@ const resolveHere = (url: string): string =>
   fileURLToPath(new URL(url, import.meta.url)).replace(/[\\/]+$/, "");
 
 /**
- * The two working copies. The data repository is found the way the site itself
- * finds it — through the `file:` dependency that `npm install` linked — rather
- * than by guessing at a sibling directory: in CI the two are checked out where
- * the workflow puts them, and a test that assumes a sibling directory by name fails
- * there for a reason that has nothing to do with the name.
+ * The two working copies. The data repository is found the one way the site's
+ * scripts find it, `findDataClonePath()`, from the manifest's `file:` path,
+ * rather than by guessing at a sibling directory: in CI the two are checked out
+ * where the workflow puts them, and a test that assumes a sibling directory by
+ * name fails there for a reason that has nothing to do with the name.
  */
 const REPOS = {
   "permit-rulebook": resolveHere(".."),
-  "permit-rulebook-data": dirname(fileURLToPath(
-    new URL("../node_modules/permit-rulebook-data/package.json", import.meta.url),
-  )),
+  "permit-rulebook-data": findDataClonePath(),
 };
 
 /**
