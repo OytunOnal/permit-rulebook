@@ -9,7 +9,7 @@
  */
 import { counted } from "./counted.ts";
 
-export const PRODUCT_NAME = "Permit Rulebook";
+export const PRODUCT_NAME = "Permit Rulebook"; // typed once: every page's title, the wordmark and the seal's label build on it
 
 /** Decision 1. It is set from the token serif wherever it appears. */
 export const TAGLINE = "Every route, quoted and dated.";
@@ -36,7 +36,7 @@ export const promise = (counts: { total: number; scored: number }): string =>
 
 /** The home page's title, and the title its link preview carries. */
 export const HOME_TITLE = `${PRODUCT_NAME} — which work-permit routes fit?`;
-export const HOME_PREVIEW_TITLE = `${PRODUCT_NAME} — ${TAGLINE.toLowerCase().replace(/\.$/, "")}`;
+export const HOME_PREVIEW_TITLE = `${PRODUCT_NAME} — ${TAGLINE.toLowerCase().replace(/\.$/, "")}`; // built from the tagline so a preview never says another one
 
 /** What a search result says about the interview. */
 export const HOME_DESCRIPTION =
@@ -49,7 +49,7 @@ export const HOME_DESCRIPTION =
  * the interview's verdict.
  */
 export const RULES_READ = "Rules read";
-export const RECORD_GENERATED = "Record generated";
+export const RECORD_GENERATED = "Record generated"; // the verdict's stamp: the day the record was made, not the day the rules were read
 
 /**
  * The launch's legal wording, one sentence, everywhere. It is the IRCC-style
@@ -153,7 +153,7 @@ export const COUNTRIES = "Countries";
  * typed into an inline script.
  */
 export const MENU = "Menu";
-export const MENU_CLOSE = "Close";
+export const MENU_CLOSE = "Close"; // the open menu's word: a tap now closes it
 
 /** The header's navigation, by the name a screen reader lists it under. */
 export const SITE_NAV_LABEL = "Site"; // the header nav's aria-label
