@@ -131,6 +131,7 @@ export interface InterviewStep {
   history: HistoryCall[];
 }
 
+/** A screen that says nothing once above what it draws: the lines every gesture starts from. */
 const NO_LINES: InterviewLines = { arrival: null, resumed: null, setAside: [], justRecorded: null };
 
 /** How a screen was reached: what its meeting, its beat and its history move follow from. */
@@ -146,6 +147,7 @@ interface Reach {
   verdictCall: "pushScreen" | null;
 }
 
+/** The page's first paint: the browser's own scroll, no beat, and no history call, since the history opens on it. */
 const FIRST_PAINT: Reach = {
   questionMeeting: "untouched", verdictMeeting: "untouched", beat: false, questionCall: null, verdictCall: null,
 };

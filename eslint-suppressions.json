@@ -49,11 +49,6 @@
       "count": 1
     }
   },
-  "src/lib/interview/flow/interview-after.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "src/lib/record.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
