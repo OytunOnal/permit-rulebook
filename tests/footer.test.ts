@@ -18,7 +18,8 @@ import { FALLBACK_STACK } from "./fallback-stack.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { drawPages, type ReaderPage } from "./reader-pages.js";
 import { readSeenText } from "./text-of.js";
-import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import type { WatchState } from "permit-rulebook-data";
+import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -34,13 +35,14 @@ const ISO_DAY = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
 const READ_RANGE_OPENING = drawReadRange("\u0000", "\u0000").split("\u0000")[0]!;
 
 /**
- * What the footer's parenthesis says on the day the site is built against —
- * derived from the state, never assumed, since a source may go unread on any
- * day. `day` is for the assertion message, so a red run says which kind of day
- * it was.
+ * What the footer's parenthesis says on the day `state` records — derived from
+ * the state, never assumed, since a source may go unread on any day. A case
+ * reading a page drawn here passes the state it drew on; a case measuring the
+ * built site passes the live one, which the build drew on. `day` is for the
+ * assertion message, so a red run says which kind of day it was.
  */
-function readWatchDay(): { run: string; unread: number; parenthesis: string; day: string } {
-  const { lastRun: run, unread } = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
+function readWatchDay(state: WatchState): { run: string; unread: number; parenthesis: string; day: string } {
+  const { lastRun: run, unread } = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, state).watchRun;
   return {
     run,
     unread: unread.length,
@@ -131,7 +133,7 @@ function expectDataLineStatesTheReadSpan() {
   // "Re-read daily" is a claim, so the day it last happened is printed with
   // it, from the watch's own state — and, on a day that run left a source
   // unread, how many.
-  const state = readWatchDay();
+  const state = readWatchDay(PINNED_WATCH_STATE);
   expect(readSeenText(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
   expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
   expect(footer).toContain(`dataset ${formatDatasetDay(SHIPPED_DATASET.dataset_version)}`);
@@ -278,8 +280,9 @@ function expectLastRunParenthesisHeld(texts: string[]) {
   // The last-run parenthesis is among them on a clean day. With a count in
   // it, it is wider than the phone's column, so it may break at its
   // separator — after the dot, as the line's other breaks fall — and each
-  // half is held whole and measured above.
-  const state = readWatchDay();
+  // half is held whole and measured above. The page measured is the built
+  // site's, so the day is the live state's, the one the build drew on.
+  const state = readWatchDay(LIVE_WATCH_STATE);
   if (state.unread) {
     expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY} \u00b7$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
@@ -342,8 +345,8 @@ describe("what the site says about the daily check is what the watch recorded", 
   });
 
   it("the same day, in the footer, on every page", () => {
-    const state = readWatchDay();
-    // On the pinned state, the one `readWatchDay` reads the run off.
+    const state = readWatchDay(PINNED_WATCH_STATE);
+    // On the pinned state, the one the pages are drawn on.
     for (const page of drawPages(PINNED_WATCH_STATE))
       expect(readSeenText(readSiteFooter(page.html)), `${page.where} on ${state.day}`)
         .toContain(`${READ_DAILY} ${state.parenthesis}`);
