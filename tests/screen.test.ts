@@ -6,7 +6,7 @@ import {
   nearestLine, noticeHeadline,
 } from "../src/lib/copy/verdict.js";
 import {
-  EMPTY_INTERVIEW, interviewAfter, type Gesture, type InterviewState, type InterviewStep,
+  EMPTY_INTERVIEW, interviewAfter, interviewRulesOf, type Gesture, type InterviewState, type InterviewStep,
 } from "../src/lib/interview/start-interview.js";
 import { questionMastheadOf } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
@@ -17,6 +17,8 @@ import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { seededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+
+const rules = interviewRulesOf(SHIPPED_DATASET);
 
 /**
  * Whether a line makes a checkable statement about a comparison that happened,
@@ -49,7 +51,7 @@ function mastheadOn(step: InterviewStep): Masthead {
 
 /** The step a gesture leads to, where it leads to one. */
 function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
-  const step = interviewAfter(SHIPPED_DATASET, state, gesture);
+  const step = interviewAfter(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
 }
@@ -145,7 +147,7 @@ function assertNoWalkClaimsAComparison(): void {
     for (let move = 0; move < 12; move++) {
       const gesture = gestureOn(rand, step);
       trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
-      step = interviewAfter(SHIPPED_DATASET, step.state, gesture) ?? step;
+      step = interviewAfter(rules, step.state, gesture) ?? step;
       // Only the verdict states what was compared.
       if (step.screen.kind === "verdict") continue;
       const { claims, where } = claimOn(step);
