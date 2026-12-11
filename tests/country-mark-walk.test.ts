@@ -62,9 +62,9 @@ function expectWalkedVerdictSaysItOnFranceLine(): void {
   expectFranceNotYetRows(fr!, verdict.cards.routes);
   // The other three lines: each its not-yet count and nothing else — no job
   // offer line and no arranged line for them to name either (ruling 7 of #187).
-  expect(germany!.tally).toEqual(notYetOnlyTally(8));
-  expect(spain!.tally).toEqual(notYetOnlyTally(4));
-  expect(netherlands!.tally).toEqual(notYetOnlyTally(6));
+  expect(germany!.tally).toEqual(makeNotYetOnlyTally(8));
+  expect(spain!.tally).toEqual(makeNotYetOnlyTally(4));
+  expect(netherlands!.tally).toEqual(makeNotYetOnlyTally(6));
   // The four strings that name the quoted route, each on the page.
   for (const word of ["chercheur", "researcher", "talent-researcher", "research hosting"])
     expect(drawVerdict(verdict) + link?.[2], word).toContain(word);
@@ -87,7 +87,7 @@ function expectFranceNotYetRows(fr: CountrySection, routeCards: Record<string, s
 }
 
 /** The tally of a country line that holds only its not-yet count. */
-const notYetOnlyTally = (notYetCount: number): Tally => ({
+const makeNotYetOnlyTally = (notYetCount: number): Tally => ({
   open: 0, withinReach: 0, unsettled: 0, closed: 0, notYet: notYetCount, openUnknowns: 0, steps: 0,
   checkedWithJobOffer: 0, openedByArrangedAnswers: 0, mark: null,
 });

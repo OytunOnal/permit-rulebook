@@ -364,12 +364,12 @@ async function expectOutcomeAsData(): Promise<void> {
   refusing[`/_astro/${CSS_NAME}`] = { status: 500, type: "text/html", body: Buffer.from("no") };
   const bad = openLiveSiteInMemory(refusing);
   const idle = openLiveSiteInMemory(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
-  const outcomeOn = async (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
+  const readOutcome = async (origin: string, buildDirectory = openBuildDirectoryInMemory()) =>
     (await runFlowInProcess(origin, buildDirectory)).result?.outcome;
   try {
-    expect(await outcomeOn(bad.url)).toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
-    expect(await outcomeOn(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).toEqual({ kind: "nothing to do" });
-    expect((await outcomeOn("http://127.0.0.1:1"))?.kind).toBe("could not look");
+    expect(await readOutcome(bad.url)).toEqual({ kind: "still missing", noReferenceMatched: false, lacking: [CSS_NAME], unserved: [] });
+    expect(await readOutcome(idle.url, openBuildDirectoryInMemory({ [CSS_NAME]: CSS }))).toEqual({ kind: "nothing to do" });
+    expect((await readOutcome("http://127.0.0.1:1"))?.kind).toBe("could not look");
   } finally { bad.close(); idle.close(); }
 }
 

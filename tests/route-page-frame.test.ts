@@ -20,7 +20,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
-const controlsOf = (html: string): string[][] =>
+const listControls = (html: string): string[][] =>
   [...html.matchAll(/<(?:a|button)\b([^>]*)>/g)]
     .map((m) => (/class="([^"]*)"/.exec(m[1])?.[1] ?? "").split(/\s+/).filter(Boolean));
 
@@ -34,7 +34,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every interactive element carries one tap class", () => {
     for (const page of pages) {
-      const controls = controlsOf(page.html);
+      const controls = listControls(page.html);
       expect(controls.length, page.path).toBeGreaterThan(5);
       for (const classes of controls) {
         const claimed = classes.filter((c) => (TAP_CLASSES as readonly string[]).includes(c));

@@ -22,13 +22,13 @@ const PHRASES = SHIPPED_DATASET.countries.map((c) => ({ code: c.code, phrase: ph
 
 /** The country a reader's answers place them in, or undefined on the all-four
  * path: the offer's country where they placed it, else their destination. */
-function declaredCode(answers: Profile): string | undefined {
+function readDeclaredCode(answers: Profile): string | undefined {
   const value = answers["situation_country"] ?? answers[DESTINATION_FIELD];
   return value && value !== "all" ? value.toUpperCase() : undefined;
 }
 
 /** The text of each element of `className` in the markup. */
-function textsOfClass(html: string, className: string): string[] {
+function listTextsOfClass(html: string, className: string): string[] {
   return [...html.matchAll(new RegExp(`<(\\w+) class="${className}"[^>]*>([\\s\\S]*?)</\\1>`, "g"))]
     .map((match) => readPlainText(match[2]!));
 }
@@ -36,7 +36,7 @@ function textsOfClass(html: string, className: string): string[] {
 /** What each of the situation question's options means, per card drawn. */
 const situationMeans = drawQuestionCards()
   .filter((card) => card.field === SITUATION_FIELD)
-  .map((card) => ({ where: card.where, code: declaredCode(card.before), means: textsOfClass(card.html, "opt-means") }));
+  .map((card) => ({ where: card.where, code: readDeclaredCode(card.before), means: listTextsOfClass(card.html, "opt-means") }));
 
 describe("the situation question's options", () => {
   it("on the all-four path name no place, and never 'there'", () => {
@@ -63,25 +63,25 @@ describe("the situation question's options", () => {
 });
 
 /** Each unlock card's heading and the sentence under it, where it has one. */
-function unlockCardsOf(html: string): { head: string; means: string }[] {
+function listUnlockCards(html: string): { head: string; means: string }[] {
   return [...html.matchAll(/<article class="unlock">([\s\S]*?)<\/article>/g)].flatMap((match) => {
     const head = readPlainText(/<h3>([\s\S]*?)<\/h3>/.exec(match[1]!)?.[1] ?? "");
-    const means = textsOfClass(match[1]!, "unlock-means")[0];
+    const means = listTextsOfClass(match[1]!, "unlock-means")[0];
     return means ? [{ head, means }] : [];
   });
 }
 
 /** The country a card's heading names at its end ("With a job offer in Germany"). */
-const headedCode = (head: string): string | undefined =>
+const readHeadedCode = (head: string): string | undefined =>
   PHRASES.find(({ phrase }) => head.endsWith(` in ${phrase}`))?.code;
 
 describe("an unlock card that fills a place", () => {
   it("carries the country's phrase the card or the walk declares, and never 'there'", () => {
     // The results body each walk ends on, as the verdict composes it.
     const cards = listWalks().flatMap((walk) =>
-      unlockCardsOf(drawVerdict(composeVerdictFor(walk.answers))).map((card) => ({
+      listUnlockCards(drawVerdict(composeVerdictFor(walk.answers))).map((card) => ({
         where: `results for ${JSON.stringify(walk.answers)}: ${card.head}`, ...card,
-        code: headedCode(card.head) ?? declaredCode(walk.answers),
+        code: readHeadedCode(card.head) ?? readDeclaredCode(walk.answers),
       })));
     const placed = cards.filter((c) => c.code !== undefined);
     // No walk here draws a card forked on a country; means.test's explorer

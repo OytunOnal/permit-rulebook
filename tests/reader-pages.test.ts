@@ -51,7 +51,7 @@ const BARE_NAMES = countryVocabulary.countries
 /** Every heading and sentence of the pages that names such a country without
  * its article. A heading's parts between " · " that are a name alone are
  * labels, and a label keeps the bare name. */
-function articleDropped(pages: ReaderPage[]): string[] {
+function findArticleDropped(pages: ReaderPage[]): string[] {
   const names = new Set(BARE_NAMES.map(({ name }) => name));
   return pages.flatMap(({ where, html }) =>
     [...listHeadings(html).flatMap((h) => h.split(" · ")), ...listSentences(html)]
@@ -64,8 +64,8 @@ describe("the walk's own precondition", () => {
     expect(LOWER_OPENINGS).toContain("the Netherlands");
     expect(lowerOpening("the Netherlands: 7 routes.")).toBe("the Netherlands");
     expect(lowerOpening("The Netherlands: 7 routes.")).toBeUndefined();
-    expect(articleDropped([{ where: "a page", html: "<p>Netherlands's route.</p>" }])).toHaveLength(1);
-    expect(articleDropped([{ where: "a page", html: "<p>The Netherlands' route, in the Netherlands.</p>" }])).toEqual([]);
+    expect(findArticleDropped([{ where: "a page", html: "<p>Netherlands's route.</p>" }])).toHaveLength(1);
+    expect(findArticleDropped([{ where: "a page", html: "<p>The Netherlands' route, in the Netherlands.</p>" }])).toEqual([]);
   });
 
   it("names each Notice no screen draws, so the phone case's precondition can fail", () => {
@@ -120,7 +120,7 @@ describe("every page its builder draws", () => {
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-    expect(articleDropped(pages)).toEqual([]);
+    expect(findArticleDropped(pages)).toEqual([]);
   });
 });
 
@@ -132,7 +132,7 @@ describe("every question card the interview draws", () => {
   });
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
-    expect(articleDropped(drawQuestionCards())).toEqual([]);
+    expect(findArticleDropped(drawQuestionCards())).toEqual([]);
   });
 });
 
@@ -140,14 +140,14 @@ describe("every question card the interview draws", () => {
 const ALGERIAN_PASSPORT = "DZ";
 /** The Notice that names `passport`, read from the dataset so its title and
  * label stay the data's. Throws where none does. */
-function noticeNaming(passport: string): Notice {
+function findNoticeNaming(passport: string): Notice {
   const notice = (SHIPPED_DATASET.notices ?? []).find((n) => n.when.value === passport);
   if (!notice) throw new Error(`precondition: a Notice names the passport ${passport}`);
   return notice;
 }
 
 /** A card link as a failure names it: where, on which card, and how it lays out. */
-const failureLineOf = (link: CardLinkOnScreen): string => {
+const sayFailureLine = (link: CardLinkOnScreen): string => {
   const arrow = link.arrowFromLastWord;
   const arrowAt = arrow === null ? "its ↗ nowhere"
     : `its ↗ ${arrow.right.toFixed(1)} px right of its last word and ${arrow.down.toFixed(1)} px down from its line`;
@@ -225,7 +225,7 @@ interface SchemeRead {
 
 /** The ink and the ground of the text of the first element `selector` finds,
  * scrolled to the middle of the screen and read from a screenshot. */
-async function inkOnScreenOf(site: PageOnSite, selector: string): Promise<InkOnGround> {
+async function readInkOnScreen(site: PageOnSite, selector: string): Promise<InkOnGround> {
   await site.page.evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: "center" })`);
   await site.page.waitUntilAtRest();
   const [ink] = await readInksOnGroundAt(site.page, [selector]);
@@ -235,14 +235,14 @@ async function inkOnScreenOf(site: PageOnSite, selector: string): Promise<InkOnG
 /** In each colour scheme, set in turn: opens a full card and reads its door's
  * ink, then reads a link to an authority's route page by `authorityLinkInkOf`,
  * which may open another page. */
-const inksInEachScheme = (authorityLinkInkOf: (site: PageOnSite) => Promise<InkOnGround | null>): Promise<SchemeRead[]> =>
+const readInksInEachScheme = (authorityLinkInkOf: (site: PageOnSite) => Promise<InkOnGround | null>): Promise<SchemeRead[]> =>
   walkBuiltSite(async (site) => {
     const read: SchemeRead[] = [];
     for (const scheme of COLOUR_SCHEMES) {
       await site.page.emulateMedia([{ name: "prefers-color-scheme", value: scheme }]);
       await openOnAFullCard(site, CARD_AUTHORITY_LINK);
       const isSet = Boolean(await site.page.evaluate(`matchMedia("(prefers-color-scheme: ${scheme})").matches`));
-      const door = await inkOnScreenOf(site, CARD_DOOR);
+      const door = await readInkOnScreen(site, CARD_DOOR);
       read.push({ scheme, isSet, door, authority: await authorityLinkInkOf(site) });
     }
     return read;
@@ -274,7 +274,7 @@ interface PaperRead {
 /** The link `selector` finds, scrolled to the middle of the screen and read
  * as paper prints it, the page already laid out for print. Throws, naming
  * `where`, when the page draws none. */
-async function onPaper(site: PageOnSite, selector: string, where: string): Promise<PaperRead> {
+async function readOnPaper(site: PageOnSite, selector: string, where: string): Promise<PaperRead> {
   const isPrint = Boolean(await site.page.evaluate('matchMedia("print").matches'));
   await site.page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: "center" })`);
   await site.page.waitUntilAtRest();
@@ -288,21 +288,21 @@ async function onPaper(site: PageOnSite, selector: string, where: string): Promi
 async function expectCardLinksLaidOutForTheDesk(): Promise<void> {
   const screens = await walkBuiltSite((site) => readDrawnResults(site, guardedWalks), DESK);
   expect(listFailures(screens)).toEqual([]);
-  expect(listFootLinks(screens, noticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
+  expect(listFootLinks(screens, findNoticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
   expect(listAuthorityLinks(screens), "no screen draws a link to an authority's route page").not.toEqual([]);
   expect(listLearnLinks(screens), "no screen draws a Learn link").not.toEqual([]);
   const links = [...listFootLinks(screens), ...listAuthorityLinks(screens), ...listLearnLinks(screens)];
   expect(links.filter((link) => link.fitsItsLine), "no link's label fits its line").not.toEqual([]);
-  expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(failureLineOf)).toEqual([]);
+  expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(sayFailureLine)).toEqual([]);
 }
 
 /** The route page ink case's body: its authority link in a full card's door's ink, in each scheme. */
 async function expectRoutePageLinkInTheDoorsInk(): Promise<void> {
   const routePage = listRouteAddresses(SHIPPED_DATASET)[0]!.path;
-  const seen = await inksInEachScheme(async (site) => {
+  const seen = await readInksInEachScheme(async (site) => {
     await openWithRecord(site, routePage, null);
     const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
-    return isDrawn ? inkOnScreenOf(site, PAGE_AUTHORITY_LINK) : null;
+    return isDrawn ? readInkOnScreen(site, PAGE_AUTHORITY_LINK) : null;
   });
   expectInTheDoorsInk(seen, routePage);
 }
@@ -313,9 +313,9 @@ async function expectAddressPrintedOnceAfterTheWords(): Promise<void> {
   const read = await walkBuiltSite(async (site) => {
     await site.page.emulatePrint();
     await openOnAFullCard(site, CARD_AUTHORITY_LINK);
-    const onCard = await onPaper(site, CARD_AUTHORITY_LINK, "the full card");
+    const onCard = await readOnPaper(site, CARD_AUTHORITY_LINK, "the full card");
     await openWithRecord(site, routePage, null);
-    return [onCard, await onPaper(site, PAGE_AUTHORITY_LINK, routePage)];
+    return [onCard, await readOnPaper(site, PAGE_AUTHORITY_LINK, routePage)];
   }, DESK);
   expect(read.map((r) => r.where)).toEqual(["the full card", routePage]);
   for (const { where, isPrint, link, addressStart } of read) {
@@ -345,13 +345,13 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
     expect(listFailures(screens)).toEqual([]);
     expect(screens.every((s) => s.html.includes('id="main"')), "a screen drew no box").toBe(true);
     expect(lowerOpened(screens)).toEqual([]);
-    expect(articleDropped(screens)).toEqual([]);
+    expect(findArticleDropped(screens)).toEqual([]);
   }, limitForScreens(listScreensToOpen().length));
 
   it("lays out every foot link, link to an authority's route page and Learn link whose label fits its line on one line at the desk, as wide as its text and its ↗, and every other with its ↗ on its last word's line, on the Algerian reader's results, on the results for every destination at once and on the results of a reader who does not know", expectCardLinksLaidOutForTheDesk, limitForScreens(guardedWalks.length));
 
   it("draws a result card's link to its authority's route page in its door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
-    const seen = await inksInEachScheme((site) => inkOnScreenOf(site, CARD_AUTHORITY_LINK));
+    const seen = await readInksInEachScheme((site) => readInkOnScreen(site, CARD_AUTHORITY_LINK));
     expectInTheDoorsInk(seen, "the full card");
   }, limitForScreens(2 * listWalks().length));
 
@@ -372,12 +372,12 @@ describe.skipIf(notWalked !== null)("every screen the module draws, on a phone",
     expect.soft(listFailures(screens)).toEqual([]);
     expect(widened.length, "the wide pass drew another set of screens").toBe(screens.length);
     expect.soft(listWidenedFailures(widened, PHONE.viewport.width)).toEqual([]);
-    const algerianLinks = listFootLinks(screens, noticeNaming(ALGERIAN_PASSPORT));
+    const algerianLinks = listFootLinks(screens, findNoticeNaming(ALGERIAN_PASSPORT));
     expect(algerianLinks).not.toEqual([]);
-    expect.soft(algerianLinks.filter((link) => link.lines < 2 || !isArrowOnLastWordLine(link)).map(failureLineOf)).toEqual([]);
+    expect.soft(algerianLinks.filter((link) => link.lines < 2 || !isArrowOnLastWordLine(link)).map(sayFailureLine)).toEqual([]);
     const wrappedLearnLinks = listLearnLinks(screens).filter((link) => link.lines > 1);
     expect(wrappedLearnLinks, "no screen draws a Learn link that wraps").not.toEqual([]);
-    expect.soft(wrappedLearnLinks.filter((link) => !isArrowOnLastWordLine(link)).map(failureLineOf)).toEqual([]);
+    expect.soft(wrappedLearnLinks.filter((link) => !isArrowOnLastWordLine(link)).map(sayFailureLine)).toEqual([]);
   }, limitForScreens(2 * listScreensToOpen(phoneWalks).length));
 
   it("breaks a label of one word longer than the line within the screen, under a card's door and in its Learn box", async () => {

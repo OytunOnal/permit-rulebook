@@ -32,19 +32,19 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const RUN = composeWatchState("2026-09-30");
 
 /** Every day a value was read on, oldest first. */
-const valueDays = (d: Dataset): string[] =>
+const listValueDays = (d: Dataset): string[] =>
   d.countries.flatMap((c) => c.routes.flatMap((r) => routeProvenance(r).map((e) => e.value.retrieved_at))).sort();
 
 /** Every day a quoted sentence was read on, values and notices alike, oldest first. */
-const quotedDays = (d: Dataset): string[] =>
-  [...valueDays(d), ...(d.notices ?? []).flatMap((n) => noticeSources(n).map((v) => v.retrieved_at))].sort();
+const listQuotedDays = (d: Dataset): string[] =>
+  [...listValueDays(d), ...(d.notices ?? []).flatMap((n) => noticeSources(n).map((v) => v.retrieved_at))].sort();
 
 /** The day `days` days from `day`. */
-const shifted = (day: string, days: number): string =>
+const shiftDay = (day: string, days: number): string =>
   new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** A copy of the dataset with its first notice's leading sentence read on `day`. */
-function withNoticeReadOn(day: string): Dataset {
+function composeNoticeReadOn(day: string): Dataset {
   const copy = structuredClone(SHIPPED_DATASET);
   const notice = copy.notices?.[0];
   if (!notice) throw new Error("the dataset carries no notice to re-read");
@@ -57,36 +57,36 @@ const READ_RANGE = new RegExp(drawReadRange("1001", "1002").replace(/[.*+?^${}()
   .replace("1001", '<b><time datetime="([^"]*)">[\\s\\S]*?</b>').replace("1002", '<b><time datetime="([^"]*)">'));
 
 /** The two days of the footer's read range. Throws where the footer prints none. */
-function footerRange(html: string): { oldest: string; newest: string } {
+function readFooterRange(html: string): { oldest: string; newest: string } {
   const range = READ_RANGE.exec(readSiteFooter(html));
   if (!range) throw new Error("the footer prints no read range");
   return { oldest: range[1]!, newest: range[2]! };
 }
 
 /** The day under a term in `/data/`'s facts. Throws where the term is missing. */
-function dayUnder(html: string, term: string): string {
+function readDayUnder(html: string, term: string): string {
   const row = new RegExp(`<dt>${term}</dt><dd><time datetime="([^"]*)">`).exec(html);
   if (!row) throw new Error(`the page has no row ${term}`);
   return row[1]!;
 }
 
 describe("a notice re-read after every value", () => {
-  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET).at(-1)!, 1);
-  const copy = withNoticeReadOn(NOTICE_DAY);
+  const NOTICE_DAY = shiftDay(listQuotedDays(SHIPPED_DATASET).at(-1)!, 1);
+  const copy = composeNoticeReadOn(NOTICE_DAY);
   const html = buildDataPage(copy, RUN).html;
 
   it("is the newest read sentence of the copy, and newer than every value", () => {
-    expect(quotedDays(copy).at(-1)).toBe(NOTICE_DAY);
-    expect(valueDays(copy).at(-1)! < NOTICE_DAY, "a value was read on or after the notice").toBe(true);
+    expect(listQuotedDays(copy).at(-1)).toBe(NOTICE_DAY);
+    expect(listValueDays(copy).at(-1)! < NOTICE_DAY, "a value was read on or after the notice").toBe(true);
   });
 
   it("is the day /data/'s Rules read stamp and the end of the footer's range both print", () => {
     expect(readStampedDay(html), "the stamp").toBe(NOTICE_DAY);
-    expect(footerRange(html).newest, "the end of the footer's range").toBe(NOTICE_DAY);
+    expect(readFooterRange(html).newest, "the end of the footer's range").toBe(NOTICE_DAY);
   });
 
   it("leaves Newest value changed on the newest value's day", () => {
-    expect(dayUnder(html, NEWEST_VALUE_CHANGED)).toBe(valueDays(copy).at(-1));
+    expect(readDayUnder(html, NEWEST_VALUE_CHANGED)).toBe(listValueDays(copy).at(-1));
   });
 
   it("is the Dataset block's dateModified, the stamp's day", () => {
@@ -101,8 +101,8 @@ describe("a notice re-read after every value", () => {
  * (#384; #323, rulings 1 and 7).
  */
 describe("a notice re-read after every value, on every other page", () => {
-  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET).at(-1)!, 1);
-  const copy = withNoticeReadOn(NOTICE_DAY);
+  const NOTICE_DAY = shiftDay(listQuotedDays(SHIPPED_DATASET).at(-1)!, 1);
+  const copy = composeNoticeReadOn(NOTICE_DAY);
 
   it("is the day the feedback page's, the 404's and /status's Rules read stamps print", () => {
     expect(readStampedDay(buildFeedbackPage(copy, RUN).html), "/feedback/").toBe(NOTICE_DAY);
@@ -135,15 +135,15 @@ describe("a notice re-read after every value, on every other page", () => {
 });
 
 describe("a notice read before every value", () => {
-  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET)[0]!, -1);
-  const copy = withNoticeReadOn(NOTICE_DAY);
+  const NOTICE_DAY = shiftDay(listQuotedDays(SHIPPED_DATASET)[0]!, -1);
+  const copy = composeNoticeReadOn(NOTICE_DAY);
 
   it("is the oldest read sentence of the copy, and older than every value", () => {
-    expect(quotedDays(copy)[0]).toBe(NOTICE_DAY);
-    expect(valueDays(copy)[0]! > NOTICE_DAY, "a value was read on or before the notice").toBe(true);
+    expect(listQuotedDays(copy)[0]).toBe(NOTICE_DAY);
+    expect(listValueDays(copy)[0]! > NOTICE_DAY, "a value was read on or before the notice").toBe(true);
   });
 
   it("is the day the footer's range starts on", () => {
-    expect(footerRange(buildDataPage(copy, RUN).html).oldest).toBe(NOTICE_DAY);
+    expect(readFooterRange(buildDataPage(copy, RUN).html).oldest).toBe(NOTICE_DAY);
   });
 });

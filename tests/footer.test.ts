@@ -50,7 +50,7 @@ function readWatchDay(): { run: string; unread: number; parenthesis: string; day
 }
 
 /** The footer with the two things that legitimately differ taken out. */
-const withoutPermittedDifferences = (footer: string): string =>
+const dropPermittedDifferences = (footer: string): string =>
   footer
     .replace(/ aria-current="(page|true)"/g, "")
     .replace(new RegExp(`<li><a class="tap-min" href="[^"]*">${ROUTE_AS_JSON}</a></li>`), "")
@@ -63,10 +63,10 @@ const withoutPermittedDifferences = (footer: string): string =>
 /** Checks every page carries the site footer, the same block as the frame's own. */
 function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
   expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-  const reference = withoutPermittedDifferences(readSiteFooter(drawFrameAlone(SHIPPED_DATASET)));
+  const reference = dropPermittedDifferences(readSiteFooter(drawFrameAlone(SHIPPED_DATASET)));
   for (const page of pages) {
     expect(() => readSiteFooter(page.html), `${page.where} has no site footer`).not.toThrow();
-    expect(withoutPermittedDifferences(readSiteFooter(page.html)),`${page.where}'s footer differs from every other page's`).toBe(reference);
+    expect(dropPermittedDifferences(readSiteFooter(page.html)),`${page.where}'s footer differs from every other page's`).toBe(reference);
   }
 }
 
@@ -200,7 +200,7 @@ const LOADED_WITH_FONTS = 'document.readyState === "complete" && document.fonts.
  * The footer's layout on the page at `path` once it has settled: the page
  * drawn, loaded with its fonts, and at rest.
  */
-async function settledLayoutAt(page: BrowserPage, url: string, path: string): Promise<unknown> {
+async function readSettledLayout(page: BrowserPage, url: string, path: string): Promise<unknown> {
   await page.goto(url);
   await page.waitUntil(LOADED_WITH_FONTS, `the page at ${path} never loaded with its fonts`);
   await page.waitUntilAtRest();
@@ -216,7 +216,7 @@ async function expectFooterColumnsAt(width: number, columns: number) {
       ["route", "/germany/eu-blue-card-general/"], ["interview", "/"],
       ["country", "/germany/"], ["data", "/data/"],
     ] as const) {
-      at[name] = await settledLayoutAt(page, addressOf(path), path);
+      at[name] = await readSettledLayout(page, addressOf(path), path);
     }
     return at;
   }, { viewport: { width, height: 900 }, mobile: width < 500 }) as Record<string, {
@@ -253,7 +253,7 @@ function readFooterTokensInPage(): string {
 }
 
 /** The data line at phone width under wider fonts: its column's width, its two lines and every token held whole. */
-async function heldTokensAtPhoneWidth() {
+async function readHeldTokensAtPhoneWidth() {
   return JSON.parse(await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/eu-blue-card-general/"));
     // The runner's fonts are wider than this machine's, and a family wider
@@ -290,7 +290,7 @@ function expectLastRunParenthesisHeld(texts: string[]) {
 
 /** Checks nothing held whole on the data line is wider than its column at phone width. */
 async function expectNothingHeldWiderThanItsColumn() {
-  const seen = await heldTokensAtPhoneWidth();
+  const seen = await readHeldTokensAtPhoneWidth();
 
   // Each of the two lines fits its column: a line that cannot break inside
   // itself is exactly how the page came to scroll sideways in CI.

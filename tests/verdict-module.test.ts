@@ -32,14 +32,14 @@ describe("verdictOf — the one-country layout's groups", () => {
  * country's chip, "badge" for the status badge — where that line comes before
  * the card's title; null where the card opens on anything else.
  */
-function firstLineOf(card: string): string[] | null {
+function readFirstLine(card: string): string[] | null {
   const top = /^\s*<article class="route"[^>]*>\s*<div class="top">([\s\S]*?)<\/div>\s*<h3>/.exec(card);
   if (!top) return null;
   return [...top[1]!.matchAll(/<span class="(country|badge)\b/g)].map((m) => (m[1] === "badge" ? "badge" : "country"));
 }
 
 /** The cards of the open, unsettled and within-reach groups: the whole cards. */
-function wholeCardsOf(answers: Profile): string[] {
+function listWholeCards(answers: Profile): string[] {
   const verdict = composeVerdictFor(answers);
   return listGroups(verdict)
     .filter((g) => g.kind === "open" || g.kind === "unsettled" || g.kind === "within-reach")
@@ -48,14 +48,14 @@ function wholeCardsOf(answers: Profile): string[] {
 
 describe("verdictHtml's cards — the badge's one home (#95; ruling 10 on #55)", () => {
   it("on the one-country layout a card's first line is the country's chip and the badge, above the title", () => {
-    const cards = wholeCardsOf(DUTCH_JOB_OFFER);
+    const cards = listWholeCards(DUTCH_JOB_OFFER);
     expect(cards.length, "precondition: whole cards on the verdict").toBeGreaterThan(0);
-    for (const card of cards) expect(firstLineOf(card)).toEqual(["country", "badge"]);
+    for (const card of cards) expect(readFirstLine(card)).toEqual(["country", "badge"]);
   });
 
   it("in a country's section a card's first line is the badge alone, above the title", () => {
-    const cards = wholeCardsOf({ ...DUTCH_JOB_OFFER, destination: "all" });
+    const cards = listWholeCards({ ...DUTCH_JOB_OFFER, destination: "all" });
     expect(cards.length, "precondition: whole cards on the verdict").toBeGreaterThan(0);
-    for (const card of cards) expect(firstLineOf(card)).toEqual(["badge"]);
+    for (const card of cards) expect(readFirstLine(card)).toEqual(["badge"]);
   });
 });

@@ -28,7 +28,7 @@ const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf
 describe("the answer is above the fold", () => {
   const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
-  const scoredPages = () => {
+  const listScoredPages = () => {
     const unscored = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));
     return pages.filter((p) => !unscored.has(p.path));
   };
@@ -38,15 +38,15 @@ describe("the answer is above the fold", () => {
     // states the rules and invites no verdict, so the block that carries both
     // is deliberately absent from it (s9). What that page must put first is
     // covered by its own case — the sentence saying why it is not scored.
-    for (const page of scoredPages()) {
-      const at = (mark: string) => page.html.indexOf(mark);
-      const answer = at('class="answer"');
+    for (const page of listScoredPages()) {
+      const findMark = (mark: string) => page.html.indexOf(mark);
+      const answer = findMark('class="answer"');
       expect(answer, `${page.path}: no answer block`).toBeGreaterThan(0);
       // Before the coverage box and before the rules.
-      expect(answer, page.path).toBeLessThan(at('class="scope"'));
-      expect(answer, page.path).toBeLessThan(at('class="rules"'));
+      expect(answer, page.path).toBeLessThan(findMark('class="scope"'));
+      expect(answer, page.path).toBeLessThan(findMark('class="rules"'));
       // It carries a way in; what the panel dates is route-page-dates.test's case.
-      const block = page.html.slice(answer, at('class="scope"'));
+      const block = page.html.slice(answer, findMark('class="scope"'));
       // The page's one call to action sits in the same breath, still before
       // the box: lifted, not duplicated — a route page has one way in.
       expect(block, `${page.path}: no way in`).toContain("?route=");

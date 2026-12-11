@@ -55,14 +55,14 @@ type Arrival = (typeof ARRIVALS)[number];
 
 const measuredByLabel = new Map<string, Measured>();
 const paintedByLabel = new Map<string, AtFirstPaint>();
-const key = (viewport: string, arrival: string) => `${viewport} · ${arrival}`;
+const composeKey = (viewport: string, arrival: string) => `${viewport} · ${arrival}`;
 
 /** What the page measured once the module drew this arrival at this screen. */
-const measuredAt = (screen: Screen, arrival: Arrival) => measuredByLabel.get(key(screen.name, arrival.name))!;
+const readMeasuredAt = (screen: Screen, arrival: Arrival) => measuredByLabel.get(composeKey(screen.name, arrival.name))!;
 /** What the build painted for this arrival at this screen, before the module landed. */
-const paintedAt = (screen: Screen, arrival: Arrival) => paintedByLabel.get(key(screen.name, arrival.name))!;
+const readPainted = (screen: Screen, arrival: Arrival) => paintedByLabel.get(composeKey(screen.name, arrival.name))!;
 /** What the cold, record-less / measured at this screen. */
-const coldAt = (screen: Screen) => measuredAt(screen, ARRIVALS[0]);
+const readCold = (screen: Screen) => readMeasuredAt(screen, ARRIVALS[0]);
 
 /** The line this reader should meet in the box, and nothing else. */
 const STAND_IN = {
@@ -111,7 +111,7 @@ async function measureEveryArrival(): Promise<void> {
     for (const arrival of ARRIVALS)
       await walkSite({ site: HELD_MODULE, screen, shiftRegion: ABOVE_THE_BOX }, async (site) => {
         await seedTheStore(site, arrival);
-        await readTheArrival(site.page, site.url(arrival.path), key(screen.name, arrival.name));
+        await readTheArrival(site.page, site.url(arrival.path), composeKey(screen.name, arrival.name));
       });
 }
 
@@ -119,7 +119,7 @@ async function measureEveryArrival(): Promise<void> {
 function expectNothingMoves(screen: Screen, arrival: Arrival): void {
   // Exactly zero, not a budget under Google's "good": every arrival
   // the field sends can paint where it stays (#66).
-  const measured = measuredAt(screen, arrival);
+  const measured = readMeasuredAt(screen, arrival);
   expect(measured.cls, `CLS ${measured.cls} — ${describeMeasured(measured)}`).toBe(0);
 }
 
@@ -130,7 +130,7 @@ function expectTheBoxSaysSomethingTrue(screen: Screen, arrival: Arrival): void {
   // came back. Nothing untrue is ever on this screen (human's walk,
   // 2026-09-15), so the box carries the reader's own line instead, and
   // question one is covered for exactly those readers.
-  const painted = paintedAt(screen, arrival);
+  const painted = readPainted(screen, arrival);
   expect(painted.cover, `the pre-paint script wrote data-cover=${JSON.stringify(painted.cover)}`)
     .toBe(COVER[arrival.shape]);
   expect(painted.standIn, `the box read ${JSON.stringify(painted.standIn)}`)
@@ -148,7 +148,7 @@ function expectResumedLineExactlyOnResume(screen: Screen, arrival: Arrival): voi
   // reader is owed: a record with answers the interview keeps lands on
   // a question or a verdict that says so. Nowhere else — not on a cold
   // page, not on an arrival that narrates itself.
-  const measured = measuredAt(screen, arrival);
+  const measured = readMeasuredAt(screen, arrival);
   const kept = arrival.record
     ? replayRecord(SHIPPED_DATASET, arrival.record.answers, [...arrival.record.history])
     : { answers: {}, order: [] };
@@ -161,7 +161,7 @@ function expectLandsOnItsScreen(screen: Screen, arrival: Arrival): void {
   // A seed the interview no longer accepts replays as a shorter record
   // and lands on a question; a row that says "finished" must be shown
   // a verdict, or the number above is about a different screen.
-  const measured = measuredAt(screen, arrival);
+  const measured = readMeasuredAt(screen, arrival);
   expect(measured.state, `the module drew a ${measured.state} screen`).toBe(LANDS_ON[arrival.name]);
 }
 
@@ -172,7 +172,7 @@ function expectNothingAboveTheBoxMoves(screen: Screen, arrival: Arrival): void {
   // above the box is allowed to move at all, on any arrival: what the
   // masthead says and how tall it is are settled before the page
   // paints, so this is asserted as zero, not as a budget.
-  const measured = measuredAt(screen, arrival);
+  const measured = readMeasuredAt(screen, arrival);
   const moved = measured.shifts.flatMap((s) => s.sources).filter((x) => x.inRegion).map((x) => x.node);
   expect(moved, `${moved.join(", ")} moved — ${describeMeasured(measured)}`).toEqual([]);
 }
@@ -183,8 +183,8 @@ function expectFooterRoomOnlyOnceDrawn(screen: Screen, arrival: Arrival): void {
   // painted, so a footer laid out under the built one moves when the
   // module draws. For a reader with a cover it takes no room until
   // then, and appears at the page's end, where it stays.
-  const painted = paintedAt(screen, arrival);
-  const measured = measuredAt(screen, arrival);
+  const painted = readPainted(screen, arrival);
+  const measured = readMeasuredAt(screen, arrival);
   expect(painted.footBox, `at first paint the footer ${painted.footBox ? "took" : "took no"} room`)
     .toBe(arrival.shape === "fresh");
   expect(measured.footBox, "the footer took no room once the module had drawn").toBe(true);
@@ -194,7 +194,7 @@ function expectFooterRoomOnlyOnceDrawn(screen: Screen, arrival: Arrival): void {
 function expectCountUnseenUntilTheReaders(screen: Screen, arrival: Arrival): void {
   // "Nothing yet" is untrue for a reader with a record or a link, and
   // the line widened in view when the module wrote the real count.
-  const painted = paintedAt(screen, arrival);
+  const painted = readPainted(screen, arrival);
   if (arrival.shape !== "fresh")
     expect(painted.countShown, `the count read ${JSON.stringify(painted.count)} before the module drew`).toBe(false);
   else if (screen.viewport.width < WIDE_FROM_PX)
@@ -206,7 +206,7 @@ function expectColdPaintsOnce(screen: Screen): void {
   // Nothing on it differs from what the build drew, so there is nothing
   // for the module to change — any shift here is a second render of the
   // same screen, and that is the defect, smaller.
-  const measured = coldAt(screen);
+  const measured = readCold(screen);
   expect(measured.cls, `CLS ${measured.cls} — ${describeMeasured(measured)}`).toBe(0);
 }
 
@@ -222,13 +222,13 @@ function expectTheSameBoxForEveryQuestion(screen: Screen): void {
   // no room — the box included — until the module draws the page they
   // came back to. Their line is under the eyebrow, not in a box.
   const questioned = ARRIVALS.filter((a) => a.shape !== "verdict");
-  const boxes = questioned.map((a) => [a.name, paintedAt(screen, a).box] as const);
-  const fresh = paintedAt(screen, ARRIVALS[0]).box;
+  const boxes = questioned.map((a) => [a.name, readPainted(screen, a).box] as const);
+  const fresh = readPainted(screen, ARRIVALS[0]).box;
   expect(fresh, "the box has no height at all").toBeGreaterThan(100);
   expect(boxes.map(([, box]) => box), boxes.map(([n, b]) => `${n}: ${b}px`).join(" · "))
     .toEqual(questioned.map(() => fresh));
   for (const a of ARRIVALS.filter((x) => x.shape === "verdict"))
-    expect(paintedAt(screen, a).box, `${a.name}: the covered box still holds its room`).toBe(0);
+    expect(readPainted(screen, a).box, `${a.name}: the covered box still holds its room`).toBe(0);
 }
 
 /** Checks the cold / moved the footer by no pixel. */
@@ -236,7 +236,7 @@ function expectColdFooterStill(screen: Screen): void {
   // Said in pixels as well as in the score, because the score cannot
   // see a footer that is below the fold and the reader with a taller
   // phone can.
-  const measured = coldAt(screen);
+  const measured = readCold(screen);
   expect(measured.footMoved, `the footer moved — ${describeMeasured(measured)}`).toBe(0);
 }
 
@@ -246,7 +246,7 @@ function expectColdKeepsTheBuiltNode(screen: Screen): void {
   // rewriting identical markup moves nothing either. This can. Delete
   // the skip in `paint` and restore `main.innerHTML =` and this is the
   // case that goes red.
-  const measured = coldAt(screen);
+  const measured = readCold(screen);
   expect(measured.sameCard, `the module replaced the screen the build drew — ${describeMeasured(measured)}`).toBe(true);
 }
 
@@ -255,7 +255,7 @@ function expectLedgerFitsTheWidth(screen: Screen): void {
   // Which it is was decided 700 ms late until s10, and the cold page
   // shifted by 0.008 when the module folded it (Spec review). It is
   // decided in <head> now, before anything is painted.
-  const measured = coldAt(screen);
+  const measured = readCold(screen);
   expect(measured.ledgerOpen, `the ledger came out ${measured.ledgerOpen ? "open" : "closed"}`)
     .toBe(screen.viewport.width >= WIDE_FROM_PX);
 }

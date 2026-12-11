@@ -41,7 +41,7 @@ const UNKNOWN = (() => {
  * Turkish passport, a vocational qualification not yet recognised in
  * Germany, a job offer in the destination. Only the destination moves.
  */
-const readerFor = (destination: "de" | "nl"): Profile => ({
+const makeReader = (destination: "de" | "nl"): Profile => ({
   destination, situation: "offer", situation_country: destination, citizenship: "TR",
   qualification: "vocational", qualification_recent: "no", recognition_de: "not_assessed",
   experience_5y: "2plus", experience_7y: "3to5", occupation_shortage: "yes", occupation_it: "no",
@@ -52,7 +52,7 @@ const readerFor = (destination: "de" | "nl"): Profile => ({
 });
 
 /** The answer the device's record holds for `field`, or "" where it holds none. */
-async function recordedFor(page: BrowserPage, field: string): Promise<string> {
+async function readRecorded(page: BrowserPage, field: string): Promise<string> {
   const record = await new InterviewPage({ page }).readRecord();
   return record?.answers[field] ?? "";
 }
@@ -88,7 +88,7 @@ function readRow(listId: string, short: string): string {
 interface Row { field: string | null; editable: boolean; pencil: boolean; unanswered: boolean }
 
 /** The declared panel's row for a field, and what state it is drawn in. */
-const rowOf = async (page: BrowserPage, field: string): Promise<Row | null> =>
+const readLedgerRow = async (page: BrowserPage, field: string): Promise<Row | null> =>
   JSON.parse(await page.evaluate(
     `(${readRow})(${JSON.stringify(INTERVIEW_PAGE_IDS.ledgerList)}, ${JSON.stringify(shortLabelOf(SHIPPED_DATASET, field))})`,
   )) as Row | null;
@@ -105,7 +105,7 @@ function expectAnsweredWithItsPencil(row: Row | null, field: string): asserts ro
 
 /** The question on the screen once the pencil has drawn one other than the
  * screen `before`, read when it is there and the page is at rest. */
-async function questionAfter(site: PageOnSite, before: ScreenShown): Promise<string> {
+async function readQuestionAfter(site: PageOnSite, before: ScreenShown): Promise<string> {
   const interview = new InterviewPage(site);
   await interview.waitUntilScreenChanges(before);
   await site.page.waitUntilAtRest();
@@ -124,8 +124,8 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
     it(`${field} answered with its open unknown draws an answered row with its pencil`, async () => {
       const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
-        await walkToUnknown(site, readerFor(destination), field);
-        return { recorded: await recordedFor(page, field), row: await rowOf(page, field) };
+        await walkToUnknown(site, makeReader(destination), field);
+        return { recorded: await readRecorded(page, field), row: await readLedgerRow(page, field) };
       }, DESK) as { recorded: string; row: Row | null };
       expect(seen.recorded, `${field} was not recorded as the open unknown`).toBe(UNKNOWN);
       expectAnsweredWithItsPencil(seen.row, field);
@@ -135,20 +135,20 @@ describe.skipIf(skipped !== null)("a money row answered with its open unknown is
       const band = findMiddleBand(field);
       const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
-        await walkToUnknown(site, readerFor(destination), field);
-        const before = await rowOf(page, field);
+        await walkToUnknown(site, makeReader(destination), field);
+        const before = await readLedgerRow(page, field);
         // A row with no pencil is no edit point: the case stops on its
         // state rather than on a click that reopens nothing.
         if (!before?.pencil || before.field === null) return { before, reopened: "", chosen: "", recorded: "", after: null };
         const interview = new InterviewPage(site);
         const next = await interview.readScreen();
         await page.tapOn(`#${INTERVIEW_PAGE_IDS.ledgerList} > div[data-field="${before.field}"]`);
-        const reopened = await questionAfter(site, next);
+        const reopened = await readQuestionAfter(site, next);
         const { chosen } = await interview.readScreen();
         await interview.answer(field, band);
         return {
           before, reopened, chosen,
-          recorded: await recordedFor(page, field), after: await rowOf(page, field),
+          recorded: await readRecorded(page, field), after: await readLedgerRow(page, field),
         };
       }, DESK) as { before: Row | null; reopened: string; chosen: string; recorded: string; after: Row | null };
       expectAnsweredWithItsPencil(seen.before, field);

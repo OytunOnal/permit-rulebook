@@ -23,7 +23,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const rules = bindInterviewRules(SHIPPED_DATASET);
 
 /** A tab that has just opened `/` from outside. */
-function freshTab(): FakeTab {
+function openFreshTab(): FakeTab {
   const tab = new FakeTab();
   tab.open("/");
   return tab;
@@ -37,13 +37,13 @@ const BACKS_TARGET = "Back's target, through the interview's history";
 
 describe(BACKS_TARGET, () => {
   it("Back on a plain question: the question answered before it", () => {
-    const history = openInterviewHistory(freshTab(), { asked: [], showing: "destination" });
+    const history = openInterviewHistory(openFreshTab(), { asked: [], showing: "destination" });
     history.pushScreen("citizenship");
     expect(history.backTarget({ asked: ["destination"], editing: null })).toBe("destination");
   });
 
   it("Back on an edit screen past the first held step: the screen the browser holds behind, where its Back goes", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     const history = openInterviewHistory(tab, { asked: [], showing: "destination" });
     for (const field of ["citizenship", "situation", "qualification"]) history.pushScreen(field);
     history.replaceScreen("citizenship");
@@ -55,7 +55,7 @@ describe(BACKS_TARGET, () => {
   });
 
   it("Back in place, on an edit screen an outside entrance opened onto: the question asked before it", () => {
-    const history = openInterviewHistory(freshTab(), { asked: ASKED, showing: "qualification" });
+    const history = openInterviewHistory(openFreshTab(), { asked: ASKED, showing: "qualification" });
     history.replaceScreen("citizenship");
     expect(history.backTarget({ asked: ASKED, editing: "citizenship" })).toBe("destination");
     expect(history.back({ asked: ASKED, editing: "citizenship" })).toEqual({ kind: "in-place", field: "destination" });
@@ -66,7 +66,7 @@ describe(BACKS_TARGET, () => {
   /** Two entries in a row can show one question: a ✎ on the result redraws the result's entry as
    * the question the reader had kept from (#216, ruling 1). Back never names the screen it is on. */
   it("Back past entries that show the question on screen: the question before them, and the browser goes there", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     const history = openInterviewHistory(tab, { asked: [], showing: "destination" });
     for (const field of ["citizenship", "situation", null]) history.pushScreen(field);
     history.replaceScreen("situation");
@@ -78,7 +78,7 @@ describe(BACKS_TARGET, () => {
   });
 
   it("Back past entries that show the question on screen, down to the first held step: the question before, in place", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     const history = openInterviewHistory(tab, { asked: ASKED, showing: null });
     history.replaceScreen("situation");
     history.pushScreen(null);
@@ -97,7 +97,7 @@ function applyHistoryCall(history: InterviewHistory, call: HistoryCall): void {
 }
 
 /** The first option of the question asked about `field`. */
-const firstOptionOf = (field: string): string => deriveQuestions(SHIPPED_DATASET).find((q) => q.field === field)!.options[0]!.value;
+const readFirstOption = (field: string): string => deriveQuestions(SHIPPED_DATASET).find((q) => q.field === field)!.options[0]!.value;
 
 /**
  * The interview in a tab, wired as its entry wires it: each gesture's step
@@ -105,7 +105,7 @@ const firstOptionOf = (field: string): string => deriveQuestions(SHIPPED_DATASET
  * asking the history first.
  */
 class WiredInterview {
-  readonly tab = freshTab();
+  readonly tab = openFreshTab();
   state: InterviewState = EMPTY_INTERVIEW;
   /** The question on screen; null on the verdict. */
   showing: string | null = null;
@@ -120,12 +120,12 @@ class WiredInterview {
     if (!step) return;
     this.state = step.state;
     this.showing = step.screen.kind === "question" ? step.screen.field : null;
-    this.history ??= this.openedOn(step);
+    this.history ??= this.openHistoryOn(step);
     for (const call of step.history) applyHistoryCall(this.history, call);
   }
 
   /** The question the screen's Back is labelled with. */
-  backLabel(): string | null {
+  readBackLabel(): string | null {
     return this.history!.backTarget(this.state);
   }
 
@@ -134,7 +134,7 @@ class WiredInterview {
     if (move.kind === "in-place") this.apply({ kind: "back", field: move.field });
   }
 
-  private openedOn(first: InterviewStep): InterviewHistory {
+  private openHistoryOn(first: InterviewStep): InterviewHistory {
     const history = openInterviewHistory(this.tab, { asked: first.state.asked, showing: this.showing });
     history.onMove((move) => this.apply({ kind: "browserMoved", ...move }));
     return history;
@@ -144,7 +144,7 @@ class WiredInterview {
 /** A reader's gesture on the interview as it stands. */
 type Move = (walk: WiredInterview) => void;
 // The question on screen answered with its first option.
-const ANSWER: Move = (w) => { if (w.showing) w.apply({ kind: "answered", value: firstOptionOf(w.showing) }); };
+const ANSWER: Move = (w) => { if (w.showing) w.apply({ kind: "answered", value: readFirstOption(w.showing) }); };
 // The ✎ of the first answer asked.
 const EDIT_FIRST: Move = (w) => w.apply({ kind: "editedRow", field: w.state.asked[0]! });
 // The ✎ of the second answer asked.
@@ -165,14 +165,14 @@ const WALK: Move[] = [
 ];
 
 /** On every question screen of `walk` from `record`: the question Back is labelled with, and where pressing it lands. */
-function backsAlong(record: KeptRecord): { label: string | null; landed: string | null; before: string }[] {
+function readBacksAlong(record: KeptRecord): { label: string | null; landed: string | null; before: string }[] {
   const seen: { label: string | null; landed: string | null; before: string }[] = [];
   for (let at = 0; at <= WALK.length; at++) {
     const walk = new WiredInterview(record);
     for (const move of WALK.slice(0, at)) move(walk);
     if (walk.showing === null) continue;
     const before = walk.showing;
-    const label = walk.backLabel();
+    const label = walk.readBackLabel();
     walk.pressBack();
     seen.push({ label, landed: walk.showing, before });
   }
@@ -186,7 +186,7 @@ describe("the field Back's label names is the field Back goes to", () => {
       answers: { destination: "de", citizenship: "IN", situation: "offer" }, history: ASKED,
     }],
   ] as [string, KeptRecord][])("over every step of %s", (_, record) => {
-    const seen = backsAlong(record);
+    const seen = readBacksAlong(record);
     expect(seen.filter((s) => s.label !== null).length, "the walk offered no Back to check").toBeGreaterThan(5);
     seen.forEach((s, i) => {
       expect(s.landed, `screen ${i + 1}: Back labelled ${String(s.label)} from ${s.before}`).toBe(s.label ?? s.before);
@@ -206,17 +206,17 @@ const EXITS = `JSON.stringify({
   keep: document.querySelector("#main #done")?.textContent.trim() ?? null,
 })`;
 interface Exits { back: string | null; keep: string | null }
-const exitsOf = async (page: BrowserPage): Promise<Exits> => JSON.parse(await page.evaluate(EXITS)) as Exits;
+const readExits = async (page: BrowserPage): Promise<Exits> => JSON.parse(await page.evaluate(EXITS)) as Exits;
 
 /** The question an exit's words name, by its short label; null where they name none. */
-const fieldNamedBy = (line: (label: string) => string, words: string | null): string | null =>
+const findFieldNamedBy = (line: (label: string) => string, words: string | null): string | null =>
   SHIPPED_DATASET.fields.find((f) => line(shortLabelOf(SHIPPED_DATASET, f.id)) === words)?.id ?? null;
 /** Where Keep's words say it goes: a question, or the result. */
 const keepNames = (words: string | null): string | null =>
-  (words === KEEP_TO_RESULT_LINE ? RESULT : fieldNamedBy(sayKeepNextLine, words));
+  (words === KEEP_TO_RESULT_LINE ? RESULT : findFieldNamedBy(sayKeepNextLine, words));
 
 /** The screen the interview shows: a question's field, or the result. */
-async function screenOf(page: BrowserPage): Promise<string> {
+async function readScreenField(page: BrowserPage): Promise<string> {
   const { screen } = await new InterviewPage({ page }).readScreen();
   return screen === "results" ? RESULT : readFieldOnScreen(page);
 }
@@ -228,12 +228,12 @@ async function tapAndWait(page: BrowserPage, selector: string): Promise<void> {
 }
 
 /** `/` opened onto a stored record of `answers`, asked in their own order, and the ✎ of `field` tapped. */
-async function editingOnRecord(site: PageOnSite, answers: Profile, field: string): Promise<Exits> {
+async function openEditOnRecord(site: PageOnSite, answers: Profile, field: string): Promise<Exits> {
   const interview = new InterviewPage(site);
   await interview.seed(answers);
   await interview.open();
   await tapAndWait(site.page, `#decl-list [data-field="${field}"]`);
-  return exitsOf(site.page);
+  return readExits(site.page);
 }
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
@@ -243,24 +243,24 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
   it("on an edit screen, Back lands on the question its label names, and Keep on the next question its label names", async () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
-      const editing = await editingOnRecord(site, { destination: "de", citizenship: "IN", situation: "offer" }, "situation");
+      const editing = await openEditOnRecord(site, { destination: "de", citizenship: "IN", situation: "offer" }, "situation");
       await tapAndWait(page, "#main #back");
-      const backedOnto = { screen: await screenOf(page), exits: await exitsOf(page) };
+      const backedOnto = { screen: await readScreenField(page), exits: await readExits(page) };
       await tapAndWait(page, "#main #done");
-      return { editing, backedOnto, kept: await screenOf(page) };
+      return { editing, backedOnto, kept: await readScreenField(page) };
     }, DESK);
     expect(seen.editing.keep, "the ✎ did not open an edit screen").not.toBeNull();
     // Back in place from the situation: the question asked before it.
-    expect([fieldNamedBy(sayBackToLine, seen.editing.back), seen.backedOnto.screen]).toEqual(["citizenship", "citizenship"]);
+    expect([findFieldNamedBy(sayBackToLine, seen.editing.back), seen.backedOnto.screen]).toEqual(["citizenship", "citizenship"]);
     // Keep from there: the first question the record leaves unanswered.
     expect([keepNames(seen.backedOnto.exits.keep), seen.kept]).toEqual(["qualification", "qualification"]);
   }, 180_000);
 
   it("on an edit screen with nothing left to ask, Keep's label names the result, and Keep shows it", async () => {
     const seen = await walkBuiltSite(async (site) => {
-      const editing = await editingOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
+      const editing = await openEditOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
       await tapAndWait(site.page, "#main #done");
-      return { editing, kept: await screenOf(site.page) };
+      return { editing, kept: await readScreenField(site.page) };
     }, DESK);
     expect([keepNames(seen.editing.keep), seen.kept]).toEqual([RESULT, RESULT]);
   }, 180_000);
@@ -271,16 +271,16 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
   it("✎, Keep to the result, ✎ on the same row: Back names the question before, and lands there", async () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
-      await editingOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
+      await openEditOnRecord(site, { destination: "de", citizenship: "PL" }, "citizenship");
       await tapAndWait(page, "#main #done");
-      const kept = await screenOf(page);
+      const kept = await readScreenField(page);
       await tapAndWait(page, '#decl-list [data-field="citizenship"]');
-      const again = { screen: await screenOf(page), exits: await exitsOf(page) };
+      const again = { screen: await readScreenField(page), exits: await readExits(page) };
       await tapAndWait(page, "#main #back");
-      return { kept, again, backedOnto: await screenOf(page) };
+      return { kept, again, backedOnto: await readScreenField(page) };
     }, DESK);
     expect([seen.kept, seen.again.screen], "precondition: Keep showed the result, and the ✎ reopened the row")
       .toEqual([RESULT, "citizenship"]);
-    expect([fieldNamedBy(sayBackToLine, seen.again.exits.back), seen.backedOnto]).toEqual(["destination", "destination"]);
+    expect([findFieldNamedBy(sayBackToLine, seen.again.exits.back), seen.backedOnto]).toEqual(["destination", "destination"]);
   }, 180_000);
 });

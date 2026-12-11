@@ -31,7 +31,7 @@ const CONTRADICTED: Profile = {
 const CONSISTENT: Profile = { ...CONTRADICTED, qualification: "degree" };
 
 /** The clash lines a verdict draws above everything, as text. */
-const clashesOn = (answers: Profile): string[] =>
+const readClashes = (answers: Profile): string[] =>
   [...composeVerdictFor(answers).notices.matchAll(/<p class="clash"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => readPlainText(m[1]!));
 
 describe("two answers that cannot both be true, from the verdict", () => {
@@ -39,12 +39,12 @@ describe("two answers that cannot both be true, from the verdict", () => {
     // The dataset's own line for this pair: no qualification, and a degree
     // from a designated institution.
     const designated = SHIPPED_DATASET.contradictions!.find((c) => c.id === "designated-graduate-without-a-qualification")!;
-    expect(clashesOn(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
+    expect(readClashes(CONTRADICTED), "the screen still says nothing").toEqual([designated.say]);
     // It says it beside the verdicts, which are still shown: this reports on
     // the answers, it does not withhold the result.
     expect(listEveryDrawnRoute(composeVerdictFor(CONTRADICTED)).filter((c) => c.html.includes('<span class="badge ')).length).toBeGreaterThan(0);
     // And a reader whose answers agree is not accused of anything.
-    expect(clashesOn(CONSISTENT)).toEqual([]);
+    expect(readClashes(CONSISTENT)).toEqual([]);
   });
 });
 
@@ -87,17 +87,17 @@ async function expectClashPaintedAsComposed() {
   // What the screen says, and that the verdicts still stand, is the
   // verdict's ("two answers that cannot both be true, from the verdict");
   // the page paints it, over the record as it restores it.
-  const painted = (answers: Profile) =>
+  const composePaintedScript = (answers: Profile) =>
     composePaintedAsComposedScript(composeVerdictFor(replayRecord(SHIPPED_DATASET, answers, Object.keys(answers)).answers));
   const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     await interview.seed(CONTRADICTED);
     await interview.open();
-    const contradicted = JSON.parse(await page.evaluate(painted(CONTRADICTED)));
+    const contradicted = JSON.parse(await page.evaluate(composePaintedScript(CONTRADICTED)));
     await interview.seed(CONSISTENT);
     await interview.open();
-    const consistent = JSON.parse(await page.evaluate(painted(CONSISTENT)));
+    const consistent = JSON.parse(await page.evaluate(composePaintedScript(CONSISTENT)));
     return { contradicted, consistent };
   }, { viewport: { width: 1100, height: 900 }, mobile: false }) as Record<string, typeof PAINTED_AS_COMPOSED>;
 

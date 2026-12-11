@@ -15,7 +15,7 @@ import { commitInThrowaway, initThrowawayRepository, runInThrowawayFolder } from
  */
 
 /** A site at `site` whose manifest names the data clone beside it, committed, with a worktree at `worktree`. */
-function siteWithWorktree(site: string, worktree: string): void {
+function makeSiteWithWorktree(site: string, worktree: string): void {
   initThrowawayRepository(site);
   writeFileSync(join(site, "package.json"), JSON.stringify({ dependencies: { "permit-rulebook-data": "file:../permit-rulebook-data" } }));
   runGit(site, "add", "package.json");
@@ -28,7 +28,7 @@ describe("every copy of the site finds the same data clone", () => {
     await runInThrowawayFolder((folder) => {
       const site = join(folder, "site");
       const worktree = join(site, "nested", "copy");
-      siteWithWorktree(site, worktree);
+      makeSiteWithWorktree(site, worktree);
       const mainCheckoutsClone = resolve(folder, "permit-rulebook-data");
       expect(findDataClonePath(worktree)).toBe(mainCheckoutsClone);
       expect(findDataClonePath(site)).toBe(mainCheckoutsClone);

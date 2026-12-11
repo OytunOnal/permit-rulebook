@@ -28,7 +28,7 @@ import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
  * the page itself prints.
  */
 const dataset = rawDataset as Dataset;
-const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const resolveFromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 /** Why the built site cannot be read here, or null when it can. */
 const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
@@ -53,8 +53,8 @@ function expectOnlyBuiltDownloads(): void {
   for (const distribution of distributions) {
     expect(distribution.encodingFormat).toBe("application/json");
     const path = new URL(distribution.contentUrl).pathname;
-    expect(existsSync(root(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
-    JSON.parse(readFileSync(root(`dist${path}`), "utf8")); // and it is JSON
+    expect(existsSync(resolveFromRoot(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
+    JSON.parse(readFileSync(resolveFromRoot(`dist${path}`), "utf8")); // and it is JSON
   }
 }
 
@@ -104,10 +104,10 @@ function expectTheBlockInTheDataPage(): void {
  * written: the suite draws none.
  */
 function expectTheHomePagesPolicyOnTheDataPage(): void {
-  const policyOf = (page: string) =>
-    readFileSync(root(page), "utf8").match(POLICY_TAG)?.[1] ?? "";
-  expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
-  expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
+  const readPolicy = (page: string) =>
+    readFileSync(resolveFromRoot(page), "utf8").match(POLICY_TAG)?.[1] ?? "";
+  expect(readPolicy("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
+  expect(readPolicy("dist/data/index.html")).toBe(readPolicy("dist/index.html"));
 }
 
 /** Checks the home, a country and a route page carry no structured data block. */

@@ -30,7 +30,7 @@ const MASTHEAD_TURNS = [960, 481];
 interface WidthQuery { side: "narrow" | "wide"; turnsAt: number }
 
 /** The prelude of every `@media` rule in `css`, as written. */
-const mediaPreludesIn = (css: string): string[] =>
+const listMediaPreludes = (css: string): string[] =>
   [...css.matchAll(/@media\s*([^{]*)\{/g)].map((m) => m[1]!.trim());
 
 /**
@@ -38,7 +38,7 @@ const mediaPreludesIn = (css: string): string[] =>
  * browser in: the source's `(max-width: 760px)` and the minifier's
  * `(width<=760px)`. Throws on a width it cannot read, so no form slips past.
  */
-function widthQueriesIn(prelude: string): WidthQuery[] {
+function readWidthQueries(prelude: string): WidthQuery[] {
   const queries: WidthQuery[] = [];
   for (const m of prelude.matchAll(/\((min|max)-width\s*:\s*(\d+)px\)/g))
     queries.push(m[1] === "max" ? { side: "narrow", turnsAt: Number(m[2]) + 1 } : { side: "wide", turnsAt: Number(m[2]) });
@@ -58,9 +58,9 @@ function widthQueriesIn(prelude: string): WidthQuery[] {
  * media queries, the sides it turns at the first paint's width, and every
  * width it turns at that is neither that width nor the masthead's own.
  */
-function breakpointOf(css: string): { namesLeft: string[]; sidesAtFirstPaint: string[]; strayTurns: string[] } {
-  const preludes = mediaPreludesIn(css);
-  const queries = preludes.flatMap((prelude) => widthQueriesIn(prelude).map((query) => ({ prelude, ...query })));
+function readBreakpoint(css: string): { namesLeft: string[]; sidesAtFirstPaint: string[]; strayTurns: string[] } {
+  const preludes = listMediaPreludes(css);
+  const queries = preludes.flatMap((prelude) => readWidthQueries(prelude).map((query) => ({ prelude, ...query })));
   return {
     namesLeft: preludes.filter((prelude) => prelude.includes("(--")),
     sidesAtFirstPaint: [...new Set(queries.filter((q) => q.turnsAt === WIDE_FROM_PX).map((q) => q.side))].sort(),
@@ -74,7 +74,7 @@ function breakpointOf(css: string): { namesLeft: string[]; sidesAtFirstPaint: st
  * Asserts a page's breakpoint turns narrow and wide at the first paint's width
  * alone, with no name left; `where` names the page in each failure.
  */
-function expectTurnsAtFirstPaintOnly(breakpoint: ReturnType<typeof breakpointOf>, where: string): void {
+function expectTurnsAtFirstPaintOnly(breakpoint: ReturnType<typeof readBreakpoint>, where: string): void {
   expect(breakpoint.namesLeft, `${where}: a breakpoint name left`).toEqual([]);
   expect(breakpoint.sidesAtFirstPaint, `${where} turns narrow and wide at the first paint's width`)
     .toEqual(["narrow", "wide"]);
@@ -90,7 +90,7 @@ describe(WRITTEN_ONCE, () => {
     const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages.length, "precondition: every page is built, the site's, one per route and one per country")
       .toBeGreaterThan(routes + SHIPPED_DATASET.countries.length);
-    for (const page of pages) expectTurnsAtFirstPaintOnly(breakpointOf(readBuiltSheets(page)), page);
+    for (const page of pages) expectTurnsAtFirstPaintOnly(readBreakpoint(readBuiltSheets(page)), page);
   });
 });
 
@@ -107,7 +107,7 @@ describe(WRITTEN_ONCE, () => {
       feedback: buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
-      expectTurnsAtFirstPaintOnly(breakpointOf(listInlineSheets(html).join("\n")), `the ${page} page`);
+      expectTurnsAtFirstPaintOnly(readBreakpoint(listInlineSheets(html).join("\n")), `the ${page} page`);
     }
   });
 });

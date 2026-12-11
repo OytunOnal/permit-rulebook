@@ -24,14 +24,14 @@ const SCREEN = `JSON.stringify({
 interface Screen { standIns: number; cover: string }
 
 /** `run` on a page over the built site, its scripts held back `delayJsMs` when asked. */
-async function onSite<T>(run: (page: BrowserPage, url: (path: string) => string) => Promise<T>, delayJsMs = 0): Promise<T> {
+async function runOnSite<T>(run: (page: BrowserPage, url: (path: string) => string) => Promise<T>, delayJsMs = 0): Promise<T> {
   const site = { folder: dist, delayJsMs };
   const { returned } = await walkSite({ site, screen: PHONE }, ({ page, url }) => run(page, url));
   return returned;
 }
 
 /** What `promise` failed with: its error's message, or "" once it resolves. */
-function failureOf(promise: Promise<unknown>): Promise<string> {
+function readFailure(promise: Promise<unknown>): Promise<string> {
   return promise.then(() => "", (e: Error) => e.message);
 }
 
@@ -43,7 +43,7 @@ describe("the harness's waits, in a real browser", () => {
 
 describe.skipIf(skipped !== null)("the harness's two ways onto a page", () => {
   it("with the scripts held back, goto returns only once the stand-ins are gone", async () => {
-    const screen = await onSite(async (page, url) => {
+    const screen = await runOnSite(async (page, url) => {
       await page.goto(url("/?country=fr"));
       const { question } = await new InterviewPage({ page }).readScreen();
       return { ...(JSON.parse(await page.evaluate(SCREEN)) as Screen), question };
@@ -53,7 +53,7 @@ describe.skipIf(skipped !== null)("the harness's two ways onto a page", () => {
   }, 60000);
 
   it("with the scripts held back, navigate returns with the cover still on", async () => {
-    const screen = await onSite(async (page, url) => {
+    const screen = await runOnSite(async (page, url) => {
       await page.navigate(url("/?country=fr"));
       // A document just begun has no element yet to carry a cover.
       await page.waitUntil("document.documentElement?.dataset.cover", "the link arrival's cover never went on");
@@ -72,7 +72,7 @@ function noteArrivalLaterInPage(laterMs: number): number {
 
 describe.skipIf(skipped !== null)("the harness's waitUntil", () => {
   it("waitUntil returns the condition's value once it holds", async () => {
-    const held = await onSite(async (page, url) => {
+    const held = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(`(${noteArrivalLaterInPage})(300)`);
       return page.waitUntil("window.__arrived", "the value never arrived");
@@ -81,17 +81,17 @@ describe.skipIf(skipped !== null)("the harness's waitUntil", () => {
   }, 60000);
 
   it("waitUntil throws after the backstop, naming what never came", async () => {
-    const failure = await onSite(async (page, url) => {
+    const failure = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
-      return failureOf(page.waitUntil("false", "the condition that never holds"));
+      return readFailure(page.waitUntil("false", "the condition that never holds"));
     });
     expect(failure).toContain("the condition that never holds");
   }, 60000);
 
   it("waitUntil throws at once on an error that is not a replaced page, naming the condition and Chrome's message", async () => {
-    const seen = await onSite(async (page, url) => {
+    const seen = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
-      const failure = await failureOf(page.waitUntil("(window.__reads = (window.__reads || 0) + 1, notDefinedHere.held)", "a broken condition"));
+      const failure = await readFailure(page.waitUntil("(window.__reads = (window.__reads || 0) + 1, notDefinedHere.held)", "a broken condition"));
       return { failure, reads: await page.evaluate("window.__reads") };
     });
     expect(seen.failure).toContain("notDefinedHere.held");
@@ -113,7 +113,7 @@ function startATransitionInPage(): string {
 
 describe.skipIf(skipped !== null)("the harness's waitUntilAtRest", () => {
   it("waitUntilAtRest waits through a running transition", async () => {
-    const ended = await onSite(async (page, url) => {
+    const ended = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(`(${startATransitionInPage})()`);
       await page.waitUntilAtRest();
@@ -166,7 +166,7 @@ function typeReturnedWithoutTheScrollPromiseInPage(scroll: () => unknown): strin
   try { return typeof scroll(); } finally { Function.prototype.apply = apply; }
 }
 /** `typeReturnedWithoutTheScrollPromiseInPage` on `scroll`, a function run in the page: the expression a case evaluates. */
-const withoutTheScrollPromise = (scroll: () => unknown) => `(${typeReturnedWithoutTheScrollPromiseInPage})(${scroll})`;
+const composeScrollWithoutPromise = (scroll: () => unknown) => `(${typeReturnedWithoutTheScrollPromiseInPage})(${scroll})`;
 
 /** In the page: a smooth scroll 3000 px down, by `scrollTo`; what the call returned. */
 function scrollFarDownSmoothlyInPage(): unknown {
@@ -191,7 +191,7 @@ describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, after a smooth
     ["scrollIntoView", scrollToTheMarkSmoothlyInPage, 'document.getElementById("mark").getBoundingClientRect().top'],
   ] as const)
     it(`waitUntilAtRest returns only once a smooth ${how} just begun has ended`, async () => {
-      const seen = await onSite(async (page, url) => {
+      const seen = await runOnSite(async (page, url) => {
         await page.goto(url("/404.html"));
         await page.evaluate(MARK_FAR_DOWN);
         // Its loading over first, so the next look sees nothing but the scroll.
@@ -206,13 +206,13 @@ describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, after a smooth
     }, 60000);
 
   it("waitUntilAtRest returns after a smooth scrollIntoView with nowhere to go, which fires no scrollend", async () => {
-    const failure = await onSite(async (page, url) => {
+    const failure = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(MARK_FAR_DOWN);
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start" }), "there")');
       await page.waitUntilAtRest();
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start", behavior: "smooth" }), "asked for")');
-      return failureOf(page.waitUntilAtRest());
+      return readFailure(page.waitUntilAtRest());
     });
     expect(failure).toBe("");
   }, 60000);
@@ -220,13 +220,13 @@ describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, after a smooth
 
 describe.skipIf(skipped !== null)("the harness's waitUntilAtRest, on a Chrome without scroll promises", () => {
   it("waitUntilAtRest returns after a smooth scrollTo with nowhere to go, which gives no promise", async () => {
-    const seen = await onSite(async (page, url) => {
+    const seen = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(MARK_FAR_DOWN);
       await page.evaluate('(document.getElementById("mark").scrollIntoView({ block: "start" }), "there")');
       await page.waitUntilAtRest();
-      const returned = await page.evaluate(withoutTheScrollPromise(scrollWhereItStandsSmoothlyInPage));
-      return { returned, failure: await failureOf(page.waitUntilAtRest()) };
+      const returned = await page.evaluate(composeScrollWithoutPromise(scrollWhereItStandsSmoothlyInPage));
+      return { returned, failure: await readFailure(page.waitUntilAtRest()) };
     });
     expect(seen.returned, "scrollTo still gave a promise, so nothing here plays a Chrome without one").toBe("undefined");
     expect(seen.failure).toBe("");
@@ -248,7 +248,7 @@ function placeALinkOverThePageInPage(): string {
 const LINK_OVER_THE_PAGE = `(${placeALinkOverThePageInPage})()`;
 
 /** What each of five documents in one tab has reported right after `gesture` returned on it. */
-const reportedAfterEach = (gesture: (page: BrowserPage) => Promise<void>) => onSite(async (page, url) => {
+const readReportedAfterEach = (gesture: (page: BrowserPage) => Promise<void>) => runOnSite(async (page, url) => {
   const counts: unknown[] = [];
   for (let n = 1; n <= 5; n++) {
     await page.goto(url(`/404.html?document=${n}`));
@@ -260,17 +260,17 @@ const reportedAfterEach = (gesture: (page: BrowserPage) => Promise<void>) => onS
 
 describe.skipIf(skipped !== null)("the harness's gestures, waited on until the page reports them", () => {
   it("clickAt, on each of five documents in one tab, returns only once that document has reported its first input", async () => {
-    const reported = await reportedAfterEach((page) => page.clickAt(100, 100));
+    const reported = await readReportedAfterEach((page) => page.clickAt(100, 100));
     expect(reported, "clickAt returned before the page reported the click").toEqual([1, 1, 1, 1, 1]);
   }, 60000);
 
   it("pressEnter, on each of five documents in one tab, returns only once that document has reported its first input", async () => {
-    const reported = await reportedAfterEach((page) => page.pressEnter());
+    const reported = await readReportedAfterEach((page) => page.pressEnter());
     expect(reported, "pressEnter returned before the page reported the key").toEqual([1, 1, 1, 1, 1]);
   }, 60000);
 
   it("a clickAt that loads a document returns once the tab stands on the new one", async () => {
-    const path = await onSite(async (page, url) => {
+    const path = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(LINK_OVER_THE_PAGE);
       await page.clickAt(100, 100);
@@ -280,11 +280,11 @@ describe.skipIf(skipped !== null)("the harness's gestures, waited on until the p
   }, 60000);
 
   it("waitUntilNewDocumentDrawn after a clickAt that loads a document returns on the new one", async () => {
-    const seen = await onSite(async (page, url) => {
+    const seen = await runOnSite(async (page, url) => {
       await page.goto(url("/404.html"));
       await page.evaluate(LINK_OVER_THE_PAGE);
       await page.clickAt(100, 100);
-      const failure = await failureOf(page.waitUntilNewDocumentDrawn());
+      const failure = await readFailure(page.waitUntilNewDocumentDrawn());
       return { failure, path: await page.evaluate("location.pathname") };
     });
     expect(seen.failure, "waitUntilNewDocumentDrawn waited for a document other than the one the click loaded").toBe("");

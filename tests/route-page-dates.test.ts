@@ -29,18 +29,18 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The read dates of the quotes a page prints, in page order. */
-const quoteDatesOf = (html: string): string[] =>
+const listQuoteDates = (html: string): string[] =>
   listQuoteLines(html).flatMap((line) => [...line.html.matchAll(/datetime="([^"]+)"/g)].map((d) => d[1]));
 
 /** The panel a route page opens on: the figure it asks for, and the day it was read. */
-const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+const readAnswerPanel = (html: string): string => /<section class="answer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
+      expect(page.readDate, page.path).toBe(listQuoteDates(page.html).sort().at(-1));
       // Never a second date format beside it.
       expect(readPlainText(page.html), page.path).not.toMatch(/\d{2}\s*·\s*\d{2}\s*·\s*\d{4}/);
       expect(readPlainText(page.html), page.path).not.toMatch(/\d{4}\.\d{2}\.\d{2}/);
@@ -89,16 +89,16 @@ const bentPages = listRouteAddresses(bent).map((a) => ({ route: a.route, page: b
  * day only the results card prints as readily as on one this page prints; the
  * rest of the page dates only what it prints.
  */
-const pageOwnHtml = (html: string): string => html.replace(readSiteFooter(html), "");
+const dropFooter = (html: string): string => html.replace(readSiteFooter(html), "");
 
 describe(DATES_WHAT_IT_PRINTS, () => {
   it("draws the stamp from no source the page leaves out", () => {
     expect(audience.sources?.length, "the notice no longer carries a source the page leaves out").toBeTruthy();
     for (const { page } of bentPages) {
-      expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
-      expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
+      expect(page.readDate, page.path).toBe(listQuoteDates(page.html).sort().at(-1));
+      expect(dropFooter(page.html), page.path).not.toContain(NEVER_PRINTED);
     }
-    for (const page of buildCountryPages(bent, PINNED_WATCH_STATE)) expect(pageOwnHtml(page.html), page.path).not.toContain(NEVER_PRINTED);
+    for (const page of buildCountryPages(bent, PINNED_WATCH_STATE)) expect(dropFooter(page.html), page.path).not.toContain(NEVER_PRINTED);
   });
 
   it("a site-wide page dates the whole dataset, the sentences only the results card prints included", () => {
@@ -116,15 +116,15 @@ describe(DATES_WHAT_IT_PRINTS, () => {
 
   it("a panel with no figure promises no sentence below it and dates nothing", () => {
     const bentFacts = reckonDatasetFacts(bent, PINNED_WATCH_STATE);
-    const figureOf = (route: Route): string => buildRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
-    const without = bentPages.filter(({ route }) => isScored(route) && !figureOf(route));
+    const readFigure = (route: Route): string => buildRouteFigure(bent, route, findRouteFacts(bentFacts, route).printed).value;
+    const without = bentPages.filter(({ route }) => isScored(route) && !readFigure(route));
     expect(without.length, "no scored route is left without a figure").toBeGreaterThan(0);
     for (const { page } of without) {
-      expect(answerOf(page.html), page.path).not.toContain(ANSWER_SOURCED);
-      expect(answerOf(page.html), page.path).not.toContain("<time");
+      expect(readAnswerPanel(page.html), page.path).not.toContain(ANSWER_SOURCED);
+      expect(readAnswerPanel(page.html), page.path).not.toContain("<time");
     }
     for (const { route, page } of bentPages)
-      if (figureOf(route)) expect(answerOf(page.html), page.path).toContain(ANSWER_SOURCED);
+      if (readFigure(route)) expect(readAnswerPanel(page.html), page.path).toContain(ANSWER_SOURCED);
   });
 });
 
@@ -144,13 +144,13 @@ describe(DATES_WHAT_IT_PRINTS, () => {
     });
     expect(figures.length, "the route no longer carries two figures").toBe(2);
     const page = buildRoutePage(moved, listRouteAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
-    const lines = answerOf(page.html).split("<br>");
+    const lines = readAnswerPanel(page.html).split("<br>");
     for (const { amount, day } of figures) {
       const line = lines.find((l) => l.includes(formatEUR(amount)));
       expect(line, `${formatEUR(amount)} is not in the panel`).toBeDefined();
       expect([...line!.matchAll(/datetime="([^"]+)"/g)].map((d) => d[1])).toEqual([day]);
-      expect(quoteDatesOf(page.html), `${day} is not the date a quote prints`).toContain(day);
+      expect(listQuoteDates(page.html), `${day} is not the date a quote prints`).toContain(day);
     }
-    expect(answerOf(page.html)).not.toContain(`datetime="${page.readDate}"`);
+    expect(readAnswerPanel(page.html)).not.toContain(`datetime="${page.readDate}"`);
   });
 });

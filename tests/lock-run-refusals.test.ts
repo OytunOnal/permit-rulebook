@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const runOutsideActions = (args: string[]): Promise<CommandRun> => runNode(args, { ...process.env, GITHUB_ACTIONS: "" });
 
 /** `npm run <script>` with `args` after it, run as `runOutsideActions` runs it. */
-const scriptRun = (script: string, ...args: string[]): Promise<CommandRun> => runOutsideActions([...readScriptArguments(script), ...args]);
+const runScript = (script: string, ...args: string[]): Promise<CommandRun> => runOutsideActions([...readScriptArguments(script), ...args]);
 
 /** A refusal asserted: exit 1, and all it printed one JSON error line saying the words of `reason`, a reason code. */
 function expectOneRefusalLine(run: CommandRun, reason: string): void {
@@ -35,7 +35,7 @@ function expectOneRefusalLine(run: CommandRun, reason: string): void {
 }
 
 /** The site's own data.lock's last write, so a case can say it was not written. */
-const siteLockWritten = (): number => statSync(join(root, "data.lock")).mtimeMs;
+const readSiteLockWritten = (): number => statSync(join(root, "data.lock")).mtimeMs;
 
 // The argument is a stranger's text: the refusal names the rule and the subcommands, never it (Q307).
 describe("the run entry refuses a subcommand it does not name in one line", () => {
@@ -53,9 +53,9 @@ describe("the hand runs refuse a malformed command line or lock in one line", ()
     ["data:pin", "--lock", "lockPath"], ["data:check", "--lock", "lockPath"],
     ["data:pin", "--clone", "clonePath"], ["data:check", "--clone", "clonePath"],
   ] as const)("npm run %s -- %s with no path", async (script, option, refusal) => {
-    const before = siteLockWritten();
-    expectOneRefusalLine(await scriptRun(script, option), RUN_REFUSALS[refusal]);
-    expect(siteLockWritten(), "the site's data.lock was written").toBe(before);
+    const before = readSiteLockWritten();
+    expectOneRefusalLine(await runScript(script, option), RUN_REFUSALS[refusal]);
+    expect(readSiteLockWritten(), "the site's data.lock was written").toBe(before);
   });
 
   // Each row: how a good lock naming the clone's HEAD is broken, and the value the refusal must not print.
@@ -66,10 +66,10 @@ describe("the hand runs refuse a malformed command line or lock in one line", ()
   ] as const)("npm run data:check on a lock %s, saying why without the value", async (_what, breakLock, refusedValueOf) => {
     await runInThrowawayFolder(async (folder) => {
       const clone = join(folder, "permit-rulebook-data");
-      const head = cloneWithOneCommit(clone);
+      const head = makeCloneWithOneCommit(clone);
       const lock = join(folder, "data.lock");
       writeFileSync(lock, breakLock(composeGoodLockText({ sha: head, datasetVersion: "2026.11.17" })));
-      const run = await scriptRun("data:check", "--lock", lock, "--clone", clone);
+      const run = await runScript("data:check", "--lock", lock, "--clone", clone);
       expectOneRefusalLine(run, CHOOSE_COMMIT_REFUSALS.lock);
       expect(run.out, "the refusal prints the value it refused").not.toContain(refusedValueOf(head));
     });
@@ -77,14 +77,14 @@ describe("the hand runs refuse a malformed command line or lock in one line", ()
 });
 
 /** A throwaway data clone at `clone` with one empty commit; its HEAD. */
-function cloneWithOneCommit(clone: string): string {
+function makeCloneWithOneCommit(clone: string): string {
   initThrowawayRepository(clone);
   commitInThrowaway(clone, "--allow-empty", "-m", "the data");
   return runGit(clone, "rev-parse", "HEAD");
 }
 
 /** A throwaway data clone at `clone` whose one commit carries a YYYY.MM.DD dataset version, so only the lock can refuse pinning from it. */
-function cloneWithGoodVersion(clone: string): void {
+function makeCloneWithGoodVersion(clone: string): void {
   initThrowawayRepository(clone);
   mkdirSync(join(clone, "data"));
   writeFileSync(join(clone, "data", "dataset.json"), JSON.stringify({ dataset_version: "2026.11.24" }));
@@ -107,10 +107,10 @@ describe("pinning by hand refuses a lock it cannot write in one line", () => {
   ] as const)("npm run data:pin on a lock %s %s= line, leaving the lock as it was", async (_what, _key, lockText) => {
     await runInThrowawayFolder(async (folder) => {
       const clone = join(folder, "permit-rulebook-data");
-      cloneWithGoodVersion(clone);
+      makeCloneWithGoodVersion(clone);
       const lock = join(folder, "data.lock");
       writeFileSync(lock, lockText);
-      expectOneRefusalLine(await scriptRun("data:pin", "--lock", lock, "--clone", clone), PIN_REFUSALS.lock);
+      expectOneRefusalLine(await runScript("data:pin", "--lock", lock, "--clone", clone), PIN_REFUSALS.lock);
       expect(readFileSync(lock, "utf8"), "the given lock was written").toBe(lockText);
     });
   });

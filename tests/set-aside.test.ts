@@ -59,12 +59,12 @@ describe("the replay reports what it set aside", () => {
   });
 
   it("the walks are what their names say", () => {
-    const after = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
+    const readAnswersAfter = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
     for (const w of [TO_A_QUESTION, TO_THE_RESULT, NOTHING_SET_ASIDE])
       expect(remainingQuestions(SHIPPED_DATASET, w.answers), "the France record is not finished").toEqual([]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(TO_THE_RESULT))).toEqual([]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(NOTHING_SET_ASIDE))).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(TO_THE_RESULT))).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(NOTHING_SET_ASIDE))).toEqual([]);
   });
 });
 
@@ -107,7 +107,7 @@ type Seen = Awaited<ReturnType<typeof readSeenScreen>>;
  * screen is over, and reads the screen it draws once the page is at rest: its
  * beat's fade over, so what it shows is drawn as it stays.
  */
-async function screenAfter(page: BrowserPage, make: () => Promise<unknown>): Promise<Seen> {
+async function readScreenAfter(page: BrowserPage, make: () => Promise<unknown>): Promise<Seen> {
   await waitUntilPastTheBeat(page);
   await make();
   await page.waitUntilAtRest();
@@ -116,7 +116,7 @@ async function screenAfter(page: BrowserPage, make: () => Promise<unknown>): Pro
 
 /** Taps the ✎ of `field`'s row, and reads the screen it draws. */
 const tapPencilAndRead = (page: BrowserPage, field: string): Promise<Seen> =>
-  screenAfter(page, () => tapPencil(page, field));
+  readScreenAfter(page, () => tapPencil(page, field));
 /** `field` answered with `value`, and the screen it draws, at rest. */
 async function answerAndRead(site: PageOnSite, field: string, value: string): Promise<Seen> {
   await new InterviewPage(site).answer(field, value);
@@ -171,7 +171,7 @@ const SUMMARY = `(${readSummary})()`;
 interface Summary { collapsed: boolean; shown: { field: string; inSummary: boolean }[] }
 
 /** A tap that draws a screen, and the screen it draws, out of its beat. */
-const tapToNext = (page: BrowserPage, selector: string): Promise<Seen> => screenAfter(page, () => page.tapOn(selector));
+const tapToNext = (page: BrowserPage, selector: string): Promise<Seen> => readScreenAfter(page, () => page.tapOn(selector));
 
 describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   it("France → Spain to a question: its panel names the French answers, the screen after does not", async () => {

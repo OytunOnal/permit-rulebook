@@ -83,7 +83,7 @@ interface Section {
 }
 
 /** Where a section's tally sits against its name: on the name's line or beneath it, aligned or adrift. */
-function tallyPlaceOf(s: Section): string {
+function classifyTallyPlace(s: Section): string {
   if (s.tallyTop < s.nameBottom) return s.tallyRight < 2 ? "right, on the name's line" : "adrift on the name's line";
   return s.tallyLeft < 2 ? "beneath, left-aligned" : "beneath, adrift";
 }
@@ -105,7 +105,7 @@ const walkToFour = async (site: PageOnSite): Promise<void> => {
  * Every ledger row the dataset can produce, drawn into the real ledger at its
  * real width, and each pen measured against the last line of its answer.
  */
-const ledgerRows = (): string => {
+const drawLedgerRows = (): string => {
   const rows: string[] = [];
   for (const field of SHIPPED_DATASET.fields) {
     const values = [
@@ -148,10 +148,10 @@ interface Pen {
 function readHeader(): string {
   const h1 = document.querySelector(".masthead-with-stamps h1")!;
   const next = h1.nextElementSibling!;
-  const style = (el: Element) => { const s = getComputedStyle(el); return { font: s.font, color: s.color, display: s.display }; };
+  const readStyle = (el: Element) => { const s = getComputedStyle(el); return { font: s.font, color: s.color, display: s.display }; };
   const em = h1.querySelector("em");
   return JSON.stringify({ h1: (h1.textContent ?? "").trim(), nextTag: next.tagName, nextClass: next.className,
-    nextText: (next.textContent ?? "").trim(), tagline: style(next), em: em ? style(em) : null });
+    nextText: (next.textContent ?? "").trim(), tagline: readStyle(next), em: em ? readStyle(em) : null });
 }
 
 // The masthead read the same way on a route page and on the country page whose type it must match.
@@ -289,7 +289,7 @@ function expectMarkBesideTheName(where: string, s: Section, screen: Screen): voi
   // The tally is level with the name, at the right — or, on the phone
   // only, wrapped beneath it and left-aligned. One of the two, never a
   // third place.
-  const place = tallyPlaceOf(s);
+  const place = classifyTallyPlace(s);
   if (screen === DESK) expect(place, where).toBe("right, on the name's line");
   else expect(["right, on the name's line", "beneath, left-aligned"], where).toContain(place);
 }
@@ -332,7 +332,7 @@ async function expectRouteH1IsTheName(screen: Screen): Promise<void> {
 
 /** Checks, in the ledger, over every answer the dataset offers, the pen sits on the answer's last line and never as its first glyph. */
 async function expectPenOnTheAnswersLastLine(): Promise<void> {
-  const rows = ledgerRows();
+  const rows = drawLedgerRows();
   const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
     await openAtRest(page, addressOf("/"));
     await evaluateAtRest(page, `document.getElementById("decl-list").innerHTML = ${JSON.stringify(rows)}`);

@@ -83,7 +83,7 @@ function chooseACountryHeldInPage(): void {
 }
 
 /** The menu's state at phone width: closed, opened, after Escape inside it, and after a choice. */
-async function menuStatesAtPhoneWidth() {
+async function readMenuStatesAtPhoneWidth() {
   return await walkBuiltSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/germany/"));
     const closed = JSON.parse(await page.evaluate(STATE));
@@ -103,7 +103,7 @@ async function menuStatesAtPhoneWidth() {
 
 /** Checks the menu at phone width opens into one column, takes the focus, and closes on Escape and on a choice. */
 async function expectMenuOpensAndCloses() {
-  const seen = await menuStatesAtPhoneWidth();
+  const seen = await readMenuStatesAtPhoneWidth();
 
   expect(seen.closed.expanded).toBe("false");
   expect(seen.closed.navShown, "the row is showing before Menu was touched").toBe(false);
@@ -124,19 +124,19 @@ async function expectMenuOpensAndCloses() {
 /** Checks Escape pressed outside the menu, and a tap outside it, both close it. */
 async function expectEscapeAndTapOutsideClose() {
   const seen = await walkBuiltSite(async ({ page, url: addressOf }) => {
-    const state = async () => JSON.parse(await page.evaluate(STATE)) as MenuState;
+    const readState = async () => JSON.parse(await page.evaluate(STATE)) as MenuState;
     await page.goto(addressOf("/germany/"));
     // Escape pressed on the document, with the focus nowhere near the menu.
     await page.evaluate(CLICK_MENU);
-    const opened = await state();
+    const opened = await readState();
     await page.evaluate(`(${focusInPage})("h1")`);
     await page.evaluate(`(${pressEscapeInPage})("body")`);
     const afterEscape = JSON.parse(await page.evaluate(STATE_WITH_FOCUS)) as MenuState;
     // And a tap on the page outside it.
     await page.evaluate(CLICK_MENU);
-    const reopened = await state();
+    const reopened = await readState();
     await page.evaluate(`(${clickInPage})("main")`);
-    const afterOutside = await state();
+    const afterOutside = await readState();
     return { opened, afterEscape, reopened, afterOutside };
   }, PHONE) as { opened: MenuState; afterEscape: MenuState; reopened: MenuState; afterOutside: MenuState };
 

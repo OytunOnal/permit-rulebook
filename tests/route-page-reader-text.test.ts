@@ -210,13 +210,13 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
-    const routeNameAt = (path: string): string =>
+    const readRouteNameAt = (path: string): string =>
       listRouteAddresses(SHIPPED_DATASET).find((address) => address.path === path)!.route.name;
     const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
-    expect(readPlainText(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
+    expect(readPlainText(academic.html)).toContain(readRouteNameAt("/germany/skilled-worker-academic"));
     expect(readPlainText(academic.html)).not.toContain("(§ 18b;");
     expect(readPlainText(academic.html)).not.toContain("(§ 18b (section");
-    expect(readPlainText(academic.html)).toContain(routeNameAt("/germany/skilled-worker-vocational"));
+    expect(readPlainText(academic.html)).toContain(readRouteNameAt("/germany/skilled-worker-vocational"));
   });
 });
 

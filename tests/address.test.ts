@@ -4,7 +4,7 @@ import { listRouteAddresses, composeRouteSlug } from "../src/lib/slug.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes);
-const byId = (id: string): Route => {
+const findRoute = (id: string): Route => {
   const route = routes.find((r) => r.id === id);
   if (!route) throw new Error(`no route ${id}`);
   return route;
@@ -29,16 +29,16 @@ describe("the addresses v1 published", () => {
 
   for (const [id, address] of published)
     it(`${id} still answers at /${address}`, () => {
-      expect(composeRouteSlug(byId(id))).toBe(address);
+      expect(composeRouteSlug(findRoute(id))).toBe(address);
     });
 
   it("keeps the address when the name changes again", () => {
-    const renamed = { ...byId("fr-ict"), name: "Something else entirely" };
+    const renamed = { ...findRoute("fr-ict"), name: "Something else entirely" };
     expect(composeRouteSlug(renamed)).toBe("ict-seconded-employee");
   });
 
   it("derives from the name where no address was promised", () => {
-    const fresh = { ...byId("fr-ict"), slug: undefined, name: "EU Blue Card (carte bleue)" };
+    const fresh = { ...findRoute("fr-ict"), slug: undefined, name: "EU Blue Card (carte bleue)" };
     expect(composeRouteSlug(fresh)).toBe("eu-blue-card");
   });
 });

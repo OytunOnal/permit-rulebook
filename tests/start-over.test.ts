@@ -39,7 +39,7 @@ interface Where {
 
 /** Where the reader stands: the screen, the scroll, the focus on the card's first control, the lines over the body
  * and over the question, and the record. */
-async function where(page: BrowserPage): Promise<Where> {
+async function readWhereStood(page: BrowserPage): Promise<Where> {
   const interview = new InterviewPage({ page });
   const stood = JSON.parse(await page.evaluate(`(${readWhereInPage})()`)) as Omit<Where, "focusOnFirst" | "arrivalLine" | "storedAnswers">;
   const card = await interview.readCardLayout();
@@ -54,9 +54,9 @@ async function where(page: BrowserPage): Promise<Where> {
 }
 
 /** The page once Start over has drawn a question and the page is at rest, its scroll smooth or not. */
-async function settledAfterStartOver(page: BrowserPage): Promise<Where> {
+async function readSettledAfterStartOver(page: BrowserPage): Promise<Where> {
   await page.waitUntilAtRest();
-  const now = await where(page);
+  const now = await readWhereStood(page);
   if (now.state !== "questions") throw new Error(`Start over drew no question: ${JSON.stringify(now)}`);
   return now;
 }
@@ -67,7 +67,7 @@ async function openOnKeptVerdict(site: PageOnSite, path: string): Promise<Where>
   await interview.seed(FINISHED, { done: true });
   await interview.open(path);
   await site.page.waitUntilAtRest();
-  return where(site.page);
+  return readWhereStood(site.page);
 }
 
 /** In the page: from the verdict's foot, Start over focused for the keyboard, where it stands, without scrolling to
@@ -88,9 +88,9 @@ describe.skipIf(skipped !== null)("Start over lands at the page's top", () => {
         const verdict = await openOnKeptVerdict(site, "/");
         const focused = await site.page.evaluate(`(${focusStartOverFromTheFoot})()`);
         await site.page.waitUntilAtRest();
-        const atFoot = await where(site.page);
+        const atFoot = await readWhereStood(site.page);
         await site.page.pressEnter();
-        return { verdict, focused, atFoot, after: await settledAfterStartOver(site.page) };
+        return { verdict, focused, atFoot, after: await readSettledAfterStartOver(site.page) };
       }, screen);
       expect(seen.verdict.state, "precondition: the kept record opens on the verdict").toBe("results");
       expect(seen.focused, "precondition: Start over took the focus").toBe("focused");
@@ -106,7 +106,7 @@ describe.skipIf(skipped !== null)("a kept verdict at a country's address, and St
     const seen = await walkBuiltSite(async (site) => {
       const returned = await openOnKeptVerdict(site, "/?country=de");
       await site.page.tapOn("#restart");
-      const restarted = await settledAfterStartOver(site.page);
+      const restarted = await readSettledAfterStartOver(site.page);
       return { returned, restarted, field: await readFieldOnScreen(site.page) };
     }, DESK);
     expect(seen.returned.state, "precondition: the kept record opens on the verdict").toBe("results");
@@ -124,9 +124,9 @@ describe.skipIf(skipped !== null)("a kept verdict at a country's address, and St
     const seen = await walkBuiltSite(async (site) => {
       await openOnKeptVerdict(site, "/?country=de");
       await site.page.tapOn("#restart");
-      const restarted = await settledAfterStartOver(site.page);
+      const restarted = await readSettledAfterStartOver(site.page);
       await openAtRest(site.page, site.url("/"));
-      const nextReader = await where(site.page);
+      const nextReader = await readWhereStood(site.page);
       return { restarted, nextReader, field: await readFieldOnScreen(site.page) };
     }, DESK);
     expect(seen.restarted.storedAnswers, "the device kept something after Start over").toBeNull();

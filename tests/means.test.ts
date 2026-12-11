@@ -29,41 +29,41 @@ const WALK = {
 };
 
 /** One of the situation question's answers, as the dataset holds it. */
-const situationOption = (value: string) => {
+const findSituationOption = (value: string) => {
   const option = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).find((o) => o.value === value);
   if (!option) throw new Error(`${SITUATION_FIELD} offers no answer ${value}`);
   return option;
 };
 
 /** A step's heading as a reader reads it, from the step's own words. */
-const stepHeading = (stepWords: string): string => readPlainText(sayWithStepHtml(stepWords));
+const sayStepHeading = (stepWords: string): string => readPlainText(sayWithStepHtml(stepWords));
 
 /** The job-offer step's heading: the answer's short words alone, no subject or place. */
-const JOB_OFFER_HEADING = stepHeading(sayAnswerWords(SITUATION_FIELD, "offer"));
+const JOB_OFFER_HEADING = sayStepHeading(sayAnswerWords(SITUATION_FIELD, "offer"));
 
 /** An answer's own sentence from the dataset, its {place} filled with a country's phrase. */
-const meansIn = (value: string, code: string): string =>
-  situationOption(value).means!.split("{place}").join(`in ${phraseOf(code)}`);
+const sayMeansIn = (value: string, code: string): string =>
+  findSituationOption(value).means!.split("{place}").join(`in ${phraseOf(code)}`);
 
 describe("the answer and the step both say what they mean", () => {
   it("the sentence is the dataset's, with the reader's own place in it", () => {
-    const said = optionMeans(situationOption("offer"), SHIPPED_DATASET, WALK);
-    expect(said).toBe(meansIn("offer", "NL"));
+    const said = optionMeans(findSituationOption("offer"), SHIPPED_DATASET, WALK);
+    expect(said).toBe(sayMeansIn("offer", "NL"));
     // Derived, not typed: the same option reads differently for another reader.
-    const elsewhere = optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "de" });
-    expect(elsewhere).toBe(meansIn("offer", "DE"));
+    const elsewhere = optionMeans(findSituationOption("offer"), SHIPPED_DATASET, { destination: "de" });
+    expect(elsewhere).toBe(sayMeansIn("offer", "DE"));
     expect(elsewhere).not.toBe(said);
   });
 
   it("the transfer answer says what it is, so the pair can be told apart", () => {
-    const transfer = optionMeans(situationOption("ict"), SHIPPED_DATASET, WALK);
-    expect(transfer).toBe(meansIn("ict", "NL"));
-    expect(transfer).not.toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, WALK));
+    const transfer = optionMeans(findSituationOption("ict"), SHIPPED_DATASET, WALK);
+    expect(transfer).toBe(sayMeansIn("ict", "NL"));
+    expect(transfer).not.toBe(optionMeans(findSituationOption("offer"), SHIPPED_DATASET, WALK));
   });
 
   it("an answer with nothing to distinguish adds nothing", () => {
     for (const value of ["research", "none"])
-      expect(optionMeans(situationOption(value), SHIPPED_DATASET, WALK), value).toBe("");
+      expect(optionMeans(findSituationOption(value), SHIPPED_DATASET, WALK), value).toBe("");
   });
 });
 
@@ -79,7 +79,7 @@ const EXPLORER = {
 
 /** Each step card the verdict for these answers draws: its heading, and the
  * sentence beside it, or null where it has none. */
-const stepRowsFor = (answers: Profile): { head: string; means: string | null }[] =>
+const listStepRows = (answers: Profile): { head: string; means: string | null }[] =>
   listSteps(composeVerdictFor(answers)).map((s) => {
     const means = /<p class="unlock-means">([\s\S]*?)<\/p>/.exec(s.html);
     return { head: readPlainText(/<h3>([\s\S]*?)<\/h3>/.exec(s.html)![1]!), means: means ? readPlainText(means[1]!) : null };
@@ -87,16 +87,16 @@ const stepRowsFor = (answers: Profile): { head: string; means: string | null }[]
 
 describe("the step says what it means, from the verdict", () => {
   it("beside the step in the results: the walk's job-offer step says it, and no other step says anything", () => {
-    const rows = stepRowsFor(WALK);
+    const rows = listStepRows(WALK);
     const step = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING));
     expect(step, "the walk's leverage row is gone").toBeDefined();
     expect(step!.head, "the row is still scanned by its short step").toBe(JOB_OFFER_HEADING);
     // The offer answer's own sentence, in the place the reader declared.
-    expect(step!.means).toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "nl" }));
+    expect(step!.means).toBe(optionMeans(findSituationOption("offer"), SHIPPED_DATASET, { destination: "nl" }));
     // A step with nothing to distinguish stays one line; a hosting agreement
     // is an arranged answer, no step card at all (#175).
     expect(rows.filter((r) => r !== step).filter((r) => r.means !== null)).toEqual([]);
-    const hostingHeading = stepHeading(sayAnswerWords(SITUATION_FIELD, "research"));
+    const hostingHeading = sayStepHeading(sayAnswerWords(SITUATION_FIELD, "research"));
     expect(rows.find((r) => r.head.startsWith(hostingHeading))).toBeUndefined();
   });
 
@@ -107,12 +107,12 @@ describe("the step says what it means, from the verdict", () => {
    * once and stated twice, then missing from the sentence entirely.
    */
   it("a forked step names its country once, and its sentence says the same one", () => {
-    const rows = stepRowsFor(EXPLORER);
+    const rows = listStepRows(EXPLORER);
     const germany = phraseOf("DE");
     const german = rows.find((r) => r.head.startsWith(JOB_OFFER_HEADING) && r.head.includes(germany));
     expect(german, "the German fork of the job-offer step is gone").toBeDefined();
-    expect(german!.head).toBe(stepHeading(`${sayAnswerWords(SITUATION_FIELD, "offer")} in ${germany}`));
-    expect(german!.means).toBe(optionMeans(situationOption("offer"), SHIPPED_DATASET, { destination: "de" }));
+    expect(german!.head).toBe(sayStepHeading(`${sayAnswerWords(SITUATION_FIELD, "offer")} in ${germany}`));
+    expect(german!.means).toBe(optionMeans(findSituationOption("offer"), SHIPPED_DATASET, { destination: "de" }));
     // The offer country's answers are subjects, written to follow "Needs".
     const subjects = fieldOptions(SHIPPED_DATASET, "situation_country").map((o) => o.short!);
     for (const r of rows) {
@@ -135,7 +135,7 @@ if (skipped)
   ].join("\n"));
 
 /** The situation question and its answers' sentences, and the walk's results as painted, read in the browser. */
-async function whatThePageShowsWhereTheReaderStood() {
+async function readWhatThePageShowsWhereTheReaderStood() {
   return await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
@@ -160,7 +160,7 @@ async function whatThePageShowsWhereTheReaderStood() {
 
 describe.skipIf(skipped !== null)("the page shows it where the reader was standing", () => {
   it("under the answer in the interview, and beside the step in the results", async () => {
-    const seen = await whatThePageShowsWhereTheReaderStood();
+    const seen = await readWhatThePageShowsWhereTheReaderStood();
 
     expect(seen.question).toBe(findLabel(SITUATION_FIELD));
     const values = seen.options.map((o) => o.value);
@@ -169,7 +169,7 @@ describe.skipIf(skipped !== null)("the page shows it where the reader was standi
     // Each answer's line is its own sentence with the declared place filled
     // in, and an answer with nothing to settle carries none.
     expect(seen.options).toEqual(values.map((value) => ({
-      value, means: optionMeans(situationOption(value), SHIPPED_DATASET, { destination: "nl" }) || null,
+      value, means: optionMeans(findSituationOption(value), SHIPPED_DATASET, { destination: "nl" }) || null,
     })));
 
     // Beside the step: what the step says is the verdict's ("the step says

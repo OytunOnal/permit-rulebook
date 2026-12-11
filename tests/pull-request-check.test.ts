@@ -16,7 +16,7 @@ import {
  */
 
 /** A condition's parts joined by `&&` outside any parentheses, each trimmed. */
-function conjunctsOf(condition: string): string[] {
+function splitConjuncts(condition: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
@@ -39,7 +39,7 @@ const namesOnlyOtherEvents = (part: string): boolean => PART_NAMING_EVENTS.test(
 
 /** Whether a condition is false on every pull request: one of its `&&` parts refuses the event, or names only others. */
 const shutsOutPullRequest = (condition: string): boolean =>
-  conjunctsOf(condition).some((part) => part === "github.event_name != 'pull_request'" || namesOnlyOtherEvents(part));
+  splitConjuncts(condition).some((part) => part === "github.event_name != 'pull_request'" || namesOnlyOtherEvents(part));
 
 const buildJob = readJob(pages, "build");
 
@@ -47,7 +47,7 @@ const buildJob = readJob(pages, "build");
 const pullRequestJobNames = listJobNames(pages).filter((name) => !shutsOutPullRequest(readJobCondition(readJob(pages, name))));
 
 /** The checkout steps of the pages.yml job named. */
-const checkoutsOf = (name: string): string[] => listJobSteps(readJob(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
+const listCheckouts = (name: string): string[] => listJobSteps(readJob(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
 
 describe("a pull request is checked on its own head, through a trigger of its own", () => {
   it("the pull_request trigger carries the push trigger's paths, in the same order", () => {
@@ -76,11 +76,11 @@ describe("a pull request is checked on its own head, through a trigger of its ow
   // These jobs run a stranger's pull request's code, so no checkout leaves
   // the run's token in a repository's git config for that code to read.
   it("every checkout in the jobs a pull request runs leaves no token on disk", () => {
-    const checkoutCounts = Object.fromEntries(pullRequestJobNames.map((name) => [name, checkoutsOf(name).length]));
+    const checkoutCounts = Object.fromEntries(pullRequestJobNames.map((name) => [name, listCheckouts(name).length]));
     expect(checkoutCounts, "the checkouts this case reads are not the ones it expects")
       .toEqual({ "data-commit": 1, "data-check": 1, build: 2, audit: 1 });
     for (const name of pullRequestJobNames)
-      for (const checkout of checkoutsOf(name)) expect(checkout, name).toMatch(/^ {10}persist-credentials: false$/m);
+      for (const checkout of listCheckouts(name)) expect(checkout, name).toMatch(/^ {10}persist-credentials: false$/m);
   });
 });
 
@@ -120,7 +120,7 @@ describe("a pull request runs the deploy's checks and the audit, and each only r
   // Both of a pull request's checks speak of the one commit reviewed, and
   // neither leaves the run's token on disk for a stranger's code to read.
   it("audit checks out the pull request's head and leaves no token on disk", () => {
-    const checkouts = checkoutsOf("audit");
+    const checkouts = listCheckouts("audit");
     expect(checkouts, "the audit no longer checks out the site alone, so this case would not read it").toHaveLength(1);
     expect(readCheckoutRef(checkouts[0]!)).toBe("${{ github.event.pull_request.head.sha }}");
     expect(checkouts[0]).toMatch(/^ {10}persist-credentials: false$/m);

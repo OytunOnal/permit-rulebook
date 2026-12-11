@@ -132,7 +132,7 @@ async function expectRowHoldsAt960(): Promise<void> {
 }
 
 /** Opens the list on `/germany/`, then closes it on Escape, reopens it and closes it by a tap outside, reading it each time. */
-async function openedListThroughCloses(
+async function openListThroughCloses(
   tab: BrowserPage, url: (path: string) => string,
 ): Promise<Omit<OpenedListSeen, "words">> {
   await openWithFallbackStack(tab, url, "/germany/");
@@ -150,12 +150,12 @@ async function openedListThroughCloses(
 }
 
 /** The list opened on every word the summary can be, then opened and closed on `/germany/`, at 960 px. */
-function openedListSeen(): Promise<OpenedListSeen> {
+function readOpenedList(): Promise<OpenedListSeen> {
   return walkBuiltSite<OpenedListSeen>(async ({ page: tab, url }) => {
     // Every word the summary can be, because the list is centred on the
     // word and the shortest word overhangs the most.
     const words = await listOpenedOnEveryWord(tab, url, true);
-    const { opened, escaped, again, outside } = await openedListThroughCloses(tab, url);
+    const { opened, escaped, again, outside } = await openListThroughCloses(tab, url);
     return { opened, escaped, again, outside, words };
   }, { viewport: { width: 960, height: 900 }, mobile: false });
 }
@@ -176,7 +176,7 @@ function expectListClearsRowOnEveryWord(words: Record<string, Opened>, checkOpen
 
 /** Checks the opened list is drawn, covers nothing on any word, and closes on Escape and on a tap outside. */
 async function expectOpenedListCoversNothingAndCloses(): Promise<void> {
-  const seen = await openedListSeen();
+  const seen = await readOpenedList();
 
   expect(seen.opened.open, "the disclosure did not open").toBe(true);
   // The list is drawn, under the row: a box of zeros is a hidden list.

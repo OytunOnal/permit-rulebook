@@ -23,7 +23,7 @@ beforeEach(() => { vi.stubEnv("DEV", false); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 /** One page of each kind the frame draws, by name. */
-const pagesOfEachKind = (): [string, string][] => [
+const drawPagesOfEachKind = (): [string, string][] => [
   ["a route page", buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
   ["a country page", buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
   ["the data page", buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
@@ -37,7 +37,7 @@ describe("the frame, at its entry", () => {
     const frame = drawInterviewFrameAlone(SHIPPED_DATASET);
     expect(frame.policy, "precondition: the policy is rendered").toContain('http-equiv="Content-Security-Policy"');
     expect(frame.icons, "precondition: the icon links are rendered").toContain('rel="apple-touch-icon"');
-    const pages = pagesOfEachKind();
+    const pages = drawPagesOfEachKind();
     expect(pages.length).toBe(6);
     for (const [kind, html] of pages) {
       expect(html, `${kind}: the policy`).toContain(`\n${frame.policy}\n`);
@@ -58,15 +58,15 @@ describe("the frame, at its entry", () => {
 });
 
 /** An attribute's value on one tag, in whatever order the tag writes its attributes; none where it has no such attribute. */
-const attributeOf = (tag: string, name: string): string | undefined =>
+const readAttribute = (tag: string, name: string): string | undefined =>
   new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 
 /** The header's links that carry `aria-current`, each as its address and its value. Throws on a marked link with no address. */
-const headerMarksOf = (header: string): string[] =>
+const listHeaderMarks = (header: string): string[] =>
   [...header.matchAll(/<a\s[^>]*>/g)].flatMap(([tag]) => {
-    const mark = attributeOf(tag, "aria-current");
+    const mark = readAttribute(tag, "aria-current");
     if (mark === undefined) return [];
-    const href = attributeOf(tag, "href");
+    const href = readAttribute(tag, "href");
     if (href === undefined) throw new Error(`a marked header link has no address: ${tag}`);
     return [`${href} ${mark}`];
   });
@@ -87,7 +87,7 @@ describe("the header marks the page it is on", () => {
     ];
     for (const [where, header, marks] of marksOn) {
       expect(header, `precondition: ${where} has a header`).toContain('<header class="site-head">');
-      expect(headerMarksOf(header), where).toEqual(marks);
+      expect(listHeaderMarks(header), where).toEqual(marks);
     }
   });
 });

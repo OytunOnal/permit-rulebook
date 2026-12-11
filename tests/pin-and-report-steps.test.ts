@@ -54,7 +54,7 @@ const runReadLockedCommit = (folder: string, lock: string, env: Record<string, s
   runLockStep(findStepWithId(pages, "report", "lock"), folder, { lock, env: { GITHUB_ACTIONS: "", ...env } });
 
 /** The JSON lines a run printed, parsed. */
-const jsonLinesOf = (printed: string): Record<string, string>[] =>
+const readJsonLines = (printed: string): Record<string, string>[] =>
   printed.split(LF).map((line) => line.trim()).filter((line) => line.startsWith("{")).map((line) => JSON.parse(line) as Record<string, string>);
 
 /** A lock step's refusal asserted: the step's refusal (`expectRefusedStep`), and the lock as it was. */
@@ -73,7 +73,7 @@ describe("the pin job writes the built commit and version into the lock, through
       expect(run.lockAfter).toBe(pinLockText(lockText, { sha: BUILT, datasetVersion: VERSION }));
       expect(parseLock(run.lockAfter)).toEqual({ sha: BUILT, datasetVersion: VERSION });
       expect(run.outputLines).toEqual([`sha=${BUILT}`, `version=${VERSION}`]);
-      const logLines = jsonLinesOf(run.printed);
+      const logLines = readJsonLines(run.printed);
       expect(logLines).toHaveLength(1);
       expect(logLines[0]).toMatchObject({ level: "info", sha: BUILT, version: VERSION });
     });
@@ -134,7 +134,7 @@ describe("report reads the lock's commit through the run module's read-locked-co
       expect(run.exitCode, run.printed).toBe(0);
       expect(run.outputLines).toEqual([`sha=${readLockedSha(lockText)}`]);
       expect(run.lockAfter, "the lock was written").toBe(lockText);
-      const logLines = jsonLinesOf(run.printed);
+      const logLines = readJsonLines(run.printed);
       expect(logLines).toHaveLength(1);
       expect(logLines[0]).toMatchObject({ level: "info", sha: readLockedSha(lockText) });
     });

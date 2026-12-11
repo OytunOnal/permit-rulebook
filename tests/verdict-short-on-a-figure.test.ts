@@ -43,12 +43,12 @@ const SALARY = "salary_eur_year";
 type FigureGap = RouteStanding["figureGaps"][number];
 
 /** The figure a gap is on: a money gap's field, or points. */
-const figureOf = (gap: FigureGap): string => (gap.kind === "money" ? gap.shortfall.field : gap.kind);
+const readFigure = (gap: FigureGap): string => (gap.kind === "money" ? gap.shortfall.field : gap.kind);
 
 /** A money field as a badge and a gap name it: its short label, in lower case. */
-const figureNamed = (field: string): string => shortLabelOf(SHIPPED_DATASET, field).toLowerCase();
-const YEARLY_SALARY = figureNamed("salary_eur_year");  // persona A's figure
-const MONTHLY_SALARY = figureNamed("salary_eur_month");  // Priya's figure
+const sayFigure = (field: string): string => shortLabelOf(SHIPPED_DATASET, field).toLowerCase();
+const YEARLY_SALARY = sayFigure("salary_eur_year");  // persona A's figure
+const MONTHLY_SALARY = sayFigure("salary_eur_month");  // Priya's figure
 
 /** The general Blue Card's name, as a step's route line opens on it. */
 const GENERAL_BLUE_CARD = findRoute(SHIPPED_DATASET, "de-blue-card-general").name;
@@ -64,7 +64,7 @@ describe("the lowest band: the group says what is missing (rulings 8 and 9)", ()
     // The reckoning: each route is short on yearly salary alone, as its
     // standing's figure gaps say (ruling 7 on #322); the badge words them.
     for (const route of BOTH_SHORT_ON_SALARY)
-      expect(findStanding(verdict, route).figureGaps.map(figureOf), route).toEqual([SALARY]);
+      expect(findStanding(verdict, route).figureGaps.map(readFigure), route).toEqual([SALARY]);
   });
 
   it("the strip and a country's summary row count \"2 short on a figure\"", () => {
@@ -83,7 +83,7 @@ describe("the lowest band: the group says what is missing (rulings 8 and 9)", ()
  * points, and a vocational reader with an offer falls short of both by a
  * bounded gap — the shipped dataset has no route short on two figures.
  */
-function salaryOnTheOpportunityCard(): Dataset {
+function composeSalaryOnTheOpportunityCard(): Dataset {
   const written = structuredClone(SHIPPED_DATASET);
   const routes = written.countries.flatMap((c) => c.routes);
   const salary = routes.find((r) => r.id === "de-experienced-worker")!.criteria.find((c) => c.op === "gte")!;
@@ -101,7 +101,7 @@ const POINTS_AND_SALARY_SHORT: Profile = {
 
 describe("a route short on two figures names both (ruling 9)", () => {
   it("its badge reads \"Short on yearly salary and points\"", () => {
-    const written = salaryOnTheOpportunityCard();
+    const written = composeSalaryOnTheOpportunityCard();
     const card = evaluate(written, POINTS_AND_SALARY_SHORT).find((r) => r.route.id === "de-chancenkarte")!;
     expect(card.status, "precondition: the route is short on a figure").toBe("near");
     expect(card.gap_max, "precondition: a salary gap").toBeGreaterThan(0);
@@ -112,7 +112,7 @@ describe("a route short on two figures names both (ruling 9)", () => {
   });
 
   it("its standing carries both figure gaps in the dataset's order, the salary's a bounded gap (#375)", () => {
-    const written = salaryOnTheOpportunityCard();
+    const written = composeSalaryOnTheOpportunityCard();
     const card = evaluate(written, POINTS_AND_SALARY_SHORT).find((r) => r.route.id === "de-chancenkarte")!;
     const salary = findRoute(written, "de-chancenkarte").criteria.at(-1)!;
     expect(salary.op, "precondition: the salary the written dataset adds").toBe("gte");
@@ -134,7 +134,7 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
   const steps = listSteps(verdict);
 
   it("a step's route line: \"would then be short only by up to\" the gap", () => {
-    const recognition = verdict.cards.steps[stepPlaceOn(verdict, RECOGNITION).id];
+    const recognition = verdict.cards.steps[findStepPlace(verdict, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "bounded", gap: "€5,070/year" }, field: YEARLY_SALARY },
@@ -150,7 +150,7 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
 
   it("from a band open at the bottom, the route line names the line it asks (ruling 27)", () => {
     const lowest = composeVerdictFor(PERSONA_A_LOWEST);
-    const recognition = lowest.cards.steps[stepPlaceOn(lowest, RECOGNITION).id];
+    const recognition = lowest.cards.steps[findStepPlace(lowest, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "open-below", line: "€50,700/year", band: "" }, field: YEARLY_SALARY },
@@ -161,7 +161,7 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
 
 /** The one step a verdict places on a question, by the question's field;
  * none, or more than one, fails the case. */
-function stepPlaceOn(verdict: Verdict, field: string): StepPlace {
+function findStepPlace(verdict: Verdict, field: string): StepPlace {
   const places = listGroups(verdict).flatMap((g) => (g.kind === "steps" ? g.steps : []))
     .filter((place) => place.step.startsWith(`${field}=`));
   if (places.length !== 1) throw new Error(`${places.length} steps on ${field} on this verdict`);
@@ -169,7 +169,7 @@ function stepPlaceOn(verdict: Verdict, field: string): StepPlace {
 }
 
 /** A yearly salary band of the shipped dataset, by its id. */
-function salaryBand(id: string): Band {
+function findSalaryBand(id: string): Band {
   const band = deriveBands(SHIPPED_DATASET, SALARY).find((b) => b.id === id);
   if (!band) throw new Error(`no salary band ${id}`);
   return band;
@@ -180,7 +180,7 @@ const RECOGNITION = "recognition_de";
 
 /** The amount a route asks of a reader once the step a place names is taken,
  * as the engine measures it on the answers with the step taken. */
-function amountAskedWithStepTaken(answers: Profile, place: StepPlace, route: string): number {
+function measureAmountAskedWithStepTaken(answers: Profile, place: StepPlace, route: string): number {
   const unlock = unlocks(SHIPPED_DATASET, answers).find((u) => `${u.field}=${u.option.value}` === place.step);
   const result = unlock?.routes.find((r) => r.route.id === route);
   if (!unlock || !result) throw new Error(`the step ${place.step} opens no ${route}`);
@@ -195,20 +195,20 @@ describe("a step's place says whether its title is a bounded gap, and how each r
   const fromAFloor = composeVerdictFor(FROM_A_FLOOR);
 
   it("a salary step from a band with a floor to a band with a floor has a bounded-gap title", () => {
-    expect(salaryBand("band_4").min, "precondition: the reader's band has a floor").toBeDefined();
-    const place = stepPlaceOn(fromAFloor, SALARY);
-    expect(salaryBand(place.step.split("=")[1]!).min, "precondition: the band the step asks has a floor").toBeDefined();
+    expect(findSalaryBand("band_4").min, "precondition: the reader's band has a floor").toBeDefined();
+    const place = findStepPlace(fromAFloor, SALARY);
+    expect(findSalaryBand(place.step.split("=")[1]!).min, "precondition: the band the step asks has a floor").toBeDefined();
     expect(place.titleIsBoundedGap).toBe(true);
   });
 
   it("a salary step from a band open at the bottom has not", () => {
-    expect(salaryBand(PERSONA_A_LOWEST[SALARY]!).min, "precondition: the band is open at the bottom").toBeUndefined();
-    expect(stepPlaceOn(composeVerdictFor(PERSONA_A_LOWEST), SALARY).titleIsBoundedGap).toBe(false);
+    expect(findSalaryBand(PERSONA_A_LOWEST[SALARY]!).min, "precondition: the band is open at the bottom").toBeUndefined();
+    expect(findStepPlace(composeVerdictFor(PERSONA_A_LOWEST), SALARY).titleIsBoundedGap).toBe(false);
   });
 
   it("each route a step opens says met, or its figure gaps with the step taken", () => {
-    const place = stepPlaceOn(fromAFloor, RECOGNITION);
-    const gap = amountAskedWithStepTaken(FROM_A_FLOOR, place, "de-blue-card-general") - salaryBand("band_4").min!;
+    const place = findStepPlace(fromAFloor, RECOGNITION);
+    const gap = measureAmountAskedWithStepTaken(FROM_A_FLOOR, place, "de-blue-card-general") - findSalaryBand("band_4").min!;
     expect(place.withStepTaken).toEqual({
       "de-blue-card-general": {
         kind: "short", figureGaps: [{ kind: "money", shortfall: { kind: "bounded", field: SALARY, gap: expect.closeTo(gap, 2) } }],
@@ -219,12 +219,12 @@ describe("a step's place says whether its title is a bounded gap, and how each r
   });
 
   it("from a band open at the bottom, a route the step leaves short carries the line it asks", () => {
-    const place = stepPlaceOn(composeVerdictFor(PERSONA_A_LOWEST), RECOGNITION);
-    const line = amountAskedWithStepTaken(PERSONA_A_LOWEST, place, "de-blue-card-general");
+    const place = findStepPlace(composeVerdictFor(PERSONA_A_LOWEST), RECOGNITION);
+    const line = measureAmountAskedWithStepTaken(PERSONA_A_LOWEST, place, "de-blue-card-general");
     expect(place.withStepTaken).toMatchObject({
       "de-blue-card-general": {
         kind: "short",
-        figureGaps: [{ kind: "money", shortfall: { kind: "open-below", field: SALARY, line, band: salaryBand("band_0") } }],
+        figureGaps: [{ kind: "money", shortfall: { kind: "open-below", field: SALARY, line, band: findSalaryBand("band_0") } }],
       },
     });
   });

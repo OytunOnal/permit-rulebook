@@ -22,7 +22,7 @@ const SOURCE = new URL("../src/", import.meta.url);
 const THE_INTERVIEW_STYLESHEET = "lib/interview/interview.css";
 
 /** Every stylesheet under `src/`, by its path from there. */
-const sourceStylesheets = (): string[] =>
+const listSourceStylesheets = (): string[] =>
   readdirSync(SOURCE, { recursive: true, encoding: "utf8" })
     .map((path) => path.split("\\").join("/"))
     .filter((path) => path.endsWith(".css"));
@@ -33,7 +33,7 @@ const sourceStylesheets = (): string[] =>
  * in a declaration is no id; a comment, an attribute selector and a quoted
  * string are taken out first.
  */
-const idsSelectedIn = (css: string): string[] =>
+const listIdsSelected = (css: string): string[] =>
   css.replace(/\/\*[\s\S]*?\*\//g, "").split("{").slice(0, -1)
     .map((before) => before.split(/[;}]/).pop()!.replace(/\[[^\]]*\]|"[^"]*"|'[^']*'/g, ""))
     .flatMap((prelude) => [...prelude.matchAll(/#(-?[A-Za-z_][\w-]*)/g)].map((id) => id[1]!));
@@ -42,10 +42,10 @@ describe("each id the interview reads is written once", () => {
   it("every #id a source stylesheet selects is one an owner exports", () => {
     const owned = new Set<string>([INTERVIEW_PAGE_IDS, STAMP_IDS, EXIT_IDS, COUNTRY_SEARCH_IDS]
       .flatMap((owner): string[] => Object.values(owner)));
-    const sheets = sourceStylesheets();
+    const sheets = listSourceStylesheets();
     expect(sheets, "precondition: the scan reads the interview's stylesheet").toContain(THE_INTERVIEW_STYLESHEET);
     const selected = sheets.flatMap((sheet) =>
-      idsSelectedIn(readFileSync(new URL(sheet, SOURCE), "utf8")).map((id) => ({ sheet, id })));
+      listIdsSelected(readFileSync(new URL(sheet, SOURCE), "utf8")).map((id) => ({ sheet, id })));
     expect(selected.length, "precondition: the source stylesheets select by id").toBeGreaterThan(0);
     const unowned = selected.filter(({ id }) => !owned.has(id)).map(({ sheet, id }) => `${sheet}: #${id}`);
     expect(unowned, "a stylesheet selects an id no owner exports").toEqual([]);

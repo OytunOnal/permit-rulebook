@@ -28,7 +28,7 @@ const identity = IDENTITY_AS_BUILT.split("\r\n").join("\n");
 
 /** Every stylesheet the built interview page carries, as the browser receives them: the page's
  * own (the tokens, the identity), the interview's and the verdict's, minified together. */
-function builtStylesheetsOfTheInterview(): string {
+function readBuiltStylesheetsOfTheInterview(): string {
   const css = readBuiltSheets("dist/index.html");
   expect(css, "precondition: the built page carries its stylesheets").not.toBe("");
   return css;
@@ -37,7 +37,7 @@ function builtStylesheetsOfTheInterview(): string {
 /** A stylesheet with every `@media print` block taken out. Paper is exempt: the printed record
  * drops the mark and prints the stamp in black on white, a decision about what to print. Brace
  * counting, not a regular expression: a print block contains nested rules. */
-function withoutPrint(css: string): string {
+function dropPrint(css: string): string {
   let rest = css;
   for (let at = rest.indexOf("@media print"); at >= 0; at = rest.indexOf("@media print")) {
     let depth = 0;
@@ -75,7 +75,7 @@ describe(ONE_DEFINITION, () => {
 describe(ONE_DEFINITION, () => {
   it("the results page links the same file", () => {
     // Built, the page carries identity.css's placing rule, which no other stylesheet writes.
-    const builtCss = builtStylesheetsOfTheInterview();
+    const builtCss = readBuiltStylesheetsOfTheInterview();
     expect(identity, "precondition: identity.css places the pair").toContain(".masthead-with-stamps .stamps {");
     expect(builtCss).toContain(".masthead-with-stamps .stamps{");
     // What it renders, read off what it renders — the markup comes from
@@ -104,19 +104,19 @@ describe(ONE_DEFINITION, () => {
     // And both mastheads use it, rather than each stating its own.
     expect(read("dist/index.html")).toContain('<header class="masthead-with-stamps">');
     expect(read("dist/germany/eu-blue-card-general/index.html")).toContain('<header class="masthead masthead-with-stamps">');
-    expect(builtStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
+    expect(readBuiltStylesheetsOfTheInterview()).not.toContain("header .stamps{position:absolute");
   });
 });
 
 /** Each rule a stylesheet writes on the pair: its selector, spaces collapsed, and the properties it sets. */
-const pairRulesOf = (css: string): { selector: string; properties: string[] }[] =>
+const listPairRules = (css: string): { selector: string; properties: string[] }[] =>
   [...css.matchAll(/(^|[ ,}])([.]stamps[^{;]*)[{]([^}]*)[}]/gm)].map((rule) => ({
     selector: rule[2]!.trim().replace(/\s+/g, " "),
     properties: rule[3]!.split(";").map((d) => d.split(":")[0]!.trim()).filter(Boolean),
   }));
 
 /** How many times a stylesheet draws the mark or the stamp. */
-const drawingsOf = (css: string): number => (css.match(/\.stamps\s+\.(mark|stamp)\s*\{/g) ?? []).length;
+const countDrawings = (css: string): number => (css.match(/\.stamps\s+\.(mark|stamp)\s*\{/g) ?? []).length;
 
 /** What a page may say about the pair: where it goes, never what it is made of. */
 const PLACEMENT = ["position", "margin", "right", "left", "top", "bottom", "display", "flex", "align-self", "z-index"];
@@ -129,21 +129,21 @@ describe(ONE_DEFINITION, () => {
     // A second definition is the drift this file exists to stop. Every built
     // page's stylesheets draw the pair exactly as often as identity.css does,
     // and set on it only where it goes or what identity.css itself sets.
-    // Print is exempt (`withoutPrint`).
-    const own = withoutPrint(identity);
+    // Print is exempt (`dropPrint`).
+    const own = dropPrint(identity);
     const ownProperties = new Map<string, Set<string>>();
-    for (const rule of pairRulesOf(own))
+    for (const rule of listPairRules(own))
       ownProperties.set(rule.selector, new Set([...ownProperties.get(rule.selector) ?? [], ...rule.properties]));
-    expect(drawingsOf(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
+    expect(countDrawings(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
     const pages = listBuiltPagePaths();
     const routes = SHIPPED_DATASET.countries.flatMap((country) => country.routes).length;
     expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
     expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
       .toBe(SITE_PAGES.length + routes + SHIPPED_DATASET.countries.length);
     for (const page of pages) {
-      const css = withoutPrint(readBuiltSheets(page));
-      expect(drawingsOf(css), `${page} draws the pair as often as identity.css does`).toBe(drawingsOf(own));
-      for (const rule of pairRulesOf(css))
+      const css = dropPrint(readBuiltSheets(page));
+      expect(countDrawings(css), `${page} draws the pair as often as identity.css does`).toBe(countDrawings(own));
+      for (const rule of listPairRules(css))
         for (const property of rule.properties)
           expect(PLACEMENT.includes(property) || ownProperties.get(rule.selector)?.has(property),
             `${page}: "${rule.selector}" sets ${property}, which is the pair's own`).toBe(true);
@@ -153,9 +153,9 @@ describe(ONE_DEFINITION, () => {
   it("the interview page's built stylesheets draw the pair only as identity.css does", () => {
     // Built, the interview's stylesheet is minified together with identity.css, so the pair's
     // drawing rules are counted: as many as identity.css writes, and no more.
-    const built = withoutPrint(builtStylesheetsOfTheInterview());
+    const built = dropPrint(readBuiltStylesheetsOfTheInterview());
     expect(built, "precondition: the interview's stylesheet is among them").toContain(".decl-count");
-    const own = withoutPrint(identity);
+    const own = dropPrint(identity);
     for (const part of ["mark", "stamp"]) {
       const written = own.split(`.stamps .${part} {`).length - 1;
       expect(written, `precondition: identity.css draws .stamps .${part}`).toBeGreaterThan(0);
@@ -176,16 +176,16 @@ describe(ONE_DEFINITION, () => {
 const ONE_SET_OF_ELEMENTS = "the identity has one set of elements too";
 
 /** How many times `marker` is written in `html`. */
-const countOf = (html: string, marker: string): number => html.split(marker).length - 1;
+const countMarker = (html: string, marker: string): number => html.split(marker).length - 1;
 
 /** The mark inside a pair identity.ts writes. */
-const markIn = (pair: string): string => pair.match(/<span class="mark"[^>]*>[^<]*<\/span>/)![0];
+const readMark = (pair: string): string => pair.match(/<span class="mark"[^>]*>[^<]*<\/span>/)![0];
 
 /** The mark as identity.ts writes it: on a page that stays put, and on the interview's live pair. */
-const MARKS = [markIn(drawStampPair("", "")), markIn(drawStampPair("", "", { live: true }))];
+const MARKS = [readMark(drawStampPair("", "")), readMark(drawStampPair("", "", { live: true }))];
 
 /** Every built page, after checking the site's own are among them. */
-function everyBuiltPage(): string[] {
+function listEveryBuiltPage(): string[] {
   const pages = listBuiltPagePaths();
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   return pages;
@@ -196,14 +196,14 @@ describe(ONE_SET_OF_ELEMENTS, () => {
     // Every built page shows one pair, and each seal and mark on it is identity.ts's
     // own markup, letter for letter: a second writer would be a second spelling.
     const offenders: string[] = [];
-    for (const page of everyBuiltPage()) {
+    for (const page of listEveryBuiltPage()) {
       const html = read(page);
-      if (countOf(html, 'class="stamps"') !== 1) offenders.push(`${page}: ${countOf(html, 'class="stamps"')} pairs`);
+      if (countMarker(html, 'class="stamps"') !== 1) offenders.push(`${page}: ${countMarker(html, 'class="stamps"')} pairs`);
       const seals = html.match(/<span class="seal"[^>]*>[^<]*<\/span>/g) ?? [];
-      const everySealIdentitys = seals.length === countOf(html, 'class="seal"') && seals.every((s) => s === drawSeal());
+      const everySealIdentitys = seals.length === countMarker(html, 'class="seal"') && seals.every((s) => s === drawSeal());
       if (!everySealIdentitys) offenders.push(`${page}: a seal identity.ts did not write`);
       const marks = html.match(/<span class="mark"[^>]*>[^<]*<\/span>/g) ?? [];
-      const oneMarkIdentitys = marks.length === 1 && countOf(html, 'class="mark"') === 1 && MARKS.includes(marks[0]!);
+      const oneMarkIdentitys = marks.length === 1 && countMarker(html, 'class="mark"') === 1 && MARKS.includes(marks[0]!);
       if (!oneMarkIdentitys) offenders.push(`${page}: a mark identity.ts did not write`);
     }
     expect(offenders, "the identity is being written out a second time").toEqual([]);
@@ -211,13 +211,13 @@ describe(ONE_SET_OF_ELEMENTS, () => {
 
   it("and only the frame writes the icon links", () => {
     // Every built page carries the same four icon links, letter for letter, and no icon link beside them.
-    const iconLinksOf = (page: string): string[] => read(page).match(/<link rel="(icon|apple-touch-icon)"[^>]*>/g) ?? [];
-    const theFrames = iconLinksOf("dist/index.html");
+    const listIconLinks = (page: string): string[] => read(page).match(/<link rel="(icon|apple-touch-icon)"[^>]*>/g) ?? [];
+    const theFrames = listIconLinks("dist/index.html");
     expect(theFrames, "precondition: the results page carries the four icon links").toHaveLength(4);
-    const offenders = everyBuiltPage().filter((page) => {
+    const offenders = listEveryBuiltPage().filter((page) => {
       const html = read(page);
-      const onlyTheFramesLinks = iconLinksOf(page).join("\n") === theFrames.join("\n")
-        && countOf(html, 'rel="apple-touch-icon"') === 1 && countOf(html, 'rel="icon"') === 3;
+      const onlyTheFramesLinks = listIconLinks(page).join("\n") === theFrames.join("\n")
+        && countMarker(html, 'rel="apple-touch-icon"') === 1 && countMarker(html, 'rel="icon"') === 3;
       return !onlyTheFramesLinks;
     });
     expect(offenders).toEqual([]);

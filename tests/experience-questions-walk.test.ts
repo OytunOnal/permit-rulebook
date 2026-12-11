@@ -35,18 +35,18 @@ const SEEDED: Profile = {
 };
 
 /** The short label the dataset gives this field. */
-const shortLabelOfField = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
+const readShortLabel = (field: string): string => ds.fields.find((f) => f.id === field)!.short_label!;
 
 /** The three ways the two questions are answered, and what each reads. */
 const WAYS = [
-  ["2plus", "3to5", { worker: STATUS_LABEL.met, tally: `${shortLabelOfField(FIVE)} +2` }],
+  ["2plus", "3to5", { worker: STATUS_LABEL.met, tally: `${readShortLabel(FIVE)} +2` }],
   ["lt2", "3to5", { worker: STATUS_LABEL.hold, tally: null }],
-  ["2plus", "5plus", { worker: STATUS_LABEL.met, tally: `${shortLabelOfField(SEVEN)} +3` }],
+  ["2plus", "5plus", { worker: STATUS_LABEL.met, tally: `${readShortLabel(SEVEN)} +3` }],
 ] as const;
 
 /** The answers the interview ends on, from the seeded record, answering each
  * question it asks from the reader's profile. */
-const walkedTo = (five: string, seven: string): Profile =>
+const readAnswersWalkedTo = (five: string, seven: string): Profile =>
   walkFrom(SEEDED, (q) => makeExperienceReader(five, seven)[q.field]!).answers;
 
 /** The § 6 BeschV sentence the five-year rule quotes. */
@@ -59,7 +59,7 @@ const FIVE_YEAR_QUOTE = (() => {
 describe("the walked results, from the verdict", () => {
   for (const [five, seven, expected] of WAYS)
     it(`${five} / ${seven}: the experienced worker is placed as ${expected.worker}, the Opportunity Card's tally ${expected.tally ?? "names no experience"}`, () => {
-      const verdict = composeVerdictFor(walkedTo(five, seven));
+      const verdict = composeVerdictFor(readAnswersWalkedTo(five, seven));
       const worker = findPlaced(verdict, "de-experienced-worker");
       if (expected.worker === STATUS_LABEL.met) {
         expect(worker?.kind).toBe("open");
@@ -74,8 +74,8 @@ describe("the walked results, from the verdict", () => {
       expect(tally, "the Opportunity Card has no tally").not.toBe("");
       if (expected.tally) expect(tally).toContain(expected.tally);
       else {
-        expect(tally).not.toContain(shortLabelOfField(FIVE));
-        expect(tally).not.toContain(shortLabelOfField(SEVEN));
+        expect(tally).not.toContain(readShortLabel(FIVE));
+        expect(tally).not.toContain(readShortLabel(SEVEN));
       }
     });
 });
@@ -132,7 +132,7 @@ describe.skipIf(skipped !== null)("in the browser", () => {
         await interview.open();
         const resumed = await site.page.evaluate(RESUMED);
         const first = (await interview.readScreen()).question;
-        const walked = await walk(site, makeExperienceReader(five, seven), composePaintedAsComposedScript(composeVerdictFor(walkedTo(five, seven))));
+        const walked = await walk(site, makeExperienceReader(five, seven), composePaintedAsComposedScript(composeVerdictFor(readAnswersWalkedTo(five, seven))));
         return { resumed, first, ...walked };
       }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
         { resumed: string; first: string; asked: string[]; painted: typeof PAINTED_AS_COMPOSED };

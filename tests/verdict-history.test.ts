@@ -58,7 +58,7 @@ interface AroundTheVerdict {
 /** The screen a history move draws: once the browser has taken its turn and
  * the interview is on another screen, at rest. Each move here crosses the
  * verdict, so the screen it leaves is never the one it draws. */
-async function screenAfterMove(page: BrowserPage, move: () => Promise<void>): Promise<{ state: string; field: string }> {
+async function readScreenAfterMove(page: BrowserPage, move: () => Promise<void>): Promise<{ state: string; field: string }> {
   const interview = new InterviewPage({ page });
   const before = await interview.readScreen();
   await move();
@@ -71,8 +71,8 @@ async function backAndForward(reader: Profile): Promise<AroundTheVerdict> {
   return walkBuiltSite(async (site) => {
     const { page } = site;
     const asked = await walkToTheVerdict(site, reader);
-    const afterBack = await screenAfterMove(page, () => page.back());
-    const afterForward = await screenAfterMove(page, () => page.forward());
+    const afterBack = await readScreenAfterMove(page, () => page.back());
+    const afterForward = await readScreenAfterMove(page, () => page.forward());
     return { lastAnswered: asked.at(-1)!, afterBack, afterForward };
   }, PHONE);
 }

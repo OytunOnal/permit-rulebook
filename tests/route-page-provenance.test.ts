@@ -32,7 +32,7 @@ const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
 
 /** The notices the dataset says are about `route`. */
-const noticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
+const listNoticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("renders a page for every route, at an address a person can read", () => {
@@ -191,7 +191,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // than a card (s8). The scoping is the dataset's, not the page's: a
       // notice held for another route is still a sentence this page may not
       // print.
-      for (const n of noticesOn(SHIPPED_DATASET, address.route))
+      for (const n of listNoticesOn(SHIPPED_DATASET, address.route))
         for (const value of noticeSources(n)) held.add(escapeHtml(value.quote));
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const q of quoted)
@@ -202,16 +202,16 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 /** A link's markup without what is its route's own, its address and its
  * words: what every route's link shares. */
-const markupAround = (link: string): string => link.replace(/\bhref="[^"]*"/, 'href=""').replace(/>[^<]*</, "><");
+const readMarkupAround = (link: string): string => link.replace(/\bhref="[^"]*"/, 'href=""').replace(/>[^<]*</, "><");
 
 /** A route page's header: its route's name, the lede under it and the read stamp. */
-const mastheadOf = (html: string): string => /<header class="masthead\b[^"]*">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+const readMasthead = (html: string): string => /<header class="masthead\b[^"]*">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
 
 describe("a route page links to its authority's route page in its header", () => {
   it("every route page carries, in its header under the summary, exactly one link to its route's authority's route page, as the result card draws it", () => {
     const onCards = listEveryDrawnRoute(composeVerdictFor(PRIYA_EXPLORING_ALL)).flatMap((drawn) => {
       const route = findRoute(SHIPPED_DATASET, drawn.route);
-      return findAuthorityRoutePageLinks(drawn.html, route.info_url).map((link) => markupAround(link.markup));
+      return findAuthorityRoutePageLinks(drawn.html, route.info_url).map((link) => readMarkupAround(link.markup));
     });
     const cardMarkup = [...new Set(onCards)];
     expect(onCards.length, "precondition: the results screen draws the link").toBeGreaterThan(0);
@@ -221,13 +221,13 @@ describe("a route page links to its authority's route page in its header", () =>
     const offenders: string[] = [];
     addresses.forEach(({ route }, i) => {
       const { html, path } = pages[i]!;
-      const header = mastheadOf(html);
+      const header = readMasthead(html);
       const inHeader = findAuthorityRoutePageLinks(header, route.info_url);
       const onPage = findAuthorityRoutePageLinks(html, route.info_url);
       const afterSummary = header.indexOf("</p>", header.indexOf('class="lede"'));
       if (inHeader.length !== 1 || onPage.length !== 1) offenders.push(`${path}: ${inHeader.length} in its header, ${onPage.length} on the page`);
       else if (inHeader[0]!.at < afterSummary) offenders.push(`${path}: before the end of its summary`);
-      else if (markupAround(inHeader[0]!.markup) !== cardMarkup[0]) offenders.push(`${path}: ${inHeader[0]!.markup} where the card draws ${cardMarkup[0]}`);
+      else if (readMarkupAround(inHeader[0]!.markup) !== cardMarkup[0]) offenders.push(`${path}: ${inHeader[0]!.markup} where the card draws ${cardMarkup[0]}`);
     });
     expect(offenders).toEqual([]);
   });

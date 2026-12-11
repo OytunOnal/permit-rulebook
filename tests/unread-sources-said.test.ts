@@ -27,7 +27,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The run the watch's state records, and what it left unread. */
-const stateRun = (): WatchRun => reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
+const readStateRun = (): WatchRun => reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
 
 /** Spain's salary-threshold PDF: five dataset values rest on it. */
 const UMBRAL = "https://www.inclusion.gob.es/documents/d/unidadgrandesempresas/umbral-salarial.pdf";
@@ -41,25 +41,25 @@ const BAMF = "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDritts
 const spain = { id: "es-uge-umbral-pdf", url: UMBRAL };
 const netherlands = { id: "nl-ind-orientation-year", url: ORIENTATION };
 /** The day the state's reading of a source was taken: the day a sentence about it unread names. */
-const stateReadingDayOf = (source: { id: string }): string => PINNED_WATCH_STATE.entries[source.id]!.retrieved_at;
+const readStateReadingDay = (source: { id: string }): string => PINNED_WATCH_STATE.entries[source.id]!.retrieved_at;
 /** The footer of a page that hands the frame its facts on `state`. */
-const footerOn = (state: WatchState): string => readSiteFooter(drawFrameAlone(SHIPPED_DATASET, { facts: reckonDatasetFacts(SHIPPED_DATASET, state) }));
+const drawFooterOn = (state: WatchState): string => readSiteFooter(drawFrameAlone(SHIPPED_DATASET, { facts: reckonDatasetFacts(SHIPPED_DATASET, state) }));
 
 describe("what /data/ says on a day something went unread", () => {
   it("carries the qualification, in the human's words", () => {
     const html = buildDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15", [spain])).html;
     expect(readSeenText(html)).toContain(
       `${DAILY_CHECK_CLAIM} — ${LAST_RUN} 2026-09-15. `
-      + `A Spanish source did not answer on the last run; the values it backs were read on ${stateReadingDayOf(spain)}.`);
+      + `A Spanish source did not answer on the last run; the values it backs were read on ${readStateReadingDay(spain)}.`);
   });
 
   it("names the countries, never our own ids, and never the run's own date as the stale one", () => {
     // The staler reading is named first, and its day is the one the sentence gives.
-    expect(stateReadingDayOf(spain) < stateReadingDayOf(netherlands), "the state's Spanish reading is no longer the staler").toBe(true);
+    expect(readStateReadingDay(spain) < readStateReadingDay(netherlands), "the state's Spanish reading is no longer the staler").toBe(true);
     const html = buildDataPage(SHIPPED_DATASET, composeWatchState("2026-09-15", [spain, netherlands])).html;
     const seen = readSeenText(html);
     expect(seen).toContain(
-      `A Spanish and a Dutch source did not answer on the last run; the values they back were read on ${stateReadingDayOf(spain)}`);
+      `A Spanish and a Dutch source did not answer on the last run; the values they back were read on ${readStateReadingDay(spain)}`);
     expect(seen).not.toContain("es-uge-umbral-pdf");
     expect(seen).not.toContain("were read on 2026-09-15");
   });
@@ -77,14 +77,14 @@ describe("what /data/ says on a day something went unread", () => {
     const state = composeWatchState("2026-09-15", [spain, { id: "es-uge-index", url: UGE_INDEX }]);
     expect(unreadSources(SHIPPED_DATASET, state).map((u) => u.id)).toEqual(["es-uge-umbral-pdf"]);
     expect(readSeenText(buildDataPage(SHIPPED_DATASET, state).html)).toContain(
-      `A Spanish source did not answer on the last run; the values it backs were read on ${stateReadingDayOf(spain)}.`);
+      `A Spanish source did not answer on the last run; the values it backs were read on ${readStateReadingDay(spain)}.`);
   });
 
   it("and on a clean day says exactly what it says today, with nothing added", () => {
     // The list is empty by name, not by the state's luck: the default reads
     // the real state, which may hold an unread source.
-    const clean = buildDataPage(SHIPPED_DATASET, composeWatchState(stateRun().lastRun)).html;
-    expect(readSeenText(clean)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${stateRun().lastRun}.`);
+    const clean = buildDataPage(SHIPPED_DATASET, composeWatchState(readStateRun().lastRun)).html;
+    expect(readSeenText(clean)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${readStateRun().lastRun}.`);
     expect(clean).not.toContain("did not answer on the last run");
     expect(clean).not.toContain("unread");
   });
@@ -92,20 +92,20 @@ describe("what /data/ says on a day something went unread", () => {
 
 describe("the footer's short form", () => {
   it("names the count beside the run, in figures, inside the same parenthesis", () => {
-    const footer = footerOn(composeWatchState("2026-09-15", [spain, netherlands]));
+    const footer = drawFooterOn(composeWatchState("2026-09-15", [spain, netherlands]));
     expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(2)})`);
   });
 
   it("counts one in the singular", () => {
-    const footer = footerOn(composeWatchState("2026-09-15", [spain]));
+    const footer = drawFooterOn(composeWatchState("2026-09-15", [spain]));
     expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${sayUnreadLabel(1)})`);
   });
 
   it("says nothing at all when every source answered", () => {
     // The empty list is passed, not read: the default is the real state, which
     // may hold an unread source.
-    const footer = footerOn(composeWatchState(stateRun().lastRun));
-    expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} ${stateRun().lastRun})`);
+    const footer = drawFooterOn(composeWatchState(readStateRun().lastRun));
+    expect(readSeenText(footer)).toContain(`${READ_DAILY} (${LAST_RUN} ${readStateRun().lastRun})`);
     expect(footer).not.toContain("unread");
   });
 });
@@ -133,7 +133,7 @@ const AS_RECORDED: WatchState = {
  * words themselves, on lists they chose. The route sentence is asked with
  * the page's own count and the footer with the whole list.
  */
-function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
+function expectEverySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string): void {
   const { lastRun: run, unread } = facts.watchRun;
   const day = unread.length
     ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
@@ -213,7 +213,7 @@ describe("the state this site is built against", () => {
   it("and every surface says the plain thing again the moment nothing is unread", () => {
     // Rendered over an empty list on purpose: the render with no list reads
     // the real state, and would measure the state's luck, not a clean day.
-    const run = stateRun().lastRun;
+    const run = readStateRun().lastRun;
     for (const page of buildRoutePages(SHIPPED_DATASET, composeWatchState(run))) {
       const seen = readSeenText(page.html);
       expect(seen, page.path).toContain(`${sayDailyCheck(0)}.`);
@@ -227,14 +227,14 @@ describe("the state this site is built against", () => {
    * with no arguments is the one the build ships, so it is the one asked.
    */
   it("every surface says what the state says today — clean or not", () => {
-    everySurfaceSays(reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE), buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    expectEverySurfaceSays(reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE), buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
   });
 
   it("a fabricated clean run: the plain thing on every surface", () => {
     const state = composeWatchState(PINNED_WATCH_STATE.last_run!);
     const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
     expect(facts.watchRun.unread).toEqual([]);
-    everySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);
+    expectEverySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);
   });
 });
 
@@ -250,10 +250,10 @@ describe("the state this site is built against", () => {
     const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
     expect(facts.watchRun.unread.map((u) => [u.id, u.countries])).toEqual([["bamf-hochschulabsolvent", ["DE"]]]);
     const since = PINNED_WATCH_STATE.entries["bamf-hochschulabsolvent"]!.retrieved_at;
-    everySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);
+    expectEverySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), buildDataPage(SHIPPED_DATASET, state).html);
     expect(readSeenText(buildDataPage(SHIPPED_DATASET, state).html)).toContain(
       `A German source did not answer on the last run; the values it backs were read on ${since}.`);
-    expect(readSeenText(footerOn(state)))
+    expect(readSeenText(drawFooterOn(state)))
       .toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(1)})`);
   });
 

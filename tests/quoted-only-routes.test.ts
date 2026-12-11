@@ -21,19 +21,19 @@ const WATCH_STATE = composeWatchState("2026-09-10"); // one run for every page, 
 const pages = buildRoutePages(SHIPPED_DATASET, WATCH_STATE);
 
 /** The route page at an address, drawn against the one pinned watch state. */
-const pageOf = (address: RouteAddress) => buildRoutePage(SHIPPED_DATASET, address, WATCH_STATE);
+const drawRoutePageOn = (address: RouteAddress) => buildRoutePage(SHIPPED_DATASET, address, WATCH_STATE);
 
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#8599;/g, " ")
     .replace(/&middot;/g, "·").replace(/&#183;/g, "·")
     .replace(/\s+/g, " ");
 
-const unscoredAddresses = () => listRouteAddresses(SHIPPED_DATASET).filter((address) => !isScored(address.route));
+const listUnscoredAddresses = () => listRouteAddresses(SHIPPED_DATASET).filter((address) => !isScored(address.route));
 
 /** What the interview makes of an address, for a reader with nothing on the record. */
-const arrivalAt = (search: string) => decideArrival(SHIPPED_DATASET, search, { answers: {}, order: [] });
+const decideArrivalAt = (search: string) => decideArrival(SHIPPED_DATASET, search, { answers: {}, order: [] });
 
 /**
  * The routes this product states and will not score, on the site.
@@ -47,7 +47,7 @@ const arrivalAt = (search: string) => decideArrival(SHIPPED_DATASET, search, { a
  */
 describe("the routes it quotes and does not score", () => {
   it("there are six of them, each with a page at an address a person can read", () => {
-    const unscored = unscoredAddresses();
+    const unscored = listUnscoredAddresses();
     // Six: the six paths below, the dataset's routes it states and does not score.
     expect(unscored.length).toBe(6);
     // 29: every route in the dataset, the 23 it scores and these six.
@@ -67,17 +67,17 @@ describe("the routes it quotes and does not score", () => {
 describe("a route page that quotes the rules and offers no verdict", () => {
   it("its scope line says quoted and dated, and that the checker does not ask about it", () => {
     const notAsked = scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" });
-    for (const address of unscoredAddresses()) {
+    for (const address of listUnscoredAddresses()) {
       expect(scopeLine(address.route, { reader: "not-answered" }), address.route.id).toBe(notAsked);
-      expect(textOf(pageOf(address).html), address.route.id).toContain(notAsked);
+      expect(readCollapsedText(drawRoutePageOn(address).html), address.route.id).toContain(notAsked);
     }
   });
 
   it("says why, in our own words, under the heading and before any rule", () => {
-    for (const address of unscoredAddresses()) {
-      const page = pageOf(address);
+    for (const address of listUnscoredAddresses()) {
+      const page = drawRoutePageOn(address);
       const reason = address.route.scope.reason;
-      expect(textOf(page.html), address.route.id).toContain(reason.replace(/\s+/g, " "));
+      expect(readCollapsedText(page.html), address.route.id).toContain(reason.replace(/\s+/g, " "));
       // Before the first thing the authority says, not after the last.
       const said = page.html.indexOf(reason.slice(0, 40));
       expect(said, address.route.id).toBeGreaterThan(-1);
@@ -88,8 +88,8 @@ describe("a route page that quotes the rules and offers no verdict", () => {
   });
 
   it("every rule on it is quoted, sourced and dated", () => {
-    for (const address of unscoredAddresses()) {
-      const text = textOf(pageOf(address).html);
+    for (const address of listUnscoredAddresses()) {
+      const text = readCollapsedText(drawRoutePageOn(address).html);
       const quoted = routeStatements(address.route).filter((statement) => statement.source);
       expect(quoted.length, address.route.id).toBeGreaterThan(0);
       for (const statement of quoted) {
@@ -108,9 +108,9 @@ describe("a route page with no verdict invites none", () => {
    * on the interview scoped to this country.
    */
   it("nothing on it invites a verdict on this route", () => {
-    for (const address of unscoredAddresses()) {
-      const { html } = pageOf(address);
-      const text = textOf(html);
+    for (const address of listUnscoredAddresses()) {
+      const { html } = drawRoutePageOn(address);
+      const text = readCollapsedText(html);
       expect(html, address.route.id).not.toContain(`?route=${address.route.id}`);
       for (const words of [WHERE_DO_YOU_STAND, ANSWER_HEADING, NO_FIGURE])
         expect(text, address.route.id).not.toContain(words);
@@ -127,23 +127,23 @@ describe("a route page with no verdict invites none", () => {
    * it first among results it can never appear in.
    */
   it("the interview does not take a scoped arrival from a route it never scores", () => {
-    for (const address of unscoredAddresses()) {
-      const fromRoute = arrivalAt(`?route=${address.route.id}`);
+    for (const address of listUnscoredAddresses()) {
+      const fromRoute = decideArrivalAt(`?route=${address.route.id}`);
       expect(fromRoute.arrivalRouteId, address.route.id).toBe(null);
       expect(fromRoute.line?.route, address.route.id).toBe(null);
       // The country arrival the page actually offers still works.
-      expect(arrivalAt(`?country=${address.country.code.toLowerCase()}`).line?.country, address.route.id)
+      expect(decideArrivalAt(`?country=${address.country.code.toLowerCase()}`).line?.country, address.route.id)
         .toBe(address.country.code);
     }
     // And a route it does score is still taken.
-    expect(arrivalAt("?route=de-blue-card-general").arrivalRouteId).toBe("de-blue-card-general");
+    expect(decideArrivalAt("?route=de-blue-card-general").arrivalRouteId).toBe("de-blue-card-general");
   });
 });
 
 describe("a route page with no verdict is otherwise like every route page", () => {
   it("it is the same document every other route page is", () => {
-    for (const address of unscoredAddresses()) {
-      const page = pageOf(address);
+    for (const address of listUnscoredAddresses()) {
+      const page = drawRoutePageOn(address);
       for (const tag of [
         'property="og:title"', 'property="og:description"', 'rel="canonical"', 'rel="icon"',
       ]) expect(page.html, `${address.route.id}: ${tag}`).toContain(tag);
@@ -157,13 +157,13 @@ describe("a route page with no verdict is otherwise like every route page", () =
 });
 
 /** The country page at a country code, with its address. */
-const countryPageFor = (code: string) => {
+const buildCountryPageFor = (code: string) => {
   const address = listCountryAddresses(SHIPPED_DATASET).find((candidate) => candidate.country.code === code)!;
   return { address, page: buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE) };
 };
 
 /** Where a country page links a route's page, or -1 where it does not. */
-const linkIndex = (html: string, country: Country, route: Route): number =>
+const findLinkIndex = (html: string, country: Country, route: Route): number =>
   html.indexOf(`href="${composeRoutePath(country, route)}/"`);
 
 /**
@@ -175,9 +175,9 @@ describe("a country page lists them, below the ones it scores", () => {
     let scored = 0;
     let quotedOnly = 0;
     for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
-      const { page } = countryPageFor(country.code);
+      const { page } = buildCountryPageFor(country.code);
       for (const route of country.routes) {
-        expect(linkIndex(page.html, country, route), `${country.code}: ${route.id}`).toBeGreaterThan(-1);
+        expect(findLinkIndex(page.html, country, route), `${country.code}: ${route.id}`).toBeGreaterThan(-1);
         if (isScored(route)) scored++; else quotedOnly++;
       }
     }
@@ -188,23 +188,23 @@ describe("a country page lists them, below the ones it scores", () => {
 
   it("the heading over them promises nothing, and sits below the scored ones", () => {
     for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
-      const { page } = countryPageFor(country.code);
+      const { page } = buildCountryPageFor(country.code);
       const heading = page.html.indexOf(QUOTED_ONLY_HEADING);
       expect(heading, country.code).toBeGreaterThan(-1);
       // Below every route the page does score, and above every route it does not.
       for (const route of country.routes) {
-        const link = linkIndex(page.html, country, route);
+        const link = findLinkIndex(page.html, country, route);
         if (isScored(route)) expect(link, `${country.code}: ${route.id}`).toBeLessThan(heading);
         else expect(link, `${country.code}: ${route.id}`).toBeGreaterThan(heading);
       }
       // The line under the heading carries the scope line's words, so section and cards say the same.
-      expect(textOf(page.html), country.code).toContain(
+      expect(readCollapsedText(page.html), country.code).toContain(
         scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));
     }
   });
 
   it("an unscored card offers no figure it has no rule for", () => {
-    const { page } = countryPageFor("DE");
+    const { page } = buildCountryPageFor("DE");
     const after = page.html.slice(page.html.indexOf(QUOTED_ONLY_HEADING));
     expect(after).not.toContain(NO_SALARY_THRESHOLD);
     expect(after).not.toContain(SALARY_THRESHOLD);
@@ -215,7 +215,7 @@ describe("a country page's heading", () => {
   it("the country heading counts in figures, both halves of it", () => {
     // The ledes beneath it stay in words; a heading is a label, and labels here count in figures.
     for (const { country } of listCountryAddresses(SHIPPED_DATASET)) {
-      const { page } = countryPageFor(country.code);
+      const { page } = buildCountryPageFor(country.code);
       const h1 = page.html.match(/<h1>([^<]*)/)![1]!;
       const scored = country.routes.filter(isScored).length;
       expect(h1, country.code).toContain(
@@ -229,7 +229,7 @@ describe("a country page's heading", () => {
 /** `/data` counts them for what they are, from the dataset, not from a number somebody typed. */
 describe("the data page states both counts", () => {
   const page = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
-  const text = textOf(page.html);
+  const text = readCollapsedText(page.html);
 
   it("says both counts, in the words the reader gets", () => {
     const all = SHIPPED_DATASET.countries.flatMap((country) => country.routes);
@@ -252,7 +252,7 @@ describe("the data page states both counts", () => {
  */
 describe("arriving from a route that is not scored", () => {
   it("lands the reader in the route's country, with no route on the record", () => {
-    const arrival = arrivalAt("?route=fr-salarie");
+    const arrival = decideArrivalAt("?route=fr-salarie");
     expect(arrival.arrivalRouteId).toBe(null);
     expect(arrival.line?.route).toBe(null);
     expect(arrival.line?.country).toBe("FR");
@@ -260,12 +260,12 @@ describe("arriving from a route that is not scored", () => {
   });
 
   it("still refuses a route that does not exist", () => {
-    expect(arrivalAt("?route=nowhere-at-all")).toEqual(
+    expect(decideArrivalAt("?route=nowhere-at-all")).toEqual(
       { record: { answers: {}, order: [] }, arrivalRouteId: null, line: null });
   });
 
   it("leaves a scored route to the arrival that knows about verdicts", () => {
-    const arrival = arrivalAt("?route=fr-ict");
+    const arrival = decideArrivalAt("?route=fr-ict");
     expect(arrival.arrivalRouteId).toBe("fr-ict");
     expect(arrival.line?.route?.id).toBe("fr-ict");
     expect(arrival.record.answers["destination"]).toBe("fr");

@@ -58,34 +58,34 @@ function readHold(): string {
   // hiding it, and no closed <details> above it — Chrome lays the header's
   // folded country list out under content-visibility: hidden, so its items
   // have boxes on the page a reader cannot see.
-  const shown = (el: Element | null) => !!el && el.getClientRects().length > 0
+  const isShown = (el: Element | null) => !!el && el.getClientRects().length > 0
     && el.checkVisibility({ visibilityProperty: true });
-  const lines = [...document.querySelectorAll(".stand-in")].filter(shown);
+  const lines = [...document.querySelectorAll(".stand-in")].filter(isShown);
   const line = lines[0] ?? null;
-  const box = (el: Element) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
+  const readBox = (el: Element) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
   const takesRoom = (sel: string) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; };
   // Everything visible whose top is below the line's bottom — the line's
   // own ancestors start above it, so they are not in this list.
   const below = !line ? [] : [...document.body.querySelectorAll("*")]
-    .filter((el) => shown(el) && !el.classList.contains("visually-hidden"))
-    .filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= box(line).bottom - 1; })
+    .filter((el) => isShown(el) && !el.classList.contains("visually-hidden"))
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= readBox(line).bottom - 1; })
     .map((el) => el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
   return JSON.stringify({
     cover: document.documentElement.dataset.cover ?? "",
     state: document.getElementById("app")!.dataset.state,
-    headerShown: shown(head),
-    brandShown: shown(brand),
-    brand: box(brand),
+    headerShown: isShown(head),
+    brandShown: isShown(brand),
+    brand: readBox(brand),
     gap: parseFloat(getComputedStyle(head).paddingBottom),
     lines: lines.map((el) => el.textContent),
-    line: line ? box(line) : null,
+    line: line ? readBox(line) : null,
     standInsLeft: document.querySelectorAll(".stand-in").length,
     room: {
       headline: takesRoom("#headline"), subline: takesRoom("#subline"), stamp: takesRoom("#stamp"),
       app: takesRoom("#app"), footer: takesRoom("footer.site-foot"),
     },
-    headlineShown: shown(document.getElementById("headline")),
-    headline: box(document.getElementById("headline")!),
+    headlineShown: isShown(document.getElementById("headline")),
+    headline: readBox(document.getElementById("headline")!),
     below,
     docHeight: document.documentElement.scrollHeight,
     scrollY: window.scrollY,
@@ -213,10 +213,10 @@ function expectDrawnVerdictUnderTheEyebrow(d: Hold): void {
 function readFocusInPage(): string {
   const active = document.activeElement;
   const h1 = document.getElementById("headline")!;
-  const nameOf = (el: Element) => (el.id ? "#" + el.id : el.tagName.toLowerCase());
+  const nameElement = (el: Element) => (el.id ? "#" + el.id : el.tagName.toLowerCase());
   return JSON.stringify({
     state: document.getElementById("app")!.dataset.state,
-    active: active ? nameOf(active) : "",
+    active: active ? nameElement(active) : "",
     headline: (h1.textContent || "").trim(),
     tabindex: h1.getAttribute("tabindex"),
     scrollY: Math.round(window.scrollY),

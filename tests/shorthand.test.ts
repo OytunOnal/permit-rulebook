@@ -39,16 +39,16 @@ const decode = (text: string): string =>
 const ROUTE_NAMES = SHIPPED_DATASET.countries.flatMap((c) => c.routes.map((r) => r.name)).sort((a, b) => b.length - a.length);
 
 /** The page's text with the apostrophe our sentences and the list spell two ways made one. */
-const plain = (text: string): string => text.replace(/’/g, "'").replace(/\s+/g, " ");
+const flattenApostrophes = (text: string): string => text.replace(/’/g, "'").replace(/\s+/g, " ");
 
-function pageOf(name: string, prose: string, quotes: string[]): Page {
+function makePage(name: string, prose: string, quotes: string[]): Page {
   let text = prose;
   for (const routeName of ROUTE_NAMES) text = text.split(routeName).join(" ¶ ");
-  return { name, prose: plain(text), quotes: quotes.map(plain) };
+  return { name, prose: flattenApostrophes(text), quotes: quotes.map(flattenApostrophes) };
 }
 
 /** A page drawn as markup: its body's text, its `<q>` quotes taken out of it. */
-function markupPage(name: string, html: string): Page {
+function readMarkupPage(name: string, html: string): Page {
   const at = html.indexOf("<body");
   const body = at >= 0 ? html.slice(at) : html;
   const quotes: string[] = [];
@@ -59,45 +59,45 @@ function markupPage(name: string, html: string): Page {
       quotes.push(decode(q.replace(/<[^>]*>/g, "")));
       return " ";
     });
-  return pageOf(name, decode(rest.replace(/<[^>]*>/g, " ")), quotes);
+  return makePage(name, decode(rest.replace(/<[^>]*>/g, " ")), quotes);
 }
 
 const escapeForRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** What the gloss adds after a token: its words in a bracket, or "TOKEN = words" after a bracket's run. */
-const addedPattern = (token: string, words: string): RegExp =>
-  new RegExp(`\\b${escapeForRegExp(token)} \\(${escapeForRegExp(plain(words))}\\)|\\b${escapeForRegExp(token)} = ${escapeForRegExp(plain(words))}`, "g");
+const composeAddedPattern = (token: string, words: string): RegExp =>
+  new RegExp(`\\b${escapeForRegExp(token)} \\(${escapeForRegExp(flattenApostrophes(words))}\\)|\\b${escapeForRegExp(token)} = ${escapeForRegExp(flattenApostrophes(words))}`, "g");
 
 /** Each way a page breaks the rule, said with the words around it. */
-function breachesOn(page: Page): string[] {
+function listBreaches(page: Page): string[] {
   const breaches: string[] = [];
   const text = page.prose;
-  const around = (i: number): string => text.slice(Math.max(0, i - 70), i + 70);
+  const readAround = (i: number): string => text.slice(Math.max(0, i - 70), i + 70);
   for (const [token, words] of ABBREVIATIONS) {
     // A use is the token as a word, not the one an act's "X = words" restates.
     const uses = [...text.matchAll(new RegExp(`\\b${escapeForRegExp(token)}\\b(?! = )`, "g"))].map((m) => m.index!);
-    const added = [...text.matchAll(addedPattern(token, words))].map((m) => m.index!);
+    const added = [...text.matchAll(composeAddedPattern(token, words))].map((m) => m.index!);
     if (!uses.length) continue;
     const first = uses[0]!;
-    const ours = new RegExp(`${escapeForRegExp(plain(words))} \\($`, "i").test(text.slice(0, first));
+    const ours = new RegExp(`${escapeForRegExp(flattenApostrophes(words))} \\($`, "i").test(text.slice(0, first));
     const attached = added.length > 0 && added[0]! >= first && (uses.length < 2 || added[0]! < uses[1]!);
     if (!ours && !attached)
-      breaches.push(`${page.name}: ${token} is not explained at its first use: "…${around(first)}…"`);
+      breaches.push(`${page.name}: ${token} is not explained at its first use: "…${readAround(first)}…"`);
     if (added.length !== (ours ? 0 : 1))
       breaches.push(`${page.name}: ${token} is explained ${added.length + (ours ? 1 : 0)} times: "…${
-        around(added[ours ? 0 : 1] ?? first)}…"`);
+        readAround(added[ours ? 0 : 1] ?? first)}…"`);
   }
   for (const quote of page.quotes)
     for (const [token, words] of ABBREVIATIONS)
-      if (addedPattern(token, words).test(quote)) breaches.push(`${page.name}: a quote is glossed: "${quote}"`);
+      if (composeAddedPattern(token, words).test(quote)) breaches.push(`${page.name}: a quote is glossed: "${quote}"`);
   return breaches;
 }
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => markupPage(p.path, p.html)),
-  ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => markupPage(p.path, p.html)),
-  ...deriveQuestions(SHIPPED_DATASET).map((question) => markupPage(`question ${question.field}`, drawQuestionCard({
+  ...buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => readMarkupPage(p.path, p.html)),
+  ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => readMarkupPage(p.path, p.html)),
+  ...deriveQuestions(SHIPPED_DATASET).map((question) => readMarkupPage(`question ${question.field}`, drawQuestionCard({
     dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   }))),
 ];
@@ -114,7 +114,7 @@ describe("shorthand is explained on first use, on every page", () => {
 
   it("every route page, country page and question card explains each token on the list at its first use, and not again; no quote is glossed", () => {
     expect(READERLESS.length).toBeGreaterThan(30);
-    expect(READERLESS.flatMap(breachesOn)).toEqual([]);
+    expect(READERLESS.flatMap(listBreaches)).toEqual([]);
   });
 });
 
@@ -166,11 +166,11 @@ describe.skipIf(skipped !== null)("the results screen explains its shorthand the
     }, { viewport: { width: 1100, height: 1200 }, mobile: false });
 
     for (const [name, result] of Object.entries(resultsByReader)) expect(result.state, `${name} did not reach a result`).toBe("results");
-    const pages = Object.entries(resultsByReader).map(([name, result]) => pageOf(`results: ${name}`, result.prose, result.quotes));
+    const pages = Object.entries(resultsByReader).map(([name, result]) => makePage(`results: ${name}`, result.prose, result.quotes));
     // The German reader's cards cite the Residence Act, and the shortage door is open on one.
     const residenceAct = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-    expect(pages[0]!.prose).toMatch(addedPattern(...residenceAct));
+    expect(pages[0]!.prose).toMatch(composeAddedPattern(...residenceAct));
     expect(pages[0]!.prose).toMatch(/\bISCO-08\b/);
-    expect(pages.flatMap(breachesOn)).toEqual([]);
+    expect(pages.flatMap(listBreaches)).toEqual([]);
   }, 240000);
 });

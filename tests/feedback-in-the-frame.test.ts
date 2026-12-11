@@ -27,11 +27,11 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * without a browser.
  */
 
-const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const read = (p: string): string => readFileSync(root(p), "utf8").split("\r\n").join("\n");
+const resolveFromRoot = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+const read = (p: string): string => readFileSync(resolveFromRoot(p), "utf8").split("\r\n").join("\n");
 
 /** The site header in `html`, or "" when it has none. */
-const headerOf = (html: string): string => {
+const findSiteHeader = (html: string): string => {
   const start = html.indexOf('<header class="site-head">');
   return start < 0 ? "" : html.slice(start, html.indexOf("</header>", start));
 };
@@ -97,7 +97,7 @@ describe("the header: four countries under one word", () => {
   it("on a country's page the word is that country, and its row is marked", () => expectCountryWordOnItsPage());
 
   it("on /feedback/ the word Feedback is the marked item", () => {
-    const header = headerOf(feedbackPageBuilt.html);
+    const header = findSiteHeader(feedbackPageBuilt.html);
     expect(header).toContain(`href="${resolveSiteUrl(FEEDBACK_PATH)}" aria-current="page">${FEEDBACK}</a>`);
     expect(header).toContain(`<summary class="tap-min">${COUNTRIES}</summary>`);
   });

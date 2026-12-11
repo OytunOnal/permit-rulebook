@@ -23,7 +23,7 @@ import { runGit } from "../scripts/run-git.mjs";
  * from everything that writes it, so no page can carry it.
  */
 
-const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
+const resolveHere = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
 
 /** "Code" as the comparison's subject, in either tense. */
 const CODE_AS_SUBJECT = /\bCode compar/;
@@ -32,7 +32,7 @@ describe("the comparison has no subject called \"Code\"", () => {
   it("nothing under src/ writes \"Code compar\" — the sweep the scenario names, as a case", () => {
     // Run over what git tracks and what is new, so an untracked file under
     // src/ is inspected too.
-    const root = here("..");
+    const root = resolveHere("..");
     const files = runGit(root, "ls-files", "--cached", "--others", "--exclude-standard", "src")
       .split("\n").map((l) => l.trim()).filter(Boolean);
     expect(files.length, "src/ has no files").toBeGreaterThan(5);

@@ -16,17 +16,17 @@ interface DrawnMarkup {
 }
 
 /** Each phrase of the declared screen-place set the markup carries, by where it was read. */
-const screenPlacePhrasesOn = (markup: DrawnMarkup[]): string[] =>
+const listScreenPlacePhrases = (markup: DrawnMarkup[]): string[] =>
   markup.flatMap(({ where, html }) => screenPlacePhrasesIn(readPlainText(html)).map((phrase) => `${where}: ${phrase}`));
 
 /** The texts the data's screen-place check reads that `holder` holds. */
-const checkedTextsHeldBy = (holder: CheckedText["holder"]): string[] =>
+const listCheckedTextsHeldBy = (holder: CheckedText["holder"]): string[] =>
   textsCheckedForScreenPlace(SHIPPED_DATASET).filter((t) => t.holder === holder).map((t) => t.text);
 
 /** The notices and route cards drawn at the end of every destination under
  * every situation: with a passport no Notice names, with each passport a
  * Notice names, and answering "I don't know" wherever a question offers it. */
-function resultNoticesAndCards(): DrawnMarkup[] {
+function drawResultNoticesAndCards(): DrawnMarkup[] {
   const walksTaken = [...[DEFAULT_PASSPORT, ...listNoticePassports()].flatMap((passport) => listWalks(passport)), ...listUnknowingWalks()];
   return walksTaken.map((walk) => {
     const verdict = composeVerdictFor(walk.answers);
@@ -45,14 +45,14 @@ describe("the screens a reader sees point at no place on the screen", () => {
     expect(SCREEN_PLACE_PHRASES.length, "a set to look for").toBeGreaterThan(0);
     const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => ({ where: p.path, html: p.html }));
     expect(pages.length, "a page for every route").toBe(SHIPPED_DATASET.countries.flatMap((c) => c.routes).length);
-    expect(screenPlacePhrasesOn(pages)).toEqual([]);
+    expect(listScreenPlacePhrases(pages)).toEqual([]);
   });
 
   it("finds no phrase of the declared set in the notices and route cards of the walks' results", () => {
-    const noticesAndCards = resultNoticesAndCards();
+    const noticesAndCards = drawResultNoticesAndCards();
     const drawnText = dropGlosses(noticesAndCards.map((s) => s.html).join(""));
-    expect(checkedTextsHeldBy("notice").filter((t) => !drawnText.includes(t)), "a notice's title or body the results never draw").toEqual([]);
-    expect(checkedTextsHeldBy("statement").filter((t) => drawnText.includes(t)).length, "route statements the results draw").toBeGreaterThan(0);
-    expect(screenPlacePhrasesOn(noticesAndCards)).toEqual([]);
+    expect(listCheckedTextsHeldBy("notice").filter((t) => !drawnText.includes(t)), "a notice's title or body the results never draw").toEqual([]);
+    expect(listCheckedTextsHeldBy("statement").filter((t) => drawnText.includes(t)).length, "route statements the results draw").toBeGreaterThan(0);
+    expect(listScreenPlacePhrases(noticesAndCards)).toEqual([]);
   });
 });

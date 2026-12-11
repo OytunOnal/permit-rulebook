@@ -93,7 +93,7 @@ function readReaderPlaceInPage(): string {
   const head = document.querySelector(".masthead-with-stamps");
   const h1 = document.getElementById("headline");
   const active = document.activeElement;
-  const nameOf = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
+  const nameElement = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
   const resumed = document.querySelector("#main .resumed");
   const resumedRestart = document.querySelector<HTMLElement>("#main .resumed #restart");
   return JSON.stringify({
@@ -103,7 +103,7 @@ function readReaderPlaceInPage(): string {
     headTop: head ? Math.round(head.getBoundingClientRect().top) : null,
     h1Bottom: h1 ? Math.round(h1.getBoundingClientRect().bottom) : null,
     headline: h1 ? (h1.textContent ?? "").trim() : "",
-    active: active ? nameOf(active) : "",
+    active: active ? nameElement(active) : "",
     resumed: resumed ? (resumed.textContent ?? "").trim() : null,
     resumedRestart: resumedRestart ? !resumedRestart.hidden && getComputedStyle(resumedRestart).display !== "none" : false,
     restartsOnPage: document.querySelectorAll("#restart").length,

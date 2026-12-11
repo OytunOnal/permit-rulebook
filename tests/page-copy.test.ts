@@ -20,7 +20,7 @@ import { findRoute } from "./route-of.js";
 import { drawPages } from "./reader-pages.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /**
@@ -41,7 +41,7 @@ interface WatchedSource { id: string; url: string }
  * Two unread sources: `own`, one of the Opportunity Card's own, and `other`,
  * one no German route cites.
  */
-function unreadSources(): { own: WatchedSource; other: WatchedSource } {
+function findUnreadSources(): { own: WatchedSource; other: WatchedSource } {
   /**
    * An unread source of the Opportunity Card's own: its points table's page.
    * Named through the criterion, since the page's first source is the
@@ -63,7 +63,7 @@ function unreadSources(): { own: WatchedSource; other: WatchedSource } {
 
 /** Checks the Opportunity Card's page, with `own` unread, says so and says its values still show their read day. */
 function expectOwnUnreadSourceSaid(page: string): void {
-  expect(textOf(page)).toContain(
+  expect(readCollapsedText(page)).toContain(
     "a daily check re-reads every source; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read.");
   expect(sayDailyCheck(1)).toBe(
@@ -83,28 +83,28 @@ function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): v
   expect(citing.size).toBeGreaterThan(0);
   expect(citing.size).toBeLessThan(pages.length);
   for (const page of pages)
-    expect(textOf(page.html).includes("did not reach one of this route's sources"), page.path).toBe(citing.has(page.path));
+    expect(readCollapsedText(page.html).includes("did not reach one of this route's sources"), page.path).toBe(citing.has(page.path));
 }
 
 describe("the route page's liveness line names its own source or stays silent", () => {
   const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
-  const address = (id: string) => listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === id)!;
-  const { own, other } = unreadSources();
+  const findAddress = (id: string) => listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === id)!;
+  const { own, other } = findUnreadSources();
 
   it("a route whose own source went unread says so, and says the values still show their read day", () => {
-    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, address("de-chancenkarte"), composeWatchState(run, [own])).html);
+    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, findAddress("de-chancenkarte"), composeWatchState(run, [own])).html);
   });
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
-    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${sayDailyCheck(0)}. `);
-    expect(textOf(html)).not.toContain("did not reach");
+    const html = buildRoutePage(SHIPPED_DATASET, findAddress("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
+    expect(readCollapsedText(html)).toContain(`${sayDailyCheck(0)}. `);
+    expect(readCollapsedText(html)).not.toContain("did not reach");
     expect(sayDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
-    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
+    const html = buildRoutePage(SHIPPED_DATASET, findAddress("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
+    expect(readCollapsedText(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
   });
 
   it("over every route: only the pages citing the unread source carry the clause", () => {
@@ -114,7 +114,7 @@ describe("the route page's liveness line names its own source or stays silent", 
   it("/data/ keeps s11's sentence", () => {
     const html = buildDataPage(SHIPPED_DATASET, composeWatchState(run, [own])).html;
     const since = PINNED_WATCH_STATE.entries[own.id]!.retrieved_at;
-    expect(textOf(html)).toContain(`A German source did not answer on the last run; the values it backs were read on ${since}`);
+    expect(readCollapsedText(html)).toContain(`A German source did not answer on the last run; the values it backs were read on ${since}`);
   });
 });
 
@@ -137,7 +137,7 @@ describe("a citation never restates its number, and the sign carries no explaine
   });
 
   it("no page carries the number twice, and none carries the sign's explainer", () => {
-    const pages = pagesAsText();
+    const pages = readPagesAsText();
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(30);
     for (const { path, text } of pages) {
       expect(text, path).not.toMatch(/§ ([0-9]+[a-z]?)[,;] sections? \1\b/);
@@ -152,15 +152,15 @@ describe("a rule with limbs is one sentence", () => {
     // The lead-in introduces one line per path: "either" for two paths, and
     // never for three (paths-named.test.ts).
     const html = buildRoutePage(SHIPPED_DATASET, listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === "es-blue-card")!, PINNED_WATCH_STATE).html;
-    expect(textOf(html)).toContain(EITHER_PATH);
-    expect(textOf(html)).not.toContain("Either of these");
+    expect(readCollapsedText(html)).toContain(EITHER_PATH);
+    expect(readCollapsedText(html)).not.toContain("Either of these");
   });
 });
 
 describe("the curator's note stays in the data", () => {
   it("no card and no page carries it", () => {
     expect(readCardBlocks(readDrawnRoute(composeVerdictFor(PRIYA_EXPLORING_ALL), "de-chancenkarte"), "sources")).not.toContain("times out");
-    for (const { path, text } of pagesAsText()) expect(text, path).not.toContain("times out");
+    for (const { path, text } of readPagesAsText()) expect(text, path).not.toContain("times out");
   });
 });
 
@@ -169,8 +169,8 @@ describe("/data/'s provenance line", () => {
     expect(sayProseProvenanceCounts(41, 12, 0)).toBe("41 sourced, 12 ours");
     expect(sayProseProvenanceCounts(41, 12, 2)).toBe("41 sourced, 12 ours, 2 kept on a dated reason");
     const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
-    expect(textOf(html)).not.toContain("standing on a dated reason");
-    expect(textOf(html)).not.toMatch(/\b0 kept on a dated reason/);
+    expect(readCollapsedText(html)).not.toContain("standing on a dated reason");
+    expect(readCollapsedText(html)).not.toMatch(/\b0 kept on a dated reason/);
   });
 });
 
@@ -181,13 +181,13 @@ describe("the question counter", () => {
       dataset: SHIPPED_DATASET, question: { field: "destination", label: "x", options: fieldOptions(SHIPPED_DATASET, "destination") },
       answers: {}, asked: [], editing: null, total: 24,
     });
-    expect(textOf(html)).toContain("Question 1 of about 24");
-    expect(textOf(html)).not.toContain("of up to");
+    expect(readCollapsedText(html)).toContain("Question 1 of about 24");
+    expect(readCollapsedText(html)).not.toContain("of up to");
     // The first paint too.
-    expect(textOf(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body)).toContain("of about");
+    expect(readCollapsedText(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body)).toContain("of about");
   });
 });
 
 /** Every page's text, each drawn by its builder, for the sweeps above. */
-const pagesAsText = (): { path: string; text: string }[] =>
-  drawPages(PINNED_WATCH_STATE).map(({ where, html }) => ({ path: where, text: textOf(html) }));
+const readPagesAsText = (): { path: string; text: string }[] =>
+  drawPages(PINNED_WATCH_STATE).map(({ where, html }) => ({ path: where, text: readCollapsedText(html) }));

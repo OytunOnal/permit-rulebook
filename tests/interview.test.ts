@@ -26,7 +26,7 @@ const GERMAN_FIVE: KeptRecord = {
 const EU_PASSPORT: KeptRecord = { answers: { destination: "de", citizenship: "PL" }, history: ["destination", "citizenship"] };
 
 /** The step a gesture leads to, where it leads to one. */
-function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
+function readStepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
   const step = stepInterview(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
@@ -34,7 +34,7 @@ function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
 
 /** The page opened onto `record` at an address whose search is `search`. */
 const openOnto = (record: KeptRecord, search: string): InterviewStep =>
-  stepAfter(EMPTY_INTERVIEW, { kind: "loaded", record, search });
+  readStepAfter(EMPTY_INTERVIEW, { kind: "loaded", record, search });
 
 describe("interviewAfter: loaded", () => {
   it("loaded onto no record: question one, no line, the first paint's landing, no beat, no save, no history move", () => {
@@ -99,7 +99,7 @@ describe("interviewAfter: loaded", () => {
 
 describe("interviewAfter: answered", () => {
   it("answered: the next question under the header, the beat, the record saved, a new history entry", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "answered", value: "degree" });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "answered", value: "degree" });
     expect(step.screen).toEqual({ kind: "question", field: "recognition_de", started: true });
     expect(step.lines).toEqual(NO_LINES);
     expect([step.meeting, step.beat]).toEqual(["land-or-reveal", true]);
@@ -112,14 +112,14 @@ describe("interviewAfter: answered", () => {
 
   it("answered with the words it recorded: the next question says what was recorded", () => {
     const state = openOnto({ answers: { destination: "de", situation: "offer", qualification: "degree" }, history: ["destination", "situation", "qualification"] }, "").state;
-    const step = stepAfter(state, { kind: "answered", value: "IN", recordedAs: "India" });
+    const step = readStepAfter(state, { kind: "answered", value: "IN", recordedAs: "India" });
     expect(step.lines.justRecorded).toEqual({ field: "citizenship", label: "India" });
     expect(step.state.answers["citizenship"]).toBe("IN");
   });
 
   it("answered the last question: the verdict, its masthead landed on, no beat, one entry on top", () => {
     const state = openOnto({ answers: { destination: "fr" }, history: ["destination"] }, "").state;
-    const step = stepAfter(state, { kind: "answered", value: "none", recordedAs: "None of these" });
+    const step = readStepAfter(state, { kind: "answered", value: "none", recordedAs: "None of these" });
     expect(step.screen).toEqual({ kind: "verdict" });
     expect(step.lines.justRecorded, "the commit banner is the next question's, and the verdict is not one").toBeNull();
     expect([step.meeting, step.beat]).toEqual(["reveal-masthead", false]);
@@ -128,8 +128,8 @@ describe("interviewAfter: answered", () => {
   });
 
   it("answered on an edit that sets answers aside: the order kept, the rest replayed, the set-aside named once", () => {
-    const editing = stepAfter(openOnto(GERMAN_FIVE, "").state, { kind: "editedRow", field: "destination" }).state;
-    const step = stepAfter(editing, { kind: "answered", value: "nl" });
+    const editing = readStepAfter(openOnto(GERMAN_FIVE, "").state, { kind: "editedRow", field: "destination" }).state;
+    const step = readStepAfter(editing, { kind: "answered", value: "nl" });
     expect(step.lines.setAside).toEqual(["recognition_de"]);
     expect(step.state).toMatchObject({ asked: ["destination", "situation", "citizenship", "qualification"], editing: null });
     expect(step.screen).toEqual({ kind: "question", field: "age_band", started: true });
@@ -140,7 +140,7 @@ describe("interviewAfter: answered", () => {
 
 describe("interviewAfter: editedRow and back", () => {
   it("editedRow: the question reopened in place, the ledger folded and the card landed, the beat, no save", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });
     expect(step.state).toMatchObject({ editing: "situation", answers: GERMAN_THREE.answers, asked: GERMAN_THREE.history });
     expect(step.lines).toEqual(NO_LINES);
@@ -149,7 +149,7 @@ describe("interviewAfter: editedRow and back", () => {
   });
 
   it("editedRow from the verdict: the question it names, never the verdict", () => {
-    const step = stepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" });
+    const step = readStepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" });
     expect(step.screen).toEqual({ kind: "question", field: "citizenship", started: true });
   });
 
@@ -158,7 +158,7 @@ describe("interviewAfter: editedRow and back", () => {
   });
 
   it("back in place: the question the history named, reopened as an edit is", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "back", field: "citizenship" });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "back", field: "citizenship" });
     expect(step.screen).toEqual({ kind: "question", field: "citizenship", started: true });
     expect(step.state.editing).toBe("citizenship");
     expect([step.meeting, step.beat, step.save]).toEqual(["fold-ledger-land-or-reveal", true, null]);
@@ -168,8 +168,8 @@ describe("interviewAfter: editedRow and back", () => {
 
 describe("interviewAfter: kept", () => {
   it("kept: the first unanswered question, landed as an answer is, a new history entry, nothing saved", () => {
-    const editing = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" }).state;
-    const step = stepAfter(editing, { kind: "kept" });
+    const editing = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" }).state;
+    const step = readStepAfter(editing, { kind: "kept" });
     expect(step.screen).toEqual({ kind: "question", field: "qualification", started: true });
     expect(step.state.editing).toBeNull();
     expect([step.meeting, step.beat, step.save]).toEqual(["land-or-reveal", true, null]);
@@ -177,8 +177,8 @@ describe("interviewAfter: kept", () => {
   });
 
   it("kept on an edit of a finished record: the verdict, one entry on top", () => {
-    const editing = stepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" }).state;
-    const step = stepAfter(editing, { kind: "kept" });
+    const editing = readStepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" }).state;
+    const step = readStepAfter(editing, { kind: "kept" });
     expect(step.screen).toEqual({ kind: "verdict" });
     expect([step.meeting, step.beat]).toEqual(["reveal-masthead", false]);
     expect(step.history).toEqual([{ call: "pushScreen", field: null }]);
@@ -188,15 +188,15 @@ describe("interviewAfter: kept", () => {
 /** Where "Keep this answer" goes, said on its label (#56, ruling 6). */
 describe("interviewAfter: Keep this answer's target", () => {
   it("Keep on an edit with questions left: the first question still asked, where kept lands", () => {
-    const editing = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
+    const editing = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
     expect(editing.keepGoesTo).toEqual({ kind: "question", field: "qualification" });
-    expect(stepAfter(editing.state, { kind: "kept" }).screen).toMatchObject({ field: "qualification" });
+    expect(readStepAfter(editing.state, { kind: "kept" }).screen).toMatchObject({ field: "qualification" });
   });
 
   it("Keep on an edit with nothing left to ask: the verdict, where kept lands", () => {
-    const editing = stepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" });
+    const editing = readStepAfter(openOnto(EU_PASSPORT, "").state, { kind: "editedRow", field: "citizenship" });
     expect(editing.keepGoesTo).toEqual({ kind: "verdict" });
-    expect(stepAfter(editing.state, { kind: "kept" }).screen).toEqual({ kind: "verdict" });
+    expect(readStepAfter(editing.state, { kind: "kept" }).screen).toEqual({ kind: "verdict" });
   });
 
   it("a question that is not an edit, and the verdict, have no Keep", () => {
@@ -207,7 +207,7 @@ describe("interviewAfter: Keep this answer's target", () => {
 
 describe("interviewAfter: restarted", () => {
   it("restarted on /: an empty record, question one, no line, the record cleared, the entries gone", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "restarted", search: "" });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "restarted", search: "" });
     expect(step.screen).toEqual({ kind: "question", field: FIRST_FIELD, started: false });
     expect(step.state).toEqual(EMPTY_INTERVIEW);
     expect(step.lines).toEqual(NO_LINES);
@@ -217,13 +217,13 @@ describe("interviewAfter: restarted", () => {
 
   it("restarted lands at the page's top, with no beat", () => {
     for (const search of ["", "?country=de"]) {
-      const step = stepAfter(openOnto(GERMAN_FIVE, search).state, { kind: "restarted", search });
+      const step = readStepAfter(openOnto(GERMAN_FIVE, search).state, { kind: "restarted", search });
       expect([step.meeting, step.beat], search).toEqual(["page-top", false]);
     }
   });
 
   it("restarted on ?country=de: Germany back on the record, the arrival line, the question after the destination", () => {
-    const step = stepAfter(openOnto(GERMAN_FIVE, "?country=de").state, { kind: "restarted", search: "?country=de" });
+    const step = readStepAfter(openOnto(GERMAN_FIVE, "?country=de").state, { kind: "restarted", search: "?country=de" });
     expect(step.state).toEqual({ answers: { destination: "de" }, asked: ["destination"], editing: null, arrivalRouteId: null });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });
     expect(step.lines.arrival?.country).toBe("DE");
@@ -231,13 +231,13 @@ describe("interviewAfter: restarted", () => {
     // A shared device keeps nothing of a reader after Start over (#216, ruling 2): the arrival's
     // record lives on screen, and the next answer saves it as every answer does.
     expect(step.save).toBe("clear");
-    expect(stepAfter(step.state, { kind: "answered", value: "offer" }).save)
+    expect(readStepAfter(step.state, { kind: "answered", value: "offer" }).save)
       .toEqual({ answers: { destination: "de", situation: "offer" }, history: ["destination", "situation"], done: false });
     expect(step.history).toEqual([{ call: "startOver" }, { call: "replaceScreen", field: "situation" }]);
   });
 
   it("restarted on a route's address: that route sorts first again, its country on the record with the arrival line", () => {
-    const step = stepAfter(EMPTY_INTERVIEW, { kind: "restarted", search: "?route=de-blue-card-general" });
+    const step = readStepAfter(EMPTY_INTERVIEW, { kind: "restarted", search: "?route=de-blue-card-general" });
     expect(step.state.arrivalRouteId).toBe("de-blue-card-general");
     expect(step.state.answers).toEqual({ destination: "de" });
     expect(step.lines.arrival?.route?.id).toBe("de-blue-card-general");
@@ -266,20 +266,20 @@ describe("interviewAfter: the resumed line marks the return only", () => {
 
 describe("interviewAfter: browserMoved", () => {
   it("browserMoved onto a later question: it shows in place, the card landed after the browser's restore, no history move", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: "situation", ontoFirstScreen: false });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: "situation", ontoFirstScreen: false });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });
     expect(step.state).toMatchObject({ editing: "situation", answers: GERMAN_THREE.answers });
     expect([step.meeting, step.beat, step.save, step.history]).toEqual(["land-after-restore", true, null, []]);
   });
 
   it("browserMoved onto the first screen: the browser's scroll kept, the beat still run", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: FIRST_FIELD, ontoFirstScreen: true });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: FIRST_FIELD, ontoFirstScreen: true });
     expect(step.screen).toMatchObject({ kind: "question", field: FIRST_FIELD });
     expect([step.meeting, step.beat, step.history]).toEqual(["browser-restored", true, []]);
   });
 
   it("browserMoved to the verdict: the verdict even with questions left, the browser's scroll, no beat", () => {
-    const step = stepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: null, ontoFirstScreen: false });
+    const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: null, ontoFirstScreen: false });
     expect(step.screen).toEqual({ kind: "verdict" });
     expect(step.state.editing).toBeNull();
     expect([step.meeting, step.beat, step.save, step.history]).toEqual(["browser-restored", false, null, []]);

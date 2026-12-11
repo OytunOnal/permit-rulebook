@@ -18,50 +18,50 @@ const ALL_ANSWERED_CHANCE = 0.5;
 // The chance each question is answered for the other readers, so some routes are left waiting on a step.
 const PARTIAL_ANSWER_CHANCE = 0.7;
 
-function optionValues(def: FieldDef): string[] {
+function listOptionValues(def: FieldDef): string[] {
   if (def.type === "money_band") return deriveBands(dataset, def.id).map((band) => band.id);
   return fieldOptions(dataset, def.id).map((option) => option.value);
 }
 
-function randomProfile(random: () => number, answerChance: number): Profile {
+function makeRandomProfile(random: () => number, answerChance: number): Profile {
   const profile: Profile = {};
   for (const def of dataset.fields)
     if (random() < answerChance) {
-      const values = optionValues(def);
+      const values = listOptionValues(def);
       profile[def.id] = values[Math.floor(random() * values.length)];
     }
   return profile;
 }
 
 /** One entry per line as it is read: the card's own line, and each unfolded row. */
-function phrasesOf(html: string): string[] {
+function listPhrases(html: string): string[] {
   const rows = html.match(/<li[^>]*>[\s\S]*?<\/li>/g);
   return (rows ?? [html]).map(readPlainText).filter((phrase) => phrase.length > 0);
 }
 
 /** The markup of the first element a pattern finds in a card, or "" where it finds none. */
-const firstMatchIn = (html: string, pattern: RegExp): string => pattern.exec(html)?.[0] ?? "";
+const findFirstMatch = (html: string, pattern: RegExp): string => pattern.exec(html)?.[0] ?? "";
 
 /** The reason a drawn route reads with: a full card's lead line, or a not-yet
  * row's folded line and its unfolded rows. */
-function reasonsOf(route: string, html: string): Array<[string, string]> {
+function listReasons(route: string, html: string): Array<[string, string]> {
   if (html.includes('<details class="route-hold"'))
     return [
-      [`${route} why`, firstMatchIn(html, /<span class="hold-why">[\s\S]*?<\/span>/)],
-      [`${route} detail`, firstMatchIn(html, /<ul class="fail-detail">[\s\S]*?<\/ul>/)],
+      [`${route} why`, findFirstMatch(html, /<span class="hold-why">[\s\S]*?<\/span>/)],
+      [`${route} detail`, findFirstMatch(html, /<ul class="fail-detail">[\s\S]*?<\/ul>/)],
     ];
-  if (html.includes('<article class="route"')) return [[`${route} why`, firstMatchIn(html, /<p class="why">[\s\S]*?<\/p>/)]];
+  if (html.includes('<article class="route"')) return [[`${route} why`, findFirstMatch(html, /<p class="why">[\s\S]*?<\/p>/)]];
   return [];
 }
 
 /** Every reason column the page can draw, drawn: read off the verdicts a run
  * of readers is shown, the way the page draws them. */
-function renderedReasons(): Array<[string, string]> {
+function drawReasons(): Array<[string, string]> {
   const reasons: Array<[string, string]> = [];
   const random = makeSeededRandom(SEED);
   for (let i = 0; i < PROFILE_COUNT; i++) {
-    const profile = randomProfile(random, random() < ALL_ANSWERED_CHANCE ? 1 : PARTIAL_ANSWER_CHANCE);
-    for (const { route, html } of listEveryDrawnRoute(composeVerdictFor(profile))) reasons.push(...reasonsOf(route, html));
+    const profile = makeRandomProfile(random, random() < ALL_ANSWERED_CHANCE ? 1 : PARTIAL_ANSWER_CHANCE);
+    for (const { route, html } of listEveryDrawnRoute(composeVerdictFor(profile))) reasons.push(...listReasons(route, html));
   }
   return reasons;
 }
@@ -70,7 +70,7 @@ function renderedReasons(): Array<[string, string]> {
 // cases prove the page never puts one on screen, over what it actually draws,
 // not over the source text it draws it with. Renaming a table or rewording a
 // fallback cannot satisfy them: only the rendered words are read.
-const rendered = renderedReasons();
+const rendered = drawReasons();
 const identifierShaped = fieldIds.filter((id) => /[_0-9]/.test(id));
 
 function expectSomethingDrawnForFailingRoutes(): void {
@@ -96,7 +96,7 @@ function expectNoLineIsAFieldId(): void {
   const fieldIdSet = new Set(fieldIds);
   const leaks: string[] = [];
   for (const [where, html] of rendered)
-    for (const phrase of phrasesOf(html))
+    for (const phrase of listPhrases(html))
       if (fieldIdSet.has(phrase.replace(/[.!?]$/, ""))) leaks.push(`${where}: "${phrase}"`);
   expect(leaks).toEqual([]);
 }
@@ -121,7 +121,7 @@ function expectDatasetProseDrawnAsText(): void {
   expect(escapeHtml(`<b>o'</b> & "x"`)).toBe(`&lt;b&gt;o'&lt;/b&gt; &amp; "x"`);
   const smuggled: string[] = [];
   for (const [where, html] of rendered)
-    for (const phrase of phrasesOf(html))
+    for (const phrase of listPhrases(html))
       if (/<[a-z/]/i.test(phrase)) smuggled.push(`${where}: "${phrase}"`);
   expect(smuggled).toEqual([]);
 }

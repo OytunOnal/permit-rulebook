@@ -16,7 +16,7 @@ import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** The qualification answer's label as the dataset words it. */
@@ -68,7 +68,7 @@ describe("the 404 says it once", () => {
     // hidden heading it replaces spelled the words without the "Or" and the
     // full stop, and a check that read them back verbatim would pass its
     // return.
-    const text = textOf(html.replace(/<style>[\s\S]*?<\/style>/g, " "));
+    const text = readCollapsedText(html.replace(/<style>[\s\S]*?<\/style>/g, " "));
     expect(text.toLowerCase().split(NOT_FOUND_SENTENCE_KEY).length - 1).toBe(1);
     expect(inner).not.toContain("<strong>");
     // And the privacy line after it is the copy's, not the template's.
@@ -81,7 +81,7 @@ describe("the pencil never stands alone", () => {
     const html = drawDeclaration(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
     expect(html).toContain(`${DEGREE}&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
-    expect(textOf(html)).toContain(`${DEGREE} ✎`);
+    expect(readCollapsedText(html)).toContain(`${DEGREE} ✎`);
   });
 });
 

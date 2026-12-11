@@ -57,8 +57,8 @@ const IT_NO_DEGREE: Profile = {
   age_band: "a30to35", de_stay6m: "no", partner_ck: "no", funds_eur_month: findMiddleBand("funds_eur_month"),
 };
 
-const labelOf = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
-const cardNameOf = (route: string): string => findRoute(SHIPPED_DATASET, route).name;
+const readLabel = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
+const readCardName = (route: string): string => findRoute(SHIPPED_DATASET, route).name;
 
 /** What the line on the question card marks: the routes it names, each with its country, and the count per country
  * where it counts. */
@@ -68,18 +68,18 @@ interface Line {
 }
 
 /** The question on the screen and its line, read together. */
-async function screenOf(page: BrowserPage): Promise<{ question: string; line: Line | null }> {
+async function readScreenAndLine(page: BrowserPage): Promise<{ question: string; line: Line | null }> {
   const { question, askedFor } = await new InterviewPage({ page }).readScreen();
   return { question, line: askedFor };
 }
 
 /** The card is the question's, and it carries a line. */
 function expectTheCardWithALine<T extends { question: string; line: Line | null }>(seen: T, field: string): asserts seen is T & { line: Line } {
-  expect(seen.question, `${field}'s card is not on the screen`).toBe(labelOf(field));
+  expect(seen.question, `${field}'s card is not on the screen`).toBe(readLabel(field));
   expect(seen.line, `${field}'s card carries no asked-for line`).not.toBeNull();
 }
 
-const namedRoutes = (line: Line) => line.named.map((n) => [n.route, n.country]);
+const listNamedRoutes = (line: Line) => line.named.map((n) => [n.route, n.country]);
 
 interface LineGeometry { lineInside: boolean; lineOverflows: boolean; lines: number; options: boolean[]; pageOverflows: boolean }
 
@@ -89,7 +89,7 @@ const PAGE_OVERFLOWS = "document.documentElement.scrollWidth > window.innerWidth
 /** The asked-for line's box against its card's: inside it or not, whether its text overflows, how many lines it
  * wraps to, whether each option stays on the card, and whether the page scrolls sideways; null where the card
  * draws no line. */
-async function lineGeometryOf(page: BrowserPage): Promise<LineGeometry | null> {
+async function measureLineGeometry(page: BrowserPage): Promise<LineGeometry | null> {
   const layout = await new InterviewPage({ page }).readCardLayout();
   if (layout === null || layout.askedFor === null) return null;
   return {
@@ -110,10 +110,10 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
       const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
         await walkTo(site, GERMANY_JOB_OFFER, field);
-        return screenOf(page);
+        return readScreenAndLine(page);
       }, DESK);
       expectTheCardWithALine(seen, field);
-      expect(namedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
+      expect(listNamedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
       expect(seen.line.counted).toEqual([]);
     }, 120_000);
 
@@ -121,12 +121,12 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await walkTo(site, GERMANY_JOB_OFFER, "citizenship");
-      const passport = await screenOf(page);
+      const passport = await readScreenAndLine(page);
       // The question after it, which only some of the open routes read.
       await new InterviewPage(site).answer("citizenship", GERMANY_JOB_OFFER.citizenship!);
-      return { passport, next: await screenOf(page) };
+      return { passport, next: await readScreenAndLine(page) };
     }, DESK);
-    expect(seen.passport.question, "the passport question is not on the screen").toBe(labelOf("citizenship"));
+    expect(seen.passport.question, "the passport question is not on the screen").toBe(readLabel("citizenship"));
     expect(seen.passport.line).toBeNull();
     // A line on the next card, so the passport's has no line of its own
     // making, not because the page draws none.
@@ -139,22 +139,22 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await walkTo(site, FOUR_SPAIN, "nl_recent_grad");
-      const graduate = await screenOf(page);
+      const graduate = await readScreenAndLine(page);
       await new InterviewPage(site).answer("nl_recent_grad", FOUR_SPAIN.nl_recent_grad!);
-      const designated = await screenOf(page);
+      const designated = await readScreenAndLine(page);
       return { graduate, designated };
     }, DESK);
     expectTheCardWithALine(seen.graduate, "nl_recent_grad");
-    expect(namedRoutes(seen.graduate.line)).toEqual([["nl-orientation-year", "NL"]]);
+    expect(listNamedRoutes(seen.graduate.line)).toEqual([["nl-orientation-year", "NL"]]);
     expectTheCardWithALine(seen.designated, "top200_grad");
-    expect(namedRoutes(seen.designated.line)).toEqual([["nl-orientation-year", "NL"]]);
+    expect(listNamedRoutes(seen.designated.line)).toEqual([["nl-orientation-year", "NL"]]);
   }, 120_000);
 
   it("a question asked for more than two routes counts them per country", async () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await walkTo(site, FOUR_SPAIN, "situation");
-      return screenOf(page);
+      return readScreenAndLine(page);
     }, DESK);
     expectTheCardWithALine(seen, "situation");
     // 21 of the 23 open routes read the situation; the Opportunity Card
@@ -172,18 +172,18 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await walkTo(site, GERMANY_JOB_OFFER, "funds_eur_month");
-      return screenOf(page);
+      return readScreenAndLine(page);
     }, DESK);
     expectTheCardWithALine(seen, "funds_eur_month");
-    expect(namedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
+    expect(listNamedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
     // Each name the line marks reads as its card's name through the screen's
     // one memory of what it has explained, spent in the line's order.
     const memory = createPageGlossary();
     for (const { route, text } of seen.line.named)
-      expect(text, route).toBe(memory.section(cardNameOf(route)));
+      expect(text, route).toBe(memory.section(readCardName(route)));
     // This one cites no act, so the expansion leaves it as the card prints it
     // (amendment 6: the sign itself carries no explainer).
-    expect(seen.line.named.map((n) => n.text)).toEqual([cardNameOf("de-chancenkarte")]);
+    expect(seen.line.named.map((n) => n.text)).toEqual([readCardName("de-chancenkarte")]);
   }, 120_000);
 
   it("reopened with the pencil, a question's line names the routes it is asked for without its own answer", async () => {
@@ -193,12 +193,12 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
       // tapOn scrolls the row to the middle first, and throws where the panel has no such row.
       await page.tapOn('#decl-list [data-field="experience_5y"]');
       await page.waitUntilAtRest();
-      return screenOf(page);
+      return readScreenAndLine(page);
     }, DESK);
     expectTheCardWithALine(seen, "experience_5y");
     // With its own answer the question decides nothing more and would name
     // no route; without it, the experienced worker and the Opportunity Card.
-    expect(namedRoutes(seen.line)).toEqual([["de-experienced-worker", "DE"], ["de-chancenkarte", "DE"]]);
+    expect(listNamedRoutes(seen.line)).toEqual([["de-experienced-worker", "DE"], ["de-chancenkarte", "DE"]]);
   }, 120_000);
 });
 
@@ -207,10 +207,10 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await walkTo(site, IT_NO_DEGREE, "experience_7y");
-      return screenOf(page);
+      return readScreenAndLine(page);
     }, DESK);
     expectTheCardWithALine(seen, "experience_7y");
-    expect(namedRoutes(seen.line)).toEqual([["de-blue-card-shortage", "DE"], ["de-chancenkarte", "DE"]]);
+    expect(listNamedRoutes(seen.line)).toEqual([["de-blue-card-shortage", "DE"], ["de-chancenkarte", "DE"]]);
   }, 120_000);
 
   it("at 390 px the line wraps inside the card, every option stays on the card, and nothing shifts", async () => {
@@ -221,13 +221,13 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
       const since = Number(await page.evaluate("performance.now()"));
       // The answer that draws the seven-year card, by a real tap.
       await new InterviewPage({ page }).answer("experience_5y", IT_NO_DEGREE.experience_5y!, { by: "hand" });
-      const geometry = await lineGeometryOf(page);
+      const geometry = await measureLineGeometry(page);
       return {
-        ...(await screenOf(page)), geometry, cls: await measureShiftScoreSince(page, since),
+        ...(await readScreenAndLine(page)), geometry, cls: await measureShiftScoreSince(page, since),
       };
     }, PHONE);
     expectTheCardWithALine(seen, "experience_7y");
-    expect(namedRoutes(seen.line)).toEqual([["de-blue-card-shortage", "DE"], ["de-chancenkarte", "DE"]]);
+    expect(listNamedRoutes(seen.line)).toEqual([["de-blue-card-shortage", "DE"], ["de-chancenkarte", "DE"]]);
     const geometry = seen.geometry!;
     expect(geometry, "the line has no box").not.toBeNull();
     process.stdout.write(`  asked-for line at 390 px: ${geometry.lines} lines, CLS ${seen.cls}\n`);

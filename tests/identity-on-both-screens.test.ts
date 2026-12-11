@@ -66,11 +66,11 @@ function readHeadingInPage(): string {
   const next = h1.nextElementSibling;
   const tagline = h1.querySelector("em") || (next && next.classList.contains("tagline") ? next : null);
   if (!tagline) return JSON.stringify({ display: "no tagline", rects: 0, smaller: false });
-  const size = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
+  const readFontSize = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
   return JSON.stringify({
     display: getComputedStyle(tagline).display,
     rects: tagline.getClientRects().length,
-    smaller: size(tagline) < size(h1),
+    smaller: readFontSize(tagline) < readFontSize(h1),
   });
 }
 
@@ -120,7 +120,7 @@ function readPairDrawingInPage(readStampText: typeof readStampTextInPage): strin
   const box = document.querySelector(".stamps");
   if (!box) return JSON.stringify({ missing: true });
   box.removeAttribute("hidden");
-  const corner = (el: HTMLElement, ux: number, uy: number) => {
+  const findCorner = (el: HTMLElement, ux: number, uy: number) => {
     const r = el.getBoundingClientRect();
     const m = new DOMMatrixReadOnly(getComputedStyle(el).transform.replace("none", ""));
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -128,8 +128,8 @@ function readPairDrawingInPage(readStampText: typeof readStampTextInPage): strin
     return { x: cx + m.a * px + m.c * py, y: cy + m.b * px + m.d * py };
   };
   const mark = box.querySelector<HTMLElement>(".mark")!, stamp = box.querySelector<HTMLElement>(".stamp")!;
-  const br = corner(mark, 1, 1);
-  const mid = corner(stamp, 0.5, 0);
+  const br = findCorner(mark, 1, 1);
+  const mid = findCorner(stamp, 0.5, 0);
   const b = box.getBoundingClientRect();
   return JSON.stringify({
     dx: +(br.x - mid.x).toFixed(1), dy: +(br.y - mid.y).toFixed(1),

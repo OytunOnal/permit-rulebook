@@ -188,7 +188,7 @@ function stubTheClipboardInPage(): number {
 }
 
 /** The copy button walked on /feedback/ with the clipboard stubbed: what it copied, said and looks like. */
-async function copyButtonSeen(): Promise<CopyButtonSeen> {
+async function readCopyButton(): Promise<CopyButtonSeen> {
   return JSON.parse(await walkBuiltSite(async ({ page: tab, url }) => {
     await tab.goto(url("/feedback/"));
     // Headless Chrome may refuse the clipboard: the write is stood in for
@@ -202,7 +202,7 @@ async function copyButtonSeen(): Promise<CopyButtonSeen> {
 
 /** Checks both taps copied the address and said so, the word cleared, and the button is a tap-sized bare address with its glyph. */
 async function expectCopyButtonCopiesAndSays(): Promise<void> {
-  const seen = await copyButtonSeen();
+  const seen = await readCopyButton();
 
   expect(seen.text).toBe(FEEDBACK_ADDRESS);
   // Both taps copied the address and nothing else.

@@ -35,7 +35,7 @@ const LOCKED = readLockedSha(lockText);
 const PAYLOAD = "0123456789abcdef0123456789abcdef01234567";
 
 /** The one step that chooses the data commit, by its id, in whichever job holds it. */
-function choosingStep(): string {
+function findChoosingStep(): string {
   const steps = listJobNames(pages).flatMap((name) => listJobSteps(readJob(pages, name))).filter((step) => /^ {8}id: data$/m.test(step));
   expect(steps, "no step, or more than one, has id: data").toHaveLength(1);
   return steps[0]!;
@@ -50,12 +50,12 @@ function runChoice(folder: string, env: Record<string, string>, site: SiteFiles 
   mkdirSync(siteFolder);
   writeFileSync(join(siteFolder, "data.lock"), site.lock ?? lockText);
   writeFileSync(join(siteFolder, "package.json"), site.manifest ?? manifestText);
-  return runStepCommand(choosingStep(), siteFolder, { RUN_ATTEMPT: "1", PAYLOAD_SHA: "", ...env });
+  return runStepCommand(findChoosingStep(), siteFolder, { RUN_ATTEMPT: "1", PAYLOAD_SHA: "", ...env });
 }
 
 describe("the data commit is chosen once, by the run module's choose-commit", () => {
   it("the step that chooses it is in data-commit", () => {
-    expect(listJobSteps(readJob(pages, "data-commit"))).toContain(choosingStep());
+    expect(listJobSteps(readJob(pages, "data-commit"))).toContain(findChoosingStep());
   });
 
   it.each([
@@ -199,7 +199,7 @@ describe("a run with nowhere to write its outputs", () => {
  * the step's own `working-directory:` and `DATA_DIR`.
  */
 /** The build's one step that reads the commit and version it built. */
-function builtStep(): string {
+function findBuiltStep(): string {
   const steps = listJobSteps(readJob(pages, "build")).filter((step) => /^ {8}id: built$/m.test(step));
   expect(steps, "the build has no step, or more than one, with id: built").toHaveLength(1);
   return steps[0]!;
@@ -222,7 +222,7 @@ function runBuiltStep(
   mkdirSync(join(dataFolder, "data"));
   writeFileSync(join(dataFolder, "data", "dataset.json"), JSON.stringify(dataset));
   commitInThrowaway(dataFolder, "--allow-empty", "-m", "the data");
-  const step = builtStep();
+  const step = findBuiltStep();
   const siteFolder = join(workspace, readWorkflowStepValue(step, 8, "working-directory"));
   mkdirSync(siteFolder, { recursive: true });
   const dataDir = readWorkflowStepValue(step, 10, "DATA_DIR").replace("${{ needs.data-commit.outputs.dir }}", "permit-rulebook-data");
@@ -286,7 +286,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
 
 describe("data-check and build read the one commit data-commit chose", () => {
   /** A job's checkout of the data repository; a failure when it has none. */
-  function dataCheckoutOf(name: string): string {
+  function findDataCheckout(name: string): string {
     const checkout = listJobSteps(readJob(pages, name)).find((step) => /^ {10}repository: OytunOnal\/permit-rulebook-data$/m.test(step));
     expect(checkout, `${name} checks out no data`).toBeDefined();
     return checkout!;
@@ -294,13 +294,13 @@ describe("data-check and build read the one commit data-commit chose", () => {
 
   it.each(["data-check", "build"])("%s waits on data-commit and checks out the data at its sha", (name) => {
     expect(listJobNeeds(readJob(pages, name))).toContain("data-commit");
-    expect(readCheckoutRef(dataCheckoutOf(name))).toBe("${{ needs.data-commit.outputs.sha }}");
+    expect(readCheckoutRef(findDataCheckout(name))).toBe("${{ needs.data-commit.outputs.sha }}");
   });
 
   it("data-check runs the data package's whole check, and build only builds it", () => {
-    const scriptsOf = (name: string): string[] => listJobSteps(readJob(pages, name)).map(readStepScript).filter((script) => script !== "");
-    expect(scriptsOf("data-check")).toContainEqual(`npm ci${LF}npm run check`);
-    expect(scriptsOf("build")).toContainEqual(`npm ci${LF}npm run build`);
+    const listScripts = (name: string): string[] => listJobSteps(readJob(pages, name)).map(readStepScript).filter((script) => script !== "");
+    expect(listScripts("data-check")).toContainEqual(`npm ci${LF}npm run check`);
+    expect(listScripts("build")).toContainEqual(`npm ci${LF}npm run build`);
     expect(readJob(pages, "build")).not.toMatch(/^\s+npm run check$/m);
   });
 

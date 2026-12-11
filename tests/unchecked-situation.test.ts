@@ -32,12 +32,12 @@ const FRANCE_RESEARCH_SUBLINE =
   "France's route for a research hosting agreement — Talent — researcher (chercheur) — is quoted here but not checked: "
   + "read its rules. The routes below need a job offer or an intra-corporate transfer.";
 
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, "\"")
     .replace(/\s+/g, " ").trim();
 
 /** What else a route's card on the verdict for these answers says is required. */
-const precondFor = (answers: Profile, route: string): string =>
+const readPrecond = (answers: Profile, route: string): string =>
   readCardBlocks(readDrawnRoute(composeVerdictFor(answers), route), "preconditions", "preconditions asked");
 
 /**
@@ -180,7 +180,7 @@ describe("the two walks' results, from the verdict", () => {
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([resolveSiteUrl("/france/talent-researcher"), "read its rules"]);
-    const body = textOf(drawVerdict(verdict));
+    const body = readCollapsedText(drawVerdict(verdict));
     expect(m.announced + m.subline + body).not.toContain("Nothing open");
     // Then the not-yet list as today.
     expect(listGroups(verdict).some((g) => g.kind === "not-yet")).toBe(true);
@@ -193,7 +193,7 @@ describe("the two walks' results, from the verdict", () => {
     expect(listGroups(verdict)[0]!.kind).toBe("open");
     expect(findPlaced(verdict, "es-researcher")?.kind).toBe("open");
     expect(readDrawnRoute(verdict, "es-researcher")).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
-    const body = textOf(drawVerdict(verdict));
+    const body = readCollapsedText(drawVerdict(verdict));
     expect(body).not.toContain("not checked here: A hosting agreement");
     expect(body).toContain("you declared “I have (or expect) a hosting agreement with a research institution there”");
   });
@@ -210,22 +210,22 @@ describe("a condition the interview asked is never \"not checked here\"", () => 
 
   it("the Spanish researcher card says what was declared, in the interview's words", () => {
     const answers: Profile = { destination: "es", citizenship: "TR", situation: "research", situation_country: "es" };
-    const html = precondFor(answers, "es-researcher");
+    const html = readPrecond(answers, "es-researcher");
     expect(html).toContain(`Asked in the interview — you declared “I have (or expect) a hosting agreement with a research institution there”:`);
     expect(html).toContain("A hosting agreement — the formal agreement a research institution signs to take you on");
     expect(html).not.toContain(NOT_CHECKED_HEADING);
   });
 
   it("with no reader, and with an unknown answer, nothing is called answered", () => {
-    expect(precondFor({}, "es-researcher")).toContain(NOT_CHECKED_HEADING);
-    expect(precondFor({}, "es-researcher")).not.toContain("you declared");
+    expect(readPrecond({}, "es-researcher")).toContain(NOT_CHECKED_HEADING);
+    expect(readPrecond({}, "es-researcher")).not.toContain("you declared");
     // A field answered with the door for "none of these fits" is not declared.
-    expect(precondFor({ salary_eur_month: "unknown" }, "nl-researcher")).not.toContain("you declared");
+    expect(readPrecond({ salary_eur_month: "unknown" }, "nl-researcher")).not.toContain("you declared");
   });
 });
 
 /** Every question answered with a real answer — the widest walk there is. */
-const fullyAnsweredProfile = (): Profile => {
+const makeFullyAnsweredProfile = (): Profile => {
   const p: Profile = {};
   for (const f of SHIPPED_DATASET.fields) {
     if (f.type === "money_band") { p[f.id] = deriveBands(SHIPPED_DATASET, f.id).at(-1)!.id; continue; }
@@ -238,7 +238,7 @@ const fullyAnsweredProfile = (): Profile => {
 /** Checks that on a full profile, no scored route's card leaves an asked precondition under "not checked here". */
 function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
   // Every country on the screen, so every scored route has its card.
-  const answers: Profile = { ...fullyAnsweredProfile(), destination: "all" };
+  const answers: Profile = { ...makeFullyAnsweredProfile(), destination: "all" };
   const results = evaluate(SHIPPED_DATASET, answers).filter((r) => isScored(r.route));
   const drawnRoutes = listEveryDrawnRoute(composeVerdictFor(answers));
   expect(drawnRoutes.length).toBe(results.length);
@@ -265,14 +265,14 @@ describe("the quoted route, the counts and the data page follow", () => {
     expect(page.html).toContain(`<h1>${escapeHtml(sayCountryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
     const researcher = buildRoutePages(SHIPPED_DATASET, composeWatchState("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
-    expect(textOf(researcher!.html))
+    expect(readCollapsedText(researcher!.html))
       .toContain(scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));
-    expect(textOf(researcher!.html)).toContain("Avoir une convention d'accueil souscrite");
+    expect(readCollapsedText(researcher!.html)).toContain("Avoir une convention d'accueil souscrite");
   });
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
     // The pin moves with the dataset's schema: each schema change updates it here.
-    const text = textOf(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    const text = readCollapsedText(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");
@@ -289,7 +289,7 @@ if (skipped)
   process.stderr.write(`\n  !! THE UNCHECKED-SITUATION WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 /** Each mark drawn under an answer on the screen, so the browser cases compare the marks the reader sees. */
-const marksOf = ({ answers }: ScreenShown) =>
+const listMarks = ({ answers }: ScreenShown) =>
   answers.flatMap(({ value, mark }) => (mark ? [{ under: value, text: mark.text, href: mark.href }] : []));
 
 // The cold HTML is the builder's, so this block needs no browser.
@@ -322,7 +322,7 @@ async function expectOnlyFranceMarkedInTheBrowser(): Promise<void> {
       await interview.open();
       await page.waitUntilAtRest();
       const screen = await interview.readScreen();
-      out[destination] = { question: screen.question, marks: marksOf(screen) };
+      out[destination] = { question: screen.question, marks: listMarks(screen) };
     }
     return out;
   }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as Record<string,

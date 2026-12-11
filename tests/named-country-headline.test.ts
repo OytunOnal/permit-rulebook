@@ -13,7 +13,7 @@ import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, makeFourCountryAnswer
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
-const direct = (situation: string, country: string): Profile =>
+const makeDirectAnswers = (situation: string, country: string): Profile =>
   ({ [DESTINATION_FIELD]: country, [SITUATION_FIELD]: situation });
 
 /** The written state as a reader meets it: the headline, the subline as
@@ -46,7 +46,7 @@ function findWrittenState(answers: Profile): WrittenState | null {
 }
 
 /** The subline in its two sentences: the route line, with the door, and the rest. */
-const sentences = (v: WrittenState): { route: string; rest: string } => {
+const splitSentences = (v: WrittenState): { route: string; rest: string } => {
   const cut = v.subline.indexOf(`${READ_ITS_RULES}. `);
   if (cut < 0) return { route: "", rest: v.subline };
   const end = cut + READ_ITS_RULES.length + 1;
@@ -79,7 +79,7 @@ function expectFourCountryReadsTheDirectHeadlineAtEveryPair(): void {
   for (const s of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
     for (const c of fieldOptions(SHIPPED_DATASET, SITUATION_COUNTRY_FIELD)) {
       const four = findWrittenState(makeFourCountryAnswers(s.value, c.value));
-      const one = findWrittenState(direct(s.value, c.value));
+      const one = findWrittenState(makeDirectAnswers(s.value, c.value));
       const takenByScoredRoutes = s.is_fallback || s.is_unknown || asked.get(c.value)!.has(s.value);
       if (takenByScoredRoutes) {
         // A situation the country's scored routes take: no written state either way.
@@ -94,8 +94,8 @@ function expectFourCountryReadsTheDirectHeadlineAtEveryPair(): void {
       expect(four!.headline).toBe(one!.headline);
       expect(four!.door).toEqual(one!.door);
       const country = SHIPPED_DATASET.countries.find((x) => x.code.toLowerCase() === c.value)!;
-      const f = sentences(four!);
-      const d = sentences(one!);
+      const f = splitSentences(four!);
+      const d = splitSentences(one!);
       expect(f.route).toBe(d.route);
       // "The routes below need …" on the direct path; "France's routes below need …" on this one.
       expect(f.rest).toBe(d.rest.replace(/^The\b/, possessiveAtStartOf(country.code)));
@@ -131,7 +131,7 @@ describe("the named country gets the four-country headline", () => {
     expect(four.door).toEqual({ text: READ_ITS_RULES, href: resolveSiteUrl("/france/talent-researcher") });
     expect(four.lead).toBe("fr");
     // The direct path, as s19 left it.
-    expect(findWrittenState(direct("research", "fr"))!.subline)
+    expect(findWrittenState(makeDirectAnswers("research", "fr"))!.subline)
       .toBe(`${sayWrittenStateRouteLine(opening, situation, route)} ${sayWrittenStateRestLine(steps)}`);
   });
 
@@ -141,24 +141,24 @@ describe("the named country gets the four-country headline", () => {
     expect(findWrittenState(makeFourCountryAnswers("offer", "fr"))).toBeNull();
     expect(findWrittenState(makeFourCountryAnswers("none", "fr"))).toBeNull();
     // A stray country answer under a one-country destination is not a key: the direct path never asks it.
-    expect(findWrittenState({ ...direct("research", "es"), [SITUATION_COUNTRY_FIELD]: "fr" })).toBeNull();
+    expect(findWrittenState({ ...makeDirectAnswers("research", "es"), [SITUATION_COUNTRY_FIELD]: "fr" })).toBeNull();
   });
 });
 
 /** The country sections the verdict draws, in order. */
-const sectionsOf = (answers: Profile) => listCountrySections(composeVerdictFor(answers));
+const listSections = (answers: Profile) => listCountrySections(composeVerdictFor(answers));
 /** The order the result draws, by country code. */
-const order = (answers: Profile): string[] => sectionsOf(answers).map((s) => s.country);
+const listOrder = (answers: Profile): string[] => listSections(answers).map((s) => s.country);
 /** The country the verdict leads with, where its headline names one. */
-const leadOf = (answers: Profile): string | undefined => findWrittenState(answers)?.lead;
+const readLead = (answers: Profile): string | undefined => findWrittenState(answers)?.lead;
 
 /** Checks the named country leads, alone and open, with s21's line, on this walk to nothing open. */
 function expectNamedCountryLeadsWhenNothingIsOpen(walk: Profile): void {
   expect(isNothingOpen(walk)).toBe(true);
-  expect(leadOf(walk)).toBe("fr");
-  expect(order(walk)).toEqual(["FR", "DE", "ES", "NL"]);
+  expect(readLead(walk)).toBe("fr");
+  expect(listOrder(walk)).toEqual(["FR", "DE", "ES", "NL"]);
   // The one predicate: the named country leads, and it is the only one that does.
-  const first = sectionsOf(walk)[0]!;
+  const first = listSections(walk)[0]!;
   expect(SHIPPED_DATASET.countries.map((c) => c.code === first.country)).toEqual([false, true, false, false]);
   expect(first.isOpen).toBe(true);
   // Its line keeps s21's sentence and link.
@@ -183,18 +183,18 @@ describe("the named country's section leads", () => {
     // the open one and no written state is drawn, yet France leads, open.
     expect(isNothingOpen(opened)).toBe(false);
     expect(findWrittenState(opened)).toBeNull();
-    expect(order(opened)).toEqual(["FR", "DE", "ES", "NL"]);
-    expect(sectionsOf(opened)[0]!.isOpen).toBe(true);
+    expect(listOrder(opened)).toEqual(["FR", "DE", "ES", "NL"]);
+    expect(listSections(opened)[0]!.isOpen).toBe(true);
     // Zero open, no written state for Germany: Germany, named, leads.
     expect(isNothingOpen(readerWithJobOffer)).toBe(true);
     expect(findWrittenState(readerWithJobOffer)).toBeNull();
-    expect(order(readerWithJobOffer)).toEqual(["DE", "FR", "ES", "NL"]);
-    expect(sectionsOf(readerWithJobOffer)[0]!.isOpen).toBe(true);
+    expect(listOrder(readerWithJobOffer)).toEqual(["DE", "FR", "ES", "NL"]);
+    expect(listSections(readerWithJobOffer)[0]!.isOpen).toBe(true);
     // The explorer: nothing named, the dataset's order.
     expect(isNothingOpen(explorer)).toBe(true);
-    expect(leadOf(explorer)).toBeUndefined();
-    expect(order(explorer)).toEqual(["DE", "FR", "ES", "NL"]);
+    expect(readLead(explorer)).toBeUndefined();
+    expect(listOrder(explorer)).toEqual(["DE", "FR", "ES", "NL"]);
     // The order is stable: with France leading, nothing else moves.
-    expect(order(walk).slice(1)).toEqual(SHIPPED_DATASET.countries.map((c) => c.code).filter((c) => c !== "FR"));
+    expect(listOrder(walk).slice(1)).toEqual(SHIPPED_DATASET.countries.map((c) => c.code).filter((c) => c !== "FR"));
   });
 });

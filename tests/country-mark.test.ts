@@ -19,14 +19,14 @@ const researcher = france.routes.find((r) => r.id === "fr-talent-chercheur")!;
  * Each country's line on the four-country verdict for a declared situation,
  * by the country's name: the not-scored sentence where the line carries one, or null.
  */
-function tallyLinesFor(situation: string | undefined, data: Dataset = SHIPPED_DATASET): Map<string, SaidLine | null> {
+function readTallyLines(situation: string | undefined, data: Dataset = SHIPPED_DATASET): Map<string, SaidLine | null> {
   const answers = { [DESTINATION_FIELD]: "all", ...(situation === undefined ? {} : { [SITUATION_FIELD]: situation }) };
   const verdict = composeVerdictOn(data, answers);
   return new Map(listCountrySections(verdict).map((s) => [readCountryName(s.country), readSaidLine(verdict, s)]));
 }
 
 /** Question 3, drawn by the one renderer, for a reader on the four-country path who declared this situation. */
-const countryScreen = (situation: string): string =>
+const drawCountryScreen = (situation: string): string =>
   drawQuestionCard({
     dataset: SHIPPED_DATASET, question: findCountryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
     asked: [DESTINATION_FIELD, SITUATION_FIELD], editing: null, total: 15,
@@ -54,7 +54,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("draws question 2's mark under France — same words, same link — and the option stays a button", () => {
-    const html = countryScreen("research");
+    const html = drawCountryScreen("research");
     const marks = readMarks(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
     expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(sayNotCheckedQuotedLine(france.name, researcher.name));
@@ -70,7 +70,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
 
   it("the mark's link is internal and says so: no out class", () => {
     expect(drawWrittenStateMark(findWrittenStateMark(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
-    expect(countryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
+    expect(drawCountryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
 
@@ -93,19 +93,19 @@ function expectMarksExactlyWhereSituationsAskedSays(): void {
   const asked = situationsAsked(SHIPPED_DATASET);
   const countries = findCountryQuestion().options.map((o) => o.value);
   for (const s of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
-    const marked = Object.keys(readMarks(countryScreen(s.value)));
+    const marked = Object.keys(readMarks(drawCountryScreen(s.value)));
     const expected = s.is_fallback || s.is_unknown ? [] : countries.filter((c) => !asked.get(c)!.has(s.value));
     expect(marked, s.value).toEqual(expected);
   }
   // Which is one country under one answer in the whole dataset today.
   const all = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).flatMap((s) =>
-    Object.keys(readMarks(countryScreen(s.value))).map((c) => `${s.value}:${c}`));
+    Object.keys(readMarks(drawCountryScreen(s.value))).map((c) => `${s.value}:${c}`));
   expect(all).toEqual(["research:fr"]);
 }
 
 /** Checks that the mark has a unique id that its own option, and no other, is described by — on question 3 and question 2. */
 function expectMarkAnnouncedByItsOptionAlone(): void {
-  const html = countryScreen("research");
+  const html = drawCountryScreen("research");
   const mark = html.match(/<small class="opt-mark"([^>]*)>/)![1]!;
   const id = mark.match(/ id="([^"]+)"/)?.[1];
   expect(id, "the mark has no id").toBeTruthy();
@@ -133,11 +133,11 @@ describe("the four-country result says it in the country's line", () => {
   });
 
   it("only a country closed to the declared situation: the other three, the other answers and no answer leave the tally alone", () => {
-    const research = tallyLinesFor("research");
+    const research = readTallyLines("research");
     for (const c of SHIPPED_DATASET.countries.filter((c) => c.code !== "FR")) expect(research.get(c.name), c.code).toBeNull();
-    expect(tallyLinesFor("offer").get(france.name)).toBeNull();
-    expect(tallyLinesFor("none").get(france.name)).toBeNull();
-    expect(tallyLinesFor(undefined).get(france.name)).toBeNull();
+    expect(readTallyLines("offer").get(france.name)).toBeNull();
+    expect(readTallyLines("none").get(france.name)).toBeNull();
+    expect(readTallyLines(undefined).get(france.name)).toBeNull();
   });
 
   it("escapes the names it prints", () => {
@@ -160,7 +160,7 @@ describe("the four-country result says it in the country's line", () => {
 
 /** Checks France's line on the four-country verdict for research: the not-scored headline, then the quoted route as an internal link. */
 function expectFranceLineSaysHeadlineThenLink(): void {
-  const line = tallyLinesFor("research").get(france.name);
+  const line = readTallyLines("research").get(france.name);
   expect(line).toBeTruthy();
   expect(line!.text).toBe(
     "No route we check in France takes a research hosting agreement — Talent — researcher (chercheur) is quoted, not checked.",
@@ -187,10 +187,10 @@ function expectTallyLineIsTheNotScoredSentence(): void {
 function expectTallyLineEscapesTheNamesItPrints(): void {
   // France's researcher route, renamed; the rules untouched. The country is
   // named by the country list's phrase, not the dataset's name.
-  const renamed = (c: Country): Country => c.code !== "FR" ? c
+  const renameResearcher = (c: Country): Country => c.code !== "FR" ? c
     : { ...c, routes: c.routes.map((r) => (r.id === researcher.id ? { ...r, name: "<x>" } : r)) };
-  const doctored = { ...SHIPPED_DATASET, countries: SHIPPED_DATASET.countries.map(renamed) } as Dataset;
-  const line = tallyLinesFor("research", doctored).get(france.name);
+  const doctored = { ...SHIPPED_DATASET, countries: SHIPPED_DATASET.countries.map(renameResearcher) } as Dataset;
+  const line = readTallyLines("research", doctored).get(france.name);
   expect(line).toBeTruthy();
   expect(line!.text).toBe("No route we check in France takes a research hosting agreement — <x> is quoted, not checked.");
   expect(line!.html).toContain(">&lt;x&gt;</a>");
@@ -203,6 +203,6 @@ function expectEverySituationTakenSomewhere(): void {
   for (const s of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
     if (s.is_unknown) continue;
     expect(asked.get("all")!.has(s.value), s.value).toBe(true);
-    expect([...tallyLinesFor(s.value).values()].some((line) => line === null), s.value).toBe(true);
+    expect([...readTallyLines(s.value).values()].some((line) => line === null), s.value).toBe(true);
   }
 }

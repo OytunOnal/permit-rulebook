@@ -38,7 +38,7 @@ class Page {
 
   constructor(private readonly store: Store, tab: FakeTab) {
     this.asked = [...store.asked];
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history = openInterviewHistory(tab, { asked: this.asked, showing: this.shown });
     this.history.onMove((move) => {
       this.editing = move.field;
@@ -56,7 +56,7 @@ class Page {
     if (this.editing) this.editing = null;
     else this.asked.push(this.shown!);
     this.store.asked = [...this.asked];
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history.pushScreen(this.shown);
   }
 
@@ -73,11 +73,11 @@ class Page {
     this.store.asked = [];
     this.editing = null;
     this.history.startOver();
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history.replaceScreen(this.shown);
   }
 
-  private next(): string | null {
+  private findNextField(): string | null {
     return this.editing ?? QUESTIONS.find((field) => !this.asked.includes(field)) ?? null;
   }
 }
