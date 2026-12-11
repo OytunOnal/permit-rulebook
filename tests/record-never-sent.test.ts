@@ -3,27 +3,26 @@ import { dist, skipReason } from "./browser-walk.js";
 import { expectNothingLeft } from "./wire.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type SentRequest,
+  DESK, PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type Screen, type SentRequest,
 } from "../scripts/browser/browser.mjs";
 
 /**
  * The one-pager's first non-negotiable: the answers never leave the device.
  *
- * Since 2026-09-08 the pages carry a cookieless traffic counter (Cloudflare Web
- * Analytics, the human's decision), so "nothing leaves" is no longer the same
- * sentence as "no request leaves". Exactly two addresses outside this site are
- * allowed — the counter's script, and the address it reports to — and what the
- * counter SENDS is read back off the wire and checked: the page's address, the
- * browser, the site token, and nothing a reader answered.
+ * The pages carry a cookieless traffic counter (Cloudflare Web Analytics), so
+ * "nothing leaves" is not the same sentence as "no request leaves". Exactly two
+ * addresses outside this site are allowed — the counter's script, and the
+ * address it reports to — and what the counter SENDS is read back off the wire
+ * and checked: the page's address, the browser, the site token, and nothing a
+ * reader answered.
  *
- * This used to be checked by reading the page's own source for `fetch`,
- * `sendBeacon` and friends — a surface trace, and this project does not accept
- * those: a bundled dependency, an inlined helper or a renamed call would walk
- * straight past it, and the promise is about what the page DOES. So the page is
- * driven in a real browser with the network watched, and the only thing
- * asserted is what it actually sent (human, 2026-09-08). The walks are served
- * the committed copy of Cloudflare's script, its reports answered inside the
- * browser, so the check runs on Cloudflare's code with no network.
+ * The promise is about what the page DOES, so the page is driven in a real
+ * browser with the network watched, and the only thing asserted is what it
+ * actually sent: a read of its source for `fetch` or `sendBeacon` is a surface
+ * trace a bundled dependency, an inlined helper or a renamed call walks past.
+ * The walks are served the committed copy of Cloudflare's script, its reports
+ * answered inside the browser, so the check runs on Cloudflare's code with no
+ * network.
  */
 const skipped = skipReason();
 if (skipped)
@@ -49,6 +48,16 @@ function readRoutesNamedInPage(): string {
   return JSON.stringify([...document.querySelectorAll("#app a[href]")]
     .map((a) => a.getAttribute("href")!).filter((h) => /^[/][a-z-]+[/][a-z0-9-]+$/.test(h))
     .map((h) => h.split("/").pop()));
+}
+
+/** Walks the built site at a screen, the network watched and Cloudflare's copy of the counter served. */
+function walkWithCounter<T>(screen: Screen, walker: (site: PageOnSite) => Promise<T>) {
+  return walkSite({ site: { folder: dist }, screen, network: true, trafficCounter: "cloudflare's copy" }, walker);
+}
+
+/** The reports the counter sent, of the requests given. */
+function reportsIn(requests: SentRequest[]): SentRequest[] {
+  return requests.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
 }
 
 /** The answers the record on the device holds, by value. */
@@ -92,25 +101,21 @@ async function requestsOfWalkThenEdit(site: PageOnSite) {
 /** Checks the traffic counter ran during the walk, and reported once per page load, not per answer. */
 function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: SentRequest[]; declared: string[] }) {
   // The counter was actually running: a blocked counter would make every
-  // assertion above pass by having nothing to check (Security review).
+  // assertion above pass by having nothing to check.
   const fetched = seen.walk.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_SCRIPT));
-  const reports = [...seen.walk, ...seen.afterEdit]
-    .filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
+  const reports = reportsIn([...seen.walk, ...seen.afterEdit]);
   expect(fetched.length, "the counter's script was never fetched").toBeGreaterThan(0);
   expect(reports.length, "the counter sent no report at all").toBeGreaterThan(0);
   // One report per page LOAD, not per answered question. Cloudflare's
   // single-page tracking follows every pushState, and this interview pushes
-  // one per answer: seven answers sent thirteen reports until `spa: false`
-  // (Security review, 2026-09-08).
+  // one per answer, so the pages load the counter with `spa: false`.
   expect(reports.length, `${seen.declared.length} answers produced ${reports.length} reports`)
     .toBeLessThanOrEqual(2);
 }
 
 /** Checks a whole walk, and an answer changed after it, sent nothing but this page's own files and the counter's report. */
 async function expectWalkAndEditSendNoAnswer() {
-  const screen = { viewport: { width: 1100, height: 900 }, mobile: false };
-  const walk = { site: { folder: dist }, screen, network: true, trafficCounter: "cloudflare's copy" } as const;
-  const { returned } = await walkSite(walk, requestsOfWalkThenEdit);
+  const { returned } = await walkWithCounter(DESK, requestsOfWalkThenEdit);
   const seen = returned as {
     answered: string[]; reached: string; walk: SentRequest[]; afterEdit: SentRequest[];
     declared: string[]; routes: string[]; origin: string;
@@ -144,10 +149,9 @@ function expectReportCarriesNoAnswer(request: SentRequest, declared: string[]): 
   const raw = String(request.postData ?? "");
   // Origin and path masked; the query string left in to be checked.
   const body = raw.replace(/"location":"([^"?]*)([^"]*)"/g, (_m, _p, query) => `"location":"${query}"`);
-  // Measured, not assumed: the counter reports the path only — the
-  // query string the reader arrived with never reaches it, so the route
-  // id does not either, though it would have been allowed as the page's
-  // own address (Security review, 2026-09-08).
+  // The counter reports the path only: the query string the reader
+  // arrived with never reaches it, so the route id does not either,
+  // though it would be allowed as the page's own address.
   expect(raw).not.toContain("route=de-blue-card-general");
   expect(raw, "the report carries no address at all").toContain('"location"');
   // No answer, anywhere in it — query string included.
@@ -161,13 +165,11 @@ function expectReportCarriesNoAnswer(request: SentRequest, declared: string[]): 
 /**
  * The other way in: a route page's call to action lands here with the route in
  * the query string. That id is the page's own address and the counter may carry
- * it — an ANSWER in that query string would be a different matter (Security
- * review, 2026-09-08).
+ * it — an ANSWER in that query string would be a different matter.
  */
 describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arriving cold", () => {
   it("a walk that starts at /?route=… still sends only the counter's own report", async () => {
-    const walk = { site: { folder: dist }, screen: PHONE, network: true, trafficCounter: "cloudflare's copy" } as const;
-    const { returned } = await walkSite(walk, async (site) => {
+    const { returned } = await walkWithCounter(PHONE, async (site) => {
       const { page, url } = site;
       const interview = new InterviewPage(site);
       await page.goto(url("/"));
@@ -181,7 +183,7 @@ describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arrivi
     const seen = returned as { sent: SentRequest[]; declared: string[]; origin: string };
 
     const { origin } = seen;
-    const reports = seen.sent.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
+    const reports = reportsIn(seen.sent);
     expect(seen.declared.length, "the pre-scoped walk answered nothing").toBeGreaterThan(3);
     expect(reports.length, `${reports.length} reports for one page load`).toBeLessThanOrEqual(2);
 

@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { basename, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, join } from "node:path";
+import { dataClonePath } from "../scripts/data-lock/data-lock.mjs";
 import { readText } from "./read-text.js";
 import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
 /**
- * The published card said "checked daily" and nothing made that true.
+ * A dataset move must rebuild the site.
  *
  * The route pages bake "RULES READ <date>" and the social card carries "checked
  * daily". Both are claims about the DATA repository, and the daily source watch
- * commits into that repository, not this one — while this repository's Pages
- * workflow ran only on a push here. So the dataset moved, the site did not
- * rebuild, and the promise stayed printed on a card that was no longer true
- * (human decision 2026-09-08).
+ * commits into that repository, not this one, so a push here alone would leave
+ * the site printing a date the dataset has moved past.
  *
- * Two triggers now carry it, deliberately redundant: a daily `schedule` timed
+ * Two triggers carry it, deliberately redundant: a daily `schedule` timed
  * after the watch, which rebuilds even if every signal fails, and a
  * `repository_dispatch` the watch fires when it actually commits new state,
  * which publishes a real change in minutes. This pins both, and pins the one
@@ -28,17 +26,11 @@ import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
 /** The canonical GitHub Actions bot, said once so the two repositories agree. */
 const BOT_NAME = "github-actions[bot]";
+/** The bot's noreply address: GitHub maps it to the bot by its account id, 41898282. */
 const BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
 
-/**
- * The data repository is found the way the site itself finds it — through the
- * `file:` dependency `npm install` linked — rather than by guessing at a
- * sibling directory, which is what `tests/name-sweep.test.ts` already does and
- * what the Pages workflow does when it decides where to check the data out.
- */
-const dataRepo = dirname(fileURLToPath(
-  new URL("../node_modules/permit-rulebook-data/package.json", import.meta.url),
-));
+/** The data clone, found the one way the site's scripts find it. */
+const dataClone = dataClonePath();
 
 /** The first `cron:` of a workflow, as minutes since midnight UTC. */
 function cronMinutes(yaml: string): number {
@@ -63,7 +55,7 @@ describe("the site rebuilds when the data moves", () => {
   });
 
   it("and its hour sits comfortably after the watch that feeds it", () => {
-    const watch = readText(join(dataRepo, ".github", "workflows", "watch.yml"));
+    const watch = readText(join(dataClone, ".github", "workflows", "watch.yml"));
     const site = cronMinutes(pages);
     const data = cronMinutes(watch);
     expect(data, "the data watch is no longer at 05:17 UTC").toBe(5 * 60 + 17);
@@ -79,11 +71,9 @@ describe("the site rebuilds when the data moves", () => {
 describe("automated commits are attributed to the automation", () => {
   /**
    * GitHub maps `<login>@users.noreply.github.com` to whichever account owns
-   * that login. `watch@users.noreply.github.com` therefore displayed every bot
-   * commit as an unrelated person — the account that owns the login "watch"
-   * (human decision 2026-09-08). This repository's workflow configures no git
-   * identity today; the case exists so that the next one to need one cannot
-   * reintroduce the defect here.
+   * that login, so a made-up address such as `watch@users.noreply.github.com`
+   * shows every bot commit as whoever owns the login "watch". The one address
+   * a workflow here may commit under is the bot's own.
    */
   it("no workflow in this repository claims a stranger's identity", () => {
     expect(workflowPaths.some((path) => path.endsWith("pages.yml")),
