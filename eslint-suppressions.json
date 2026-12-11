@@ -150,11 +150,6 @@
       "count": 1
     }
   },
-  "tests/reason.test.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "tests/rebuild-trigger.test.ts": {
     "roadkeeper/constant-reason": {
       "count": 1

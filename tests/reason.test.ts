@@ -66,74 +66,80 @@ function renderedReasons(): Array<[string, string]> {
   return out;
 }
 
+// The permanent form of B3 at THIS layer. `permit-rulebook-data` proves the engine
+// never produces a field id; what this proves is that the page never puts
+// one on screen — over what it actually draws, not over the source text it
+// draws it with. Renaming a table or rewording a fallback cannot satisfy
+// it: only the rendered words are read (review S4).
+const rendered = renderedReasons();
+const identifierShaped = ids.filter((id) => /[_0-9]/.test(id));
+
+function expectSomethingDrawnForFailingRoutes(): void {
+  expect(rendered.length).toBeGreaterThan(500);
+  expect(identifierShaped.length).toBeGreaterThan(10);
+  expect(rendered.filter(([where]) => where.endsWith("detail")).some(([, html]) => html.includes("<li"))).toBe(true);
+  expect(rendered.every(([where, html]) => where.endsWith("detail") || html.length > 0)).toBe(true);
+}
+
+function expectNoIdentifierShapedIdOnScreen(): void {
+  const leaks: string[] = [];
+  for (const [where, html] of rendered) {
+    const text = textOf(html);
+    for (const id of identifierShaped) if (text.includes(id)) leaks.push(`${where}: "${text}" leaks ${id}`);
+  }
+  expect(leaks).toEqual([]);
+}
+
+function expectNoLineIsAFieldId(): void {
+  // The seven ids that are ordinary English words ("situation",
+  // "qualification") cannot be caught by substring — a sentence may end in
+  // one and still be perfect prose. A whole LINE that IS one is always a
+  // leak, and that is the shape B3 shipped in.
+  const idSet = new Set(ids);
+  const leaks: string[] = [];
+  for (const [where, html] of rendered)
+    for (const phrase of phrasesOf(html))
+      if (idSet.has(phrase.replace(/[.!?]$/, ""))) leaks.push(`${where}: "${phrase}"`);
+  expect(leaks).toEqual([]);
+}
+
+function expectEveryRowAnEngineKind(): void {
+  // The row class is the engine's `kind`; a sixth one would be the page
+  // inventing a verdict of its own. "closed" joined the list with s8 — the
+  // French intra-corporate transfer card is closed to an Algerian passport in
+  // the fiche's own words — and this test kept the pre-s8 list of four, so it
+  // has been red since the day that closure shipped. Corrected here rather
+  // than worked around: the engine's own enum is the authority for this list
+  // (found while landing s9, 2026-09-10).
+  const kinds = new Set<string>();
+  for (const [, html] of rendered)
+    for (const tag of html.match(/<li class="[^"]*"/g) ?? [])
+      kinds.add(tag.slice('<li class="'.length, -1));
+  for (const kind of kinds) expect(["closed", "moot", "needs", "unknown", "where"]).toContain(kind);
+  // "moot" — "not needed, you already have a job offer" — is unreachable in
+  // the shipped dataset since 2026-09-07: no route asks any more for the
+  // ABSENCE of a step, the Opportunity Card having been the last one that
+  // did (§ 20a conditions nothing on being offerless). The kind stays: it is
+  // the engine's answer whenever a route does, and the page must not invent
+  // its own then either. "closed" is never an unfolded row on the screen: a
+  // route the authority closes is drawn as a closed row of its own, in the
+  // dataset's sentence, never as a not-yet row that unfolds.
+  expect([...kinds].sort()).toEqual(["needs", "unknown", "where"]);
+}
+
+function expectDatasetProseDrawnAsText(): void {
+  expect(escapeHtml(`<b>o'</b> & "x"`)).toBe(`&lt;b&gt;o'&lt;/b&gt; &amp; "x"`);
+  const smuggled: string[] = [];
+  for (const [where, html] of rendered)
+    for (const phrase of phrasesOf(html))
+      if (/<[a-z/]/i.test(phrase)) smuggled.push(`${where}: "${phrase}"`);
+  expect(smuggled).toEqual([]);
+}
+
 describe("the reason column reads as prose, as rendered", () => {
-  // The permanent form of B3 at THIS layer. `permit-rulebook-data` proves the engine
-  // never produces a field id; what this proves is that the page never puts
-  // one on screen — over what it actually draws, not over the source text it
-  // draws it with. Renaming a table or rewording a fallback cannot satisfy
-  // it: only the rendered words are read (review S4).
-  const rendered = renderedReasons();
-  const identifierShaped = ids.filter((id) => /[_0-9]/.test(id));
-
-  it("draws something to read for the routes that fail", () => {
-    expect(rendered.length).toBeGreaterThan(500);
-    expect(identifierShaped.length).toBeGreaterThan(10);
-    expect(rendered.filter(([where]) => where.endsWith("detail")).some(([, html]) => html.includes("<li"))).toBe(true);
-    expect(rendered.every(([where, html]) => where.endsWith("detail") || html.length > 0)).toBe(true);
-  });
-
-  it("no identifier-shaped field id survives to the screen", () => {
-    const leaks: string[] = [];
-    for (const [where, html] of rendered) {
-      const text = textOf(html);
-      for (const id of identifierShaped) if (text.includes(id)) leaks.push(`${where}: "${text}" leaks ${id}`);
-    }
-    expect(leaks).toEqual([]);
-  });
-
-  it("nor is any rendered line a field id in its own right", () => {
-    // The seven ids that are ordinary English words ("situation",
-    // "qualification") cannot be caught by substring — a sentence may end in
-    // one and still be perfect prose. A whole LINE that IS one is always a
-    // leak, and that is the shape B3 shipped in.
-    const idSet = new Set(ids);
-    const leaks: string[] = [];
-    for (const [where, html] of rendered)
-      for (const phrase of phrasesOf(html))
-        if (idSet.has(phrase.replace(/[.!?]$/, ""))) leaks.push(`${where}: "${phrase}"`);
-    expect(leaks).toEqual([]);
-  });
-
-  it("every unfolded row is one of the five reasons a route gives", () => {
-    // The row class is the engine's `kind`; a sixth one would be the page
-    // inventing a verdict of its own. "closed" joined the list with s8 — the
-    // French intra-corporate transfer card is closed to an Algerian passport in
-    // the fiche's own words — and this test kept the pre-s8 list of four, so it
-    // has been red since the day that closure shipped. Corrected here rather
-    // than worked around: the engine's own enum is the authority for this list
-    // (found while landing s9, 2026-09-10).
-    const kinds = new Set<string>();
-    for (const [, html] of rendered)
-      for (const tag of html.match(/<li class="[^"]*"/g) ?? [])
-        kinds.add(tag.slice('<li class="'.length, -1));
-    for (const kind of kinds) expect(["closed", "moot", "needs", "unknown", "where"]).toContain(kind);
-    // "moot" — "not needed, you already have a job offer" — is unreachable in
-    // the shipped dataset since 2026-09-07: no route asks any more for the
-    // ABSENCE of a step, the Opportunity Card having been the last one that
-    // did (§ 20a conditions nothing on being offerless). The kind stays: it is
-    // the engine's answer whenever a route does, and the page must not invent
-    // its own then either. "closed" is never an unfolded row on the screen: a
-    // route the authority closes is drawn as a closed row of its own, in the
-    // dataset's sentence, never as a not-yet row that unfolds.
-    expect([...kinds].sort()).toEqual(["needs", "unknown", "where"]);
-  });
-
-  it("dataset prose reaches the screen as text, never as markup", () => {
-    expect(escapeHtml(`<b>o'</b> & "x"`)).toBe(`&lt;b&gt;o'&lt;/b&gt; &amp; "x"`);
-    const smuggled: string[] = [];
-    for (const [where, html] of rendered)
-      for (const phrase of phrasesOf(html))
-        if (/<[a-z/]/i.test(phrase)) smuggled.push(`${where}: "${phrase}"`);
-    expect(smuggled).toEqual([]);
-  });
+  it("draws something to read for the routes that fail", expectSomethingDrawnForFailingRoutes);
+  it("no identifier-shaped field id survives to the screen", expectNoIdentifierShapedIdOnScreen);
+  it("nor is any rendered line a field id in its own right", expectNoLineIsAFieldId);
+  it("every unfolded row is one of the five reasons a route gives", expectEveryRowAnEngineKind);
+  it("dataset prose reaches the screen as text, never as markup", expectDatasetProseDrawnAsText);
 });
