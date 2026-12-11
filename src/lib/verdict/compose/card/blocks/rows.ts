@@ -1,13 +1,13 @@
 // @level presentation
 import { closedBy, type RouteResult } from "permit-rulebook-data";
 import {
-  cameFromMark, cameFromNote, learnBoxHtml, pointsLineHtml, printedFigureGapsOf, routeName, scopeFor,
+  drawCameFromMark, drawCameFromNote, drawLearnBox, drawPointsLine, printFigureGaps, nameRoute, drawScope,
   type ResultWithRouteStanding,
 } from "./card-parts.js";
 import type { VerdictScreen } from "./card-screen.js";
-import { provenanceHtml } from "./provenance.js";
-import { failDetailHtml, firstReasonHtml } from "./reason-lines.js";
-import { carveOutHtml, caveatHtml, preconditionsHtml, readingHtml } from "./route-statements.js";
+import { drawProvenance } from "./provenance.js";
+import { drawFailDetail, drawFirstReason } from "./reason-lines.js";
+import { drawCarveOut, drawCaveat, drawPreconditions, drawReading } from "./route-statements.js";
 import { figureGapSentence } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
 import { authorityRoutePageLinkHtml, quoteLineHtml } from "../../../../quote.js";
@@ -19,9 +19,9 @@ import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
  * figure gap and a live unknown: in the card's words, and the row stays under
  * "Not yet", since the unknown may already meet the route (ruling 10 on #187).
  */
-function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): string {
+function drawGapFirst(screen: VerdictScreen, routeStanding: RouteStanding): string {
   if (!routeStanding.liveUnknowns.length) return "";
-  const gaps = printedFigureGapsOf(screen, routeStanding.figureGaps);
+  const gaps = printFigureGaps(screen, routeStanding.figureGaps);
   return gaps.length ? `${escapeHtml(gaps.map(figureGapSentence).join(" "))} ` : "";
 }
 
@@ -31,26 +31,26 @@ function gapFirstHtml(screen: VerdictScreen, routeStanding: RouteStanding): stri
  * route promises an answer that cannot change it — or where it
  * is the route the reader came from.
  */
-export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStanding): string {
+export function drawNotYetRow(screen: VerdictScreen, route: ResultWithRouteStanding): string {
   const { dataset, answers, glossary } = screen;
   const { result: routeResult, routeStanding } = route;
-  const rowReasonHtml = `${gapFirstHtml(screen, routeStanding)}${firstReasonHtml(dataset, routeResult, answers)}`;
+  const rowReasonHtml = `${drawGapFirst(screen, routeStanding)}${drawFirstReason(dataset, routeResult, answers)}`;
   return `
-        <details class="route-hold"${cameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
-          <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(routeName(screen, routeResult))}</span><span class="hold-why">${rowReasonHtml}</span></summary>
+        <details class="route-hold"${drawCameFromMark(screen, routeResult)}${routeStanding.rowOpens ? " open" : ""}>
+          <summary><span class="country">${escapeHtml(routeResult.country)}</span><span class="hold-name">${escapeHtml(nameRoute(screen, routeResult))}</span><span class="hold-why">${rowReasonHtml}</span></summary>
           <div class="hold-body">
-            ${cameFromNote(screen, routeResult)}
+            ${drawCameFromNote(screen, routeResult)}
             ${routeResult.route.summary ? `<p class="why">${escapeHtml(glossary.prose(routeResult.route.summary))}</p>` : ""}
-            ${scopeFor(screen, routeResult)}
+            ${drawScope(screen, routeResult)}
             ${authorityRoutePageLinkHtml(routeResult.route)}
-            ${preconditionsHtml(screen, routeResult.route)}
-            ${carveOutHtml(screen, routeResult.route)}
-            ${caveatHtml(screen, routeResult.route)}
-            ${readingHtml(routeResult.route, glossary)}
-            ${pointsLineHtml(dataset, routeResult)}
-            ${failDetailHtml(dataset, routeResult, answers)}
-            ${learnBoxHtml(screen, routeStanding)}
-            <div class="foot">${provenanceHtml(screen, routeResult, { quotesInView: "every" })}</div>
+            ${drawPreconditions(screen, routeResult.route)}
+            ${drawCarveOut(screen, routeResult.route)}
+            ${drawCaveat(screen, routeResult.route)}
+            ${drawReading(routeResult.route, glossary)}
+            ${drawPointsLine(dataset, routeResult)}
+            ${drawFailDetail(dataset, routeResult, answers)}
+            ${drawLearnBox(screen, routeStanding)}
+            <div class="foot">${drawProvenance(screen, routeResult, { quotesInView: "every" })}</div>
           </div>
         </details>`;
 }
@@ -68,7 +68,7 @@ export function notYetRowHtml(screen: VerdictScreen, route: ResultWithRouteStand
  * cannot be composed from the answers it names, so it carries its own sentence
  * and this prints it.
  */
-export function closedRowHtml(routeResult: RouteResult, glossary: Glossary): string {
+export function drawClosedRow(routeResult: RouteResult, glossary: Glossary): string {
   const closures = closedBy(routeResult);
   if (!closures.length) return "";
   return `

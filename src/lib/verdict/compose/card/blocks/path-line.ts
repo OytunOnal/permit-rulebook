@@ -33,7 +33,7 @@ interface DecidedNamedPaths {
 /** A decided criterion's paths, each with its words, or none where its
  * paths carry no words. An evaluated disjunction always carries every
  * path's results; one without them is refused by name. */
-function namedPathsOf(cr: CriterionResult): NamedPath[] {
+function listNamedPaths(cr: CriterionResult): NamedPath[] {
   const { criterion } = cr;
   if (criterion.op !== "any") return [];
   const subjects = criterion.paths.flatMap((p) => (p.subject === undefined ? [] : [p.subject]));
@@ -45,13 +45,13 @@ function namedPathsOf(cr: CriterionResult): NamedPath[] {
 
 /** Each criterion of these results whose paths carry words and whose path
  * is decided, in order, a deciding path's own criteria walked in turn. */
-function decidedNamedPathsOf(results: CriterionResult[]): DecidedNamedPaths[] {
+function listDecidedNamedPaths(results: CriterionResult[]): DecidedNamedPaths[] {
   return results.flatMap((cr): DecidedNamedPaths[] => {
     if (!cr.path) return [];
     const taken = cr.path.index;
-    const paths = namedPathsOf(cr);
+    const paths = listNamedPaths(cr);
     const own = paths.length ? [{ taken: paths[taken].subject, others: paths.filter((_, i) => i !== taken) }] : [];
-    return [...own, ...decidedNamedPathsOf(cr.path.criteria)];
+    return [...own, ...listDecidedNamedPaths(cr.path.criteria)];
   });
 }
 
@@ -60,13 +60,13 @@ function decidedNamedPathsOf(results: CriterionResult[]): DecidedNamedPaths[] {
  * "Also required" item linked to one of them does not bind this reader: a
  * full card drops it (ruling 5 on #187).
  */
-export function pathsNotTakenOf(routeResult: RouteResult): Set<string> {
-  return new Set(decidedNamedPathsOf(routeResult.criteria).flatMap((d) => d.others.map((p) => p.subject)));
+export function findPathsNotTaken(routeResult: RouteResult): Set<string> {
+  return new Set(listDecidedNamedPaths(routeResult.criteria).flatMap((d) => d.others.map((p) => p.subject)));
 }
 
 /** A path's results as a reason names them: a nested criterion with paths
  * by its own deciding path's rules, an undecided one by none. */
-const namedRulesOf = (results: CriterionResult[]): CriterionResult[] =>
+const keepNamedRules = (results: CriterionResult[]): CriterionResult[] =>
   results.flatMap((cr) => (cr.criterion.op === "any" ? decidingCriteria([cr]) : [cr]));
 
 /**
@@ -75,9 +75,9 @@ const namedRulesOf = (results: CriterionResult[]): CriterionResult[] =>
  * unknown row's form. A path with nothing unmet says nothing — where it is
  * met as well, only the path taken is named.
  */
-function otherPathSentences(screen: CardScreen, path: string, results: CriterionResult[]): string[] {
+function composeOtherPathSentences(screen: CardScreen, path: string, results: CriterionResult[]): string[] {
   const { dataset, answers } = screen;
-  const rules = namedRulesOf(results);
+  const rules = keepNamedRules(results);
   const unmet: UnmetRule[] = rules.filter((cr) => cr.outcome === "fail").map((cr) => {
     const { criterion } = cr;
     const asks = criterionPhrase(dataset, criterion);
@@ -95,10 +95,10 @@ function otherPathSentences(screen: CardScreen, path: string, results: Criterion
 
 /** The path lines of a full card, in the frame its badge sets, glossed on the
  * screen's memory like the rest of the card's words. */
-export function pathLinesHtml(screen: CardScreen, routeResult: RouteResult, frame: PathTakenFrame): string {
+export function drawPathLines(screen: CardScreen, routeResult: RouteResult, frame: PathTakenFrame): string {
   const glossary = screen.glossary;
-  return decidedNamedPathsOf(routeResult.criteria).map((decided) => {
-    const others = decided.others.flatMap((path) => otherPathSentences(screen, path.subject, path.results));
+  return listDecidedNamedPaths(routeResult.criteria).map((decided) => {
+    const others = decided.others.flatMap((path) => composeOtherPathSentences(screen, path.subject, path.results));
     const pathLine = [pathTakenLine(frame, decided.taken), ...others].join(" ");
     return `<div class="path">${escapeHtml(glossary.prose(pathLine))}</div>`;
   }).join("");

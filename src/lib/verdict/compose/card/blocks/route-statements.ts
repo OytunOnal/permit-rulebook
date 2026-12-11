@@ -24,7 +24,7 @@ const isLinkedToAPathNotTaken = (s: RouteStatement, notTaken: ReadonlySet<string
  * list all read it, so none of them states, counts or quotes an item the card
  * dropped.
  */
-export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Route {
+export function dropStatementsOfPathsNotTaken(route: Route, notTaken: ReadonlySet<string>): Route {
   if (!notTaken.size) return route;
   return { ...route, statements: routeStatements(route).filter((s) => !isLinkedToAPathNotTaken(s, notTaken)) };
 }
@@ -41,23 +41,23 @@ export function routeAsStated(route: Route, notTaken: ReadonlySet<string>): Rout
  * card's route did not take (`notTaken`), and stays as written wherever no
  * path has decided: a not-yet row, or a page with no reader (#315, ruling 5).
  */
-export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
+export function drawPreconditions(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
   const { dataset, answers, glossary } = screen;
-  const statements = statementsBindingReader(routeAsStated(route, notTaken), answers).filter((s) => s.kind === "precondition");
+  const statements = listStatementsBindingReader(dropStatementsOfPathsNotTaken(route, notTaken), answers).filter((s) => s.kind === "precondition");
   // The ones the interview asked, by the field it asked them on, in the order
   // the statements name those fields.
   const asked = new Map<string, RouteStatement[]>();
   const unasked: RouteStatement[] = [];
   for (const s of statements) {
-    const field = askedFieldOf(dataset, s, answers);
+    const field = findAskedField(dataset, s, answers);
     if (field === null) { unasked.push(s); continue; }
     asked.set(field, [...(asked.get(field) ?? []), s]);
   }
-  return statementBlockHtml({
+  return drawStatementBlock({
     className: "preconditions", heading: NOT_CHECKED_HEADING,
     items: [...(route.preconditions ?? []), ...unasked.map((s) => s.text)].map((t) => escapeHtml(glossary.prose(t))),
     join: " · ",
-  }) + [...asked].map(([field, ss]) => statementBlockHtml({
+  }) + [...asked].map(([field, ss]) => drawStatementBlock({
     className: "preconditions asked", heading: escapeHtml(askedHeading(answerLabel(dataset, field, answers[field]))),
     items: ss.map((s) => escapeHtml(glossary.prose(s.text))),
     join: " · ",
@@ -82,7 +82,7 @@ export function preconditionsHtml(screen: CardScreen, route: Route, notTaken: Re
  * for a salary no band fits, leaves the condition unchecked, and the heading
  * that says so stays.
  */
-function askedFieldOf(dataset: Dataset, s: RouteStatement, answers: Profile): string | null {
+function findAskedField(dataset: Dataset, s: RouteStatement, answers: Profile): string | null {
   if (s.field === undefined) return null;
   return isDeclared(dataset, s.field, answers[s.field]) ? s.field : null;
 }
@@ -108,7 +108,7 @@ function isDeclared(dataset: Dataset, field: string, value: string | undefined):
  */
 // No default for `answers`: a call site that forgets the reader would render
 // every condition to everyone. A page with no reader passes {} and says so.
-const statementsBindingReader = (route: Route, answers: Profile): RouteStatement[] =>
+const listStatementsBindingReader = (route: Route, answers: Profile): RouteStatement[] =>
   routeStatements(route).filter((s) => bindsReader(s, answers));
 
 /**
@@ -121,9 +121,9 @@ const statementsBindingReader = (route: Route, answers: Profile): RouteStatement
  * the heading that means "you must also do this" would say the opposite of
  * what the IND says.
  */
-export function carveOutHtml(screen: CardScreen, route: Route): string {
+export function drawCarveOut(screen: CardScreen, route: Route): string {
   const { answers, glossary } = screen;
-  return statementBlockHtml({
+  return drawStatementBlock({
     className: "caveat carveout", heading: NOT_REQUIRED_FOR_YOUR_PASSPORT,
     items: routeStatements(route).flatMap((s) => {
       const carveOut = carveOutFor(s, answers);
@@ -143,7 +143,7 @@ export function carveOutHtml(screen: CardScreen, route: Route): string {
  * show. `href` comes from the caller, which builds the route's address
  * for the site's base.
  */
-export function scopedHtml(route: Route, answers: Profile, href: string): string {
+export function drawScoped(route: Route, answers: Profile, href: string): string {
   // The scope line stands alone; the door is a line of its own under it, not
   // a third item after a separator. Its look is a link about
   // the route's, shared with the link to the authority's route page (#401,
@@ -167,7 +167,7 @@ interface StatementBlock {
  * claims about who said them — and the heading matters most, because it tells
  * the reader whose words these are.
  */
-function statementBlockHtml(block: StatementBlock): string {
+function drawStatementBlock(block: StatementBlock): string {
   const { className, heading, items, join = " " } = block;
   if (!items.length) return "";
   return `<div class="${escapeAttribute(className)}"><b>${heading}</b> ${items.join(join)}</div>`;
@@ -182,11 +182,11 @@ function statementBlockHtml(block: StatementBlock): string {
  * are here and not there. The quote behind each one
  * is in the card's source list, like every other value.
  */
-function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
+function drawSourcedCaveat(screen: CardScreen, route: Route): string {
   const { answers, glossary } = screen;
-  return statementBlockHtml({
+  return drawStatementBlock({
     className: "caveat", heading: `${PAGE_ALSO_SAYS}:`,
-    items: statementsBindingReader(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossary.prose(s.text))),
+    items: listStatementsBindingReader(route, answers).filter((s) => s.kind === "caveat" && s.source).map((s) => escapeHtml(glossary.prose(s.text))),
   });
 }
 
@@ -197,11 +197,11 @@ function sourcedCaveatHtml(screen: CardScreen, route: Route): string {
  * quote, and why. Nothing here is ever given a neighbouring quote that does
  * not cover it.
  */
-function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
+function drawUnsourcedCaveat(screen: CardScreen, route: Route): string {
   const { answers, glossary } = screen;
-  return statementBlockHtml({
+  return drawStatementBlock({
     className: "caveat no-source", heading: NO_OFFICIAL_WORDING_HEADING,
-    items: statementsBindingReader(route, answers)
+    items: listStatementsBindingReader(route, answers)
       .filter((s) => s.kind === "caveat" && !s.source)
       .map((s) => `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>`),
   });
@@ -212,8 +212,8 @@ function unsourcedCaveatHtml(screen: CardScreen, route: Route): string {
  * call, because which blocks a card shows is a rendering decision, kept here
  * and not glued together at the call site.
  */
-export function caveatHtml(screen: CardScreen, route: Route): string {
-  return sourcedCaveatHtml(screen, route) + unsourcedCaveatHtml(screen, route);
+export function drawCaveat(screen: CardScreen, route: Route): string {
+  return drawSourcedCaveat(screen, route) + drawUnsourcedCaveat(screen, route);
 }
 
 /**
@@ -229,8 +229,8 @@ export function caveatHtml(screen: CardScreen, route: Route): string {
  * `routeReadings`, so there is one accessor and no filter over statements to
  * keep in step across two repositories.
  */
-export function readingHtml(route: Route, glossary: Glossary): string {
-  return statementBlockHtml({
+export function drawReading(route: Route, glossary: Glossary): string {
+  return drawStatementBlock({
     className: "caveat ours", heading: OUR_READING_HEADING,
     items: routeReadings(route).map((r) => escapeHtml(glossary.prose(r.text))),
   });

@@ -9,10 +9,10 @@ import { amountAsPrinted } from "../../printed-shortfall.js";
 
 /** Where the reader's band stands against one threshold, as the route
  * standing says, in the words the card already uses elsewhere; a gap printed
- * by `gapSaid`. */
-function bandStandsSaid(stands: BandAgainstThreshold, gapSaid: (gap: number) => string): string {
+ * by `printGap`. */
+function composeBandStands(stands: BandAgainstThreshold, printGap: (gap: number) => string): string {
   if (stands.kind === "above") return ABOVE_THE_AMOUNT;
-  return stands.kind === "below" ? BELOW_THE_AMOUNT : upToShort(gapSaid(stands.gap));
+  return stands.kind === "below" ? BELOW_THE_AMOUNT : upToShort(printGap(stands.gap));
 }
 
 /** The scale's low end, as a share of the lowest mark's amount: the lowest
@@ -27,9 +27,9 @@ const RAIL_HIGH_MARGIN = 1.04;
 /** One scale and one rounding for everything on the bar. */
 interface RailScale {
   /** Where an amount sits, as a left offset. */
-  at(amount: number): string;
+  placeAmount(amount: number): string;
   /** How wide the stretch between two amounts is. */
-  span(from: number, to: number): string;
+  measureSpan(from: number, to: number): string;
 }
 
 /**
@@ -40,14 +40,14 @@ interface RailScale {
  * band's left edge and a tick at the same amount are the same string, or a
  * reader sees the band miss the line it starts on.
  */
-function railScale(amounts: number[], band: Band): RailScale {
+function measureRailScale(amounts: number[], band: Band): RailScale {
   const edges = band.min !== undefined && band.max !== undefined ? [band.min, band.max] : [];
   const low = Math.min(...amounts, ...edges) * RAIL_LOW_MARGIN;
   const high = Math.max(...amounts, ...edges) * RAIL_HIGH_MARGIN;
-  const at = (amount: number): string => `${Math.max(0, Math.min(100, ((amount - low) / (high - low)) * 100)).toFixed(2)}%`;
-  const span = (from: number, to: number): string =>
-    `${(Number.parseFloat(at(to)) - Number.parseFloat(at(from))).toFixed(2)}%`;
-  return { at, span };
+  const placeAmount = (amount: number): string => `${Math.max(0, Math.min(100, ((amount - low) / (high - low)) * 100)).toFixed(2)}%`;
+  const measureSpan = (from: number, to: number): string =>
+    `${(Number.parseFloat(placeAmount(to)) - Number.parseFloat(placeAmount(from))).toFixed(2)}%`;
+  return { placeAmount, measureSpan };
 }
 
 /**
@@ -56,10 +56,10 @@ function railScale(amounts: number[], band: Band): RailScale {
  * on that side, its row's caption saying which way it runs. A tick on an empty
  * track never stands for an answer.
  */
-function answerMarkHtml(band: Band, scale: RailScale): string {
+function drawAnswerMark(band: Band, scale: RailScale): string {
   if (band.min === undefined) return `<span class="you-point at-left"></span>`;
   if (band.max === undefined) return `<span class="you-point at-right"></span>`;
-  return `<span class="you" style="left:${scale.at(band.min)};width:${scale.span(band.min, band.max)}"></span>`;
+  return `<span class="you" style="left:${scale.placeAmount(band.min)};width:${scale.measureSpan(band.min, band.max)}"></span>`;
 }
 
 /**
@@ -75,33 +75,33 @@ function answerMarkHtml(band: Band, scale: RailScale): string {
  * there, and each threshold the route asks with where the band stands against
  * it; with no band, no rail.
  */
-export function railHtml(dataset: Dataset, measuredOn: MeasuredOn | null): string {
+export function drawRail(dataset: Dataset, measuredOn: MeasuredOn | null): string {
   if (!measuredOn?.band) return "";
   const { band, thresholds } = measuredOn;
   const { field } = measuredOn.criterion;
   const amounts = thresholds.map((t) => t.criterion.threshold.amount);
-  const scale = railScale(amounts, band);
+  const scale = measureRailScale(amounts, band);
 
   // `rail-tick`, not `tick`: the results screen uses `.tick` for the
   // chosen-answer checkmark, whose `margin-left:.35rem` would shift every line
   // on this bar right of the amount it marks.
   const ticks = amounts
-    .map((a) => `<span class="rail-tick" style="left:${scale.at(a)}"></span>`)
+    .map((a) => `<span class="rail-tick" style="left:${scale.placeAmount(a)}"></span>`)
     .join("");
 
-  const gapSaid = (gap: number): string => amountAsPrinted(dataset, field, gap);
+  const printGap = (gap: number): string => amountAsPrinted(dataset, field, gap);
   const rows = [
     ...thresholds.map(({ criterion: c, bandStands }) => {
       const label = c.threshold_label ? ` — ${escapeHtml(c.threshold_label)}` : "";
       return `<li><span class="swatch swatch-asks"></span><b>${escapeHtml(amountAsPrinted(dataset, field, c.threshold.amount))}</b>` +
-        `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(bandStandsSaid(bandStands, gapSaid))}</span></li>`;
+        `<span>${escapeHtml(WHAT_THIS_ROUTE_ASKS)}${label} · ${escapeHtml(composeBandStands(bandStands, printGap))}</span></li>`;
     }),
     `<li><span class="swatch swatch-you"></span><b>${escapeHtml(band.label)}</b><span>${escapeHtml(YOUR_ANSWER)}</span></li>`,
   ].join("");
 
   return `
         <div class="rail">
-          <div class="bar" aria-hidden="true">${answerMarkHtml(band, scale)}${ticks}</div>
+          <div class="bar" aria-hidden="true">${drawAnswerMark(band, scale)}${ticks}</div>
           <ul class="rail-rows" aria-label="${escapeAttribute(RAIL_ROWS_LABEL)}">${rows}</ul>
         </div>`;
 }

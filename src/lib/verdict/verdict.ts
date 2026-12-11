@@ -12,7 +12,7 @@
  * route's and step's markup by its id (#314).
  */
 import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
-import { noticeHtml, type VerdictScreen } from "./compose/card/cards.js";
+import { drawNotice, type VerdictScreen } from "./compose/card/cards.js";
 import { escapeHtml } from "../escape-html.js";
 import { pageGlossary } from "../gloss.js";
 import { drawnCardsOf } from "./compose/drawn-cards.js";
@@ -46,7 +46,7 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
   const { outright, others } = reckoned;
   return {
     action: { kind: "answered-outright", masthead: noticeMastheadOf(outright[0].title) },
-    notices: [...outright, ...others].map((n) => noticeHtml(n, screen.glossary)).join(""),
+    notices: [...outright, ...others].map((n) => drawNotice(n, screen.glossary)).join(""),
     layout: { kind: "notice" }, cards: { routes: {}, steps: {} }, body: "",
   };
 }
@@ -60,7 +60,7 @@ function answeredOutright(screen: VerdictScreen, reckoned: ReckonedNoticeScreen)
 function noticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
   const clash = contradictionsIn(screen.dataset, screen.answers)
     .map((c) => `<p class="clash" role="status">${escapeHtml(c.say)}</p>`).join("");
-  return clash + inView.notices.map((n) => noticeHtml(n, screen.glossary)).join("");
+  return clash + inView.notices.map((n) => drawNotice(n, screen.glossary)).join("");
 }
 
 /**

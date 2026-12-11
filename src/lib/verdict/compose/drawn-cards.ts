@@ -1,7 +1,7 @@
 // @level presentation
 import type { RouteResult } from "permit-rulebook-data";
 import {
-  closedRowHtml, composeStepTitle, fullCardHtml, notYetRowHtml, stepCardHtml, type CardLook,
+  drawClosedRow, composeStepTitle, drawFullCard, drawNotYetRow, drawStepCard, type CardLook,
   type ResultWithRouteStanding, type VerdictScreen,
 } from "./card/cards.js";
 import type { ReckonedComparison, StepPlace, VerdictGroup } from "../reckon/reckon-verdict.js";
@@ -55,7 +55,7 @@ function drawStep(at: Drawing, place: StepPlace): DrawnEntry<StepCard> {
   const step = findStep(at.compared, place.step);
   const routes = step.unlock.routes.filter((r) => place.routes.includes(r.route.id));
   const placed = { step, place };
-  return [place.id, { title: composeStepTitle(at.screen, placed), html: stepCardHtml(at.screen, placed, routes) }];
+  return [place.id, { title: composeStepTitle(at.screen, placed), html: drawStepCard(at.screen, placed, routes) }];
 }
 
 /** A group's routes, each drawn by `html`, and no step. */
@@ -68,16 +68,16 @@ function drawGroup(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]): Gr
   switch (group.kind) {
     case "open":
     case "within-reach":
-      return routeCards(at, group.routes, (route) => fullCardHtml(screen, route, { chip, badge: "status" }));
+      return routeCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "status" }));
     case "unsettled":
-      return routeCards(at, group.routes, (route) => fullCardHtml(screen, route, { chip, badge: "rules-met" }));
+      return routeCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "rules-met" }));
     case "steps":
       return { routes: [], steps: group.steps.map((place) => drawStep(at, place)) };
     case "not-yet":
       return routeCards(at, group.items.flatMap((item) => (typeof item === "string" ? [item] : item.routes)),
-        (route) => notYetRowHtml(screen, route));
+        (route) => drawNotYetRow(screen, route));
     case "closed":
-      return routeCards(at, group.routes, ({ result }) => closedRowHtml(result, screen.glossary));
+      return routeCards(at, group.routes, ({ result }) => drawClosedRow(result, screen.glossary));
     case "arranged":
       return { routes: [], steps: [] };
   }
