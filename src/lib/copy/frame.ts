@@ -31,7 +31,7 @@ export const sayRoutesCheckerAsksAbout = (total: number, asked: number): string 
  */
 export const sayPromise = (counts: { total: number; scored: number }): string =>
   `An open, dated, source-quoted work-permit ruleset for four countries — ${
-    sayRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read; ${NO_LONGER_UPDATED}.`;
+    sayRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read; the dataset is ${NO_LONGER_UPDATED}.`;
 
 /** The home page's title, and the title its link preview carries. */
 export const HOME_TITLE = `${PRODUCT_NAME} — which work-permit routes fit?`;

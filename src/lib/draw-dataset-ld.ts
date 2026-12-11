@@ -78,8 +78,8 @@ export function drawDatasetLd(dataset: Dataset, path: string, facts: DatasetFact
     "@type": "Dataset",
     name: sayDatasetName(countries.join(", ")),
     // Words, so the copy module's: a person reads them in the index's result,
-    // and the last sentence is the page's own promise of when a flag is read
-    // (#62).
+    // and the last sentence says, as the page does, that the dataset is no
+    // longer updated.
     description: sayDatasetDescription(counts),
     url: composeAbsoluteUrl(path),
     sameAs: REPO_DATA,
