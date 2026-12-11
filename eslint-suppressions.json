@@ -126,26 +126,5 @@
     "max-lines-per-function": {
       "count": 1
     }
-  },
-  "tests/s8.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
-  "tests/verdict-steps.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "roadkeeper/named-condition": {
-      "count": 1
-    }
-  },
-  "tests/wire.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }
