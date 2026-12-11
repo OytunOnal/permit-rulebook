@@ -142,11 +142,6 @@
       "count": 1
     }
   },
-  "tests/closed-and-unsettled-routes.test.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
-  },
   "tests/verdict-gap.test.ts": {
     "max-lines-per-function": {
       "count": 2

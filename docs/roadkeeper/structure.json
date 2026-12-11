@@ -4403,6 +4403,11 @@
   },
   {
    "from": "tests/card-provenance.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/card-provenance.test.ts",
    "to": "tests/route-of.ts",
    "kind": "dependency"
   },
@@ -4883,6 +4888,11 @@
   },
   {
    "from": "tests/closed-and-unsettled-routes.test.ts",
+   "to": "src/lib/copy/quotes.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/closed-and-unsettled-routes.test.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
@@ -4898,12 +4908,22 @@
   },
   {
    "from": "tests/closed-and-unsettled-routes.test.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/closed-and-unsettled-routes.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/closed-and-unsettled-routes.test.ts",
    "to": "src/lib/verdict/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/closed-and-unsettled-routes.test.ts",
+   "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
   {
@@ -13928,5 +13948,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "f92f9c6f66bca5324ce43093c548b5a1a1edf2d6f7f1e7e2b39828d599589421"
+ "digest": "5c6fe71ce64fada50989593e066c3c7a6dc6910dc0bac3f17dea05c2ff3ff157"
 }
