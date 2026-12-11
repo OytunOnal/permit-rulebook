@@ -8,7 +8,7 @@ import {
   READ_ITS_RULES, writtenStateHeadline, writtenStateNamedRestLine, writtenStateRestLine, writtenStateRouteLine, writtenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
-import { answerWordsOf, countryNamed, saidLineOf, verdictFor } from "./verdict-cards.js";
+import { answerWordsOf, countryNamed, countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry } from "./s26-walks.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
@@ -162,11 +162,7 @@ describe("the named country gets the four-country headline", () => {
 });
 
 /** The country sections the verdict draws, in order. */
-const sectionsOf = (answers: Profile) => {
-  const { layout } = verdictFor(answers);
-  if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  return layout.sections;
-};
+const sectionsOf = (answers: Profile) => countrySectionsOf(verdictFor(answers));
 /** The order the result draws, by country code. */
 const order = (answers: Profile): string[] => sectionsOf(answers).map((s) => s.country);
 /** The country the verdict leads with, where its headline names one. */

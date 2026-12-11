@@ -6,7 +6,7 @@ import { routesNeed } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { verdictHtml, type Tally } from "../src/lib/verdict/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, answerWordsOf, countryNamed, paintedAsComposedScript, saidLineOf, verdictOn,
+  PAINTED_AS_COMPOSED, answerWordsOf, countryNamed, countrySectionsOf, paintedAsComposedScript, saidLineOf, verdictOn,
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
@@ -53,8 +53,7 @@ function expectWalkedVerdictSaysItOnFranceLine(): void {
   // what this case keeps is s21's own: the sentence with its link on
   // France's line.
   expect(verdict.action.masthead.announced).toBe("No route we check in France takes a research hosting agreement.");
-  if (verdict.layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  const sections = verdict.layout.sections;
+  const sections = countrySectionsOf(verdict);
   expect(sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
   const [fr, germany, spain, netherlands] = sections;
   const said = saidLineOf(verdict, fr!);

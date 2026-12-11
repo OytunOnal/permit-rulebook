@@ -4,7 +4,7 @@ import { NOTHING_OPEN_HEADLINE } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import type { CountrySection, Verdict, VerdictGroup } from "../src/lib/verdict/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, countryNamed, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
+  PAINTED_AS_COMPOSED, countryNamed, countrySectionsOf, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
 } from "./verdict-cards.js";
 import { expectNothingLeft } from "./wire.js";
 import { walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
@@ -27,8 +27,7 @@ type ReadSection = CountrySection & { name: string; said: { text: string; html: 
 /** The country sections the verdict for these answers draws, each with its name and its line. */
 const sectionsOf = (answers: Profile): ReadSection[] => {
   const verdict = verdictFor(answers);
-  if (verdict.layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  return verdict.layout.sections.map((s) => ({ ...s, name: countryNamed(s.country), said: saidLineOf(verdict, s) }));
+  return countrySectionsOf(verdict).map((s) => ({ ...s, name: countryNamed(s.country), said: saidLineOf(verdict, s) }));
 };
 /** The link in a country's line, where its line carries one. */
 const linkIn = (section: ReadSection): { text: string; href: string } | null => {
@@ -59,8 +58,7 @@ function expectNothingOpenWalkReadsFrancesWrittenState(): void {
   expect(/<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml ?? "")?.slice(1)).toEqual([url("/france/talent-researcher"), "read its rules"]);
   expect(m.announced + m.subline).not.toContain("Nothing open");
   // The strip stays, and the count is right.
-  if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  expect(layout.strip).toMatchObject({ open: 0, withinReach: 0, notYet: 23 });
+  expect(layout).toMatchObject({ kind: "countries", strip: { open: 0, withinReach: 0, notYet: 23 } });
   // France's section leads, open; the others follow in dataset order, collapsed as before.
   const sections = sectionsOf(WALKED_TO_NOTHING_OPEN);
   expect(sections.map((s) => [s.name, s.isOpen])).toEqual([
@@ -103,9 +101,7 @@ function otherFourCountryReaders(): { explorer: Profile; readerWithJobOffer: Pro
 function expectOtherFourCountryResults(): void {
   const { explorer, readerWithJobOffer, researcher } = otherFourCountryReaders();
   for (const [name, answers] of Object.entries({ explorer, readerWithJobOffer, researcher })) {
-    const { layout } = verdictFor(answers);
-    if (layout.kind !== "countries") throw new Error(`${name}: no country sections`);
-    expect(layout.strip, name).toMatchObject({ open: 0, withinReach: 0 });
+    expect(verdictFor(answers).layout, name).toMatchObject({ kind: "countries", strip: { open: 0, withinReach: 0 } });
   }
   // The explorer: dataset order. What would open more in Germany and Spain
   // is a transfer or a hosting agreement — arranged answers, no step (#175)
