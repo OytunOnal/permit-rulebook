@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { proseProvenance } from "permit-rulebook-data";
 import { makeDataPage } from "../src/lib/make-data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import {
   COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
@@ -67,7 +68,7 @@ function expectFreshnessSentenceWithoutTracker(html: string): void {
 }
 
 function expectMetaDescriptionWithoutTheDoor(html: string): void {
-  const { scored, quotedOnly } = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
+  const { scored, quotedOnly } = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
   const desc = sayDataMetaDescription(scored, quotedOnly, SHIPPED_DATASET.countries.length);
   expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
     quotedOnly} quoted and dated but not scored, across ${SHIPPED_DATASET.countries.length} countries, every value carrying `

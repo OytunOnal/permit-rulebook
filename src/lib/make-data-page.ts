@@ -26,6 +26,7 @@ import {
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads, type PackageTypes } from "./data-package.js";
 import { drawRulesReadStampPair } from "./identity.js";
 import { composeRouteJsonPath } from "./slug.js";
 import { drawDatasetLd } from "./draw-dataset-ld.js";
@@ -44,7 +45,7 @@ import DATA_PAGE_RULES from "./data-page.css?raw";
 /** What the data page's sections draw from: the dataset and its reckoned facts. */
 interface DataPageContext {
   dataset: Dataset;
-  facts: DatasetFacts;
+  facts: DatasetFacts<PackageTypes>;
 }
 
 /**
@@ -86,7 +87,7 @@ const drawDayFact = (term: string, day: string): string =>
  * visible text, like its `datetime` attribute and the footer, takes
  * `formatDatasetDay`'s dashed form. The version string in the dataset is untouched.
  */
-function drawDatesFacts(dataset: Dataset, facts: DatasetFacts): string {
+function drawDatesFacts(dataset: Dataset, facts: DatasetFacts<PackageTypes>): string {
   const { newestValueChanged: changed, watchRun: { lastRun } } = facts;
   return `<dl class="facts facts-dates">
         ${drawDayFact(DATASET_VERSION, formatDatasetDay(dataset.dataset_version))}
@@ -120,7 +121,7 @@ function drawHoldsSection(context: DataPageContext): string {
 }
 
 /** The daily check's claim, with the watch's last run and, on a day it missed sources, the exception. */
-function drawDailyCheck(run: WatchRun): string {
+function drawDailyCheck(run: WatchRun<PackageTypes>): string {
   const { lastRun } = run;
   const clause = unreadClause(run.unread);
   return `${escapeHtml(DAILY_CHECK_CLAIM)}${
@@ -156,7 +157,7 @@ function drawChecksSection(context: DataPageContext): string {
 }
 
 /** One country's routes, each as its own JSON with its route page's stamp. */
-function drawCountryJsonLinks(facts: DatasetFacts, country: Country): string {
+function drawCountryJsonLinks(facts: DatasetFacts<PackageTypes>, country: Country): string {
   return `
       <nav class="jsonlinks" aria-label="${escapeAttribute(sayCountryAsJsonLabel(phraseOf(country.code)))}">
         <b class="label">${escapeHtml(phraseOf(country.code))}</b>${country.routes.map((route) => `
@@ -189,7 +190,7 @@ function drawTakeSection(context: DataPageContext): string {
  * run other than today's.
  */
 export function makeDataPage(dataset: Dataset, state: WatchState): BuiltPage {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
   const title = DATA_PAGE_TITLE;
@@ -226,7 +227,7 @@ export function makeDataPage(dataset: Dataset, state: WatchState): BuiltPage {
  * of the dataset's facts, the page's it points to.
  */
 export function makeStatusAlias(dataset: Dataset, state: WatchState): BuiltPage {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const target = resolveSiteUrl(DATA_PATH);
   const title = STATUS_ALIAS_TITLE;
   const content = `<header class="masthead masthead-with-stamps">

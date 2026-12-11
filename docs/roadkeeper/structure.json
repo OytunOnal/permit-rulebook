@@ -531,6 +531,8 @@
   "src/lib/country-search/control/mount.ts": "presentation",
   "src/lib/country-search/control/view.ts": "presentation",
   "src/lib/country-search/country-search.ts": "presentation",
+  "src/lib/data-package.ts": "presentation",
+  "src/lib/data-types.ts": "domain",
   "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": "application",
   "src/lib/dataset-facts/dataset-wide/read-range.ts": "application",
   "src/lib/dataset-facts/per-page/reckon-route-facts.ts": "application",
@@ -1306,6 +1308,11 @@
   },
   {
    "from": "scripts/main-render-assets.mjs",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "scripts/main-render-assets.mjs",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -1565,6 +1572,11 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/arrival.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/breakpoint-widths.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
@@ -1715,14 +1727,59 @@
    "kind": "type-only"
   },
   {
+   "from": "src/lib/data-package.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/data-package.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "inheritance"
+  },
+  {
+   "from": "src/lib/data-package.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/data-package.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/data-package.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/dataset-facts/dataset-wide/dataset-counts.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
    "to": "src/lib/dataset-facts/dataset-wide/read-range.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "to": "src/lib/dataset-facts/dataset-wide/dataset-counts.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "to": "src/lib/dataset-facts/dataset-wide/dataset-counts.ts",
+   "kind": "inheritance"
   },
   {
    "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
@@ -1743,6 +1800,11 @@
    "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "to": "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "to": "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
+   "kind": "inheritance"
   },
   {
    "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
@@ -1758,6 +1820,11 @@
    "from": "src/lib/draw-dataset-ld.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/draw-dataset-ld.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/draw-dataset-ld.ts",
@@ -1846,6 +1913,11 @@
   },
   {
    "from": "src/lib/frame/body/gather-footer-facts.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/frame/body/gather-footer-facts.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "type-only"
   },
@@ -1873,6 +1945,11 @@
    "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/frame/framed-page.ts",
@@ -2147,6 +2224,11 @@
   {
    "from": "src/lib/interview-screen/lib/options.ts",
    "to": "src/lib/country-search/country-search.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview-screen/lib/options.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -2426,6 +2508,11 @@
   },
   {
    "from": "src/lib/interview/start-interview.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/interview/start-interview.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "dependency"
   },
@@ -2472,6 +2559,11 @@
   {
    "from": "src/lib/make-country-page.ts",
    "to": "src/lib/country-page.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -2536,6 +2628,11 @@
   },
   {
    "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
    "to": "src/lib/data-page.css",
    "kind": "dependency"
   },
@@ -2591,6 +2688,11 @@
   },
   {
    "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -2636,6 +2738,11 @@
   },
   {
    "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -2672,6 +2779,11 @@
   {
    "from": "src/lib/not-found.ts",
    "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/not-found.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -2736,6 +2848,11 @@
   },
   {
    "from": "src/lib/route-lines.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/route-lines.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "type-only"
   },
@@ -2748,6 +2865,11 @@
    "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/route-page/blocks/draw-rule-card.ts",
@@ -2841,6 +2963,11 @@
   },
   {
    "from": "src/lib/route-page/blocks/route-figure.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "type-only"
   },
@@ -2872,6 +2999,11 @@
   {
    "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -2956,6 +3088,11 @@
   },
   {
    "from": "src/lib/sitemap.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/sitemap.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -2980,9 +3117,19 @@
    "kind": "dependency"
   },
   {
+   "from": "src/lib/situations.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
    "from": "src/lib/social-card.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/social-card.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/social-card.ts",
@@ -3018,6 +3165,11 @@
    "from": "src/lib/verdict/compose/body-html.ts",
    "to": "src/lib/countries.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/body-html.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/body-html.ts",
@@ -3086,6 +3238,11 @@
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/card-parts.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -3138,6 +3295,11 @@
    "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
    "to": "src/lib/countries.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/full-card.ts",
@@ -3261,6 +3423,11 @@
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/rail.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rail.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -3316,6 +3483,11 @@
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/rows.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/rows.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -3363,6 +3535,11 @@
    "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/step-card.ts",
@@ -3416,6 +3593,11 @@
   },
   {
    "from": "src/lib/verdict/compose/drawn-cards.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/drawn-cards.ts",
    "to": "src/lib/verdict/compose/card/cards.ts",
    "kind": "dependency"
   },
@@ -3436,6 +3618,11 @@
   },
   {
    "from": "src/lib/verdict/compose/find-route-standing.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/find-route-standing.ts",
    "to": "src/lib/verdict/lib/index-by-unique-key.ts",
    "kind": "dependency"
   },
@@ -3448,6 +3635,11 @@
    "from": "src/lib/verdict/compose/headline.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/headline.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/headline.ts",
@@ -3556,12 +3748,22 @@
   },
   {
    "from": "src/lib/verdict/compose/steps-line.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/steps-line.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/compose/steps-line.ts",
    "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/compose/types.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "type-only"
   },
   {
@@ -3583,6 +3785,11 @@
    "from": "src/lib/verdict/compose/written-state.ts",
    "to": "src/lib/copy/verdict.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/compose/written-state.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/compose/written-state.ts",
@@ -3612,6 +3819,11 @@
   {
    "from": "src/lib/verdict/compose/written-state.ts",
    "to": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/layout.ts",
+   "to": "src/lib/data-types.ts",
    "kind": "type-only"
   },
   {
@@ -3656,6 +3868,11 @@
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
    "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
@@ -3686,6 +3903,11 @@
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
    "to": "src/lib/verdict/lib/find-field.ts",
    "kind": "dependency"
   },
@@ -3697,6 +3919,11 @@
   {
    "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
    "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/route-standing.ts",
+   "to": "src/lib/data-types.ts",
    "kind": "type-only"
   },
   {
@@ -3721,8 +3948,18 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/figure-gaps.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/figure-gaps.ts",
    "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
    "kind": "dependency"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/figure-gaps.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/reckon/lib/in-view.ts",
@@ -3731,7 +3968,32 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/in-view.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/in-view.ts",
    "to": "src/lib/verdict/reckon/lib/steps.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/in-view.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/money-shortfall.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/money-shortfall.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/steps.ts",
+   "to": "src/lib/data-types.ts",
    "kind": "type-only"
   },
   {
@@ -3766,6 +4028,16 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "to": "src/lib/data-types.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "to": "src/lib/situations.ts",
+   "kind": "inheritance"
+  },
+  {
+   "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "to": "src/lib/situations.ts",
    "kind": "type-only"
   },
@@ -3777,6 +4049,11 @@
   {
    "from": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "to": "src/lib/verdict/reckon/lib/money-shortfall.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/reckon/reckon-verdict.ts",
+   "to": "src/lib/data-types.ts",
    "kind": "type-only"
   },
   {
@@ -3818,6 +4095,11 @@
    "from": "src/lib/verdict/reckon/reckon-verdict.ts",
    "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
+  },
+  {
+   "from": "src/lib/verdict/verdict.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/verdict.ts",
@@ -4066,6 +4348,11 @@
   },
   {
    "from": "tests/answers.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/answers.test.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
@@ -4117,6 +4404,11 @@
   {
    "from": "tests/arrival.test.ts",
    "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/arrival.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -4931,6 +5223,11 @@
   },
   {
    "from": "tests/checked-words.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/checked-words.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -5161,6 +5458,11 @@
   },
   {
    "from": "tests/correction-landing.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/correction-landing.test.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
@@ -5267,6 +5569,11 @@
   {
    "from": "tests/country-mark.test.ts",
    "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/country-mark.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -5421,6 +5728,11 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/data-page-facts.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -5457,6 +5769,11 @@
   {
    "from": "tests/dataset-ld.test.ts",
    "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/dataset-ld.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -5542,6 +5859,11 @@
   {
    "from": "tests/escaping.test.ts",
    "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -5707,6 +6029,11 @@
   {
    "from": "tests/experience-questions.test.ts",
    "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -5916,6 +6243,11 @@
   },
   {
    "from": "tests/feedback-walk.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-walk.test.ts",
    "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
@@ -5962,6 +6294,11 @@
   {
    "from": "tests/first-paint-arrivals.test.ts",
    "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/first-paint-arrivals.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -6266,6 +6603,11 @@
   },
   {
    "from": "tests/footer.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -6347,6 +6689,11 @@
   {
    "from": "tests/four-country-walks.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/frame-alone.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -6442,6 +6789,11 @@
   {
    "from": "tests/gloss.test.ts",
    "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/gloss.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -6661,6 +7013,11 @@
   },
   {
    "from": "tests/identity-on-both-screens.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/identity-on-both-screens.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -6827,6 +7184,11 @@
   {
    "from": "tests/interview-page-card.test.ts",
    "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/interview-page-card.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -7561,6 +7923,11 @@
   },
   {
    "from": "tests/page-copy.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -7871,6 +8238,11 @@
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/quoted-only-routes.test.ts",
    "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
@@ -7927,6 +8299,11 @@
   {
    "from": "tests/read-range.test.ts",
    "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/read-range.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -8281,6 +8658,11 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-dates.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -8382,6 +8764,11 @@
   {
    "from": "tests/route-page-edge-readers.test.ts",
    "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -8771,6 +9158,11 @@
   },
   {
    "from": "tests/set-aside.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/set-aside.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -9126,6 +9518,11 @@
   },
   {
    "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -9212,6 +9609,11 @@
   {
    "from": "tests/unread-sources-said.test.ts",
    "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/data-package.ts",
    "kind": "dependency"
   },
   {
@@ -9681,6 +10083,11 @@
   },
   {
    "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/data-package.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -10007,6 +10414,11 @@
   "src/lib/country-search/country-search.ts": [],
   "src/lib/dataset-facts/reckon-dataset-facts.ts": [
    {
+    "name": "DatasetFactsReads",
+    "kind": "type",
+    "exported": true
+   },
+   {
     "name": "WatchRun",
     "kind": "type",
     "exported": true
@@ -10316,6 +10728,41 @@
   ],
   "src/lib/verdict/verdict.ts": [
    {
+    "name": "ComparedLayout",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "CountrySection",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "HeadlineLayout",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "Tally",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "RouteStanding",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "VerdictLayout",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "verdictReads",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "composeOutrightVerdict",
     "kind": "fn",
     "exported": false
@@ -10383,11 +10830,6 @@
    {
     "name": "Section",
     "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "notYetReads",
-    "kind": "const",
     "exported": false
    },
    {
@@ -11676,6 +12118,11 @@
   ],
   "src/lib/arrival.ts": [
    {
+    "name": "ArrivalReads",
+    "kind": "type",
+    "exported": true
+   },
+   {
     "name": "RouteArrival",
     "kind": "type",
     "exported": false
@@ -11727,6 +12174,11 @@
    },
    {
     "name": "Arrival",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "AddressedArrival",
     "kind": "type",
     "exported": true
    },
@@ -13609,6 +14061,145 @@
     "exported": true
    }
   ],
+  "src/lib/data-package.ts": [
+   {
+    "name": "PackageTypes",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "fieldIds",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "datasetFactsReads",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "arrivalReads",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "situationReads",
+    "kind": "const",
+    "exported": true
+   }
+  ],
+  "src/lib/data-types.ts": [
+   {
+    "name": "DataTypes",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "Answers",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "FieldIds",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "DatasetShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "FieldShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "FieldOptionShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "Band",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "CountryShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "RouteShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "CriterionShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "ThresholdCriterionOf",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "PointsRow",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "RouteResultShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "CriterionResultShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "UnlockShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "RoutesFreedByAJobOfferShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "QuotedSource",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "ProvenanceEntry",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "NoticeShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "ProseProvenance",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "UnreadSourceShape",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "WatchStateShape",
+    "kind": "type",
+    "exported": true
+   }
+  ],
   "src/lib/draw-dataset-ld.ts": [
    {
     "name": "CC_BY_4",
@@ -14382,7 +14973,17 @@
   ],
   "src/lib/situations.ts": [
    {
+    "name": "SituationReads",
+    "kind": "type",
+    "exported": true
+   },
+   {
     "name": "WrittenStateMark",
+    "kind": "type",
+    "exported": true
+   },
+   {
+    "name": "DeclaredSituation",
     "kind": "type",
     "exported": true
    },
@@ -14736,6 +15337,8 @@
   "src/lib/copy/route-page.ts",
   "src/lib/copy/verdict.ts",
   "src/lib/countries.ts",
+  "src/lib/data-package.ts",
+  "src/lib/data-types.ts",
   "src/lib/draw-dataset-ld.ts",
   "src/lib/escape-html.ts",
   "src/lib/first-paint.ts",
@@ -14774,5 +15377,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a469ec6f4a7ad4f1fb0ba870b77512b31046b2f923800d0f65549072f0f76467"
+ "digest": "81abd13d00d9dbcd26236250571ed9c8f13f4daf8a0de4cd068cafd8cc648cf4"
 }

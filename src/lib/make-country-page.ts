@@ -11,6 +11,7 @@ import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
   findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads, type PackageTypes } from "./data-package.js";
 import {
   composeGist, composeRouteFigure, composeWhoRoutesAreForSentence,
 } from "./route-lines.js";
@@ -64,7 +65,7 @@ function composeCountryDescription(country: Country, total: number): string {
  * facts, the country, and the page's memory of what it has already explained. */
 interface CountryCardContext {
   dataset: Dataset;
-  facts: DatasetFacts;
+  facts: DatasetFacts<PackageTypes>;
   country: Country;
   glossary: Glossary;
 }
@@ -161,7 +162,7 @@ function drawCountryCta(country: Country, quotedOnlyCount: number): string {
 }
 
 /** The page's main: the routes the checker asks about, the ones it does not, and the way on. */
-function drawCountryMain(dataset: Dataset, facts: DatasetFacts, country: Country): string {
+function drawCountryMain(dataset: Dataset, facts: DatasetFacts<PackageTypes>, country: Country): string {
   const { scored, quotedOnly } = splitListedRoutes(country);
   const quotedOnlyCount = findCountryFacts(facts, country).counts.quotedOnly;
   // One page, one memory of what it has already explained. A stranger meets
@@ -185,7 +186,7 @@ function drawCountryMain(dataset: Dataset, facts: DatasetFacts, country: Country
  */
 export function makeCountryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
   const { country, path } = address;
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const countryFacts = findCountryFacts(facts, country);
   const title = sayCountryPageTitle(phraseOf(country.code));
   const metaDescription = composeCountryDescription(country, countryFacts.counts.total);

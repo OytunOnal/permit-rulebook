@@ -8,6 +8,7 @@ import { composeStepTitle, type VerdictScreen } from "./card/cards.js";
 import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-standing.js";
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 import { composePrintedShortfall } from "./printed-shortfall.js";
 import { composeWrittenState } from "./written-state.js";
 
@@ -20,7 +21,7 @@ import { composeWrittenState } from "./written-state.js";
  * result it says which country the route is in; a one-country result names
  * none (ruling 2 on #362).
  */
-function composeNearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: string | null): string {
+function composeNearNote(screen: VerdictScreen, compared: ReckonedComparison<PackageTypes>, nearest: string | null): string {
   if (nearest === null) return "";
   const named = compared.inView.results.find((r) => r.route.id === nearest);
   if (!named) throw new Error(`the results hold no nearest route ${nearest}`);
@@ -38,7 +39,7 @@ function stressNearNote(headline: string, note: string): Headline {
 }
 
 /** The written state's words, for the key the layout's headline carries. */
-function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
+function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey<PackageTypes>): Headline {
   const writtenState = composeWrittenState(screen.dataset, writtenStateKey);
   return { headline: writtenState.headline, writtenState };
 }
@@ -51,7 +52,7 @@ function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: Wri
  * first by its card's title; nothing open, with what to do next as part
  * of the one line; or the open routes, the nearest within reach stressed.
  */
-export function composeComparedHeadline(screen: VerdictScreen, compared: ReckonedComparison): Headline {
+export function composeComparedHeadline(screen: VerdictScreen, compared: ReckonedComparison<PackageTypes>): Headline {
   const reckoned = compared.layout.headline;
   switch (reckoned.kind) {
     case "written-state":

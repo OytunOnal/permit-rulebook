@@ -1,6 +1,7 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { findCountryFacts, reckonDatasetFacts, findRouteFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "./data-package.js";
 import { escapeAttribute } from "./escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, NOT_FOUND_PATH, STATUS_PATH, composeAbsoluteUrl } from "./site.js";
 import { listCountryAddresses, listRouteAddresses } from "./slug.js";
@@ -49,7 +50,7 @@ export interface SitemapEntry {
  * them.
  */
 export function listSitemapEntries(dataset: Dataset, state: WatchState): SitemapEntry[] {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const newest = facts.readRange.newest;
   return [
     { path: "/", lastmod: newest },

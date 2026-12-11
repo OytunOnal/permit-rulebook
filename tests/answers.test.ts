@@ -7,6 +7,7 @@ import { PAINTED_AS_COMPOSED, listEveryDrawnRoute, composePaintedAsComposedScrip
 import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * Two things the interview does, walked in a browser.
@@ -87,7 +88,7 @@ async function expectClashPaintedAsComposed() {
   // verdict's ("two answers that cannot both be true, from the verdict");
   // the page paints it, over the record as it restores it.
   const composePaintedScript = (answers: Profile) =>
-    composePaintedAsComposedScript(composeVerdictFor(replayRecord(SHIPPED_DATASET, answers, Object.keys(answers)).answers));
+    composePaintedAsComposedScript(composeVerdictFor(replayRecord(arrivalReads, SHIPPED_DATASET, { answers, order: Object.keys(answers) }).answers));
   const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);

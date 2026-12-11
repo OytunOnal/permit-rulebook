@@ -1,9 +1,21 @@
 // @level application
-import {
-  DESTINATION_FIELD, SITUATION_FIELD, phraseOf, fieldOptions, isScored, situationsAsked, type Country, type Dataset,
-  type Profile, type Route,
-} from "permit-rulebook-data";
 import { findCountryByAnswer } from "./countries.js";
+import type { Answers, DataTypes, FieldIds } from "./data-types.js";
+
+/**
+ * What the written-state mark reads from the data package, handed over by
+ * the caller (`data-package.ts`), so this file imports nothing outside the
+ * project: the first two questions' ids, a field's options, which situation
+ * answers each destination's scored routes take, whether a route is scored,
+ * and a country's phrase within a sentence.
+ */
+export interface SituationReads<T extends DataTypes> {
+  fieldIds: FieldIds;
+  listFieldOptions: (dataset: T["Dataset"], id: string) => T["FieldOption"][];
+  indexSituationsAsked: (dataset: T["Dataset"]) => Map<string, Set<string>>;
+  isScored: (route: T["Route"]) => boolean;
+  findCountryPhrase: (code: string) => string;
+}
 
 /**
  * A situation no scored route in the chosen country takes.
@@ -28,12 +40,18 @@ import { findCountryByAnswer } from "./countries.js";
  * round — the situation is on the record, the option is the country — and
  * the same mark is drawn under France there.
  */
-export interface WrittenStateMark {
+export interface WrittenStateMark<T extends DataTypes> {
   /** The country's phrase within a sentence, the data package's. */
   country: string;
   /** The quoted route that carries this situation, when one does, and its
    * country; the page that draws the mark builds its address. */
-  quoted?: { country: Country; route: Route };
+  quoted?: { country: T["Country"]; route: T["Route"] };
+}
+
+/** A situation answer under a destination answer: what a mark is found for. */
+export interface DeclaredSituation {
+  destination: string | undefined;
+  situation: string;
 }
 
 /**
@@ -41,18 +59,21 @@ export interface WrittenStateMark {
  * where a scored route takes it, where the destination is not one country,
  * or where the answer is the fallback.
  */
-export function findWrittenStateMark(dataset: Dataset, destination: string | undefined, situation: string): WrittenStateMark | null {
+export function findWrittenStateMark<T extends DataTypes>(
+  reads: SituationReads<T>, dataset: T["Dataset"], declared: DeclaredSituation,
+): WrittenStateMark<T> | null {
+  const { destination, situation } = declared;
   if (destination === undefined) return null;
-  const option = fieldOptions(dataset, SITUATION_FIELD).find((o) => o.value === situation);
+  const option = reads.listFieldOptions(dataset, reads.fieldIds.situation).find((o) => o.value === situation);
   const neverMarked = !option || option.is_fallback || option.is_unknown;
   if (neverMarked) return null;
-  const asked = situationsAsked(dataset).get(destination);
+  const asked = reads.indexSituationsAsked(dataset).get(destination);
   if (!asked || asked.has(situation)) return null;
   const country = findCountryByAnswer(dataset, destination);
   if (!country) return null;
-  const quoted = country.routes.find((r) => !isScored(r) && r.situations?.includes(situation));
+  const quoted = country.routes.find((r) => !reads.isScored(r) && r.situations?.includes(situation));
   return {
-    country: phraseOf(country.code),
+    country: reads.findCountryPhrase(country.code),
     ...(quoted ? { quoted: { country, route: quoted } } : {}),
   };
 }
@@ -79,12 +100,16 @@ export interface QuestionOption {
  * situation is declared. One derivation either way; the renderer asks this
  * and never chooses a key itself.
  */
-export function findMarkUnder(dataset: Dataset, option: QuestionOption, answers: Profile): WrittenStateMark | null {
-  const { field, value } = option;
-  if (field === SITUATION_FIELD) return findWrittenStateMark(dataset, answers[DESTINATION_FIELD], value);
+export function findMarkUnder<T extends DataTypes>(
+  reads: SituationReads<T>, dataset: T["Dataset"], under: { option: QuestionOption; answers: Answers },
+): WrittenStateMark<T> | null {
+  const { field, value } = under.option;
+  const { answers } = under;
+  const { destination, situation } = reads.fieldIds;
+  if (field === situation) return findWrittenStateMark(reads, dataset, { destination: answers[destination], situation: value });
   if (field === SITUATION_COUNTRY_FIELD) {
-    const situation = answers[SITUATION_FIELD];
-    return situation === undefined ? null : findWrittenStateMark(dataset, value, situation);
+    const declared = answers[situation];
+    return declared === undefined ? null : findWrittenStateMark(reads, dataset, { destination: value, situation: declared });
   }
   return null;
 }

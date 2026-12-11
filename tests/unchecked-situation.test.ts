@@ -24,6 +24,7 @@ import { InterviewPage, type ScreenShown } from "../scripts/interview-page/inter
 import { readMarks, drawSituationScreen, readWrittenState } from "./situation-marks.js";
 import { PINNED_WATCH_STATE, composeWatchState } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { situationReads } from "../src/lib/data-package.js";
 
 /** The written state's headline for France → research. */
 const FRANCE_RESEARCH_HEADLINE = "No route we check in France takes a research hosting agreement.";
@@ -46,7 +47,7 @@ const readPrecond = (answers: Profile, route: string): string =>
  */
 describe("the interview knows which situations a destination's scored routes ask", () => {
   it("derives the France mark from the dataset, and links the quoted route that would have asked", () => {
-    const mark = findWrittenStateMark(SHIPPED_DATASET, "fr", "research");
+    const mark = findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: "fr", situation: "research" });
     expect(mark).not.toBeNull();
     expect(mark!.country).toBe("France");
     expect(mark!.quoted?.route.name).toBe("Talent — researcher (chercheur)"); // ruling 19: the route, not its address
@@ -89,16 +90,16 @@ function expectOnlyUnaskedSituationsMarked(): void {
   expect(asked.get("es")!.has("none")).toBe(false);
   for (const destination of ["de", "fr", "es", "nl", "all"])
     for (const o of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
-      const mark = findWrittenStateMark(SHIPPED_DATASET, destination, o.value);
+      const mark = findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination, situation: o.value });
       if (o.is_fallback || asked.get(destination)!.has(o.value)) expect(mark, `${destination}:${o.value}`).toBeNull();
       else expect(mark, `${destination}:${o.value}`).not.toBeNull();
     }
   // Which leaves exactly one marked answer in the whole dataset today.
   const marked = ["de", "fr", "es", "nl", "all"].flatMap((d) =>
-    fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => findWrittenStateMark(SHIPPED_DATASET, d, o.value)).map((o) => `${d}:${o.value}`));
+    fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: d, situation: o.value })).map((o) => `${d}:${o.value}`));
   expect(marked).toEqual(["fr:research"]);
   // And no mark before the destination is known.
-  expect(findWrittenStateMark(SHIPPED_DATASET, undefined, "research")).toBeNull();
+  expect(findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: undefined, situation: "research" })).toBeNull();
 }
 
 /** Checks France's question 2 marks research alone, with its link, after a still-selectable button. */
@@ -121,7 +122,7 @@ function expectFranceResearchMarkedAfterItsButton(): void {
 function expectMarkEscapesTheNamesItPrints(): void {
   // Ruling 19: the mark carries a route and its country, and the address is
   // built from them. France's quoted route, renamed, its address a query.
-  const { country, route } = findWrittenStateMark(SHIPPED_DATASET, "fr", "research")!.quoted!;
+  const { country, route } = findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: "fr", situation: "research" })!.quoted!;
   const quoted = {
     country: { ...country, name: "A" },
     route: { ...route, name: "<x>", slug: "b?c=d&e" },

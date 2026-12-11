@@ -1,10 +1,10 @@
 // @level application
-import {
-  deriveBands, gapCriterionOf, type Band, type Dataset, type Profile, type RouteResult, type ThresholdCriterion,
-} from "permit-rulebook-data";
+import type { Band, DataTypes, ThresholdCriterionOf } from "../../../data-types.js";
+import type { AnsweredDataset } from "./verdict-layout.js";
 
-export const findBand = (dataset: Dataset, field: string, answers: Profile) =>
-  deriveBands(dataset, field).find((b) => b.id === answers[field]);
+/** The reader's band on a money field, among the bands the data package derives for it, or none. */
+export const findBand = <T extends DataTypes>({ dataset, answers, reads }: AnsweredDataset<T>, field: string): Band | undefined =>
+  reads.deriveBands(dataset, field).find((b) => b.id === answers[field]);
 
 /**
  * The gte CRITERION this result was measured against — the glossary fixes both
@@ -16,8 +16,10 @@ export const findBand = (dataset: Dataset, field: string, answers: Profile) =>
  * reader with a good salary and too little in the bank told her salary is
  * short.
  */
-export const findMeasuredCriterion = (dataset: Dataset, routeResult: RouteResult, answers: Profile): ThresholdCriterion | undefined =>
-  gapCriterionOf(dataset, routeResult, answers) as ThresholdCriterion | undefined;
+export const findMeasuredCriterion = <T extends DataTypes>(
+  { dataset, answers, reads }: AnsweredDataset<T>, routeResult: T["RouteResult"],
+): ThresholdCriterionOf<T> | undefined =>
+  reads.findGapCriterion(dataset, routeResult, answers);
 
 /**
  * What a route within reach on money is short of, decided once and in no
@@ -33,26 +35,26 @@ export type MoneyShortfall =
   | { kind: "open-below"; field: string; line: number; band: Band };
 
 /** A gap on money as the engine measures it: the criterion it was measured
- * against, and the widest gap of the reader's band. */
+ * against, as far as the gap reads it, and the widest gap of the reader's band. */
 export interface MoneyGap {
-  criterion: ThresholdCriterion;
+  criterion: { field: string; threshold: { amount: number } };
   gap: number;
 }
 
 /** A gap on money decided on the reader's band: from a band open at the
  * bottom, the line the criterion asks, with the band; otherwise the bounded
  * gap. The one place a money gap is decided. */
-export function decideMoneyShortfall(dataset: Dataset, { criterion, gap }: MoneyGap, answers: Profile): MoneyShortfall {
+export function decideMoneyShortfall<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, { criterion, gap }: MoneyGap): MoneyShortfall {
   const { field } = criterion;
-  const band = findBand(dataset, field, answers);
+  const band = findBand(answeredDataset, field);
   if (band && band.min === undefined) return { kind: "open-below", field, line: criterion.threshold.amount, band };
   return { kind: "bounded", field, gap };
 }
 
 /** The money shortfall of a result on the answers it was evaluated on, or
  * undefined where it has no money gap. */
-export function reckonMoneyShortfall(dataset: Dataset, routeResult: RouteResult, answers: Profile): MoneyShortfall | undefined {
-  const measured = findMeasuredCriterion(dataset, routeResult, answers);
+export function reckonMoneyShortfall<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, routeResult: T["RouteResult"]): MoneyShortfall | undefined {
+  const measured = findMeasuredCriterion(answeredDataset, routeResult);
   if (!routeResult.gap_max || !measured) return undefined;
-  return decideMoneyShortfall(dataset, { criterion: measured, gap: routeResult.gap_max }, answers);
+  return decideMoneyShortfall(answeredDataset, { criterion: measured, gap: routeResult.gap_max });
 }

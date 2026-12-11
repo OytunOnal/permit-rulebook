@@ -1,6 +1,8 @@
 // @level application
-import type { Band, Dataset, Profile, ThresholdCriterion } from "permit-rulebook-data";
-import type { WrittenStateMark } from "../../../situations.js";
+import type {
+  Answers, Band, DataTypes, PointsRow, ThresholdCriterionOf,
+} from "../../../data-types.js";
+import type { SituationReads, WrittenStateMark } from "../../../situations.js";
 import type { FigureGap } from "./figure-gaps.js";
 import type { MoneyShortfall } from "./money-shortfall.js";
 
@@ -14,10 +16,43 @@ import type { MoneyShortfall } from "./money-shortfall.js";
  * dataset values. The files that draw read this to word and draw it (#314).
  */
 
-/** The dataset and the answers given to it: what the layout is reckoned on. */
-export interface AnsweredDataset {
-  dataset: Dataset;
-  answers: Profile;
+/**
+ * What the verdict reads from the data package, handed over by the verdict's
+ * entry (`verdict.ts`), so the reckoning imports nothing outside the project: the first two questions' ids; the engine's results, notices
+ * and unlocks; a field's options, bands and period; a criterion's walk and a
+ * points item's rows; what a job offer frees and the answers with a step
+ * taken; the criterion a gap was measured against, the deciding criteria and
+ * the live unknowns; where a not-yet row stands; and what the written-state
+ * mark reads.
+ */
+export interface VerdictReads<T extends DataTypes> extends SituationReads<T> {
+  evaluate: (dataset: T["Dataset"], answers: Answers) => T["RouteResult"][];
+  isClosed: (routeResult: T["RouteResult"]) => boolean;
+  listNotices: (dataset: T["Dataset"], answers: Answers) => T["Notice"][];
+  listUnlocks: (dataset: T["Dataset"], answers: Answers) => T["Unlock"][];
+  deriveBands: (dataset: T["Dataset"], field: string) => Band[];
+  readPeriod: (dataset: T["Dataset"], field: string) => "month" | "year" | undefined;
+  forEachCriterion: (criteria: T["Criterion"][], visit: (criterion: T["Criterion"]) => void) => void;
+  listItemRows: (item: T["PointsItem"]) => PointsRow[];
+  listRoutesFreedByAJobOffer: (dataset: T["Dataset"], answers: Answers) => T["RoutesFreedByAJobOffer"][];
+  composeAnswersWithUnlock: (unlock: T["Unlock"], answers: Answers) => Answers;
+  findGapCriterion: (dataset: T["Dataset"], routeResult: T["RouteResult"], answers: Answers) => ThresholdCriterionOf<T> | undefined;
+  listDecidingCriteria: (results: T["CriterionResult"][]) => T["CriterionResult"][];
+  listLiveUnknowns: (routeResult: T["RouteResult"], answers: Answers) => string[];
+  isPlacedElsewhere: (routeResult: T["RouteResult"], answers: Answers) => boolean;
+  isStepGated: (dataset: T["Dataset"], routeResult: T["RouteResult"], answers: Answers) => boolean;
+}
+
+/** The dataset and what the verdict reads from the data package. */
+export interface DatasetAndReads<T extends DataTypes> {
+  dataset: T["Dataset"];
+  reads: VerdictReads<T>;
+}
+
+/** The dataset, the answers given to it, and what the verdict reads from the
+ * data package: what the layout is reckoned on. */
+export interface AnsweredDataset<T extends DataTypes> extends DatasetAndReads<T> {
+  answers: Answers;
 }
 
 /** One answer to one question: the question's field and the option's value. */
@@ -118,7 +153,7 @@ export interface Strip {
 
 /** What one country's summary row counts, and the country's mark, where the
  * written-state sentence stands in for its not-yet count. */
-export interface Tally extends Strip {
+export interface Tally<T extends DataTypes> extends Strip {
   steps: number;
   /** The routes the country's job offer line would check (ruling 7 of #187). */
   checkedWithJobOffer: number;
@@ -128,14 +163,14 @@ export interface Tally extends Strip {
   /** The written-state mark for the declared situation, where the country's scored
    * routes do not take it, which its line words; null where they do, or no
    * situation is declared (ruling 3 on #322). */
-  mark: WrittenStateMark | null;
+  mark: WrittenStateMark<T> | null;
 }
 
 /** One country's section on the several-country layout, by the country's code. */
-export interface CountrySection {
+export interface CountrySection<T extends DataTypes> {
   country: string;
   isOpen: boolean;
-  tally: Tally;
+  tally: Tally<T>;
   groups: VerdictGroup[];
 }
 
@@ -145,10 +180,10 @@ export type Explore = "one-country" | "several-countries";
 /** Where a written state stands: the answer it is keyed by, the destination
  * answer of the country the reader named at question 3 on the four-country
  * path only — the mark, and the situation. */
-export interface WrittenStateKey {
+export interface WrittenStateKey<T extends DataTypes> {
   key: string;
   named: string | undefined;
-  mark: WrittenStateMark;
+  mark: WrittenStateMark<T>;
   situation: string;
 }
 
@@ -158,8 +193,8 @@ export interface WrittenStateKey {
  * by key. The written state comes with its key, once for the screen
  * (ruling 3 on #322); the others are a comparison's own.
  */
-export type HeadlineLayout =
-  | { kind: "written-state"; writtenStateKey: WrittenStateKey }
+export type HeadlineLayout<T extends DataTypes> =
+  | { kind: "written-state"; writtenStateKey: WrittenStateKey<T> }
   | { kind: "unsettled"; routes: number; nearest: string | null }
   | { kind: "steps"; steps: number; nearest: string }
   | { kind: "nothing-open"; explore: Explore }
@@ -173,22 +208,22 @@ export type BandAgainstThreshold = { kind: "above" } | { kind: "below" } | { kin
 
 /** One threshold the rail draws, as its criterion, and where the reader's
  * band stands against it. */
-export interface ThresholdAsked {
-  criterion: ThresholdCriterion;
+export interface ThresholdAsked<T extends DataTypes> {
+  criterion: ThresholdCriterionOf<T>;
   bandStands: BandAgainstThreshold;
 }
 
 /** What a route is measured on: the deciding criterion, and the reader's
  * band on its field, or null where the reader gave no answer there; and the
  * thresholds the rail draws against that band (ruling 22 on #372). */
-export interface MeasuredOn {
-  criterion: ThresholdCriterion;
+export interface MeasuredOn<T extends DataTypes> {
+  criterion: ThresholdCriterionOf<T>;
   band: Band | null;
   /** The thresholds the route asks of this reader on that field: the deciding
    * path's, each amount once, lowest first, or the deciding criterion's alone
    * where no deciding path asks one; each with where the band stands against
    * it. None where the reader gave no answer there. */
-  thresholds: ThresholdAsked[];
+  thresholds: ThresholdAsked<T>[];
 }
 
 /**
@@ -196,14 +231,14 @@ export interface MeasuredOn {
  * what the card, the headline and the rail draw, decided once. A route's
  * points gap is not here: the engine hands it on the result.
  */
-export interface RouteStanding {
+export interface RouteStanding<T extends DataTypes> {
   /** On a route within reach on money, what it is short of, unprinted: a
    * bounded gap, or, from a band open at the bottom, the line with the
    * reader's band. Null on any other route. */
   shortfall: MoneyShortfall | null;
   /** The deciding criterion and the reader's band there, which the rail
    * draws; null where no amount decides the route. */
-  measuredOn: MeasuredOn | null;
+  measuredOn: MeasuredOn<T> | null;
   /** Each figure the route is short on, in the dataset's order, as the card's
    * lead line and the not-yet row's gap line say them: an amount with its
    * shortfall decided as `shortfall` is, or points; none where it misses by
@@ -220,7 +255,7 @@ export interface RouteStanding {
 }
 
 /** Each route's standing, by the route's id. */
-export type RouteStandings = Record<string, RouteStanding>;
+export type RouteStandings<T extends DataTypes> = Record<string, RouteStanding<T>>;
 
 /** What one country's section, or the flat layout's one country, holds for
  * the first screen's lines: the country, by its code, the Leverage steps its
@@ -242,23 +277,23 @@ interface FirstScreenLines {
 /** A comparison's layout: one country flat, or a section per country, the
  * country the headline is about first where it names one; and each route's
  * standing by its id, beside the groups that list those ids. */
-export type ComparedLayout = FirstScreenLines & (
+export type ComparedLayout<T extends DataTypes> = FirstScreenLines & (
   | {
-    kind: "one-country"; country: string; strip: Strip; headline: HeadlineLayout; groups: VerdictGroup[];
-    routeStandings: RouteStandings;
+    kind: "one-country"; country: string; strip: Strip; headline: HeadlineLayout<T>; groups: VerdictGroup[];
+    routeStandings: RouteStandings<T>;
     /** The count of Leverage steps the Steps line names, its link going to
      * `country`'s steps; null where none is drawn: no step, or the headline
      * already names one (ruling 9 on #362). */
     stepsOnLine: number | null;
   }
   | {
-    kind: "countries"; strip: Strip; headline: HeadlineLayout;
+    kind: "countries"; strip: Strip; headline: HeadlineLayout<T>;
     /** The country named at question 3, whose section leads, open, by its
      * code; null where none is named and the sections keep the dataset's
      * order. */
     lead: string | null;
-    sections: CountrySection[];
-    routeStandings: RouteStandings;
+    sections: CountrySection<T>[];
+    routeStandings: RouteStandings<T>;
     /** The Steps line's countries, in screen order: one holding per country
      * whose steps group offers a Leverage step; none where no country does,
      * or the headline already names a step (ruling 9 on #362). */
@@ -266,4 +301,4 @@ export type ComparedLayout = FirstScreenLines & (
   });
 
 /** The screen's body as data: the notice screen, or a comparison's. */
-export type VerdictLayout = { kind: "notice" } | ComparedLayout;
+export type VerdictLayout<T extends DataTypes> = { kind: "notice" } | ComparedLayout<T>;

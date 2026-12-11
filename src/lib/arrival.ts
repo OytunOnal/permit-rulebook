@@ -1,7 +1,18 @@
 // @level application
-import { DESTINATION_FIELD, isScored, remainingQuestions } from "permit-rulebook-data";
-import type { Country, Dataset, Profile, Route } from "permit-rulebook-data";
 import { findCountryByAnswer } from "./countries.js";
+import type { Answers, DataTypes, FieldIds } from "./data-types.js";
+
+/**
+ * What an arrival reads from the data package, handed over by the caller
+ * (`data-package.ts`), so this file imports nothing outside the project: the
+ * first two questions' ids, whether a route is scored, and the questions the
+ * interview would still ask on a set of answers.
+ */
+export interface ArrivalReads<T extends DataTypes> {
+  fieldIds: FieldIds;
+  isScored: (route: T["Route"]) => boolean;
+  listRemainingQuestions: (dataset: T["Dataset"], answers: Answers) => { field: string }[];
+}
 
 /**
  * Arriving at the interview from a route page.
@@ -14,9 +25,9 @@ import { findCountryByAnswer } from "./countries.js";
  * The whole arrival is decided by `decideArrival`, one call a test drives with the
  * address as a string; the line's words and markup are `arrival-line.ts`'.
  */
-interface RouteArrival {
-  route: Route;
-  country: Country;
+interface RouteArrival<T extends DataTypes> {
+  route: T["Route"];
+  country: T["Country"];
 }
 
 /**
@@ -32,14 +43,14 @@ interface RouteArrival {
  * results it can never appear in: the screen would promise a verdict on the one
  * route the whole page said it would never reach.
  */
-function readRouteArrival(dataset: Dataset, search: string): RouteArrival | null {
+function readRouteArrival<T extends DataTypes>(reads: ArrivalReads<T>, dataset: T["Dataset"], search: string): RouteArrival<T> | null {
   const id = new URLSearchParams(search).get("route");
-  const found = id ? findRouteById(dataset, id) : null;
-  return found && isScored(found.route) ? found : null;
+  const found = id ? findRouteById<T>(dataset, id) : null;
+  return found && reads.isScored(found.route) ? found : null;
 }
 
 /** The route the dataset has by this id, with the country it stands in, scored or not; null when none has it. */
-function findRouteById(dataset: Dataset, id: string): RouteArrival | null {
+function findRouteById<T extends DataTypes>(dataset: T["Dataset"], id: string): RouteArrival<T> | null {
   for (const country of dataset.countries)
     for (const route of country.routes)
       if (route.id === id) return { route, country };
@@ -57,7 +68,7 @@ function findRouteById(dataset: Dataset, id: string): RouteArrival | null {
  * louder than the question the reader is asking now; it is moved, and the
  * screen says so.
  */
-function readDestinationAnswer(country: Country): string {
+function readDestinationAnswer(country: { code: string }): string {
   return country.code.toLowerCase();
 }
 
@@ -82,7 +93,7 @@ export function sortArrivalRouteFirst<T extends { route: { id: string } }>(rows:
  * A code the dataset does not have is ignored, for the reason a stale route id
  * is: a stranger with an old link gets the ordinary interview, not an error.
  */
-function readCountryArrival(dataset: Dataset, search: string): Country | null {
+function readCountryArrival<T extends DataTypes>(reads: ArrivalReads<T>, dataset: T["Dataset"], search: string): T["Country"] | null {
   const params = new URLSearchParams(search);
   const code = params.get("country");
   if (code)
@@ -93,8 +104,8 @@ function readCountryArrival(dataset: Dataset, search: string): Country | null {
   // the refusal would throw the country away with it, sending a reader who came
   // from a French permit's page to an interview about nowhere.
   const id = params.get("route");
-  const found = id ? findRouteById(dataset, id) : null;
-  return found && !isScored(found.route) ? found.country : null;
+  const found = id ? findRouteById<T>(dataset, id) : null;
+  return found && !reads.isScored(found.route) ? found.country : null;
 }
 
 /**
@@ -112,15 +123,16 @@ function readCountryArrival(dataset: Dataset, search: string): Country | null {
  * edit the panel names them once, so nothing the reader said leaves in
  * silence (#137).
  */
-export function replayRecord(
-  dataset: Dataset, answers: Profile, order: readonly string[],
-): { answers: Profile; order: string[]; setAside: string[] } {
-  const kept: Profile = {};
+export function replayRecord<T extends DataTypes>(
+  reads: ArrivalReads<T>, dataset: T["Dataset"], record: RecordOnArrival,
+): { answers: Answers; order: string[]; setAside: string[] } {
+  const { answers, order } = record;
+  const kept: Answers = {};
   const keptOrder: string[] = [];
   const setAside: string[] = [];
   for (const field of order) {
     if (answers[field] === undefined) continue;
-    if (!remainingQuestions(dataset, kept).some((q) => q.field === field)) {
+    if (!reads.listRemainingQuestions(dataset, kept).some((q) => q.field === field)) {
       setAside.push(field);
       continue;
     }
@@ -132,7 +144,7 @@ export function replayRecord(
 
 /** The record an arrival finds: the answers, and the fields in the order they were asked. */
 export interface RecordOnArrival {
-  answers: Profile;
+  answers: Answers;
   order: readonly string[];
 }
 
@@ -145,44 +157,46 @@ export interface RecordOnArrival {
  * Both are read off the record as it stands AFTER the move: the dropped
  * answers say nothing about what the new country will ask.
  */
-function planArrival(
-  dataset: Dataset, record: RecordOnArrival, destination: string,
-): { answers: Profile; order: string[]; kept: string[]; asks: number; changed: boolean } {
-  const { answers, order } = record;
-  const changed = answers[DESTINATION_FIELD] !== destination;
+function planArrival<T extends DataTypes>(
+  reads: ArrivalReads<T>, dataset: T["Dataset"], move: { record: RecordOnArrival; destination: string },
+): { answers: Answers; order: string[]; kept: string[]; asks: number; changed: boolean } {
+  const { record: { answers, order }, destination } = move;
+  const destinationField = reads.fieldIds.destination;
+  const changed = answers[destinationField] !== destination;
   // An arrival that changes nothing changes nothing: a reader already here
   // keeps the record exactly as they left it, replay included: tidying a
   // record nobody asked to tidy would be a silent edit.
   if (!changed)
     return {
       answers, order: [...order], changed,
-      kept: order.filter((f) => f !== DESTINATION_FIELD && answers[f] !== undefined),
-      asks: remainingQuestions(dataset, answers).length,
+      kept: order.filter((f) => f !== destinationField && answers[f] !== undefined),
+      asks: reads.listRemainingQuestions(dataset, answers).length,
     };
   // The money ladder is one pooled list for all four countries, so every
   // amount means what it meant: only the destination changes here, and the
   // replay below decides what the new country still asks about.
-  const moved: Profile = { ...answers, [DESTINATION_FIELD]: destination };
-  const inOrder = order.includes(DESTINATION_FIELD) ? [...order] : [DESTINATION_FIELD, ...order];
-  const replayed = replayRecord(dataset, moved, inOrder);
+  const moved: Answers = { ...answers, [destinationField]: destination };
+  const inOrder = order.includes(destinationField) ? [...order] : [destinationField, ...order];
+  const replayed = replayRecord(reads, dataset, { answers: moved, order: inOrder });
   return {
     ...replayed,
     // The destination is the thing that just changed; the sentence names it in
     // its own clause rather than listing it as an answer that survived.
-    kept: replayed.order.filter((f) => f !== DESTINATION_FIELD),
-    asks: remainingQuestions(dataset, replayed.answers).length,
+    kept: replayed.order.filter((f) => f !== destinationField),
+    asks: reads.listRemainingQuestions(dataset, replayed.answers).length,
     changed,
   };
 }
 
 /**
  * What an arrival did, as facts the line may state: the route the reader came
- * from (null when they came from a country's own page), the country's code,
- * whether the record named another country a moment ago, which answers
- * survived the move, and how many questions this country still asks.
+ * from, as far as the line reads it, its id and its name (null when they came
+ * from a country's own page), the country's code, whether the record named
+ * another country a moment ago, which answers survived the move, and how many
+ * questions this country still asks.
  */
 export interface ArrivalFacts {
-  route: Route | null;
+  route: { id: string; name: string } | null;
   country: string;
   movedFromAnotherCountry: boolean;
   kept: string[];
@@ -195,9 +209,15 @@ export interface ArrivalFacts {
  * arrival line, or null when nothing moved.
  */
 export interface Arrival {
-  record: { answers: Profile; order: string[] };
+  record: { answers: Answers; order: string[] };
   arrivalRouteId: string | null;
   line: ArrivalFacts | null;
+}
+
+/** An address an arrival is made by (`location.search`), and the record it finds. */
+export interface AddressedArrival {
+  search: string;
+  record: RecordOnArrival;
 }
 
 /**
@@ -210,20 +230,21 @@ export interface Arrival {
  * asking about France, whatever they asked yesterday. A route it names
  * sorts first whether or not the record moved.
  */
-export function decideArrival(dataset: Dataset, search: string, record: RecordOnArrival): Arrival {
-  const cameFrom = readRouteArrival(dataset, search);
+export function decideArrival<T extends DataTypes>(reads: ArrivalReads<T>, dataset: T["Dataset"], addressed: AddressedArrival): Arrival {
+  const { search, record } = addressed;
+  const cameFrom = readRouteArrival(reads, dataset, search);
   const arrivalRouteId = cameFrom ? cameFrom.route.id : null;
-  const country = cameFrom ? cameFrom.country : readCountryArrival(dataset, search);
+  const country = cameFrom ? cameFrom.country : readCountryArrival(reads, dataset, search);
   const untouched = { answers: record.answers, order: [...record.order] };
   if (!country) return { record: untouched, arrivalRouteId, line: null };
-  const plan = planArrival(dataset, record, readDestinationAnswer(country));
+  const plan = planArrival(reads, dataset, { record, destination: readDestinationAnswer(country) });
   // Nothing moved: the reader is already here, and a line saying so is a line
   // about nothing.
   if (!plan.changed) return { record: untouched, arrivalRouteId, line: null };
   const line: ArrivalFacts = {
     route: cameFrom ? cameFrom.route : null,
     country: country.code,
-    movedFromAnotherCountry: record.answers[DESTINATION_FIELD] !== undefined,
+    movedFromAnotherCountry: record.answers[reads.fieldIds.destination] !== undefined,
     kept: plan.kept,
     asks: plan.asks,
   };

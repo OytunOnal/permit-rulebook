@@ -9,6 +9,7 @@ import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor 
 import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * The shorthand on a card a stranger may not read: "§", and the acts it cites.
@@ -131,7 +132,7 @@ describe.skipIf(skipped !== null)("the results card carries the sign without an 
       const interview = new InterviewPage(site);
       await interview.seed(GERMAN);
       await interview.open();
-      const restored = replayRecord(SHIPPED_DATASET, GERMAN, Object.keys(GERMAN)).answers;
+      const restored = replayRecord(arrivalReads, SHIPPED_DATASET, { answers: GERMAN, order: Object.keys(GERMAN) }).answers;
       return JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictFor(restored))));
     }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as typeof PAINTED_AS_COMPOSED;
 

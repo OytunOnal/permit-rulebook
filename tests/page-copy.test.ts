@@ -13,6 +13,7 @@ import { makeDataPage } from "../src/lib/make-data-page.js";
 import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { PINNED_WATCH_STATE, composeWatchState } from "./watch-state-at.js";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { readCardBlocks, readDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -77,7 +78,7 @@ function expectOwnUnreadSourceSaid(page: string): void {
 function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): void {
   const state = composeWatchState(run, [own]);
   const pages = makeRoutePages(SHIPPED_DATASET, state);
-  const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, state);
   const citing = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => findRouteFacts(facts, a.route).unread.length).map((a) => a.path));
   expect(citing.size).toBeGreaterThan(0);
   expect(citing.size).toBeLessThan(pages.length);
@@ -86,7 +87,7 @@ function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): v
 }
 
 describe("the route page's liveness line names its own source or stays silent", () => {
-  const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
+  const run = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
   const findAddress = (id: string) => listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === id)!;
   const { own, other } = findUnreadSources();
 

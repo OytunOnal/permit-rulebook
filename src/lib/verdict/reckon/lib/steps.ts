@@ -1,14 +1,11 @@
 // @level application
-import {
-  SITUATION_FIELD, fieldOptions, forEachCriterion, itemRows, routesAJobOfferFrees, unlockProfile,
-  type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
-} from "permit-rulebook-data";
+import type { DataTypes, FieldOptionShape } from "../../../data-types.js";
 import { findField } from "../../lib/find-field.js";
 import { indexByUniqueKey } from "../../lib/index-by-unique-key.js";
 import { decideFigureGaps } from "./figure-gaps.js";
 import { listRouteIds } from "./in-view.js";
 import { findBand } from "./money-shortfall.js";
-import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
+import type { AnsweredDataset, DatasetAndReads, RouteWithStepTaken } from "./verdict-layout.js";
 
 /**
  * The unlock steps as the results screen offers them: which rows are steps,
@@ -28,10 +25,10 @@ import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
  */
 
 /** One step as the screen offers it: the row, and the rungs above it folded into it. */
-export interface Step {
-  unlock: Unlock;
+export interface Step<T extends DataTypes> {
+  unlock: T["Unlock"];
   /** Rows on the same ladder above this rung that opened nothing more. */
-  folded: Unlock[];
+  folded: T["Unlock"][];
 }
 
 /**
@@ -51,9 +48,10 @@ export interface Step {
  * five and three for five in the last seven. Only the
  * rows on THIS field say whether the table climbs it.
  */
-function readsAsLadder(dataset: Dataset, field: string): boolean {
+function readsAsLadder<T extends DataTypes>({ dataset, reads }: DatasetAndReads<T>, field: string): boolean {
   const fieldDefinition = findField(dataset, field);
-  const rungs = fieldDefinition?.type === "enum" ? fieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
+  const rungs = fieldDefinition?.type === "enum"
+    ? reads.listFieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const findRungIndexOfValue = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
     const from = Math.min(...values.map(findRungIndexOfValue));
@@ -63,9 +61,9 @@ function readsAsLadder(dataset: Dataset, field: string): boolean {
   let wasRead = false;
   for (const country of dataset.countries)
     for (const route of country.routes)
-      forEachCriterion(route.criteria, (criterion) => {
+      reads.forEachCriterion(route.criteria, (criterion) => {
         if (criterion.op === "points") {
-          const rows = criterion.table.items.flatMap(itemRows).filter((r) => r.field === field);
+          const rows = criterion.table.items.flatMap(reads.listItemRows).filter((r) => r.field === field);
           if (!rows.length) return;
           wasRead = true;
           const paid = new Map(rows.map((r) => [r.value, r.points]));
@@ -85,21 +83,22 @@ function readsAsLadder(dataset: Dataset, field: string): boolean {
 
 /** `readsAsLadder`, reckoned once per dataset and field: every criterion of
  * every route is walked for it. */
-function isLadder(dataset: Dataset, field: string): boolean {
+function isLadder<T extends DataTypes>(datasetAndReads: DatasetAndReads<T>, field: string): boolean {
+  const { dataset } = datasetAndReads;
   let cached = ladderCache.get(dataset);
   if (!cached) ladderCache.set(dataset, (cached = new Map()));
   const known = cached.get(field);
   if (known !== undefined) return known;
-  const isLadderOnField = readsAsLadder(dataset, field);
+  const isLadderOnField = readsAsLadder(datasetAndReads, field);
   cached.set(field, isLadderOnField);
   return isLadderOnField;
 }
-const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
+const ladderCache = new WeakMap<object, Map<string, boolean>>();
 
 /** Whether a row's answer, on a question the reader can improve, is one the
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
-function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean {
+function isAttainableWhereImprovable<T extends DataTypes>(dataset: T["Dataset"], unlock: T["Unlock"]): boolean {
   const kind = findField(dataset, unlock.field)?.kind;
   return kind !== "improvable" || unlock.option.is_attainable === true;
 }
@@ -130,25 +129,28 @@ function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean 
  * type. A higher rung that opens a route the lower one does not keeps its
  * own row.
  */
-export function arrangeSteps(dataset: Dataset, rows: Unlock[]): Step[] {
-  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable(dataset, u));
-  return orderSteps(dataset, foldLadderRungs(dataset, stepRows));
+export function arrangeSteps<T extends DataTypes>(datasetAndReads: DatasetAndReads<T>, rows: T["Unlock"][]): Step<T>[] {
+  const { dataset } = datasetAndReads;
+  const stepRows = rows.filter((u) => !u.option.is_arranged && isAttainableWhereImprovable<T>(dataset, u));
+  return orderSteps(dataset, foldLadderRungs(datasetAndReads, stepRows));
 }
 
 /** The step rows as steps, in the engine's order: each ladder's lowest rung a
  * step, with the rungs above it that open nothing more folded into it. */
-function foldLadderRungs(dataset: Dataset, stepRows: Unlock[]): Step[] {
-  const findRungIndexOfUnlock = (unlock: Unlock) => fieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
+function foldLadderRungs<T extends DataTypes>(datasetAndReads: DatasetAndReads<T>, stepRows: T["Unlock"][]): Step<T>[] {
+  const { dataset, reads } = datasetAndReads;
+  const findRungIndexOfUnlock = (unlock: T["Unlock"]) =>
+    reads.listFieldOptions(dataset, unlock.field).findIndex((o) => o.value === unlock.option.value);
   // A higher rung on the same ladder that opens nothing the lower one does not.
-  const foldsInto = (above: Unlock, below: Unlock): boolean =>
+  const foldsInto = (above: T["Unlock"], below: T["Unlock"]): boolean =>
     above !== below && above.field === below.field && !above.qualifier && findRungIndexOfUnlock(above) > findRungIndexOfUnlock(below)
     && listRouteIds(above.routes).every((id) => listRouteIds(below.routes).includes(id));
-  const steps: Step[] = [];
-  const folded = new Set<Unlock>();
+  const steps: Step<T>[] = [];
+  const folded = new Set<T["Unlock"]>();
   for (const unlock of stepRows) {
     if (folded.has(unlock)) continue;
-    const step: Step = { unlock, folded: [] };
-    if (!unlock.qualifier && isLadder(dataset, unlock.field)) {
+    const step: Step<T> = { unlock, folded: [] };
+    if (!unlock.qualifier && isLadder(datasetAndReads, unlock.field)) {
       step.folded = stepRows.filter((above) => foldsInto(above, unlock));
       step.folded.forEach((above) => folded.add(above));
     }
@@ -160,9 +162,9 @@ function foldLadderRungs(dataset: Dataset, stepRows: Unlock[]): Step[] {
 /** The steps in the screen's order: a step in the reader's own situation
  * before a path answer, then one that meets a route, then the one that opens
  * more; `toSorted` is stable, so a tie keeps the engine's order. */
-function orderSteps(dataset: Dataset, steps: Step[]): Step[] {
-  const isPathAnswer = (step: Step) => findField(dataset, step.unlock.field)?.kind === "path";
-  const meetsARoute = (step: Step) => step.unlock.routes.some((r) => r.status === "met");
+function orderSteps<T extends DataTypes>(dataset: T["Dataset"], steps: Step<T>[]): Step<T>[] {
+  const isPathAnswer = (step: Step<T>) => findField(dataset, step.unlock.field)?.kind === "path";
+  const meetsARoute = (step: Step<T>) => step.unlock.routes.some((r) => r.status === "met");
   return steps.toSorted((a, b) =>
     Number(isPathAnswer(a)) - Number(isPathAnswer(b))
     || Number(meetsARoute(b)) - Number(meetsARoute(a))
@@ -170,43 +172,45 @@ function orderSteps(dataset: Dataset, steps: Step[]): Step[] {
 }
 
 /** The step the hero names: the first one, in the order above. */
-export const findNearestStep = (steps: Step[]): Step | undefined => steps[0];
+export const findNearestStep = <T extends DataTypes>(steps: Step<T>[]): Step<T> | undefined => steps[0];
+
+/** The answered dataset with a step taken: its answers as the step's row would make them. */
+const composeWithStepTaken = <T extends DataTypes>(answeredDataset: AnsweredDataset<T>, step: Step<T>): AnsweredDataset<T> =>
+  ({ ...answeredDataset, answers: answeredDataset.reads.composeAnswersWithUnlock(step.unlock, answeredDataset.answers) });
 
 /** Whether a step's title is a distance on a money field from a band with a
  * floor, "€304.20/year more": the reader sits anywhere in their band, so the
  * distance is a bound. From a band open at the bottom the title is the line
  * itself, "at least €45,630/year", and no distance. */
-export function titlesABoundedGap(answeredDataset: AnsweredDataset, step: Step): boolean {
-  const { dataset, answers } = answeredDataset;
+export function titlesABoundedGap<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, step: Step<T>): boolean {
   const { field } = step.unlock;
-  if (findField(dataset, field)?.type !== "money_band") return false;
-  const fromFloor = findBand(dataset, field, answers)?.min !== undefined;
-  return fromFloor && findBand(dataset, field, unlockProfile(step.unlock, answers))?.min !== undefined;
+  if (findField(answeredDataset.dataset, field)?.type !== "money_band") return false;
+  const fromFloor = findBand(answeredDataset, field)?.min !== undefined;
+  return fromFloor && findBand(composeWithStepTaken(answeredDataset, step), field)?.min !== undefined;
 }
 
 /** A route a step opens, as it would stand with the step taken: met, or short
  * only on the figures it would still miss by, measured on the answers with the
  * step taken (ruling 9 on #187); a route it neither meets nor leaves short on
  * a figure is refused. */
-export function reckonRouteWithStepTaken(
-  answeredDataset: AnsweredDataset, step: Step, resultWithStepTaken: RouteResult,
+export function reckonRouteWithStepTaken<T extends DataTypes>(
+  answeredDataset: AnsweredDataset<T>, step: Step<T>, resultWithStepTaken: T["RouteResult"],
 ): RouteWithStepTaken {
   if (resultWithStepTaken.status === "met") return { kind: "met" };
-  const { dataset, answers } = answeredDataset;
-  const figureGaps = decideFigureGaps(dataset, resultWithStepTaken, unlockProfile(step.unlock, answers));
+  const figureGaps = decideFigureGaps(composeWithStepTaken(answeredDataset, step), resultWithStepTaken);
   if (!figureGaps.length)
     throw new Error(`a step lists ${resultWithStepTaken.route.id}, which it neither meets nor leaves short on a figure`);
   return { kind: "short", figureGaps };
 }
 
 /** The rows of the answers the dataset marks arranged, in the engine's order. */
-export const keepArrangedRows = (rows: Unlock[]): Unlock[] => rows.filter((u) => u.option.is_arranged);
+export const keepArrangedRows = <T extends DataTypes>(rows: T["Unlock"][]): T["Unlock"][] => rows.filter((u) => u.option.is_arranged);
 
 /** An arranged answer, the field it answers, and how many routes it opens in
  * one country. */
 export interface ArrangedAnswerCount {
   field: string;
-  answer: FieldOption;
+  answer: FieldOptionShape;
   routes: number;
 }
 
@@ -215,7 +219,7 @@ export interface ArrangedAnswerCount {
  * opens there; none where none does. The engine keeps an explorer's rows
  * apart per country; one answer's rows are counted together.
  */
-export function countRoutesOpenedByArrangedAnswers(arranged: Unlock[], code: string): ArrangedAnswerCount[] {
+export function countRoutesOpenedByArrangedAnswers<T extends DataTypes>(arranged: T["Unlock"][], code: string): ArrangedAnswerCount[] {
   const opened = new Map<string, ArrangedAnswerCount>();
   for (const unlock of arranged) {
     const routes = unlock.routes.filter((r) => r.country === code).length;
@@ -228,19 +232,21 @@ export function countRoutesOpenedByArrangedAnswers(arranged: Unlock[], code: str
 
 /** Whether the reader is exploring: their situation answer is the one the
  * dataset marks as the fallback — no offer, transfer or hosting agreement. */
-export function isExploring(dataset: Dataset, answers: Profile): boolean {
-  const fallback = fieldOptions(dataset, SITUATION_FIELD).find((o) => o.is_fallback)?.value;
-  return fallback !== undefined && answers[SITUATION_FIELD] === fallback;
+export function isExploring<T extends DataTypes>({ dataset, answers, reads }: AnsweredDataset<T>): boolean {
+  const { situation } = reads.fieldIds;
+  const fallback = reads.listFieldOptions(dataset, situation).find((o) => o.is_fallback)?.value;
+  return fallback !== undefined && answers[situation] === fallback;
 }
 
 /** What a job offer would free, per country, from the engine — for an
  * explorer only: an offer-holder is never told to get what they have. */
-export const listRoutesAJobOfferFrees = (dataset: Dataset, answers: Profile): RoutesFreedByAJobOffer[] =>
-  isExploring(dataset, answers) ? routesAJobOfferFrees(dataset, answers) : [];
+export const listRoutesAJobOfferFrees = <T extends DataTypes>(answeredDataset: AnsweredDataset<T>): T["RoutesFreedByAJobOffer"][] =>
+  (isExploring(answeredDataset)
+    ? answeredDataset.reads.listRoutesFreedByAJobOffer(answeredDataset.dataset, answeredDataset.answers) : []);
 
 /** A step's key among the screen's steps: the answer its row is for, and
  * the answer it is qualified by, where it is. */
-export function composeStepKey(step: Step): string {
+export function composeStepKey<T extends DataTypes>(step: Step<T>): string {
   const { unlock } = step;
   const own = `${unlock.field}=${unlock.option.value}`;
   return unlock.qualifier ? `${own}+${unlock.qualifier.field}=${unlock.qualifier.option.value}` : own;
@@ -248,5 +254,5 @@ export function composeStepKey(step: Step): string {
 
 /** The screen's steps by the key each step's places name it by; two steps
  * under one key are refused, since a place could name only one of them. */
-export const indexStepsByKey = (steps: Step[]): Record<string, Step> =>
+export const indexStepsByKey = <T extends DataTypes>(steps: Step<T>[]): Record<string, Step<T>> =>
   indexByUniqueKey(steps.map((step) => [composeStepKey(step), step]), (key) => `two steps are keyed ${key}`);

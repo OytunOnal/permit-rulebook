@@ -7,11 +7,12 @@ import {
 } from "../../../../copy/verdict.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteWithStepTaken, Step, StepPlace } from "../../../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../../../data-package.js";
 
 /** A step as its card is drawn: the screen's step, and its place in the
  * layout, which holds the step's own reckonings (ruling 5 on #322). */
 export interface StepWithPlace {
-  step: Step;
+  step: Step<PackageTypes>;
   place: StepPlace;
 }
 

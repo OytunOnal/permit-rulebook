@@ -15,6 +15,7 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import { resolveSiteUrl } from "../../../../site.js";
 import { composeRoutePath } from "../../../../slug.js";
 import type { FigureGap, RouteStanding } from "../../../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../../../data-package.js";
 import { composePrintedFigureGap } from "../../printed-shortfall.js";
 
 /**
@@ -55,7 +56,7 @@ export function drawScope(screen: VerdictScreen, routeResult: RouteResult, notTa
  * the layout carries (#372). */
 export interface ResultWithRouteStanding {
   result: RouteResult;
-  routeStanding: RouteStanding;
+  routeStanding: RouteStanding<PackageTypes>;
 }
 
 /** Each figure gap printed, in the order given. */
@@ -99,7 +100,7 @@ export function drawPointsLine(dataset: Dataset, routeResult: RouteResult): stri
  * is a consolidated text, the glossed label is followed by what the page is
  * (#158). Any route the label names is said in full (#159).
  */
-export function drawLearnBox(screen: CardScreen, routeStanding: RouteStanding): string {
+export function drawLearnBox(screen: CardScreen, routeStanding: RouteStanding<PackageTypes>): string {
   const { dataset, glossary } = screen;
   const links = routeStanding.liveUnknowns
     .map((field) => learnLinkOf(dataset, field))

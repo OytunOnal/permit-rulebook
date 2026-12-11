@@ -1,27 +1,13 @@
 // @level application
+import type { DataTypes } from "../../../../data-types.js";
 import { findField } from "../../../lib/find-field.js";
 import { listRouteIds } from "../../lib/in-view.js";
-import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
-
-// The data package's types, named through the project's own files, so this
-// level imports nothing outside the project.
-type Dataset = AnsweredDataset["dataset"];
-type Answers = AnsweredDataset["answers"];
-type RouteResult = Parameters<typeof listRouteIds>[0][number];
-type Criterion = RouteResult["criteria"][number]["criterion"];
-
-/** What the not-yet group reads from the data package, handed over by the
- * layout's entry: where a row stands, and a field's options. */
-export interface NotYetReads {
-  isPlacedElsewhere: (routeResult: RouteResult, answers: Answers) => boolean;
-  isStepGated: (dataset: Dataset, routeResult: RouteResult, answers: Answers) => boolean;
-  listFieldOptions: (dataset: Dataset, id: string) => { value: string; is_fallback?: boolean }[];
-}
+import type { AnswerRef, AnsweredDataset, DatasetAndReads, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
 /** One section's not-yet rows, and what the section draws above them for the
  * fold to point at: its steps, its job offer line and its arranged line. */
-export interface NotYetRows {
-  rows: RouteResult[];
+export interface NotYetRows<T extends DataTypes> {
+  rows: T["RouteResult"][];
   stepsAndLinesAbove: number;
 }
 
@@ -33,7 +19,7 @@ const FOLD_MIN_GATED_ROWS = 3;
 const ELSEWHERE_FOLD_MIN_ROWS = 2;
 
 /** The answers a criterion asks for, where it asks for named ones. */
-function listWantedValues(criterion: Criterion): string[] {
+function listWantedValues<T extends DataTypes>(criterion: T["Criterion"]): string[] {
   if (criterion.op === "eq") return [criterion.value];
   if (criterion.op === "in") return criterion.values;
   return [];
@@ -41,10 +27,10 @@ function listWantedValues(criterion: Criterion): string[] {
 
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
-function listPathAnswersAskedBy(reads: NotYetReads, dataset: Dataset, criterion: Criterion): AnswerRef[] {
+function listPathAnswersAskedBy<T extends DataTypes>({ dataset, reads }: DatasetAndReads<T>, criterion: T["Criterion"]): AnswerRef[] {
   if (!("field" in criterion) || findField(dataset, criterion.field)?.kind !== "path") return [];
   const options = reads.listFieldOptions(dataset, criterion.field);
-  return listWantedValues(criterion).flatMap((value) => {
+  return listWantedValues<T>(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
     return option && !option.is_fallback ? [{ field: criterion.field, value }] : [];
   });
@@ -54,10 +40,10 @@ function listPathAnswersAskedBy(reads: NotYetReads, dataset: Dataset, criterion:
  * included, each once, in the order the rows first ask them: a fixed list of
  * every path answer would tell a reader who declared a transfer that they
  * need one. */
-function listPathAnswersNamedFor(reads: NotYetReads, dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
+function listPathAnswersNamedFor<T extends DataTypes>(datasetAndReads: DatasetAndReads<T>, rows: T["RouteResult"][]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
-    for (const answer of listPathAnswersAskedBy(reads, dataset, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
+    for (const answer of listPathAnswersAskedBy(datasetAndReads, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
   return [...asked.values()];
 }
 
@@ -66,7 +52,7 @@ function listPathAnswersNamedFor(reads: NotYetReads, dataset: Dataset, rows: Rou
  * of "this route is in Spain" answers a question the reader never asked, on a
  * fact they gave us themselves. One such route keeps its own row.
  */
-function listElsewhereItems(rows: RouteResult[]): (string | Fold)[] {
+function listElsewhereItems<T extends DataTypes>(rows: T["RouteResult"][]): (string | Fold)[] {
   if (rows.length < ELSEWHERE_FOLD_MIN_ROWS) return listRouteIds(rows);
   return [{ kind: "elsewhere", country: rows[0]!.country, routes: listRouteIds(rows) }];
 }
@@ -79,19 +65,20 @@ function listElsewhereItems(rows: RouteResult[]): (string | Fold)[] {
  * items are listed in the order they are drawn, so the first row to use an
  * abbreviation explains it.
  */
-export function reckonNotYetGroup(reads: NotYetReads, answeredDataset: AnsweredDataset, notYetRows: NotYetRows): VerdictGroup | null {
+export function reckonNotYetGroup<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, notYetRows: NotYetRows<T>): VerdictGroup | null {
   const { rows, stepsAndLinesAbove } = notYetRows;
+  const { dataset, answers, reads } = answeredDataset;
   if (!rows.length) return null;
-  const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];
+  const gated: T["RouteResult"][] = [], elsewhere: T["RouteResult"][] = [], individual: T["RouteResult"][] = [];
   for (const routeResult of rows) {
-    if (reads.isPlacedElsewhere(routeResult, answeredDataset.answers)) elsewhere.push(routeResult);
-    else if (reads.isStepGated(answeredDataset.dataset, routeResult, answeredDataset.answers)) gated.push(routeResult);
+    if (reads.isPlacedElsewhere(routeResult, answers)) elsewhere.push(routeResult);
+    else if (reads.isStepGated(dataset, routeResult, answers)) gated.push(routeResult);
     else individual.push(routeResult);
   }
   const items: (string | Fold)[] = listRouteIds(individual);
   if (gated.length < FOLD_MIN_GATED_ROWS) items.push(...listRouteIds(gated));
   else {
-    const pathAnswers = listPathAnswersNamedFor(reads, answeredDataset.dataset, gated);
+    const pathAnswers = listPathAnswersNamedFor(answeredDataset, gated);
     // Open when it is the only thing on screen: collapsed, it would fold away
     // every quote and read date the product exists to show.
     const isAloneOnScreen = individual.length === 0 && elsewhere.length === 0 && stepsAndLinesAbove === 0;
@@ -100,6 +87,6 @@ export function reckonNotYetGroup(reads: NotYetReads, answeredDataset: AnsweredD
       opensByItself: isAloneOnScreen, routes: listRouteIds(gated),
     });
   }
-  items.push(...listElsewhereItems(elsewhere));
+  items.push(...listElsewhereItems<T>(elsewhere));
   return { kind: "not-yet", items, count: rows.length };
 }

@@ -2,6 +2,7 @@
 import type { Dataset } from "permit-rulebook-data";
 import { DATA_LICENCE_NAME, DISCLAIMER, OWNER, formatDatasetDay } from "../../copy/frame.js";
 import type { DatasetFacts } from "../../dataset-facts/reckon-dataset-facts.js";
+import type { PackageTypes } from "../../data-package.js";
 import { DATA_LICENCE_URL, REPO_DATA, SPONSOR_URL } from "../../site.js";
 import type { FooterFacts } from "./draw-site-footer.js";
 
@@ -11,7 +12,7 @@ import type { FooterFacts } from "./draw-site-footer.js";
  * footer because it needs the dataset and the footer must not:
  * `draw-site-footer.ts` knows markup, not data.
  */
-export function gatherFooterFacts(dataset: Dataset, facts: DatasetFacts): FooterFacts {
+export function gatherFooterFacts(dataset: Dataset, facts: DatasetFacts<PackageTypes>): FooterFacts {
   const { readRange: read, watchRun: { lastRun, unread } } = facts;
   return {
     read,

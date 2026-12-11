@@ -3,6 +3,7 @@ import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "./data-package.js";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
   FEEDBACK_LEDE, FEEDBACK_META_DESCRIPTION, FEEDBACK_NOTE, FEEDBACK_OWN_APP, FEEDBACK_OWN_APP_LEAD, TRACKER_NEW_NEED,
@@ -95,7 +96,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
  * this render, which is what keeps the mail links constants.
  */
 export function makeFeedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
-  const facts = reckonDatasetFacts(dataset, state);
+  const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;
   const content = `<div class="masthead-with-stamps">

@@ -2,6 +2,7 @@
 import type { Dataset } from "permit-rulebook-data";
 import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
+import type { PackageTypes } from "../data-package.js";
 import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, sayPromise, RULES_READ } from "../copy/frame.js";
 import { drawStampPair } from "../identity.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
@@ -40,7 +41,7 @@ export interface PageInFrame {
   css?: string;
   place?: PagePlace;
   /** The page's own reckoning of the dataset's facts, which the footer prints: the frame reckons none. */
-  facts: DatasetFacts;
+  facts: DatasetFacts<PackageTypes>;
   /** Everything between the header and the footer, the masthead included. */
   content: string;
   /** Inline scripts beyond the menu: feedback's copy script. */
@@ -70,7 +71,7 @@ function drawHead(page: PageInFrame): string {
 }
 
 /** The header and the footer a page stands between, both marked for where it stands. */
-function drawHeaderAndFooter(dataset: Dataset, place: PagePlace, facts: DatasetFacts): { header: string; footer: string } {
+function drawHeaderAndFooter(dataset: Dataset, place: PagePlace, facts: DatasetFacts<PackageTypes>): { header: string; footer: string } {
   const countries = listCountryLinks(dataset);
   return {
     header: drawSiteHeader(countries, place),
@@ -114,7 +115,7 @@ export interface InterviewFrame {
  * footer, menu script, stamp and closing tag, from `facts`, the page's own
  * reckoning.
  */
-export function makeInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
+export function makeInterviewFrame(dataset: Dataset, facts: DatasetFacts<PackageTypes>): InterviewFrame {
   return {
     policy: composeContentSecurityPolicy(),
     icons: drawIconLinks(),

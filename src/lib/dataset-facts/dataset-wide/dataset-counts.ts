@@ -1,7 +1,16 @@
 // @level application
-import {
-  isScored, proseProvenance, routeProvenance, type Dataset, type ProseProvenance, type Route,
-} from "permit-rulebook-data";
+import type { DataTypes, ProseProvenance, ProvenanceEntry } from "../../data-types.ts";
+
+/**
+ * What the counts read from the data package, handed over by the module's
+ * entry: whether a route is scored, a route's provenanced values, and the
+ * dataset's prose, counted.
+ */
+export interface DatasetCountsReads<T extends DataTypes> {
+  isScored: (route: T["Route"]) => boolean;
+  listRouteProvenance: (route: T["Route"]) => ProvenanceEntry[];
+  countProse: (dataset: T["Dataset"]) => ProseProvenance;
+}
 
 /**
  * A set of routes, counted: the ones the product scores, the ones it quotes
@@ -29,14 +38,14 @@ export interface DatasetCounts extends RouteCounts {
 }
 
 /** `routes`, counted. */
-export function countRoutes(routes: Route[]): RouteCounts {
-  const scored = routes.filter(isScored).length;
+export function countRoutes<T extends DataTypes>(reads: DatasetCountsReads<T>, routes: T["Route"][]): RouteCounts {
+  const scored = routes.filter(reads.isScored).length;
   return { scored, quotedOnly: routes.length - scored, total: routes.length };
 }
 
 /** The dataset-wide counts a page prints. */
-export function countDataset(dataset: Dataset): DatasetCounts {
+export function countDataset<T extends DataTypes>(reads: DatasetCountsReads<T>, dataset: T["Dataset"]): DatasetCounts {
   const routes = dataset.countries.flatMap((c) => c.routes);
-  const quotedValues = routes.reduce((sum, route) => sum + routeProvenance(route).length, 0);
-  return { ...countRoutes(routes), countries: dataset.countries.length, quotedValues, prose: proseProvenance(dataset) };
+  const quotedValues = routes.reduce((sum, route) => sum + reads.listRouteProvenance(route).length, 0);
+  return { ...countRoutes(reads, routes), countries: dataset.countries.length, quotedValues, prose: reads.countProse(dataset) };
 }

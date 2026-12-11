@@ -18,6 +18,7 @@ import { findCountry } from "../../../../countries.js";
 import { drawAuthorityRoutePageLink } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../../../data-package.js";
 import { composePrintedShortfall } from "../../printed-shortfall.js";
 
 /** How a full card is drawn, each value named for what it draws. */
@@ -36,7 +37,7 @@ export interface CardLook {
  * line it asks and the reader's answer. Where the gap is a salary, the hint
  * that a lower threshold may already apply follows either.
  */
-function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding): string {
+function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding<PackageTypes>): string {
   const money = routeStanding.shortfall;
   if (!money) return "";
   const field = shortLabelOf(screen.dataset, money.field).toLowerCase();

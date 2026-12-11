@@ -1,6 +1,11 @@
 // @level application
-import type { CriterionResult, Dataset, Profile, RouteResult } from "permit-rulebook-data";
+import type { CriterionResultShape, DataTypes } from "../../../data-types.js";
 import { decideMoneyShortfall, type MoneyGap, type MoneyShortfall } from "./money-shortfall.js";
+import type { AnsweredDataset } from "./verdict-layout.js";
+
+/** One criterion's result, as far as a gap reads it: its criterion, its
+ * outcome, its gaps, and a disjunction's decided path and paths' results. */
+type CriterionResult = CriterionResultShape<DataTypes>;
 
 /**
  * One figure a route is short on as the engine measured it, in no words: an
@@ -62,11 +67,11 @@ function gatherMeasuredGaps(results: CriterionResult[]): MeasuredGap[] {
 
 /** A measured gap decided on the answers: a money gap's shortfall decided on
  * the reader's band; points as they are. */
-const decideFigureGap = (dataset: Dataset, gap: MeasuredGap, answers: Profile): FigureGap =>
-  (gap.kind === "points" ? gap : { kind: "money", shortfall: decideMoneyShortfall(dataset, gap, answers) });
+const decideFigureGap = <T extends DataTypes>(answeredDataset: AnsweredDataset<T>, gap: MeasuredGap): FigureGap =>
+  (gap.kind === "points" ? gap : { kind: "money", shortfall: decideMoneyShortfall(answeredDataset, gap) });
 
 /** The figures a result is short on, on the answers it was evaluated on, each
  * money gap's shortfall decided; in the dataset's order; none where it misses
  * by nothing an amount or points can close. */
-export const decideFigureGaps = (dataset: Dataset, routeResult: RouteResult, answers: Profile): FigureGap[] =>
-  gatherMeasuredGaps(routeResult.criteria).map((gap) => decideFigureGap(dataset, gap, answers));
+export const decideFigureGaps = <T extends DataTypes>(answeredDataset: AnsweredDataset<T>, routeResult: T["RouteResult"]): FigureGap[] =>
+  gatherMeasuredGaps(routeResult.criteria).map((gap) => decideFigureGap(answeredDataset, gap));

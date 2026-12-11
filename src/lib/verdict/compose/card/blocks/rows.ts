@@ -13,13 +13,14 @@ import type { Glossary } from "../../../../gloss.js";
 import { drawAuthorityRoutePageLink, drawQuoteLine } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../../../data-package.js";
 
 /**
  * The gap a not-yet row gives before its unknown, where its misses are a
  * figure gap and a live unknown: in the card's words, and the row stays under
  * "Not yet", since the unknown may already meet the route (ruling 10 on #187).
  */
-function drawGapFirst(screen: VerdictScreen, routeStanding: RouteStanding): string {
+function drawGapFirst(screen: VerdictScreen, routeStanding: RouteStanding<PackageTypes>): string {
   if (!routeStanding.liveUnknowns.length) return "";
   const gaps = listPrintedFigureGaps(screen, routeStanding.figureGaps);
   return gaps.length ? `${escapeHtml(gaps.map(sayFigureGapSentence).join(" "))} ` : "";

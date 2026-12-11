@@ -9,6 +9,7 @@ import { makeDataPage } from "../src/lib/make-data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { datasetFactsReads } from "../src/lib/data-package.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { walkBuiltSite, skipReason } from "./browser-walk.js";
@@ -39,7 +40,7 @@ const READ_RANGE_OPENING = drawReadRange("\u0000", "\u0000").split("\u0000")[0]!
  * it was.
  */
 function readWatchDay(): { run: string; unread: number; parenthesis: string; day: string } {
-  const { lastRun: run, unread } = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
+  const { lastRun: run, unread } = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun;
   return {
     run,
     unread: unread.length,
@@ -124,7 +125,7 @@ function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
 
 /** Checks the data line states the read range, the last run and the dataset day, from the dataset and the watch. */
 function expectDataLineStatesTheReadSpan() {
-  const read = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).readRange;
+  const read = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).readRange;
   const footer = readSiteFooter(drawFrameAlone(SHIPPED_DATASET));
   expect(footer).toContain(`${READ_RANGE_OPENING}<b><time datetime="${read.oldest}">`);
   // "Re-read daily" is a claim, so the day it last happened is printed with
@@ -333,7 +334,7 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
     const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
-    const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
+    const run = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);
     // It says who changes a value.
