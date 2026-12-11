@@ -165,7 +165,7 @@ describe("the results line", () => {
   it("is built from the copy module", () => {
     // The words live in the copy module and the verdict takes them from
     // there, on both layouts, with the one link and nothing else. Where the
-    // line sits, and what it says, the browser cases (s13-feedback-walk) read
+    // line sits, and what it says, the browser cases (feedback-walk) read
     // off the screen.
     const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
