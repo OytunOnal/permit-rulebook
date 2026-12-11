@@ -6043,17 +6043,17 @@
   },
   {
    "from": "tests/indexnow.test.ts",
+   "to": "scripts/find-on-path.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/indexnow.test.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/indexnow.test.ts",
    "to": "src/lib/sitemap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/indexnow.test.ts",
-   "to": "tests/posix-shell.ts",
    "kind": "dependency"
   },
   {
@@ -13893,5 +13893,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "5a125c4836e31cc73ad6000d75f21f418269af3943a1beffe06870abb60464a1"
+ "digest": "6debc63366515dbcd0b936f71a4d9eaf5fc69dab67d95e639a030fb883dac70c"
 }
