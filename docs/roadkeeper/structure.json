@@ -5378,12 +5378,12 @@
   },
   {
    "from": "tests/experience-questions.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/experience-reader.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/experience-questions.test.ts",
-   "to": "tests/s25-experience.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
@@ -7788,17 +7788,17 @@
   },
   {
    "from": "tests/s25-walk.test.ts",
+   "to": "tests/experience-reader.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s25-walk.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s25-walk.test.ts",
    "to": "tests/route-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s25-walk.test.ts",
-   "to": "tests/s25-experience.ts",
    "kind": "dependency"
   },
   {
@@ -13898,5 +13898,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "cec6a54629d936d2b238be9fcc084202d2056efb0ccf0cb9479cc21fa104cc56"
+ "digest": "81372c0e7f4cc742bc6bed76b2923843c291464d8d140ea94e2d241a692d68e4"
 }
