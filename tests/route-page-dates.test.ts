@@ -78,7 +78,7 @@ const DATES_WHAT_IT_PRINTS = "a route page dates what it prints";
  */
 
 // Newer than every read the dataset carries, so only the bent sources can put it on a stamp.
-const NEVER_PRINTED = "2026-11-30";
+const NEVER_PRINTED = "2026-12-12";
 const bent = structuredClone(SHIPPED_DATASET);
 const audience = findNoPermitNeededNotice(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
