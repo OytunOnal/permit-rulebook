@@ -22,7 +22,7 @@ const dataset = rawDataset as unknown as Dataset;
 const ROUTE_LINK_CLASS = "route-link";
 
 /** The class the link to a route's authority's route page alone wears. */
-const AUTHORITY_LINK_CLASS ="authority-route-page";
+const AUTHORITY_LINK_CLASS = "authority-route-page";
 
 /** Each rule a stylesheet writes on a selector naming `className`: its declarations,
  * spaces taken out and in order, so a minified sheet, which may reorder them,

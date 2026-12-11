@@ -245,7 +245,7 @@ interface Focus {
 
 describe.skipIf(skipped !== null)("focus follows the verdict (point 2)", () => {
   for (const [name, viewport, mobile] of [
-    ["390x1400, the tall phone",{ width: 390, height: 1400 }, true],
+    ["390x1400, the tall phone", { width: 390, height: 1400 }, true],
     ["1240x900, where the ledger is a sidebar", { width: 1240, height: 900 }, false],
   ] as const)
     it(`at ${name}: after a correction the headline holds the focus — the element the live region says`, async () => {

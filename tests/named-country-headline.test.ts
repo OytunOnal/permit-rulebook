@@ -54,7 +54,7 @@ const splitSentences = (v: WrittenState): { route: string; rest: string } => {
 };
 
 /** Whether nothing is open anywhere on these answers, the way the results screen counts it. */
-const isNothingOpen =(answers: Profile): boolean =>
+const isNothingOpen = (answers: Profile): boolean =>
   evaluate(SHIPPED_DATASET, answers).filter((r) => !isClosed(r)).every((r) => r.status === "hold");
 
 /**

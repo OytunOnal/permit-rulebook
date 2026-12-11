@@ -77,7 +77,7 @@ function readsAsLadder(dataset: Dataset, field: string): boolean {
         if (!("field" in criterion) || criterion.field !== field) return;
         wasRead = true;
         if (criterion.op === "in") { if (!isTail(criterion.values)) isLadderSoFar = false; }
-        else if (criterion.op === "eq") { if (findRungIndexOfValue(criterion.value) !==rungs.length - 1) isLadderSoFar = false; }
+        else if (criterion.op === "eq") { if (findRungIndexOfValue(criterion.value) !== rungs.length - 1) isLadderSoFar = false; }
         else isLadderSoFar = false;
       });
   return isLadderSoFar && wasRead;

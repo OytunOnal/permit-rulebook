@@ -127,7 +127,7 @@ export async function readAtFirstPaint(page: BrowserPage): Promise<AtFirstPaint>
 }
 
 /** What is on the screen at the first paint, its question aside: the expression the read evaluates. */
-const AT_FIRST_PAINT =`(${readBuiltPaint})()`;
+const AT_FIRST_PAINT = `(${readBuiltPaint})()`;
 
 /** In the page: what is on the screen at the first paint, its question aside, as JSON, with the box's node and the
  * footer's top left on the window for the read once the module has drawn. */

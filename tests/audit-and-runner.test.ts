@@ -35,7 +35,7 @@ describe("the dependencies are audited on every run (#47)", () => {
       // The report waits on the audit to say its red, and runs whatever the
       // audit's result (#117, decision 13): a red audit stops nothing there.
       if (/^always\(\)/.test(readJobCondition(jobBody))) continue;
-      expect(listJobNeeds(jobBody),`${job} waits on the audit`).not.toContain(name);
+      expect(listJobNeeds(jobBody), `${job} waits on the audit`).not.toContain(name);
     }
     // A job allowed to fail would turn green over a known advisory.
     expect(body).not.toContain("continue-on-error");

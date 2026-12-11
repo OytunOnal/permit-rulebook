@@ -170,7 +170,7 @@ async function expectRouteArrivalLandsOnItsCard() {
     // The landing scrolls to the card, after the draw.
     await page.waitUntilAtRest();
     return page.evaluate(`(${readCameFromCard})()`);
-  },{ viewport: { width: 1100, height: 1000 }, mobile: false }) as string) as
+  }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as string) as
     { found: string | null; inView: boolean; open: boolean };
 
   // Which card is marked, and what it says, is the verdict's ("a route
