@@ -6552,6 +6552,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "scripts/run-git.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/no-code-subject.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-errors-expected.test.ts",
    "to": "eslint.config.mjs",
    "kind": "dependency"
@@ -7238,6 +7273,11 @@
   },
   {
    "from": "tests/rebuild-trigger.test.ts",
+   "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/rebuild-trigger.test.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -7719,36 +7759,6 @@
   {
    "from": "tests/s13-header-row.test.ts",
    "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/read-text.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/text-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s17.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -13893,5 +13903,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7119d3bfc4db2a00916e0167f84d8871ea8132acd76dec39664a4a69bc2b20c0"
+ "digest": "0ce2cf5c10555af436493f7a3684229e8ee0e67f50ceb36702989143e3520075"
 }

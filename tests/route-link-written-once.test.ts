@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
+import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
 import { warnNotWalked } from "./browser-walk.js";
 import { whyNoBuild } from "./why-no-build.js";
@@ -16,7 +16,7 @@ import { blocksIn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
  * browser receives them.
  */
 
-const ds = dataset as unknown as Dataset;
+const dataset = rawDataset as unknown as Dataset;
 
 /** The class every link about the route wears for its look. */
 const ROUTE_LINK_CLASS = "route-link";
@@ -24,12 +24,12 @@ const ROUTE_LINK_CLASS = "route-link";
 /** The class the link to a route's authority's route page alone wears. */
 const AUTHORITY_LINK_CLASS ="authority-route-page";
 
-/** Each rule a stylesheet writes on a selector naming `cls`: its declarations,
+/** Each rule a stylesheet writes on a selector naming `className`: its declarations,
  * spaces taken out and in order, so a minified sheet, which may reorder them,
  * and a written one read alike. A comment is no rule, and is taken out first. */
-const rulesNaming = (css: string, cls: string): string[] =>
+const rulesNaming = (css: string, className: string): string[] =>
   [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}@;]+)\{([^{}]*)\}/g)]
-    .filter((rule) => new RegExp(`\\.${cls}(?![\\w-])`).test(rule[1]!))
+    .filter((rule) => new RegExp(`\\.${className}(?![\\w-])`).test(rule[1]!))
     .map((rule) => rule[2]!.replace(/\s+/g, "").split(";").filter(Boolean).sort().join(";"));
 
 /** A stylesheet with each escaped character (`\2197`) as the character it
@@ -46,10 +46,10 @@ const SITE_PAGES = ["dist/index.html", "dist/404.html", "dist/data/index.html", 
  * country. */
 function everyBuiltPage(): string[] {
   const pages = builtPages();
-  const routes = ds.countries.flatMap((country) => country.routes).length;
+  const routes = dataset.countries.flatMap((country) => country.routes).length;
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
-    .toBeGreaterThan(routes + ds.countries.length);
+    .toBeGreaterThan(routes + dataset.countries.length);
   return pages;
 }
 
