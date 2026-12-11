@@ -5441,6 +5441,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/expect-nothing-left.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/experience-questions-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -6937,17 +6942,17 @@
   },
   {
    "from": "tests/named-country-walk.test.ts",
+   "to": "tests/expect-nothing-left.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
    "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/named-country-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/named-country-walk.test.ts",
-   "to": "tests/wire.ts",
    "kind": "dependency"
   },
   {
@@ -7722,7 +7727,7 @@
   },
   {
    "from": "tests/record-never-sent.test.ts",
-   "to": "tests/wire.ts",
+   "to": "tests/expect-nothing-left.ts",
    "kind": "dependency"
   },
   {
@@ -8787,6 +8792,11 @@
   },
   {
    "from": "tests/verdict-gap.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-gap.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -9057,6 +9067,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
@@ -9076,6 +9091,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/walk-site.test.ts",
+   "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/widened-screen.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -9083,11 +9103,6 @@
   {
    "from": "tests/widened-screen.ts",
    "to": "tests/reader-pages.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/wire.ts",
-   "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
   },
   {
@@ -14072,5 +14087,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "ca2bc54be85c94162d4de53e154ee0138d07359d4200969aa8ce56a8b6d66f20"
+ "digest": "b775b7f8e72af10fb2414a6c6f9a7c0e2b77d14414f0da822cc72fed11770c53"
 }

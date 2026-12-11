@@ -71,6 +71,14 @@ export const DUTCH_GRADUATE: Profile = {
   salary_eur_month: bandFor("salary_eur_month", 3500),
 };
 
+/** The critique's hostile walk: a Nigerian passport, Germany, a job offer, no
+ * completed qualification, IT, two years in the last five. One route stands
+ * within reach of it on salary, and none is open. */
+export const HOSTILE: Profile = {
+  destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
+  occupation_it: "yes", experience_5y: "2plus",
+};
+
 /** The Algerian reader with a French offer, on €50,700–€59,373. */
 export const ALGERIAN: Profile = {
   destination: "fr", citizenship: "DZ", situation: "offer", situation_country: "fr",
