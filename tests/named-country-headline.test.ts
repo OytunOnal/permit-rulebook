@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DESTINATION_FIELD, SITUATION_FIELD, possessiveAtStartOf, evaluate, fieldOptions, isClosed, joinOr, situationsAsked,
+  DESTINATION_FIELD, SITUATION_FIELD, possessiveAtStartOf, evaluate, fieldOptions, isClosed, situationsAsked,
   type Profile,
 } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
@@ -8,29 +8,12 @@ import {
   READ_ITS_RULES, writtenStateHeadline, writtenStateNamedRestLine, writtenStateRestLine, writtenStateRouteLine, writtenStateTallyLine,
 } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
-import { answerWordsOf, countryNamed, saidLineOf, verdictFor } from "./verdict-cards.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry } from "./four-country-walks.js";
+import { countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry, frenchResearcherWords } from "./four-country-walks.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
 const direct = (situation: string, country: string): Profile =>
   ({ [DESTINATION_FIELD]: country, [SITUATION_FIELD]: situation });
-
-/** A route's name in the shipped dataset, by its id; an id the dataset lacks fails the case. */
-function routeNamed(id: string): string {
-  const route = ds.countries.flatMap((c) => c.routes).find((r) => r.id === id);
-  if (!route) throw new Error(`no route ${id} in the dataset`);
-  return route.name;
-}
-
-/** The France researcher's words, from the shipped dataset: the country, the
- * situation, the quoted route, and what France's scored routes take instead. */
-const frenchResearcherWords = {
-  country: countryNamed("FR"),
-  opening: possessiveAtStartOf("FR"),
-  situation: answerWordsOf(SITUATION_FIELD, "research"),
-  route: routeNamed("fr-talent-chercheur"),
-  steps: joinOr([answerWordsOf(SITUATION_FIELD, "offer"), answerWordsOf(SITUATION_FIELD, "ict")]),
-};
 
 /** The written state as a reader meets it: the headline, the subline as
  * text, the words of the subline that are its door, and the country whose
@@ -82,7 +65,7 @@ const isNothingOpen =(answers: Profile): boolean =>
  * line, under Germany's (s21). But they named France at question 3: the
  * product knows which country their agreement is in, and the headline is
  * that country's. This file holds the headline and the order of the
- * sections; `s26-walk.test.ts` holds the results the walks end on and the
+ * sections; `named-country-walk.test.ts` holds the results the walks end on and the
  * walks.
  */
 
@@ -162,11 +145,7 @@ describe("the named country gets the four-country headline", () => {
 });
 
 /** The country sections the verdict draws, in order. */
-const sectionsOf = (answers: Profile) => {
-  const { layout } = verdictFor(answers);
-  if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  return layout.sections;
-};
+const sectionsOf = (answers: Profile) => countrySectionsOf(verdictFor(answers));
 /** The order the result draws, by country code. */
 const order = (answers: Profile): string[] => sectionsOf(answers).map((s) => s.country);
 /** The country the verdict leads with, where its headline names one. */

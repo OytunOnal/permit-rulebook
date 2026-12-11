@@ -184,7 +184,7 @@ function printedNotices(dataset: Dataset, route: Route): Notice[] {
  * The one notice that says who a route page is NOT for: an EU, EEA or Swiss
  * passport needs no permit here. It is on the page before the first rule so an
  * Irish reader landing on a German page is told, rather than walked through
- * seven rules and handed a refusal (`tests/s6-edges.test.ts`).
+ * seven rules and handed a refusal (`tests/route-page-edge-readers.test.ts`).
  */
 function noPermitNeededNoticeOf(dataset: Dataset): Notice | undefined {
   return (dataset.notices ?? []).find((n) => n.kind === "no-permit-needed");
