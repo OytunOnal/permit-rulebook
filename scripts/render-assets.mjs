@@ -55,7 +55,7 @@ const SIDECAR = "social-card.json";
 const RENDERED = [...ICON_SIZES.map((s) => `favicon-${s}.png`), "favicon.ico", "social-card.png", SIDECAR];
 
 /** The text of the site's `tokens.css`, the palette the card is drawn in. */
-export const readTokensStylesheet =() => readFileSync(join(SITE_ROOT, "tokens.css"), "utf8");
+export const readTokensStylesheet = () => readFileSync(join(SITE_ROOT, "tokens.css"), "utf8");
 
 /** Whether `size` and `wanted` (each a width and a height) are the same size. */
 const isSameSize = (size, wanted) => size.width === wanted.width && size.height === wanted.height;
