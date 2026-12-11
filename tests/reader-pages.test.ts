@@ -287,6 +287,53 @@ async function onPaper(site: PageOnSite, selector: string, where: string): Promi
   return { where, isPrint, link, addressStart: addressStart! };
 }
 
+/** The desk case's body: every card link on the guarded results laid out as the desk draws it. */
+async function expectCardLinksLaidOutForTheDesk(): Promise<void> {
+  const everyDestination = walks().filter((w) => w.answers["destination"] === EVERY_DESTINATION);
+  const guarded = [...walks(ALGERIAN_PASSPORT), ...everyDestination, ...unknowingWalks()];
+  const screens = await withSite((site) => drawnResults(site, guarded), DESK);
+  expect(failuresOf(screens)).toEqual([]);
+  expect(footLinksOf(screens, noticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
+  expect(authorityLinksOf(screens), "no screen draws a link to an authority's route page").not.toEqual([]);
+  expect(learnLinksOf(screens), "no screen draws a Learn link").not.toEqual([]);
+  const links = [...footLinksOf(screens), ...authorityLinksOf(screens), ...learnLinksOf(screens)];
+  expect(links.filter((link) => link.fitsItsLine), "no link's label fits its line").not.toEqual([]);
+  expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(failureLineOf)).toEqual([]);
+}
+
+/** The route page ink case's body: its authority link in a full card's door's ink, in each scheme. */
+async function expectRoutePageLinkInTheDoorsInk(): Promise<void> {
+  const routePage = routeAddresses(ds)[0]!.path;
+  const seen = await inksInEachScheme(async (site) => {
+    await openWithRecord(site, routePage, null);
+    const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
+    return isDrawn ? inkOnScreenOf(site, PAGE_AUTHORITY_LINK) : null;
+  });
+  expectInTheDoorsInk(seen, routePage);
+}
+
+/** The print case's body: on a full card and a route page, the authority link's address printed once after its words. */
+async function expectAddressPrintedOnceAfterTheWords(): Promise<void> {
+  const routePage = routeAddresses(ds)[0]!.path;
+  const read = await withSite(async (site) => {
+    await site.page.emulatePrint();
+    await openOnAFullCard(site, CARD_AUTHORITY_LINK);
+    const onCard = await onPaper(site, CARD_AUTHORITY_LINK, "the full card");
+    await openWithRecord(site, routePage, null);
+    return [onCard, await onPaper(site, PAGE_AUTHORITY_LINK, routePage)];
+  }, DESK);
+  expect(read.map((r) => r.where)).toEqual(["the full card", routePage]);
+  for (const { where, isPrint, link, addressStart } of read) {
+    expect(isPrint, `precondition, ${where}: laid out for print`).toBe(true);
+    expect(link.addressWidth, `precondition, ${where}: its address is measured`).toBeGreaterThan(0);
+    expect(Math.abs(link.widthPastWords - link.addressWidth),
+      `${where}: ${link.widthPastWords.toFixed(2)} px past its words, where its address once takes ${link.addressWidth.toFixed(2)} px`)
+      .toBeLessThan(0.5);
+    expect(distanceBetween(addressStart.ink, addressStart.ground), `${where}: nothing is drawn where its address starts`)
+      .toBeGreaterThan(100);
+  }
+}
+
 const notWalked = skipReason();
 if (notWalked) warnNotWalked("the results and the arrival line", notWalked);
 
@@ -299,60 +346,16 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
     expect(articleDropped(screens)).toEqual([]);
   }, 600000);
 
-  it("lays out every foot link, link to an authority's route page and Learn link whose label fits its line on one line at the desk, as wide as its text and its ↗, and every other with its ↗ on its last word's line, on the Algerian reader's results, on the results for every destination at once and on the results of a reader who does not know", async () => {
-    const everyDestination = walks().filter((w) => w.answers["destination"] === EVERY_DESTINATION);
-    const guarded = [...walks(ALGERIAN_PASSPORT), ...everyDestination, ...unknowingWalks()];
-    const screens = await withSite((site) => drawnResults(site, guarded), DESK);
-    expect(failuresOf(screens)).toEqual([]);
-    expect(footLinksOf(screens, noticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
-    expect(authorityLinksOf(screens), "no screen draws a link to an authority's route page").not.toEqual([]);
-    expect(learnLinksOf(screens), "no screen draws a Learn link").not.toEqual([]);
-    const links = [...footLinksOf(screens), ...authorityLinksOf(screens), ...learnLinksOf(screens)];
-    expect(links.filter((link) => link.fitsItsLine), "no link's label fits its line").not.toEqual([]);
-    expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(failureLineOf)).toEqual([]);
-  }, 600000);
-});
+  it("lays out every foot link, link to an authority's route page and Learn link whose label fits its line on one line at the desk, as wide as its text and its ↗, and every other with its ↗ on its last word's line, on the Algerian reader's results, on the results for every destination at once and on the results of a reader who does not know", expectCardLinksLaidOutForTheDesk, 600000);
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("draws a result card's link to its authority's route page in its door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
     const seen = await inksInEachScheme((site) => inkOnScreenOf(site, CARD_AUTHORITY_LINK));
     expectInTheDoorsInk(seen, "the full card");
   }, 600000);
-});
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
-  it("draws a route page's link to its authority's route page in a card's door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
-    const seen = await inksInEachScheme(async (site) => {
-      await openWithRecord(site, routePage, null);
-      const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
-      return isDrawn ? inkOnScreenOf(site, PAGE_AUTHORITY_LINK) : null;
-    });
-    expectInTheDoorsInk(seen, routePage);
-  }, 600000);
-});
+  it("draws a route page's link to its authority's route page in a card's door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", expectRoutePageLinkInTheDoorsInk, 600000);
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
-  it("prints a link to an authority's route page with its address after its words, once, on a full result card and on a route page", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
-    const read = await withSite(async (site) => {
-      await site.page.emulatePrint();
-      await openOnAFullCard(site, CARD_AUTHORITY_LINK);
-      const onCard = await onPaper(site, CARD_AUTHORITY_LINK, "the full card");
-      await openWithRecord(site, routePage, null);
-      return [onCard, await onPaper(site, PAGE_AUTHORITY_LINK, routePage)];
-    }, DESK);
-    expect(read.map((r) => r.where)).toEqual(["the full card", routePage]);
-    for (const { where, isPrint, link, addressStart } of read) {
-      expect(isPrint, `precondition, ${where}: laid out for print`).toBe(true);
-      expect(link.addressWidth, `precondition, ${where}: its address is measured`).toBeGreaterThan(0);
-      expect(Math.abs(link.widthPastWords - link.addressWidth),
-        `${where}: ${link.widthPastWords.toFixed(2)} px past its words, where its address once takes ${link.addressWidth.toFixed(2)} px`)
-        .toBeLessThan(0.5);
-      expect(distanceBetween(addressStart.ink, addressStart.ground), `${where}: nothing is drawn where its address starts`)
-        .toBeGreaterThan(100);
-    }
-  }, 600000);
+  it("prints a link to an authority's route page with its address after its words, once, on a full result card and on a route page", expectAddressPrintedOnceAfterTheWords, 600000);
 });
 
 describe.skipIf(notWalked !== null)("every screen the module draws, on a phone", () => {
