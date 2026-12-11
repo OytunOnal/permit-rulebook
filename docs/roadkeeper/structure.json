@@ -6507,6 +6507,51 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/s26-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/wire.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/no-code-subject.test.ts",
    "to": "scripts/run-git.mjs",
    "kind": "dependency"
@@ -7834,51 +7879,6 @@
   {
    "from": "tests/s25-walk.test.ts",
    "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/s26-walks.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/wire.ts",
    "kind": "dependency"
   },
   {
@@ -13928,5 +13928,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b5380626f9e161c189e3268516b53e0bebe4ac7e75e755af8e51c079c7fdd79d"
+ "digest": "3decafcfcde5304a48270b2d3c94037db79a6c3838be7ee0b1734018fd129b38"
 }

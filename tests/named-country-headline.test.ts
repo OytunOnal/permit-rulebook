@@ -82,7 +82,7 @@ const isNothingOpen =(answers: Profile): boolean =>
  * line, under Germany's (s21). But they named France at question 3: the
  * product knows which country their agreement is in, and the headline is
  * that country's. This file holds the headline and the order of the
- * sections; `s26-walk.test.ts` holds the results the walks end on and the
+ * sections; `named-country-walk.test.ts` holds the results the walks end on and the
  * walks.
  */
 
