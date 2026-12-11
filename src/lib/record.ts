@@ -20,7 +20,7 @@ type Answers = Record<string, string>;
 export const STORAGE_KEY = "permit-rulebook.record.v1";
 
 /**
- * The key the record was written under before the name changed (decision 1).
+ * The key the record was written under under the product's former name.
  * A key is not a user-facing string, but it is a string in this repository
  * carrying the old name, and the sweep is checked by grep rather than by eye.
  *
