@@ -15,7 +15,9 @@ describe("siteBase", () => {
     expect(readSiteBase("https://oytunonal.github.io/permit-rulebook/")).toBe("/permit-rulebook");
   });
 
-  it("refuses a SITE_URL that is no URL, naming it", () => {
-    expect(() => readSiteBase("permitrulebook.com/permit-rulebook/")).toThrow(/SITE_URL/);
+  it("refuses a SITE_URL that is no URL, saying first how to set it and never echoing the value", () => {
+    const refused = "permitrulebook.com/permit-rulebook/";
+    expect(() => readSiteBase(refused)).toThrow(/^Set SITE_URL /);
+    expect(() => readSiteBase(refused)).not.toThrow(refused);
   });
 });
