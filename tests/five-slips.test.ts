@@ -6,7 +6,7 @@ import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { renderDeclaration } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
@@ -90,7 +90,7 @@ describe("a route's H1 is its name", () => {
     const addresses = routeAddresses(SHIPPED_DATASET);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const header = headerOf(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(nameOf(address.route));
@@ -102,7 +102,7 @@ describe("a route's H1 is its name", () => {
 
   it("the <title> and the social preview do not move", () => {
     for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);

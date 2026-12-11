@@ -6,7 +6,7 @@ import { dataPage, statusAlias } from "../src/lib/data-page.js";
 import { TRAFFIC_COUNTER_NOTE, TRANSLATION_POLICY } from "../src/lib/copy/data-page.js";
 import { hasUnbalancedQuotationMark, quotedSpans, routeProvenance } from "permit-rulebook-data";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, absolute, url } from "../src/lib/site.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -92,7 +92,7 @@ function expectOnlyItsOwnCountryMarked() {
     const link = new RegExp(`href="${url(page.path)}" aria-current="page"`);
     expect(header, `${page.path} marks a country that is not its own`).toMatch(link);
   }
-  for (const page of routePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const page of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const header = headerOf(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
@@ -119,7 +119,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
     const page = pages.find((p) => url(p.where) === href);
     if (page) for (const next of hrefsOf(page.html)) second.add(next);
   }
-  for (const route of routePages(SHIPPED_DATASET, PINNED_WATCH_STATE))
+  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE))
     expect(second.has(url(route.path)), `${route.path} is more than two clicks from the interview`).toBe(true);
 }
 

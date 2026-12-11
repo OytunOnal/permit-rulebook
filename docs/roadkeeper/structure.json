@@ -10198,7 +10198,7 @@
   ],
   "src/lib/route-page/route-page.ts": [
    {
-    "name": "neighbours",
+    "name": "renderNeighbours",
     "kind": "fn",
     "exported": false
    },
@@ -10213,42 +10213,42 @@
     "exported": false
    },
    {
-    "name": "description",
+    "name": "composeRouteDescription",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "routePage",
+    "name": "buildRoutePage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "routePages",
+    "name": "buildRoutePages",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "mastheadHtml",
+    "name": "renderMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "mainHtml",
+    "name": "renderMain",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "aboveTheRulesHtml",
+    "name": "renderAboveTheRules",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "asideHtml",
+    "name": "renderAside",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "routeRecord",
+    "name": "buildRouteRecord",
     "kind": "fn",
     "exported": false
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2de725d131962d7418f2b96d3f365efb37c64b3e7fbb05fc463aeb8bc2f361b7"
+ "digest": "7cf1866f67565d8bba00f5d93efa6416fc5362815b6b5dacfbd9fb32f8df9a58"
 }

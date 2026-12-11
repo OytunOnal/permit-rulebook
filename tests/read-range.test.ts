@@ -6,7 +6,7 @@ import { feedbackPage } from "../src/lib/feedback-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { sitemapEntries } from "../src/lib/sitemap.js";
 import { buildInterviewFrame } from "../src/lib/frame/framed-page.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { NEWEST_VALUE_CHANGED } from "../src/lib/copy/data-page.js";
 import { renderReadRange } from "../src/lib/copy/frame.js";
@@ -125,7 +125,7 @@ describe("a notice re-read after every value, on every other page", () => {
   it("dates each country page and its sitemap entry by the newest of its route pages' stamps", () => {
     for (const address of countryAddresses(copy)) {
       const routeStamps = routeAddresses(copy).filter((a) => a.country === address.country)
-        .map((a) => routePage(copy, a, RUN).readDate);
+        .map((a) => buildRoutePage(copy, a, RUN).readDate);
       const newest = routeStamps.sort().at(-1);
       expect(stampedDayOf(countryPage(copy, address, RUN).html), address.path).toBe(newest);
       const entry = sitemapEntries(copy, RUN).find((e) => e.path === address.path);

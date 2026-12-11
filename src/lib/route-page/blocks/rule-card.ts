@@ -16,7 +16,7 @@ import {
   WHAT_THE_CHECKER_ASKS, renderAsksAtLeast, composeAsksFor, composeCountsPointsLine, composeNotOpenTo,
 } from "../../copy/route-page.js";
 import { capitalise } from "../../copy/frame.js";
-import { railHtml } from "./rail.js";
+import { renderRail } from "./rail.js";
 
 /**
  * What every rule card on one route page shares: the dataset, the country and
@@ -40,7 +40,7 @@ export interface RulePage {
  * what it asks for, which is the phrase the engine builds for a verdict line.
  * Neither is ever a field id: the page holds no id-to-label map of its own.
  */
-function ruleHeading(dataset: Dataset, card: PrintedCard): string {
+function renderRuleHeading(dataset: Dataset, card: PrintedCard): string {
   const { criterion, kind } = card;
   // A rule that turns on a number is named by the fact it measures, whether it
   // states one amount or a choice of them; naming a two-amount rule by its own
@@ -63,9 +63,9 @@ const KIND_LABELS: Record<RuleCardKind["name"], string> = {
   threshold: THRESHOLD_KIND, points: POINTS_KIND, for: FOR_KIND, "not-for": NOT_FOR_KIND, condition: CONDITION_KIND,
 };
 
-function rulePlain(dataset: Dataset, card: PrintedCard): string {
+function composeRulePlain(dataset: Dataset, card: PrintedCard): string {
   const { criterion, kind } = card;
-  const asksForHtml = (): string => escapeHtml(composeAsksFor(criterionPhrase(dataset, criterion)));
+  const renderAsksFor = (): string => escapeHtml(composeAsksFor(criterionPhrase(dataset, criterion)));
   switch (kind.name) {
     case "not-for":
       // The dataset's own sentence, and only it. A not-for card is the one
@@ -86,9 +86,9 @@ function rulePlain(dataset: Dataset, card: PrintedCard): string {
       // it again word for word at the top of the first rule reads as a stutter.
       // What this card adds is the authority's own answer for everyone else, in
       // its words, with its quote below: borrowed only with that quote.
-      return kind.borrowed ? escapeHtml(kind.borrowed.body) : asksForHtml();
+      return kind.borrowed ? escapeHtml(kind.borrowed.body) : renderAsksFor();
     case "condition":
-      return asksForHtml();
+      return renderAsksFor();
   }
 }
 
@@ -97,9 +97,9 @@ function rulePlain(dataset: Dataset, card: PrintedCard): string {
  * one line per path, opening on the path's label, so a reader sees which
  * conditions belong together: one line of "and"s and "or"s cannot be grouped.
  */
-function plainHtml(dataset: Dataset, card: PrintedCard): string {
+function renderPlain(dataset: Dataset, card: PrintedCard): string {
   const { criterion } = card;
-  if (criterion.op !== "any") return `<p class="plain">${rulePlain(dataset, card)}</p>`;
+  if (criterion.op !== "any") return `<p class="plain">${composeRulePlain(dataset, card)}</p>`;
   const lines = criterion.paths.map((p) =>
     `<li>${escapeHtml(capitalise(p.label))}: ${escapeHtml(joinAnd(p.criteria.map((pc) => criterionPhrase(dataset, pc))))}</li>`);
   return `<p class="plain">${escapeHtml(criterion.paths.length > 2 ? ANY_PATH : EITHER_PATH)}</p>
@@ -115,7 +115,7 @@ function plainHtml(dataset: Dataset, card: PrintedCard): string {
  * condition, the honest thing left to say is what the checker will ask her and
  * where she can go and find the answer out — both of which the dataset holds.
  */
-function asksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossary): string {
+function renderAsksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossary): string {
   const fields = [...new Set(criteria.flatMap((c) => referencedFields(c)))]
     .map((id) => dataset.fields.find((f) => f.id === id))
     .filter((f): f is NonNullable<typeof f> => f !== undefined);
@@ -134,19 +134,19 @@ function asksBlock(dataset: Dataset, criteria: Criterion[], glossary: Glossary):
  * One rule card, drawn from the reckoning's answer: its quotes, and the rules
  * on it that print none, for which it says what the interview will ask.
  */
-export function ruleCard(page: RulePage, card: PrintedCard): string {
+export function renderRuleCard(page: RulePage, card: PrintedCard): string {
   const { dataset, glossary } = page;
   const { kind, quotes } = card;
   const thresholdCriterion = kind.name === "threshold" ? kind.thresholdCriterion : undefined;
   const year = thresholdCriterion ? thresholdCriterion.threshold.retrieved_at.slice(0, 4) : "";
-  const asks = asksBlock(dataset, card.unquoted, glossary);
+  const asks = renderAsksBlock(dataset, card.unquoted, glossary);
   return `
       <article class="rule">
-        <div class="top"><h2>${escapeHtml(ruleHeading(dataset, card))}</h2><span class="kind">${
+        <div class="top"><h2>${escapeHtml(renderRuleHeading(dataset, card))}</h2><span class="kind">${
     escapeHtml(KIND_LABELS[kind.name])}${year ? ` · ${escapeHtml(year)}` : ""}</span></div>
-        ${plainHtml(dataset, card)}${
+        ${renderPlain(dataset, card)}${
     thresholdCriterion ? `
-      ${railHtml(page, thresholdCriterion)}` : ""}${asks}${
+      ${renderRail(page, thresholdCriterion)}` : ""}${asks}${
     quotes.map((quote) => `
       ${quoteLineHtml(quote.value, { amount: quote.amount, label: quote.label }, glossary)}`).join("")}
       </article>`;

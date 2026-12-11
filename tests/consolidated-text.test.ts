@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { OFFICIAL_PAGE, composeConsolidatedTextOn, composeThisRouteOn } from "../src/lib/copy/quotes.js";
 import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -106,7 +106,7 @@ describe("a notice that names no page of its own links its source by its kind", 
   it("on the route page it stands on", () => {
     const { dataset: altered, route } = datasetWithConsolidatedNotice();
     const address = routeAddresses(altered).find((a) => a.route.id === route)!;
-    expect(checkedConsolidatedLinkCount(linksIn(routePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
+    expect(checkedConsolidatedLinkCount(linksIn(buildRoutePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
   });
 });
 
@@ -155,7 +155,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
 }
 
 describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
-  const pages = routeAddresses(SHIPPED_DATASET).map((address) => ({ address, html: routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
+  const pages = routeAddresses(SHIPPED_DATASET).map((address) => ({ address, html: buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
   const quotingConsolidated = pages.filter(({ html }) => linksIn(html, "").some((l) => consolidatedHostOf(l.href)));
 
   it("a route page that quotes a consolidated text says in its scope paragraph where its quotes come from without 'official'", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { proseProvenance } from "permit-rulebook-data";
 import { dataPage } from "../src/lib/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import {
   COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
   FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, composeDataLedeClose,
@@ -145,7 +145,7 @@ describe("/data/ in the reader's words", () => {
 });
 
 describe("every route page's data door", () => {
-  const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
   it("is the site's door, in the site's words, and never the tracker", () => {
     expect(pages.length).toBeGreaterThan(20);

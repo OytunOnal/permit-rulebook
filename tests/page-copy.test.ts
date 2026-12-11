@@ -8,7 +8,7 @@ import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.
 import { composeQuestionCounter } from "../src/lib/copy/interview.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
@@ -77,7 +77,7 @@ function expectOwnUnreadSourceSaid(page: string): void {
 /** Checks, over every route page drawn with `own` unread, that only the pages citing it carry the clause. */
 function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): void {
   const state = watchStateAt(run, [own]);
-  const pages = routePages(SHIPPED_DATASET, state);
+  const pages = buildRoutePages(SHIPPED_DATASET, state);
   const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
   const citing = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => findRouteFacts(facts, a.route).unread.length).map((a) => a.path));
   expect(citing.size).toBeGreaterThan(0);
@@ -92,18 +92,18 @@ describe("the route page's liveness line names its own source or stays silent", 
   const { own, other } = unreadSources();
 
   it("a route whose own source went unread says so, and says the values still show their read day", () => {
-    expectOwnUnreadSourceSaid(routePage(SHIPPED_DATASET, address("de-chancenkarte"), watchStateAt(run, [own])).html);
+    expectOwnUnreadSourceSaid(buildRoutePage(SHIPPED_DATASET, address("de-chancenkarte"), watchStateAt(run, [own])).html);
   });
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
-    const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
     expect(textOf(html)).toContain(`${composeDailyCheck(0)}. `);
     expect(textOf(html)).not.toContain("did not reach");
     expect(composeDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
-    const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
+    const html = buildRoutePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
     expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${composeUnreadLabel(2)})`);
   });
 
@@ -151,7 +151,7 @@ describe("a rule with limbs is one sentence", () => {
   it("a rule's limbs open on the copy module's lead-in, never 'Either of these answers this rule:'", () => {
     // The lead-in introduces one line per path: "either" for two paths, and
     // never for three (paths-named.test.ts).
-    const html = routePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "es-blue-card")!, PINNED_WATCH_STATE).html;
+    const html = buildRoutePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === "es-blue-card")!, PINNED_WATCH_STATE).html;
     expect(textOf(html)).toContain(EITHER_PATH);
     expect(textOf(html)).not.toContain("Either of these");
   });

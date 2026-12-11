@@ -5,7 +5,7 @@ import {
   renderFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
@@ -57,6 +57,6 @@ export const styleIn = (html: string): string => partOf(html, "<style>", "</styl
  * about what those pages draw between them.
  */
 export function collectPagesRules(dataset: Dataset): string {
-  const pages = [routePage(dataset, routeAddresses(dataset)[0]!, PINNED_WATCH_STATE), countryPages(dataset, PINNED_WATCH_STATE)[0]!, dataPage(dataset, PINNED_WATCH_STATE)];
+  const pages = [buildRoutePage(dataset, routeAddresses(dataset)[0]!, PINNED_WATCH_STATE), countryPages(dataset, PINNED_WATCH_STATE)[0]!, dataPage(dataset, PINNED_WATCH_STATE)];
   return [...new Set(pages.flatMap((page) => styleIn(page.html).split("\n")))].join("\n");
 }

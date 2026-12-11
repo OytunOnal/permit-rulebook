@@ -3,7 +3,7 @@ import { countryPages } from "../src/lib/country-page.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { DATA_PATH, FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { countryPath, routeAddresses } from "../src/lib/slug.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone, styleIn } from "./frame-alone.js";
@@ -24,7 +24,7 @@ afterEach(() => { vi.unstubAllEnvs(); });
 
 /** One page of each kind the frame draws, by name. */
 const pagesOfEachKind = (): [string, string][] => [
-  ["a route page", routePages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
+  ["a route page", buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
   ["a country page", countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html],
   ["the data page", dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
   ["the feedback page", feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html],
@@ -81,7 +81,7 @@ describe("the header marks the page it is on", () => {
       ["the data page", headerIn(dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${url(DATA_PATH)} page`]],
       ["the feedback page", headerIn(feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), [`${url(FEEDBACK_PATH)} page`]],
       ...countries.map((page): [string, string, string[]] => [page.path, headerIn(page.html), [`${url(page.path)} page`]]),
-      ["a route page", headerIn(routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html), [`${url(countryPath(address.country))} true`]],
+      ["a route page", headerIn(buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html), [`${url(countryPath(address.country))} true`]],
       ["the 404", headerIn(notFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
       ["the status page", headerIn(statusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html), []],
     ];

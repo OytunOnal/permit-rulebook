@@ -3,7 +3,7 @@ import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { feedbackPage } from "../src/lib/feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { builtPagePaths, builtSheetsOf, inlineSheetsOf } from "./built-sheets.js";
 import { frameAlone } from "./frame-alone.js";
@@ -101,7 +101,7 @@ describe(WRITTEN_ONCE, () => {
     // own and the route, country, data and feedback pages' rules.
     const pages = {
       frame: frameAlone(SHIPPED_DATASET),
-      route: routePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
+      route: buildRoutePage(SHIPPED_DATASET, routeAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
       country: countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html,
       data: dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
       feedback: feedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,

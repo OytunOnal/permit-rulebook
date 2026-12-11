@@ -4,7 +4,7 @@ import {
   LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
   routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
 } from "permit-rulebook-data";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
@@ -26,7 +26,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * holds it, and nothing typed beside them.
  */
 
-const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** A criterion that holds a threshold: the salary floor a route sets. */
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
@@ -58,7 +58,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every amount and every quote on every page is the dataset's", () => {
     for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = plainTextOf(page.html);
       const route = address.route;
       let checked = 0;
@@ -94,7 +94,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
     const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = plainTextOf(routePage(moved, address, PINNED_WATCH_STATE).html);
+    const text = plainTextOf(buildRoutePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -134,7 +134,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount printed on a page is an amount the dataset holds for it", () => {
     let amountsRead = 0;
     for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const body = page.html.slice(page.html.indexOf("</style>"));
       // A digit has to follow the sign: French writes the sign after the number
       // ("39 582 \u20ac."), and a pattern that allows no digit matches the full stop.
@@ -172,7 +172,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("every quoted sentence on a page is a quote the dataset holds for it", () => {
     for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const quoted = [...page.html.matchAll(/<q[^>]*>([\s\S]*?)<\/q>/g)].map((m) => m[1]);
       const held = new Set<string>();
       forEachCriterion(address.route.criteria, (c) => {
@@ -247,7 +247,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const gte = route.criteria.find((c) => c.op === "gte");
     // On a listed host: a source's host is on a list, or the data gate refuses it (#158).
     if (gte && gte.op === "gte") gte.threshold.source_url = 'https://www.bamf.de/a"b';
-    const page = routePage(hostile, routeAddresses(hostile)[0], PINNED_WATCH_STATE);
+    const page = buildRoutePage(hostile, routeAddresses(hostile)[0], PINNED_WATCH_STATE);
     // The name reaches the attributes escaped, and no bare quote survives inside one.
     for (const attr of [...page.html.matchAll(/(?:href|content|title|aria-label)="([^"]*)"/g)])
       expect(attr[1], attr[0]).not.toContain("<");

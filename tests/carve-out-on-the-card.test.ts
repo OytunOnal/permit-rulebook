@@ -4,7 +4,7 @@ import { scopeLine, type Dataset, type Profile } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { composeReadOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
 import { resultOf, routeOf, statementOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
@@ -173,7 +173,7 @@ describe("the other two permits the IND names, and the page that calls the block
   });
 
   it("a route page shows who the provisional residence permit does not bind", () => {
-    const page = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
+    const page = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
     expect(page, "no Dutch researcher page was built").toBeDefined();
     expect(page!.html).toContain(WHO_THIS_DOES_NOT_BIND);
     // Its own words, after the condition above it has explained the MVV.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   phraseAtStartOf, isScored, scopeLine, scopeWords, routeStatements, type Country, type Route,
 } from "permit-rulebook-data";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { countryPage } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { indexedPaths } from "../src/lib/sitemap.js";
@@ -18,10 +18,10 @@ import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const WATCH_STATE = watchStateAt("2026-09-10"); // one run for every page, so a data update does not move them
-const pages = routePages(SHIPPED_DATASET, WATCH_STATE);
+const pages = buildRoutePages(SHIPPED_DATASET, WATCH_STATE);
 
 /** The route page at an address, drawn against the one pinned watch state. */
-const pageOf = (address: RouteAddress) => routePage(SHIPPED_DATASET, address, WATCH_STATE);
+const pageOf = (address: RouteAddress) => buildRoutePage(SHIPPED_DATASET, address, WATCH_STATE);
 
 const textOf = (html: string): string =>
   html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")

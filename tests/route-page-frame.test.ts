@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { fileURLToPath } from "node:url";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { TAP_CLASSES } from "../src/lib/tap.js";
 import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
@@ -17,7 +17,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * control carries.
  */
 
-const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
 const controlsOf = (html: string): string[][] =>

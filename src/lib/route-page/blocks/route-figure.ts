@@ -12,7 +12,7 @@ import { readDateTime } from "../../quote.js";
  * The headline figures, each with the day its own page was read, which is the
  * day its quote below prints. Empty where the route asks for no number.
  */
-function headlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
+function renderHeadlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
   const { amounts, points } = figuresOf(route, printed);
   if (amounts.length)
     return amounts.map((c) => `<b>${escapeHtml(formatEURPer(c.threshold.amount, periodOf(dataset, c.field)))}</b>${
@@ -29,8 +29,8 @@ function headlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes)
  * for no money says so in the same place, since the absence is an answer to
  * "what is the threshold"; no sentence states an absence, so it points to none.
  */
-export function answerBlock(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
-  const figures = headlineFigures(dataset, route, printed);
+export function renderAnswerBlock(dataset: Dataset, route: Route, printed: PrintedQuotes): string {
+  const figures = renderHeadlineFigures(dataset, route, printed);
   return `
   <section class="answer" aria-labelledby="answer-h">
     <h2 class="label" id="answer-h">${escapeHtml(ANSWER_HEADING)}</h2>${figures ? `

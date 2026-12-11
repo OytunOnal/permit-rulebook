@@ -4,7 +4,7 @@ import {
   renderReadRange, composeUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { countryLinks } from "../src/lib/slug.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, url } from "../src/lib/site.js";
@@ -77,14 +77,14 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
     const footer = footerIn(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
-  for (const route of routePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const footer = footerIn(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
     expect(footer, route.path).toContain(`href="${url(`${route.path}.json`)}"`);
   }
-  const routePaths = new Set(routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
+  const routePaths = new Set(buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
     expect(footerIn(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
@@ -93,7 +93,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
     ...countryLinks(SHIPPED_DATASET).map((l) => url(l.path)),
-    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => url(`${r.path}.json`)),
+    url("/"), url(DATA_PATH), url(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => url(`${r.path}.json`)),
   ]);
   // The tracker's links live on /feedback/, where they are named as the option
   // for a reader with an account; the footer's own outbound links are the

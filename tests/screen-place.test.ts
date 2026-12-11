@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SCREEN_PLACE_PHRASES, screenPlacePhrasesIn, textsCheckedForScreenPlace, type CheckedText,
 } from "permit-rulebook-data";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { DEFAULT_PASSPORT, noticePassports, resultsWhere, unknowingWalks, walks } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
 import { everyDrawnRouteIn, verdictFor, withoutGlosses } from "./verdict-cards.js";
@@ -43,7 +43,7 @@ function resultNoticesAndCards(): DrawnMarkup[] {
 describe("the screens a reader sees point at no place on the screen", () => {
   it("finds no phrase of the declared set on any route page", () => {
     expect(SCREEN_PLACE_PHRASES.length, "a set to look for").toBeGreaterThan(0);
-    const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => ({ where: p.path, html: p.html }));
+    const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => ({ where: p.path, html: p.html }));
     expect(pages.length, "a page for every route").toBe(SHIPPED_DATASET.countries.flatMap((c) => c.routes).length);
     expect(screenPlacePhrasesOn(pages)).toEqual([]);
   });

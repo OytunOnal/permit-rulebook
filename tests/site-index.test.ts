@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
 import { countryPage, countryPages } from "../src/lib/country-page.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { builtPaths, indexedPaths, robotsTxt, sitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, absolute, url } from "../src/lib/site.js";
 import { countryAddresses, countryLinks, countryPath } from "../src/lib/slug.js";
@@ -28,7 +28,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * page stops being linked.
  */
 
-const routes = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const routes = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 const countries = countryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */

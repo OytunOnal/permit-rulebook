@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { forEachCriterion, formatEUR, isScored, type Route } from "permit-rulebook-data";
 import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { routeFigure } from "../src/lib/route-lines.js";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
@@ -26,7 +26,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * dataset's version, and the daily check's line.
  */
 
-const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The read dates of the quotes a page prints, in page order. */
 const quoteDatesOf = (html: string): string[] =>
@@ -38,7 +38,7 @@ const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/se
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
     for (const address of routeAddresses(SHIPPED_DATASET)) {
-      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       // Never a second date format beside it.
@@ -81,7 +81,7 @@ const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(SHIPPED_DATASET);
 const audience = noPermitNeededNoticeOf(bent);
 for (const value of audience.sources ?? []) value.retrieved_at = NEVER_PRINTED;
-const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: routePage(bent, a, PINNED_WATCH_STATE) }));
+const bentPages = routeAddresses(bent).map((a) => ({ route: a.route, page: buildRoutePage(bent, a, PINNED_WATCH_STATE) }));
 
 /**
  * A page without the footer every page shares. The footer's read range is the
@@ -143,7 +143,7 @@ describe(DATES_WHAT_IT_PRINTS, () => {
       figures.push({ amount: c.threshold.amount, day });
     });
     expect(figures.length, "the route no longer carries two figures").toBe(2);
-    const page = routePage(moved, routeAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
+    const page = buildRoutePage(moved, routeAddresses(moved).find((a) => a.route.id === route.id)!, PINNED_WATCH_STATE);
     const lines = answerOf(page.html).split("<br>");
     for (const { amount, day } of figures) {
       const line = lines.find((l) => l.includes(formatEUR(amount)));

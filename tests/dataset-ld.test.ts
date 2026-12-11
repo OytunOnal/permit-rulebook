@@ -9,7 +9,7 @@ import { DATA_PATH } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { LD_JSON_BLOCK, POLICY_TAG, drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
@@ -115,7 +115,7 @@ function expectNoBlockOffTheDataPage(): void {
   const pages = {
     "/": drawnHomeDocument(PINNED_WATCH_STATE),
     "/germany": countryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
-    "/germany/eu-blue-card-general": routePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+    "/germany/eu-blue-card-general": buildRoutePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
   };
   for (const [page, html] of Object.entries(pages))
     expect(html, page).not.toContain("application/ld+json");

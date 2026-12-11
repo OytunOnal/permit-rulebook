@@ -6,7 +6,7 @@ import { DAILY_CHECK_CLAIM } from "../src/lib/copy/data-page.js";
 import { composeDailyCheck } from "../src/lib/copy/route-page.js";
 import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.js";
 import { dataPage } from "../src/lib/data-page.js";
-import { routePages, type RoutePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages, type RoutePage } from "../src/lib/route-page/route-page.js";
 import {
   reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -184,7 +184,7 @@ describe("the state this site is built against", () => {
   it("no surface asserts the unqualified claim in the footer while a source is unread; the route sentence names its own", () => {
     const facts = reckonDatasetFacts(SHIPPED_DATASET, AS_RECORDED);
     const run = PINNED_WATCH_STATE.last_run!;
-    const routes = routePages(SHIPPED_DATASET, AS_RECORDED);
+    const routes = buildRoutePages(SHIPPED_DATASET, AS_RECORDED);
     const pages = [
       ...routes.map((p) => ({ path: p.path, html: p.html })),
       { path: "/data/", html: dataPage(SHIPPED_DATASET, AS_RECORDED).html },
@@ -214,7 +214,7 @@ describe("the state this site is built against", () => {
     // Rendered over an empty list on purpose: the render with no list reads
     // the real state, and would measure the state's luck, not a clean day.
     const run = stateRun().lastRun;
-    for (const page of routePages(SHIPPED_DATASET, watchStateAt(run))) {
+    for (const page of buildRoutePages(SHIPPED_DATASET, watchStateAt(run))) {
       const seen = readerSees(page.html);
       expect(seen, page.path).toContain(`${composeDailyCheck(0)}.`);
       expect(seen, page.path).not.toContain("unread");
@@ -227,14 +227,14 @@ describe("the state this site is built against", () => {
    * with no arguments is the one the build ships, so it is the one asked.
    */
   it("every surface says what the state says today — clean or not", () => {
-    everySurfaceSays(reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), routePages(SHIPPED_DATASET, PINNED_WATCH_STATE), dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    everySurfaceSays(reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE), buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE), dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
   });
 
   it("a fabricated clean run: the plain thing on every surface", () => {
     const state = watchStateAt(PINNED_WATCH_STATE.last_run!);
     const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
     expect(facts.watchRun.unread).toEqual([]);
-    everySurfaceSays(facts, routePages(SHIPPED_DATASET, state), dataPage(SHIPPED_DATASET, state).html);
+    everySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), dataPage(SHIPPED_DATASET, state).html);
   });
 });
 
@@ -250,7 +250,7 @@ describe("the state this site is built against", () => {
     const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
     expect(facts.watchRun.unread.map((u) => [u.id, u.countries])).toEqual([["bamf-hochschulabsolvent", ["DE"]]]);
     const since = PINNED_WATCH_STATE.entries["bamf-hochschulabsolvent"]!.retrieved_at;
-    everySurfaceSays(facts, routePages(SHIPPED_DATASET, state), dataPage(SHIPPED_DATASET, state).html);
+    everySurfaceSays(facts, buildRoutePages(SHIPPED_DATASET, state), dataPage(SHIPPED_DATASET, state).html);
     expect(readerSees(dataPage(SHIPPED_DATASET, state).html)).toContain(
       `A German source did not answer on the last run; the values it backs were read on ${since}.`);
     expect(readerSees(footerOn(state)))
@@ -264,7 +264,7 @@ describe("the state this site is built against", () => {
    * unread source, and gets silence whatever today's watch did.
    */
   it("a render asked about another run carries no count, so the frozen build cannot move", () => {
-    for (const page of routePages(SHIPPED_DATASET, watchStateAt("1970-01-01"))) expect(page.html).not.toContain("unread");
+    for (const page of buildRoutePages(SHIPPED_DATASET, watchStateAt("1970-01-01"))) expect(page.html).not.toContain("unread");
   });
 });
 

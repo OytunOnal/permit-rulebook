@@ -11,7 +11,7 @@ import { pageGlossary } from "../src/lib/gloss.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
 import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
@@ -68,7 +68,7 @@ export function builtPages(): ReaderPage[] {
  * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
 export function drawnPages(state: WatchState): ReaderPage[] {
   const pages = [
-    ...countryPages(SHIPPED_DATASET, state), ...routePages(SHIPPED_DATASET, state),
+    ...countryPages(SHIPPED_DATASET, state), ...buildRoutePages(SHIPPED_DATASET, state),
     dataPage(SHIPPED_DATASET, state), statusAlias(SHIPPED_DATASET, state), feedbackPage(SHIPPED_DATASET, state), notFoundPage(SHIPPED_DATASET, state),
   ];
   return [{ where: "/", html: drawnHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];

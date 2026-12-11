@@ -3,7 +3,7 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { renderQuestionCard, renderSetAside } from "../src/lib/interview-screen/interview-screen.js";
-import { routePage, routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -63,7 +63,7 @@ describe("nothing reaches an attribute unescaped", () => {
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
-    const html = routePage(wrecked, routeAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
+    const html = buildRoutePage(wrecked, routeAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
     expectNoBrokenAttribute([{ where: "route page", html }]);
     expect(html).not.toContain('href="https://example.org/a"b"');
     expect(html).toContain("&quot;");
@@ -300,7 +300,7 @@ function wreckedWithQuotes(): Dataset {
 function screensDrawnOn(seen: Dataset): ReaderPage[] {
   const { head, body, closing } = interviewPage(seen, PINNED_WATCH_STATE);
   const pages = [
-    ...countryPages(seen, PINNED_WATCH_STATE), ...routePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
+    ...countryPages(seen, PINNED_WATCH_STATE), ...buildRoutePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
   ];
   const cards = deriveQuestions(seen).map((question) => renderQuestionCard({
     dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),

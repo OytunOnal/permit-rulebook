@@ -3,7 +3,7 @@ import { FOR_KIND, composeAsksFor, composeWhoRoutesAreForLine } from "../src/lib
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
 import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -20,7 +20,7 @@ function blueCardAddressIn(data: Dataset): RouteAddress {
 
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
-  const page = routePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
+  const page = buildRoutePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
   const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
@@ -42,7 +42,7 @@ describe("the Irish reader on a German page", () => {
   it("the page says who it is for before the first rule, in the authority's words", expectWhoForSaidBeforeTheFirstRule);
 
   it("the call to action leads to the notice, not to a rejection", () => {
-    const page = routePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
+    const page = buildRoutePage(SHIPPED_DATASET, blueCardAddressIn(SHIPPED_DATASET), PINNED_WATCH_STATE);
     expect(page.html).toContain('href="/?route=de-blue-card-general"');
 
     // What the interview does with that link for an Irish reader: the
@@ -85,7 +85,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
     const notice = noPermitNeededNoticeOf(bent);
-    const page = routePage(bent, address, PINNED_WATCH_STATE);
+    const page = buildRoutePage(bent, address, PINNED_WATCH_STATE);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();

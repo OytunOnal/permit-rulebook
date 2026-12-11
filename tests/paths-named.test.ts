@@ -4,7 +4,7 @@ import {
   type Criterion, type Profile, type Route,
 } from "permit-rulebook-data";
 import { ANY_PATH, EITHER_PATH } from "../src/lib/copy/route-page.js";
-import { routePage } from "../src/lib/route-page/route-page.js";
+import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { DESK, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -56,7 +56,7 @@ function ruleCards(html: string): { heading: string; html: string }[] {
 const pageOf = (routeId: string): string => {
   const address = routeAddresses(SHIPPED_DATASET).find((a) => a.route.id === routeId);
   if (!address) throw new Error(`precondition: ${routeId} has a page`);
-  return routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html;
+  return buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html;
 };
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.

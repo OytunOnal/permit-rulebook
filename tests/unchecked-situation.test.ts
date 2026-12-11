@@ -14,7 +14,7 @@ import { countryPage } from "../src/lib/country-page.js";
 import { countryAddresses } from "../src/lib/slug.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { drawnHomeDocument } from "./reader-pages.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { url } from "../src/lib/site.js";
 import {
   PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, everyDrawnRouteIn, groupsIn, paintedAsComposedScript, placed, verdictFor,
@@ -263,7 +263,7 @@ describe("the quoted route, the counts and the data page follow", () => {
     const address = countryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
     const page = countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     expect(page.html).toContain(`<h1>${escapeHtml(composeCountryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
-    const researcher = routePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
+    const researcher = buildRoutePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(textOf(researcher!.html))
       .toContain(scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));

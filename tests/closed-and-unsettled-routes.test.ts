@@ -7,7 +7,7 @@ import {
   closedBy, countryAdjective, criterionPhrase, evaluate, isClosed, noticeSources, notices, phraseOf,
   type Criterion, type Dataset, type Notice, type Profile,
 } from "permit-rulebook-data";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import {
   NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, figureGapSentence, unsettledHeadline,
 } from "../src/lib/copy/verdict.js";
@@ -223,7 +223,7 @@ describe("a page is never quieter than a card", () => {
     const bent = structuredClone(SHIPPED_DATASET);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
-    for (const built of routePages(bent, PINNED_WATCH_STATE))
+    for (const built of buildRoutePages(bent, PINNED_WATCH_STATE))
       expect(built.readDate === REREAD, built.path).toBe(TALENT_PAGES.includes(built.path));
   });
 });

@@ -3,7 +3,7 @@ import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-ru
 import { pageGlossary } from "../src/lib/gloss.js";
 import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { routePages } from "../src/lib/route-page/route-page.js";
+import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { learnLinkTextOf } from "../src/lib/quote.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
@@ -177,7 +177,7 @@ function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: 
 
 describe("the three surfaces agree", () => {
   const doors = SHIPPED_DATASET.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
-  const pages = routePages(SHIPPED_DATASET, watchStateAt("1970-01-01"));
+  const pages = buildRoutePages(SHIPPED_DATASET, watchStateAt("1970-01-01"));
 
   it("there are doors to agree on", () => {
     expect(doors.length).toBeGreaterThan(0);
