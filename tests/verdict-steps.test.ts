@@ -106,7 +106,9 @@ describe("#175 — an arranged answer is never a step", () => {
     }
     expect(drawn, "no section drew an arranged line").toBeGreaterThan(0);
   });
+});
 
+describe("#175 — an arranged answer is never a step", () => {
   it("an offer-holder's steps hold none, and the line after them says what one would open", () => {
     const verdict = verdictFor(DENIZ);
     if (verdict.layout.kind !== "one-country") throw new Error("Deniz's verdict is not one country flat");
@@ -164,7 +166,9 @@ describe("#175 — the job offer line", () => {
       for (const step of block!.steps) expect(html.indexOf(line)).toBeLessThan(html.indexOf(verdict.cards.steps[step.id]!.html));
     }
   });
+});
 
+describe("#175 — the job offer line", () => {
   // A job offer line promises a check, never a verdict: no group's words (ruling 9 on #187).
   it("never says met or short on a figure, and is in neither the headline's count nor Nearest", () => {
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
@@ -194,7 +198,9 @@ describe("#175 — the job offer line", () => {
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(jobOfferLineWords(jobOfferWordsOf(block!.jobOfferLine!)))));
   });
+});
 
+describe("#175 — the job offer line", () => {
   it("a freed route's open field with no subject is refused, not named by its id", () => {
     const [first] = routesAJobOfferFrees(ds, PRIYA_EXPLORING_ALL);
     const field = first!.fieldsLeftOpen[0]!;

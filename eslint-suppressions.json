@@ -154,9 +154,6 @@
     }
   },
   "tests/verdict-steps.test.ts": {
-    "max-lines-per-function": {
-      "count": 2
-    },
     "roadkeeper/named-condition": {
       "count": 1
     }
