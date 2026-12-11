@@ -25,7 +25,7 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  */
 
 const { serve, ERRORS_KEPT } = await import("../scripts/browser/browser.mjs");
-const { smoke, CHECKS, DEFAULT_SURFACES, whyNotOurDevServer } = await import("../scripts/smoke/smoke.mjs");
+const { smoke, CHECKS, DEFAULT_SURFACES, findWhyNotOurDevServer } = await import("../scripts/smoke/smoke.mjs");
 const { dist, skipReason, whyNoChrome } = await import("./browser-walk.js");
 
 /** Why the built site cannot be served here, or null when it can. */
@@ -213,7 +213,7 @@ async function probeRefusalFor(answers: Map<string, string>): Promise<string | n
   const port: number = await new Promise((r) =>
     server.listen(0, "127.0.0.1", () => r((server.address() as { port: number }).port)));
   try {
-    return await whyNotOurDevServer(`http://127.0.0.1:${port}`);
+    return await findWhyNotOurDevServer(`http://127.0.0.1:${port}`);
   } finally {
     server.close();
   }
@@ -253,7 +253,7 @@ describe("the harness refuses to walk a process it did not start", () => {
       // own /countries.json. Only the second half catches it.
       // The served root, not the bare origin: under a base the origin is not
       // the site, and the check would reject it for the wrong reason.
-      expect(await whyNotOurDevServer(server.url("/"))).toContain("@vite/client");
+      expect(await findWhyNotOurDevServer(server.url("/"))).toContain("@vite/client");
     } finally {
       server.close();
     }
@@ -266,6 +266,6 @@ describe("the harness refuses to walk a process it did not start", () => {
   }, 30000);
 
   it("rejects a port with nothing on it", async () => {
-    expect(await whyNotOurDevServer("http://127.0.0.1:1")).toContain("could not be reached");
+    expect(await findWhyNotOurDevServer("http://127.0.0.1:1")).toContain("could not be reached");
   }, 30000);
 });

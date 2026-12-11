@@ -25,7 +25,7 @@ import { ASTRO_BIN, SITE_ROOT } from "../../site-paths.mjs";
  */
 
 /** A port nothing is listening on, chosen by the OS. */
-async function freePort() {
+async function findFreePort() {
   const probe = createServer();
   return new Promise((resolve, reject) => {
     probe.on("error", reject);
@@ -50,7 +50,7 @@ async function isAnswering(address) {
  * Why `body` is not this project's country list, or null when it is: JSON
  * whose `countries` is an array, as `src/pages/countries.json.ts` builds it.
  */
-function whyNotOurCountryList(body) {
+function findWhyNotOurCountryList(body) {
   let list;
   try {
     list = JSON.parse(body);
@@ -72,13 +72,13 @@ function whyNotOurCountryList(body) {
  *
  * Returns the reason it is not usable, or null when it is.
  */
-export async function whyNotOurDevServer(origin) {
+export async function findWhyNotOurDevServer(origin) {
   // Everything is asked for under the served root, base included.
   const root = origin.endsWith("/") ? origin : origin + "/";
   try {
     const countries = await fetch(`${root}countries.json`, { signal: AbortSignal.timeout(5000) });
     if (!countries.ok) return `${root}countries.json answered ${countries.status} — it serves nothing of this project`;
-    const notOurs = whyNotOurCountryList(await countries.text());
+    const notOurs = findWhyNotOurCountryList(await countries.text());
     if (notOurs) return `${root}countries.json answered ${notOurs}`;
     const client = await fetch(`${root}@vite/client`, { signal: AbortSignal.timeout(5000) });
     if (!client.ok) return `${root}@vite/client answered ${client.status} — not a dev server`;
@@ -117,7 +117,7 @@ function spawnAstroDev(port) {
 }
 
 /** A `close` that kills `child` and is safe to call twice. */
-function closerOf(child) {
+function makeCloser(child) {
   let closed = false;
   return () => {
     if (closed) return;
@@ -141,7 +141,7 @@ async function waitUntilAnswering(dev, home, timeoutMs) {
 
 /** Throws, with `dev`'s output, unless `home` is this project's dev server. */
 async function assertServingThisProject(dev, home) {
-  const wrong = await whyNotOurDevServer(home);
+  const wrong = await findWhyNotOurDevServer(home);
   if (wrong)
     throw new Error(
       `the dev server this harness started is not serving the site: ${wrong}\n` +
@@ -155,14 +155,14 @@ async function assertServingThisProject(dev, home) {
  */
 export async function startDev({ timeoutMs = 90000 } = {}) {
   if (!existsSync(ASTRO_BIN)) throw new Error(`astro is not installed at ${ASTRO_BIN}`);
-  const port = await freePort();
+  const port = await findFreePort();
   const origin = `http://127.0.0.1:${port}`;
   // The dev server serves ONLY under its base, so the readiness probe asks
   // under the base: the bare origin answers 404 however long it is up.
   const base = siteBase();
   const home = makeSiteAddress(origin, base, "/");
   const dev = spawnAstroDev(port);
-  const close = closerOf(dev.child);
+  const close = makeCloser(dev.child);
 
   try {
     await waitUntilAnswering(dev, home, timeoutMs);

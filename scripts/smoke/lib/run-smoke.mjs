@@ -220,7 +220,7 @@ async function probeEveryCheck(site, frameWords) {
 }
 
 /** The messages of `errors`, each address with the messages that came at it. */
-function messagesByAddress(errors) {
+function groupMessagesByAddress(errors) {
   const byAddress = new Map();
   for (const { address, message } of errors) byAddress.set(address, [...(byAddress.get(address) ?? []), message]);
   return byAddress;
@@ -265,7 +265,7 @@ function makePastTheCapLoad(leftOut, surface) {
 async function walk(site, surface, frameWords) {
   const { returned: reads, errors, errorsLeftOut } =
     await walkSite({ site, screen: PHONE, errorsExpected: true }, (walked) => probeEveryCheck(walked, frameWords));
-  const thrownAt = messagesByAddress(errors);
+  const thrownAt = groupMessagesByAddress(errors);
   const opened = new Set(reads.map((read) => read.address));
   const unplaced = [...thrownAt].filter(([address]) => !opened.has(address));
   return [
