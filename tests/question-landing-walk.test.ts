@@ -3,6 +3,7 @@ import rawDataset from "permit-rulebook-data/data/dataset.json";
 import { deriveQuestions, type Dataset, type Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
+import { declarationCount } from "../src/lib/copy/interview.js";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { answerFirstAndReadAtOnce, expectLanded, where, type Where } from "./question-landing.js";
 
@@ -257,7 +258,7 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
     expect(seen.landed.state).toBe("questions");
     expect(seen.landed.answered).toBe(true);
     expect(seen.landed.declTop).toBeLessThan(seen.landed.cardTop!);
-    expect(seen.count).toBe("nothing yet");
+    expect(seen.count).toBe(declarationCount(0));
   }, 180000);
 });
 

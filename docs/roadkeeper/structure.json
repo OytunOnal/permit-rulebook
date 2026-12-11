@@ -6983,6 +6983,11 @@
   },
   {
    "from": "tests/question-landing-walk.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
    "to": "tests/browser-walk.ts",
    "kind": "dependency"
   },
@@ -13928,5 +13933,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b4ec8e707244536f96302067051a46588dfcb6aaa6541d8e85f6839fc586b44a"
+ "digest": "609068706cba2d4eb2c11ec14ce298e09e3c39c36976c4b76e7e2d3915aed4ae"
 }
