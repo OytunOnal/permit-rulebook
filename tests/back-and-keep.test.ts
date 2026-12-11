@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
-import { KEEP_TO_RESULT_LINE, composeBackToLine, composeKeepNextLine } from "../src/lib/copy/interview.js";
+import { KEEP_TO_RESULT_LINE, sayBackToLine, sayKeepNextLine } from "../src/lib/copy/interview.js";
 import {
   EMPTY_INTERVIEW, stepInterview, bindInterviewRules, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
   type KeptRecord,
@@ -213,7 +213,7 @@ const fieldNamedBy = (line: (label: string) => string, words: string | null): st
   SHIPPED_DATASET.fields.find((f) => line(shortLabelOf(SHIPPED_DATASET, f.id)) === words)?.id ?? null;
 /** Where Keep's words say it goes: a question, or the result. */
 const keepNames = (words: string | null): string | null =>
-  (words === KEEP_TO_RESULT_LINE ? RESULT : fieldNamedBy(composeKeepNextLine, words));
+  (words === KEEP_TO_RESULT_LINE ? RESULT : fieldNamedBy(sayKeepNextLine, words));
 
 /** The screen the interview shows: a question's field, or the result. */
 async function screenOf(page: BrowserPage): Promise<string> {
@@ -251,7 +251,7 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
     }, DESK);
     expect(seen.editing.keep, "the ✎ did not open an edit screen").not.toBeNull();
     // Back in place from the situation: the question asked before it.
-    expect([fieldNamedBy(composeBackToLine, seen.editing.back), seen.backedOnto.screen]).toEqual(["citizenship", "citizenship"]);
+    expect([fieldNamedBy(sayBackToLine, seen.editing.back), seen.backedOnto.screen]).toEqual(["citizenship", "citizenship"]);
     // Keep from there: the first question the record leaves unanswered.
     expect([keepNames(seen.backedOnto.exits.keep), seen.kept]).toEqual(["qualification", "qualification"]);
   }, 180_000);
@@ -281,6 +281,6 @@ describe.skipIf(skipped !== null)(GO_WHERE_LABELS_SAY, () => {
     }, DESK);
     expect([seen.kept, seen.again.screen], "precondition: Keep showed the result, and the ✎ reopened the row")
       .toEqual([RESULT, "citizenship"]);
-    expect([fieldNamedBy(composeBackToLine, seen.again.exits.back), seen.backedOnto]).toEqual(["destination", "destination"]);
+    expect([fieldNamedBy(sayBackToLine, seen.again.exits.back), seen.backedOnto]).toEqual(["destination", "destination"]);
   }, 180_000);
 });

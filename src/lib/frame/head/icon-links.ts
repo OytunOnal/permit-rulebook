@@ -3,7 +3,7 @@ import { escapeAttribute } from "../../escape-html.js";
 import { url } from "../../site.js";
 
 /** The icon links, identical in every document's head. */
-export function renderIconLinks(): string {
+export function drawIconLinks(): string {
   return [
     `<link rel="icon" href="${escapeAttribute(url("/favicon.ico"))}" sizes="16x16 32x32 64x64">`,
     `<link rel="icon" href="${escapeAttribute(url("/favicon.svg"))}" type="image/svg+xml">`,

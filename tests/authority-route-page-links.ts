@@ -1,4 +1,4 @@
-import { composeThisRouteOn } from "../src/lib/copy/quotes.js";
+import { sayThisRouteOn } from "../src/lib/copy/quotes.js";
 import { hostOf } from "../src/lib/quote.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 
@@ -13,5 +13,5 @@ export interface AuthorityRoutePageLink {
  * for a link to a route's Authority's route page. */
 export const authorityRoutePageLinksIn = (html: string, authorityRoutePageUrl: string): AuthorityRoutePageLink[] =>
   [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)<\/a>/g)]
-    .filter((m) => m[1] === escapeAttribute(authorityRoutePageUrl) && m[2] === escapeHtml(composeThisRouteOn(hostOf(authorityRoutePageUrl))))
+    .filter((m) => m[1] === escapeAttribute(authorityRoutePageUrl) && m[2] === escapeHtml(sayThisRouteOn(hostOf(authorityRoutePageUrl))))
     .map((m) => ({ markup: m[0], at: m.index }));

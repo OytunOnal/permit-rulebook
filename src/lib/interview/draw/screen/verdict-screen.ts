@@ -6,7 +6,7 @@
  */
 import { arrivalLineHtml } from "../../../arrival-line.js";
 import { pageGlossary } from "../../../gloss.js";
-import { renderResumedLine } from "../../../interview-screen/interview-screen.js";
+import { drawResumedLine } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
@@ -21,9 +21,9 @@ import { announce, unwire } from "./paint.js";
  * answers the reader outright is the whole body: the arrival line stands over
  * a comparison only.
  */
-function renderLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
+function drawLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
   const { arrival, resumed } = step.lines;
-  if (resumed) return renderResumedLine(resumed);
+  if (resumed) return drawResumedLine(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.
@@ -44,7 +44,7 @@ export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep):
   const { answers, asked, arrivalRouteId } = step.state;
   const verdict = verdictOf(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
   drawMasthead(surface, verdict.action.masthead, null);
-  main.innerHTML = renderLineAboveVerdict(surface, step, verdict) + verdictHtml(verdict);
+  main.innerHTML = drawLineAboveVerdict(surface, step, verdict) + verdictHtml(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   announce(verdict.action.masthead.announced);
   meetVerdict(surface, step.meeting, drawnOver);

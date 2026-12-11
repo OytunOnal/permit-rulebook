@@ -5,7 +5,7 @@ import {
   DAILY_CHECK_CLAIM, DATASET_VERSION, LAST_CHECKED, NEWEST_VALUE_CHANGED, QUOTED_VALUES, ROUTES_TERM, SCHEMA_VERSION,
   SENTENCES_OF_OURS,
 } from "../src/lib/copy/data-page.js";
-import { RULES_READ, formatDatasetDay, renderReadRange } from "../src/lib/copy/frame.js";
+import { RULES_READ, formatDatasetDay, drawReadRange } from "../src/lib/copy/frame.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
@@ -194,7 +194,7 @@ describe("what this slice does not touch", () => {
     const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const seen = readerSees(html);
     expect(seen).toContain(RULES_READ);
-    expect(seen).toContain(renderReadRange("\u0000", "\u0000").split("\u0000")[0]!.trim());
+    expect(seen).toContain(drawReadRange("\u0000", "\u0000").split("\u0000")[0]!.trim());
     expect(html).toContain("<small>read ");
     expect(stampedDayOf(html)).toBe(datasetFactsOf(SHIPPED_DATASET).readRange.newest);
   });

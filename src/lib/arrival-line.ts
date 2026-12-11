@@ -2,8 +2,8 @@
 import { joinAnd, phraseAtStartOf, phraseOf, shortLabelOf, subjectOf } from "permit-rulebook-data";
 import type { Dataset } from "permit-rulebook-data";
 import {
-  composeAnswersKeptClause, composeComingFromRouteLine, composePlaceAsksMoreClause, composePlaceOnRecordLine, composePlaceOnRecordNowLine,
-  composeStartingFromRouteLine, UNNAMED_QUESTION_PHRASE,
+  sayAnswersKeptClause, sayComingFromRouteLine, sayPlaceAsksMoreClause, sayPlaceOnRecordLine, sayPlaceOnRecordNowLine,
+  sayStartingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
 import type { Glossary } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
@@ -65,8 +65,8 @@ function arrivalSentence(
   // question counter under this line already says how many are coming.
   if (!facts.movedFromAnotherCountry) return opening;
   const clauses: string[] = [];
-  if (facts.kept.length) clauses.push(composeAnswersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
-  if (facts.asks > 0) clauses.push(composePlaceAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
+  if (facts.kept.length) clauses.push(sayAnswersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
+  if (facts.asks > 0) clauses.push(sayPlaceAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
   return clauses.length ? `${opening} ${clauses.join("; ")}.` : opening;
 }
 
@@ -80,6 +80,6 @@ function arrivalOpening(
   names: { place: string; placeOpening: string },
 ): string {
   if (route === null)
-    return movedFromAnotherCountry ? composePlaceOnRecordNowLine(names.placeOpening) : composePlaceOnRecordLine(names.placeOpening);
-  return movedFromAnotherCountry ? composeStartingFromRouteLine(route, names.place) : composeComingFromRouteLine(route, names.place);
+    return movedFromAnotherCountry ? sayPlaceOnRecordNowLine(names.placeOpening) : sayPlaceOnRecordLine(names.placeOpening);
+  return movedFromAnotherCountry ? sayStartingFromRouteLine(route, names.place) : sayComingFromRouteLine(route, names.place);
 }

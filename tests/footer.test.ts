@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, composeCopyrightNotice, formatDatasetDay,
-  renderReadRange, composeUnreadLabel,
+  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, sayCopyrightNotice, formatDatasetDay,
+  drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
@@ -29,7 +29,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const ISO_DAY = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
 
 /** The read range's words before its first day, as the copy says them. */
-const READ_RANGE_OPENING = renderReadRange("\u0000", "\u0000").split("\u0000")[0]!;
+const READ_RANGE_OPENING = drawReadRange("\u0000", "\u0000").split("\u0000")[0]!;
 
 /**
  * What the footer's parenthesis says on the day the site is built against —
@@ -42,7 +42,7 @@ function readWatchDay(): { run: string; unread: number; parenthesis: string; day
   return {
     run,
     unread: unread.length,
-    parenthesis: `(${LAST_RUN} ${run}${unread.length ? ` \u00b7 ${composeUnreadLabel(unread.length)}` : ""})`,
+    parenthesis: `(${LAST_RUN} ${run}${unread.length ? ` \u00b7 ${sayUnreadLabel(unread.length)}` : ""})`,
     day: unread.length
       ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
       : `a clean day, ${run}`,
@@ -137,7 +137,7 @@ function expectDataLineStatesTheReadSpan() {
   expect(read.oldest < read.newest, `${read.oldest}..${read.newest}`).toBe(true);
   // The schema version belongs to the data page now, not to every page.
   expect(footer).not.toContain(SHIPPED_DATASET.schema_version);
-  expect(footer).toContain(composeCopyrightNotice(read.newest.slice(0, 4), OWNER));
+  expect(footer).toContain(sayCopyrightNotice(read.newest.slice(0, 4), OWNER));
 }
 
 describe("one footer, every page", () => {
@@ -281,7 +281,7 @@ function expectLastRunParenthesisHeld(texts: string[]) {
   if (state.unread) {
     expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY} \u00b7$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);
-    expect(texts, `${state.day}: ${texts.join(" | ")}`).toContain(`${composeUnreadLabel(state.unread)})`);
+    expect(texts, `${state.day}: ${texts.join(" | ")}`).toContain(`${sayUnreadLabel(state.unread)})`);
   } else {
     expect(texts.some((t) => new RegExp(`^\\(${LAST_RUN} ${ISO_DAY}\\)$`).test(t)), `${state.day}: ${texts.join(" | ")}`)
       .toBe(true);

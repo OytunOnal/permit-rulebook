@@ -15,7 +15,7 @@ import { tapInline } from "../../tap.js";
  * never whichever source it leads with: a reader with an Algerian passport
  * needs their own fiche, not the Conseil d'État.
  */
-export function renderNoticeSection(notice: Notice, glossary: Glossary): string {
+export function drawNoticeSection(notice: Notice, glossary: Glossary): string {
   const nextUrl = notice.learn ? notice.learn.url : notice.source.source_url;
   // The link's words are drawn where they are read, after the notice's own:
   // the page explains a token on its first use.

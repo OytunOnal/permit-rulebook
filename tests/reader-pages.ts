@@ -10,7 +10,7 @@ import { feedbackPage } from "../src/lib/feedback-page.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -194,7 +194,7 @@ export function questionCards(): QuestionCard[] {
       cards.push({
         field, before,
         where: `question ${field} after ${JSON.stringify(before)}`,
-        html: renderQuestionCard({
+        html: drawQuestionCard({
           dataset: SHIPPED_DATASET, question, answers: before, asked: order.slice(0, i), editing: null, total: remaining.length,
         }),
       });

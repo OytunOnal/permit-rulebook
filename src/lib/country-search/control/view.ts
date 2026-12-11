@@ -1,7 +1,7 @@
 // @level presentation
 import { countryClasses, matchOptions, notices, type Dataset, type FieldOption } from "permit-rulebook-data";
 import {
-  NOTE_APPLIES_HINT, composeCountriesToSearchLine, composeMatchesHighlightedLine, composeMoreMatchesLine,
+  NOTE_APPLIES_HINT, sayCountriesToSearchLine, sayMatchesHighlightedLine, sayMoreMatchesLine,
 } from "../../copy/interview.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { findActiveOption, composeNoMatchLine, composeRowId, listShownOptions, type ListboxState } from "./listbox.js";
@@ -47,7 +47,7 @@ export interface SearchedList {
   marks: RowMarks;
 }
 
-function renderRow(option: FieldOption, row: { index: number; active: boolean }, marks: RowMarks): string {
+function drawRow(option: FieldOption, row: { index: number; active: boolean }, marks: RowMarks): string {
   const chosen = marks.chosen === option.value;
   return `<button class="copt${row.active ? " on" : ""}${chosen ? " sel" : ""}" role="option" id="${escapeAttribute(composeRowId(row.index))}"
                 aria-selected="${escapeAttribute(String(row.active))}" data-value="${escapeAttribute(option.value)}"><span>${escapeHtml(option.label)}${
@@ -59,11 +59,11 @@ function renderRow(option: FieldOption, row: { index: number; active: boolean },
  * list leaves out. */
 function buildRowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
   const shown = listShownOptions(options, state);
-  const rows = shown.map((option, index) => renderRow(option, { index, active: index === state.active }, marks));
-  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(composeMoreMatchesLine(matches - shown.length))}</p>` : "";
+  const rows = shown.map((option, index) => drawRow(option, { index, active: index === state.active }, marks));
+  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(sayMoreMatchesLine(matches - shown.length))}</p>` : "";
   return {
     listHtml: rows.join("") + more,
-    status: composeMatchesHighlightedLine(matches, findActiveOption(options, state)?.label),
+    status: sayMatchesHighlightedLine(matches, findActiveOption(options, state)?.label),
     activeRowId: state.active >= 0 ? composeRowId(state.active) : null,
     expanded: true,
   };
@@ -74,7 +74,7 @@ export function buildView(list: SearchedList, state: ListboxState): SearchView {
   // An untouched or closed box shows no rows: typing finds a country by any
   // of its names, so opening on sixty rows is noise (tracker #4).
   if (!expanded) {
-    const listHtml = `<p class="cnone">${escapeHtml(composeCountriesToSearchLine(list.options.length))}</p>`;
+    const listHtml = `<p class="cnone">${escapeHtml(sayCountriesToSearchLine(list.options.length))}</p>`;
     return { listHtml, status: "", activeRowId: null, expanded };
   }
   const matches = matchOptions(list.options, state.query).length;

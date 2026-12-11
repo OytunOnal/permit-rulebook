@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOR_KIND, composeAsksFor, composeWhoRoutesAreForLine } from "../src/lib/copy/route-page.js";
+import { FOR_KIND, sayAsksFor, sayWhoRoutesAreForLine } from "../src/lib/copy/route-page.js";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
@@ -24,7 +24,7 @@ function expectWhoForSaidBeforeTheFirstRule(): void {
   const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
-  expect(page.html.indexOf(composeWhoRoutesAreForLine("Germany")))
+  expect(page.html.indexOf(sayWhoRoutesAreForLine("Germany")))
     .toBeLessThan(page.html.indexOf('<article class="rule">'));
   // And its own sentence, with its quote, is the first rule card — not a
   // footnote at the bottom of seven rules she does not need.
@@ -90,7 +90,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();
     expect(card).toContain(OWN_QUOTE);
-    expect(card).toContain(escapeHtml(composeAsksFor(criterionPhrase(bent, passport))));
+    expect(card).toContain(escapeHtml(sayAsksFor(criterionPhrase(bent, passport))));
     expect(card).not.toContain(escapeHtml(notice.body));
     expect(card).not.toContain(escapeHtml(notice.source.quote));
     expect(page.readDate).toBe(ownDay);

@@ -11,7 +11,7 @@ import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH } from "../../social-card.js";
  * The title and the description are the page's own; the rest is the
  * product's, and the product says it once, so no page's tags can drift.
  */
-export function renderHeadMeta(page: {
+export function drawHeadMeta(page: {
   title: string;
   description: string;
   path: string;

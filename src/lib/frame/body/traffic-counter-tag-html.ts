@@ -16,6 +16,6 @@ import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "../../traffic-cou
  * a sandbox, a blocked network, a slow DNS — the interview renders late. A
  * traffic counter may never be in front of the product.
  */
-export const renderTrafficCounterTag = (): string =>
+export const drawTrafficCounterTag = (): string =>
   `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
     escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;

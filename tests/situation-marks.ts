@@ -1,5 +1,5 @@
 import { SITUATION_FIELD, remainingQuestions, type Profile } from "permit-rulebook-data";
-import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { verdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -32,7 +32,7 @@ const situationQuestion = () => remainingQuestions(SHIPPED_DATASET, { destinatio
 
 /** The situation screen, drawn by the one renderer, for a reader who declared this destination. */
 export const situationScreen = (destination: string): string =>
-  renderQuestionCard({
+  drawQuestionCard({
     dataset: SHIPPED_DATASET, question: situationQuestion(), answers: { destination }, asked: ["destination"],
     editing: null, total: 12,
   });

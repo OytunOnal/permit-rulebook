@@ -7,20 +7,20 @@ import {
   type Country, type Dataset, type Route, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
+import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
   findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   gist, routeFigure, whoRoutesAreForSentence,
 } from "./route-lines.js";
-import { TAGLINE, capitalise, composeCheckYoursFor } from "./copy/frame.js";
+import { TAGLINE, capitalise, sayCheckYoursFor } from "./copy/frame.js";
 import {
-  ANSWERED_ON_THIS_DEVICE, LISTED_WITH_THEIR_REASONS, composeListedAndMore, LISTED_WITH_THE_REASONS, QUOTED_ONLY_HEADING, RESULT_NAMES_ASKED_ROUTES,
-  RESULT_NAMES_FITTING_ROUTES, composeAskedRoutesLabel, composeCountryHeadline, composeCountryLedeOpen, composeCountryPageDescription,
-  composeCountryPageTitle, composeDiscretionLeftOutLine, composeNotAskedBelowLine, composeNotAskedLede, composeNotAskedRoutesLabel,
+  ANSWERED_ON_THIS_DEVICE, LISTED_WITH_THEIR_REASONS, sayListedAndMore, LISTED_WITH_THE_REASONS, QUOTED_ONLY_HEADING, RESULT_NAMES_ASKED_ROUTES,
+  RESULT_NAMES_FITTING_ROUTES, sayAskedRoutesLabel, sayCountryHeadline, sayCountryLedeOpen, sayCountryPageDescription,
+  sayCountryPageTitle, sayDiscretionLeftOutLine, sayNotAskedBelowLine, sayNotAskedLede, sayNotAskedRoutesLabel,
 } from "./copy/country-page.js";
-import { composeReadOn } from "./copy/quotes.js";
+import { sayReadOn } from "./copy/quotes.js";
 import { EXCLUSIONS_URL, url } from "./site.js";
 import { countryAddresses, countryCheckPath, routePath, type CountryAddress } from "./slug.js";
 // One set of elements for the identity, and one memory of what a page has
@@ -56,8 +56,8 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
 function description(country: Country, total: number): string {
   const shown = country.routes.slice(0, 3).map((r: Route) => r.name);
   const rest = total - shown.length;
-  const listed = rest > 0 ? composeListedAndMore(joinAnd(shown), rest) : joinAnd(shown);
-  return composeCountryPageDescription(total, phraseOf(country.code), listed);
+  const listed = rest > 0 ? sayListedAndMore(joinAnd(shown), rest) : joinAnd(shown);
+  return sayCountryPageDescription(total, phraseOf(country.code), listed);
 }
 
 /** What every card on one country index shares: the dataset, its reckoned
@@ -85,7 +85,7 @@ function routeCard(context: CountryCardContext, route: Route): string {
     escapeHtml(glossary.section(route.name))}</span><p class="gist">${escapeHtml(glossary.prose(gist(route)))}</p><p class="meta">${
     figure ? `<span>${escapeHtml(figure.label)}${figure.value ? ` <b>${escapeHtml(figure.value)}</b>` : ""}</span>` : ""}<span>${
     escapeHtml(scopeLine(route, { reader: "not-answered" }))}</span><span class="read"><time datetime="${
-    escapeAttribute(stamp)}">${escapeHtml(composeReadOn(stamp))}</time></span></p></a></li>`;
+    escapeAttribute(stamp)}">${escapeHtml(sayReadOn(stamp))}</time></span></p></a></li>`;
 }
 
 /**
@@ -109,9 +109,9 @@ const exclusionsLinkHtml = (label: string): string =>
 /** The lede under the headline: whom the routes are for, then where the ones not asked about went. */
 function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
   const leftOut = quotedOnlyCount
-    ? composeNotAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
-    : composeDiscretionLeftOutLine(exclusionsLinkHtml(LISTED_WITH_THEIR_REASONS));
-  return `${escapeHtml(composeCountryLedeOpen(phraseOf(country.code)))} ${escapeHtml(whoRoutesAreForSentence(country))} ${leftOut}`;
+    ? sayNotAskedBelowLine(escapeHtml(countedWords(quotedOnlyCount, "route")), exclusionsLinkHtml(LISTED_WITH_THE_REASONS))
+    : sayDiscretionLeftOutLine(exclusionsLinkHtml(LISTED_WITH_THEIR_REASONS));
+  return `${escapeHtml(sayCountryLedeOpen(phraseOf(country.code)))} ${escapeHtml(whoRoutesAreForSentence(country))} ${leftOut}`;
 }
 
 /**
@@ -128,7 +128,7 @@ function countryLedeHtml(country: Country, quotedOnlyCount: number): string {
  */
 function countryMastheadHtml(country: Country, countryFacts: CountryFacts): string {
   const { counts, stamp } = countryFacts;
-  const headline = composeCountryHeadline(phraseAtStartOf(country.code), counts.total, counts.scored);
+  const headline = sayCountryHeadline(phraseAtStartOf(country.code), counts.total, counts.scored);
   return `<div class="masthead-with-stamps">
     <div>
       <h1>${escapeHtml(headline)} <em>${escapeHtml(TAGLINE)}</em></h1>
@@ -143,8 +143,8 @@ function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[])
   const count = findCountryFacts(context.facts, context.country).counts.quotedOnly;
   return `<section class="quoted-only" aria-labelledby="quoted-only-h">
       <h2 class="label" id="quoted-only-h">${escapeHtml(QUOTED_ONLY_HEADING)}</h2>
-      <p class="lede">${escapeHtml(composeNotAskedLede(capitalise(countedWords(count, "route")), count))}</p>
-      <ul class="routes" aria-label="${escapeAttribute(composeNotAskedRoutesLabel(phraseOf(context.country.code)))}">${
+      <p class="lede">${escapeHtml(sayNotAskedLede(capitalise(countedWords(count, "route")), count))}</p>
+      <ul class="routes" aria-label="${escapeAttribute(sayNotAskedRoutesLabel(phraseOf(context.country.code)))}">${
     quotedOnly.map((route) => routeCard(context, route)).join("")}
       </ul>
     </section>`;
@@ -153,7 +153,7 @@ function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[])
 /** The way on: the interview, scoped to this country, and what its result names. */
 function countryCtaHtml(country: Country, quotedOnlyCount: number): string {
   return `<div class="cta cta-country">
-      <a class="btn tap-min" href="${escapeAttribute(url(countryCheckPath(country)))}">${escapeHtml(composeCheckYoursFor(country.name))}</a>
+      <a class="btn tap-min" href="${escapeAttribute(url(countryCheckPath(country)))}">${escapeHtml(sayCheckYoursFor(country.name))}</a>
       <span class="note">${escapeHtml(ANSWERED_ON_THIS_DEVICE)} ${quotedOnlyCount
     ? RESULT_NAMES_ASKED_ROUTES
     : RESULT_NAMES_FITTING_ROUTES}</span>
@@ -168,7 +168,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
   // "§" here as readily as on a route page — this is a landing page too.
   const cardContext: CountryCardContext = { dataset, facts, country, glossary: pageGlossary() };
   return `<main>
-    <ul class="routes" aria-label="${escapeAttribute(composeAskedRoutesLabel(phraseOf(country.code)))}">${
+    <ul class="routes" aria-label="${escapeAttribute(sayAskedRoutesLabel(phraseOf(country.code)))}">${
     scored.map((route) => routeCard(cardContext, route)).join("")}
     </ul>${quotedOnlyCount ? `
 
@@ -187,12 +187,12 @@ export function countryPage(dataset: Dataset, address: CountryAddress, state: Wa
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = findCountryFacts(facts, country);
-  const title = composeCountryPageTitle(phraseOf(country.code));
+  const title = sayCountryPageTitle(phraseOf(country.code));
   const metaDescription = description(country, countryFacts.counts.total);
   const content = `${countryMastheadHtml(country, countryFacts)}
 
   ${countryMainHtml(dataset, facts, country)}`;
-  const html = renderFramedPage(dataset, {
+  const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path, kind: "website" }, css: COUNTRY_PAGE_RULES, facts, content,
     place: { countryPath: path, current: "page", checkPath: countryCheckPath(country) },
   });

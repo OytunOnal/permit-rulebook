@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   deriveQuestions, fillRouteSlots, hostKindOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { composeConsolidatedTextOn } from "../src/lib/copy/quotes.js";
-import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { sayConsolidatedTextOn } from "../src/lib/copy/quotes.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
@@ -35,7 +35,7 @@ const SPOUSE = "partner_ck";
 /** The spouse question's card, drawn by the renderer every question card is
  * drawn with: no walk of `questionCards` reaches the spouse question, so it
  * is drawn here on its own. */
-const spouseCard = (): string => renderQuestionCard({
+const spouseCard = (): string => drawQuestionCard({
   dataset: SHIPPED_DATASET, question: deriveQuestions(SHIPPED_DATASET).find((q) => q.field === SPOUSE)!,
   answers: {}, asked: [], editing: null, total: 10,
 });
@@ -55,7 +55,7 @@ describe("the spouse question's card", () => {
     // An authority's page: the label as written, and no consolidated-text kind after it.
     expect(hostKindOf(learn.url)).toBe("authority");
     expect(link![2]).toBe(fillRouteSlots(learn.label, SHIPPED_DATASET));
-    expect(link![2]).not.toContain(composeConsolidatedTextOn(new URL(learn.url).host.replace(/^www\./, "")));
+    expect(link![2]).not.toContain(sayConsolidatedTextOn(new URL(learn.url).host.replace(/^www\./, "")));
   });
 });
 
@@ -103,7 +103,7 @@ describe("a slot in a question's label or help is drawn filled", () => {
   it("on its question card", () => {
     const slotted = datasetWithShortageSlots();
     const question = deriveQuestions(slotted).find((q) => q.field === SHORTAGE)!;
-    const html = renderQuestionCard({ dataset: slotted, question, answers: {}, asked: [], editing: null, total: 10 });
+    const html = drawQuestionCard({ dataset: slotted, question, answers: {}, asked: [], editing: null, total: 10 });
     expect(html).not.toContain(SLOT_OPENING);
     expect(html.split(filled).length - 1, "the label and the help, each filled").toBe(2);
   });

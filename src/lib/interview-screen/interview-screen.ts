@@ -4,19 +4,19 @@ import {
 } from "permit-rulebook-data";
 import {
   CHANGE_THIS_ANSWER, EDIT_LINE, INTRO_HEADLINE, NOT_SURE, INTRO_SUBLINE, LINK_ARRIVAL_LINE, NO_SCRIPT_LINE,
-  RETURNING_LINE, SHORT_SUBLINE, renderJustRecordedLine, composeQuestionCounter, composeResumedLine, composeSetAsideLead, renderSetAsideLine,
+  RETURNING_LINE, SHORT_SUBLINE, drawJustRecordedLine, sayQuestionCounter, sayResumedLine, saySetAsideLead, drawSetAsideLine,
 } from "../copy/interview.js";
 import { COVERS } from "../first-paint.js";
 import { type Glossary, pageGlossary } from "../gloss.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import { glossedLearnLinkText } from "../quote.js";
 import type { Masthead, Screen } from "../screen.js";
-import { renderAskedForLine } from "./lib/asked-for.js";
-import { EXIT_IDS, renderExits } from "./lib/exits.js";
-import { isLongList, renderWrittenStateMark, renderOptions } from "./lib/options.js";
+import { drawAskedForLine } from "./lib/asked-for.js";
+import { EXIT_IDS, drawExits } from "./lib/exits.js";
+import { isLongList, drawWrittenStateMark, drawOptions } from "./lib/options.js";
 import type { QuestionExits, QuestionScreen } from "./lib/question-screen.js";
 
-export { EXIT_IDS, isLongList, renderWrittenStateMark, type QuestionExits, type QuestionScreen };
+export { EXIT_IDS, isLongList, drawWrittenStateMark, type QuestionExits, type QuestionScreen };
 
 /**
  * The interview's question screen, rendered — the one copy of that markup.
@@ -38,19 +38,19 @@ export const composeQuestionMasthead = (screen: Extract<Screen, { kind: "questio
 
 /** The resumed line's sentence, for the first screen of a return onto a kept
  * record of `kept` answers: over the question, or over the verdict's body. */
-export const renderResumedLine = (kept: number): string => `<p class="resumed">${escapeHtml(composeResumedLine(kept))}</p>`;
+export const drawResumedLine = (kept: number): string => `<p class="resumed">${escapeHtml(sayResumedLine(kept))}</p>`;
 
 /** The lines above the question: the resumed line, the arrival line, what
  * the country picker just recorded, and where the interview stands. */
-function renderLinesAboveQuestion(screen: QuestionScreen): string {
+function drawLinesAboveQuestion(screen: QuestionScreen): string {
   const { dataset, asked, editing, total } = screen;
   const justRecorded = screen.justRecorded ?? null;
-  return `${screen.resumed ? renderResumedLine(screen.resumed) : ""}
+  return `${screen.resumed ? drawResumedLine(screen.resumed) : ""}
           ${screen.arrival ?? ""}
           ${justRecorded ? `<p class="recorded" role="status">${
-            renderJustRecordedLine(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
+            drawJustRecordedLine(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
           <div class="qmeta" role="status" aria-live="polite">${
-            escapeHtml(editing ? EDIT_LINE : composeQuestionCounter(asked.length + 1, total))
+            escapeHtml(editing ? EDIT_LINE : sayQuestionCounter(asked.length + 1, total))
           }</div>`;
 }
 
@@ -64,7 +64,7 @@ function renderLinesAboveQuestion(screen: QuestionScreen): string {
  * (#158). Any route it names is said in full (#159). Nothing where the field
  * has no link.
  */
-function renderLearnLine(dataset: Dataset, field: string, glossary: Glossary): string {
+function drawLearnLine(dataset: Dataset, field: string, glossary: Glossary): string {
   const learn = learnLinkOf(dataset, field);
   return learn
     ? `<p class="qlearn">${escapeHtml(NOT_SURE)} <a href="${escapeAttribute(learn.url)}" target="_blank" rel="noopener">${
@@ -72,19 +72,19 @@ function renderLearnLine(dataset: Dataset, field: string, glossary: Glossary): s
     : "";
 }
 
-export function renderQuestionCard(screen: QuestionScreen): string {
+export function drawQuestionCard(screen: QuestionScreen): string {
   const { dataset, question } = screen;
   // One card, one memory: the label, the asked-for line, the help and every
   // answer's words spend from it in the order they are drawn.
   const glossary: Glossary = screen.glossary ?? pageGlossary();
   return `
         <section class="qcard">
-          ${renderLinesAboveQuestion(screen)}
+          ${drawLinesAboveQuestion(screen)}
           <h2 class="qlabel">${escapeHtml(glossary.prose(question.label))}</h2>
-          ${renderAskedForLine({ ...screen, glossary })}
-          ${renderLearnLine(dataset, question.field, glossary)}
-          ${renderOptions({ ...screen, glossary })}
-          ${renderExits(screen)}
+          ${drawAskedForLine({ ...screen, glossary })}
+          ${drawLearnLine(dataset, question.field, glossary)}
+          ${drawOptions({ ...screen, glossary })}
+          ${drawExits(screen)}
           <noscript><p class="nojs">${escapeHtml(NO_SCRIPT_LINE)}</p></noscript>
         </section>`;
 }
@@ -114,7 +114,7 @@ export interface InterviewProgress {
  * answer a reader can pick draws an answered row with its pencil: a money
  * question's open unknown is one of its options and none of its bands.
  */
-export function renderDeclaration(dataset: Dataset, progress: InterviewProgress): string {
+export function drawDeclaration(dataset: Dataset, progress: InterviewProgress): string {
   const { answers, asked, currentField } = progress;
   const fields = currentField && !asked.includes(currentField) ? [...asked, currentField] : asked;
   const offered = new Map(deriveQuestions(dataset).map((q) => [q.field, q.options]));
@@ -133,10 +133,10 @@ export function renderDeclaration(dataset: Dataset, progress: InterviewProgress)
  * the words. A span, because the folded panel shows it in its summary row,
  * which holds phrasing only.
  */
-export function renderSetAside(dataset: Dataset, setAside: readonly string[]): string {
+export function drawSetAside(dataset: Dataset, setAside: readonly string[]): string {
   if (!setAside.length) return "";
   const names = setAside.map((field) => `<b data-set-aside="${escapeAttribute(field)}">${escapeHtml(shortLabelOf(dataset, field))}</b>`);
-  return `<span class="set-aside">${renderSetAsideLine(escapeHtml(composeSetAsideLead(setAside.length)), joinAnd(names))}</span>`;
+  return `<span class="set-aside">${drawSetAsideLine(escapeHtml(saySetAsideLead(setAside.length)), joinAnd(names))}</span>`;
 }
 
 /**
@@ -154,7 +154,7 @@ export function renderSetAside(dataset: Dataset, setAside: readonly string[]): s
  * A reader with no script never sees either — no cover is ever written — and gets
  * question one and the line that says why they cannot answer it.
  */
-export const renderStandInsOverQuestionOne = (): string =>
+export const drawStandInsOverQuestionOne = (): string =>
   `<p class="stand-in ${escapeAttribute(COVERS.record.uncovers.standIn)}">${escapeHtml(RETURNING_LINE)}</p>`
   + `<p class="stand-in ${escapeAttribute(COVERS.link.uncovers.standIn)}">${escapeHtml(LINK_ARRIVAL_LINE)}</p>`;
 
@@ -169,5 +169,5 @@ export const renderStandInsOverQuestionOne = (): string =>
  * record line's own words: the same fact is true for both readers, and one
  * sentence cannot drift from itself.
  */
-export const renderHoldLine = (): string =>
+export const drawHoldLine = (): string =>
   `<p class="stand-in ${escapeAttribute(COVERS.verdict.uncovers.standIn)}">${escapeHtml(RETURNING_LINE)}</p>`;

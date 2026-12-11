@@ -7,7 +7,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
-import { formatCount } from "./counted.ts";
+import { sayCount } from "./counted.ts";
 
 export const PRODUCT_NAME = "Permit Rulebook"; // typed once: every page's title, the wordmark and the seal's label build on it
 
@@ -19,7 +19,7 @@ export const TAGLINE = "Every route, quoted and dated.";
  * card's count and the home page's. A page with no answers says what the
  * checker asks, never what it checked (GLOSSARY, Scope statement).
  */
-export const composeRoutesCheckerAsksAbout = (total: number, asked: number): string =>
+export const sayRoutesCheckerAsksAbout = (total: number, asked: number): string =>
   `${total} routes · the checker asks about ${asked}`;
 
 /**
@@ -29,9 +29,9 @@ export const composeRoutesCheckerAsksAbout = (total: number, asked: number): str
  * typed count goes stale. `scored` is the dataset's count of the routes the
  * checker asks about.
  */
-export const composePromise = (counts: { total: number; scored: number }): string =>
+export const sayPromise = (counts: { total: number; scored: number }): string =>
   `An open, dated, source-quoted work-permit ruleset for four countries — ${
-    composeRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read, checked daily.`;
+    sayRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read, checked daily.`;
 
 /** The home page's title, and the title its link preview carries. */
 export const HOME_TITLE = `${PRODUCT_NAME} — which work-permit routes fit?`;
@@ -60,8 +60,8 @@ export const DISCLAIMER =
   "it compares published values with what you declare, nothing more.";
 
 /** The footer, which has room for the count and no more — a label, so figures. */
-export const composeUnreadLabel = (unread: number): string =>
-  unread === 0 ? "" : `${formatCount(unread, "source")} unread`;
+export const sayUnreadLabel = (unread: number): string =>
+  unread === 0 ? "" : `${sayCount(unread, "source")} unread`;
 
 /** The two words the identity is set in, wherever the seal is drawn. */
 export const SEAL_LETTERS = "PR";
@@ -161,7 +161,7 @@ export const FEEDBACK_FOOTER_ROW = "How to write, and what happens";
  */
 export const CHECK_YOURS = "Check yours"; // the countries column's last row and the header's: where the interview starts
 /** A page's own button into the interview: "Check yours", then the places it is scoped to, joined. */
-export const composeCheckYoursFor = (...places: string[]): string => `${CHECK_YOURS} — ${places.join(", ")}`;
+export const sayCheckYoursFor = (...places: string[]): string => `${CHECK_YOURS} — ${places.join(", ")}`;
 /** Where the answers stay, said once: under the 404's way in and a route page's (ruling 40 on #382). */
 export const ANSWERED_HERE_ONLY = "The questions are answered on this device only — nothing is sent anywhere."; // the line both build on
 /** The way into the interview, said as a heading or a button: the 404's and a route page's. */
@@ -170,7 +170,7 @@ export const THE_DATA = "The data"; // the data column's heading and the header'
 export const DATA_FOOTER_ROW = "The data — status, versions, downloads"; // the data column's row to /data/
 export const ROUTE_AS_JSON = "This route as JSON"; // the link to the route's own JSON, in the footer and on the route page
 export const REPOSITORY_FOOTER_ROW = "The repository"; // the data column's row to the data repository
-export const composeLicenceFooterRow = (licenceName: string): string => `Licence · ${licenceName}`;
+export const sayLicenceFooterRow = (licenceName: string): string => `Licence · ${licenceName}`;
 export const SPONSOR_FOOTER_ROW = "Sponsor this work"; // the feedback column's second row
 
 /** Whose copyright the footer states. The LICENSE file's own holder. */
@@ -185,17 +185,17 @@ export const DATA_LICENCE_FULL = "Creative Commons Attribution 4.0 (CC BY 4.0)";
 
 /** The open dataset's door and its terms, as `/data/` and every route page say them. */
 export const DATASET_ON_GITHUB = "The dataset on GitHub"; // the link to the data repository
-export const composeReuseUnder = (licenceName: string): string => `Reuse it under ${licenceName} — credit and link back.`;
+export const sayReuseUnder = (licenceName: string): string => `Reuse it under ${licenceName} — credit and link back.`;
 export const CODE_LICENCE = "code MIT"; // the licence line: the code's licence, beside the data's
-export const composeDataLicence = (licenceName: string): string => `data ${licenceName}`;
-export const composeCopyrightNotice = (year: string, owner: string): string => `© ${year} ${owner}`;
+export const sayDataLicence = (licenceName: string): string => `data ${licenceName}`;
+export const sayCopyrightNotice = (year: string, owner: string): string => `© ${year} ${owner}`;
 
 /** The health line's read range; each day is already markup, its `<time>` in bold. */
-export const renderReadRange = (oldestHtml: string, newestHtml: string): string =>
+export const drawReadRange = (oldestHtml: string, newestHtml: string): string =>
   `values read between ${oldestHtml} and ${newestHtml}`;
 export const READ_DAILY = "re-read daily"; // the health line's promise, after the read range
 export const LAST_RUN = "last run"; // opens the health line's parenthesis, before the watch's day
-export const composeDatasetVersionLabel = (version: string): string => `dataset ${version}`;
+export const sayDatasetVersionLabel = (version: string): string => `dataset ${version}`;
 
 /**
  * The social card's own words: the question over the tagline, and its last

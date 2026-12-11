@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { composeDeclarationCount } from "../src/lib/copy/interview.js";
+import { sayDeclarationCount } from "../src/lib/copy/interview.js";
 import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { answerFirstAndReadAtOnce, expectLanded, readWhere, type Where } from "./question-landing.js";
@@ -257,7 +257,7 @@ describe.skipIf(skipped !== null)("a link the page does not know keeps the first
     expect(seen.landed.state).toBe("questions");
     expect(seen.landed.answered).toBe(true);
     expect(seen.landed.ledgerTop).toBeLessThan(seen.landed.cardTop!);
-    expect(seen.count).toBe(composeDeclarationCount(0));
+    expect(seen.count).toBe(sayDeclarationCount(0));
   }, 180000);
 });
 

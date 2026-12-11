@@ -10,7 +10,7 @@ import {
   COUNTRY_SEARCH_IDS, createCountrySearch, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
 import { pageGlossary } from "../../../gloss.js";
-import { EXIT_IDS, isLongList, renderQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
+import { EXIT_IDS, isLongList, drawQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
@@ -67,14 +67,14 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function renderCard(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
+function drawSurfaceCard(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
   const glossary = pageGlossary();
   const remaining = remainingQuestions(surface.dataset, state.answers);
   const arrival = lines.arrival ? arrivalLineHtml(surface.dataset, lines.arrival, glossary) : "";
-  return renderQuestionCard({
+  return drawQuestionCard({
     dataset: surface.dataset, question, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
@@ -99,7 +99,7 @@ export function drawQuestionScreen(
   drawMasthead(surface, composeQuestionMasthead(screen), screen.started ? "started" : "fresh");
   announce("");
   drawLedger(surface, step, question.field);
-  paint(main, renderCard(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
+  paint(main, drawSurfaceCard(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   meetQuestion(surface, step);
 }

@@ -5,8 +5,8 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import {
   COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
-  FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, composeDataLedeClose,
-  composeDataMetaDescription,
+  FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, sayDataLedeClose,
+  sayDataMetaDescription,
 } from "../src/lib/copy/data-page.js";
 import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/frame.js";
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
@@ -68,7 +68,7 @@ function expectFreshnessSentenceWithoutTracker(html: string): void {
 
 function expectMetaDescriptionWithoutTheDoor(html: string): void {
   const { scored, quotedOnly } = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).counts;
-  const desc = composeDataMetaDescription(scored, quotedOnly, SHIPPED_DATASET.countries.length);
+  const desc = sayDataMetaDescription(scored, quotedOnly, SHIPPED_DATASET.countries.length);
   expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
     quotedOnly} quoted and dated but not scored, across ${SHIPPED_DATASET.countries.length} countries, every value carrying `
     + "its source and the day it was read — with the downloads and the checks.");
@@ -114,7 +114,7 @@ function expectLedeClosingOnTheDoor(html: string): void {
   expect(link![1]).not.toContain("rel=");
   // Prose, so the inline tap class and not the button's.
   expect(link![1]).toMatch(/class="tap"/);
-  expect(lede.endsWith(composeDataLedeClose(link![0]))).toBe(true);
+  expect(lede.endsWith(sayDataLedeClose(link![0]))).toBe(true);
 }
 
 describe("/data/ in the reader's words", () => {

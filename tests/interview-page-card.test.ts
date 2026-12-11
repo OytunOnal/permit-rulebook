@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fieldOptions, optionMeans, remainingQuestions, type Profile } from "permit-rulebook-data";
 import { arrivalLineHtml } from "../src/lib/arrival-line.js";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { EDIT_LINE, composeCountriesToSearchLine, composeQuestionCounter } from "../src/lib/copy/interview.js";
+import { EDIT_LINE, sayCountriesToSearchLine, sayQuestionCounter } from "../src/lib/copy/interview.js";
 import { arrivalOf } from "../src/lib/arrival.js";
 import { url } from "../src/lib/site.js";
 import { DESK } from "../scripts/browser/browser.mjs";
@@ -56,7 +56,7 @@ const readSeededCard = (answers: Profile) => withInterview(async (interview) => 
 describe.skipIf(skipped !== null)("readScreen() reads the question card as a reader sees it", () => {
   it("a cold card: its meta line, each answer's value and words, nothing chosen, no arrival line, no search", async () => {
     const card = await readColdCard();
-    expect(card.meta).toBe(composeQuestionCounter(1, remainingQuestions(SHIPPED_DATASET, {}).length));
+    expect(card.meta).toBe(sayQuestionCounter(1, remainingQuestions(SHIPPED_DATASET, {}).length));
     expect(card.answers.map(({ value, label }) => ({ value, label })))
       .toEqual(firstQuestion.options.map(({ value, label }) => ({ value, label })));
     expect([card.chosen, card.arrival, card.search]).toEqual(["", "", null]);
@@ -106,7 +106,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("the search: what is typed in it, its line and the live region, and the rows it lists as the answers", async () => {
     const card = await readSeededCard(BEFORE_PASSPORT);
     expect(card.question, "precondition: the passport question is on the screen").toBe(findLabel("citizenship"));
-    expect(card.search).toEqual({ query: "", line: composeCountriesToSearchLine(fieldOptions(SHIPPED_DATASET, "citizenship").length) });
+    expect(card.search).toEqual({ query: "", line: sayCountriesToSearchLine(fieldOptions(SHIPPED_DATASET, "citizenship").length) });
     expect(card.announced, "an untouched search announces nothing").toBe("");
     expect(card.answers, "an untouched search lists no rows").toEqual([]);
   }, 120000);

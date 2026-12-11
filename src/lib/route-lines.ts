@@ -3,7 +3,7 @@ import {
   formatEURPer, periodOf, phraseOf, scopeLine, thresholdsUnder,
   type Country, type Criterion, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { composeWhoRoutesAreForLine } from "./copy/route-page.js";
+import { sayWhoRoutesAreForLine } from "./copy/route-page.js";
 import {
   FUNDS_TO_SHOW, LOWEST_OF_SEVERAL, NO_SALARY_THRESHOLD, POINTS_NEEDED, SALARY_THRESHOLD,
 } from "./copy/country-page.js";
@@ -22,7 +22,7 @@ import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
  * refusal (`tests/route-page-edge-readers.test.ts`), and the call to action below leads to the notice
  * that answers her rather than to a rejection.
  */
-export const whoRoutesAreForSentence = (country: Country): string => composeWhoRoutesAreForLine(phraseOf(country.code));
+export const whoRoutesAreForSentence = (country: Country): string => sayWhoRoutesAreForLine(phraseOf(country.code));
 
 /**
  * A route in one line, for the list of the country's other routes. The summary's

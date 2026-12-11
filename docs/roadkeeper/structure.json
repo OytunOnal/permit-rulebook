@@ -10013,22 +10013,22 @@
     "exported": true
    },
    {
-    "name": "renderHead",
+    "name": "drawHead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderHeaderAndFooter",
+    "name": "drawHeaderAndFooter",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderFramedBody",
+    "name": "drawFramedBody",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderFramedPage",
+    "name": "drawFramedPage",
     "kind": "fn",
     "exported": true
    },
@@ -10139,22 +10139,22 @@
     "exported": true
    },
    {
-    "name": "renderResumedLine",
+    "name": "drawResumedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderLinesAboveQuestion",
+    "name": "drawLinesAboveQuestion",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderLearnLine",
+    "name": "drawLearnLine",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderQuestionCard",
+    "name": "drawQuestionCard",
     "kind": "fn",
     "exported": true
    },
@@ -10164,22 +10164,22 @@
     "exported": true
    },
    {
-    "name": "renderDeclaration",
+    "name": "drawDeclaration",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderSetAside",
+    "name": "drawSetAside",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderStandInsOverQuestionOne",
+    "name": "drawStandInsOverQuestionOne",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderHoldLine",
+    "name": "drawHoldLine",
     "kind": "fn",
     "exported": true
    }
@@ -10198,7 +10198,7 @@
   ],
   "src/lib/route-page/route-page.ts": [
    {
-    "name": "renderNeighbours",
+    "name": "drawNeighbours",
     "kind": "fn",
     "exported": false
    },
@@ -10228,22 +10228,22 @@
     "exported": true
    },
    {
-    "name": "renderMasthead",
+    "name": "drawRouteMasthead",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderMain",
+    "name": "drawMain",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderAboveTheRules",
+    "name": "drawAboveTheRules",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "renderAside",
+    "name": "drawAside",
     "kind": "fn",
     "exported": false
    },
@@ -11631,14 +11631,14 @@
   ],
   "src/lib/copy/counted.ts": [
    {
-    "name": "formatCount",
+    "name": "sayCount",
     "kind": "fn",
     "exported": true
    }
   ],
   "src/lib/copy/country-page.ts": [
    {
-    "name": "composeCountryHeadline",
+    "name": "sayCountryHeadline",
     "kind": "fn",
     "exported": true
    },
@@ -11653,22 +11653,22 @@
     "exported": true
    },
    {
-    "name": "composeNotAskedBelowLine",
+    "name": "sayNotAskedBelowLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeNotAskedLede",
+    "name": "sayNotAskedLede",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAskedRoutesLabel",
+    "name": "sayAskedRoutesLabel",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeNotAskedRoutesLabel",
+    "name": "sayNotAskedRoutesLabel",
     "kind": "fn",
     "exported": true
    },
@@ -11678,17 +11678,17 @@
     "exported": true
    },
    {
-    "name": "composeCountryPageTitle",
+    "name": "sayCountryPageTitle",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeCountryPageDescription",
+    "name": "sayCountryPageDescription",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeCountryLedeOpen",
+    "name": "sayCountryLedeOpen",
     "kind": "fn",
     "exported": true
    },
@@ -11698,7 +11698,7 @@
     "exported": true
    },
    {
-    "name": "composeDiscretionLeftOutLine",
+    "name": "sayDiscretionLeftOutLine",
     "kind": "fn",
     "exported": true
    },
@@ -11738,14 +11738,14 @@
     "exported": true
    },
    {
-    "name": "composeListedAndMore",
+    "name": "sayListedAndMore",
     "kind": "fn",
     "exported": true
    }
   ],
   "src/lib/copy/data-page.ts": [
    {
-    "name": "composeCountryAsJsonLabel",
+    "name": "sayCountryAsJsonLabel",
     "kind": "fn",
     "exported": true
    },
@@ -11785,7 +11785,7 @@
     "exported": false
    },
    {
-    "name": "composeScoredAndQuotedOnlyClause",
+    "name": "sayScoredAndQuotedOnlyClause",
     "kind": "fn",
     "exported": false
    },
@@ -11800,7 +11800,7 @@
     "exported": true
    },
    {
-    "name": "composeDataLedeOpen",
+    "name": "sayDataLedeOpen",
     "kind": "fn",
     "exported": true
    },
@@ -11810,7 +11810,7 @@
     "exported": true
    },
    {
-    "name": "composeDataLedeClose",
+    "name": "sayDataLedeClose",
     "kind": "fn",
     "exported": true
    },
@@ -11825,17 +11825,17 @@
     "exported": true
    },
    {
-    "name": "composeDatasetDescription",
+    "name": "sayDatasetDescription",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeDataMetaDescription",
+    "name": "sayDataMetaDescription",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeProseProvenanceCounts",
+    "name": "sayProseProvenanceCounts",
     "kind": "fn",
     "exported": true
    },
@@ -11870,7 +11870,7 @@
     "exported": true
    },
    {
-    "name": "composeQuotedValuesCount",
+    "name": "sayQuotedValuesCount",
     "kind": "fn",
     "exported": true
    },
@@ -11885,7 +11885,7 @@
     "exported": true
    },
    {
-    "name": "composeRoutesCount",
+    "name": "sayRoutesCount",
     "kind": "fn",
     "exported": true
    },
@@ -11935,7 +11935,7 @@
     "exported": true
    },
    {
-    "name": "composeProseProvenanceLine",
+    "name": "sayProseProvenanceLine",
     "kind": "fn",
     "exported": true
    },
@@ -11975,7 +11975,7 @@
     "exported": true
    },
    {
-    "name": "renderMovedHeading",
+    "name": "drawMovedHeading",
     "kind": "fn",
     "exported": true
    },
@@ -11985,17 +11985,17 @@
     "exported": true
    },
    {
-    "name": "composeStatusAliasDescription",
+    "name": "sayStatusAliasDescription",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeDatasetName",
+    "name": "sayDatasetName",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeWholeDatasetDownloadName",
+    "name": "sayWholeDatasetDownloadName",
     "kind": "fn",
     "exported": true
    },
@@ -12042,7 +12042,7 @@
     "exported": true
    },
    {
-    "name": "composeFeedbackTemplateLine",
+    "name": "sayFeedbackTemplateLine",
     "kind": "fn",
     "exported": true
    },
@@ -12104,12 +12104,12 @@
     "exported": true
    },
    {
-    "name": "composeRoutesCheckerAsksAbout",
+    "name": "sayRoutesCheckerAsksAbout",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composePromise",
+    "name": "sayPromise",
     "kind": "fn",
     "exported": true
    },
@@ -12144,7 +12144,7 @@
     "exported": true
    },
    {
-    "name": "composeUnreadLabel",
+    "name": "sayUnreadLabel",
     "kind": "fn",
     "exported": true
    },
@@ -12209,7 +12209,7 @@
     "exported": true
    },
    {
-    "name": "composeCheckYoursFor",
+    "name": "sayCheckYoursFor",
     "kind": "fn",
     "exported": true
    },
@@ -12244,7 +12244,7 @@
     "exported": true
    },
    {
-    "name": "composeLicenceFooterRow",
+    "name": "sayLicenceFooterRow",
     "kind": "fn",
     "exported": true
    },
@@ -12274,7 +12274,7 @@
     "exported": true
    },
    {
-    "name": "composeReuseUnder",
+    "name": "sayReuseUnder",
     "kind": "fn",
     "exported": true
    },
@@ -12284,17 +12284,17 @@
     "exported": true
    },
    {
-    "name": "composeDataLicence",
+    "name": "sayDataLicence",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeCopyrightNotice",
+    "name": "sayCopyrightNotice",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderReadRange",
+    "name": "drawReadRange",
     "kind": "fn",
     "exported": true
    },
@@ -12309,7 +12309,7 @@
     "exported": true
    },
    {
-    "name": "composeDatasetVersionLabel",
+    "name": "sayDatasetVersionLabel",
     "kind": "fn",
     "exported": true
    },
@@ -12331,27 +12331,27 @@
   ],
   "src/lib/copy/interview.ts": [
    {
-    "name": "composePlaceOnRecordLine",
+    "name": "sayPlaceOnRecordLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composePlaceOnRecordNowLine",
+    "name": "sayPlaceOnRecordNowLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeComingFromRouteLine",
+    "name": "sayComingFromRouteLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeStartingFromRouteLine",
+    "name": "sayStartingFromRouteLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAnswersKeptClause",
+    "name": "sayAnswersKeptClause",
     "kind": "fn",
     "exported": true
    },
@@ -12361,7 +12361,7 @@
     "exported": true
    },
    {
-    "name": "composePlaceAsksMoreClause",
+    "name": "sayPlaceAsksMoreClause",
     "kind": "fn",
     "exported": true
    },
@@ -12381,7 +12381,7 @@
     "exported": true
    },
    {
-    "name": "composeResumedLine",
+    "name": "sayResumedLine",
     "kind": "fn",
     "exported": true
    },
@@ -12401,7 +12401,7 @@
     "exported": true
    },
    {
-    "name": "composeDeclarationCount",
+    "name": "sayDeclarationCount",
     "kind": "fn",
     "exported": true
    },
@@ -12416,17 +12416,17 @@
     "exported": true
    },
    {
-    "name": "renderAskedForRoute",
+    "name": "drawAskedForRoute",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAskedForFirstCount",
+    "name": "sayAskedForFirstCount",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAskedForNextCount",
+    "name": "sayAskedForNextCount",
     "kind": "fn",
     "exported": true
    },
@@ -12441,12 +12441,12 @@
     "exported": true
    },
    {
-    "name": "composeBackToLine",
+    "name": "sayBackToLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeKeepNextLine",
+    "name": "sayKeepNextLine",
     "kind": "fn",
     "exported": true
    },
@@ -12456,22 +12456,22 @@
     "exported": true
    },
    {
-    "name": "composeSetAsideLead",
+    "name": "saySetAsideLead",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderSetAsideLine",
+    "name": "drawSetAsideLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "renderJustRecordedLine",
+    "name": "drawJustRecordedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeNotCheckedLine",
+    "name": "sayNotCheckedLine",
     "kind": "fn",
     "exported": true
    },
@@ -12486,12 +12486,12 @@
     "exported": true
    },
    {
-    "name": "composeNotCheckedQuotedLine",
+    "name": "sayNotCheckedQuotedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeQuestionCounter",
+    "name": "sayQuestionCounter",
     "kind": "fn",
     "exported": true
    },
@@ -12506,22 +12506,22 @@
     "exported": true
    },
    {
-    "name": "composeTerritoryLine",
+    "name": "sayTerritoryLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeCountriesToSearchLine",
+    "name": "sayCountriesToSearchLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeMatchesHighlightedLine",
+    "name": "sayMatchesHighlightedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeMoreMatchesLine",
+    "name": "sayMoreMatchesLine",
     "kind": "fn",
     "exported": true
    },
@@ -12610,17 +12610,17 @@
     "exported": true
    },
    {
-    "name": "composeConsolidatedTextOn",
+    "name": "sayConsolidatedTextOn",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeThisRouteOn",
+    "name": "sayThisRouteOn",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeLearnLinkWithKind",
+    "name": "sayLearnLinkWithKind",
     "kind": "fn",
     "exported": true
    },
@@ -12630,7 +12630,7 @@
     "exported": true
    },
    {
-    "name": "composeReadOn",
+    "name": "sayReadOn",
     "kind": "fn",
     "exported": true
    },
@@ -12640,22 +12640,22 @@
     "exported": true
    },
    {
-    "name": "composeLastCheckedOn",
+    "name": "sayLastCheckedOn",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeUnsourcedReasonLine",
+    "name": "sayUnsourcedReasonLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeLanguageNote",
+    "name": "sayLanguageNote",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeSameNumberNote",
+    "name": "saySameNumberNote",
     "kind": "fn",
     "exported": true
    }
@@ -12667,27 +12667,27 @@
     "exported": true
    },
    {
-    "name": "composeWhoRoutesAreForLine",
+    "name": "sayWhoRoutesAreForLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAlsoInHeading",
+    "name": "sayAlsoInHeading",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAskedRouteDescription",
+    "name": "sayAskedRouteDescription",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeEveryNumberQuoted",
+    "name": "sayEveryNumberQuoted",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeEveryConditionQuoted",
+    "name": "sayEveryConditionQuoted",
     "kind": "fn",
     "exported": true
    },
@@ -12707,7 +12707,7 @@
     "exported": true
    },
    {
-    "name": "composeNotAskedRouteDescription",
+    "name": "sayNotAskedRouteDescription",
     "kind": "fn",
     "exported": true
    },
@@ -12717,7 +12717,7 @@
     "exported": true
    },
    {
-    "name": "composePointsFigure",
+    "name": "sayPointsFigure",
     "kind": "fn",
     "exported": true
    },
@@ -12742,12 +12742,12 @@
     "exported": false
    },
    {
-    "name": "composeDailyCheck",
+    "name": "sayDailyCheck",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeFreshnessNote",
+    "name": "sayFreshnessNote",
     "kind": "fn",
     "exported": true
    },
@@ -12772,7 +12772,7 @@
     "exported": true
    },
    {
-    "name": "composeThresholdInDescription",
+    "name": "sayThresholdInDescription",
     "kind": "fn",
     "exported": true
    },
@@ -12802,7 +12802,7 @@
     "exported": true
    },
    {
-    "name": "renderOnThisRoute",
+    "name": "drawOnThisRoute",
     "kind": "fn",
     "exported": true
    },
@@ -12822,7 +12822,7 @@
     "exported": true
    },
    {
-    "name": "composeNotOpenTo",
+    "name": "sayNotOpenTo",
     "kind": "fn",
     "exported": true
    },
@@ -12852,17 +12852,17 @@
     "exported": true
    },
    {
-    "name": "renderAsksAtLeast",
+    "name": "drawAsksAtLeast",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeCountsPointsLine",
+    "name": "sayCountsPointsLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAsksFor",
+    "name": "sayAsksFor",
     "kind": "fn",
     "exported": true
    },
@@ -12907,17 +12907,17 @@
     "exported": true
    },
    {
-    "name": "composeThisRouteRow",
+    "name": "sayThisRouteRow",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeAnotherRouteRow",
+    "name": "sayAnotherRouteRow",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "composeOtherRoutesRow",
+    "name": "sayOtherRoutesRow",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "7cf1866f67565d8bba00f5d93efa6416fc5362815b6b5dacfbd9fb32f8df9a58"
+ "digest": "61b3ed7a1baaace82833e9616a0b3a323e5fb5cecd274f44cc0c3ad126f42d95"
 }

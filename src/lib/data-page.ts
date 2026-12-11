@@ -4,22 +4,22 @@ import {
   type Country, type Dataset, type WatchState,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
+import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
   CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,
   DATA_LEDE_CLOSE_TAIL, DATA_PAGE_TITLE, DOWNLOADS_LABEL, FRESHNESS_HUMAN_HAND, GATES_LEAD, HOLDS_HEADING,
   LAST_CHECKED, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, PROSE_PROVENANCE, QUOTED_VALUES, QUOTE_FIDELITY,
   QUOTE_FIDELITY_LINE, ROUTES_TERM, SCHEMA_VALIDATION, SCHEMA_VALIDATION_LINE, SCHEMA_VERSION, SENTENCES_OF_OURS,
   SERVED_ON_ITS_OWN, STATUS_ALIAS_LEDE, STATUS_ALIAS_TITLE, TAKE_HEADING, TRAFFIC_COUNTER_NOTE, TRANSLATION_POLICY, WATCH_COVERAGE,
-  WATCH_COVERAGE_LINE, WHOLE_DATASET_AS_JSON, composeCountryAsJsonLabel, composeDataLedeClose, composeDataLedeOpen, composeDataMetaDescription,
-  renderMovedHeading, composeProseProvenanceCounts, composeProseProvenanceLine, composeQuotedValuesCount, composeRoutesCount,
-  composeStatusAliasDescription,
+  WATCH_COVERAGE_LINE, WHOLE_DATASET_AS_JSON, sayCountryAsJsonLabel, sayDataLedeClose, sayDataLedeOpen, sayDataMetaDescription,
+  drawMovedHeading, sayProseProvenanceCounts, sayProseProvenanceLine, sayQuotedValuesCount, sayRoutesCount,
+  sayStatusAliasDescription,
 } from "./copy/data-page.js";
 import {
-  DATASET_ON_GITHUB, DATA_LICENCE_FULL, LAST_RUN, TAGLINE, THE_DATA, formatDatasetDay, composeReuseUnder,
+  DATASET_ON_GITHUB, DATA_LICENCE_FULL, LAST_RUN, TAGLINE, THE_DATA, formatDatasetDay, sayReuseUnder,
 } from "./copy/frame.js";
 import { WRONG_DOOR_LABEL } from "./copy/feedback.js";
-import { composeReadOn } from "./copy/quotes.js";
+import { sayReadOn } from "./copy/quotes.js";
 import {
   COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url,
 } from "./site.js";
@@ -59,10 +59,10 @@ function dataMastheadHtml(context: DataPageContext): string {
   return `<div class="masthead-with-stamps">
     <div>
       <h1>${escapeHtml(DATA_HEADLINE)} <em>${escapeHtml(TAGLINE)}</em></h1>
-      <p class="lede">${escapeHtml(composeDataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
+      <p class="lede">${escapeHtml(sayDataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
     // The last words are the door, in the page's inline link style: the lede
     // is prose, so `tap` and not the button's `tap-min`.
-    composeDataLedeClose(`<a class="tap" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
+    sayDataLedeClose(`<a class="tap" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
     </div>
     ${rulesRead(readRange.newest)}
   </div>`;
@@ -110,11 +110,11 @@ function holdsSectionHtml(context: DataPageContext): string {
       <h2 class="label" id="holds-h">${escapeHtml(HOLDS_HEADING)}</h2>
       ${datesFactsHtml(dataset, facts)}
       <dl class="facts facts-counts">
-        <div><dt>${escapeHtml(QUOTED_VALUES)}</dt><dd>${escapeHtml(composeQuotedValuesCount(counts.quotedValues))}</dd></div>
+        <div><dt>${escapeHtml(QUOTED_VALUES)}</dt><dd>${escapeHtml(sayQuotedValuesCount(counts.quotedValues))}</dd></div>
         <div><dt>${escapeHtml(SENTENCES_OF_OURS)}</dt><dd>${counts.prose.ours}, ${escapeHtml(PROSE_OURS_TAIL)}</dd></div>
       </dl>
       <dl class="facts facts-wide">
-        <div><dt>${escapeHtml(ROUTES_TERM)}</dt><dd>${escapeHtml(composeRoutesCount(counts.scored, counts.quotedOnly, counts.countries))}</dd></div>
+        <div><dt>${escapeHtml(ROUTES_TERM)}</dt><dd>${escapeHtml(sayRoutesCount(counts.scored, counts.quotedOnly, counts.countries))}</dd></div>
       </dl>
     </section>`;
 }
@@ -147,7 +147,7 @@ function checksSectionHtml(context: DataPageContext): string {
         <li><b>${escapeHtml(QUOTE_FIDELITY)}</b> — ${escapeHtml(QUOTE_FIDELITY_LINE)}</li>
         <li><b>${escapeHtml(WATCH_COVERAGE)}</b> — ${escapeHtml(WATCH_COVERAGE_LINE)}</li>
         <li><b>${escapeHtml(PROSE_PROVENANCE)}</b> — ${
-    escapeHtml(composeProseProvenanceLine(composeProseProvenanceCounts(prose.with_provenance, prose.ours, prose.declared_unsourced)))}</li>
+    escapeHtml(sayProseProvenanceLine(sayProseProvenanceCounts(prose.with_provenance, prose.ours, prose.declared_unsourced)))}</li>
       </ul>
       <p class="lede">${escapeHtml(TRAFFIC_COUNTER_NOTE)}</p>
       <p class="lede">${escapeHtml(TRANSLATION_POLICY)}</p>
@@ -158,10 +158,10 @@ function checksSectionHtml(context: DataPageContext): string {
 /** One country's routes, each as its own JSON with its route page's stamp. */
 function countryJsonLinksHtml(facts: DatasetFacts, country: Country): string {
   return `
-      <nav class="jsonlinks" aria-label="${escapeAttribute(composeCountryAsJsonLabel(phraseOf(country.code)))}">
+      <nav class="jsonlinks" aria-label="${escapeAttribute(sayCountryAsJsonLabel(phraseOf(country.code)))}">
         <b class="label">${escapeHtml(phraseOf(country.code))}</b>${country.routes.map((route) => `
         <a class="tap-min" href="${escapeAttribute(url(routeJsonPath(country, route)))}">${escapeHtml(route.name)}<small>${
-    escapeHtml(composeReadOn(findRouteFacts(facts, route).stamp))}</small></a>`).join("")}
+    escapeHtml(sayReadOn(findRouteFacts(facts, route).stamp))}</small></a>`).join("")}
       </nav>`;
 }
 
@@ -176,7 +176,7 @@ function takeSectionHtml(context: DataPageContext): string {
         <a class="tap-min" href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>
         <a class="tap-min" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(WRONG_DOOR_LABEL)}</a>
       </nav>
-      <p class="lede">${escapeHtml(composeReuseUnder(DATA_LICENCE_FULL))} ${escapeHtml(SERVED_ON_ITS_OWN)}</p>
+      <p class="lede">${escapeHtml(sayReuseUnder(DATA_LICENCE_FULL))} ${escapeHtml(SERVED_ON_ITS_OWN)}</p>
       ${dataset.countries.map((country) => countryJsonLinksHtml(facts, country)).join("")}
     </section>`;
 }
@@ -193,7 +193,7 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
   const title = DATA_PAGE_TITLE;
-  const metaDescription = composeDataMetaDescription(counts.scored, counts.quotedOnly, counts.countries);
+  const metaDescription = sayDataMetaDescription(counts.scored, counts.quotedOnly, counts.countries);
   // The one page that IS the dataset says so in the vocabulary a dataset
   // index reads. It is a data block, not a program — but the policy names it
   // anyway, so nothing in this site's head is unaccounted for.
@@ -207,7 +207,7 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
 
     ${takeSectionHtml(context)}
   </main>`;
-  const html = renderFramedPage(dataset, {
+  const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path: DATA_PATH, kind: "website" },
     headTags: [`<script type="application/ld+json">${ld}</script>`], css: DATA_PAGE_RULES,
     place: { here: DATA_PATH }, facts, content,
@@ -231,7 +231,7 @@ export function statusAlias(dataset: Dataset, state: WatchState): BuiltPage {
   const title = STATUS_ALIAS_TITLE;
   const content = `<header class="masthead masthead-with-stamps">
     <div>
-      <h1>${renderMovedHeading(`<a class="tap" href="${escapeAttribute(target)}">${escapeHtml(THE_DATA)}</a>`)} <em>${escapeHtml(TAGLINE)}</em></h1>
+      <h1>${drawMovedHeading(`<a class="tap" href="${escapeAttribute(target)}">${escapeHtml(THE_DATA)}</a>`)} <em>${escapeHtml(TAGLINE)}</em></h1>
       <p class="lede">${escapeHtml(STATUS_ALIAS_LEDE)}</p>
     </div>
     ${rulesRead(facts.readRange.newest)}
@@ -244,8 +244,8 @@ export function statusAlias(dataset: Dataset, state: WatchState): BuiltPage {
   return {
     path: STATUS_PATH,
     title,
-    description: composeStatusAliasDescription(absolute(DATA_PATH)),
-    html: renderFramedPage(dataset, { title, headTags, facts, content }),
+    description: sayStatusAliasDescription(absolute(DATA_PATH)),
+    html: drawFramedPage(dataset, { title, headTags, facts, content }),
   };
 }
 

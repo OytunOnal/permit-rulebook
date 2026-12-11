@@ -2,7 +2,7 @@ import type { Dataset } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import {
-  renderFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
+  drawFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
@@ -20,7 +20,7 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * Its facts are the dataset's on the pinned watch state, unless `page` hands its own.
  */
 export const frameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}): string =>
-  renderFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
+  drawFramedPage(dataset, { title: "", content: "", facts: reckonDatasetFacts(dataset, PINNED_WATCH_STATE), ...page });
 
 /** The interview page's frame, on the dataset's facts on the pinned watch state. */
 export const interviewFrameAlone = (dataset: Dataset): InterviewFrame =>

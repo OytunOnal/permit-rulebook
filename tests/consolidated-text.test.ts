@@ -3,8 +3,8 @@ import {
   CONSOLIDATED_TEXT_HOSTS, deriveQuestions, isScored, routeStatements, scopeLine,
   type Dataset, type Profile, type Route,
 } from "permit-rulebook-data";
-import { OFFICIAL_PAGE, composeConsolidatedTextOn, composeThisRouteOn } from "../src/lib/copy/quotes.js";
-import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { OFFICIAL_PAGE, sayConsolidatedTextOn, sayThisRouteOn } from "../src/lib/copy/quotes.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
@@ -52,7 +52,7 @@ function checkedConsolidatedLinkCount(links: Link[]): number {
     return host ? [{ ...l, host }] : [];
   });
   for (const l of held) {
-    expect(l.text, `${l.where}: ${l.href}`).toContain(composeConsolidatedTextOn(l.host));
+    expect(l.text, `${l.where}: ${l.href}`).toContain(sayConsolidatedTextOn(l.host));
     expect(l.text, `${l.where}: ${l.href}`).not.toContain(OFFICIAL_PAGE);
   }
   return held.length;
@@ -76,7 +76,7 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("every question card", () => {
   it("a learn link to a consolidated text carries that label, and not the authority's", () => {
-    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(renderQuestionCard({
+    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(drawQuestionCard({
       dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     }), question.field));
     // The shortage question's learn link opens the statute at buzer.de.
@@ -124,7 +124,7 @@ describe("a card's link to its route's Authority's route page names the site it 
     const html = drawnRouteOn(verdictOn(altered, answers), "fr-ict");
     expect(html, "fr-ict is not closed to this reader").not.toBe("");
     const toItsPage = linksIn(html, "fr-ict").filter((l) => l.href === authorityRoutePageUrl);
-    expect(toItsPage.map((l) => l.text)).toEqual([composeThisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
+    expect(toItsPage.map((l) => l.text)).toEqual([sayThisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
     expect(toItsPage[0]!.text).not.toContain(OFFICIAL_PAGE);
   });
 });

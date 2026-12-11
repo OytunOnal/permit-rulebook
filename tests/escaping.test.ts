@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
-import { renderQuestionCard, renderSetAside } from "../src/lib/interview-screen/interview-screen.js";
+import { drawQuestionCard, drawSetAside } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage } from "../src/lib/data-page.js";
@@ -105,7 +105,7 @@ const germanyJobOffer = (seen: Dataset): Profile => ({
 /** The asked-for line on the funds question of that walk, or "" where none is drawn. */
 function askedForLineOf(seen: Dataset): string {
   const question = deriveQuestions(seen).find((q) => q.field === "funds_eur_month")!;
-  const html = renderQuestionCard({
+  const html = drawQuestionCard({
     dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
   });
   return /<p class="asked-for"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
@@ -127,7 +127,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
   it("a field's short label with a tag in it is drawn as text in the set-aside line", () => {
     const wrecked = copyOfDataset();
     wrecked.fields.find((f) => f.id === "fr_degree")!.short_label = TAG;
-    const html = renderSetAside(wrecked, ["fr_degree"]);
+    const html = drawSetAside(wrecked, ["fr_degree"]);
     expect(html, "no set-aside line drawn").toContain('data-set-aside="fr_degree"');
     expect(html).not.toContain("<img");
     expect(html).toContain(TAG_AS_TEXT);
@@ -302,7 +302,7 @@ function screensDrawnOn(seen: Dataset): ReaderPage[] {
   const pages = [
     ...countryPages(seen, PINNED_WATCH_STATE), ...buildRoutePages(seen, PINNED_WATCH_STATE), dataPage(seen, PINNED_WATCH_STATE),
   ];
-  const cards = deriveQuestions(seen).map((question) => renderQuestionCard({
+  const cards = deriveQuestions(seen).map((question) => drawQuestionCard({
     dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: pageGlossary(),
   }));
   return [

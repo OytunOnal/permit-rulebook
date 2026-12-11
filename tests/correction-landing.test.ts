@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { remainingQuestions, type Profile } from "permit-rulebook-data";
-import { START_OVER, composeResumedLine } from "../src/lib/copy/interview.js";
+import { START_OVER, sayResumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
-import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
@@ -40,8 +40,8 @@ async function openOnRecord(site: PageOnSite, profile: Profile | null): Promise<
 
 describe("the resumed line, as copy and as markup", () => {
   it("counts the answers kept, in the copy module", () => {
-    expect(composeResumedLine(1)).toBe("Continuing where you left off — 1 answer kept.");
-    expect(composeResumedLine(4)).toBe("Continuing where you left off — 4 answers kept.");
+    expect(sayResumedLine(1)).toBe("Continuing where you left off — 1 answer kept.");
+    expect(sayResumedLine(4)).toBe("Continuing where you left off — 4 answers kept.");
   });
 
   it("the renderer draws it above the question, and only when asked to", () => {
@@ -50,10 +50,10 @@ describe("the resumed line, as copy and as markup", () => {
     const base = {
       dataset: SHIPPED_DATASET, question, answers: halfDone, asked, editing: null, total: 8, glossary: pageGlossary(),
     };
-    const plain = renderQuestionCard(base);
+    const plain = drawQuestionCard(base);
     expect(plain).not.toContain("Continuing where you left off");
-    const resumed = renderQuestionCard({ ...base, resumed: asked.length });
-    expect(resumed).toContain(`<p class="resumed">${composeResumedLine(4)}</p>`);
+    const resumed = drawQuestionCard({ ...base, resumed: asked.length });
+    expect(resumed).toContain(`<p class="resumed">${sayResumedLine(4)}</p>`);
     // Above the counter and the question, inside the card.
     expect(resumed.indexOf('class="resumed"')).toBeLessThan(resumed.indexOf('class="qmeta"'));
     expect(resumed.indexOf('class="resumed"')).toBeGreaterThan(resumed.indexOf('class="qcard"'));
@@ -265,7 +265,7 @@ async function expectHalfDoneRecordSaysResumed(): Promise<void> {
   // not what was stored (France never asks situation_country).
   const kept = replayRecord(SHIPPED_DATASET, halfDone, Object.keys(halfDone)).order.length;
   expect(kept).toBe(3);
-  expect(seen.resumed.resumed).toBe(`${composeResumedLine(kept)} ${START_OVER}`);
+  expect(seen.resumed.resumed).toBe(`${sayResumedLine(kept)} ${START_OVER}`);
   expect(seen.resumed.resumedRestart, "Start over is not in the line, or not shown").toBe(true);
   expect(seen.resumed.restartsOnPage, "a second Start over control").toBe(1);
   // The first paint does not take the focus: the reader has not acted.

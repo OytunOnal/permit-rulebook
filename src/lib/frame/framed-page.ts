@@ -2,19 +2,19 @@
 import type { Dataset } from "permit-rulebook-data";
 import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
-import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, composePromise, RULES_READ } from "../copy/frame.js";
+import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, sayPromise, RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
 import { countryLinks } from "../slug.js";
 import { composeContentSecurityPolicy } from "./head/csp.js";
-import { renderHeadMeta } from "./head/head-meta.js";
-import { renderTrafficCounterTag } from "./body/traffic-counter-tag-html.js";
+import { drawHeadMeta } from "./head/head-meta.js";
+import { drawTrafficCounterTag } from "./body/traffic-counter-tag-html.js";
 import { gatherFooterFacts } from "./body/footer-facts.js";
 import { FRAME_SHEET, convertToLineFeedEndings } from "./head/frame-sheet.js";
-import { renderIconLinks } from "./head/icon-links.js";
+import { drawIconLinks } from "./head/icon-links.js";
 import { MENU_SCRIPT } from "./body/menu-script.js";
-import { renderSiteFooter, type FooterPlace } from "./body/site-footer.js";
-import { renderSiteHeader } from "./body/site-header.js";
+import { drawSiteFooter, type FooterPlace } from "./body/site-footer.js";
+import { drawSiteHeader } from "./body/site-header.js";
 
 /**
  * The frame: what every page of the site carries around its own content, the
@@ -56,38 +56,38 @@ export interface BuiltPage {
 }
 
 /** The document's head: the frame's lines with the page's own placed among them. */
-function renderHead(page: PageInFrame): string {
+function drawHead(page: PageInFrame): string {
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(page.title)}</title>`,
     composeContentSecurityPolicy(),
     ...(page.headTags ?? []),
-    renderIconLinks(),
-    ...(page.meta ? [renderHeadMeta({ title: page.title, ...page.meta })] : []),
+    drawIconLinks(),
+    ...(page.meta ? [drawHeadMeta({ title: page.title, ...page.meta })] : []),
     `<style>${FRAME_SHEET}${convertToLineFeedEndings(page.css ?? "")}</style>`,
   ].join("\n");
 }
 
 /** The header and the footer a page stands between, both marked for where it stands. */
-function renderHeaderAndFooter(dataset: Dataset, place: PagePlace, facts: DatasetFacts): { header: string; footer: string } {
+function drawHeaderAndFooter(dataset: Dataset, place: PagePlace, facts: DatasetFacts): { header: string; footer: string } {
   const countries = countryLinks(dataset);
   return {
-    header: renderSiteHeader(countries, place),
-    footer: renderSiteFooter(countries, gatherFooterFacts(dataset, facts), place),
+    header: drawSiteHeader(countries, place),
+    footer: drawSiteFooter(countries, gatherFooterFacts(dataset, facts), place),
   };
 }
 
 /** The document's body: the page's content between the header and the footer, then the scripts. */
-function renderFramedBody(dataset: Dataset, page: PageInFrame): string {
-  const { header, footer } = renderHeaderAndFooter(dataset, page.place ?? {}, page.facts);
+function drawFramedBody(dataset: Dataset, page: PageInFrame): string {
+  const { header, footer } = drawHeaderAndFooter(dataset, page.place ?? {}, page.facts);
   const scripts = [MENU_SCRIPT, ...(page.scripts ?? [])].map((source) => `<script>${source}</script>\n`).join("");
-  return `<div class="wrap">\n\n  ${header}\n\n  ${page.content}\n\n  ${footer}\n\n</div>\n${scripts}${renderTrafficCounterTag()}`;
+  return `<div class="wrap">\n\n  ${header}\n\n  ${page.content}\n\n  ${footer}\n\n</div>\n${scripts}${drawTrafficCounterTag()}`;
 }
 
 /** A page built as a string, in the frame: the whole document. */
-export function renderFramedPage(dataset: Dataset, page: PageInFrame): string {
-  return `<!doctype html>\n<html lang="en">\n<head>\n${renderHead(page)}\n</head>\n<body>\n${renderFramedBody(dataset, page)}\n</body>\n</html>\n`;
+export function drawFramedPage(dataset: Dataset, page: PageInFrame): string {
+  return `<!doctype html>\n<html lang="en">\n<head>\n${drawHead(page)}\n</head>\n<body>\n${drawFramedBody(dataset, page)}\n</body>\n</html>\n`;
 }
 
 /** The frame's pieces the interview page places in its own Astro head and body. */
@@ -117,17 +117,17 @@ export interface InterviewFrame {
 export function buildInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
   return {
     policy: composeContentSecurityPolicy(),
-    icons: renderIconLinks(),
-    meta: renderHeadMeta({
+    icons: drawIconLinks(),
+    meta: drawHeadMeta({
       title: HOME_PREVIEW_TITLE,
       description: HOME_DESCRIPTION,
       path: "/",
       kind: "website",
-      preview: composePromise(facts.counts),
+      preview: sayPromise(facts.counts),
     }),
-    closing: renderTrafficCounterTag(),
+    closing: drawTrafficCounterTag(),
     // The interview stands at the root, where "Check yours" leads.
-    ...renderHeaderAndFooter(dataset, { here: "/" }, facts),
+    ...drawHeaderAndFooter(dataset, { here: "/" }, facts),
     menuScript: MENU_SCRIPT,
     stamp: stamps(RULES_READ, facts.readRange.newest, { live: true }),
   };

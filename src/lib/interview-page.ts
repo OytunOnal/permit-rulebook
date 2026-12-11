@@ -6,7 +6,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // The question screens' masthead is drawn by the same function, server and
 // client alike, so "Start over" cannot leave a stale claim on question 1.
 import {
-  renderDeclaration, renderHoldLine, renderQuestionCard, composeQuestionMasthead, renderStandInsOverQuestionOne,
+  drawDeclaration, drawHoldLine, drawQuestionCard, composeQuestionMasthead, drawStandInsOverQuestionOne,
 } from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
@@ -21,7 +21,7 @@ import { buildInterviewFrame, type InterviewFrame } from "./frame/framed-page.js
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
-import { START_OVER, YOU_DECLARED, composeDeclarationCount } from "./copy/interview.js";
+import { START_OVER, YOU_DECLARED, sayDeclarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
@@ -93,7 +93,7 @@ function interviewMastheadHtml(frame: InterviewFrame): string {
   const intro = composeQuestionMasthead({ kind: "question", started: false });
   const started = composeQuestionMasthead({ kind: "question", started: true });
   return `<header class="masthead-with-stamps"><div><div class="brand">${escapeHtml(TAGLINE)}</div>${
-    renderHoldLine()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
+    drawHoldLine()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
     escapeHtml(intro.subline)}</span><span class="sub-started">${escapeHtml(started.subline)}</span></span></p></div>${
     frame.stamp}</header>`;
@@ -134,20 +134,20 @@ function boxAndLedgerHtml(dataset: Dataset): string {
  * interview loads.
  */
 function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
-  return renderQuestionCard({
+  return drawQuestionCard({
     dataset, question: firstQuestions[0], answers: {}, asked: [], editing: null,
     total: firstQuestions.length,
-  }) + renderStandInsOverQuestionOne();
+  }) + drawStandInsOverQuestionOne();
 }
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
 function ledgerHtml(dataset: Dataset, first: Question): string {
   return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledger)}" open><summary><span class="decl-title">${
     escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledgerCount)}">${
-    escapeHtml(composeDeclarationCount(0))}</span><span class="decl-set-aside-folded" id="${
+    escapeHtml(sayDeclarationCount(0))}</span><span class="decl-set-aside-folded" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded)}"></span></summary><dl id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerList)}">${
-    renderDeclaration(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
+    drawDeclaration(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAside)}"></div><a class="edit" href="#" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.restart)}" hidden>${escapeHtml(START_OVER)}</a></details>`;
 }

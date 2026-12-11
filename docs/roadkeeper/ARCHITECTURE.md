@@ -170,7 +170,7 @@ click on the tracker link. Answers never leave the device.
   CSP, the icon links, the stylesheet), the header, the footer and the menu.
   One deep module, `src/lib/frame/` (#299). Its entry, `framed-page.ts`,
   draws the six pages built as strings (route, country, data, feedback, 404,
-  status) through `renderFramedPage`, a page handing over only what differs:
+  status) through `drawFramedPage`, a page handing over only what differs:
   its title, preview lines, own head lines, own style rules, place and
   content. It gives the interview its pieces through `buildInterviewFrame`. It
   marks the header item for the page it draws, and imports no page. Each
@@ -399,7 +399,7 @@ click on the tracker link. Answers never leave the device.
   landing, paint) are private under `draw/screen/` (#261, #496).
   The question screen's markup, which the build's first paint and the
   drawing both draw from, is one deep module, `src/lib/interview-screen/`,
-  entered through `interview-screen.ts`: the card (`renderQuestionCard`), its
+  entered through `interview-screen.ts`: the card (`drawQuestionCard`), its
   masthead, the ledger's rows and set-aside line, the resumed line and the
   first paint's stand-ins; the asked-for line, the options and the exits are
   private under its `lib/`, and the not-checked mark is drawn there too.

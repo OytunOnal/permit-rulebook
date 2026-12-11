@@ -1,12 +1,12 @@
 // @level presentation
 import type { Dataset, WatchState } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { renderFramedPage, type BuiltPage } from "./frame/framed-page.js";
+import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
   FEEDBACK_LEDE, FEEDBACK_META_DESCRIPTION, FEEDBACK_NOTE, FEEDBACK_OWN_APP, FEEDBACK_OWN_APP_LEAD, TRACKER_NEW_NEED,
-  TRACKER_WRONG_VALUE, composeFeedbackTemplateLine, type FeedbackDoor,
+  TRACKER_WRONG_VALUE, sayFeedbackTemplateLine, type FeedbackDoor,
 } from "./copy/feedback.js";
 import { FEEDBACK, PRODUCT_NAME } from "./copy/frame.js";
 import {
@@ -71,7 +71,7 @@ const doorHtml = (door: FeedbackDoor): string => `<div class="door">
     escapeHtml(door.button)}</a>
         <p class="own">${escapeHtml(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escapeAttribute(feedbackMailto(door))}">${
     escapeHtml(FEEDBACK_OWN_APP)}</a></p>
-        <span class="tmpl">${escapeHtml(composeFeedbackTemplateLine(door))}</span>
+        <span class="tmpl">${escapeHtml(sayFeedbackTemplateLine(door))}</span>
       </div>`;
 
 /**
@@ -123,7 +123,7 @@ export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
     </section>
   </main>`;
 
-  const html = renderFramedPage(dataset, {
+  const html = drawFramedPage(dataset, {
     title, meta: { description: metaDescription, path: FEEDBACK_PATH, kind: "website" }, css: FEEDBACK_PAGE_RULES,
     place: { here: FEEDBACK_PATH }, facts, content, scripts: [COPY_SCRIPT],
   });

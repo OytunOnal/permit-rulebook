@@ -1,7 +1,7 @@
 // @level presentation
 import { optionMeans, type Question } from "permit-rulebook-data";
-import { READ_IT_HERE, composeNotCheckedLine, composeNotCheckedQuotedLine } from "../../copy/interview.js";
-import { renderCountrySearch } from "../../country-search/country-search.js";
+import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../../copy/interview.js";
+import { drawCountrySearch } from "../../country-search/country-search.js";
 import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
@@ -21,10 +21,10 @@ export const LONG_LIST_ABOVE = 12;
 export const isLongList = (question: Question): boolean => question.options.length > LONG_LIST_ABOVE;
 
 /** The answers: a search over a long list, or a button each. */
-export function renderOptions(screen: QuestionScreen & { glossary: Glossary }): string {
+export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): string {
   const { dataset, question, answers, glossary } = screen;
   if (isLongList(question)) {
-    return renderCountrySearch(question, question.options.find((option) => option.value === answers[question.field]));
+    return drawCountrySearch(question, question.options.find((option) => option.value === answers[question.field]));
   }
   return `<div class="opts">
             ${question.options.map((option) => {
@@ -48,15 +48,15 @@ export function renderOptions(screen: QuestionScreen & { glossary: Glossary }): 
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
                 means ? `<small class="opt-means">${escapeHtml(glossary.prose(means))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${renderWrittenStateMark(mark)}</small>` : ""}`;
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${drawWrittenStateMark(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
 
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
-export function renderWrittenStateMark(mark: WrittenStateMark): string {
-  if (!mark.quoted) return escapeHtml(composeNotCheckedLine(mark.country));
+export function drawWrittenStateMark(mark: WrittenStateMark): string {
+  if (!mark.quoted) return escapeHtml(sayNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
-  return sentenceWithLinkHtml(composeNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
+  return sentenceWithLinkHtml(sayNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
 }

@@ -5,7 +5,7 @@ import { NOT_FOUND_START, NOT_FOUND_START_NOTE } from "../src/lib/copy/not-found
 import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
 import { notFoundPage } from "../src/lib/not-found.js";
-import { renderDeclaration } from "../src/lib/interview-screen/interview-screen.js";
+import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
@@ -78,7 +78,7 @@ describe("the 404 says it once", () => {
 
 describe("the pencil never stands alone", () => {
   it("the row binds the pen to the last word of the answer with a space that cannot break", () => {
-    const html = renderDeclaration(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
+    const html = drawDeclaration(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
     expect(html).toContain(`${DEGREE}&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
     expect(textOf(html)).toContain(`${DEGREE} ✎`);

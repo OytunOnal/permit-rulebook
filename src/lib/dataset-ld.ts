@@ -4,7 +4,7 @@ import type { DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { COUNTRIES_JSON_PATH, DATASET_JSON_PATH, REPO_DATA, absolute } from "./site.js";
 import { DATA_LICENCE_NAME, OWNER } from "./copy/frame.js";
 import {
-  COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, composeDatasetDescription, composeDatasetName, composeWholeDatasetDownloadName,
+  COUNTRIES_DOWNLOAD_NAME, DATASET_KEYWORDS, sayDatasetDescription, sayDatasetName, sayWholeDatasetDownloadName,
 } from "./copy/data-page.js";
 
 /**
@@ -45,7 +45,7 @@ function datasetDownloads(): Record<string, string>[] {
   return [
     {
       "@type": "DataDownload",
-      name: composeWholeDatasetDownloadName(DATA_LICENCE_NAME),
+      name: sayWholeDatasetDownloadName(DATA_LICENCE_NAME),
       encodingFormat: "application/json",
       contentUrl: absolute(DATASET_JSON_PATH),
     },
@@ -75,11 +75,11 @@ export function datasetLd(dataset: Dataset, path: string, facts: DatasetFacts): 
   const ld = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: composeDatasetName(countries.join(", ")),
+    name: sayDatasetName(countries.join(", ")),
     // Words, so the copy module's: a person reads them in the index's result,
     // and the last sentence is the page's own promise of when a flag is read
     // (#62).
-    description: composeDatasetDescription(counts),
+    description: sayDatasetDescription(counts),
     url: absolute(path),
     sameAs: REPO_DATA,
     version: dataset.dataset_version,

@@ -8,7 +8,7 @@
  * Every word a reader reads lives in this folder, one file per screen or
  * part (CODING_STANDARDS.md, Rules).
  */
-import { formatCount } from "./counted.js";
+import { sayCount } from "./counted.js";
 
 /**
  * The arrival line's sentences (`lib/arrival-line.ts`): a reader sent from a country's
@@ -17,17 +17,17 @@ import { formatCount } from "./counted.js";
  * phrase where it opens a sentence, `place` its phrase within one, `route` the
  * route's name.
  */
-export const composePlaceOnRecordLine = (placeOpening: string): string => `${placeOpening} is on the record.`;
-export const composePlaceOnRecordNowLine = (placeOpening: string): string => `${placeOpening} is on the record now.`;
-export const composeComingFromRouteLine = (route: string, place: string): string => `Coming from ${route} — ${place} is on the record.`;
-export const composeStartingFromRouteLine = (route: string, place: string): string => `Starting from ${route} — ${place} is on the record.`;
+export const sayPlaceOnRecordLine = (placeOpening: string): string => `${placeOpening} is on the record.`;
+export const sayPlaceOnRecordNowLine = (placeOpening: string): string => `${placeOpening} is on the record now.`;
+export const sayComingFromRouteLine = (route: string, place: string): string => `Coming from ${route} — ${place} is on the record.`;
+export const sayStartingFromRouteLine = (route: string, place: string): string => `Starting from ${route} — ${place} is on the record.`;
 /** The clause that names the answers a move kept, by their phrases already joined. */
-export const composeAnswersKeptClause = (phrases: string): string => `Your answers about ${phrases} are kept`;
+export const sayAnswersKeptClause = (phrases: string): string => `Your answers about ${phrases} are kept`;
 /** A kept answer's name when the dataset gives its field neither a subject nor a short label. */
 export const UNNAMED_QUESTION_PHRASE = "one more question";
 /** The clause that counts the questions still to come; `place` opens it or follows a clause before it. */
-export const composePlaceAsksMoreClause = (place: string, asks: number): string =>
-  `${place} asks ${formatCount(asks, "more question")}`;
+export const sayPlaceAsksMoreClause = (place: string, asks: number): string =>
+  `${place} asks ${sayCount(asks, "more question")}`;
 
 /**
  * What a reader without JavaScript is owed.
@@ -70,8 +70,8 @@ export const LINK_ARRIVAL_LINE = "Setting up your questions.";
  * what was kept, in the ledger's own number, and the control that follows it
  * is the ledger's own "Start over", moved into the line rather than copied.
  */
-export const composeResumedLine = (kept: number): string =>
-  `Continuing where you left off — ${formatCount(kept, "answer")} kept.`;
+export const sayResumedLine = (kept: number): string =>
+  `Continuing where you left off — ${sayCount(kept, "answer")} kept.`;
 
 /** The ledger's heading, and its one control, which takes the record away. */
 export const YOU_DECLARED = "You declared";
@@ -80,9 +80,9 @@ export const CHANGE_THIS_ANSWER = "Change this answer"; // an answered row's tit
 
 /** On a phone the ledger collapses to this one line; on a wide screen the
  * summary is hidden and the panel is always open. */
-export const composeDeclarationCount = (answered: number): string =>
+export const sayDeclarationCount = (answered: number): string =>
   answered
-    ? `${formatCount(answered, "answer")} — tap to review or change`
+    ? `${sayCount(answered, "answer")} — tap to review or change`
     : "nothing yet";
 
 /** Before a question's own learn link: the reader who does not know the answer is shown where to find it. */
@@ -101,11 +101,11 @@ export const NOT_SURE = "Not sure?"; // the learn link's lead-in
  * per country: "3 routes in Germany, 1 in the Netherlands".
  */
 export const ASKED_FOR = "Asked for:";
-export const renderAskedForRoute = (routeNameHtml: string, countryHtml: string): string =>
+export const drawAskedForRoute = (routeNameHtml: string, countryHtml: string): string =>
   `${routeNameHtml}&nbsp;·&nbsp;${countryHtml}`;
-export const composeAskedForFirstCount = (routes: number, place: string): string =>
-  `${formatCount(routes, "route")} in ${place}`;
-export const composeAskedForNextCount = (routes: number, place: string): string => `${routes} in ${place}`;
+export const sayAskedForFirstCount = (routes: number, place: string): string =>
+  `${sayCount(routes, "route")} in ${place}`;
+export const sayAskedForNextCount = (routes: number, place: string): string => `${routes} in ${place}`;
 export const ASKED_FOR_COUNTS_JOIN = ", "; // between the per-country counts
 
 /**
@@ -121,8 +121,8 @@ export const EDIT_LINE = "Your answer — pick another to change it; answers you
  * returns to, Keep by the question it moves on to, or the result. `label` is
  * the question's short label, the ledger's own.
  */
-export const composeBackToLine = (label: string): string => `← Back to ${label}`;
-export const composeKeepNextLine = (label: string): string => `Keep this answer — next: ${label}`;
+export const sayBackToLine = (label: string): string => `← Back to ${label}`;
+export const sayKeepNextLine = (label: string): string => `Keep this answer — next: ${label}`;
 export const KEEP_TO_RESULT_LINE = "Keep this answer — see your result"; // Keep on the last question: the result is next
 
 /**
@@ -130,18 +130,18 @@ export const KEEP_TO_RESULT_LINE = "Keep this answer — see your result"; // Ke
  * that reads them, named after it by their short labels, on the next screen
  * only (#137).
  */
-export const composeSetAsideLead = (count: number): string =>
+export const saySetAsideLead = (count: number): string =>
   `Set aside — after your change, no route uses ${count === 1 ? "this answer" : "these answers"}:`;
 /** The whole line: the lead and the names, both already markup, and its
  * closing full stop. */
-export const renderSetAsideLine = (leadHtml: string, namesHtml: string): string => `${leadHtml} ${namesHtml}.`;
+export const drawSetAsideLine = (leadHtml: string, namesHtml: string): string => `${leadHtml} ${namesHtml}.`;
 
 /**
  * What the passport picker just committed, on the question after it: the
  * question's short label and the row's own name, both already markup, the
  * name in bold.
  */
-export const renderJustRecordedLine = (labelHtml: string, answerHtml: string): string =>
+export const drawJustRecordedLine = (labelHtml: string, answerHtml: string): string =>
   `${labelHtml} recorded: <b>${answerHtml}</b>`;
 
 /**
@@ -158,19 +158,19 @@ export const renderJustRecordedLine = (labelHtml: string, answerHtml: string): s
  * keep in step. The last three words are the link to that route's page; the
  * line without a route is for a situation nothing quoted carries either.
  */
-export const composeNotCheckedLine = (country: string): string => `Not checked for ${country} yet.`;
+export const sayNotCheckedLine = (country: string): string => `Not checked for ${country} yet.`;
 export const READ_IT_HERE = "read it here"; // the mark's last three words, the link to the quoted route's page
 /** What is said of the quoted route, after its name — here and on the
  * four-country result's line: one clause, so the two cannot drift. */
 export const IS_QUOTED_NOT_CHECKED = "is quoted, not checked";
-export const composeNotCheckedQuotedLine = (country: string, routeName: string): string =>
+export const sayNotCheckedQuotedLine = (country: string, routeName: string): string =>
   `Not checked for ${country} yet — ${routeName} ${IS_QUOTED_NOT_CHECKED}: ${READ_IT_HERE}.`;
 
 /**
  * The interview's counter. The denominator moves with every answer, and
  * "about" is the honest word for a number that moves.
  */
-export const composeQuestionCounter = (n: number, about: number): string => `Question ${n} of about ${about}`;
+export const sayQuestionCounter = (n: number, about: number): string => `Question ${n} of about ${about}`;
 
 /**
  * What the passport search says when what was typed matches no row: how to
@@ -185,7 +185,7 @@ export const NO_COUNTRY_MATCHES_STATUS = "No country matches"; // the live regio
  * the dataset's: the territory's phrase where it opens the sentence and inside
  * it, the passport country's in-sentence phrase, and its row's label.
  */
-export const composeTerritoryLine = (
+export const sayTerritoryLine = (
   territory: { atStart: string; inSentence: string }, countryPhrase: string, country: string,
 ): string =>
   `${territory.atStart} is not on this list: people from ${territory.inSentence} hold a passport of ${countryPhrase}. Choose ${country}.`;
@@ -196,12 +196,12 @@ export const composeTerritoryLine = (
  * counts the matches and names the row Enter would record; a list cut short
  * counts what it left out.
  */
-export const composeCountriesToSearchLine = (countries: number): string =>
+export const sayCountriesToSearchLine = (countries: number): string =>
   `${countries} countries — the name you grew up with works too.`;
-export const composeMatchesHighlightedLine = (matches: number, highlighted: string | undefined): string =>
-  formatCount(matches, "match", "matches")
+export const sayMatchesHighlightedLine = (matches: number, highlighted: string | undefined): string =>
+  sayCount(matches, "match", "matches")
   + (highlighted === undefined ? "" : `. ${highlighted} highlighted — press Enter to record it`);
-export const composeMoreMatchesLine = (more: number): string => `${more} more — keep typing to narrow the list`;
+export const sayMoreMatchesLine = (more: number): string => `${more} more — keep typing to narrow the list`;
 /** The box's name for a screen reader, and what it shows while empty. */
 export const SEARCH_BOX_LABEL = "Search the list";
 export const SEARCH_BOX_PLACEHOLDER = "Start typing…"; // what the empty box shows

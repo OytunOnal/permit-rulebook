@@ -3,7 +3,7 @@ import {
   forEachCriterion, formatEURPer, periodOf, type Country, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { RAIL_LABEL, composeAnotherRouteRow, composeOtherRoutesRow, composeThisRouteRow } from "../../copy/route-page.js";
+import { RAIL_LABEL, sayAnotherRouteRow, sayOtherRoutesRow, sayThisRouteRow } from "../../copy/route-page.js";
 
 // ---------------------------------------------------------------------------
 // The rail
@@ -40,10 +40,10 @@ function buildRailRows(country: Country, route: Route, own: ThresholdCriterion):
  * the card was built from.
  */
 function composeRailRowText(entry: { routes: Route[]; label?: string }, route: Route): string {
-  if (entry.routes.includes(route)) return composeThisRouteRow(entry.label);
+  if (entry.routes.includes(route)) return sayThisRouteRow(entry.label);
   const others = entry.routes.filter((r) => r !== route);
-  if (others.length === 1) return composeAnotherRouteRow(others[0].name);
-  return composeOtherRoutesRow(others.length);
+  if (others.length === 1) return sayAnotherRouteRow(others[0].name);
+  return sayOtherRoutesRow(others.length);
 }
 
 /** What a rail is drawn against: the dataset, and the country and route the page is about. */
@@ -62,7 +62,7 @@ const TICK_MIN_PERCENT = 1;
 /** The rightmost a tick is drawn, in percent of the rail: a tick left-anchored at 100 would fall past its right end. */
 const TICK_MAX_PERCENT = 99;
 
-export function renderRail(page: RailPage, own: ThresholdCriterion): string {
+export function drawRouteRail(page: RailPage, own: ThresholdCriterion): string {
   const { dataset, country, route } = page;
   const rows = buildRailRows(country, route, own);
   if (rows.length < 2) return "";

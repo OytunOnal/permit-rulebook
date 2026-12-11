@@ -26,9 +26,9 @@ export const ROUTE_TAGLINE = "The rules, quoted and dated:";
  * sentence; `countryOpening` its possessive where it opens one ("The
  * Netherlands'"); `asks` the route's first few conditions, joined.
  */
-export const composeWhoRoutesAreForLine =(country: string): string => `This page is for people who need a permit to work in ${country}.`;
-export const composeAlsoInHeading = (country: string): string => `Also in ${country}`;
-export const composeAskedRouteDescription = (countryOpening: string, routeName: string, asks: string): string =>
+export const sayWhoRoutesAreForLine =(country: string): string => `This page is for people who need a permit to work in ${country}.`;
+export const sayAlsoInHeading = (country: string): string => `Also in ${country}`;
+export const sayAskedRouteDescription = (countryOpening: string, routeName: string, asks: string): string =>
   `${countryOpening} ${routeName}: ${asks} — every value quoted from its official page with the date it was read.`;
 
 /**
@@ -36,9 +36,9 @@ export const composeAskedRouteDescription = (countryOpening: string, routeName: 
  * may stand on a consolidated text, which is not the authority's page, so the
  * words claim no "official" page (GLOSSARY, Consolidated text; #151). `check` is the daily-check clause.
  */
-export const composeEveryNumberQuoted = (check: string): string =>
+export const sayEveryNumberQuoted = (check: string): string =>
   `Every number below is quoted from the page each rule cites, and ${check}.`;
-export const composeEveryConditionQuoted = (check: string): string =>
+export const sayEveryConditionQuoted = (check: string): string =>
   `Every condition below is quoted from the page each rule cites, and ${check}.`;
 
 /**
@@ -64,7 +64,7 @@ export const ROUTE_PAGE_UNSCORED_ADDENDUM =
 export const NOT_ASKED_SCOPE_HEADING = "Why the checker does not ask about this route";
 /** What a search result says of such a route's page. `countryOpening` is the
  * country's possessive where it opens a sentence. */
-export const composeNotAskedRouteDescription = (countryOpening: string, routeName: string): string =>
+export const sayNotAskedRouteDescription = (countryOpening: string, routeName: string): string =>
   `${countryOpening} ${routeName}: the conditions as the authority states them, each with the sentence it came from `
   + "and the day that page was read. Quoted and dated here; the checker does not ask about it.";
 
@@ -76,7 +76,7 @@ export const composeNotAskedRouteDescription = (countryOpening: string, routeNam
 export const ANSWER_SOURCED = "From the authority's own page, with the sentence it came from below.";
 
 /** A points route's headline figure, and what stands beside it. */
-export const composePointsFigure = (points: number): string => `${points} points`;
+export const sayPointsFigure = (points: number): string => `${points} points`;
 export const POINTS_FIGURE_LABEL = "— from the official table"; // beside the points figure: where the number comes from
 
 /**
@@ -109,14 +109,14 @@ const DAILY_CHECK = "a daily check re-reads every source";
  * missed says so, and says what that means for the values on it. No country
  * in the sentence: the route is the page.
  */
-export const composeDailyCheck = (unread: number): string =>
+export const sayDailyCheck = (unread: number): string =>
   unread === 0 ? DAILY_CHECK : `${DAILY_CHECK}; the last run did not reach ${
     countedWords(unread, "of this route's sources", "of this route's sources")}; ${
     unread === 1 ? "its" : "their"} values still show the day they were read`;
 
 /** The rest of the route-page footer: what the date beside each quote means. */
-export const composeFreshnessNote = (unread: number): string =>
-  `Rules change; the date beside each quote is the day we last read it, and ${composeDailyCheck(unread)}.`;
+export const sayFreshnessNote = (unread: number): string =>
+  `Rules change; the date beside each quote is the day we last read it, and ${sayDailyCheck(unread)}.`;
 
 /**
  * The lead-in to a criterion's paths on a route page, each path on a line of
@@ -137,7 +137,7 @@ export const EVERY_CONDITION_SOURCED = // on a route the checker does not ask ab
   "Every condition on this page is the authority's own sentence, with the page it came from and the day we read it.";
 
 /** What a search result says of a threshold, among a route's first conditions; `measure` is the field's own noun, lower-cased. */
-export const composeThresholdInDescription = (amount: string, measure: string): string => `the ${amount} ${measure}`;
+export const sayThresholdInDescription = (amount: string, measure: string): string => `the ${amount} ${measure}`;
 
 /** The headings over the page's parts, seen or for a screen reader only. */
 export const RULES_HEADING = "The rules of this route"; // the rules section's hidden heading
@@ -150,7 +150,7 @@ export const CHECK_ON_THIS_DEVICE = // the call to action's line after its quest
   `${ANSWERED_HERE_ONLY} You get each rule against what you declared, the gap if there is one, and which single change would open more routes.`;
 
 /** The scope statement's route half; `scopeHtml` is the scope line, already HTML, set in bold. */
-export const renderOnThisRoute = (scopeHtml: string): string => `On this route — <strong>${scopeHtml}</strong>.`;
+export const drawOnThisRoute = (scopeHtml: string): string => `On this route — <strong>${scopeHtml}</strong>.`;
 
 /** The aside: its name, its heading over the data's doors, and what the page is generated from. */
 export const BESIDE_THE_RULES = "Beside the rules"; // the aside's aria-label
@@ -164,17 +164,17 @@ export const GENERATED_FROM_DATASET = // the data section's line, before the reu
  * checker asks where no quote covers a rule. `phrase` is the engine's phrase
  * for what the rule asks; `amountHtml` and `subjectHtml` are already HTML.
  */
-export const composeNotOpenTo = (phrase: string): string => `Not open to ${phrase}`;
+export const sayNotOpenTo = (phrase: string): string => `Not open to ${phrase}`;
 export const THRESHOLD_KIND = "Threshold"; // a rule on a number
 export const POINTS_KIND = "Points"; // a rule on the points table
 export const NOT_FOR_KIND = "Who this is not for"; // a not-for card
 export const FOR_KIND = "Who this is for"; // a rule on the passport
 export const CONDITION_KIND = "Condition"; // any other rule
-export const renderAsksAtLeast = (amountHtml: string, subjectHtml: string): string =>
+export const drawAsksAtLeast = (amountHtml: string, subjectHtml: string): string =>
   `This route asks for at least <span class="mono">${amountHtml}</span> — ${subjectHtml}.`;
-export const composeCountsPointsLine = (points: number): string =>
+export const sayCountsPointsLine = (points: number): string =>
   `This route counts ${points} points from the official table. Every item below scores, and the table is quoted under it.`;
-export const composeAsksFor = (phrase: string): string => `This route asks for ${phrase}.`;
+export const sayAsksFor = (phrase: string): string => `This route asks for ${phrase}.`;
 export const WHAT_THE_CHECKER_ASKS = "What the checker asks"; // the block's heading where a rule prints no quote
 export const FIND_OUT_YOURSELF = "You can find this out yourself:"; // before a learn link in that block
 
@@ -191,6 +191,6 @@ export const READINGS_HEADING = "Our reading, not the authority's words"; // our
  * name, or how many others.
  */
 export const RAIL_LABEL = "What this country asks on the same figure"; // the rail list's aria-label
-export const composeThisRouteRow = (label?: string): string => `this route${label ? ` — ${label}` : ""}`;
-export const composeAnotherRouteRow = (routeName: string): string => `${routeName} — another route here`;
-export const composeOtherRoutesRow = (count: number): string => `${count} other routes here`;
+export const sayThisRouteRow = (label?: string): string => `this route${label ? ` — ${label}` : ""}`;
+export const sayAnotherRouteRow = (routeName: string): string => `${routeName} — another route here`;
+export const sayOtherRoutesRow = (count: number): string => `${count} other routes here`;

@@ -4,8 +4,8 @@
  * table, its set-aside line, its count and its "Start over"; its fold on a
  * phone; and its fold for the print.
  */
-import { renderDeclaration, renderSetAside } from "../../../interview-screen/interview-screen.js";
-import { composeDeclarationCount } from "../../../copy/interview.js";
+import { drawDeclaration, drawSetAside } from "../../../interview-screen/interview-screen.js";
+import { sayDeclarationCount } from "../../../copy/interview.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { draw, paint, say } from "./paint.js";
@@ -31,13 +31,13 @@ export function drawLedger(surface: DrawingSurface, step: InterviewStep, current
   // screen, and every draw takes it back first, so the box never holds a
   // node the ledger did not draw and the next write cannot destroy it.
   if (restart.parentElement !== ledger) ledger.append(restart);
-  paint(ledgerList, renderDeclaration(surface.dataset, { answers, asked, currentField }), () => wireRows(surface));
+  paint(ledgerList, drawDeclaration(surface.dataset, { answers, asked, currentField }), () => wireRows(surface));
   // One line, in two places: under the rows, and in the summary row of a
   // phone's folded panel. The stylesheet shows the one that can be seen.
-  const setAsideLine = renderSetAside(surface.dataset, step.lines.setAside);
+  const setAsideLine = drawSetAside(surface.dataset, step.lines.setAside);
   draw(ledgerSetAside, setAsideLine);
   draw(ledgerSetAsideFolded, setAsideLine);
-  say(ledgerCount, composeDeclarationCount(asked.length));
+  say(ledgerCount, sayDeclarationCount(asked.length));
   restart.hidden = currentField !== null;
   // The fact the count states, as a state the stylesheet reads: on a phone
   // the ledger line stands above the question and the result once it holds

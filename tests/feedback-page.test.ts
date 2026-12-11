@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
   FEEDBACK_LEDE, FEEDBACK_NOTE, FEEDBACK_OWN_APP, FEEDBACK_OWN_APP_LEAD, TRACKER_NEW_NEED, TRACKER_WRONG_VALUE,
-  composeFeedbackTemplateLine,
+  sayFeedbackTemplateLine,
 } from "../src/lib/copy/feedback.js";
 import { FEEDBACK } from "../src/lib/copy/frame.js";
 import {
@@ -59,7 +59,7 @@ function expectThreeDoorsInOrder(): void {
     expect(feedbackPageBuilt.html).toContain(`>${door.button}</a>`);
     // What the mail will carry, said under the button — derived from the
     // door, so the line and the link cannot disagree.
-    expect(feedbackPageBuilt.html).toContain(composeFeedbackTemplateLine(door));
+    expect(feedbackPageBuilt.html).toContain(sayFeedbackTemplateLine(door));
   }
 }
 
@@ -113,7 +113,7 @@ function expectOwnAppLineUnderEachButton(): void {
     const at = feedbackPageBuilt.html.indexOf(door.heading);
     const button = feedbackPageBuilt.html.indexOf(`>${door.button}</a>`, at);
     const line = feedbackPageBuilt.html.indexOf(FEEDBACK_OWN_APP, at);
-    const tmpl = feedbackPageBuilt.html.indexOf(composeFeedbackTemplateLine(door), at);
+    const tmpl = feedbackPageBuilt.html.indexOf(sayFeedbackTemplateLine(door), at);
     expect(button > at && line > button && tmpl > line, `${door.heading}: button ${button}, line ${line}, template ${tmpl}`).toBe(true);
   }
 }

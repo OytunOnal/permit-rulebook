@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions, situationsAsked, type Country, type Dataset,
 } from "permit-rulebook-data";
-import { renderWrittenStateMark, renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
+import { drawWrittenStateMark, drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
-import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, composeNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
+import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
@@ -27,7 +27,7 @@ function tallyLinesFor(situation: string | undefined, data: Dataset = SHIPPED_DA
 
 /** Question 3, drawn by the one renderer, for a reader on the four-country path who declared this situation. */
 const countryScreen = (situation: string): string =>
-  renderQuestionCard({
+  drawQuestionCard({
     dataset: SHIPPED_DATASET, question: countryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
     asked: [DESTINATION_FIELD, SITUATION_FIELD], editing: null, total: 15,
   });
@@ -57,7 +57,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
     const html = countryScreen("research");
     const marks = marksOn(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
-    expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(composeNotCheckedQuotedLine(france.name, researcher.name));
+    expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(sayNotCheckedQuotedLine(france.name, researcher.name));
     expect(marks.fr).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
     expect(html.match(/<button class="opt"/g)!.length).toBe(4);
     // After its button, never inside it.
@@ -69,7 +69,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("the mark's link is internal and says so: no out class", () => {
-    expect(renderWrittenStateMark(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
+    expect(drawWrittenStateMark(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
     expect(countryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
@@ -114,7 +114,7 @@ function expectMarkAnnouncedByItsOptionAlone(): void {
   expect(button).toContain(` aria-describedby="${id}"`);
   expect(html.match(/aria-describedby/g)!.length).toBe(1);
   // Question 2 for France, the same way (its mark, announced too).
-  const q2 = renderQuestionCard({
+  const q2 = drawQuestionCard({
     dataset: SHIPPED_DATASET, question: remainingQuestions(SHIPPED_DATASET, { [DESTINATION_FIELD]: "fr" }).find((q) => q.field === SITUATION_FIELD)!,
     answers: { [DESTINATION_FIELD]: "fr" }, asked: [DESTINATION_FIELD], editing: null, total: 12,
   });
@@ -180,7 +180,7 @@ function expectTallyLineIsTheNotScoredSentence(): void {
   // Without a quoted route the line is the headline alone.
   expect(writtenStateTallyLine("France", "a research hosting agreement")).toBe(writtenStateHeadline("France", "a research hosting agreement"));
   // The question-2 mark reads the same clause.
-  expect(composeNotCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
+  expect(sayNotCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
 }
 
 /** Checks that France's line escapes a quoted route's name. */
