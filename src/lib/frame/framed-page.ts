@@ -2,7 +2,7 @@
 import type { Dataset } from "permit-rulebook-data";
 import { escapeHtml } from "../escape-html.js";
 import type { DatasetFacts } from "../dataset-facts/reckon-dataset-facts.js";
-import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, promise, RULES_READ } from "../copy/frame.js";
+import { HOME_DESCRIPTION, HOME_PREVIEW_TITLE, composePromise, RULES_READ } from "../copy/frame.js";
 import { stamps } from "../identity.js";
 // Built from the dataset and the slugs, never from a page, so the frame imports no page.
 import { countryLinks } from "../slug.js";
@@ -123,7 +123,7 @@ export function interviewFrameOf(dataset: Dataset, facts: DatasetFacts): Intervi
       description: HOME_DESCRIPTION,
       path: "/",
       kind: "website",
-      preview: promise(facts.counts),
+      preview: composePromise(facts.counts),
     }),
     closing: trafficCounterTagHtml(),
     // The interview stands at the root, where "Check yours" leads.

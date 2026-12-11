@@ -21,7 +21,7 @@ import { interviewFrameOf, type InterviewFrame } from "./frame/framed-page.js";
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
-import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
+import { START_OVER, YOU_DECLARED, composeDeclarationCount } from "./copy/interview.js";
 import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
@@ -144,7 +144,7 @@ function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
 function ledgerHtml(dataset: Dataset, first: Question): string {
   return `<details class="decl" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledger)}" open><summary><span class="decl-title">${
     escapeHtml(YOU_DECLARED)}</span><span class="decl-count" id="${escapeAttribute(INTERVIEW_PAGE_IDS.ledgerCount)}">${
-    escapeHtml(declarationCount(0))}</span><span class="decl-set-aside-folded" id="${
+    escapeHtml(composeDeclarationCount(0))}</span><span class="decl-set-aside-folded" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded)}"></span></summary><dl id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerList)}">${
     declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${

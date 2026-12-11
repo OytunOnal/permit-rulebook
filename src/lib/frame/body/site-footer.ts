@@ -1,8 +1,8 @@
 // @level presentation
 import {
-  CHECK_YOURS, CODE_LICENCE, COUNTRIES, copyrightNotice, DATA_FOOTER_ROW, dataLicence, datasetVersionLabel,
-  FEEDBACK, FEEDBACK_FOOTER_ROW, LAST_RUN, licenceFooterRow, PRODUCT_NAME, READ_DAILY, readRangeHtml,
-  REPOSITORY_FOOTER_ROW, ROUTE_AS_JSON, SPONSOR_FOOTER_ROW, THE_DATA, unreadLabel,
+  CHECK_YOURS, CODE_LICENCE, COUNTRIES, composeCopyrightNotice, DATA_FOOTER_ROW, composeDataLicence, composeDatasetVersionLabel,
+  FEEDBACK, FEEDBACK_FOOTER_ROW, LAST_RUN, composeLicenceFooterRow, PRODUCT_NAME, READ_DAILY, renderReadRange,
+  REPOSITORY_FOOTER_ROW, ROUTE_AS_JSON, SPONSOR_FOOTER_ROW, THE_DATA, composeUnreadLabel,
 } from "../../copy/frame.js";
 import { seal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
@@ -36,7 +36,7 @@ export interface FooterFacts {
   /**
    * How many of the sources behind these values that run did not read — 0 on
    * every day the watch got all of them, which is every day but the ones this
-   * line exists for. The words are `unreadLabel`'s, beside the other two
+   * line exists for. The words are `composeUnreadLabel`'s, beside the other two
    * surfaces that say it; this file knows markup, not copy.
    */
   unread: number;
@@ -83,7 +83,7 @@ function dataRowsHtml(facts: FooterFacts, place: FooterPlace): string {
     // without it rather than linking a file that is not theirs.
     place.jsonPath ? `<li><a class="tap-min" href="${escapeAttribute(url(place.jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a></li>` : "",
     `<li>${outboundLinkHtml(facts.repository, REPOSITORY_FOOTER_ROW)}</li>`,
-    `<li>${outboundLinkHtml(facts.licenceUrl, licenceFooterRow(facts.licenceName))}</li>`,
+    `<li>${outboundLinkHtml(facts.licenceUrl, composeLicenceFooterRow(facts.licenceName))}</li>`,
   ].filter(Boolean).join("");
 }
 
@@ -91,7 +91,7 @@ function dataRowsHtml(facts: FooterFacts, place: FooterPlace): string {
 function lastRunHtml(facts: FooterFacts): string {
   if (!facts.lastRun) return "";
   return ` <span class="keep">(${escapeHtml(LAST_RUN)} <time datetime="${escapeAttribute(facts.lastRun)}">${escapeHtml(facts.lastRun)}</time>${
-    facts.unread ? `${SEP_BREAK}${escapeHtml(unreadLabel(facts.unread))}` : ""})</span>`;
+    facts.unread ? `${SEP_BREAK}${escapeHtml(composeUnreadLabel(facts.unread))}` : ""})</span>`;
 }
 
 /** One end of the read range: its day, in bold. */
@@ -101,10 +101,10 @@ const readDayHtml = (day: string): string => `<b><time datetime="${escapeAttribu
 function footerLineHtml(facts: FooterFacts): string {
   return `<div class="line">
       <span><a class="mark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>${SEP}<span class="keep">${
-    escapeHtml(CODE_LICENCE)}</span>${SEP}<span class="keep">${escapeHtml(dataLicence(facts.licenceName))}</span>${SEP}<span class="keep">${
-    escapeHtml(copyrightNotice(facts.year, facts.owner))}</span></span>
-      <span>${readRangeHtml(readDayHtml(facts.read.oldest), readDayHtml(facts.read.newest))}${SEP}${
-    escapeHtml(READ_DAILY)}${lastRunHtml(facts)}${SEP}<span class="keep">${escapeHtml(datasetVersionLabel(facts.datasetVersion))}</span></span>
+    escapeHtml(CODE_LICENCE)}</span>${SEP}<span class="keep">${escapeHtml(composeDataLicence(facts.licenceName))}</span>${SEP}<span class="keep">${
+    escapeHtml(composeCopyrightNotice(facts.year, facts.owner))}</span></span>
+      <span>${renderReadRange(readDayHtml(facts.read.oldest), readDayHtml(facts.read.newest))}${SEP}${
+    escapeHtml(READ_DAILY)}${lastRunHtml(facts)}${SEP}<span class="keep">${escapeHtml(composeDatasetVersionLabel(facts.datasetVersion))}</span></span>
     </div>`;
 }
 

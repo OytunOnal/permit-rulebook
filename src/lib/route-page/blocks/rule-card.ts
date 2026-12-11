@@ -13,7 +13,7 @@ import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { tapInline } from "../../tap.js";
 import {
   ANY_PATH, CONDITION_KIND, EITHER_PATH, FIND_OUT_YOURSELF, FOR_KIND, NOT_FOR_KIND, POINTS_KIND, THRESHOLD_KIND,
-  WHAT_THE_CHECKER_ASKS, asksAtLeastHtml, asksFor, countsPointsLine, notOpenTo,
+  WHAT_THE_CHECKER_ASKS, renderAsksAtLeast, composeAsksFor, composeCountsPointsLine, composeNotOpenTo,
 } from "../../copy/route-page.js";
 import { capitalise } from "../../copy/frame.js";
 import { railHtml } from "./rail.js";
@@ -48,7 +48,7 @@ function ruleHeading(dataset: Dataset, card: PrintedCard): string {
   if (kind.name === "threshold") return capitalise(shortLabelOf(dataset, kind.thresholdCriterion.field));
   // Named by who it shuts out, said as the answer they gave: "Algeria" is a
   // country and "an Algerian passport" is the thing this rule reads.
-  if (kind.name === "not-for") return notOpenTo(criterionPhrase(dataset, criterion));
+  if (kind.name === "not-for") return composeNotOpenTo(criterionPhrase(dataset, criterion));
   // A choice of paths is named by its own label: the body lists the paths, and
   // its phrase may be a short_reason written for a verdict line, not a heading.
   if (criterion.op === "any") return capitalise(criterion.label);
@@ -65,7 +65,7 @@ const KIND_LABELS: Record<RuleCardKind["name"], string> = {
 
 function rulePlain(dataset: Dataset, card: PrintedCard): string {
   const { criterion, kind } = card;
-  const asksForHtml = (): string => escapeHtml(asksFor(criterionPhrase(dataset, criterion)));
+  const asksForHtml = (): string => escapeHtml(composeAsksFor(criterionPhrase(dataset, criterion)));
   switch (kind.name) {
     case "not-for":
       // The dataset's own sentence, and only it. A not-for card is the one
@@ -77,10 +77,10 @@ function rulePlain(dataset: Dataset, card: PrintedCard): string {
       // its id: "The offer must pay at least ..." is true of a salary and false
       // of the funds a job-search stay asks you to evidence.
       const { field, threshold } = kind.thresholdCriterion;
-      return asksAtLeastHtml(escapeHtml(formatEURPer(threshold.amount, periodOf(dataset, field))), escapeHtml(subjectOf(dataset, field)));
+      return renderAsksAtLeast(escapeHtml(formatEURPer(threshold.amount, periodOf(dataset, field))), escapeHtml(subjectOf(dataset, field)));
     }
     case "points":
-      return escapeHtml(countsPointsLine(kind.required));
+      return escapeHtml(composeCountsPointsLine(kind.required));
     case "for":
       // The lede has already said who the page is for, three lines above; saying
       // it again word for word at the top of the first rule reads as a stutter.

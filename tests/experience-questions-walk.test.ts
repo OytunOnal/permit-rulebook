@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fillRouteSlots, type Profile } from "permit-rulebook-data";
 import { STATUS_LABEL } from "../src/lib/copy/verdict.js";
-import { resumedLine } from "../src/lib/copy/interview.js";
+import { composeResumedLine } from "../src/lib/copy/interview.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { walkFrom } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
@@ -136,7 +136,7 @@ describe.skipIf(skipped !== null)("in the browser", () => {
         return { resumed, first, ...walked };
       }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
         { resumed: string; first: string; asked: string[]; painted: typeof PAINTED_AS_COMPOSED };
-      expect(seen.resumed).toContain(resumedLine(Object.keys(SEEDED).length));
+      expect(seen.resumed).toContain(composeResumedLine(Object.keys(SEEDED).length));
       expect(seen.first).toBe(ds.fields.find((f) => f.id === FIVE)!.label);
       expect(seen.asked.slice(0, 2)).toEqual([FIVE, SEVEN]);
       // Where the experienced worker stands, its quote and the Opportunity
@@ -158,7 +158,7 @@ describe.skipIf(skipped !== null)("in the browser", () => {
       };
     }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as
       { resumed: string; first: string; rows: string };
-    expect(seen.resumed).toContain(resumedLine(Object.keys(SEEDED).length));
+    expect(seen.resumed).toContain(composeResumedLine(Object.keys(SEEDED).length));
     expect(seen.first).toBe(ds.fields.find((f) => f.id === FIVE)!.label);
     expect(seen.rows.split(",")).toEqual(Object.keys(SEEDED));
   }, 120_000);

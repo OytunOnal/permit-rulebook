@@ -2,7 +2,7 @@
 import { formatEURPer, periodOf, type Dataset, type Route } from "permit-rulebook-data";
 import { escapeHtml } from "../../escape-html.js";
 import {
-  ANSWER_HEADING, ANSWER_SOURCED, NO_FIGURE, NO_FIGURE_LABEL, POINTS_FIGURE_LABEL, pointsFigure,
+  ANSWER_HEADING, ANSWER_SOURCED, NO_FIGURE, NO_FIGURE_LABEL, POINTS_FIGURE_LABEL, composePointsFigure,
 } from "../../copy/route-page.js";
 import type { PrintedQuotes } from "../../dataset-facts/reckon-dataset-facts.js";
 import { figuresOf } from "../../route-lines.js";
@@ -19,7 +19,7 @@ function headlineFigures(dataset: Dataset, route: Route, printed: PrintedQuotes)
       c.threshold_label ? ` <span class="answer-label">— ${escapeHtml(c.threshold_label)}</span>` : ""} · ${
       readDateTime(c.threshold.retrieved_at)}`).join("<br>");
   if (!points) return "";
-  return `<b>${escapeHtml(pointsFigure(points.required.value))}</b> <span class="answer-label">${escapeHtml(POINTS_FIGURE_LABEL)}</span> · ${
+  return `<b>${escapeHtml(composePointsFigure(points.required.value))}</b> <span class="answer-label">${escapeHtml(POINTS_FIGURE_LABEL)}</span> · ${
     readDateTime(points.required.retrieved_at)}`;
 }
 

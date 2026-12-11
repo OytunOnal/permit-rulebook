@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-data";
-import { matchesHighlightedLine } from "../src/lib/copy/interview.js";
+import { composeMatchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { seededRandom } from "./seeded-random.js";
@@ -139,7 +139,7 @@ function expectTypingDrawsRankedRows() {
   expect(rowsOf(view).map((row) => row.value)).toEqual(["NE", "NG"]);
   expect(highlightedIn(view)).toBe("NE");
   expect(view.expanded).toBe(true);
-  expect(view.status).toBe(matchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
+  expect(view.status).toBe(composeMatchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
   expect(commits).toEqual([]);
 }
 

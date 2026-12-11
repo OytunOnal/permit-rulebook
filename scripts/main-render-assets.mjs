@@ -14,7 +14,7 @@ import watchState from "permit-rulebook-data/watch/state.json" with { type: "jso
 // facts, imported rather than retyped. Node strips the types; the specifiers
 // are `.ts` because Node resolves a `.js` specifier literally and there is no
 // build step here.
-import { PRODUCT_NAME, TAGLINE, routesCheckerAsksAbout } from "../src/lib/copy/frame.ts";
+import { PRODUCT_NAME, TAGLINE, composeRoutesCheckerAsksAbout } from "../src/lib/copy/frame.ts";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.ts";
 import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH, socialCardFacts, socialCardHtml } from "../src/lib/social-card.ts";
 import { assetsAskedBy, checkReportOf, renderReportOf } from "./cli-render-assets.mjs";
@@ -23,7 +23,7 @@ import { checkAssets, readTokensStylesheet, renderAssets } from "./render-assets
 
 const asked = assetsAskedBy(process.argv.slice(2));
 const facts = socialCardFacts(dataset, reckonDatasetFacts(dataset, watchState), {
-  product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
+  product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: composeRoutesCheckerAsksAbout,
 });
 const cardSize = { width: SOCIAL_CARD_WIDTH, height: SOCIAL_CARD_HEIGHT };
 

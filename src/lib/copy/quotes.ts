@@ -14,14 +14,14 @@ import type { UnsourcedReason, UnsourcedReasonWord } from "permit-rulebook-data"
  * The kind is the data package's, read off the host; the words are these.
  */
 export const OFFICIAL_PAGE = "Official page";
-export const consolidatedTextOn = (host: string): string => `Consolidated text on ${host}`;
+export const composeConsolidatedTextOn = (host: string): string => `Consolidated text on ${host}`;
 /**
  * A link to a route's Authority's route page (GLOSSARY) names the site it
  * opens, so it is not taken for one more quote's source (ruling 2 on #396).
  */
-export const thisRouteOn = (host: string): string => `This route on ${host}`;
+export const composeThisRouteOn = (host: string): string => `This route on ${host}`;
 /** A learn link's own label, followed by the kind of page it opens. */
-export const learnLinkWithKind = (label: string, kind: string): string => `${label} — ${kind}`;
+export const composeLearnLinkWithKind = (label: string, kind: string): string => `${label} — ${kind}`;
 
 /** The heading over the caveats a source puts on its own answer, on a route
  * page and a results card: true of an authority's page and a consolidated
@@ -34,7 +34,7 @@ export const PAGE_ALSO_SAYS = "The page also says";
  * data door's route list. The figure is dated by its own reading, so it and
  * its quote cannot differ.
  */
-export const readOn = (day: string): string => `read ${day}`;
+export const composeReadOn = (day: string): string => `read ${day}`;
 
 /**
  * Why we have no quote, said to the reader: the dataset carries the decision
@@ -49,20 +49,20 @@ export const UNSOURCED_REASON_SAID: Record<UnsourcedReasonWord, string> = {
   "unreachable": "We cannot reach the source from here.",
 };
 /** The day we last went looking for the wording, closing that sentence. */
-export const lastCheckedOn = (day: string): string => `Last checked ${day}.`;
+export const composeLastCheckedOn = (day: string): string => `Last checked ${day}.`;
 /**
  * Why we have no quote, as one line: the declared reason's sentence, the
  * dataset's own note on it, and the day we last looked. The route page and the
  * results card both print this, so one absence never reads two ways.
  */
-export const unsourcedReasonLine = (unsourced: UnsourcedReason): string =>
-  `${UNSOURCED_REASON_SAID[unsourced.reason]}${unsourced.note ? ` ${unsourced.note}` : ""} ${lastCheckedOn(unsourced.checked_at)}`;
+export const composeUnsourcedReasonLine = (unsourced: UnsourcedReason): string =>
+  `${UNSOURCED_REASON_SAID[unsourced.reason]}${unsourced.note ? ` ${unsourced.note}` : ""} ${composeLastCheckedOn(unsourced.checked_at)}`;
 
 /**
  * The note under a quote: the language it is in and whose page it came from,
  * and, where the source spells its number another way, that the two
  * spellings are one number.
  */
-export const languageNote = (languageName: string, host: string): string => `${languageName}, from ${host}.`;
-export const sameNumberNote = (theirs: string, ours: string): string =>
+export const composeLanguageNote = (languageName: string, host: string): string => `${languageName}, from ${host}.`;
+export const composeSameNumberNote = (theirs: string, ours: string): string =>
   `The source writes ${theirs} where this page writes ${ours} — the same number.`;

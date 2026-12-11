@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   fieldOptions, forEachCriterion,
 } from "permit-rulebook-data";
-import { EITHER_PATH, dailyCheck } from "../src/lib/copy/route-page.js";
-import { proseProvenanceCounts } from "../src/lib/copy/data-page.js";
-import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
-import { questionCounter } from "../src/lib/copy/interview.js";
+import { EITHER_PATH, composeDailyCheck } from "../src/lib/copy/route-page.js";
+import { composeProseProvenanceCounts } from "../src/lib/copy/data-page.js";
+import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.js";
+import { composeQuestionCounter } from "../src/lib/copy/interview.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
@@ -66,12 +66,12 @@ function expectOwnUnreadSourceSaid(page: string): void {
   expect(textOf(page)).toContain(
     "a daily check re-reads every source; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read.");
-  expect(dailyCheck(1)).toBe(
+  expect(composeDailyCheck(1)).toBe(
     "a daily check re-reads every source; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read");
-  expect(dailyCheck(2)).toContain("two of this route's sources; their values");
+  expect(composeDailyCheck(2)).toContain("two of this route's sources; their values");
   // No country in the sentence.
-  expect(dailyCheck(1)).not.toMatch(/German|Spanish|French|Dutch/);
+  expect(composeDailyCheck(1)).not.toMatch(/German|Spanish|French|Dutch/);
 }
 
 /** Checks, over every route page drawn with `own` unread, that only the pages citing it carry the clause. */
@@ -97,14 +97,14 @@ describe("the route page's liveness line names its own source or stays silent", 
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
     const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${dailyCheck(0)}. `);
+    expect(textOf(html)).toContain(`${composeDailyCheck(0)}. `);
     expect(textOf(html)).not.toContain("did not reach");
-    expect(dailyCheck(0)).toBe("a daily check re-reads every source");
+    expect(composeDailyCheck(0)).toBe("a daily check re-reads every source");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at (s11)", () => {
     const html = routePage(SHIPPED_DATASET, address("fr-talent-blue-card"), watchStateAt(run, [own, other])).html;
-    expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${unreadLabel(2)})`);
+    expect(textOf(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${composeUnreadLabel(2)})`);
   });
 
   it("over every route: only the pages citing the unread source carry the clause", () => {
@@ -166,8 +166,8 @@ describe("the curator's note stays in the data", () => {
 
 describe("/data/'s provenance line", () => {
   it("counts what stands, and says nothing of a count of none", () => {
-    expect(proseProvenanceCounts(41, 12, 0)).toBe("41 sourced, 12 ours");
-    expect(proseProvenanceCounts(41, 12, 2)).toBe("41 sourced, 12 ours, 2 kept on a dated reason");
+    expect(composeProseProvenanceCounts(41, 12, 0)).toBe("41 sourced, 12 ours");
+    expect(composeProseProvenanceCounts(41, 12, 2)).toBe("41 sourced, 12 ours, 2 kept on a dated reason");
     const html = dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     expect(textOf(html)).not.toContain("standing on a dated reason");
     expect(textOf(html)).not.toMatch(/\b0 kept on a dated reason/);
@@ -176,7 +176,7 @@ describe("/data/'s provenance line", () => {
 
 describe("the question counter", () => {
   it("says about, not up to", () => {
-    expect(questionCounter(1, 24)).toBe("Question 1 of about 24");
+    expect(composeQuestionCounter(1, 24)).toBe("Question 1 of about 24");
     const html = questionCardHtml({
       dataset: SHIPPED_DATASET, question: { field: "destination", label: "x", options: fieldOptions(SHIPPED_DATASET, "destination") },
       answers: {}, asked: [], editing: null, total: 24,

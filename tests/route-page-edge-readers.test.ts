@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FOR_KIND, asksFor, whoRoutesAreForLine } from "../src/lib/copy/route-page.js";
+import { FOR_KIND, composeAsksFor, composeWhoRoutesAreForLine } from "../src/lib/copy/route-page.js";
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { arrivalOf, sortArrivalRouteFirst } from "../src/lib/arrival.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
-import { datasetDay, isoDay } from "../src/lib/copy/frame.js";
+import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -24,7 +24,7 @@ function expectWhoForSaidBeforeTheFirstRule(): void {
   const notice = noPermitNeededNoticeOf(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
-  expect(page.html.indexOf(whoRoutesAreForLine("Germany")))
+  expect(page.html.indexOf(composeWhoRoutesAreForLine("Germany")))
     .toBeLessThan(page.html.indexOf('<article class="rule">'));
   // And its own sentence, with its quote, is the first rule card — not a
   // footnote at the bottom of seven rules she does not need.
@@ -90,7 +90,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();
     expect(card).toContain(OWN_QUOTE);
-    expect(card).toContain(escapeHtml(asksFor(criterionPhrase(bent, passport))));
+    expect(card).toContain(escapeHtml(composeAsksFor(criterionPhrase(bent, passport))));
     expect(card).not.toContain(escapeHtml(notice.body));
     expect(card).not.toContain(escapeHtml(notice.source.quote));
     expect(page.readDate).toBe(ownDay);
@@ -138,13 +138,13 @@ describe("arriving from a route page's call to action", () => {
 /** Dates are one format, and it is ISO. */
 describe("one date format", () => {
   it("prints a day as ISO, in local time", () => {
-    expect(isoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
-    expect(isoDay(new Date(2026, 0, 1))).toBe("2026-01-01");
+    expect(formatIsoDay(new Date(2026, 8, 7))).toBe("2026-09-07");
+    expect(formatIsoDay(new Date(2026, 0, 1))).toBe("2026-01-01");
     // Late on the last day of a month in a timezone ahead of UTC, a UTC-based
     // stamp would say tomorrow. The record's date is the reader's day.
-    expect(isoDay(new Date(2026, 11, 31, 23, 30))).toBe("2026-12-31");
+    expect(formatIsoDay(new Date(2026, 11, 31, 23, 30))).toBe("2026-12-31");
     // Today too, pinned against a locale that is ISO by definition.
-    expect(isoDay(new Date())).toBe(new Date().toLocaleDateString("sv-SE"));
+    expect(formatIsoDay(new Date())).toBe(new Date().toLocaleDateString("sv-SE"));
   });
 
   it("the page carries the element the results stamp is printed into", () => {
@@ -153,8 +153,8 @@ describe("one date format", () => {
   });
 
   it("the dataset version prints as a date, and a schema version does not", () => {
-    expect(datasetDay("2026.09.07")).toBe("2026-09-07");
-    expect(datasetDay("0.5.0")).toBe("0.5.0");
-    expect(datasetDay("2026.9.7")).toBe("2026.9.7");
+    expect(formatDatasetDay("2026.09.07")).toBe("2026-09-07");
+    expect(formatDatasetDay("0.5.0")).toBe("0.5.0");
+    expect(formatDatasetDay("2026.9.7")).toBe("2026.9.7");
   });
 });

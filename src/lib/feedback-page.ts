@@ -6,7 +6,7 @@ import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   COPIED, COPY_ADDRESS_LABEL, FEEDBACK_DOORS, FEEDBACK_EYEBROW, FEEDBACK_GITHUB_HEADING, FEEDBACK_GITHUB_LINE,
   FEEDBACK_LEDE, FEEDBACK_META_DESCRIPTION, FEEDBACK_NOTE, FEEDBACK_OWN_APP, FEEDBACK_OWN_APP_LEAD, TRACKER_NEW_NEED,
-  TRACKER_WRONG_VALUE, feedbackTemplateLine, type FeedbackDoor,
+  TRACKER_WRONG_VALUE, composeFeedbackTemplateLine, type FeedbackDoor,
 } from "./copy/feedback.js";
 import { FEEDBACK, PRODUCT_NAME } from "./copy/frame.js";
 import {
@@ -71,7 +71,7 @@ const doorHtml = (door: FeedbackDoor): string => `<div class="door">
     escapeHtml(door.button)}</a>
         <p class="own">${escapeHtml(FEEDBACK_OWN_APP_LEAD)} <a class="tap" href="${escapeAttribute(feedbackMailto(door))}">${
     escapeHtml(FEEDBACK_OWN_APP)}</a></p>
-        <span class="tmpl">${escapeHtml(feedbackTemplateLine(door))}</span>
+        <span class="tmpl">${escapeHtml(composeFeedbackTemplateLine(door))}</span>
       </div>`;
 
 /**

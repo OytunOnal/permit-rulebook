@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import {
   CHANGE_THIS_ANSWER, EDIT_LINE, INTRO_HEADLINE, NOT_SURE, INTRO_SUBLINE, LINK_ARRIVAL_LINE, NO_SCRIPT_LINE,
-  RETURNING_LINE, SHORT_SUBLINE, justRecordedLineHtml, questionCounter, resumedLine, setAsideLead, setAsideLineHtml,
+  RETURNING_LINE, SHORT_SUBLINE, renderJustRecordedLine, composeQuestionCounter, composeResumedLine, composeSetAsideLead, renderSetAsideLine,
 } from "../copy/interview.js";
 import { COVERS } from "../first-paint.js";
 import { type Glossary, pageGlossary } from "../gloss.js";
@@ -38,7 +38,7 @@ export const questionMastheadOf = (screen: Extract<Screen, { kind: "question" }>
 
 /** The resumed line's sentence, for the first screen of a return onto a kept
  * record of `kept` answers: over the question, or over the verdict's body. */
-export const resumedLineHtml = (kept: number): string => `<p class="resumed">${escapeHtml(resumedLine(kept))}</p>`;
+export const resumedLineHtml = (kept: number): string => `<p class="resumed">${escapeHtml(composeResumedLine(kept))}</p>`;
 
 /** The lines above the question: the resumed line, the arrival line, what
  * the country picker just recorded, and where the interview stands. */
@@ -48,9 +48,9 @@ function linesAboveQuestionHtml(screen: QuestionScreen): string {
   return `${screen.resumed ? resumedLineHtml(screen.resumed) : ""}
           ${screen.arrival ?? ""}
           ${justRecorded ? `<p class="recorded" role="status">${
-            justRecordedLineHtml(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
+            renderJustRecordedLine(escapeHtml(shortLabelOf(dataset, justRecorded.field)), escapeHtml(justRecorded.label))}</p>` : ""}
           <div class="qmeta" role="status" aria-live="polite">${
-            escapeHtml(editing ? EDIT_LINE : questionCounter(asked.length + 1, total))
+            escapeHtml(editing ? EDIT_LINE : composeQuestionCounter(asked.length + 1, total))
           }</div>`;
 }
 
@@ -136,7 +136,7 @@ export function declarationHtml(dataset: Dataset, progress: InterviewProgress): 
 export function setAsideHtml(dataset: Dataset, setAside: readonly string[]): string {
   if (!setAside.length) return "";
   const names = setAside.map((field) => `<b data-set-aside="${escapeAttribute(field)}">${escapeHtml(shortLabelOf(dataset, field))}</b>`);
-  return `<span class="set-aside">${setAsideLineHtml(escapeHtml(setAsideLead(setAside.length)), joinAnd(names))}</span>`;
+  return `<span class="set-aside">${renderSetAsideLine(escapeHtml(composeSetAsideLead(setAside.length)), joinAnd(names))}</span>`;
 }
 
 /**

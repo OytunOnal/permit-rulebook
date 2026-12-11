@@ -7,8 +7,8 @@ import { escapeHtml } from "../src/lib/escape-html.js";
 import { writtenStateMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { writtenStateMarkFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
-import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
-import { countryHeadline } from "../src/lib/copy/country-page.js";
+import { READ_IT_HERE, composeNotCheckedLine, composeNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
+import { composeCountryHeadline } from "../src/lib/copy/country-page.js";
 import { verdictHtml, verdictOf } from "../src/lib/verdict/verdict.js";
 import { countryPage } from "../src/lib/country-page.js";
 import { countryAddresses } from "../src/lib/slug.js";
@@ -71,9 +71,9 @@ describe("the interview knows which situations a destination's scored routes ask
   });
 
   it("the plain line, where no quoted route carries the situation", () => {
-    expect(notCheckedLine("France")).toBe("Not checked for France yet.");
+    expect(composeNotCheckedLine("France")).toBe("Not checked for France yet.");
     expect(writtenStateMarkHtml({ country: "France" })).toBe("Not checked for France yet.");
-    expect(notCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
+    expect(composeNotCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
       .toBe("Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.");
   });
 
@@ -108,7 +108,7 @@ function expectFranceResearchMarkedAfterItsButton(): void {
   expect(Object.keys(marks)).toEqual(["research"]);
   const country = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!;
   const route = country.routes.find((r) => r.id === "fr-talent-chercheur")!;
-  expect(marks.research!.replace(/<[^>]+>/g, "")).toBe(notCheckedQuotedLine(country.name, route.name));
+  expect(marks.research!.replace(/<[^>]+>/g, "")).toBe(composeNotCheckedQuotedLine(country.name, route.name));
   expect(marks.research).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
   // The mark sits after its button, never inside it: a link inside a button is not a link.
   expect(html).toMatch(/<button class="opt" data-value="research"[^>]*>[\s\S]*?<\/button><small class="opt-mark"[^>]*data-for="research">/);
@@ -262,7 +262,7 @@ describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = countryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
     const page = countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-    expect(page.html).toContain(`<h1>${escapeHtml(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
+    expect(page.html).toContain(`<h1>${escapeHtml(composeCountryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
     const researcher = routePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(textOf(researcher!.html))

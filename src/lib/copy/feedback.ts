@@ -76,7 +76,7 @@ export const WRONG_DOOR_LABEL = FEEDBACK_DOORS[0]!.button;
  * Derived from the door rather than typed beside it: a line that says the mail
  * holds one thing while the link writes another is worse than no line at all.
  */
-export const feedbackTemplateLine = (door: FeedbackDoor): string =>
+export const composeFeedbackTemplateLine = (door: FeedbackDoor): string =>
   [`Subject: ${door.subject}`, ...door.body.map((h) => h.replace(/:$/, ""))].join(" · ");
 
 /**

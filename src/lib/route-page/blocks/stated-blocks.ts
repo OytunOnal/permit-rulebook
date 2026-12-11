@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { PAGE_ALSO_SAYS, unsourcedReasonLine } from "../../copy/quotes.js";
+import { PAGE_ALSO_SAYS, composeUnsourcedReasonLine } from "../../copy/quotes.js";
 import {
   ALSO_REQUIRED_HEADING, AUTHORITY_REQUIRES_HEADING, READINGS_HEADING, UNSOURCED_CAVEATS_HEADING, WHO_THIS_DOES_NOT_BIND,
 } from "../../copy/route-page.js";
@@ -60,7 +60,7 @@ export function statedBlocks(route: Route, glossary: Glossary): string {
     // the page claims.
     block("precond", UNSOURCED_CAVEATS_HEADING,
       caveats.filter((s) => !s.source).map((s) =>
-        `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? unsourcedReasonLine(s.unsourced) : "")}</i>` + carveOutBlock(s, glossary))),
+        `${escapeHtml(glossary.prose(s.text))} <i>${escapeHtml(s.unsourced ? composeUnsourcedReasonLine(s.unsourced) : "")}</i>` + carveOutBlock(s, glossary))),
     block("reading", READINGS_HEADING, readings.map((r) => escapeHtml(glossary.prose(r.text)))),
   ].join("");
 }

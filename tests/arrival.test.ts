@@ -6,7 +6,7 @@ import { arrivalOf, type ArrivalFacts } from "../src/lib/arrival.js";
 import { arrivalLineHtml } from "../src/lib/arrival-line.js";
 import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
 import {
-  comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
+  composeComingFromRouteLine, composePlaceAsksMoreClause, composePlaceOnRecordLine, composePlaceOnRecordNowLine,
 } from "../src/lib/copy/interview.js";
 import { restore, serialize } from "../src/lib/record.js";
 import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
@@ -227,7 +227,7 @@ describe("the arrival line says what actually happens next", () => {
     const { line } = arrivalOf(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
     expect(line?.route, "a country's own page is not a route").toBeNull();
     const text = lineText(line!);
-    expect(text.slice(0, text.indexOf(".") + 1)).toBe(placeOnRecordNowLine(phraseAtStartOf("FR")));
+    expect(text.slice(0, text.indexOf(".") + 1)).toBe(composePlaceOnRecordNowLine(phraseAtStartOf("FR")));
   });
 
   it("the route's name is glossed with the screen's glossary, once", expectRouteNameGlossedOnce);
@@ -300,20 +300,20 @@ function expectArrivalLineBuiltAsRuled() {
   // A move from a country's own page: the place on the record now, the
   // answers kept, and what the place still asks, said after them.
   const moved = lineText({ route: null, country: "FR", movedFromAnotherCountry: true, kept: ["citizenship", "german"], asks: 2 });
-  expect(moved.startsWith(placeOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
+  expect(moved.startsWith(composePlaceOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
   expect(moved).toContain(`${subjectOf(SHIPPED_DATASET, "citizenship")} and ${subjectOf(SHIPPED_DATASET, "german")}`);
-  expect(moved.endsWith(`; ${placeAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
+  expect(moved.endsWith(`; ${composePlaceAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
   // Nothing kept: no clause about answers, and the count opens its clause.
   expect(lineText({ route: null, country: "ES", movedFromAnotherCountry: true, kept: [], asks: 1 }))
-    .toBe(`${placeOnRecordNowLine(phraseAtStartOf("ES"))} ${placeAsksMoreClause(phraseAtStartOf("ES"), 1)}.`);
+    .toBe(`${composePlaceOnRecordNowLine(phraseAtStartOf("ES"))} ${composePlaceAsksMoreClause(phraseAtStartOf("ES"), 1)}.`);
   // A first arrival says where the record stands and no more: the reader has
   // answered nothing, and the question counter under the line already states
   // how many are coming.
   expect(lineText({ route: null, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
-    .toBe(placeOnRecordLine(phraseAtStartOf("DE")));
+    .toBe(composePlaceOnRecordLine(phraseAtStartOf("DE")));
   const route = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!.route!;
   expect(lineText({ route, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
-    .toBe(comingFromRouteLine(route.name, phraseOf("DE")));
+    .toBe(composeComingFromRouteLine(route.name, phraseOf("DE")));
 }
 
 /** Checks a route's name has its shorthand explained on the screen's first use, and not after. */

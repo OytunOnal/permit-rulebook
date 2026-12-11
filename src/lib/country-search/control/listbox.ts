@@ -2,7 +2,7 @@
 import {
   phraseOf, findTerritory, matchOptions, territoryPhraseOf, territoryPhraseAtStartOf, type FieldOption,
 } from "permit-rulebook-data";
-import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, territoryLine } from "../../copy/interview.js";
+import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, composeTerritoryLine } from "../../copy/interview.js";
 
 /**
  * The selection semantics of the country control, as a pure state machine.
@@ -98,7 +98,7 @@ export function onKey(options: FieldOption[], state: ListboxState, key: ListboxK
 export function composeNoMatchLine(query: string): { line: string; status: string } {
   const found = findTerritory(query);
   if (!found) return { line: NO_COUNTRY_MATCHES, status: NO_COUNTRY_MATCHES_STATUS };
-  const line = territoryLine(
+  const line = composeTerritoryLine(
     { atStart: territoryPhraseAtStartOf(found.territory), inSentence: territoryPhraseOf(found.territory) },
     phraseOf(found.country.code), found.country.name,
   );

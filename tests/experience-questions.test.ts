@@ -8,7 +8,7 @@ import {
 } from "permit-rulebook-data";
 import { restore, serialize } from "../src/lib/record.js";
 import { orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
-import { resumedLine } from "../src/lib/copy/interview.js";
+import { composeResumedLine } from "../src/lib/copy/interview.js";
 import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
@@ -282,7 +282,7 @@ describe("a record from before this slice loses its experience answers", () => {
     const kept = restore(serialize(old, Object.keys(old)), known);
     const replayed = replayRecord(ds, kept.answers, kept.history);
     expect(replayed.order).toHaveLength(5);
-    expect(resumedLine(replayed.order.length)).toBe(resumedLine(5));
+    expect(composeResumedLine(replayed.order.length)).toBe(composeResumedLine(5));
     // Both are asked again. Germany asks `occupation_it` before them since the
     // shortage Blue Card's IT path reads it (#134): once it is answered, the
     // five-year question is next.

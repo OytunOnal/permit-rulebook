@@ -1,6 +1,6 @@
 // @level presentation
 import { optionMeans, type Question } from "permit-rulebook-data";
-import { READ_IT_HERE, notCheckedLine, notCheckedQuotedLine } from "../../copy/interview.js";
+import { READ_IT_HERE, composeNotCheckedLine, composeNotCheckedQuotedLine } from "../../copy/interview.js";
 import { countrySearchHtml } from "../../country-search/country-search.js";
 import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
@@ -56,7 +56,7 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
 export function writtenStateMarkHtml(mark: WrittenStateMark): string {
-  if (!mark.quoted) return escapeHtml(notCheckedLine(mark.country));
+  if (!mark.quoted) return escapeHtml(composeNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
-  return sentenceWithLinkHtml(notCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
+  return sentenceWithLinkHtml(composeNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));
 }

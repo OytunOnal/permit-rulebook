@@ -10,9 +10,9 @@ import { countryAddresses, routeAddresses, routePath, type RouteAddress } from "
 import { arrivalOf } from "../src/lib/arrival.js";
 import { ANSWER_HEADING, NO_FIGURE, WHERE_DO_YOU_STAND } from "../src/lib/copy/route-page.js";
 import {
-  NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, countryHeadline,
+  NO_SALARY_THRESHOLD, QUOTED_ONLY_HEADING, SALARY_THRESHOLD, composeCountryHeadline,
 } from "../src/lib/copy/country-page.js";
-import { dataLedeOpen, dataMetaDescription, routesCount } from "../src/lib/copy/data-page.js";
+import { composeDataLedeOpen, composeDataMetaDescription, composeRoutesCount } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -219,7 +219,7 @@ describe("a country page's heading", () => {
       const h1 = page.html.match(/<h1>([^<]*)/)![1]!;
       const scored = country.routes.filter(isScored).length;
       expect(h1, country.code).toContain(
-        countryHeadline(phraseAtStartOf(country.code), country.routes.length, scored));
+        composeCountryHeadline(phraseAtStartOf(country.code), country.routes.length, scored));
       for (const word of ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"])
         expect(h1.toLowerCase(), `${country.code} spells ${word}`).not.toMatch(new RegExp(String.raw`\b${word}\b`));
     }
@@ -236,9 +236,9 @@ describe("the data page states both counts", () => {
     const scored = all.filter(isScored).length;
     const quoted = all.length - scored;
     const countries = SHIPPED_DATASET.countries.length;
-    expect(text).toContain(dataLedeOpen(scored, quoted, countries));
-    expect(text).toContain(routesCount(scored, quoted, countries));
-    expect(page.description).toBe(dataMetaDescription(scored, quoted, countries));
+    expect(text).toContain(composeDataLedeOpen(scored, quoted, countries));
+    expect(text).toContain(composeRoutesCount(scored, quoted, countries));
+    expect(page.description).toBe(composeDataMetaDescription(scored, quoted, countries));
   });
 });
 

@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { writtenStateMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
-import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
+import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, composeNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
@@ -57,7 +57,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
     const html = countryScreen("research");
     const marks = marksOn(html);
     expect(Object.keys(marks)).toEqual(["fr"]);
-    expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(notCheckedQuotedLine(france.name, researcher.name));
+    expect(marks.fr!.replace(/<[^>]+>/g, "")).toBe(composeNotCheckedQuotedLine(france.name, researcher.name));
     expect(marks.fr).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
     expect(html.match(/<button class="opt"/g)!.length).toBe(4);
     // After its button, never inside it.
@@ -180,7 +180,7 @@ function expectTallyLineIsTheNotScoredSentence(): void {
   // Without a quoted route the line is the headline alone.
   expect(writtenStateTallyLine("France", "a research hosting agreement")).toBe(writtenStateHeadline("France", "a research hosting agreement"));
   // The question-2 mark reads the same clause.
-  expect(notCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
+  expect(composeNotCheckedQuotedLine("France", "R")).toContain(IS_QUOTED_NOT_CHECKED);
 }
 
 /** Checks that France's line escapes a quoted route's name. */

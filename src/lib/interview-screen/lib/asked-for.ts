@@ -1,6 +1,6 @@
 // @level presentation
 import { phraseOf, joinAnd, reckonAskingRoutes, type Dataset, type OpenRoute, type Profile } from "permit-rulebook-data";
-import { ASKED_FOR, ASKED_FOR_COUNTS_JOIN, askedForFirstCount, askedForNextCount, askedForRouteHtml } from "../../copy/interview.js";
+import { ASKED_FOR, ASKED_FOR_COUNTS_JOIN, composeAskedForFirstCount, composeAskedForNextCount, renderAskedForRoute } from "../../copy/interview.js";
 import { countryOf } from "../../countries.js";
 import { type Glossary, pageGlossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
@@ -33,7 +33,7 @@ export function askedForLineHtml({ dataset, answers, question, glossary }: Quest
 /** Each route by its card's name, through the screen's "§" expansion, and
  * its country's name; each name carries its route's mark. */
 function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
-  return joinAnd(routes.map(({ route, country }) => askedForRouteHtml(
+  return joinAnd(routes.map(({ route, country }) => renderAskedForRoute(
     `<span data-route="${escapeAttribute(route.id)}" data-country="${escapeAttribute(country)}">${escapeHtml(glossary.section(route.name))}</span>`,
     escapeHtml(countryOf(dataset, country).name),
   )));
@@ -46,7 +46,7 @@ function countedRoutesHtml(routes: OpenRoute[]): string {
   for (const { country } of routes) perCountry.set(country, (perCountry.get(country) ?? 0) + 1);
   return [...perCountry].map(([country, count], i) => {
     const place = phraseOf(country);
-    const words = i === 0 ? askedForFirstCount(count, place) : askedForNextCount(count, place);
+    const words = i === 0 ? composeAskedForFirstCount(count, place) : composeAskedForNextCount(count, place);
     return `<span data-country="${escapeAttribute(country)}" data-routes="${escapeAttribute(String(count))}">${escapeHtml(words)}</span>`;
   }).join(ASKED_FOR_COUNTS_JOIN);
 }

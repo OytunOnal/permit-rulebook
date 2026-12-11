@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageNote, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
+import { composeLanguageNote, composeReadOn, composeSameNumberNote } from "../src/lib/copy/quotes.js";
 import {
   LANGUAGE_NAMES, forEachCriterion, formatEUR, formatEURPer, noticeSources, provenancedValuesOf, quoteLanguage,
   routeStatements, statementSources, type Criterion, type Dataset, type Notice, type Route,
@@ -108,20 +108,20 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // And the frame says which language, in the reader's words.
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
     const salary = routeOf(SHIPPED_DATASET, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
-    const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
+    const frame = composeLanguageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
     expect(plainTextOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(plainTextOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
+    expect(plainTextOf(de.html)).toContain(`${composeReadOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
     expect(separatorNote(50700, "welches im Jahr 2026 50.700 Euro beträgt"))
-      .toBe(sameNumberNote("50.700", "50,700"));
+      .toBe(composeSameNumberNote("50.700", "50,700"));
     // No note where the source agrees with the page, or never spells it.
     expect(separatorNote(50700, "at least 50,700 euro")).toBe("");
     expect(separatorNote(50700, "the general threshold applies")).toBe("");
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(plainTextOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
+    expect(plainTextOf(de.html)).toContain(composeSameNumberNote("50.700", "50,700"));
   });
 });
 

@@ -2,8 +2,8 @@
 import { joinAnd, phraseAtStartOf, phraseOf, shortLabelOf, subjectOf } from "permit-rulebook-data";
 import type { Dataset } from "permit-rulebook-data";
 import {
-  answersKeptClause, comingFromRouteLine, placeAsksMoreClause, placeOnRecordLine, placeOnRecordNowLine,
-  startingFromRouteLine, UNNAMED_QUESTION_PHRASE,
+  composeAnswersKeptClause, composeComingFromRouteLine, composePlaceAsksMoreClause, composePlaceOnRecordLine, composePlaceOnRecordNowLine,
+  composeStartingFromRouteLine, UNNAMED_QUESTION_PHRASE,
 } from "./copy/interview.js";
 import type { Glossary } from "./gloss.js";
 import { escapeHtml } from "./escape-html.js";
@@ -65,8 +65,8 @@ function arrivalSentence(
   // question counter under this line already says how many are coming.
   if (!facts.movedFromAnotherCountry) return opening;
   const clauses: string[] = [];
-  if (facts.kept.length) clauses.push(answersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
-  if (facts.asks > 0) clauses.push(placeAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
+  if (facts.kept.length) clauses.push(composeAnswersKeptClause(joinAnd(facts.kept.map((f) => questionPhrase(dataset, f)))));
+  if (facts.asks > 0) clauses.push(composePlaceAsksMoreClause(clauses.length ? place : placeOpening, facts.asks));
   return clauses.length ? `${opening} ${clauses.join("; ")}.` : opening;
 }
 
@@ -80,6 +80,6 @@ function arrivalOpening(
   names: { place: string; placeOpening: string },
 ): string {
   if (route === null)
-    return movedFromAnotherCountry ? placeOnRecordNowLine(names.placeOpening) : placeOnRecordLine(names.placeOpening);
-  return movedFromAnotherCountry ? startingFromRouteLine(route, names.place) : comingFromRouteLine(route, names.place);
+    return movedFromAnotherCountry ? composePlaceOnRecordNowLine(names.placeOpening) : composePlaceOnRecordLine(names.placeOpening);
+  return movedFromAnotherCountry ? composeStartingFromRouteLine(route, names.place) : composeComingFromRouteLine(route, names.place);
 }

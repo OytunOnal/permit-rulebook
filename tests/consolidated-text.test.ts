@@ -3,7 +3,7 @@ import {
   CONSOLIDATED_TEXT_HOSTS, deriveQuestions, isScored, routeStatements, scopeLine,
   type Dataset, type Profile, type Route,
 } from "permit-rulebook-data";
-import { OFFICIAL_PAGE, consolidatedTextOn, thisRouteOn } from "../src/lib/copy/quotes.js";
+import { OFFICIAL_PAGE, composeConsolidatedTextOn, composeThisRouteOn } from "../src/lib/copy/quotes.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
@@ -52,7 +52,7 @@ function checkedConsolidatedLinkCount(links: Link[]): number {
     return host ? [{ ...l, host }] : [];
   });
   for (const l of held) {
-    expect(l.text, `${l.where}: ${l.href}`).toContain(consolidatedTextOn(l.host));
+    expect(l.text, `${l.where}: ${l.href}`).toContain(composeConsolidatedTextOn(l.host));
     expect(l.text, `${l.where}: ${l.href}`).not.toContain(OFFICIAL_PAGE);
   }
   return held.length;
@@ -124,7 +124,7 @@ describe("a card's link to its route's Authority's route page names the site it 
     const html = drawnRouteOn(verdictOn(altered, answers), "fr-ict");
     expect(html, "fr-ict is not closed to this reader").not.toBe("");
     const toItsPage = linksIn(html, "fr-ict").filter((l) => l.href === authorityRoutePageUrl);
-    expect(toItsPage.map((l) => l.text)).toEqual([thisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
+    expect(toItsPage.map((l) => l.text)).toEqual([composeThisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
     expect(toItsPage[0]!.text).not.toContain(OFFICIAL_PAGE);
   });
 });

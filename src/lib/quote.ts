@@ -1,7 +1,7 @@
 // @level presentation
 import { LANGUAGE_NAMES, formatEUR, hostKindOf, quoteLanguage, type Route } from "permit-rulebook-data";
 import {
-  OFFICIAL_PAGE, consolidatedTextOn, languageNote, learnLinkWithKind, readOn, sameNumberNote, thisRouteOn,
+  OFFICIAL_PAGE, composeConsolidatedTextOn, composeLanguageNote, composeLearnLinkWithKind, composeReadOn, composeSameNumberNote, composeThisRouteOn,
 } from "./copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { type Glossary, pageGlossary } from "./gloss.js";
@@ -33,7 +33,7 @@ export const hostOf = (url: string): string => new URL(url).hostname.replace(/^w
 
 /** The label of a link to a source: whose page it opens, by its host's kind. */
 export function linkLabelOf(url: string): string {
-  return hostKindOf(url) === "consolidated-text" ? consolidatedTextOn(hostOf(url)) : OFFICIAL_PAGE;
+  return hostKindOf(url) === "consolidated-text" ? composeConsolidatedTextOn(hostOf(url)) : OFFICIAL_PAGE;
 }
 
 /**
@@ -45,7 +45,7 @@ export function linkLabelOf(url: string): string {
  */
 export function authorityRoutePageLinkHtml(route: Route): string {
   return `<a class="route-link authority-route-page" href="${escapeAttribute(route.info_url)}" target="_blank" rel="noopener">${
-    escapeHtml(thisRouteOn(hostOf(route.info_url)))}</a>`;
+    escapeHtml(composeThisRouteOn(hostOf(route.info_url)))}</a>`;
 }
 
 /**
@@ -56,7 +56,7 @@ export function authorityRoutePageLinkHtml(route: Route): string {
 export function learnLinkTextOf(learn: { label: string; url: string }): string {
   if (hostKindOf(learn.url) === "authority") return learn.label;
   const kind = linkLabelOf(learn.url);
-  return learn.label.includes(kind) ? learn.label : learnLinkWithKind(learn.label, kind);
+  return learn.label.includes(kind) ? learn.label : composeLearnLinkWithKind(learn.label, kind);
 }
 
 /**
@@ -87,7 +87,7 @@ export function separatorNote(amount: number, quote: string): string {
   const theirs = ours.replace(/[.,]/g, (separator) => (separator === "," ? "." : ","));
   const quoteSpellsItOnlyTheirWay = quote.includes(theirs) && !quote.includes(ours);
   if (theirs === ours || !quoteSpellsItOnlyTheirWay) return "";
-  return sameNumberNote(theirs, ours);
+  return composeSameNumberNote(theirs, ours);
 }
 
 /** The frame for one quote: its language, its host and what needs saying. */
@@ -101,7 +101,7 @@ export function quoteFrame(
     lang,
     host: hostOf(value.source_url),
     note: [
-      languageName ? languageNote(languageName, hostOf(value.source_url)) : "",
+      languageName ? composeLanguageNote(languageName, hostOf(value.source_url)) : "",
       amount !== undefined ? separatorNote(amount, value.quote) : "",
     ].filter(Boolean).join(" "),
   };
@@ -151,7 +151,7 @@ export interface QuoteLineOptions {
 }
 
 /** A read date as a quote and a headline figure both print it. */
-export const readDateTime = (day: string): string => `<time datetime="${escapeAttribute(day)}">${escapeHtml(readOn(day))}</time>`;
+export const readDateTime = (day: string): string => `<time datetime="${escapeAttribute(day)}">${escapeHtml(composeReadOn(day))}</time>`;
 
 /**
  * One quote line, wherever a quote is shown: the quote in its own language,

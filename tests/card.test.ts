@@ -3,7 +3,7 @@ import {
   LANGUAGE_NAMES, evaluate, forEachCriterion,
   type Dataset, type Profile, type Route, type RouteStatement, type ThresholdCriterion,
 } from "permit-rulebook-data";
-import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, languageNote, lastCheckedOn, readOn, sameNumberNote } from "../src/lib/copy/quotes.js";
+import { PAGE_ALSO_SAYS, UNSOURCED_REASON_SAID, composeLanguageNote, composeLastCheckedOn, composeReadOn, composeSameNumberNote } from "../src/lib/copy/quotes.js";
 import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NOT_CHECKED_HEADING, NO_OFFICIAL_WORDING_HEADING, WHAT_THIS_ROUTE_ASKS,
 } from "../src/lib/copy/verdict.js";
@@ -326,7 +326,7 @@ describe("nothing that says \"you may qualify for less\" renders as a requiremen
   it("the reason there is no quote reaches the card as words, with the day we looked", () => {
     const html = unsourcedCaveatOf(unsourcedDrawnRoute());
     expect(html).toContain(UNSOURCED_REASON_SAID["scanned-image"]);
-    expect(html).toContain(lastCheckedOn("2026-09-07"));
+    expect(html).toContain(composeLastCheckedOn("2026-09-07"));
   });
 
   it("the one with no quote says so, in the open, and says why", () => {
@@ -351,7 +351,7 @@ const GERMAN_OFFER: Profile = {
 };
 
 /** The note under the Blue Card's salary quote: German, from its host. */
-const germanNote = (): string => languageNote(LANGUAGE_NAMES.de!, hostOf(BLUE_CARD_SALARY.threshold.source_url));
+const germanNote = (): string => composeLanguageNote(LANGUAGE_NAMES.de!, hostOf(BLUE_CARD_SALARY.threshold.source_url));
 
 /** A quote on the results card carries the language scaffolding a route page
  * does: a screen reader reads it in its own language, and a reader is told
@@ -375,13 +375,13 @@ describe("a quote on the results card is framed the way it is on a route page", 
 
   it("the read date and the language note never run into each other", () => {
     const text = plainTextOf(blueCardSources());
-    const readDate = readOn(BLUE_CARD_SALARY.threshold.retrieved_at);
+    const readDate = composeReadOn(BLUE_CARD_SALARY.threshold.retrieved_at);
     expect(text, text).not.toContain(`${readDate}${germanNote()}`);
     expect(text, text).toContain(`${readDate}${NOTE_SEPARATOR}${germanNote()}`);
   });
 
   it("and says so where the source spells a number its own way", () => {
-    expect(blueCardSources()).toContain(sameNumberNote("50.700", "50,700"));
+    expect(blueCardSources()).toContain(composeSameNumberNote("50.700", "50,700"));
   });
 
   it("an English source is not labelled as anything else", () => {
@@ -391,6 +391,6 @@ describe("a quote on the results card is framed the way it is on a route page", 
     };
     const html = sourcesOf(drawnRouteFor(dutch, "nl-hsm-30plus"));
     for (const name of Object.values(LANGUAGE_NAMES).filter((n) => n !== LANGUAGE_NAMES.en))
-      expect(html, name).not.toContain(escapeHtml(languageNote(name, hostOf(THIRTY_PLUS_SALARY.threshold.source_url))));
+      expect(html, name).not.toContain(escapeHtml(composeLanguageNote(name, hostOf(THIRTY_PLUS_SALARY.threshold.source_url))));
   });
 });

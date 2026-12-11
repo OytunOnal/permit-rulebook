@@ -1,7 +1,7 @@
 // @level presentation
 import { countryClasses, matchOptions, notices, type Dataset, type FieldOption } from "permit-rulebook-data";
 import {
-  NOTE_APPLIES_HINT, countriesToSearchLine, matchesHighlightedLine, moreMatchesLine,
+  NOTE_APPLIES_HINT, composeCountriesToSearchLine, composeMatchesHighlightedLine, composeMoreMatchesLine,
 } from "../../copy/interview.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { activeOption, composeNoMatchLine, rowId, shownOptions, type ListboxState } from "./listbox.js";
@@ -60,10 +60,10 @@ function rowHtml(option: FieldOption, row: { index: number; active: boolean }, m
 function rowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
   const shown = shownOptions(options, state);
   const rows = shown.map((option, index) => rowHtml(option, { index, active: index === state.active }, marks));
-  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(moreMatchesLine(matches - shown.length))}</p>` : "";
+  const more = matches > shown.length ? `<p class="cmore">${escapeHtml(composeMoreMatchesLine(matches - shown.length))}</p>` : "";
   return {
     listHtml: rows.join("") + more,
-    status: matchesHighlightedLine(matches, activeOption(options, state)?.label),
+    status: composeMatchesHighlightedLine(matches, activeOption(options, state)?.label),
     activeRowId: state.active >= 0 ? rowId(state.active) : null,
     expanded: true,
   };
@@ -74,7 +74,7 @@ export function viewOf(list: SearchedList, state: ListboxState): SearchView {
   // An untouched or closed box shows no rows: typing finds a country by any
   // of its names, so opening on sixty rows is noise (tracker #4).
   if (!expanded) {
-    const listHtml = `<p class="cnone">${escapeHtml(countriesToSearchLine(list.options.length))}</p>`;
+    const listHtml = `<p class="cnone">${escapeHtml(composeCountriesToSearchLine(list.options.length))}</p>`;
     return { listHtml, status: "", activeRowId: null, expanded };
   }
   const matches = matchOptions(list.options, state.query).length;

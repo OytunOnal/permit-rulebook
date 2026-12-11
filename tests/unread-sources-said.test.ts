@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { unreadSentence, unreadSources, type Dataset, type Route, type WatchState } from "permit-rulebook-data";
 import { DAILY_CHECK_CLAIM } from "../src/lib/copy/data-page.js";
-import { dailyCheck } from "../src/lib/copy/route-page.js";
-import { LAST_RUN, READ_DAILY, unreadLabel } from "../src/lib/copy/frame.js";
+import { composeDailyCheck } from "../src/lib/copy/route-page.js";
+import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages, type RoutePage } from "../src/lib/route-page/route-page.js";
 import {
@@ -93,12 +93,12 @@ describe("what /data/ says on a day something went unread", () => {
 describe("the footer's short form", () => {
   it("names the count beside the run, in figures, inside the same parenthesis", () => {
     const footer = footerOn(watchStateAt("2026-09-15", [spain, netherlands]));
-    expect(readerSees(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${unreadLabel(2)})`);
+    expect(readerSees(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${composeUnreadLabel(2)})`);
   });
 
   it("counts one in the singular", () => {
     const footer = footerOn(watchStateAt("2026-09-15", [spain]));
-    expect(readerSees(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${unreadLabel(1)})`);
+    expect(readerSees(footer)).toContain(`${READ_DAILY} (${LAST_RUN} 2026-09-15 · ${composeUnreadLabel(1)})`);
   });
 
   it("says nothing at all when every source answered", () => {
@@ -128,8 +128,8 @@ const AS_RECORDED: WatchState = {
  * below are held to the same words, and the branch taken is in every
  * message: a reader of a red run knows which day it was.
  *
- * The words come from the helpers the pages render with — `dailyCheck`,
- * `unreadLabel`, `unreadSentence` — never retyped; the cases above pin the
+ * The words come from the helpers the pages render with — `composeDailyCheck`,
+ * `composeUnreadLabel`, `unreadSentence` — never retyped; the cases above pin the
  * words themselves, on lists they chose. The route sentence is asked with
  * the page's own count and the footer with the whole list.
  */
@@ -138,11 +138,11 @@ function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string
   const day = unread.length
     ? `an unread day, ${run}: ${unread.map((u) => u.id).join(", ")}`
     : `a clean day, ${run}`;
-  const parenthesis = `${READ_DAILY} (${LAST_RUN} ${run}${unread.length ? ` · ${unreadLabel(unread.length)}` : ""})`;
+  const parenthesis = `${READ_DAILY} (${LAST_RUN} ${run}${unread.length ? ` · ${composeUnreadLabel(unread.length)}` : ""})`;
   expect(routes.length, day).toBeGreaterThan(20);
   for (const page of routes) {
     const seen = readerSees(page.html);
-    expect(seen, `${page.path} on ${day}`).toContain(`${dailyCheck(routeFactsOf(facts, page.json.route as Route).unread.length)}.`);
+    expect(seen, `${page.path} on ${day}`).toContain(`${composeDailyCheck(routeFactsOf(facts, page.json.route as Route).unread.length)}.`);
     expect(seen, `${page.path} on ${day}`).toContain(parenthesis);
     if (!unread.length) expect(seen, `${page.path} on ${day}`).not.toContain("unread");
   }
@@ -191,18 +191,18 @@ describe("the state this site is built against", () => {
     ];
     expect(pages.length).toBeGreaterThan(20);
     for (const page of pages)
-      expect(readerSees(page.html), page.path).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${unreadLabel(1)})`);
-    expect(readerSees(dataPage(SHIPPED_DATASET, AS_RECORDED).html)).not.toContain(`${dailyCheck(0)}.`);
+      expect(readerSees(page.html), page.path).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${composeUnreadLabel(1)})`);
+    expect(readerSees(dataPage(SHIPPED_DATASET, AS_RECORDED).html)).not.toContain(`${composeDailyCheck(0)}.`);
     const citing = routes.filter((p) => routeFactsOf(facts, p.json.route as Route).unread.length);
     expect(citing.map((p) => p.path).every((x) => x.startsWith("/spain/")), "the UGE PDF backs Spanish values").toBe(true);
     expect(citing.length).toBeGreaterThan(0);
     for (const page of routes) {
       const seen = readerSees(page.html);
       if (citing.includes(page)) {
-        expect(seen, page.path).not.toContain(`${dailyCheck(0)}.`);
-        expect(seen, page.path).toContain(dailyCheck(1));
+        expect(seen, page.path).not.toContain(`${composeDailyCheck(0)}.`);
+        expect(seen, page.path).toContain(composeDailyCheck(1));
       } else {
-        expect(seen, page.path).toContain(`${dailyCheck(0)}.`);
+        expect(seen, page.path).toContain(`${composeDailyCheck(0)}.`);
         expect(seen, page.path).not.toContain("did not reach");
       }
     }
@@ -216,7 +216,7 @@ describe("the state this site is built against", () => {
     const run = stateRun().lastRun;
     for (const page of routePages(SHIPPED_DATASET, watchStateAt(run))) {
       const seen = readerSees(page.html);
-      expect(seen, page.path).toContain(`${dailyCheck(0)}.`);
+      expect(seen, page.path).toContain(`${composeDailyCheck(0)}.`);
       expect(seen, page.path).not.toContain("unread");
     }
     expect(readerSees(dataPage(SHIPPED_DATASET, watchStateAt(run)).html)).toContain(`${DAILY_CHECK_CLAIM} — ${LAST_RUN} ${run}.`);
@@ -254,7 +254,7 @@ describe("the state this site is built against", () => {
     expect(readerSees(dataPage(SHIPPED_DATASET, state).html)).toContain(
       `A German source did not answer on the last run; the values it backs were read on ${since}.`);
     expect(readerSees(footerOn(state)))
-      .toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${unreadLabel(1)})`);
+      .toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${composeUnreadLabel(1)})`);
   });
 
   /**

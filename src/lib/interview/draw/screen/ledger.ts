@@ -5,7 +5,7 @@
  * phone; and its fold for the print.
  */
 import { declarationHtml, setAsideHtml } from "../../../interview-screen/interview-screen.js";
-import { declarationCount } from "../../../copy/interview.js";
+import { composeDeclarationCount } from "../../../copy/interview.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 import { draw, paint, say } from "./paint.js";
@@ -37,7 +37,7 @@ export function drawLedger(surface: DrawingSurface, step: InterviewStep, current
   const setAsideLine = setAsideHtml(surface.dataset, step.lines.setAside);
   draw(ledgerSetAside, setAsideLine);
   draw(ledgerSetAsideFolded, setAsideLine);
-  say(ledgerCount, declarationCount(asked.length));
+  say(ledgerCount, composeDeclarationCount(asked.length));
   restart.hidden = currentField !== null;
   // The fact the count states, as a state the stylesheet reads: on a phone
   // the ledger line stands above the question and the result once it holds

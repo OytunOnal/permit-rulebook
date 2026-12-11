@@ -10,7 +10,7 @@ import { notFoundPage } from "../src/lib/not-found.js";
 import { datasetLd } from "../src/lib/dataset-ld.js";
 import { sitemapEntries } from "../src/lib/sitemap.js";
 import { ANSWER_SOURCED } from "../src/lib/copy/route-page.js";
-import { datasetDay } from "../src/lib/copy/frame.js";
+import { formatDatasetDay } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { plainTextOf } from "./text-of.js";
@@ -51,14 +51,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * R11 — one guarded formatter for the dataset's version.
    */
   it("prints the dataset version as a date and the schema version as a version", () => {
-    expect(datasetDay("2026.09.07")).toBe("2026-09-07");
-    expect(datasetDay("0.5.0")).toBe("0.5.0");
+    expect(formatDatasetDay("2026.09.07")).toBe("2026-09-07");
+    expect(formatDatasetDay("0.5.0")).toBe("0.5.0");
     // Every page states the dataset's version in the shared footer, in the
     // version's own form; the schema version stands on the data page alone,
     // where a reader who wants it is standing.
     for (const page of pages) {
       const text = plainTextOf(page.html);
-      expect(text, page.path).toContain(`dataset ${datasetDay(SHIPPED_DATASET.dataset_version)}`);
+      expect(text, page.path).toContain(`dataset ${formatDatasetDay(SHIPPED_DATASET.dataset_version)}`);
       expect(text, page.path).not.toContain(`schema ${SHIPPED_DATASET.schema_version}`);
     }
   });

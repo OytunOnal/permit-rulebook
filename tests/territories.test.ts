@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   phraseOf, countryVocabulary, fieldOptions, findTerritory, matchOptions, territoryPhraseAtStartOf, territoryPhraseOf,
 } from "permit-rulebook-data";
-import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, territoryLine } from "../src/lib/copy/interview.js";
+import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, composeTerritoryLine } from "../src/lib/copy/interview.js";
 import { countrySearchOf } from "../src/lib/country-search/country-search.js";
 import { PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -26,7 +26,7 @@ const passports = fieldOptions(SHIPPED_DATASET, "citizenship");
 /** The line the search should draw for a territory, from the dataset's names. */
 const expectedTerritoryLine = (typed: string): string => {
   const found = findTerritory(typed)!;
-  return territoryLine(
+  return composeTerritoryLine(
     { atStart: territoryPhraseAtStartOf(found.territory), inSentence: territoryPhraseOf(found.territory) },
     phraseOf(found.country.code), found.country.name,
   );
@@ -70,7 +70,7 @@ describe("the passport search's no-match decision", () => {
   });
 
   it("the template reads no country's or territory's name of its own", () => {
-    const line = territoryLine({ atStart: "T1", inSentence: "t1" }, "c1", "C1");
+    const line = composeTerritoryLine({ atStart: "T1", inSentence: "t1" }, "c1", "C1");
     const names = [
       ...passports.flatMap((o) => [o.label, ...(o.aliases ?? [])]),
       ...(countryVocabulary.territories ?? []).flatMap((t) => [t.name, ...(t.aliases ?? [])]),

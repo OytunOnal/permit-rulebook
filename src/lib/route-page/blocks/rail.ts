@@ -3,7 +3,7 @@ import {
   forEachCriterion, formatEURPer, periodOf, type Country, type Dataset, type Route, type ThresholdCriterion,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
-import { RAIL_LABEL, anotherRouteRow, otherRoutesRow, thisRouteRow } from "../../copy/route-page.js";
+import { RAIL_LABEL, composeAnotherRouteRow, composeOtherRoutesRow, composeThisRouteRow } from "../../copy/route-page.js";
 
 // ---------------------------------------------------------------------------
 // The rail
@@ -40,10 +40,10 @@ function railRows(country: Country, route: Route, own: ThresholdCriterion): Rail
  * the card was built from.
  */
 function railRowText(entry: { routes: Route[]; label?: string }, route: Route): string {
-  if (entry.routes.includes(route)) return thisRouteRow(entry.label);
+  if (entry.routes.includes(route)) return composeThisRouteRow(entry.label);
   const others = entry.routes.filter((r) => r !== route);
-  if (others.length === 1) return anotherRouteRow(others[0].name);
-  return otherRoutesRow(others.length);
+  if (others.length === 1) return composeAnotherRouteRow(others[0].name);
+  return composeOtherRoutesRow(others.length);
 }
 
 /** What a rail is drawn against: the dataset, and the country and route the page is about. */

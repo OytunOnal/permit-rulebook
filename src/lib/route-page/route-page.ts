@@ -22,12 +22,12 @@ import {
   ASKED_SCOPE_HEADING, BESIDE_THE_RULES, CHECK_ON_THIS_DEVICE, DATA_BEHIND_THIS_PAGE, EVERY_CONDITION_SOURCED,
   EVERY_NUMBER_SOURCED, GENERATED_FROM_DATASET,
   NOT_ASKED_SCOPE_HEADING, ROUTE_PAGE_UNSCORED_ADDENDUM, ROUTE_TAGLINE, RULES_HEADING, WHERE_DO_YOU_STAND,
-  alsoInHeading, askedRouteDescription, dailyCheck, everyConditionQuoted, everyNumberQuoted, notAskedRouteDescription,
-  onThisRouteHtml, thresholdInDescription,
+  composeAlsoInHeading, composeAskedRouteDescription, composeDailyCheck, composeEveryConditionQuoted, composeEveryNumberQuoted, composeNotAskedRouteDescription,
+  renderOnThisRoute, composeThresholdInDescription,
 } from "../copy/route-page.js";
 import {
   CHECK_YOUR_OWN_SITUATION, DATASET_ON_GITHUB, DATA_LICENCE_FULL, DATA_LICENCE_NAME, PRODUCT_NAME, ROUTE_AS_JSON,
-  checkYoursFor, reuseUnder,
+  composeCheckYoursFor, composeReuseUnder,
 } from "../copy/frame.js";
 import { WRONG_DOOR_LABEL } from "../copy/feedback.js";
 import {
@@ -65,7 +65,7 @@ function neighbours(country: Country, route: Route, glossary: Glossary): string 
   if (!others.length) return "";
   return `
     <nav class="neighbours" aria-labelledby="also-here">
-      <h2 class="label" id="also-here">${escapeHtml(alsoInHeading(phraseOf(country.code)))}</h2>
+      <h2 class="label" id="also-here">${escapeHtml(composeAlsoInHeading(phraseOf(country.code)))}</h2>
       <ul>${others.map((r) => `
         <li><a ${tapMin()} href="${escapeAttribute(url(routePath(country, r)))}">${escapeHtml(r.name)}<small>${
     escapeHtml(glossary.prose(gist(r)))}</small></a></li>`).join("")}
@@ -97,16 +97,16 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
   // the other routes' sentence would come out as the country's name, the
   // route's name and an empty list. What a search result should promise is
   // what the page actually is.
-  if (!isScored(route)) return notAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
+  if (!isScored(route)) return composeNotAskedRouteDescription(possessiveAtStartOf(country.code), route.name);
   const bits = route.criteria.flatMap(thresholdsUnder).map((t) =>
-    thresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
+    composeThresholdInDescription(formatEURPer(t.threshold.amount, periodOf(dataset, t.field)),
       shortLabelOf(dataset, t.field).toLowerCase()));
   for (const { criterion, kind } of printed.cards) {
     if (bits.length >= 3) break;
     if (UNLISTED_KINDS.has(kind.name)) continue;
     bits.push(criterionPhrase(dataset, criterion));
   }
-  return askedRouteDescription(possessiveAtStartOf(country.code), route.name, joinAnd(bits));
+  return composeAskedRouteDescription(possessiveAtStartOf(country.code), route.name, joinAnd(bits));
 }
 
 /**
@@ -207,17 +207,17 @@ ${answerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notices.m
   <section class="cta" aria-labelledby="cta-h">
     <h2 class="visually-hidden" id="cta-h">${escapeHtml(CHECK_YOUR_OWN_SITUATION)}</h2>
     <p><strong>${escapeHtml(WHERE_DO_YOU_STAND)}</strong> ${escapeHtml(CHECK_ON_THIS_DEVICE)}</p>
-    <a ${tapMin("btn")} href="${escapeAttribute(url(routeCheckPath(route)))}">${escapeHtml(checkYoursFor(country.name, route.name))}</a>
+    <a ${tapMin("btn")} href="${escapeAttribute(url(routeCheckPath(route)))}">${escapeHtml(composeCheckYoursFor(country.name, route.name))}</a>
   </section>
 
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(ASKED_SCOPE_HEADING)}</b>
-    <p>${escapeHtml(everyNumberQuoted(dailyCheck(missed)))} ${
-    onThisRouteHtml(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
+    <p>${escapeHtml(composeEveryNumberQuoted(composeDailyCheck(missed)))} ${
+    renderOnThisRoute(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
   </section>` : `
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(NOT_ASKED_SCOPE_HEADING)}</b>
-    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(everyConditionQuoted(dailyCheck(missed)))}</p>
+    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(composeEveryConditionQuoted(composeDailyCheck(missed)))}</p>
   </section>`;
 }
 
@@ -227,7 +227,7 @@ function asideHtml(page: RulePage, jsonPath: string): string {
   return `<aside aria-label="${escapeAttribute(BESIDE_THE_RULES)}">
   <section class="data" aria-labelledby="data-h">
     <h2 class="label" id="data-h">${escapeHtml(DATA_BEHIND_THIS_PAGE)}</h2>
-    <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(reuseUnder(DATA_LICENCE_FULL))}</p>
+    <p>${escapeHtml(GENERATED_FROM_DATASET)} ${escapeHtml(composeReuseUnder(DATA_LICENCE_FULL))}</p>
     <nav aria-label="${escapeAttribute(DATA_BEHIND_THIS_PAGE)}">
       <a ${tapMin()} href="${escapeAttribute(url(jsonPath))}">${escapeHtml(ROUTE_AS_JSON)}</a>
       <a ${tapMin()} href="${escapeAttribute(REPO_DATA)}" target="_blank" rel="noopener">${escapeHtml(DATASET_ON_GITHUB)}</a>

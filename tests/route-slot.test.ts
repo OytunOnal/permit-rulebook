@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deriveQuestions, fillRouteSlots, hostKindOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
-import { consolidatedTextOn } from "../src/lib/copy/quotes.js";
+import { composeConsolidatedTextOn } from "../src/lib/copy/quotes.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
@@ -55,7 +55,7 @@ describe("the spouse question's card", () => {
     // An authority's page: the label as written, and no consolidated-text kind after it.
     expect(hostKindOf(learn.url)).toBe("authority");
     expect(link![2]).toBe(fillRouteSlots(learn.label, SHIPPED_DATASET));
-    expect(link![2]).not.toContain(consolidatedTextOn(new URL(learn.url).host.replace(/^www\./, "")));
+    expect(link![2]).not.toContain(composeConsolidatedTextOn(new URL(learn.url).host.replace(/^www\./, "")));
   });
 });
 
