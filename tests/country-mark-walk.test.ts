@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Dataset, type Profile } from "permit-rulebook-data";
+import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Profile } from "permit-rulebook-data";
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import { routesNeed } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
@@ -13,8 +12,7 @@ import { InterviewPage, type ScreenShown } from "../scripts/interview-page/inter
 import { countryQuestion } from "./country-question.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnHomeDocument } from "./reader-pages.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The mark on the country at question 3, and the sentence on its line in the
@@ -45,7 +43,7 @@ type CountrySection = Extract<ReturnType<typeof verdictOn>["layout"], { kind: "c
 
 /** Checks the walk's verdict: France's written state heads it, France's line carries the sentence and link, the rest stay. */
 function expectWalkedVerdictSaysItOnFranceLine(): void {
-  const verdict = verdictOn(ds, WALKED);
+  const verdict = verdictOn(SHIPPED_DATASET, WALKED);
   expect(verdict.notices).not.toContain("Both cannot be true");
   // The named country's headline and leading section are pinned in
   // named-country-headline.test.ts; this case's own is the sentence with its
@@ -163,7 +161,7 @@ async function walkAllFourResearchThroughFrance(): Promise<AllFourWalk> {
     const result = {
       state: (await interview.readScreen()).screen,
       glyphs: JSON.parse(await page.evaluate(LINK_GLYPHS)),
-      painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictOn(ds, WALKED)))),
+      painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictOn(SHIPPED_DATASET, WALKED)))),
     };
     return { q3, q4, result };
   }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as AllFourWalk;

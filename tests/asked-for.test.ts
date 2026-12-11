@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { fieldOptions, type Dataset, type Profile } from "permit-rulebook-data";
+import { fieldOptions, type Profile } from "permit-rulebook-data";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { DESK, PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -9,6 +8,7 @@ import {
 } from "./browser-walk.js";
 import { shiftScoreSince } from "./layout-shifts.js";
 import { routeOf } from "./route-of.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * #139 — a question that only some of the reader's open routes read says
@@ -21,8 +21,6 @@ import { routeOf } from "./route-of.js";
  * The routes each walk expects were read off the engine's own reckoning on
  * the real dataset when the walk was chosen, and are written here as facts.
  */
-const ds = rawDataset as unknown as Dataset;
-
 const skipped = skipReason();
 if (skipped) warnNotWalked("THE ASKED-FOR LINE", skipped);
 
@@ -59,8 +57,8 @@ const IT_NO_DEGREE: Profile = {
   age_band: "a30to35", de_stay6m: "no", partner_ck: "no", funds_eur_month: middleBandOf("funds_eur_month"),
 };
 
-const labelOf = (field: string): string => ds.fields.find((f) => f.id === field)!.label;
-const cardNameOf = (route: string): string => routeOf(ds, route).name;
+const labelOf = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
+const cardNameOf = (route: string): string => routeOf(SHIPPED_DATASET, route).name;
 
 /** What the line on the question card marks: the routes it names, each with its country, and the count per country
  * where it counts. */
@@ -236,7 +234,7 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     expect(geometry.lines, "the two-route line did not wrap at 390 px").toBeGreaterThan(1);
     expect(geometry.lineInside, "the line reaches out of the card").toBe(true);
     expect(geometry.lineOverflows, "the line's text overflows its box").toBe(false);
-    expect(geometry.options.length, "the card does not draw the question's options").toBe(fieldOptions(ds, "experience_7y").length);
+    expect(geometry.options.length, "the card does not draw the question's options").toBe(fieldOptions(SHIPPED_DATASET, "experience_7y").length);
     expect(geometry.options.every(Boolean), "an option is off the card").toBe(true);
     expect(geometry.pageOverflows, "the page scrolls sideways").toBe(false);
     expect(seen.cls).toBe(0);

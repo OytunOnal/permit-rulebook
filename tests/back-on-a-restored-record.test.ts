@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { withSite, skipReason } from "./browser-walk.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Back on a restored record, and the Back gesture, in a real browser:
@@ -16,10 +15,8 @@ import { withSite, skipReason } from "./browser-walk.js";
  * (`history-corners.test.ts`, `history.test.ts`).
  */
 
-const ds = dataset as unknown as Dataset;
-
 /** The question each field asks, in the dataset's own words. */
-const asks = (field: string) => ds.fields.find((f) => f.id === field)!.label;
+const asks = (field: string) => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
 
 /** Three answers, in the order they were given. */
 const RECORD = { destination: "de", citizenship: "IN", situation: "offer" };

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
-import { remainingQuestions, type Dataset, type Profile } from "permit-rulebook-data";
+import { remainingQuestions, type Profile } from "permit-rulebook-data";
 import { START_OVER, resumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -11,6 +10,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The correction lands on the question and returns to the verdict.
@@ -23,8 +23,6 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * The cases walk those steps at a phone width and at a desktop width, and read
  * the viewport and the active element after each — the numbers, not the intent.
  */
-const ds = rawDataset as unknown as Dataset;
-
 /** A reader four answers in — three of which France keeps (it never asks
  * situation_country), so the line counts three. */
 const halfDone: Profile = {
@@ -47,10 +45,10 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("the renderer draws it above the question, and only when asked to", () => {
-    const question = remainingQuestions(ds, halfDone)[0];
+    const question = remainingQuestions(SHIPPED_DATASET, halfDone)[0];
     const asked = Object.keys(halfDone);
     const base = {
-      dataset: ds, question, answers: halfDone, asked, editing: null, total: 8, glossary: pageGlossary(),
+      dataset: SHIPPED_DATASET, question, answers: halfDone, asked, editing: null, total: 8, glossary: pageGlossary(),
     };
     const plain = questionCardHtml(base);
     expect(plain).not.toContain("Continuing where you left off");
@@ -71,8 +69,8 @@ describe("the resumed line, as copy and as markup", () => {
 /** The complete record leaves nothing to ask; the half-done one leaves five. */
 describe("the two records the walks seed", () => {
   it("are what their names say", () => {
-    expect(remainingQuestions(ds, FINISHED)).toEqual([]);
-    expect(remainingQuestions(ds, halfDone).length).toBeGreaterThan(0);
+    expect(remainingQuestions(SHIPPED_DATASET, FINISHED)).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, halfDone).length).toBeGreaterThan(0);
   });
 });
 
@@ -265,7 +263,7 @@ async function expectHalfDoneRecordSaysResumed(): Promise<void> {
   expect(seen.resumed.state).toBe("questions");
   // The count is the ledger's own: what the replay keeps of the record,
   // not what was stored (France never asks situation_country).
-  const kept = replayRecord(ds, halfDone, Object.keys(halfDone)).order.length;
+  const kept = replayRecord(SHIPPED_DATASET, halfDone, Object.keys(halfDone)).order.length;
   expect(kept).toBe(3);
   expect(seen.resumed.resumed).toBe(`${resumedLine(kept)} ${START_OVER}`);
   expect(seen.resumed.resumedRestart, "Start over is not in the line, or not shown").toBe(true);

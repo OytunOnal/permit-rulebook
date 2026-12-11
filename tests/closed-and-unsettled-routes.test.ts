@@ -3,7 +3,6 @@ import { NOT_FOR_KIND, notOpenTo } from "../src/lib/copy/route-page.js";
 import { readOn } from "../src/lib/copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { hostOf } from "../src/lib/quote.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   closedBy, countryAdjective, criterionPhrase, evaluate, isClosed, noticeSources, notices, phraseOf,
   type Criterion, type Dataset, type Notice, type Profile,
@@ -18,10 +17,9 @@ import { countrySectionsOf, drawnRouteOn, groupsIn, placed, routeIdsIn, verdictF
 import { resultOf, routeOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
-
-const noticeOf = (id: string): Notice => ds.notices!.find((n) => n.id === id)!;
+const noticeOf = (id: string): Notice => SHIPPED_DATASET.notices!.find((n) => n.id === id)!;
 // The notice an Algerian passport is shown over France's talent routes: every case reads its words from it.
 const OPEN_QUESTION = noticeOf("fr-dz-talent-open-question");
 
@@ -62,7 +60,7 @@ const ICT_PAGE = "/france/ict-seconded-employee";
 function expectClosingReasonInAuthoritysWords() {
   const algerian = transferring("DZ");
   const html = drawnRouteOn(verdictFor(algerian), "fr-ict");
-  const closing = closedBy(resultOf(ds,algerian, "fr-ict"))[0].criterion;
+  const closing = closedBy(resultOf(SHIPPED_DATASET,algerian, "fr-ict"))[0].criterion;
   expect(closing.op).toBe("not-in");
   if (closing.op !== "not-in") throw new Error("fr-ict's closing criterion is not a not-in");
   // Our plain English…
@@ -88,7 +86,7 @@ function expectClosedRoutesFiledApart() {
     const filings = groupsIn(verdict).filter((g) => routeIdsIn(g).includes("fr-ict"));
     expect(filings.length, answers.destination).toBe(1);
   }
-  const results = evaluate(ds, transferring("DZ"));
+  const results = evaluate(SHIPPED_DATASET, transferring("DZ"));
   const closed = results.filter(isClosed).map((x) => x.route.id);
   expect(closed, "the transfer card is not filed as closed").toContain("fr-ict");
   // The page draws its three verdict groups from what is left after the
@@ -111,18 +109,18 @@ function expectClosedRoutesFiledApart() {
 describe("a route the authority closes is not a result", () => {
   it("keeps it out of open, within reach and not yet", () => {
     const algerian = transferring("DZ");
-    expect(isClosed(resultOf(ds,algerian, "fr-ict"))).toBe(true);
+    expect(isClosed(resultOf(SHIPPED_DATASET,algerian, "fr-ict"))).toBe(true);
     // Every other French route this reader gets is a result like any other.
-    for (const r of evaluate(ds, algerian).filter((x) => x.country === "FR" && x.route.id !== "fr-ict"))
+    for (const r of evaluate(SHIPPED_DATASET, algerian).filter((x) => x.country === "FR" && x.route.id !== "fr-ict"))
       expect(isClosed(r), r.route.id).toBe(false);
-    expect(isClosed(resultOf(ds,transferring("TR"), "fr-ict"))).toBe(false);
+    expect(isClosed(resultOf(SHIPPED_DATASET,transferring("TR"), "fr-ict"))).toBe(false);
   });
 
   it("says why in the authority's own words, with the sentence and the day it was read", expectClosingReasonInAuthoritysWords);
 
   it("escapes what it prints, like every other block", () => {
     const algerian = transferring("DZ");
-    const altered = structuredClone(ds);
+    const altered = structuredClone(SHIPPED_DATASET);
     closingRuleOf(altered).text = "a & b <em>c</em>";
     expect(drawnRouteOn(verdictOn(altered, algerian), "fr-ict")).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
@@ -160,9 +158,9 @@ function expectEverySideFramed() {
 
 describe("the notice carries the open question without answering it", () => {
   it("stands for an Algerian passport and for nobody else", () => {
-    expect(notices(ds, withPassport("DZ")).map((n) => n.id)).toContain(OPEN_QUESTION.id);
+    expect(notices(SHIPPED_DATASET, withPassport("DZ")).map((n) => n.id)).toContain(OPEN_QUESTION.id);
     for (const passport of ["TR", "JP", "eu_eea_ch"])
-      expect(notices(ds, withPassport(passport)).map((n) => n.id), passport).not.toContain(OPEN_QUESTION.id);
+      expect(notices(SHIPPED_DATASET, withPassport(passport)).map((n) => n.id), passport).not.toContain(OPEN_QUESTION.id);
   });
 
   it("prints the question in the dataset's words, and never the page's own", () => {
@@ -191,17 +189,17 @@ describe("the notice carries the open question without answering it", () => {
 
 describe("a page is never quieter than a card", () => {
   it("states on the transfer card's page who the permit is not open to", () => {
-    const html = pageAt(ds,ICT_PAGE);
-    const closing = closingRuleOf(ds);
+    const html = pageAt(SHIPPED_DATASET,ICT_PAGE);
+    const closing = closingRuleOf(SHIPPED_DATASET);
     expect(html).toContain(NOT_FOR_KIND);
-    expect(html).toContain(notOpenTo(criterionPhrase(ds, closing)));
+    expect(html).toContain(notOpenTo(criterionPhrase(SHIPPED_DATASET, closing)));
     expect(html).toContain(closing.source.quote);
     expect(html).toContain(readOn(closing.source.retrieved_at));
   });
 
   it("carries the unsettled question on all four talent pages, in the notice's own words", () => {
     for (const address of TALENT_PAGES) {
-      const html = pageAt(ds,address);
+      const html = pageAt(SHIPPED_DATASET,address);
       expect(html, address).toContain(OPEN_QUESTION.title);
       expect(html, address).toContain(OPEN_QUESTION.body);
       for (const source of noticeSources(OPEN_QUESTION))
@@ -213,8 +211,8 @@ describe("a page is never quieter than a card", () => {
   it("does not carry it on a page it is not about", () => {
     // The transfer card is settled — its own page says so — and a German page
     // has nothing to do with the Franco-Algerian agreement at all.
-    expect(pageAt(ds,ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
-    expect(pageAt(ds,"/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
+    expect(pageAt(SHIPPED_DATASET,ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
+    expect(pageAt(SHIPPED_DATASET,"/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
   });
 
   it("counts the notice's read dates in the stamp of the pages that carry it", () => {
@@ -222,7 +220,7 @@ describe("a page is never quieter than a card", () => {
     // everything else on the page moves the stamp; on a page it is not about,
     // it moves nothing.
     const REREAD = "2026-09-29";
-    const bent = structuredClone(ds);
+    const bent = structuredClone(SHIPPED_DATASET);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
     for (const built of routePages(bent, PINNED_WATCH_STATE))
@@ -297,7 +295,7 @@ describe("both layouts of the results screen partition the same way", () => {
 
   it("neither the summary nor the headline says nothing is open when one is unsettled", expectUnsettledCountedInSummaryAndHeadline);
   it("the section's own line names no country and no passport", () => {
-    const passportWords = criterionPhrase(ds, closingRuleOf(ds)).split(" ").filter((word) => /^\p{Lu}/u.test(word));
+    const passportWords = criterionPhrase(SHIPPED_DATASET, closingRuleOf(SHIPPED_DATASET)).split(" ").filter((word) => /^\p{Lu}/u.test(word));
     expect(passportWords, "precondition: the passport's phrase names its country").not.toEqual([]);
     for (const word of [phraseOf("FR"), countryAdjective("FR")!, phraseOf("DZ"), ...passportWords])
       expect(UNSETTLED_SECTION_LINE, word).not.toContain(word);

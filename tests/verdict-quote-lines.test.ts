@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   closedBy, deriveBands, evaluate, noticeSources, notices, resultProvenance,
-  type Dataset, type Notice, type Profile,
+  type Notice, type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { glossedLearnLinkText, linkLabelOf } from "../src/lib/quote.js";
@@ -14,8 +13,7 @@ import {
   blocksIn, drawnRouteOn, everyDrawnRouteIn, quoteEndingOn, quoteLinesIn, verdictFor, type QuoteLine,
 } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Every quote on the results screen leads to the page it came from, as every
@@ -49,7 +47,7 @@ function linesWithoutTheirSource(html: string, candidates: Quoted[], where: stri
   });
 }
 
-const topBand = (field: string): string => deriveBands(ds, field).at(-1)!.id;
+const topBand = (field: string): string => deriveBands(SHIPPED_DATASET, field).at(-1)!.id;
 
 /** The Algerian reader moved to France by their group: the transfer permit is closed to them (s8). */
 const TRANSFERRED_ALGERIAN: Profile = {
@@ -70,7 +68,7 @@ describe(LINKED, () => {
     const offenders: string[] = [];
     let severalSources = 0;
     for (const [name, answers] of CARD_READERS) {
-      const results = evaluate(ds, answers);
+      const results = evaluate(SHIPPED_DATASET, answers);
       for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
         const result = results.find((r) => r.route.id === drawn.route)!;
         const quoted = resultProvenance(result, answers).map((e) => e.value);
@@ -113,7 +111,7 @@ function footLinksOf(article: string): { href: string; text: string }[] {
 const drawnNotices = (): { notice: Notice; article: string }[] =>
   NOTICE_READERS.flatMap((answers) => {
     const html = verdictFor(answers).notices;
-    return notices(ds, answers).map((notice) => ({ notice, article: noticeArticleOf(html, notice) }));
+    return notices(SHIPPED_DATASET, answers).map((notice) => ({ notice, article: noticeArticleOf(html, notice) }));
   });
 
 describe(LINKED, () => {
@@ -121,7 +119,7 @@ describe(LINKED, () => {
     const offenders: string[] = [];
     let lines = 0;
     const drawn = drawnNotices();
-    expect(new Set(drawn.map(({ notice }) => notice.id)).size, "precondition: the readers draw every notice").toBe(ds.notices!.length);
+    expect(new Set(drawn.map(({ notice }) => notice.id)).size, "precondition: the readers draw every notice").toBe(SHIPPED_DATASET.notices!.length);
     for (const { notice, article } of drawn) {
       lines += quoteLinesIn(article).length;
       offenders.push(...linesWithoutTheirSource(article, noticeSources(notice), `notice ${notice.id}`));
@@ -131,7 +129,7 @@ describe(LINKED, () => {
   });
 
   it("under a closed route's row, every quote line carries a link to its own source", () => {
-    const result = evaluate(ds, TRANSFERRED_ALGERIAN).find((r) => r.route.id === "fr-ict")!;
+    const result = evaluate(SHIPPED_DATASET, TRANSFERRED_ALGERIAN).find((r) => r.route.id === "fr-ict")!;
     const quoted = closedBy(result).flatMap((cr) => (cr.criterion.op === "not-in" ? [cr.criterion.source] : []));
     const row = drawnRouteOn(verdictFor(TRANSFERRED_ALGERIAN), "fr-ict");
     expect(quoteLinesIn(row).length, "precondition: the row prints its closing sentence").toBeGreaterThan(0);
@@ -210,7 +208,7 @@ describe(AUTHORITY_LINK_STANDS_APART,() => {
     const shapes = new Set<string>();
     for (const [name, answers] of SHAPE_READERS)
       for (const drawn of everyDrawnRouteIn(verdictFor(answers))) {
-        const route = routeOf(ds, drawn.route);
+        const route = routeOf(SHIPPED_DATASET, drawn.route);
         shapes.add(shapeOf(drawn.html));
         offenders.push(...authorityLinkPlacementProblems(drawn.html, route.info_url).map((p) => `${name}: ${drawn.route}: ${p}`));
       }
@@ -247,7 +245,7 @@ describe(KEPT, () => {
 
 describe(KEPT, () => {
   it("a long quote under a notice is trimmed, its whole text on the line's title", () => {
-    const quoted = notices(ds, ALGERIAN).flatMap((notice) => noticeSources(notice));
+    const quoted = notices(SHIPPED_DATASET, ALGERIAN).flatMap((notice) => noticeSources(notice));
     const long = quoted.filter((q) => q.quote.length > 200);
     expect(long.length, "precondition: the Algerian notices quote a long passage").toBeGreaterThan(0);
     const html = verdictFor(ALGERIAN).notices;

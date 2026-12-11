@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset } from "permit-rulebook-data";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { moreQuotes } from "../src/lib/copy/verdict.js";
@@ -8,6 +6,7 @@ import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { RECOGNISED_A } from "./personas.js";
 import { routeOf } from "./route-of.js";
 import { distanceBetween, inksOnGroundIn, type InkOnGround, type TextBox } from "./screenshot-ink.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * More quotes on the page (#425; rulings 6 and 14 on #420): at 390 px, in the
@@ -15,8 +14,6 @@ import { distanceBetween, inksOnGroundIn, type InkOnGround, type TextBox } from 
  * route's card drawing two quote lines and hiding the rest, one tap on
  * its control drawing them all, and a quote of a path not taken drawn dimmed.
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** In the page: the result's full card of the route named `name`, found by its
  * title as the reader finds it; undefined where none. */
@@ -26,7 +23,7 @@ function findRouteCard(name: string): Element | undefined {
 }
 
 /** The shortage Blue Card's name, as the probes below are handed it. */
-const SHORTAGE_NAME = JSON.stringify(routeOf(ds, "de-blue-card-shortage").name);
+const SHORTAGE_NAME = JSON.stringify(routeOf(SHIPPED_DATASET, "de-blue-card-shortage").name);
 
 /** The two colour schemes a reader's device may ask for, each set explicitly.
  * The site has no dark palette, so dark draws the light page; both run so a

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { deriveQuestions, shortLabelOf, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveQuestions, shortLabelOf, type Profile } from "permit-rulebook-data";
 import { KEEP_TO_RESULT_LINE, backToLine, keepNextLine } from "../src/lib/copy/interview.js";
 import {
   EMPTY_INTERVIEW, interviewAfter, type Gesture, type HistoryCall, type InterviewState, type InterviewStep,
@@ -13,6 +12,7 @@ import {
   fieldOnScreen, skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
 import { FakeTab, stepOf } from "./fake-tab.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * P7 (#56, ruling 6): every exit of the question card says where it goes.
@@ -20,8 +20,6 @@ import { FakeTab, stepOf } from "./fake-tab.js";
  * its move cannot disagree; "Keep this answer" names the question it lands
  * on, or the result (its target is `interviewAfter`'s, in `interview.test.ts`).
  */
-const ds = dataset as unknown as Dataset;
-
 /** A tab that has just opened `/` from outside. */
 function freshTab(): FakeTab {
   const tab = new FakeTab();
@@ -97,7 +95,7 @@ function applyHistoryCall(history: InterviewHistory, call: HistoryCall): void {
 }
 
 /** The first option of the question asked about `field`. */
-const firstOptionOf = (field: string): string => deriveQuestions(ds).find((q) => q.field === field)!.options[0]!.value;
+const firstOptionOf = (field: string): string => deriveQuestions(SHIPPED_DATASET).find((q) => q.field === field)!.options[0]!.value;
 
 /**
  * The interview in a tab, wired as its entry wires it: each gesture's step
@@ -116,7 +114,7 @@ class WiredInterview {
   }
 
   apply(gesture: Gesture): void {
-    const step = interviewAfter(ds, this.state, gesture);
+    const step = interviewAfter(SHIPPED_DATASET, this.state, gesture);
     if (!step) return;
     this.state = step.state;
     this.showing = step.screen.kind === "question" ? step.screen.field : null;
@@ -210,7 +208,7 @@ const exitsOf = async (page: BrowserPage): Promise<Exits> => JSON.parse(await pa
 
 /** The question an exit's words name, by its short label; null where they name none. */
 const fieldNamedBy = (line: (label: string) => string, words: string | null): string | null =>
-  ds.fields.find((f) => line(shortLabelOf(ds, f.id)) === words)?.id ?? null;
+  SHIPPED_DATASET.fields.find((f) => line(shortLabelOf(SHIPPED_DATASET, f.id)) === words)?.id ?? null;
 /** Where Keep's words say it goes: a question, or the result. */
 const keepNames = (words: string | null): string | null =>
   (words === KEEP_TO_RESULT_LINE ? RESULT : fieldNamedBy(keepNextLine, words));

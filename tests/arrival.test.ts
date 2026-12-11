@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   phraseAtStartOf, phraseOf, deriveBands, deriveQuestions, evaluate, fillRouteSlots, remainingQuestions, shortLabelOf, subjectOf,
 } from "permit-rulebook-data";
@@ -11,15 +10,14 @@ import {
 } from "../src/lib/copy/interview.js";
 import { restore, serialize } from "../src/lib/record.js";
 import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { plainTextOf } from "./text-of.js";
 import { everyDrawnRouteIn, verdictOn } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A reader who has answered before, arriving from a country or a route page.
@@ -46,7 +44,7 @@ const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, li
 /** Checks a German record arriving in France is re-scoped to France, keeping the facts France reads. */
 function expectGermanRecordAnswersAboutFrance() {
   const order = Object.keys(germanRecord);
-  const { record, line } = arrivalOf(ds, "?country=fr", { answers: germanRecord, order });
+  const { record, line } = arrivalOf(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
   expect(line?.movedFromAnotherCountry, "the move from Germany is not said as a move").toBe(true);
   expect(record.answers["destination"]).toBe("fr");
   // Facts France reads are hers still; facts only Germany reads are gone.
@@ -55,28 +53,28 @@ function expectGermanRecordAnswersAboutFrance() {
   expect(record.answers["recognition_de"], "a German-only answer survived into France")
     .toBeUndefined();
   // The amount travels: one pooled ladder, so the band names the same euros.
-  const bands = deriveBands(ds, "salary_eur_year");
+  const bands = deriveBands(SHIPPED_DATASET, "salary_eur_year");
   expect(bands.find((b) => b.id === record.answers["salary_eur_year"])!.label)
     .toBe("\u20ac45,934.20 \u2013 under \u20ac50,700");
   // And the verdicts are French.
-  expect(evaluate(ds, record.answers).filter((r) => r.status !== "hold").every((r) => r.country === "FR"))
+  expect(evaluate(SHIPPED_DATASET, record.answers).filter((r) => r.status !== "hold").every((r) => r.country === "FR"))
     .toBe(true);
 }
 
 describe("an arrival that names a country re-scopes the record", () => {
   it("the country in the link is where the record now stands", () => {
     // The arrival names a country; this is only the address it resolves to.
-    expect(arrivalOf(ds, "?country=fr", noRecord).record.answers["destination"]).toBe("fr");
-    expect(arrivalOf(ds, "?route=fr-talent-blue-card", noRecord).record.answers["destination"]).toBe("fr");
-    expect(arrivalOf(ds, "?country=zz", noRecord)).toEqual(untouched);
-    expect(arrivalOf(ds, "?route=de-does-not-exist", noRecord)).toEqual(untouched);
+    expect(arrivalOf(SHIPPED_DATASET, "?country=fr", noRecord).record.answers["destination"]).toBe("fr");
+    expect(arrivalOf(SHIPPED_DATASET, "?route=fr-talent-blue-card", noRecord).record.answers["destination"]).toBe("fr");
+    expect(arrivalOf(SHIPPED_DATASET, "?country=zz", noRecord)).toEqual(untouched);
+    expect(arrivalOf(SHIPPED_DATASET, "?route=de-does-not-exist", noRecord)).toEqual(untouched);
   });
 
   it("a German record arriving in France answers about France, keeping what it can", expectGermanRecordAnswersAboutFrance);
 
   it("arriving where the record already is changes nothing at all", () => {
     const order = Object.keys(germanRecord);
-    const arrival = arrivalOf(ds, "?country=de", { answers: germanRecord, order });
+    const arrival = arrivalOf(SHIPPED_DATASET, "?country=de", { answers: germanRecord, order });
     expect(arrival.line).toBeNull();
     expect(arrival.record).toEqual({ answers: germanRecord, order });
   });
@@ -86,7 +84,7 @@ describe("an arrival that names a country re-scopes the record", () => {
     // names the amounts it named. Written by the module's own `serialize`, so
     // a future format change cannot leave these tests reading a dead contract:
     // the record reads back only under the version it was written with.
-    expect(restore(serialize({ destination: "de" }, ["destination"]), deriveQuestions(ds)))
+    expect(restore(serialize({ destination: "de" }, ["destination"]), deriveQuestions(SHIPPED_DATASET)))
       .toEqual({ answers: { destination: "de" }, history: ["destination"] });
   });
 });
@@ -95,11 +93,11 @@ describe("a route arrival, from the verdict", () => {
   it("the card of the route the reader came from is the one marked, and says so", () => {
     // The German record arriving from Germany's researcher page: the record
     // stands where it is, and the route the link names is the one marked.
-    const verdict = verdictOn(ds, germanRecord, "de-researcher");
+    const verdict = verdictOn(SHIPPED_DATASET, germanRecord, "de-researcher");
     const marked = everyDrawnRouteIn(verdict).filter((c) => c.html.includes("data-came-from="));
     expect(marked.map((c) => c.route), "no card is marked as the one the reader came from").toEqual(["de-researcher"]);
     expect(marked[0]!.html).toContain(`data-came-from="de-researcher"`);
-    expect(plainTextOf(marked[0]!.html)).toContain(routeOf(ds, "de-researcher").name);
+    expect(plainTextOf(marked[0]!.html)).toContain(routeOf(SHIPPED_DATASET, "de-researcher").name);
     expect(marked[0]!.html).toContain(CAME_FROM_LINE);
   });
 });
@@ -190,14 +188,14 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const lineText = (facts: ArrivalFacts): string => plainTextOf(arrivalLineHtml(ds, facts, pageGlossary()));
+const lineText = (facts: ArrivalFacts): string => plainTextOf(arrivalLineHtml(SHIPPED_DATASET, facts, pageGlossary()));
 /** A complete record for one country, every question answered. */
 const fullRecordFor = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
   const answers: Profile = { destination: code.toLowerCase(), citizenship: "IN" };
   const order = ["destination", "citizenship"];
   for (let i = 0; i < 30; i++) {
-    const next = remainingQuestions(ds, answers)[0];
+    const next = remainingQuestions(SHIPPED_DATASET, answers)[0];
     if (!next) break;
     const pick = next.options.find((o) => !o.is_unknown && !o.is_fallback) ?? next.options[0]!;
     answers[next.field] = pick.value;
@@ -226,7 +224,7 @@ describe("the arrival line says what actually happens next", () => {
 
   it("France three times: a country's own page names the country once before it says anything else", () => {
     const order = Object.keys(germanRecord);
-    const { line } = arrivalOf(ds, "?country=fr", { answers: germanRecord, order });
+    const { line } = arrivalOf(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
     expect(line?.route, "a country's own page is not a route").toBeNull();
     const text = lineText(line!);
     expect(text.slice(0, text.indexOf(".") + 1)).toBe(placeOnRecordNowLine(phraseAtStartOf("FR")));
@@ -235,26 +233,26 @@ describe("the arrival line says what actually happens next", () => {
   it("the route's name is glossed with the screen's glossary, once", expectRouteNameGlossedOnce);
 
   it("is one status line, with the dataset's words escaped", () => {
-    const facts = arrivalOf(ds, "?route=de-blue-card-general", noRecord).line!;
+    const facts = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
-    const html = arrivalLineHtml(ds, { ...facts, route }, pageGlossary());
+    const html = arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, pageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
     expect(plainTextOf(html)).toContain(route.name);
   });
 
   it("an arrival that changes nothing is not an event", () => {
     const record = fullRecordFor("DE");
-    expect(arrivalOf(ds, "?country=de", record).line).toBeNull();
+    expect(arrivalOf(SHIPPED_DATASET, "?country=de", record).line).toBeNull();
   });
 });
 
 /** Checks, over every country pair, that the line names only kept answers and the questions still coming. */
 function expectArrivalLineNamesOnlyWhatComes() {
-  for (const from of ds.countries)
-    for (const to of ds.countries) {
+  for (const from of SHIPPED_DATASET.countries)
+    for (const to of SHIPPED_DATASET.countries) {
       if (from.code === to.code) continue;
       const record = fullRecordFor(from.code);
-      const { record: after, line } = arrivalOf(ds, `?country=${to.code.toLowerCase()}`, record);
+      const { record: after, line } = arrivalOf(SHIPPED_DATASET, `?country=${to.code.toLowerCase()}`, record);
       const where = `${from.code} → ${to.code}`;
       expect(line?.movedFromAnotherCountry, `${where}: the move is not said as a move`).toBe(true);
 
@@ -264,25 +262,25 @@ function expectArrivalLineNamesOnlyWhatComes() {
       expect(line!.kept, `${where}: the destination is not an answer that survived`)
         .not.toContain("destination");
       // The count is the questions the interview will actually ask next.
-      expect(line!.asks, where).toBe(remainingQuestions(ds, after.answers).length);
+      expect(line!.asks, where).toBe(remainingQuestions(SHIPPED_DATASET, after.answers).length);
 
       // In the dataset's own words, with no field id in it.
       const text = lineText(line!);
       expect(text, where).not.toMatch(/_/);
       for (const field of line!.kept)
-        expect(text, `${where}: ${field}`).toContain(subjectOf(ds, field));
+        expect(text, `${where}: ${field}`).toContain(subjectOf(SHIPPED_DATASET, field));
       // And nothing the move dropped is named anywhere in it.
       for (const field of record.order.filter((f) => after.answers[f] === undefined))
-        expect(text, `${where}: ${field} was dropped but is named`).not.toContain(subjectOf(ds, field));
+        expect(text, `${where}: ${field} was dropped but is named`).not.toContain(subjectOf(SHIPPED_DATASET, field));
     }
 }
 
 /** Checks the line names every field by a declared name, in the case the dataset wrote it. */
 function expectArrivalLineUsesDeclaredNames() {
-  for (const def of ds.fields) {
+  for (const def of SHIPPED_DATASET.fields) {
     const text = lineText({ route: null, country: "DE", movedFromAnotherCountry: true, kept: [def.id], asks: 0 });
     // The subject with any route it names said in full (#159), or the short label.
-    const declared = [def.subject && fillRouteSlots(def.subject, ds), def.short_label].filter(Boolean);
+    const declared = [def.subject && fillRouteSlots(def.subject, SHIPPED_DATASET), def.short_label].filter(Boolean);
     expect(declared.some((name) => text.includes(name!)), `${def.id}: "${text}" names it by no declared name`)
       .toBe(true);
     expect(text, def.id).not.toMatch(/_/);
@@ -290,10 +288,10 @@ function expectArrivalLineUsesDeclaredNames() {
   // A name stands in the case the dataset wrote it: the subject as written, and never the
   // short label lower-cased, which turns an acronym into a fragment.
   const field = "occupation_it";
-  const short = shortLabelOf(ds, field);
+  const short = shortLabelOf(SHIPPED_DATASET, field);
   expect(short, "precondition: the short label has a capital to lose").not.toBe(short.toLowerCase());
   const itWork = lineText({ route: null, country: "DE", movedFromAnotherCountry: true, kept: [field], asks: 0 });
-  expect(itWork).toContain(subjectOf(ds, field));
+  expect(itWork).toContain(subjectOf(SHIPPED_DATASET, field));
   expect(itWork).not.toContain(short.toLowerCase());
 }
 
@@ -303,7 +301,7 @@ function expectArrivalLineBuiltAsRuled() {
   // answers kept, and what the place still asks, said after them.
   const moved = lineText({ route: null, country: "FR", movedFromAnotherCountry: true, kept: ["citizenship", "german"], asks: 2 });
   expect(moved.startsWith(placeOnRecordNowLine(phraseAtStartOf("FR")))).toBe(true);
-  expect(moved).toContain(`${subjectOf(ds, "citizenship")} and ${subjectOf(ds, "german")}`);
+  expect(moved).toContain(`${subjectOf(SHIPPED_DATASET, "citizenship")} and ${subjectOf(SHIPPED_DATASET, "german")}`);
   expect(moved.endsWith(`; ${placeAsksMoreClause(phraseOf("FR"), 2)}.`)).toBe(true);
   // Nothing kept: no clause about answers, and the count opens its clause.
   expect(lineText({ route: null, country: "ES", movedFromAnotherCountry: true, kept: [], asks: 1 }))
@@ -313,19 +311,19 @@ function expectArrivalLineBuiltAsRuled() {
   // how many are coming.
   expect(lineText({ route: null, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(placeOnRecordLine(phraseAtStartOf("DE")));
-  const route = arrivalOf(ds, "?route=de-blue-card-general", noRecord).line!.route!;
+  const route = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!.route!;
   expect(lineText({ route, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(comingFromRouteLine(route.name, phraseOf("DE")));
 }
 
 /** Checks a route's name has its shorthand explained on the screen's first use, and not after. */
 function expectRouteNameGlossedOnce() {
-  const facts = arrivalOf(ds, "?route=de-blue-card-general", noRecord).line!;
+  const facts = arrivalOf(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
   // No route's name cites a single section of an act today; one that did
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
   const glossary = pageGlossary();
-  expect(plainTextOf(arrivalLineHtml(ds, { ...facts, route }, glossary))).toContain(words);
-  expect(plainTextOf(arrivalLineHtml(ds, { ...facts, route }, glossary))).not.toContain(words);
+  expect(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
+  expect(plainTextOf(arrivalLineHtml(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
 }

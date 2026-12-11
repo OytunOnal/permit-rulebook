@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import { deriveBands, evaluate, forEachCriterion, formatEURPer, type Dataset, type Profile } from "permit-rulebook-data";
+import { deriveBands, evaluate, forEachCriterion, formatEURPer, type Profile } from "permit-rulebook-data";
 import { ABOVE_THE_AMOUNT, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, upToShort } from "../src/lib/copy/verdict.js";
 import { blocksIn, everyDrawnRouteIn, placed, verdictFor } from "./verdict-cards.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The results card's salary rail names every mark it draws: each tick is an
@@ -11,8 +11,6 @@ import { blocksIn, everyDrawnRouteIn, placed, verdictFor } from "./verdict-cards
  * not hover. The band and the ticks share one scale and one rounding, so a band
  * starting on an amount meets its tick.
  */
-
-const ds = dataset as unknown as Dataset;
 
 // An NL ICT reader whose band starts on the route's one amount (€5,942): one tick, the band on it.
 const WALK: Profile = {
@@ -41,7 +39,7 @@ function expectBandStartsOnItsTick() {
     destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
     occupation_it: "yes", experience_5y: "2plus", salary_eur_year: "band_4",
   };
-  const band = deriveBands(ds, "salary_eur_year").find((b) => b.id === answers.salary_eur_year)!;
+  const band = deriveBands(SHIPPED_DATASET, "salary_eur_year").find((b) => b.id === answers.salary_eur_year)!;
   expect(band.max, "precondition: a band with two edges").toBeDefined();
   const rail = railFor(answers, "de-experienced-worker");
   const drawn = bandLeft(rail);
@@ -62,7 +60,7 @@ function expectEveryDecidingAmountLabelled() {
     qualification: "degree", experience_5y: "2plus", experience_7y: "3to5", nl_recent_grad: "yes", top200_grad: "no",
     age_band: "a30to35",
   };
-  const blueCardResult = evaluate(ds, profile).find((x) => x.route.id === "nl-blue-card")!;
+  const blueCardResult = evaluate(SHIPPED_DATASET, profile).find((x) => x.route.id === "nl-blue-card")!;
   expect(blueCardResult.status, "a not-yet row draws no rail").not.toBe("hold");
   // The amounts the route states on the salary it is measured on, from the dataset.
   const amounts = new Set<number>();
@@ -85,7 +83,7 @@ function expectEveryDecidingAmountLabelled() {
 function expectEveryDrawnRailNamesItsTicks() {
   // Every route, every band: as many ticks as named amounts, always.
   let drawn = 0;
-  for (const country of ds.countries)
+  for (const country of SHIPPED_DATASET.countries)
     for (const drawnRoute of everyDrawnRouteIn(verdictFor({ ...WALK, destination: country.code.toLowerCase() }))) {
       const html = blocksIn(drawnRoute.html, "rail");
       if (!html) continue;
@@ -133,18 +131,18 @@ describe("the rail says where the reader stands", () => {
 
   it("says how the band stands against each amount, in the card's own words", () => {
     // The reader who answered the band that starts on the route's amount.
-    expect(deriveBands(ds, "salary_eur_month").find((b) => b.id === WALK.salary_eur_month)!.min).toBe(5942);
+    expect(deriveBands(SHIPPED_DATASET, "salary_eur_month").find((b) => b.id === WALK.salary_eur_month)!.min).toBe(5942);
     expect(asksRowsOf(railFor(WALK, "nl-ict"))[0]).toContain(ABOVE_THE_AMOUNT);
     // A band wholly below says how far short, the way the gap note does.
     const below: Profile = { ...WALK, salary_eur_month: "band_5" };
-    const band = deriveBands(ds, "salary_eur_month").find((b) => b.id === below.salary_eur_month)!;
+    const band = deriveBands(SHIPPED_DATASET, "salary_eur_month").find((b) => b.id === below.salary_eur_month)!;
     expect(band.max).toBeLessThanOrEqual(5942);
     expect(asksRowsOf(railFor(below, "nl-ict"))[0]).toContain(` · ${upToShort(formatEURPer(5942 - band.min!, "month"))}`);
   });
 
   it("a band that crosses an amount is drawn crossing it", () => {
     const profile: Profile = { ...WALK, salary_eur_month: "band_5" };
-    const declared = deriveBands(ds, "salary_eur_month").find((b) => b.id === profile.salary_eur_month)!;
+    const declared = deriveBands(SHIPPED_DATASET, "salary_eur_month").find((b) => b.id === profile.salary_eur_month)!;
     const html = railFor(profile, "nl-ict");
     const band = bandLeft(html)!;
     const left = Number.parseFloat(band[1]);

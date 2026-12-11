@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { WHO_THIS_DOES_NOT_BIND } from "../src/lib/copy/route-page.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { scopeLine, type Dataset, type Profile } from "permit-rulebook-data";
 import { NOT_CHECKED_HEADING, NOT_REQUIRED_FOR_YOUR_PASSPORT, ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { readOn } from "../src/lib/copy/quotes.js";
@@ -10,27 +9,26 @@ import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses }
 import { resultOf, routeOf, statementOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** A statement as the dataset writes it. A card explains a shorthand on its
  * first use on the screen (#156), so the blocks below are read without the
  * explainers. */
 const statementText = (route: string, statement: string): string =>
-  statementOf(ds, route, statement).text;
+  statementOf(SHIPPED_DATASET, route, statement).text;
 
 const carveOutText = (route: string, statement: string): string =>
-  statementOf(ds, route, statement).except!.text;
+  statementOf(SHIPPED_DATASET, route, statement).except!.text;
 
 /** A route's card on the verdict these answers read, on the shipped dataset
  * or on one a test writes. */
-const cardFor = (answers: Profile, route: string, data: Dataset = ds): string =>
+const cardFor = (answers: Profile, route: string, data: Dataset = SHIPPED_DATASET): string =>
   drawnRouteOn(verdictOn(data, answers), route);
 /** What else the card says is required, and what it says the passport is not
  * required to do — each read without the explainers. */
 const precondOf = (answers: Profile, route: string): string =>
   withoutGlosses(blocksIn(cardFor(answers, route), "preconditions", "preconditions asked"));
-const carveOutOf = (answers: Profile, route: string, data: Dataset = ds): string =>
+const carveOutOf = (answers: Profile, route: string, data: Dataset = SHIPPED_DATASET): string =>
   withoutGlosses(blocksIn(cardFor(answers, route, data), "caveat carveout"));
 
 /**
@@ -51,7 +49,7 @@ const SPONSOR_ID = "employer-must-be-a-recognised-sponsor";
 const SPONSOR = statementText("nl-hsm-30plus", SPONSOR_ID);
 /** The carve-out that releases a Turkish passport from it, with its own quote
  * and read day. */
-const SPONSOR_CARVE_OUT = statementOf(ds, "nl-hsm-30plus", SPONSOR_ID).except!;
+const SPONSOR_CARVE_OUT = statementOf(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).except!;
 
 /**
  * On the screens a reader actually sees, the product asks which passport a
@@ -61,8 +59,8 @@ const SPONSOR_CARVE_OUT = statementOf(ds, "nl-hsm-30plus", SPONSOR_ID).except!;
  */
 describe("the card for a Turkish passport on the Dutch highly skilled migrant route", () => {
   it("shows the route as it does today — a carve-out changes what is stated, never what is scored", () => {
-    expect(resultOf(ds, turkish, "nl-hsm-30plus").status).toBe("met");
-    expect(resultOf(ds, japanese, "nl-hsm-30plus").status).toBe("met");
+    expect(resultOf(SHIPPED_DATASET, turkish, "nl-hsm-30plus").status).toBe("met");
+    expect(resultOf(SHIPPED_DATASET, japanese, "nl-hsm-30plus").status).toBe("met");
   });
 
   it("does not state the recognised-sponsor condition to this reader", () => {
@@ -75,7 +73,7 @@ describe("the card for a Turkish passport on the Dutch highly skilled migrant ro
   });
 
   it("does not count a condition that does not bind this reader among the ones stated", () => {
-    const route = routeOf(ds, "nl-hsm-30plus");
+    const route = routeOf(SHIPPED_DATASET, "nl-hsm-30plus");
     const line = blocksIn(cardFor(turkish, "nl-hsm-30plus"), "scoped");
     expect(line).toContain(scopeLine(route, { reader: "answered", profile: turkish }));
     expect(line).not.toContain(scopeLine(route, { reader: "answered", profile: {} }));
@@ -112,10 +110,10 @@ describe("the carve-out block on the Dutch highly skilled migrant route's card",
 
 describe("the Dutch highly skilled migrant route's page", () => {
   it("shows both halves on the route page, which has no reader", () => {
-    const html = pageAt(ds, "highly-skilled-migrant-30-or-older");
+    const html = pageAt(SHIPPED_DATASET, "highly-skilled-migrant-30-or-older");
     // The condition, as it stands for everybody.
     expect(html).toContain(SPONSOR);
-    expect(html).toContain(escapeHtml(statementOf(ds, "nl-hsm-30plus", SPONSOR_ID).source!.quote));
+    expect(html).toContain(escapeHtml(statementOf(SHIPPED_DATASET, "nl-hsm-30plus", SPONSOR_ID).source!.quote));
     // And, under it, who it does not bind — its own words, its own quote, its
     // own read date.
     expect(html).toContain(WHO_THIS_DOES_NOT_BIND);
@@ -126,7 +124,7 @@ describe("the Dutch highly skilled migrant route's page", () => {
 
 describe("every card block reads the reader's passport", () => {
   it("escapes what it prints, like every other block", () => {
-    const altered = structuredClone(ds);
+    const altered = structuredClone(SHIPPED_DATASET);
     statementOf(altered, "nl-hsm-30plus", SPONSOR_ID).except!.text = "a & b <em>c</em>";
     expect(carveOutOf(turkish, "nl-hsm-30plus", altered)).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
@@ -175,7 +173,7 @@ describe("the other two permits the IND names, and the page that calls the block
   });
 
   it("a route page shows who the provisional residence permit does not bind", () => {
-    const page = routePages(ds, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
+    const page = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).find((p) => p.path.includes("/netherlands/") && p.path.includes("researcher"));
     expect(page, "no Dutch researcher page was built").toBeDefined();
     expect(page!.html).toContain(WHO_THIS_DOES_NOT_BIND);
     // Its own words, after the condition above it has explained the MVV.

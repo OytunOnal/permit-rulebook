@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   SITUATION_FIELD, deriveBands, evaluate, fieldOptions, isScored, phraseAtStartOf, scopeWords, situationsAsked,
-  type Dataset, type Profile,
+  type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { writtenStateMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
@@ -24,8 +23,7 @@ import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { marksOn, situationScreen, writtenStateOf } from "./situation-marks.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** The written state's headline for France → research. */
 const FRANCE_RESEARCH_HEADLINE = "No route we check in France takes a research hosting agreement.";
@@ -48,13 +46,13 @@ const precondFor = (answers: Profile, route: string): string =>
  */
 describe("the interview knows which situations a destination's scored routes ask", () => {
   it("derives the France mark from the dataset, and links the quoted route that would have asked", () => {
-    const mark = writtenStateMarkFor(ds, "fr", "research");
+    const mark = writtenStateMarkFor(SHIPPED_DATASET, "fr", "research");
     expect(mark).not.toBeNull();
     expect(mark!.country).toBe("France");
     expect(mark!.quoted?.route.name).toBe("Talent — researcher (chercheur)"); // ruling 19: the route, not its address
     expect(mark!.quoted?.country.code).toBe("FR"); // ruling 19: and its country, the address the drawing's to build
     // The route is the dataset's own: quoted, not scored, and carrying the answer it would have asked about.
-    const route = ds.countries.find((c) => c.code === "FR")!.routes.find((r) => r.id === "fr-talent-chercheur")!;
+    const route = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!.routes.find((r) => r.id === "fr-talent-chercheur")!;
     expect(isScored(route)).toBe(false);
     expect(route.situations).toEqual(["research"]);
   });
@@ -86,21 +84,21 @@ describe("the interview knows which situations a destination's scored routes ask
 
 /** Checks that only a situation no scored route asks is marked, never the fallback, and only `fr:research` today. */
 function expectOnlyUnaskedSituationsMarked(): void {
-  const asked = situationsAsked(ds);
+  const asked = situationsAsked(SHIPPED_DATASET);
   expect(asked.get("fr")!.has("none")).toBe(false);
   expect(asked.get("es")!.has("none")).toBe(false);
   for (const destination of ["de", "fr", "es", "nl", "all"])
-    for (const o of fieldOptions(ds, SITUATION_FIELD)) {
-      const mark = writtenStateMarkFor(ds, destination, o.value);
+    for (const o of fieldOptions(SHIPPED_DATASET, SITUATION_FIELD)) {
+      const mark = writtenStateMarkFor(SHIPPED_DATASET, destination, o.value);
       if (o.is_fallback || asked.get(destination)!.has(o.value)) expect(mark, `${destination}:${o.value}`).toBeNull();
       else expect(mark, `${destination}:${o.value}`).not.toBeNull();
     }
   // Which leaves exactly one marked answer in the whole dataset today.
   const marked = ["de", "fr", "es", "nl", "all"].flatMap((d) =>
-    fieldOptions(ds, SITUATION_FIELD).filter((o) => writtenStateMarkFor(ds, d, o.value)).map((o) => `${d}:${o.value}`));
+    fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => writtenStateMarkFor(SHIPPED_DATASET, d, o.value)).map((o) => `${d}:${o.value}`));
   expect(marked).toEqual(["fr:research"]);
   // And no mark before the destination is known.
-  expect(writtenStateMarkFor(ds, undefined, "research")).toBeNull();
+  expect(writtenStateMarkFor(SHIPPED_DATASET, undefined, "research")).toBeNull();
 }
 
 /** Checks France's question 2 marks research alone, with its link, after a still-selectable button. */
@@ -108,7 +106,7 @@ function expectFranceResearchMarkedAfterItsButton(): void {
   const html = situationScreen("fr");
   const marks = marksOn(html);
   expect(Object.keys(marks)).toEqual(["research"]);
-  const country = ds.countries.find((c) => c.code === "FR")!;
+  const country = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!;
   const route = country.routes.find((r) => r.id === "fr-talent-chercheur")!;
   expect(marks.research!.replace(/<[^>]+>/g, "")).toBe(notCheckedQuotedLine(country.name, route.name));
   expect(marks.research).toContain(`<a href="${url("/france/talent-researcher")}">${READ_IT_HERE}</a>`);
@@ -123,7 +121,7 @@ function expectFranceResearchMarkedAfterItsButton(): void {
 function expectMarkEscapesTheNamesItPrints(): void {
   // Ruling 19: the mark carries a route and its country, and the address is
   // built from them. France's quoted route, renamed, its address a query.
-  const { country, route } = writtenStateMarkFor(ds, "fr", "research")!.quoted!;
+  const { country, route } = writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!.quoted!;
   const quoted = {
     country: { ...country, name: "A" },
     route: { ...route, name: "<x>", slug: "b?c=d&e" },
@@ -154,7 +152,7 @@ describe("the zero-open result through a marked option is a written state", () =
 
   it("the masthead carries it with the door as the only markup, and announces the words", () => {
     const answers: Profile = { destination: "fr", situation: "research" };
-    const m = verdictOf(ds, answers, { cameFrom: null, answered: 2 }).action.masthead;
+    const m = verdictOf(SHIPPED_DATASET, answers, { cameFrom: null, answered: 2 }).action.masthead;
     expect(m.headline).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(m.subline).toBe(FRANCE_RESEARCH_SUBLINE);
     expect(m.announced).toBe(FRANCE_RESEARCH_HEADLINE);
@@ -165,7 +163,7 @@ describe("the zero-open result through a marked option is a written state", () =
     );
     // Without it, the subline is text and text only, as it always was.
     const spain: Profile = { destination: "es", situation: "research" };
-    expect(verdictOf(ds, spain, { cameFrom: null, answered: 2 }).action.masthead.sublineHtml).toBeUndefined();
+    expect(verdictOf(SHIPPED_DATASET, spain, { cameFrom: null, answered: 2 }).action.masthead.sublineHtml).toBeUndefined();
   });
 });
 
@@ -229,9 +227,9 @@ describe("a condition the interview asked is never \"not checked here\"", () => 
 /** Every question answered with a real answer — the widest walk there is. */
 const fullyAnsweredProfile = (): Profile => {
   const p: Profile = {};
-  for (const f of ds.fields) {
-    if (f.type === "money_band") { p[f.id] = deriveBands(ds, f.id).at(-1)!.id; continue; }
-    const real = fieldOptions(ds, f.id).find((o) => !o.is_unknown);
+  for (const f of SHIPPED_DATASET.fields) {
+    if (f.type === "money_band") { p[f.id] = deriveBands(SHIPPED_DATASET, f.id).at(-1)!.id; continue; }
+    const real = fieldOptions(SHIPPED_DATASET, f.id).find((o) => !o.is_unknown);
     if (real) p[f.id] = real.value;
   }
   return p;
@@ -241,7 +239,7 @@ const fullyAnsweredProfile = (): Profile => {
 function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
   // Every country on the screen, so every scored route has its card.
   const answers: Profile = { ...fullyAnsweredProfile(), destination: "all" };
-  const results = evaluate(ds, answers).filter((r) => isScored(r.route));
+  const results = evaluate(SHIPPED_DATASET, answers).filter((r) => isScored(r.route));
   const drawnRoutes = everyDrawnRouteIn(verdictFor(answers));
   expect(drawnRoutes.length).toBe(results.length);
   let moved = 0;
@@ -262,10 +260,10 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
 
 describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
-    const address = countryAddresses(ds).find((a) => a.country.code === "FR")!;
-    const page = countryPage(ds, address, PINNED_WATCH_STATE);
+    const address = countryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
+    const page = countryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     expect(page.html).toContain(`<h1>${escapeHtml(countryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
-    const researcher = routePages(ds, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
+    const researcher = routePages(SHIPPED_DATASET, watchStateAt("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(textOf(researcher!.html))
       .toContain(scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));
@@ -274,7 +272,7 @@ describe("the quoted route, the counts and the data page follow", () => {
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
     // The pin moves with the dataset's schema: each schema change updates it here.
-    const text = textOf(dataPage(ds, PINNED_WATCH_STATE).html);
+    const text = textOf(dataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");

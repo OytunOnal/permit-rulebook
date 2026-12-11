@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
   phraseOf, countryVocabulary, fieldOptions, findTerritory, matchOptions, territoryPhraseAtStartOf, territoryPhraseOf,
-  type Dataset,
 } from "permit-rulebook-data";
 import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, territoryLine } from "../src/lib/copy/interview.js";
 import { countrySearchOf } from "../src/lib/country-search/country-search.js";
@@ -11,9 +9,9 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   skipReason, warnNotWalked, withSite,
 } from "./browser-walk.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const ds = dataset as unknown as Dataset;
-const passports = fieldOptions(ds, "citizenship");
+const passports = fieldOptions(SHIPPED_DATASET, "citizenship");
 
 /**
  * #160 — a territory typed in the passport search names its passport.

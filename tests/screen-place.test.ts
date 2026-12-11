@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  SCREEN_PLACE_PHRASES, screenPlacePhrasesIn, textsCheckedForScreenPlace, type CheckedText, type Dataset,
+  SCREEN_PLACE_PHRASES, screenPlacePhrasesIn, textsCheckedForScreenPlace, type CheckedText,
 } from "permit-rulebook-data";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { DEFAULT_PASSPORT, noticePassports, resultsWhere, unknowingWalks, walks } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
 import { everyDrawnRouteIn, verdictFor, withoutGlosses } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** Markup a reader is shown, and where it was read. */
 interface DrawnMarkup {
@@ -23,7 +21,7 @@ const screenPlacePhrasesOn = (markup: DrawnMarkup[]): string[] =>
 
 /** The texts the data's screen-place check reads that `holder` holds. */
 const checkedTextsHeldBy = (holder: CheckedText["holder"]): string[] =>
-  textsCheckedForScreenPlace(ds).filter((t) => t.holder === holder).map((t) => t.text);
+  textsCheckedForScreenPlace(SHIPPED_DATASET).filter((t) => t.holder === holder).map((t) => t.text);
 
 /** The notices and route cards drawn at the end of every destination under
  * every situation: with a passport no Notice names, with each passport a
@@ -45,8 +43,8 @@ function resultNoticesAndCards(): DrawnMarkup[] {
 describe("the screens a reader sees point at no place on the screen", () => {
   it("finds no phrase of the declared set on any route page", () => {
     expect(SCREEN_PLACE_PHRASES.length, "a set to look for").toBeGreaterThan(0);
-    const pages = routePages(ds, PINNED_WATCH_STATE).map((p) => ({ where: p.path, html: p.html }));
-    expect(pages.length, "a page for every route").toBe(ds.countries.flatMap((c) => c.routes).length);
+    const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => ({ where: p.path, html: p.html }));
+    expect(pages.length, "a page for every route").toBe(SHIPPED_DATASET.countries.flatMap((c) => c.routes).length);
     expect(screenPlacePhrasesOn(pages)).toEqual([]);
   });
 

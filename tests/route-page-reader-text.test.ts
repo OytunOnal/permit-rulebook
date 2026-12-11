@@ -3,9 +3,8 @@ import {
   ABBREVIATION_WORDS, DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME,
 } from "../src/lib/copy/frame.js";
 import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/copy/route-page.js";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import {
-  criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion, type Dataset,
+  criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion,
 } from "permit-rulebook-data";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
@@ -15,6 +14,7 @@ import { collectPagesRules } from "./frame-alone.js";
 import { plainTextOf } from "./text-of.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -22,8 +22,7 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  * in the reader's words.
  */
 
-const ds = dataset as unknown as Dataset;
-const pages = routePages(ds, PINNED_WATCH_STATE);
+const pages = routePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /**
  * The pages for routes the product states and does not score. They are route
@@ -31,7 +30,7 @@ const pages = routePages(ds, PINNED_WATCH_STATE);
  * results-shaped furniture they deliberately lack (s9).
  */
 const unscoredPaths = new Set(
-  routeAddresses(ds).filter((a) => !isScored(a.route)).map((a) => a.path),
+  routeAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path),
 );
 
 describe(ONE_PAGE_PER_ROUTE, () => {
@@ -69,7 +68,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("no page rules on the reader, in colour", () => {
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {
-      const uses = [...collectPagesRules(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
+      const uses = [...collectPagesRules(SHIPPED_DATASET).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
       expect(uses.length, token).toBe(0);
     }
   });
@@ -83,7 +82,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every page states its scope in plain words", () => {
     for (const page of pages) {
       const text = plainTextOf(page.html);
-      const route = routeAddresses(ds).find((a) => a.path === page.path)!.route;
+      const route = routeAddresses(SHIPPED_DATASET).find((a) => a.path === page.path)!.route;
       // The reader's words, counted for this route, in the form for a page
       // with no answers (#151).
       expect(text, page.path).toContain(scopeLine(route, { reader: "not-answered" }));
@@ -95,8 +94,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   });
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
@@ -108,8 +107,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = plainTextOf(page.html);
       const whoFor = whoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
@@ -150,15 +149,15 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       thresholdsUnder(c).length > 0 || ("field" in c && c.field === "citizenship");
     let figures = 0;
     const unlisted: string[] = [];
-    for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address, PINNED_WATCH_STATE);
+    for (const address of routeAddresses(SHIPPED_DATASET)) {
+      const page = routePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
-        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));
+        expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(SHIPPED_DATASET, field)));
         figures += 1;
       }
       for (const unlistedCriterion of address.route.criteria.filter(isUnlisted)) {
-        const phrase = criterionPhrase(ds, unlistedCriterion).toLowerCase();
+        const phrase = criterionPhrase(SHIPPED_DATASET, unlistedCriterion).toLowerCase();
         expect(page.description.toLowerCase(), `${page.path}: "${phrase}"`).not.toContain(phrase);
         unlisted.push(`${page.path} ${unlistedCriterion.op}`);
       }
@@ -212,7 +211,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
     const routeNameAt = (path: string): string =>
-      routeAddresses(ds).find((address) => address.path === path)!.route.name;
+      routeAddresses(SHIPPED_DATASET).find((address) => address.path === path)!.route.name;
     const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
     expect(plainTextOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
     expect(plainTextOf(academic.html)).not.toContain("(§ 18b;");
@@ -275,7 +274,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // The block that carries it names the question the interview will ask.
     const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
-    expect(plainTextOf(germanBlueCardPage.html)).toContain(ds.fields.find((field) => field.id === "situation")!.label);
+    expect(plainTextOf(germanBlueCardPage.html)).toContain(SHIPPED_DATASET.fields.find((field) => field.id === "situation")!.label);
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {
@@ -302,7 +301,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const { path, field } of pathQuestions) {
       const page = pages.find((p) => p.path === path);
       expect(page, `no page at ${path}`).toBeDefined();
-      const listed = `<li>${escapeHtml(ds.fields.find((f) => f.id === field)!.label)}</li>`;
+      const listed = `<li>${escapeHtml(SHIPPED_DATASET.fields.find((f) => f.id === field)!.label)}</li>`;
       const asking = [...page!.html.matchAll(/<article class="rule">([\s\S]*?)<\/article>/g)]
         .map((m) => m[1])
         .filter((card) => (/<div class="asks">([\s\S]*?)<\/div>/.exec(card)?.[1] ?? "").includes(listed));

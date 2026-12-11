@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
-import type { Dataset, Profile } from "permit-rulebook-data";
+import type { Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
 import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
@@ -9,8 +8,7 @@ import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-
-const ds = dataset as unknown as Dataset;
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * A reader on a phone asked what "§" means (human walk, 2026-09-08).
@@ -113,7 +111,7 @@ describe("the results card carries the sign without an explainer, from the verdi
   it("prints the § names bare — no explainer, no number restated (amendment 6)", () => {
     // The results screen's box and its ledger, as the verdict and the
     // declaration renderer compose them for the reader's record.
-    const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + declarationHtml(ds, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
+    const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + declarationHtml(SHIPPED_DATASET, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
     expect(text, "no German route name reached the card").toContain("§ 18");
     expect(text).not.toContain(RETIRED_EXPLAINER);
     expect(text).not.toMatch(/section [0-9]/);
@@ -141,7 +139,7 @@ describe.skipIf(skipped !== null)("the results card carries the sign without an 
       const interview = new InterviewPage(site);
       await interview.seed(GERMAN);
       await interview.open();
-      const restored = replayRecord(ds, GERMAN, Object.keys(GERMAN)).answers;
+      const restored = replayRecord(SHIPPED_DATASET, GERMAN, Object.keys(GERMAN)).answers;
       return JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(restored))));
     }, { viewport: { width: 1100, height: 1200 }, mobile: false }) as typeof PAINTED_AS_COMPOSED;
 

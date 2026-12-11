@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import dataset from "permit-rulebook-data/data/dataset.json";
 import { noticeSources, routeProvenance, type Dataset } from "permit-rulebook-data";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
 import { countryPage } from "../src/lib/country-page.js";
@@ -15,6 +14,7 @@ import { DATA_PATH, FEEDBACK_PATH } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
 import { footerIn, stampedDayOf } from "./frame-alone.js";
 import { watchStateAt } from "./watch-state-at.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The read range counts every sentence the site quotes, values and notices
@@ -27,8 +27,6 @@ import { watchStateAt } from "./watch-state-at.js";
  * case reads a copy of the dataset with one notice's `retrieved_at` moved
  * past every other sentence's, at one end or the other.
  */
-
-const ds = dataset as unknown as Dataset;
 
 /** A fixed run, so no case reads the watch's live state. */
 const RUN = watchStateAt("2026-09-30");
@@ -47,7 +45,7 @@ const shifted = (day: string, days: number): string =>
 
 /** A copy of the dataset with its first notice's leading sentence read on `day`. */
 function withNoticeReadOn(day: string): Dataset {
-  const copy = structuredClone(ds);
+  const copy = structuredClone(SHIPPED_DATASET);
   const notice = copy.notices?.[0];
   if (!notice) throw new Error("the dataset carries no notice to re-read");
   notice.source.retrieved_at = day;
@@ -73,7 +71,7 @@ function dayUnder(html: string, term: string): string {
 }
 
 describe("a notice re-read after every value", () => {
-  const NOTICE_DAY = shifted(quotedDays(ds).at(-1)!, 1);
+  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET).at(-1)!, 1);
   const copy = withNoticeReadOn(NOTICE_DAY);
   const html = dataPage(copy, RUN).html;
 
@@ -103,7 +101,7 @@ describe("a notice re-read after every value", () => {
  * (#384; #323, rulings 1 and 7).
  */
 describe("a notice re-read after every value, on every other page", () => {
-  const NOTICE_DAY = shifted(quotedDays(ds).at(-1)!, 1);
+  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET).at(-1)!, 1);
   const copy = withNoticeReadOn(NOTICE_DAY);
 
   it("is the day the feedback page's, the 404's and /status's Rules read stamps print", () => {
@@ -137,7 +135,7 @@ describe("a notice re-read after every value, on every other page", () => {
 });
 
 describe("a notice read before every value", () => {
-  const NOTICE_DAY = shifted(quotedDays(ds)[0]!, -1);
+  const NOTICE_DAY = shifted(quotedDays(SHIPPED_DATASET)[0]!, -1);
   const copy = withNoticeReadOn(NOTICE_DAY);
 
   it("is the oldest read sentence of the copy, and older than every value", () => {

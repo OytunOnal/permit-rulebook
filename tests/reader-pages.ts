@@ -1,9 +1,8 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import rawDataset from "permit-rulebook-data/data/dataset.json";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
-  type Dataset, type Notice, type Profile, type Question, type WatchState,
+  type Notice, type Profile, type Question, type WatchState,
 } from "permit-rulebook-data";
 import { countryPages } from "../src/lib/country-page.js";
 import { dataPage, statusAlias } from "../src/lib/data-page.js";
@@ -19,6 +18,7 @@ import { dist } from "./browser-walk.js";
 import { CARD_LINK, type CardLink } from "./card-link.js";
 import { decode, squeeze } from "./text-of.js";
 import { whyNoBuild } from "./why-no-build.js";
+import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * Every page the build draws from the shipped dataset, as a reader meets it:
@@ -28,8 +28,6 @@ import { whyNoBuild } from "./why-no-build.js";
  * and the module share; the results and the arrival line are drawn by the
  * module in a browser over `dist/`.
  */
-
-const ds = rawDataset as unknown as Dataset;
 
 /** The policy's tag, its content captured, which the frame writes only in a build: a builder under the suite writes none. */
 export const POLICY_TAG = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
@@ -70,15 +68,15 @@ export function builtPages(): ReaderPage[] {
  * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
 export function drawnPages(state: WatchState): ReaderPage[] {
   const pages = [
-    ...countryPages(ds, state), ...routePages(ds, state),
-    dataPage(ds, state), statusAlias(ds, state), feedbackPage(ds, state), notFoundPage(ds, state),
+    ...countryPages(SHIPPED_DATASET, state), ...routePages(SHIPPED_DATASET, state),
+    dataPage(SHIPPED_DATASET, state), statusAlias(SHIPPED_DATASET, state), feedbackPage(SHIPPED_DATASET, state), notFoundPage(SHIPPED_DATASET, state),
   ];
   return [{ where: "/", html: drawnHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
 }
 
 /** The home page's whole document as its builder draws it on `state`: its head, body and closing, in order. */
 export function drawnHomeDocument(state: WatchState): string {
-  const { head, body, closing } = interviewPage(ds, state);
+  const { head, body, closing } = interviewPage(SHIPPED_DATASET, state);
   return head + body + closing;
 }
 
@@ -95,7 +93,7 @@ export const DEFAULT_PASSPORT = "IN";
 /** The passport a reader gives that meets `named`: that passport, or, where
  * `named` is a class of passports, the first passport in it. */
 function passportMeeting(named: string): string {
-  const options = fieldOptions(ds, PASSPORT_FIELD);
+  const options = fieldOptions(SHIPPED_DATASET, PASSPORT_FIELD);
   const option = options.find((o) => o.value === named) ?? options.find((o) => o.implies?.includes(named));
   if (!option) throw new Error(`precondition: a passport meets "${named}", which a Notice names`);
   return option.value;
@@ -104,7 +102,7 @@ function passportMeeting(named: string): string {
 /** A passport for each passport or class a Notice's condition names, read
  * from the dataset, each once. */
 export function noticePassports(): string[] {
-  const named = (ds.notices ?? [])
+  const named = (SHIPPED_DATASET.notices ?? [])
     .filter((notice) => notice.when.field === PASSPORT_FIELD)
     .flatMap((notice) => (notice.when.value === undefined ? notice.when.values ?? [] : [notice.when.value]));
   return [...new Set(named.map(passportMeeting))];
@@ -144,7 +142,7 @@ export function walkFrom(start: Profile, answerOf: (question: Question) => strin
   const answers: Profile = { ...start };
   const order: string[] = [];
   for (let i = 0; i < MOST_QUESTIONS_ASKED; i++) {
-    const next = remainingQuestions(ds, answers)[0];
+    const next = remainingQuestions(SHIPPED_DATASET, answers)[0];
     if (!next) return { answers, order };
     answers[next.field] = answerOf(next);
     order.push(next.field);
@@ -155,8 +153,8 @@ export function walkFrom(start: Profile, answerOf: (question: Question) => strin
 /** A whole interview for every destination answer under every situation a reader can hold, each question after them answered by `answerOf`. */
 function walksAnsweredBy(answerOf: (question: Question) => string): Walk[] {
   const out: Walk[] = [];
-  const situations = fieldOptions(ds, SITUATION_FIELD).filter((o) => !o.is_unknown);
-  for (const destination of fieldOptions(ds, DESTINATION_FIELD))
+  const situations = fieldOptions(SHIPPED_DATASET, SITUATION_FIELD).filter((o) => !o.is_unknown);
+  for (const destination of fieldOptions(SHIPPED_DATASET, DESTINATION_FIELD))
     for (const situation of situations) {
       const start: Profile = { [DESTINATION_FIELD]: destination.value, [SITUATION_FIELD]: situation.value };
       const rest = walkFrom(start, answerOf);
@@ -190,14 +188,14 @@ export function questionCards(): QuestionCard[] {
   for (const { answers, order } of walks())
     order.forEach((field, i) => {
       const before: Profile = Object.fromEntries(order.slice(0, i).map((f) => [f, answers[f]!]));
-      const remaining = remainingQuestions(ds, before);
+      const remaining = remainingQuestions(SHIPPED_DATASET, before);
       const question = remaining.find((q) => q.field === field);
       if (!question) return;
       cards.push({
         field, before,
         where: `question ${field} after ${JSON.stringify(before)}`,
         html: questionCardHtml({
-          dataset: ds, question, answers: before, asked: order.slice(0, i), editing: null, total: remaining.length,
+          dataset: SHIPPED_DATASET, question, answers: before, asked: order.slice(0, i), editing: null, total: remaining.length,
         }),
       });
     });
@@ -279,7 +277,7 @@ export async function openOnAFullCard(site: PageOnSite, cardPart: string): Promi
 export function resultsWhere({ answers }: Walk): string {
   const passport = answers[PASSPORT_FIELD] ?? "never asked";
   const unknown = Object.keys(answers)
-    .filter((field) => fieldOptions(ds, field).some((o) => o.is_unknown && o.value === answers[field]));
+    .filter((field) => fieldOptions(SHIPPED_DATASET, field).some((o) => o.is_unknown && o.value === answers[field]));
   const notKnowing = unknown.length > 0 ? `, not knowing ${unknown.join(", ")}` : "";
   return `results for ${answers[DESTINATION_FIELD]}/${answers[SITUATION_FIELD]} with passport ${passport}${notKnowing}`;
 }
@@ -308,7 +306,7 @@ export interface ScreenToOpen {
 export function screensToOpen(walksTaken = walks()): ScreenToOpen[] {
   const screens: ScreenToOpen[] = walksTaken.map((walk) => ({ where: resultsWhere(walk), path: "/", record: walk }));
   const all = walks();
-  for (const country of ds.countries) {
+  for (const country of SHIPPED_DATASET.countries) {
     const code = country.code.toLowerCase();
     const elsewhere = all.find((w) => w.answers[DESTINATION_FIELD] !== code && w.answers[DESTINATION_FIELD] !== EVERY_DESTINATION)!;
     for (const record of [null, elsewhere]) {
@@ -338,7 +336,7 @@ const isHeadingOf = (notice: Notice, heading: string): boolean =>
 
 /** The id of each Notice in the dataset that no screen of `screens` draws. */
 export const noticesDrawnOnNone = (screens: DrawnScreen[]): string[] =>
-  (ds.notices ?? [])
+  (SHIPPED_DATASET.notices ?? [])
     .filter((notice) => !screens.some((s) => s.noticeHeadings.some((heading) => isHeadingOf(notice, heading))))
     .map((notice) => notice.id);
 
