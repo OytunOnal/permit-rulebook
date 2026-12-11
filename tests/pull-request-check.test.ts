@@ -46,6 +46,9 @@ const buildJob = jobOf(pages, "build");
 /** The jobs a pull request runs: each whose `if:` does not shut it out. */
 const pullRequestJobNames = jobNamesOf(pages).filter((name) => !shutsOutPullRequest(jobConditionOf(jobOf(pages, name))));
 
+/** The checkout steps of the pages.yml job named. */
+const checkoutsOf = (name: string): string[] => stepsOf(jobOf(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
+
 describe("a pull request is checked on its own head, through a trigger of its own", () => {
   it("the pull_request trigger carries the push trigger's paths, in the same order", () => {
     const pushPaths = triggerPathsOf(pages, "push");
@@ -73,7 +76,6 @@ describe("a pull request is checked on its own head, through a trigger of its ow
   // These jobs run a stranger's pull request's code, so no checkout leaves
   // the run's token in a repository's git config for that code to read.
   it("every checkout in the jobs a pull request runs leaves no token on disk", () => {
-    const checkoutsOf = (name: string): string[] => stepsOf(jobOf(pages, name)).filter((step) => step.includes("uses: actions/checkout@"));
     const checkoutCounts = Object.fromEntries(pullRequestJobNames.map((name) => [name, checkoutsOf(name).length]));
     expect(checkoutCounts, "the checkouts this case reads are not the ones it expects")
       .toEqual({ "data-commit": 1, "data-check": 1, build: 2, audit: 1 });
@@ -118,7 +120,7 @@ describe("a pull request runs the deploy's checks and the audit, and each only r
   // Both of a pull request's checks speak of the one commit reviewed, and
   // neither leaves the run's token on disk for a stranger's code to read.
   it("audit checks out the pull request's head and leaves no token on disk", () => {
-    const checkouts = stepsOf(jobOf(pages, "audit")).filter((step) => step.includes("uses: actions/checkout@"));
+    const checkouts = checkoutsOf("audit");
     expect(checkouts, "the audit no longer checks out the site alone, so this case would not read it").toHaveLength(1);
     expect(checkoutRefOf(checkouts[0]!)).toBe("${{ github.event.pull_request.head.sha }}");
     expect(checkouts[0]).toMatch(/^ {10}persist-credentials: false$/m);
