@@ -37,7 +37,7 @@ export const MENU_SCRIPT = `
     button.addEventListener("click", () => set(!isOpen()));
     // Escape works from anywhere while the menu is open, not only from inside
     // it: a reader who has tabbed out, or never tabbed in, still has the way
-    // out every menu has (Standards review, 2026-09-08). With the menu closed
+    // out every menu has. With the menu closed
     // it is the open group it closes, and the focus goes back to the word that
     // opened it.
     document.addEventListener("keydown", (e) => {

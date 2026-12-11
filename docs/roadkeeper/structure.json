@@ -484,6 +484,7 @@
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
+  "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
   "scripts/print-report.mjs": "presentation",
@@ -11270,6 +11271,73 @@
     "exported": false
    }
   ],
+  "scripts/main-run-cases.mjs": [
+   {
+    "name": "OUT",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "SKIPPED_CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAMED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "readArguments",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "matchExactly",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "decodeAttribute",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "dropLeftOut",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "out",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "file",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "keep",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "vitest",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ran",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-shot.mjs": [
    {
     "name": "report",
@@ -14584,6 +14652,7 @@
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
+  "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
   "scripts/print-report.mjs",
@@ -14650,5 +14719,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0122fe04e6025f6bf76a2062943114347a6aa717fbc4e38ef7cdecadb7ba43e0"
+ "digest": "43485c1fbe214168a84e204eebba3628a3ae132ae9f1f8281cdad0ac2a218b70"
 }
