@@ -9062,6 +9062,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
@@ -9078,6 +9083,11 @@
   {
    "from": "tests/walk-site.test.ts",
    "to": "tests/layout-shifts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
+   "to": "tests/throwaway-folder.ts",
    "kind": "dependency"
   },
   {
@@ -14067,5 +14077,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "1f91f49ceb0cd8b83f8b7a937e36923694b55b775efeee6d8ae697908f44b6dc"
+ "digest": "1f56eeb6934f52a1bfe912ac202ddc6fb7c8596f3dcb4efa8fd164c579399283"
 }
