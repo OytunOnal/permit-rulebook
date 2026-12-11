@@ -34,8 +34,11 @@ export const TRAFFIC_COUNTER_REPORT_FIELDS = [
 
 /** A value as a token of its own: "de" is inside the word "index", and a
  * hashed asset name is not a leak. */
-const token = (value: string) =>
+const matchAsToken = (value: string) =>
   new RegExp(`(^|[^a-z0-9])${value.toLowerCase().replace(/[^a-z0-9]/g, "[^a-z0-9]")}([^a-z0-9]|$)`);
+
+/** What a walk declared and was routed to, and the names a failure is told in. */
+interface CheckedWalk { origin: string; where: string; declared: string[]; routes: string[] }
 
 /**
  * Every request is the counter's, on its own terms, or a same-origin GET with
@@ -45,54 +48,62 @@ const token = (value: string) =>
  * named — which of them fit is the reader's business, so none may reach the
  * counter either. `where` names the walk in the failure.
  */
-export function expectNothingLeft(
-  sent: SentRequest[], { origin, where, declared, routes }: { origin: string; where: string; declared: string[]; routes: string[] },
-): void {
+export function expectNothingLeft(sent: SentRequest[], walk: CheckedWalk): void {
   for (const request of sent) {
     // The counter, and only the counter.
-    if (request.url.startsWith(TRAFFIC_COUNTER_SCRIPT)) {
-      expect(request.method, `${where}: the counter's script was fetched with ${request.method}`).toBe("GET");
-      expect(request.url, `${where}: a query string on the counter's script`).toBe(TRAFFIC_COUNTER_SCRIPT);
-      expect(request.hasPostData, `${where}: a body was sent to the counter's script`).toBe(false);
-      continue;
-    }
-    if (request.url.startsWith(TRAFFIC_COUNTER_REPORTS)) {
-      // The preflight and the report itself, and nothing smuggled into
-      // the address.
-      expect(["POST", "OPTIONS"], `${where}: ${request.method} to the counter`).toContain(request.method);
-      expect(request.url, `${where}: a query string on the counter's report`).toBe(TRAFFIC_COUNTER_REPORTS);
-      if (request.method === "OPTIONS") continue;
-      // What it actually sends, read off the wire.
-      const raw = String(request.postData ?? "");
-      expect(raw, `${where}: a report with no body`).not.toBe("");
-      // Only the page's own origin and path are masked. The query string
-      // is NOT: a route id there is the page's own address and allowed,
-      // an answer there would be a leak (Security review, 2026-09-08).
-      const body = raw.replace(/"location":"([^"?]*)([^"]*)"/g, (_m, _p, query) => `"location":"${query}"`);
-      for (const answer of declared)
-        expect(token(answer).test(body.toLowerCase()), `${where}: ${answer} reached the counter`).toBe(false);
-      for (const route of routes)
-        expect(body.toLowerCase().includes(route.toLowerCase()), `${where}: ${route} reached the counter`)
-          .toBe(false);
-      // And every field it carries is one a person has looked at.
-      const fields = Object.keys(JSON.parse(raw) as Record<string, unknown>);
-      for (const field of fields)
-        expect(TRAFFIC_COUNTER_REPORT_FIELDS, `${where}: the counter sent a field nobody has reviewed: ${field}`)
-          .toContain(field);
-      continue;
-    }
-    // Same origin: no third-party host, ever.
-    expect(request.url.startsWith(origin), `${where}: a request left this origin — ${request.url}`).toBe(true);
-    // GET only: nothing is submitted anywhere.
-    expect(request.method, `${where}: ${request.method} ${request.url}`).toBe("GET");
-    expect(request.hasPostData, `${where}: a body was sent to ${request.url}`).toBe(false);
-    expect(request.postData, `${where}: a body was sent to ${request.url}`).toBe("");
-    // No query string: an answer smuggled into one is still an answer
-    // leaving the device.
-    expect(request.url.includes("?"), `${where}: a query string on ${request.url}`).toBe(false);
-    // And nothing the reader declared appears in the URL as a value of
-    // its own.
-    for (const answer of declared)
-      expect(token(answer).test(request.url.toLowerCase()), `${where}: ${answer} reached ${request.url}`).toBe(false);
+    if (request.url.startsWith(TRAFFIC_COUNTER_SCRIPT)) expectCounterScriptFetch(request, walk);
+    else if (request.url.startsWith(TRAFFIC_COUNTER_REPORTS)) expectCounterReportClean(request, walk);
+    else expectSameOriginGet(request, walk);
   }
+}
+
+/** The counter's script, fetched plainly. */
+function expectCounterScriptFetch(request: SentRequest, { where }: CheckedWalk): void {
+  expect(request.method, `${where}: the counter's script was fetched with ${request.method}`).toBe("GET");
+  expect(request.url, `${where}: a query string on the counter's script`).toBe(TRAFFIC_COUNTER_SCRIPT);
+  expect(request.hasPostData, `${where}: a body was sent to the counter's script`).toBe(false);
+}
+
+/** The counter's preflight or report, carrying no answer, no route and no unreviewed field. */
+function expectCounterReportClean(request: SentRequest, { where, declared, routes }: CheckedWalk): void {
+  // The preflight and the report itself, and nothing smuggled into
+  // the address.
+  expect(["POST", "OPTIONS"], `${where}: ${request.method} to the counter`).toContain(request.method);
+  expect(request.url, `${where}: a query string on the counter's report`).toBe(TRAFFIC_COUNTER_REPORTS);
+  if (request.method === "OPTIONS") return;
+  // What it actually sends, read off the wire.
+  const raw = String(request.postData ?? "");
+  expect(raw, `${where}: a report with no body`).not.toBe("");
+  // Only the page's own origin and path are masked. The query string
+  // is NOT: a route id there is the page's own address and allowed,
+  // an answer there would be a leak (Security review, 2026-09-08).
+  const body = raw.replace(/"location":"([^"?]*)([^"]*)"/g, (_m, _p, query) => `"location":"${query}"`);
+  for (const answer of declared)
+    expect(matchAsToken(answer).test(body.toLowerCase()), `${where}: ${answer} reached the counter`).toBe(false);
+  for (const route of routes)
+    expect(body.toLowerCase().includes(route.toLowerCase()), `${where}: ${route} reached the counter`)
+      .toBe(false);
+  // And every field it carries is one a person has looked at.
+  const fields = Object.keys(JSON.parse(raw) as Record<string, unknown>);
+  for (const field of fields)
+    expect(TRAFFIC_COUNTER_REPORT_FIELDS, `${where}: the counter sent a field nobody has reviewed: ${field}`)
+      .toContain(field);
+}
+
+/** Any other request: a same-origin GET with no body, no query string and no declared answer. */
+function expectSameOriginGet(request: SentRequest, { origin, where, declared }: CheckedWalk): void {
+  // Same origin: no third-party host, ever.
+  expect(request.url.startsWith(origin), `${where}: a request left this origin — ${request.url}`).toBe(true);
+  // GET only: nothing is submitted anywhere.
+  expect(request.method, `${where}: ${request.method} ${request.url}`).toBe("GET");
+  expect(request.hasPostData, `${where}: a body was sent to ${request.url}`).toBe(false);
+  expect(request.postData, `${where}: a body was sent to ${request.url}`).toBe("");
+  // No query string: an answer smuggled into one is still an answer
+  // leaving the device.
+  expect(request.url.includes("?"), `${where}: a query string on ${request.url}`).toBe(false);
+  // And nothing the reader declared appears in the URL as a value of
+  // its own.
+  for (const answer of declared)
+    expect(matchAsToken(answer).test(request.url.toLowerCase()), `${where}: ${answer} reached ${request.url}`)
+      .toBe(false);
 }

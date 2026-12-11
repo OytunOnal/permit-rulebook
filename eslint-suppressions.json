@@ -160,10 +160,5 @@
     "roadkeeper/named-condition": {
       "count": 1
     }
-  },
-  "tests/expect-nothing-left.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }
