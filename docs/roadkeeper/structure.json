@@ -3681,6 +3681,11 @@
   {
    "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
    "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
+   "kind": "inheritance"
+  },
+  {
+   "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
+   "to": "src/lib/verdict/reckon/lib/verdict-layout.ts",
    "kind": "type-only"
   },
   {
@@ -10325,7 +10330,7 @@
     "exported": false
    },
    {
-    "name": "notYetDataReads",
+    "name": "notYetReads",
     "kind": "const",
     "exported": false
    },
@@ -14625,5 +14630,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0a35525cd69d4e3af43693278b8fe3c9a55438724225de4a7b570b55a49ace2a"
+ "digest": "8002a0692801dabd6553866cabd5df39b30e34c54aef138093c911d355bbe035"
 }
