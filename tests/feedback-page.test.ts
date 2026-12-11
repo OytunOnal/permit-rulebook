@@ -14,15 +14,9 @@ import { countryLinks } from "../src/lib/slug.js";
 import { ds, page } from "./s13-feedback-door.js";
 
 /**
- * s13 — the feedback door: the page itself, and what its mail carries.
+ * The feedback page itself, and what its mail carries.
  *
- * A reader may want to say something without anything being wrong, and the only
- * door the product had needed a GitHub account (site #7) on a tracker whose
- * blank issues are switched off. The door becomes an address, and it moves to
- * where it can be seen: one word, *Feedback*, in the header, under the verdict
- * and in the footer, all leading to `/feedback/`.
- *
- * The bound this slice exists to keep: the mail carries nothing the reader
+ * The bound these cases keep: the mail carries nothing the reader
  * declared. It holds here by construction —
  * every `mailto:` is a function of the copy and one address, and of nothing
  * else — and the cases below assert the construction, not the care.
@@ -44,7 +38,7 @@ function expectPageInCopyWords(): void {
   expect(page.path).toBe(FEEDBACK_PATH);
   // Each of the page's own sentences is the copy's, to the character: the
   // eyebrow, the h1, the lede and the note are read back from the markup
-  // that carries them, not merely searched for (Standards review, s13).
+  // that carries them, not merely searched for.
   expect(/<p class="label">([^<]*)<\/p>/.exec(page.html)?.[1]).toBe(FEEDBACK_EYEBROW);
   expect(/<h1>([^<]*)<\/h1>/.exec(page.html)?.[1]).toBe(FEEDBACK);
   expect(/<p class="lede">([^<]*)<\/p>/.exec(page.html)?.[1]).toBe(FEEDBACK_LEDE);
@@ -70,9 +64,8 @@ function expectThreeDoorsInOrder(): void {
 
 /** Checks each door's button is its exact Gmail link, opened in a new tab. */
 function expectButtonsOpenGmail(): void {
-  // The button's link since the human's walk (2026-09-16): every mailto:
-  // opened nothing on their desktop. Same address, same subject, same
-  // headings, in Gmail's query.
+  // The button opens Gmail, as a mailto: opens nothing on a desktop with no
+  // mail app. Same address, same subject, same headings, in Gmail's query.
   const wanted = FEEDBACK_DOORS.map(feedbackGmail);
   expect(gmails(page.html)).toEqual(wanted);
   const body = (lines: string) => encodeURIComponent(lines);
@@ -126,8 +119,8 @@ function expectOwnAppLineUnderEachButton(): void {
 
 /** Checks the address line is a copy button with a glyph, and no link and no visible Copy word. */
 function expectAddressIsCopyButton(): void {
-  // Not a link any more: as a mailto: it opened nothing on the human's
-  // desktop (2026-09-16). The address is the button; the glyph beside it is
+  // Not a link: a mailto: opens nothing on a desktop with no mail app.
+  // The address is the button; the glyph beside it is
   // decorative; the accessible name is the copy's; the "done" word rides on
   // the button as data-done so the script names no string; and no visible
   // "Copy" word is on the page at all.
@@ -262,7 +255,7 @@ function expectNoMailLinkNamesAnAnswer(): void {
 }
 
 /**
- * The promise the whole slice turns on.
+ * The promise the page turns on.
  * `record.test.ts` holds the other half: answers never leave the device.
  */
 describe("the mail carries nothing the reader declared", () => {
