@@ -12,7 +12,7 @@ import {
 import { expectNothingLeft } from "./expect-nothing-left.js";
 import { DESK, PHONE, walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { dist, readFieldOnScreen, skipReason } from "./browser-walk.js";
+import { dist, readFieldOnScreen, skipReason, warnNotWalked } from "./browser-walk.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords } from "./four-country-walks.js";
 
 /**
@@ -172,8 +172,7 @@ describe("the results the walks end on, from the verdict", () => {
  * that reads what the page sent (Security review of s26).
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE NAMED COUNTRY'S WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE NAMED COUNTRY'S WALK", skipped);
 
 interface Result {
   state: string; status: string;

@@ -1,5 +1,5 @@
 import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
-import { skipReason } from "./browser-walk.js";
+import { skipReason, warnNotWalked } from "./browser-walk.js";
 import type { Profile } from "permit-rulebook-data";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -46,12 +46,5 @@ export const walkSkipReason = skipReason();
 /** Says, loudly, that the feedback door's walks did not run, so a skipped
  * suite is not read as a passing one. */
 export function warnFeedbackDoorNotWalked(): void {
-  if (walkSkipReason)
-    process.stderr.write([
-      "",
-      `  !! THE FEEDBACK DOOR WAS NOT WALKED IN A BROWSER: ${walkSkipReason}.`,
-      "     Run: npm run build && npm test",
-      "",
-      "",
-    ].join(String.fromCharCode(10)));
+  if (walkSkipReason) warnNotWalked("THE FEEDBACK DOOR", walkSkipReason);
 }

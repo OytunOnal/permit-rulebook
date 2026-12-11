@@ -7,7 +7,7 @@ import { replayRecord } from "../src/lib/arrival.js";
 import { composePageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { evaluateAtRest, openAtRest, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";
+import { evaluateAtRest, openAtRest, walkBuiltSite, skipReason, tapPencil, warnNotWalked } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -75,14 +75,7 @@ describe("the two records the walks seed", () => {
 });
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE CORRECTION WAS NOT WALKED IN A BROWSER: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join(String.fromCharCode(10)));
+if (skipped) warnNotWalked("THE CORRECTION", skipped);
 
 /**
  * In the page: where the reader is, read the way a reader would read it, the

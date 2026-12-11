@@ -4,7 +4,7 @@ import { drawHoldLine } from "../src/lib/interview-screen/interview-screen.js";
 import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { dist, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";
+import { dist, walkBuiltSite, skipReason, tapPencil, warnNotWalked } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -35,14 +35,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const { DESK, PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE HOLD STATE WAS NOT WALKED IN A BROWSER: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join(String.fromCharCode(10)));
+if (skipped) warnNotWalked("THE HOLD STATE", skipped);
 
 /**
  * In the page: what is on the screen, read as a reader reads it: which

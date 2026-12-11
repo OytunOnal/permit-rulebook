@@ -7,7 +7,7 @@ import { drawVerdict, type Tally } from "../src/lib/verdict/verdict.js";
 import {
   PAINTED_AS_COMPOSED, sayAnswerWords, readCountryName, listCountrySections, composePaintedAsComposedScript, readSaidLine, composeVerdictOn,
 } from "./verdict-cards.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { findCountryQuestion } from "./country-question.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -94,8 +94,7 @@ const makeNotYetOnlyTally = (notYetCount: number): Tally => ({
 
 /** The browser: the walk, with the mark at question 3 and the sentence on France's line. */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE COUNTRY-MARK WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE COUNTRY-MARK WALK", skipped);
 
 /** Each mark drawn under an answer on the screen, with its id and link glyph, so the walk compares what the reader gets. */
 const listMarks = ({ answers }: ScreenShown) =>
