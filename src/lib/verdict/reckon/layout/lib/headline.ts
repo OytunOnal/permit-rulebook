@@ -15,13 +15,13 @@ type ThresholdCriterion = MeasuredOn["criterion"];
 const TIMES_A_YEAR = { year: 1, month: 12 } as const;
 
 /**
- * What the headline reads off the reader's answers and the dataset's
- * questions, handed in by the module's entry, which reads the data package:
- * the destination and situation answers, the country named at question 3
- * where the destination is all four, and the period a money question's amount
- * is stated per, by its field, none where it states none.
+ * The answered dataset with what the headline reads off the reader's answers
+ * and the dataset's questions, handed in by the module's entry, which reads
+ * the data package: the destination and situation answers, the country named
+ * at question 3 where the destination is all four, and the period a money
+ * question's amount is stated per, by its field, none where it states none.
  */
-export interface HeadlineReads {
+export interface HeadlineReads extends AnsweredDataset {
   destination: string | undefined;
   situation: string | undefined;
   namedCountry: string | undefined;
@@ -30,13 +30,13 @@ export interface HeadlineReads {
 
 /** The written state's key for these answers, or none: reckoned once, onto
  * the written-state headline, which the written state's words read. */
-function findWrittenStateKey(answeredDataset: AnsweredDataset, reads: HeadlineReads): WrittenStateKey | null {
+function findWrittenStateKey(reads: HeadlineReads): WrittenStateKey | null {
   const { destination, situation, namedCountry: named } = reads;
   if (destination === undefined || situation === undefined) return null;
   // Keyed by the named country where the destination is all four, and by the
   // destination itself everywhere else.
   const key = named ?? destination;
-  const mark = findWrittenStateMark(answeredDataset.dataset, key, situation);
+  const mark = findWrittenStateMark(reads.dataset, key, situation);
   return mark ? { key, named, mark, situation } : null;
 }
 
@@ -73,9 +73,9 @@ function measureShareStillMissing(answeredDataset: AnsweredDataset, routeResult:
  * and a yearly line compare: its money threshold. A route short on points
  * alone asks no amount, and ranks after one that does.
  */
-function readYearlyAmountAsked(answeredDataset: AnsweredDataset, reads: HeadlineReads, routeResult: RouteResult): number {
+function readYearlyAmountAsked(reads: HeadlineReads, routeResult: RouteResult): number {
   if (routeResult.gap_max === undefined) return Infinity;
-  const measured = findMeasuredCriterionOrThrow(answeredDataset, routeResult);
+  const measured = findMeasuredCriterionOrThrow(reads, routeResult);
   const period = reads.readPeriod(measured.field);
   if (period === undefined) throw new Error(`${measured.field} is a money question with no period`);
   return measured.threshold.amount * TIMES_A_YEAR[period];
@@ -84,12 +84,12 @@ function readYearlyAmountAsked(answeredDataset: AnsweredDataset, reads: Headline
 /** The route within reach with the smallest share of its amount still
  * missing (ruling 11 on #187); on a tie, the smaller amount, then the
  * dataset's order (ruling 29 on #310); none where no route is within reach. */
-function findNearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: HeadlineReads, near: RouteResult[]): string | null {
-  const order = answeredDataset.dataset.countries.flatMap((country) => country.routes.map((route) => route.id));
+function findNearestRouteWithinReach(reads: HeadlineReads, near: RouteResult[]): string | null {
+  const order = reads.dataset.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
     .map((routeResult) => ({
-      id: routeResult.route.id, share: measureShareStillMissing(answeredDataset, routeResult),
-      amount: readYearlyAmountAsked(answeredDataset, reads, routeResult), at: order.indexOf(routeResult.route.id),
+      id: routeResult.route.id, share: measureShareStillMissing(reads, routeResult),
+      amount: readYearlyAmountAsked(reads, routeResult), at: order.indexOf(routeResult.route.id),
     }))
     .sort((a, b) => a.share - b.share || a.amount - b.amount || a.at - b.at);
   return ranked[0]?.id ?? null;
@@ -115,11 +115,11 @@ function reckonStepsOrNothingOpenHeadline(compared: Compared): HeadlineLayout {
  * whatever else is on screen, the route nearest within reach second (ruling
  * 12 on #187). Something open: the open routes, and that nearest route.
  */
-export function reckonHeadline(answeredDataset: AnsweredDataset, reads: HeadlineReads, compared: Compared): HeadlineLayout {
+export function reckonHeadline(reads: HeadlineReads, compared: Compared): HeadlineLayout {
   const { whole } = compared;
-  const writtenStateKey = compared.zeroOpen ? findWrittenStateKey(answeredDataset, reads) : null;
+  const writtenStateKey = compared.zeroOpen ? findWrittenStateKey(reads) : null;
   if (writtenStateKey) return { kind: "written-state", writtenStateKey };
-  const nearest = findNearestRouteWithinReach(answeredDataset, reads, whole.near);
+  const nearest = findNearestRouteWithinReach(reads, whole.near);
   const unsettled = whole.unsettled.length;
   if (!whole.met.length && unsettled) return { kind: "unsettled", routes: unsettled, nearest };
   if (compared.zeroOpen) return reckonStepsOrNothingOpenHeadline(compared);

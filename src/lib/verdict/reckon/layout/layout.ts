@@ -31,9 +31,11 @@ import type {
 const findNamedCountry = (answers: Profile): string | undefined =>
   answers[DESTINATION_FIELD] === EVERY_COUNTRY_ANSWER ? answers[SITUATION_COUNTRY_FIELD] : undefined;
 
-/** What the headline reads off the answers and the dataset's questions, read
- * here so the headline's file reaches nothing outside the project. */
+/** The answered dataset with what the headline reads off the answers and the
+ * dataset's questions, read here so the headline's file reaches nothing
+ * outside the project. */
 const gatherHeadlineReads = ({ dataset, answers }: AnsweredDataset): HeadlineReads => ({
+  dataset, answers,
   destination: answers[DESTINATION_FIELD], situation: answers[SITUATION_FIELD], namedCountry: findNamedCountry(answers),
   readPeriod: (field) => periodOf(dataset, field),
 });
@@ -170,13 +172,15 @@ const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 const headlineNamesAStep = (headline: HeadlineLayout): boolean => headline.kind === "steps";
 
 /** Single destination: the flat layout, no country sections. */
-function reckonOneCountryLayout(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings): ComparedLayout {
+function reckonOneCountryLayout(
+  answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings, headlineReads: HeadlineReads,
+): ComparedLayout {
   const code = compared.inView.visible[0]!.code;
   const steps = placeSteps(answeredDataset, compared.steps, { code, listRoutesOfStep: (step) => step.unlock.routes });
   const groups = reckonGroups(answeredDataset, {
     grouped: compared.whole, steps, ...reckonLines(compared, code), results: compared.inView.results,
   });
-  const headline = reckonHeadline(answeredDataset, gatherHeadlineReads(answeredDataset), compared);
+  const headline = reckonHeadline(headlineReads, compared);
   return {
     kind: "one-country", country: code, strip: reckonStrip(compared), headline, groups, routeStandings: compared.routeStandings,
     stepsOnLine: (headlineNamesAStep(headline) || !steps.length) ? null : steps.length,
@@ -256,11 +260,12 @@ function reckonCountrySection(answeredDataset: AnsweredDataset, compared: Compar
  * question 3 alone decides it (ruling 1 on #362), whatever is open anywhere;
  * with no country named, the sections keep the dataset's order.
  */
-function reckonCountrySectionsLayout(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings): ComparedLayout {
+function reckonCountrySectionsLayout(
+  answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings, headlineReads: HeadlineReads,
+): ComparedLayout {
   const { visible } = compared.inView;
-  const reads = gatherHeadlineReads(answeredDataset);
-  const headline = reckonHeadline(answeredDataset, reads, compared);
-  const lead = reads.namedCountry;
+  const headline = reckonHeadline(headlineReads, compared);
+  const lead = headlineReads.namedCountry;
   const sections = sortNamedFirst(visible, lead).map((country) => reckonCountrySection(answeredDataset, compared, { country, lead }));
   const holdings: CountryHolding[] = sections.map((s) => ({ country: s.country, steps: s.tally.steps, open: s.tally.open }));
   return {
@@ -275,7 +280,8 @@ function reckonCountrySectionsLayout(answeredDataset: AnsweredDataset, compared:
  * standing by its id: every route the groups list, closed ones included. */
 export function reckonLayout(answeredDataset: AnsweredDataset, compared: Compared): ComparedLayout {
   const withRouteStandings: ComparedWithRouteStandings = { ...compared, routeStandings: reckonRouteStandings(answeredDataset, compared.inView) };
+  const headlineReads = gatherHeadlineReads(answeredDataset);
   return compared.inView.visible.length === 1
-    ? reckonOneCountryLayout(answeredDataset, withRouteStandings)
-    : reckonCountrySectionsLayout(answeredDataset, withRouteStandings);
+    ? reckonOneCountryLayout(answeredDataset, withRouteStandings, headlineReads)
+    : reckonCountrySectionsLayout(answeredDataset, withRouteStandings, headlineReads);
 }
