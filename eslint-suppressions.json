@@ -131,13 +131,5 @@
     "max-lines-per-function": {
       "count": 1
     }
-  },
-  "tests/s8.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "roadkeeper/constant-reason": {
-      "count": 2
-    }
   }
 }
