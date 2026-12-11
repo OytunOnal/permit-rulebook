@@ -1,7 +1,7 @@
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { builtPages as builtReaderPages } from "./reader-pages.js";
+import { builtPages } from "./reader-pages.js";
 import { readText } from "./read-text.js";
 
 /**
@@ -17,8 +17,8 @@ export const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.
 export const read = (p: string) => readText(root(p));
 
 /** Every built page under `dist/`, by its path from the root. Throws where there is no build. */
-export function builtPages(): string[] {
-  return builtReaderPages().map((page) => `dist${page.where}`);
+export function builtPagePaths(): string[] {
+  return builtPages().map((page) => `dist${page.where}`);
 }
 
 /** The text of every `<style>` element in a page's HTML, in order. */

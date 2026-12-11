@@ -5,7 +5,7 @@ import type { Dataset } from "permit-rulebook-data";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { seal, stamps } from "../src/lib/identity.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { builtPages, builtSheetsOf, read, root } from "./built-sheets.js";
+import { builtPagePaths, builtSheetsOf, read, root } from "./built-sheets.js";
 import { frameAlone, styleIn } from "./frame-alone.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -138,7 +138,7 @@ describe(ONE_DEFINITION, () => {
     for (const rule of pairRulesOf(own))
       ownProperties.set(rule.selector, new Set([...ownProperties.get(rule.selector) ?? [], ...rule.properties]));
     expect(drawingsOf(own), "precondition: identity.css draws the pair").toBeGreaterThan(0);
-    const pages = builtPages();
+    const pages = builtPagePaths();
     const routes = ds.countries.flatMap((country) => country.routes).length;
     expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
     expect(pages.length, "precondition: every page is read, the site's, one per route and one per country")
@@ -189,7 +189,7 @@ const MARKS = [markIn(stamps("", "")), markIn(stamps("", "", { live: true }))];
 
 /** Every built page, after checking the site's own are among them. */
 function everyBuiltPage(): string[] {
-  const pages = builtPages();
+  const pages = builtPagePaths();
   expect(pages, "precondition: the site's own pages are built").toEqual(expect.arrayContaining(SITE_PAGES));
   return pages;
 }
