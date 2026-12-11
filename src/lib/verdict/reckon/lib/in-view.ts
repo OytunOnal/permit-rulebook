@@ -1,28 +1,26 @@
 // @level application
-import {
-  DESTINATION_FIELD, evaluate, isClosed, notices, type Country, type Dataset, type Notice, type Profile, type RouteResult,
-  type RoutesFreedByAJobOffer, type Unlock,
-} from "permit-rulebook-data";
+import type { DataTypes } from "../../../data-types.js";
 import { sortArrivalRouteFirst } from "../../../arrival.js";
 import type { Step } from "./steps.js";
+import type { AnsweredDataset } from "./verdict-layout.js";
 
 /** The results a verdict is drawn from, before any of them is placed. */
-export interface ResultsInView {
+export interface ResultsInView<T extends DataTypes> {
   /** The countries the destination answer leaves on the screen: the ones
    * it rules out disappear entirely, since their routes fail on a fact the
    * reader chose, which is not information. */
-  visible: Country[];
+  visible: T["Country"][];
   /** Every scored result in those countries the authority does not close to
    * this passport, the route the reader came from first in its group. */
-  results: RouteResult[];
+  results: T["RouteResult"][];
   /** The routes this passport is shut out of: not open, not within reach
    * and above all not "not yet", a heading that invites the reader back with
    * a better salary on a permit that will never be theirs. */
-  closed: RouteResult[];
+  closed: T["RouteResult"][];
   /** The ids an open question hangs over: their rules are met, and whether
    * the permit is open to the passport at all is the notice's question. */
   unsettledIds: Set<string>;
-  notices: Notice[];
+  notices: T["Notice"][];
   /** The route the reader came from, by its id, or none. */
   cameFrom: string | null;
 }
@@ -30,17 +28,18 @@ export interface ResultsInView {
 /** The destination answer that asks about every country at once. */
 export const EVERY_COUNTRY_ANSWER = "all";
 
-export function reckonResultsInView(dataset: Dataset, answers: Profile, cameFrom: string | null): ResultsInView {
-  const destination = answers[DESTINATION_FIELD];
+export function reckonResultsInView<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, cameFrom: string | null): ResultsInView<T> {
+  const { dataset, answers, reads } = answeredDataset;
+  const destination = answers[reads.fieldIds.destination];
   const asksEveryCountry = destination === undefined || destination === EVERY_COUNTRY_ANSWER;
   const visible = asksEveryCountry ? dataset.countries : dataset.countries.filter((c) => c.code.toLowerCase() === destination);
   const codes = new Set(visible.map((c) => c.code));
-  const scored = sortArrivalRouteFirst(evaluate(dataset, answers).filter((r) => codes.has(r.country)), cameFrom);
-  const applicable = notices(dataset, answers);
+  const scored = sortArrivalRouteFirst(reads.evaluate(dataset, answers).filter((r) => codes.has(r.country)), cameFrom);
+  const applicable = reads.listNotices(dataset, answers);
   return {
     visible,
-    results: scored.filter((r) => !isClosed(r)),
-    closed: scored.filter(isClosed),
+    results: scored.filter((r) => !reads.isClosed(r)),
+    closed: scored.filter(reads.isClosed),
     unsettledIds: new Set(applicable.filter((n) => n.kind === "open-question").flatMap((n) => n.routes ?? [])),
     notices: applicable,
     cameFrom,
@@ -48,21 +47,23 @@ export function reckonResultsInView(dataset: Dataset, answers: Profile, cameFrom
 }
 
 /** The routes of these results, by id, in their order. */
-export const listRouteIds = (results: RouteResult[]): string[] => results.map((r) => r.route.id);
+export const listRouteIds = (results: { route: { id: string } }[]): string[] => results.map((r) => r.route.id);
 
 /** One section's routes, sorted into the groups it draws. */
-export interface GroupedRoutes {
+export interface GroupedRoutes<T extends DataTypes> {
   /** Met, with no open question over them. */
-  met: RouteResult[];
+  met: T["RouteResult"][];
   /** Met, with an open question over them: never counted as open. */
-  unsettled: RouteResult[];
-  near: RouteResult[];
-  hold: RouteResult[];
-  closed: RouteResult[];
+  unsettled: T["RouteResult"][];
+  near: T["RouteResult"][];
+  hold: T["RouteResult"][];
+  closed: T["RouteResult"][];
 }
 
 /** The groups of one section — the whole screen, or one country's. */
-export function groupRoutes(results: RouteResult[], closed: RouteResult[], unsettledIds: Set<string>): GroupedRoutes {
+export function groupRoutes<T extends DataTypes>(
+  results: T["RouteResult"][], closed: T["RouteResult"][], unsettledIds: Set<string>,
+): GroupedRoutes<T> {
   const unsettled = results.filter((r) => r.status === "met" && unsettledIds.has(r.route.id));
   return {
     met: results.filter((r) => r.status === "met" && !unsettledIds.has(r.route.id)),
@@ -77,11 +78,11 @@ export function groupRoutes(results: RouteResult[], closed: RouteResult[], unset
  * groups, whether nothing is open anywhere, the steps in the order the screen
  * offers them, the rows of the arranged answers, and what a job offer
  * would free for an explorer (#175). */
-export interface Compared {
-  inView: ResultsInView;
-  whole: GroupedRoutes;
+export interface Compared<T extends DataTypes> {
+  inView: ResultsInView<T>;
+  whole: GroupedRoutes<T>;
   zeroOpen: boolean;
-  steps: Step[];
-  arranged: Unlock[];
-  freed: RoutesFreedByAJobOffer[];
+  steps: Step<T>[];
+  arranged: T["Unlock"][];
+  freed: T["RoutesFreedByAJobOffer"][];
 }

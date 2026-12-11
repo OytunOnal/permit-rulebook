@@ -2,6 +2,7 @@
 import type { VerdictMasthead } from "../../screen.js";
 import type { DrawnCards } from "./drawn-cards.js";
 import type { VerdictLayout } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 
 /**
  * The interview as the verdict reads it: the questions answered so far, which
@@ -31,7 +32,7 @@ export interface Verdict {
    * notice screen, the whole body. */
   notices: string;
   /** Where everything stands, with no words and no markup (#314). */
-  layout: VerdictLayout;
+  layout: VerdictLayout<PackageTypes>;
   /** Each drawn route's card or row markup, and each drawn step's title and
    * card markup, by the id the layout gives it; none on the notice screen. */
   cards: DrawnCards;

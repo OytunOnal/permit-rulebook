@@ -3,6 +3,7 @@ import { phraseOf } from "permit-rulebook-data";
 import { STEPS_LINE_LEAD, sayStepsCountIn, sayStepsThatWouldUnlockMore } from "../../copy/verdict.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import type { ComparedLayout } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 
 /** The id a country's steps heading carries, which the Steps line links to. */
 export const composeStepsAnchor = (country: string): string => `steps-${country.toLowerCase()}`;
@@ -18,7 +19,7 @@ const drawStepsLink = (country: string, words: string): string =>
  * one-country result the whole line is the one link, to the layout's country.
  * A section holding steps is always open, so no link lands in a collapsed one.
  */
-export function drawStepsLine(layout: ComparedLayout): string {
+export function drawStepsLine(layout: ComparedLayout<PackageTypes>): string {
   if (layout.kind === "one-country") {
     if (layout.stepsOnLine === null) return "";
     return `<p class="steps-line">${drawStepsLink(layout.country, sayStepsThatWouldUnlockMore(layout.stepsOnLine))}</p>`;

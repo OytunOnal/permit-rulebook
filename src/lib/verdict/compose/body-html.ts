@@ -22,6 +22,7 @@ import { composeWrittenStateTally } from "./written-state.js";
 import type {
   ArrangedLine, ComparedLayout, CountrySection, JobOfferLine, Strip, Tally, VerdictGroup, VerdictLayout,
 } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 
 /** What the body is drawn from: the screen it words things on, and the cards
  * already drawn, by id. */
@@ -180,7 +181,7 @@ function drawCountrySection(drawing: BodyDrawing, section: CountrySection): stri
 
 /** The one-country layout's groups, its steps heading with the tail the flat
  * layout adds. */
-const drawFlatAdditions = (layout: ComparedLayout & { kind: "one-country" }): SectionAdditions => ({
+const drawFlatAdditions = (layout: ComparedLayout<PackageTypes> & { kind: "one-country" }): SectionAdditions => ({
   stepsHeading: drawStepsHeading(layout.country, `<b>${escapeHtml(STEPS_HEADING)}</b> — ${escapeHtml(STEPS_HEADING_TAIL)}`),
   drawsChoiceLine: layout.drawsChoiceLine,
 });
@@ -199,7 +200,7 @@ const drawFeedbackLine = (): string =>
 /** The body under the notices, drawn from the layout and the cards drawn for
  * it: the strip, the flat groups or the Choice line where drawn and a section
  * per country, and the offer; nothing on the notice screen. */
-export function drawBody(screen: VerdictScreen, layout: VerdictLayout, cards: DrawnCards): string {
+export function drawBody(screen: VerdictScreen, layout: VerdictLayout<PackageTypes>, cards: DrawnCards): string {
   const drawing: BodyDrawing = { screen, cards };
   switch (layout.kind) {
     case "notice":

@@ -11,13 +11,20 @@
  * sections open, what each fold holds and what is counted — with each drawn
  * route's and step's markup by its id (#314).
  */
-import { contradictionsIn, type Dataset, type Profile } from "permit-rulebook-data";
+import {
+  contradictionsIn, decidingCriteria, deriveBands, evaluate, fieldOptions, forEachCriterion, gapCriterionOf, isClosed,
+  isPlacedElsewhere, isStepGated, itemRows, liveUnknowns, notices, periodOf, routesAJobOfferFrees, unlockProfile, unlocks,
+  type Dataset, type Profile,
+} from "permit-rulebook-data";
 import { drawNotice, type VerdictScreen } from "./compose/card/cards.js";
+import { fieldIds, type PackageTypes } from "../data-package.js";
 import { escapeHtml } from "../escape-html.js";
 import { createPageGlossary } from "../gloss.js";
+import { findWrittenStateMark } from "../situations.js";
 import { drawCards } from "./compose/drawn-cards.js";
 import {
-  reckonVerdict, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
+  reckonVerdict, type ComparedLayout as ComparedLayoutOf, type ReckonedComparison, type ReckonedNoticeScreen,
+  type ResultsInView, type RouteStanding as RouteStandingOf, type VerdictLayout as VerdictLayoutOf, type VerdictReads,
 } from "./reckon/reckon-verdict.js";
 import { composeComparedHeadline } from "./compose/headline.js";
 import { drawBody } from "./compose/body-html.js";
@@ -33,16 +40,40 @@ import "./verdict.css";
 export type { InterviewSoFar, Verdict, VerdictAction } from "./compose/types.js";
 export type { StepCard } from "./compose/drawn-cards.js";
 export type {
-  AnswerRef, ArrangedLine, ComparedLayout, CountrySection, Explore, Fold, HeadlineLayout, JobOfferLine, RouteGroupKind,
-  RouteStanding, StepPlace, Strip, Tally, VerdictGroup, VerdictLayout,
+  AnswerRef, ArrangedLine, CountrySection, Explore, Fold, HeadlineLayout, JobOfferLine, RouteGroupKind,
+  StepPlace, Strip, Tally, VerdictGroup,
 } from "./reckon/reckon-verdict.js";
+
+/** A comparison's layout, its routes' standings in the data package's types. */
+export type ComparedLayout = ComparedLayoutOf<PackageTypes>;
+/** A route's standing on the reader's answers, in the data package's types. */
+export type RouteStanding = RouteStandingOf<PackageTypes>;
+/** The screen's body as data, in the data package's types. */
+export type VerdictLayout = VerdictLayoutOf<PackageTypes>;
+
+/** What the verdict's reckoning reads from the data package, handed to it
+ * here, so the reckoning imports nothing outside the project; the
+ * written-state mark is `situations.ts`'. */
+const verdictReads: VerdictReads<PackageTypes> = {
+  fieldIds, evaluate, isClosed, deriveBands, forEachCriterion, isPlacedElsewhere, isStepGated, findWrittenStateMark,
+  listNotices: notices,
+  listUnlocks: unlocks,
+  listFieldOptions: fieldOptions,
+  readPeriod: periodOf,
+  listItemRows: itemRows,
+  listRoutesFreedByAJobOffer: routesAJobOfferFrees,
+  composeAnswersWithUnlock: unlockProfile,
+  findGapCriterion: gapCriterionOf,
+  listDecidingCriteria: decidingCriteria,
+  listLiveUnknowns: liveUnknowns,
+};
 
 /**
  * The screen no route can produce: this passport needs no permit at all, and
  * the notice IS the result. Only a notice that answers instead of the routes
  * takes the screen; any other notice still stands on it, after.
  */
-function composeOutrightVerdict(screen: VerdictScreen, reckoned: ReckonedNoticeScreen): Verdict {
+function composeOutrightVerdict(screen: VerdictScreen, reckoned: ReckonedNoticeScreen<PackageTypes>): Verdict {
   const { outright, others } = reckoned;
   return {
     action: { kind: "answered-outright", masthead: composeNoticeMasthead(outright[0].title) },
@@ -57,7 +88,7 @@ function composeOutrightVerdict(screen: VerdictScreen, reckoned: ReckonedNoticeS
  * answer the reader contradicted must never arrive silently. The pairs and
  * their wording are the dataset's.
  */
-function drawNoticesAbove(screen: VerdictScreen, inView: ResultsInView): string {
+function drawNoticesAbove(screen: VerdictScreen, inView: ResultsInView<PackageTypes>): string {
   const clash = contradictionsIn(screen.dataset, screen.answers)
     .map((c) => `<p class="clash" role="status">${escapeHtml(c.say)}</p>`).join("");
   return clash + inView.notices.map((n) => drawNotice(n, screen.glossary)).join("");
@@ -68,7 +99,7 @@ function drawNoticesAbove(screen: VerdictScreen, inView: ResultsInView): string 
  * first, the masthead with the Steps line where there is one, then every card in the order the screen lists them, so
  * a screen explains an abbreviation on its first use.
  */
-function composeComparedVerdict(screen: VerdictScreen, compared: ReckonedComparison, interview: InterviewSoFar): Verdict {
+function composeComparedVerdict(screen: VerdictScreen, compared: ReckonedComparison<PackageTypes>, interview: InterviewSoFar): Verdict {
   const notices = drawNoticesAbove(screen, compared.inView);
   const { layout } = compared;
   const headline = composeComparedHeadline(screen, compared);
@@ -84,7 +115,7 @@ function composeComparedVerdict(screen: VerdictScreen, compared: ReckonedCompari
 /** The verdict on these answers: the reckoning's, drawn. */
 export function composeVerdict(dataset: Dataset, answers: Profile, interview: InterviewSoFar): Verdict {
   const screen: VerdictScreen = { dataset, answers, glossary: createPageGlossary(), cameFrom: interview.cameFrom };
-  const reckoned = reckonVerdict(dataset, answers, interview.cameFrom);
+  const reckoned = reckonVerdict(verdictReads, { dataset, answers }, interview.cameFrom);
   return reckoned.kind === "answered-outright"
     ? composeOutrightVerdict(screen, reckoned)
     : composeComparedVerdict(screen, reckoned, interview);

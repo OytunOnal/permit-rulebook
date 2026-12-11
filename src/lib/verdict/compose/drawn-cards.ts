@@ -5,6 +5,7 @@ import {
   type ResultWithRouteStanding, type VerdictScreen,
 } from "./card/cards.js";
 import type { ReckonedComparison, StepPlace, VerdictGroup } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 import { findRouteStanding, findStep, listGroups } from "./find-route-standing.js";
 import { indexByUniqueKey, readOwnValueOrThrow } from "../lib/index-by-unique-key.js";
 
@@ -25,7 +26,7 @@ export interface DrawnCards {
  * reckoned from, and its results by route id. */
 interface Drawing {
   screen: VerdictScreen;
-  compared: ReckonedComparison;
+  compared: ReckonedComparison<PackageTypes>;
   results: Map<string, RouteResult>;
 }
 
@@ -89,7 +90,7 @@ function drawGroupCards(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]
  * the one-country layout a card carries its country's chip; a country's own
  * section names its country once, on its summary row.
  */
-export function drawCards(screen: VerdictScreen, compared: ReckonedComparison): DrawnCards {
+export function drawCards(screen: VerdictScreen, compared: ReckonedComparison<PackageTypes>): DrawnCards {
   const at: Drawing = {
     screen, compared,
     results: new Map([...compared.inView.results, ...compared.inView.closed].map((r) => [r.route.id, r])),

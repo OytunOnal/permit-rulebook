@@ -5,6 +5,7 @@ import {
   ABOVE_THE_AMOUNT, BELOW_THE_AMOUNT, RAIL_ROWS_LABEL, WHAT_THIS_ROUTE_ASKS, YOUR_ANSWER, sayUpToShort,
 } from "../../../../copy/verdict.js";
 import type { BandAgainstThreshold, MeasuredOn } from "../../../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../../../data-package.js";
 import { composePrintedAmount } from "../../printed-shortfall.js";
 
 /** Where the reader's band stands against one threshold, as the route
@@ -75,7 +76,7 @@ function drawAnswerMark(band: Band, scale: RailScale): string {
  * there, and each threshold the route asks with where the band stands against
  * it; with no band, no rail.
  */
-export function drawRail(dataset: Dataset, measuredOn: MeasuredOn | null): string {
+export function drawRail(dataset: Dataset, measuredOn: MeasuredOn<PackageTypes> | null): string {
   if (!measuredOn?.band) return "";
   const { band, thresholds } = measuredOn;
   const { field } = measuredOn.criterion;
