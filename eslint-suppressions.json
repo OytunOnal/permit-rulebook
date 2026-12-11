@@ -72,11 +72,6 @@
       "count": 2
     }
   },
-  "src/lib/site.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
-  },
   "src/lib/situations.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1

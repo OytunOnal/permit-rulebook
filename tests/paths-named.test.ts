@@ -12,6 +12,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { walkFrom } from "./reader-pages.js";
 import { PAINTED_AS_COMPOSED, everyDrawnRouteIn, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * #155 (rulings 12–13 of #92): a criterion with paths is named by its own
@@ -56,7 +57,7 @@ function ruleCards(html: string): { heading: string; html: string }[] {
 const pageOf = (routeId: string): string => {
   const address = routeAddresses(ds).find((a) => a.route.id === routeId);
   if (!address) throw new Error(`precondition: ${routeId} has a page`);
-  return routePage(ds, address).html;
+  return routePage(ds, address, PINNED_WATCH_STATE).html;
 };
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.

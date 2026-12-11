@@ -1,8 +1,15 @@
 import type { WatchState } from "permit-rulebook-data";
-import { watchState } from "../src/lib/site.js";
+import watchStateFile from "permit-rulebook-data/watch/state.json";
 
 /** A source a run could not read, as the state names it: the watchlist's id and the page. */
 type UnreadEntry = NonNullable<WatchState["unread"]>[number];
+
+/**
+ * The watch's state as the data package holds it today, which the daily watch
+ * rewrites: only for a case that compares a drawn page with the built site,
+ * which the build draws on this state.
+ */
+export const LIVE_WATCH_STATE: WatchState = watchStateFile;
 
 /**
  * The watch's real state as a run on `run` would record it: that day, and
@@ -11,7 +18,7 @@ type UnreadEntry = NonNullable<WatchState["unread"]>[number];
  * comes off the file, never off the case (#382, ruling 22).
  */
 export const watchStateAt = (run: string, unread: UnreadEntry[] = []): WatchState =>
-  ({ ...watchState, last_run: run, unread });
+  ({ ...LIVE_WATCH_STATE, last_run: run, unread });
 
 /**
  * The watch's state pinned to one run, for a case that reads nothing dated off

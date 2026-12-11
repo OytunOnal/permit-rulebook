@@ -11,6 +11,7 @@ import { copyOfDataset } from "./copy-of-dataset.js";
 import { builtPages, headingsOf, questionCards } from "./reader-pages.js";
 import { blocksIn, drawnRouteOn, verdictOn } from "./verdict-cards.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 /** Why the built pages cannot be read here, or null when they can. */
@@ -119,7 +120,7 @@ describe("a slot in a question's label or help is drawn filled", () => {
   it("on the route page's asks block", () => {
     const slotted = datasetWithShortageSlots();
     const address = routeAddresses(slotted).find((a) => a.route.id === "de-blue-card-shortage")!;
-    const { html } = routePage(slotted, address);
+    const { html } = routePage(slotted, address, PINNED_WATCH_STATE);
     expect(html).not.toContain(SLOT_OPENING);
     expect(html).toContain(filled);
   });

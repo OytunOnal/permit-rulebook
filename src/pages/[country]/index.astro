@@ -1,5 +1,7 @@
 ---
 // @level presentation
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { countryPage } from "../../lib/country-page.js";
 import { countryAddresses } from "../../lib/slug.js";
 import { dataset } from "../../lib/valid-dataset.js";
@@ -16,7 +18,7 @@ import { dataset } from "../../lib/valid-dataset.js";
 export async function getStaticPaths() {
   return countryAddresses(dataset).map((address) => ({
     params: { country: address.slug },
-    props: { html: countryPage(dataset, address).html },
+    props: { html: countryPage(dataset, address, watchState).html },
   }));
 }
 
