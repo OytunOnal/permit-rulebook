@@ -71,10 +71,5 @@
     "roadkeeper/inner-levels-pure": {
       "count": 1
     }
-  },
-  "src/pages/[country]/[route].json.ts": {
-    "roadkeeper/constant-reason": {
-      "count": 1
-    }
   }
 }
