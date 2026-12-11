@@ -10255,27 +10255,27 @@
   ],
   "src/lib/verdict/verdict.ts": [
    {
-    "name": "answeredOutright",
+    "name": "composeOutrightVerdict",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "noticesAbove",
+    "name": "drawNoticesAbove",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "comparedVerdictOf",
+    "name": "composeComparedVerdict",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "verdictOf",
+    "name": "composeVerdict",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "verdictHtml",
+    "name": "drawVerdict",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "51af505565b0ea6cbdd8d6793eb67de837e1c08938e884901f4e385281baacbb"
+ "digest": "5017ff8ea2a5317d958e3da71e72495c21da28625af5d3abf58a3c4cf9a2ac90"
 }

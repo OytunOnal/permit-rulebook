@@ -10,7 +10,7 @@ import {
 } from "../src/lib/interview/start-interview.js";
 import { questionMastheadOf } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
-import { verdictOf, type Verdict } from "../src/lib/verdict/verdict.js";
+import { composeVerdict, type Verdict } from "../src/lib/verdict/verdict.js";
 import { stepsIn } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
@@ -46,7 +46,7 @@ function claimsAComparison(text: string): boolean {
 function mastheadOn(step: InterviewStep): Masthead {
   if (step.screen.kind === "question") return questionMastheadOf(step.screen);
   const { answers, asked } = step.state;
-  return verdictOf(SHIPPED_DATASET, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
+  return composeVerdict(SHIPPED_DATASET, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
 }
 
 /** The step a gesture leads to, where it leads to one. */
@@ -72,7 +72,7 @@ const FRANCE_NOTHING: Profile = { destination: "fr", situation: "none", citizens
 const EU_PASSPORT: Profile = { destination: "de", citizenship: "PL" };
 
 const verdictOn = (data: Dataset, answers: Profile, answered = Object.keys(answers).length): Verdict =>
-  verdictOf(data, answers, { cameFrom: null, answered });
+  composeVerdict(data, answers, { cameFrom: null, answered });
 
 /** The routes the engine leaves on a one-country reader's screen: the
  * destination's, less the ones their passport is shut out of. */

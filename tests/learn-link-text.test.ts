@@ -6,7 +6,7 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { learnLinkTextOf } from "../src/lib/quote.js";
-import { verdictHtml } from "../src/lib/verdict/verdict.js";
+import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { walkFrom } from "./reader-pages.js";
 import { plainTextOf } from "./text-of.js";
 import { fieldOnScreen, withSite, skipReason } from "./browser-walk.js";
@@ -98,7 +98,7 @@ function expectBoxExplainsTheActOnlyOnAFreshScreen(): void {
     const [link, ...rest] = anchorsOf(html);
     expect(rest, "the box carries more than the one door").toEqual([]);
     // Whether anything above the box on this screen has already named the act.
-    const body = verdictHtml(verdict);
+    const body = drawVerdict(verdict);
     const spent = body.slice(0, body.indexOf(html)).includes(ACT_EXPANSION.replace("AufenthG ", ""));
     branches.add(spent ? "spent" : "fresh");
     if (spent) {

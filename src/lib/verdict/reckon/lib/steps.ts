@@ -3,8 +3,8 @@ import {
   SITUATION_FIELD, fieldOptions, forEachCriterion, itemRows, routesAJobOfferFrees, unlockProfile,
   type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
-import { byUniqueKey } from "../../lib/by-key.js";
-import { fieldOf } from "../../lib/field-of.js";
+import { indexByUniqueKey } from "../../lib/by-key.js";
+import { findField } from "../../lib/field-of.js";
 import { decideFigureGaps } from "./figure-gaps.js";
 import { findBand } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
@@ -51,7 +51,7 @@ export interface Step {
  * rows on THIS field say whether the table climbs it.
  */
 function readsAsLadder(dataset: Dataset, field: string): boolean {
-  const fieldDefinition = fieldOf(dataset, field);
+  const fieldDefinition = findField(dataset, field);
   const rungs = fieldDefinition?.type === "enum" ? fieldOptions(dataset, field).filter((o) => !o.is_unknown).map((o) => o.value) : [];
   const findRungIndex = (value: string) => rungs.indexOf(value);
   const isTail = (values: string[]) => {
@@ -99,7 +99,7 @@ const ladderCache = new WeakMap<Dataset, Map<string, boolean>>();
  * dataset marks as reachable by acting (`is_attainable`); an answer of any
  * other question is not judged here. */
 function isAttainableWhereImprovable(dataset: Dataset, unlock: Unlock): boolean {
-  const kind = fieldOf(dataset, unlock.field)?.kind;
+  const kind = findField(dataset, unlock.field)?.kind;
   return kind !== "improvable" || unlock.option.is_attainable === true;
 }
 
@@ -161,7 +161,7 @@ function foldLadderRungs(dataset: Dataset, stepRows: Unlock[]): Step[] {
  * before a path answer, then one that meets a route, then the one that opens
  * more; `toSorted` is stable, so a tie keeps the engine's order. */
 function orderSteps(dataset: Dataset, steps: Step[]): Step[] {
-  const isPathAnswer = (step: Step) => fieldOf(dataset, step.unlock.field)?.kind === "path";
+  const isPathAnswer = (step: Step) => findField(dataset, step.unlock.field)?.kind === "path";
   const meetsARoute = (step: Step) => step.unlock.routes.some((r) => r.status === "met");
   return steps.toSorted((a, b) =>
     Number(isPathAnswer(a)) - Number(isPathAnswer(b))
@@ -179,7 +179,7 @@ export const findNearestStep = (steps: Step[]): Step | undefined => steps[0];
 export function titlesABoundedGap(answeredDataset: AnsweredDataset, step: Step): boolean {
   const { dataset, answers } = answeredDataset;
   const { field } = step.unlock;
-  if (fieldOf(dataset, field)?.type !== "money_band") return false;
+  if (findField(dataset, field)?.type !== "money_band") return false;
   const fromFloor = findBand(dataset, field, answers)?.min !== undefined;
   return fromFloor && findBand(dataset, field, unlockProfile(step.unlock, answers))?.min !== undefined;
 }
@@ -249,4 +249,4 @@ export function composeStepKey(step: Step): string {
 /** The screen's steps by the key each step's places name it by; two steps
  * under one key are refused, since a place could name only one of them. */
 export const indexStepsByKey = (steps: Step[]): Record<string, Step> =>
-  byUniqueKey(steps.map((step) => [composeStepKey(step), step]), (key) => `two steps are keyed ${key}`);
+  indexByUniqueKey(steps.map((step) => [composeStepKey(step), step]), (key) => `two steps are keyed ${key}`);

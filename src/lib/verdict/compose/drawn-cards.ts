@@ -6,7 +6,7 @@ import {
 } from "./card/cards.js";
 import type { ReckonedComparison, StepPlace, VerdictGroup } from "../reckon/reckon-verdict.js";
 import { findRouteStanding, findStep, listGroups } from "./find-route-standing.js";
-import { byUniqueKey, ownValueOrThrow } from "../lib/by-key.js";
+import { indexByUniqueKey, readOwnValueOrThrow } from "../lib/by-key.js";
 
 /** A step as the steps group offers it: its title, and its card's markup. */
 export interface StepCard {
@@ -46,8 +46,8 @@ function findPlacedRoute(at: Drawing, id: string): ResultWithRouteStanding {
   return { result, routeStanding: findRouteStanding(at.compared.layout, id) };
 }
 
-const drawRoute = (at: Drawing, id: string, html: (route: ResultWithRouteStanding) => string): DrawnEntry<string> =>
-  [id, html(findPlacedRoute(at, id))];
+const drawRoute = (at: Drawing, id: string, draw: (route: ResultWithRouteStanding) => string): DrawnEntry<string> =>
+  [id, draw(findPlacedRoute(at, id))];
 
 /** A step's card, with the routes it opens in its section, in the order its
  * row lists them. */
@@ -59,25 +59,25 @@ function drawStep(at: Drawing, place: StepPlace): DrawnEntry<StepCard> {
 }
 
 /** A group's routes, each drawn by `html`, and no step. */
-const routeCards = (at: Drawing, ids: string[], html: (route: ResultWithRouteStanding) => string): GroupCards =>
-  ({ routes: ids.map((id) => drawRoute(at, id, html)), steps: [] });
+const drawRouteCards = (at: Drawing, ids: string[], draw: (route: ResultWithRouteStanding) => string): GroupCards =>
+  ({ routes: ids.map((id) => drawRoute(at, id, draw)), steps: [] });
 
 /** One group's cards, as it lists them. */
-function drawGroup(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]): GroupCards {
+function drawGroupCards(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]): GroupCards {
   const { screen } = at;
   switch (group.kind) {
     case "open":
     case "within-reach":
-      return routeCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "status" }));
+      return drawRouteCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "status" }));
     case "unsettled":
-      return routeCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "rules-met" }));
+      return drawRouteCards(at, group.routes, (route) => drawFullCard(screen, route, { chip, badge: "rules-met" }));
     case "steps":
       return { routes: [], steps: group.steps.map((place) => drawStep(at, place)) };
     case "not-yet":
-      return routeCards(at, group.items.flatMap((item) => (typeof item === "string" ? [item] : item.routes)),
+      return drawRouteCards(at, group.items.flatMap((item) => (typeof item === "string" ? [item] : item.routes)),
         (route) => drawNotYetRow(screen, route));
     case "closed":
-      return routeCards(at, group.routes, ({ result }) => drawClosedRow(result, screen.glossary));
+      return drawRouteCards(at, group.routes, ({ result }) => drawClosedRow(result, screen.glossary));
     case "arranged":
       return { routes: [], steps: [] };
   }
@@ -89,28 +89,28 @@ function drawGroup(at: Drawing, group: VerdictGroup, chip: CardLook["chip"]): Gr
  * the one-country layout a card carries its country's chip; a country's own
  * section names its country once, on its summary row.
  */
-export function drawnCardsOf(screen: VerdictScreen, compared: ReckonedComparison): DrawnCards {
+export function drawCards(screen: VerdictScreen, compared: ReckonedComparison): DrawnCards {
   const at: Drawing = {
     screen, compared,
     results: new Map([...compared.inView.results, ...compared.inView.closed].map((r) => [r.route.id, r])),
   };
   const { layout } = compared;
   const chip = layout.kind === "one-country" ? "country" : "none";
-  const drawn = listGroups(layout).map((g) => drawGroup(at, g, chip));
+  const drawn = listGroups(layout).map((g) => drawGroupCards(at, g, chip));
   return {
-    routes: byUniqueKey(drawn.flatMap((g) => g.routes), (id) => `the layout places ${id} twice`),
-    steps: byUniqueKey(drawn.flatMap((g) => g.steps), (id) => `the layout places the step ${id} twice`),
+    routes: indexByUniqueKey(drawn.flatMap((g) => g.routes), (id) => `the layout places ${id} twice`),
+    steps: indexByUniqueKey(drawn.flatMap((g) => g.steps), (id) => `the layout places the step ${id} twice`),
   };
 }
 
 /** A route's drawn markup, by its id; one the verdict did not draw is refused. */
-export const drawnRouteHtml = (cards: DrawnCards, id: string): string =>
-  ownValueOrThrow(cards.routes, id, `no card is drawn for ${id}`);
+export const findDrawnRoute = (cards: DrawnCards, id: string): string =>
+  readOwnValueOrThrow(cards.routes, id, `no card is drawn for ${id}`);
 
 /** The drawn markup of each route, by id, in the order given, joined. */
-export const drawnRoutesHtml = (cards: DrawnCards, routes: string[]): string =>
-  routes.map((id) => drawnRouteHtml(cards, id)).join("");
+export const joinDrawnRoutes = (cards: DrawnCards, routes: string[]): string =>
+  routes.map((id) => findDrawnRoute(cards, id)).join("");
 
 /** A step's drawn card, by its id; one the verdict did not draw is refused. */
-export const drawnStepCard = (cards: DrawnCards, id: string): StepCard =>
-  ownValueOrThrow(cards.steps, id, `no step card is drawn for ${id}`);
+export const findDrawnStepCard = (cards: DrawnCards, id: string): StepCard =>
+  readOwnValueOrThrow(cards.steps, id, `no step card is drawn for ${id}`);

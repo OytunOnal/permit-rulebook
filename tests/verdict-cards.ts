@@ -3,7 +3,7 @@ import { ABBREVIATIONS } from "../src/lib/gloss.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { plainTextOf } from "./text-of.js";
 import {
-  verdictHtml, verdictOf, type CountrySection, type HeadlineLayout, type RouteStanding, type StepCard, type Tally,
+  drawVerdict, composeVerdict, type CountrySection, type HeadlineLayout, type RouteStanding, type StepCard, type Tally,
   type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -14,7 +14,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * page reads it, from a route page when `cameFrom` names one.
  */
 export const verdictOn = (data: Dataset, answers: Profile, cameFrom: string | null = null): Verdict =>
-  verdictOf(data, answers, { cameFrom, answered: Object.keys(answers).length });
+  composeVerdict(data, answers, { cameFrom, answered: Object.keys(answers).length });
 
 /** The markup where a quote ends on this amount: the amount's own quote, not a
  * statement on the same card that also names it in passing. */
@@ -307,7 +307,7 @@ export function quoteLinesIn(html: string): QuoteLine[] {
 
 /**
  * The script that reads, on a results screen, whether the page painted this
- * verdict as `verdictOf` and `verdictHtml` composed it: the headline, the
+ * verdict as `composeVerdict` and `drawVerdict` composed it: the headline, the
  * subline, the Steps line under the masthead (empty where the verdict draws
  * none), and the body under the arrival line. Each composed piece is parsed
  * into an empty copy of the box it is painted in, as the page's own `draw`
@@ -319,7 +319,7 @@ export function paintedAsComposedScript(verdict: Verdict): string {
   const masthead = verdict.action.masthead;
   const composed: Composed = {
     headline: masthead.headline, subline: masthead.subline ?? null, sublineHtml: masthead.sublineHtml ?? null,
-    stepsLineHtml: masthead.stepsLineHtml ?? "", bodyHtml: verdictHtml(verdict),
+    stepsLineHtml: masthead.stepsLineHtml ?? "", bodyHtml: drawVerdict(verdict),
   };
   return `(${readPaintedAsComposedInPage})(${JSON.stringify(composed)})`;
 }

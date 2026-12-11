@@ -15,7 +15,7 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
 import { url } from "../../../../site.js";
 import { routePath } from "../../../../slug.js";
 import type { FigureGap, RouteStanding } from "../../../reckon/reckon-verdict.js";
-import { printedFigureGapOf } from "../../printed-shortfall.js";
+import { printFigureGap } from "../../printed-shortfall.js";
 
 /**
  * The parts a route's full card, its not-yet row and a step card share: the
@@ -60,7 +60,7 @@ export interface ResultWithRouteStanding {
 
 /** Each figure gap printed, in the order given. */
 export const printFigureGaps = (screen: VerdictScreen, gaps: FigureGap[]) =>
-  gaps.map((gap) => printedFigureGapOf(screen.dataset, gap));
+  gaps.map((gap) => printFigureGap(screen.dataset, gap));
 
 /**
  * The points tally, on every card that scores one, the not-yet card's too:

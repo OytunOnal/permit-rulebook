@@ -10,7 +10,7 @@ import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { countryLinks } from "../src/lib/slug.js";
 import { indexedPaths, sitemapXml } from "../src/lib/sitemap.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { verdictHtml } from "../src/lib/verdict/verdict.js";
+import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -170,7 +170,7 @@ describe("the results line", () => {
     // off the screen.
     const line = resultFeedbackLine(`<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`);
     for (const record of [frRecord, allRecord])
-      expect(verdictHtml(verdictFor(record))).toContain(line);
+      expect(drawVerdict(verdictFor(record))).toContain(line);
   });
 
   it("is nowhere in the first paint: a cold / is a question, not a result", () => {
@@ -192,7 +192,7 @@ describe("the results line, from the verdict", () => {
       // after the last country's details; the sentence is the copy's, whole,
       // full stop included: the question and the one word that answers it,
       // the word a link to the page.
-      const body = verdictHtml(verdict);
+      const body = drawVerdict(verdict);
       const link = `<a href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(FEEDBACK)}</a>`;
       expect(body.trimEnd().endsWith(`<p class="say">${resultFeedbackLine(link)}</p>`), "the line is not the last thing in the results body")
         .toBe(true);

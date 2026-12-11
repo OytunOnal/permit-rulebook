@@ -8,8 +8,8 @@ import { composeStepTitle, type VerdictScreen } from "./card/cards.js";
 import { findFirstPlaceOfStep, findRouteStanding, findStep } from "./find-route-standing.js";
 import type { Headline } from "./masthead.js";
 import type { ReckonedComparison, WrittenStateKey } from "../reckon/reckon-verdict.js";
-import { printedShortfallOf } from "./printed-shortfall.js";
-import { writtenStateOf } from "./written-state.js";
+import { printShortfall } from "./printed-shortfall.js";
+import { composeWrittenState } from "./written-state.js";
 
 /**
  * How near the nearest route within reach is, or nothing where there is none
@@ -20,26 +20,26 @@ import { writtenStateOf } from "./written-state.js";
  * result it says which country the route is in; a one-country result names
  * none (ruling 2 on #362).
  */
-function nearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: string | null): string {
+function composeNearNote(screen: VerdictScreen, compared: ReckonedComparison, nearest: string | null): string {
   if (nearest === null) return "";
   const named = compared.inView.results.find((r) => r.route.id === nearest);
   if (!named) throw new Error(`the results hold no nearest route ${nearest}`);
   const country = compared.layout.kind === "countries" ? phraseOf(named.country) : undefined;
   const money = findRouteStanding(compared.layout, named.route.id).shortfall;
-  if (money) return shortfallHeadline(printedShortfallOf(screen.dataset, money), country);
+  if (money) return shortfallHeadline(printShortfall(screen.dataset, money), country);
   if (named.gap_points) return pointsAwayLine(named.gap_points, country);
   return "";
 }
 
 /** A headline's words with the nearest route's gap stressed after them, where
  * there is one. */
-function withNearNote(headline: string, note: string): Headline {
+function stressNearNote(headline: string, note: string): Headline {
   return note ? { headline, emphasis: note } : { headline };
 }
 
 /** The written state's words, for the key the layout's headline carries. */
-function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
-  const writtenState = writtenStateOf(screen.dataset, writtenStateKey);
+function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
+  const writtenState = composeWrittenState(screen.dataset, writtenStateKey);
   return { headline: writtenState.headline, writtenState };
 }
 
@@ -51,13 +51,13 @@ function writtenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenSta
  * first by its card's title; nothing open, with what to do next as part
  * of the one line; or the open routes, the nearest within reach stressed.
  */
-export function comparedHeadlineOf(screen: VerdictScreen, compared: ReckonedComparison): Headline {
+export function composeComparedHeadline(screen: VerdictScreen, compared: ReckonedComparison): Headline {
   const reckoned = compared.layout.headline;
   switch (reckoned.kind) {
     case "written-state":
-      return writtenStateHeadline(screen, reckoned.writtenStateKey);
+      return composeWrittenStateHeadline(screen, reckoned.writtenStateKey);
     case "unsettled":
-      return withNearNote(unsettledHeadline(reckoned.routes), nearNote(screen, compared, reckoned.nearest));
+      return stressNearNote(unsettledHeadline(reckoned.routes), composeNearNote(screen, compared, reckoned.nearest));
     case "steps": {
       const step = findStep(compared, reckoned.nearest);
       const nearest = composeStepTitle(screen, { step, place: findFirstPlaceOfStep(compared.layout, reckoned.nearest) });
@@ -66,6 +66,6 @@ export function comparedHeadlineOf(screen: VerdictScreen, compared: ReckonedComp
     case "nothing-open":
       return { headline: NOTHING_OPEN_HEADLINE, explore: reckoned.explore };
     case "open":
-      return withNearNote(routesOpenHeadline(reckoned.routes, reckoned.countries), nearNote(screen, compared, reckoned.nearest));
+      return stressNearNote(routesOpenHeadline(reckoned.routes, reckoned.countries), composeNearNote(screen, compared, reckoned.nearest));
   }
 }

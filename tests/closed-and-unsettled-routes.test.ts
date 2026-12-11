@@ -11,7 +11,7 @@ import { routePages } from "../src/lib/route-page/route-page.js";
 import {
   NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, figureGapSentence, unsettledHeadline,
 } from "../src/lib/copy/verdict.js";
-import { verdictHtml, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
+import { drawVerdict, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
 import { topBandOf } from "./browser-walk.js";
 import { countrySectionsOf, drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { resultOf, routeOf } from "./route-of.js";
@@ -181,7 +181,7 @@ describe("the notice carries the open question without answering it", () => {
 
   it("the results page still calls the block that renders it", () => {
     const verdict = verdictFor(withPassport("DZ"));
-    const body = verdictHtml(verdict);
+    const body = drawVerdict(verdict);
     expect(body).toContain(openQuestionCardOf(verdict));
     expect(body).toContain('class="notice open-question"');
   });

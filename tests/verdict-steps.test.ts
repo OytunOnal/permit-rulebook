@@ -9,7 +9,7 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import {
-  verdictHtml, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
+  drawVerdict, type ArrangedLine, type CountrySection, type JobOfferLine, type Verdict, type VerdictGroup,
 } from "../src/lib/verdict/verdict.js";
 import { answerWordsOf, groupsIn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -97,7 +97,7 @@ describe("#175 — an arranged answer is never a step", () => {
       drawn++;
       expect(line?.answers, section.country).toEqual(expected);
       expect(line?.country).toBe(section.country);
-      expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+      expect(drawVerdict(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
       // Nothing is open anywhere, and here a different situation would open a
       // route: the section opens on it, as it did on the steps (critique #4).
       expect(section.isOpen, section.country).toBe(true);
@@ -118,7 +118,7 @@ describe("#175 — an arranged answer is never a step", () => {
     expect(kinds.indexOf("arranged")).toBe(kinds.indexOf("steps") + 1);
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(DENIZ, "DE"));
-    expect(verdictHtml(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
+    expect(drawVerdict(verdict)).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
   });
 });
 
@@ -135,7 +135,7 @@ describe("#175 — where only an arranged answer would open something", () => {
     expect(groupOf(groups, "steps")).toBeUndefined();
     const line = groupOf(groups, "arranged");
     expect(line?.answers).toEqual(arrangedIn(SPAIN_JOB_OFFER, "ES"));
-    const html = verdictHtml(verdict);
+    const html = drawVerdict(verdict);
     expect(html).toContain(escapeHtml(arrangedLine(arrangedWordsOf(line!))));
     expect(html).not.toContain(escapeHtml(STEPS_HEADING));
   });
@@ -146,7 +146,7 @@ describe("#175 — the job offer line", () => {
     const freed = routesAJobOfferFrees(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     expect(freed.length, "an offer frees nothing for the explorer").toBeGreaterThan(0);
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
-    const html = verdictHtml(verdict);
+    const html = drawVerdict(verdict);
     for (const section of sectionsOf(verdict)) {
       const here = freed.find((f) => f.country === section.country);
       const block = groupOf(section.groups, "steps");
@@ -192,7 +192,7 @@ describe("#175 — the job offer line", () => {
     const verdict = verdictFor(explorer);
     const block = groupOf(groupsIn(verdict), "steps");
     expect(block?.steps).toEqual([]);
-    const html = verdictHtml(verdict);
+    const html = drawVerdict(verdict);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(jobOfferLineWords(jobOfferWordsOf(block!.jobOfferLine!)))));
   });

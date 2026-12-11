@@ -26,7 +26,7 @@ const EXPLORE_SENTENCE: Record<Explore, string> = {
   "several-countries": EXPLORE_SEVERAL_COUNTRIES,
 };
 
-const headlineHtml = ({ headline, emphasis }: Headline): string =>
+const drawHeadline = ({ headline, emphasis }: Headline): string =>
   emphasis ? `${escapeHtml(headline)} <b>${escapeHtml(emphasis)}</b>` : escapeHtml(headline);
 
 /**
@@ -35,32 +35,32 @@ const headlineHtml = ({ headline, emphasis }: Headline): string =>
  * own HTML. The live region announces it, so a screen-reader user hears the
  * verdict arrive.
  */
-const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `${headline} ${emphasis}` : headline);
+const composeAnnouncement = ({ headline, emphasis }: Headline): string => (emphasis ? `${headline} ${emphasis}` : headline);
 
 /** The written state's subline: the whole sentence as text, and the door
  * a link only in the HTML form, so what is announced is what is read. */
-function writtenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
+function composeWrittenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
   const { subline, door } = writtenState;
   const sublineHtml = door ? sentenceWithLinkHtml(subline, door.text, door.href) : escapeHtml(subline);
-  return { headline: headlineHtml(headline), subline, sublineHtml, announced: announcedOf(headline) };
+  return { headline: drawHeadline(headline), subline, sublineHtml, announced: composeAnnouncement(headline) };
 }
 
 /** A comparison's masthead: its headline, and a subline counting what was
  * compared — the reader's answers, the routes checked — then the step it names
  * or its way forward. */
-export function comparedMastheadOf(headline: Headline, answered: number, routes: number): VerdictMasthead {
-  if (headline.writtenState) return writtenStateMasthead(headline, headline.writtenState);
+export function composeComparedMasthead(headline: Headline, answered: number, routes: number): VerdictMasthead {
+  if (headline.writtenState) return composeWrittenStateMasthead(headline, headline.writtenState);
   const subline = [
     answersCheckedLine(answered, routes), EVERY_VALUE_BELOW_QUOTED,
     ...(headline.nearest ? [nearestLine(headline.nearest)] : []),
     ...(headline.explore ? [EXPLORE_SENTENCE[headline.explore]] : []),
   ].join(" ");
-  return { headline: headlineHtml(headline), subline, announced: announcedOf(headline) };
+  return { headline: drawHeadline(headline), subline, announced: composeAnnouncement(headline) };
 }
 
 /** The notice screen's masthead: the notice's own title, and that nothing was
  * compared. */
-export function noticeMastheadOf(title: string): VerdictMasthead {
+export function composeNoticeMasthead(title: string): VerdictMasthead {
   const headline = noticeHeadline(title);
   return { headline: escapeHtml(headline), subline: NOTHING_TO_COMPARE, announced: headline };
 }

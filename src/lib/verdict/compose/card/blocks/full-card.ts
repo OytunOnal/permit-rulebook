@@ -18,7 +18,7 @@ import { countryOf } from "../../../../countries.js";
 import { authorityRoutePageLinkHtml } from "../../../../quote.js";
 import { escapeHtml } from "../../../../escape-html.js";
 import type { RouteStanding } from "../../../reckon/reckon-verdict.js";
-import { printedShortfallOf } from "../../printed-shortfall.js";
+import { printShortfall } from "../../printed-shortfall.js";
 
 /** How a full card is drawn, each value named for what it draws. */
 export interface CardLook {
@@ -40,7 +40,7 @@ function drawGapNote(screen: VerdictScreen, routeStanding: RouteStanding): strin
   const money = routeStanding.shortfall;
   if (!money) return "";
   const field = shortLabelOf(screen.dataset, money.field).toLowerCase();
-  const { lead, rest } = shortfallNote(printedShortfallOf(screen.dataset, money), field);
+  const { lead, rest } = shortfallNote(printShortfall(screen.dataset, money), field);
   const hint = money.field === "salary_eur_year" ? ` ${escapeHtml(LOWER_THRESHOLD_HINT)}` : "";
   return `<div class="gap-note"><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}${hint}</div>`;
 }

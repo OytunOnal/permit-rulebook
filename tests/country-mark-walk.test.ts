@@ -3,7 +3,7 @@ import { DESTINATION_FIELD, SITUATION_FIELD, joinOr, type Profile } from "permit
 import { SITUATION_COUNTRY_FIELD } from "../src/lib/situations.js";
 import { routesNeed } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
-import { verdictHtml, type Tally } from "../src/lib/verdict/verdict.js";
+import { drawVerdict, type Tally } from "../src/lib/verdict/verdict.js";
 import {
   PAINTED_AS_COMPOSED, answerWordsOf, countryNamed, countrySectionsOf, paintedAsComposedScript, saidLineOf, verdictOn,
 } from "./verdict-cards.js";
@@ -67,7 +67,7 @@ function expectWalkedVerdictSaysItOnFranceLine(): void {
   expect(netherlands!.tally).toEqual(notYetOnlyTally(6));
   // The four strings that name the quoted route, each on the page.
   for (const word of ["chercheur", "researcher", "talent-researcher", "research hosting"])
-    expect(verdictHtml(verdict) + link?.[2], word).toContain(word);
+    expect(drawVerdict(verdict) + link?.[2], word).toContain(word);
 }
 
 /** Checks France's section keeps its five not-yet rows: four folded on a path answer, one on its own. */

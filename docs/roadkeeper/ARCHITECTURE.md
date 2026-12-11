@@ -410,10 +410,10 @@ click on the tracker link. Answers never leave the device.
   is a module whose controller holds no DOM, `country-search`, entered through
   `country-search.ts` (#309), and an arrival is one call,
   `arrivalOf` (#208). The verdict is one deep module, `src/lib/verdict/`
-  (#167), entered through `verdict.ts` (#310): `verdictOf` decides everything
+  (#167), entered through `verdict.ts` (#310): `composeVerdict` decides everything
   the results screen says (the headline and masthead, the groups and their
   order, each card with its rail and gap, the steps, the job offer line, the
-  arranged line, the folds) and `verdictHtml` draws it, with its own
+  arranged line, the folds) and `drawVerdict` draws it, with its own
   stylesheet; the interview only paints,
   announces and records one history entry per verdict. Steps are only what
   the reader can do; what a job offer would open and what someone else
@@ -421,7 +421,7 @@ click on the tracker link. Answers never leave the device.
   Inside the verdict, its reckoning is a deep module of its own,
   `src/lib/verdict/reckon` (#372), at `application`, with no copy word or
   markup, entered only through `reckon-verdict.ts`'s `reckonVerdict` and its
-  types. `verdictOf` asks it everything: which results are in view, whether a
+  types. `composeVerdict` asks it everything: which results are in view, whether a
   notice answers outright, the steps and what each arranged answer or a job
   offer would open, and the layout, reckoned once as data by `reckonLayout`: each
   section's groups in order, each fold's rows, which country sections open
