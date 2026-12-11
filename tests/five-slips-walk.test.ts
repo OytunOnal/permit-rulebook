@@ -16,7 +16,7 @@ import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./s27-sl
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**
- * Five small slips (v1.1 gate critique, P8): the walks. `s27.test.ts`
+ * Five small slips (v1.1 gate critique, P8): the walks. `five-slips.test.ts`
  * holds the decisions read from the copy, the markup and the verdict.
  *
  * The browser: the four slips a stylesheet decides are measured on the built
