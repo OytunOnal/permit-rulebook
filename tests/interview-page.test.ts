@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { FIRST_ANSWER, catchMessage, firstQuestion, walkWithInterview } from "./interview-on-site.js";
+import { catchMessage, skipReason, warnNotWalked } from "./browser-walk.js";
+import { FIRST_ANSWER, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 import { INTERVIEW_PAGE_IDS } from "../src/lib/interview-page-ids.js";
 
 /**
