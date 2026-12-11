@@ -10,7 +10,7 @@ import {
 } from "../../../../copy/verdict.js";
 import { PAGE_ALSO_SAYS, sayUnsourcedReasonLine } from "../../../../copy/quotes.js";
 import type { Glossary } from "../../../../gloss.js";
-import { findField } from "../../../lib/field-of.js";
+import { findField } from "../../../lib/find-field.js";
 import type { CardScreen } from "./card-screen.js";
 
 /** Whether a statement is a precondition linked to a path the card's route did not take. */

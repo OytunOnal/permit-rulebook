@@ -335,8 +335,8 @@
     "src/lib/verdict/compose/steps-line.ts",
     "src/lib/verdict/compose/types.ts",
     "src/lib/verdict/compose/written-state.ts",
-    "src/lib/verdict/lib/by-key.ts",
-    "src/lib/verdict/lib/field-of.ts",
+    "src/lib/verdict/lib/find-field.ts",
+    "src/lib/verdict/lib/index-by-unique-key.ts",
     "src/lib/verdict/verdict.css",
     "src/lib/verdict/verdict.ts"
    ]
@@ -615,8 +615,8 @@
   "src/lib/verdict/compose/steps-line.ts": "presentation",
   "src/lib/verdict/compose/types.ts": "presentation",
   "src/lib/verdict/compose/written-state.ts": "presentation",
-  "src/lib/verdict/lib/by-key.ts": "domain",
-  "src/lib/verdict/lib/field-of.ts": "domain",
+  "src/lib/verdict/lib/find-field.ts": "domain",
+  "src/lib/verdict/lib/index-by-unique-key.ts": "domain",
   "src/lib/verdict/reckon/layout/layout.ts": "application",
   "src/lib/verdict/reckon/layout/lib/headline.ts": "application",
   "src/lib/verdict/reckon/layout/lib/not-yet-group.ts": "application",
@@ -3070,7 +3070,7 @@
   },
   {
    "from": "src/lib/verdict/compose/body-html.ts",
-   "to": "src/lib/verdict/lib/field-of.ts",
+   "to": "src/lib/verdict/lib/find-field.ts",
    "kind": "dependency"
   },
   {
@@ -3310,7 +3310,7 @@
   },
   {
    "from": "src/lib/verdict/compose/card/blocks/route-statements.ts",
-   "to": "src/lib/verdict/lib/field-of.ts",
+   "to": "src/lib/verdict/lib/find-field.ts",
    "kind": "dependency"
   },
   {
@@ -3430,7 +3430,7 @@
   },
   {
    "from": "src/lib/verdict/compose/drawn-cards.ts",
-   "to": "src/lib/verdict/lib/by-key.ts",
+   "to": "src/lib/verdict/lib/index-by-unique-key.ts",
    "kind": "dependency"
   },
   {
@@ -3440,7 +3440,7 @@
   },
   {
    "from": "src/lib/verdict/compose/find-route-standing.ts",
-   "to": "src/lib/verdict/lib/by-key.ts",
+   "to": "src/lib/verdict/lib/index-by-unique-key.ts",
    "kind": "dependency"
   },
   {
@@ -3685,7 +3685,7 @@
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/not-yet-group.ts",
-   "to": "src/lib/verdict/lib/field-of.ts",
+   "to": "src/lib/verdict/lib/find-field.ts",
    "kind": "dependency"
   },
   {
@@ -3735,12 +3735,12 @@
   },
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
-   "to": "src/lib/verdict/lib/by-key.ts",
+   "to": "src/lib/verdict/lib/find-field.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/verdict/reckon/lib/steps.ts",
-   "to": "src/lib/verdict/lib/field-of.ts",
+   "to": "src/lib/verdict/lib/index-by-unique-key.ts",
    "kind": "dependency"
   },
   {
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6f98fda4175d316469730c7b0b1dd26465b7168bd09266c5d6530b38dc38fce4"
+ "digest": "449ac48f1dcc9f26cdf1a1fa41c5b3675d323837cfa043b5e91c7bd973603a0f"
 }
