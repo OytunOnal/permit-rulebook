@@ -890,11 +890,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/generation/digest-list.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -9828,6 +9823,16 @@
     "exported": true
    },
    {
+    "name": "RUN_REASONS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOWHERE",
+    "kind": "const",
+    "exported": true
+   },
+   {
     "name": "runCarry",
     "kind": "fn",
     "exported": false
@@ -11016,6 +11021,16 @@
    },
    {
     "name": "ATTESTED_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "RUN_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NOWHERE_PHRASES",
     "kind": "const",
     "exported": false
    },
@@ -14749,5 +14764,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d074dc9649043fedc74ab648db1b12499f8b9a7bba8b201a944d29cbcaf454c9"
+ "digest": "8772aa10c48228ffd821d0bb7159a8c1fb3cc919bd7e9a7de14fb5fca71488bf"
 }
