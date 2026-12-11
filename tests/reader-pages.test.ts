@@ -10,7 +10,7 @@ import { watchState } from "../src/lib/site.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
   CARD_AUTHORITY_LINK, CARD_DOOR, DEFAULT_PASSPORT, EVERY_DESTINATION, POLICY_TAG, authorityLinksOf, builtPages, drawnPages, drawnResults, drawnScreens, failuresOf, footLinksOf, headingsOf,
-  learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, sentencesOf, unknowingWalks,
+  learnLinksOf, noticePassports, noticesDrawnOnNone, openOnAFullCard, openWithRecord, questionCards, resultsWhere, screensToOpen, sentencesOf, unknowingWalks,
   walks, type CardLinkOnScreen, type ReaderPage,
 } from "./reader-pages.js";
 import { printedLinkScript, type PrintedLink } from "./printed-link.js";
@@ -287,6 +287,58 @@ async function onPaper(site: PageOnSite, selector: string, where: string): Promi
   return { where, isPrint, link, addressStart: addressStart! };
 }
 
+/** The desk case's body: every card link on the guarded results laid out as the desk draws it. */
+async function expectCardLinksLaidOutForTheDesk(): Promise<void> {
+  const screens = await withSite((site) => drawnResults(site, guardedWalks), DESK);
+  expect(failuresOf(screens)).toEqual([]);
+  expect(footLinksOf(screens, noticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
+  expect(authorityLinksOf(screens), "no screen draws a link to an authority's route page").not.toEqual([]);
+  expect(learnLinksOf(screens), "no screen draws a Learn link").not.toEqual([]);
+  const links = [...footLinksOf(screens), ...authorityLinksOf(screens), ...learnLinksOf(screens)];
+  expect(links.filter((link) => link.fitsItsLine), "no link's label fits its line").not.toEqual([]);
+  expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(failureLineOf)).toEqual([]);
+}
+
+/** The route page ink case's body: its authority link in a full card's door's ink, in each scheme. */
+async function expectRoutePageLinkInTheDoorsInk(): Promise<void> {
+  const routePage = routeAddresses(ds)[0]!.path;
+  const seen = await inksInEachScheme(async (site) => {
+    await openWithRecord(site, routePage, null);
+    const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
+    return isDrawn ? inkOnScreenOf(site, PAGE_AUTHORITY_LINK) : null;
+  });
+  expectInTheDoorsInk(seen, routePage);
+}
+
+/** The print case's body: on a full card and a route page, the authority link's address printed once after its words. */
+async function expectAddressPrintedOnceAfterTheWords(): Promise<void> {
+  const routePage = routeAddresses(ds)[0]!.path;
+  const read = await withSite(async (site) => {
+    await site.page.emulatePrint();
+    await openOnAFullCard(site, CARD_AUTHORITY_LINK);
+    const onCard = await onPaper(site, CARD_AUTHORITY_LINK, "the full card");
+    await openWithRecord(site, routePage, null);
+    return [onCard, await onPaper(site, PAGE_AUTHORITY_LINK, routePage)];
+  }, DESK);
+  expect(read.map((r) => r.where)).toEqual(["the full card", routePage]);
+  for (const { where, isPrint, link, addressStart } of read) {
+    expect(isPrint, `precondition, ${where}: laid out for print`).toBe(true);
+    expect(link.addressWidth, `precondition, ${where}: its address is measured`).toBeGreaterThan(0);
+    expect(Math.abs(link.widthPastWords - link.addressWidth),
+      `${where}: ${link.widthPastWords.toFixed(2)} px past its words, where its address once takes ${link.addressWidth.toFixed(2)} px`)
+      .toBeLessThan(0.5);
+    expect(distanceBetween(addressStart.ink, addressStart.ground), `${where}: nothing is drawn where its address starts`)
+      .toBeGreaterThan(100);
+  }
+}
+
+/** The walks the desk case guards: the Algerian reader's, every destination at once, and a reader who does not know. */
+const guardedWalks = [...walks(ALGERIAN_PASSPORT), ...walks().filter((w) => w.answers["destination"] === EVERY_DESTINATION), ...unknowingWalks()];
+/** The walks the phone case takes: every passport a Notice names, the default one, and a reader who does not know. */
+const phoneWalks = [...[DEFAULT_PASSPORT, ...noticePassports()].flatMap((passport) => walks(passport)), ...unknowingWalks()];
+const WALK_FLOOR_MS = 120_000; // the browser and the site started, as one browser case's own limit (asked-for.test.ts)
+const WALK_MS_PER_SCREEN = 10_000; // about 0.3 s a screen alone (232 phone screens in 72 s, 2026-12-11), held some thirty times over for a loaded run
+const limitForScreens = (screens: number): number => WALK_FLOOR_MS + WALK_MS_PER_SCREEN * screens;
 const notWalked = skipReason();
 if (notWalked) warnNotWalked("the results and the arrival line", notWalked);
 
@@ -297,70 +349,25 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
     expect(screens.every((s) => s.html.includes('id="main"')), "a screen drew no box").toBe(true);
     expect(lowerOpened(screens)).toEqual([]);
     expect(articleDropped(screens)).toEqual([]);
-  }, 600000);
+  }, limitForScreens(screensToOpen().length));
 
-  it("lays out every foot link, link to an authority's route page and Learn link whose label fits its line on one line at the desk, as wide as its text and its ↗, and every other with its ↗ on its last word's line, on the Algerian reader's results, on the results for every destination at once and on the results of a reader who does not know", async () => {
-    const everyDestination = walks().filter((w) => w.answers["destination"] === EVERY_DESTINATION);
-    const guarded = [...walks(ALGERIAN_PASSPORT), ...everyDestination, ...unknowingWalks()];
-    const screens = await withSite((site) => drawnResults(site, guarded), DESK);
-    expect(failuresOf(screens)).toEqual([]);
-    expect(footLinksOf(screens, noticeNaming(ALGERIAN_PASSPORT)), "the Algerian notice's foot link is on none of the screens").not.toEqual([]);
-    expect(authorityLinksOf(screens), "no screen draws a link to an authority's route page").not.toEqual([]);
-    expect(learnLinksOf(screens), "no screen draws a Learn link").not.toEqual([]);
-    const links = [...footLinksOf(screens), ...authorityLinksOf(screens), ...learnLinksOf(screens)];
-    expect(links.filter((link) => link.fitsItsLine), "no link's label fits its line").not.toEqual([]);
-    expect(links.filter((link) => !isLaidOutForTheDesk(link)).map(failureLineOf)).toEqual([]);
-  }, 600000);
-});
+  it("lays out every foot link, link to an authority's route page and Learn link whose label fits its line on one line at the desk, as wide as its text and its ↗, and every other with its ↗ on its last word's line, on the Algerian reader's results, on the results for every destination at once and on the results of a reader who does not know", expectCardLinksLaidOutForTheDesk, limitForScreens(guardedWalks.length));
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("draws a result card's link to its authority's route page in its door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
     const seen = await inksInEachScheme((site) => inkOnScreenOf(site, CARD_AUTHORITY_LINK));
     expectInTheDoorsInk(seen, "the full card");
-  }, 600000);
-});
+  }, limitForScreens(2 * walks().length));
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
-  it("draws a route page's link to its authority's route page in a card's door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
-    const seen = await inksInEachScheme(async (site) => {
-      await openWithRecord(site, routePage, null);
-      const isDrawn = Boolean(await site.page.evaluate(`Boolean(document.querySelector(${JSON.stringify(PAGE_AUTHORITY_LINK)}))`));
-      return isDrawn ? inkOnScreenOf(site, PAGE_AUTHORITY_LINK) : null;
-    });
-    expectInTheDoorsInk(seen, routePage);
-  }, 600000);
-});
+  it("draws a route page's link to its authority's route page in a card's door's colour, read from a screenshot's pixels, in the light and the dark colour scheme", expectRoutePageLinkInTheDoorsInk, limitForScreens(2 * (walks().length + 1)));
 
-describe.skipIf(notWalked !== null)("every screen the module draws", () => {
-  it("prints a link to an authority's route page with its address after its words, once, on a full result card and on a route page", async () => {
-    const routePage = routeAddresses(ds)[0]!.path;
-    const read = await withSite(async (site) => {
-      await site.page.emulatePrint();
-      await openOnAFullCard(site, CARD_AUTHORITY_LINK);
-      const onCard = await onPaper(site, CARD_AUTHORITY_LINK, "the full card");
-      await openWithRecord(site, routePage, null);
-      return [onCard, await onPaper(site, PAGE_AUTHORITY_LINK, routePage)];
-    }, DESK);
-    expect(read.map((r) => r.where)).toEqual(["the full card", routePage]);
-    for (const { where, isPrint, link, addressStart } of read) {
-      expect(isPrint, `precondition, ${where}: laid out for print`).toBe(true);
-      expect(link.addressWidth, `precondition, ${where}: its address is measured`).toBeGreaterThan(0);
-      expect(Math.abs(link.widthPastWords - link.addressWidth),
-        `${where}: ${link.widthPastWords.toFixed(2)} px past its words, where its address once takes ${link.addressWidth.toFixed(2)} px`)
-        .toBeLessThan(0.5);
-      expect(distanceBetween(addressStart.ink, addressStart.ground), `${where}: nothing is drawn where its address starts`)
-        .toBeGreaterThan(100);
-    }
-  }, 600000);
+  it("prints a link to an authority's route page with its address after its words, once, on a full result card and on a route page", expectAddressPrintedOnceAfterTheWords, limitForScreens(walks().length + 1));
 });
 
 describe.skipIf(notWalked !== null)("every screen the module draws, on a phone", () => {
   it("draws every Notice, lays out every screen at the phone's width, its text as drawn and widened, and wraps the Algerian notice's foot link and a Learn link with each ↗ on its last word's line", async () => {
-    const walksTaken = [...[DEFAULT_PASSPORT, ...noticePassports()].flatMap((passport) => walks(passport)), ...unknowingWalks()];
     const { screens, widened } = await withSite(async (site) => ({
-      screens: await drawnScreens(site, walksTaken),
-      widened: await widenedScreens(site, walksTaken),
+      screens: await drawnScreens(site, phoneWalks),
+      widened: await widenedScreens(site, phoneWalks),
     }), PHONE);
     // Soft, so a Notice drawn only on screens wider than the phone, which are
     // read for nothing, is named beside those screens' failures.
@@ -374,7 +381,7 @@ describe.skipIf(notWalked !== null)("every screen the module draws, on a phone",
     const wrappedLearnLinks = learnLinksOf(screens).filter((link) => link.lines > 1);
     expect(wrappedLearnLinks, "no screen draws a Learn link that wraps").not.toEqual([]);
     expect.soft(wrappedLearnLinks.filter((link) => !isArrowOnLastWordLine(link)).map(failureLineOf)).toEqual([]);
-  }, 900000);
+  }, limitForScreens(2 * screensToOpen(phoneWalks).length));
 
   it("breaks a label of one word longer than the line within the screen, under a card's door and in its Learn box", async () => {
     const laidOut = await withSite(async (site) => {
@@ -389,5 +396,5 @@ describe.skipIf(notWalked !== null)("every screen the module draws, on a phone",
     expect(withBoth, "no screen draws a link to an authority's route page and a Learn link").not.toEqual([]);
     const phone = PHONE.viewport.width;
     expect(withBoth.filter((s) => s.innerWidth !== phone || s.scrollWidth > phone || s.furthestRight > phone)).toEqual([]);
-  }, 600000);
+  }, limitForScreens(unknowingWalks().length));
 });
