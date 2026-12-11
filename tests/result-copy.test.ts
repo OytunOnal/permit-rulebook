@@ -7,7 +7,7 @@ import { SEEK_HINT, WOULD_BE_MET, sayNearestLine, sayOrAbove, sayPointsOfNeeded 
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, listCountrySections, readDrawnRoute, readHints, composePaintedAsComposedScript, findPlaced, findStanding, listSteps, composeVerdictFor,
 } from "./verdict-cards.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { DENIZ, PRIYA_EXPLORING_ALL } from "./personas.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -284,8 +284,7 @@ describe("the result screen, decided by the verdict", () => {
 
 /** And the screen itself: Priya's result, as the browser paints it. */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! the result copy's screen was not walked: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("the result copy's screen", skipped);
 
 describe.skipIf(skipped !== null)("the result screen, as drawn", () => {
   it("Priya's not-yet Opportunity Card shows its tally; her steps start with one she can take; the German rungs are one", async () => {

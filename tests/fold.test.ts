@@ -3,7 +3,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -68,14 +68,7 @@ describe("the answer is above the fold", () => {
 
 /** And measured where a reader stands: the first screen, at both widths. */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE FOLD WAS NOT MEASURED IN A BROWSER: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE FOLD", skipped);
 
 /** In the page: how far down the page `el` starts, in pixels; -1 where there is no `el`. */
 function readPageYInPage(el: Element | null): number {

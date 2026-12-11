@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PHONE } from "../scripts/browser/browser.mjs";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 
 /**
  * The Orientation lens (RUBRIC 1.3), which the site map's own birth demanded:
@@ -13,14 +13,7 @@ import { walkBuiltSite, skipReason } from "./browser-walk.js";
  */
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE NAVIGATION WAS NOT WALKED IN A BROWSER: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE NAVIGATION", skipped);
 
 /** The menu's state as a step reads it; `onButton` only where the read asked for the focus. */
 type MenuState = { expanded: string; menuShown: boolean; navShown: boolean; focused: string; columns: string; onButton?: boolean };

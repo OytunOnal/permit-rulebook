@@ -7,7 +7,7 @@ import { walkFrom } from "./reader-pages.js";
 import { readPlainText } from "./text-of.js";
 import { type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, composePaintedAsComposedScript, findPlaced, composeVerdictFor,
 } from "./verdict-cards.js";
@@ -85,8 +85,7 @@ describe("the walked results, from the verdict", () => {
  * verdict the cases above read, as painted.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE EXPERIENCE QUESTIONS WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE EXPERIENCE QUESTIONS WALK", skipped);
 
 /** In the page: the resumed line, or "" where none is drawn. */
 function readResumedLine(): string {

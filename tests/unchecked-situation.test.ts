@@ -19,7 +19,7 @@ import { resolveSiteUrl } from "../src/lib/site.js";
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, listEveryDrawnRoute, listGroups, composePaintedAsComposedScript, findPlaced, composeVerdictFor,
 } from "./verdict-cards.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
 import { readMarks, drawSituationScreen, readWrittenState } from "./situation-marks.js";
 import { PINNED_WATCH_STATE, composeWatchState } from "./watch-state-at.js";
@@ -285,8 +285,7 @@ describe("the quoted route, the counts and the data page follow", () => {
  * the walk ended, and the Spanish researcher still met.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE UNCHECKED-SITUATION WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE UNCHECKED-SITUATION WALK", skipped);
 
 /** Each mark drawn under an answer on the screen, so the browser cases compare the marks the reader sees. */
 const listMarks = ({ answers }: ScreenShown) =>

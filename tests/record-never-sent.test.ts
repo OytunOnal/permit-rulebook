@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dist, skipReason } from "./browser-walk.js";
+import { dist, skipReason, warnNotWalked } from "./browser-walk.js";
 import { expectNothingLeft } from "./expect-nothing-left.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
@@ -25,14 +25,7 @@ import {
  * network.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE PRIVACY PROMISE WAS NOT WALKED IN A BROWSER: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join(String.fromCharCode(10)));
+if (skipped) warnNotWalked("THE PRIVACY PROMISE", skipped);
 
 /** Answers whatever the question on the screen offers, whatever kind it is: the passport search with Turkey, any
  * other question with its first answer. The walk's one gesture, to the verdict and after it; returns the id
