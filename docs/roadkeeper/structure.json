@@ -8892,12 +8892,22 @@
   },
   {
    "from": "tests/verdict-look.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-look.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
   },
   {
    "from": "tests/verdict-look.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-look.test.ts",
+   "to": "tests/screenshot-ink.ts",
    "kind": "dependency"
   },
   {
@@ -14097,5 +14107,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "767744bc60a6037b9ff6397be6c69df31c54efd33098e7f2f6ac0b58209eeb8c"
+ "digest": "bc1001b821e750192264af8f6fbb8e6d232a9491b1244e9f93683ae30d31bc3f"
 }
