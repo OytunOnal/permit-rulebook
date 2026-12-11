@@ -124,11 +124,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
-      const ctas = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
+      const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
       // which the shared header and footer carry (s9).
-      expect(ctas, page.path).toEqual(isScored(address.route) ? [address.route.id] : []);
+      expect(callsToAction, page.path).toEqual(isScored(address.route) ? [address.route.id] : []);
     }
   });
 });
@@ -218,7 +218,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * prose does — and the name is where the page must answer.
    */
   it("prints the section symbol bare, and never restates a citation's number", () => {
-    const german = pages.filter((x) => x.path.startsWith("/germany/"));
+    const german = pages.filter((page) => page.path.startsWith("/germany/"));
     expect(german.length).toBeGreaterThan(0);
     for (const page of german) {
       const text = textOf(page.html);
@@ -240,7 +240,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
-    const academic = pages.find((x) => x.path === "/germany/skilled-worker-academic")!;
+    const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
     expect(textOf(academic.html)).toContain("Skilled worker — academic (§ 18b)");
     expect(textOf(academic.html)).not.toContain("(§ 18b;");
     expect(textOf(academic.html)).not.toContain("(§ 18b (section");
@@ -253,8 +253,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * R8 — no abbreviation goes unexplained on first use.
    */
   it("expands an abbreviation the first time a page uses it, and not after", () => {
-    const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    const text = textOf(de.html);
+    const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
+    const text = textOf(germanBlueCardPage.html);
     // Where a section citation names its act, the act is said after it, in
     // the one form an abbreviation takes (s23, P1; #151, story 25) — and
     // without the sign's words since s32's amendment 6.
@@ -262,14 +262,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // Once, not on every citation on the page: the short form stands afterwards.
     expect(text.split("AufenthG (the Residence Act)").length - 1).toBe(1);
     expect(text.split("AufenthG").length - 1).toBeGreaterThan(1);
-    const beschv = pages.find((x) => x.path === "/germany/experienced-worker")!;
-    expect(textOf(beschv.html)).toContain("BeschV (the Employment Ordinance)");
+    const experiencedWorkerPage = pages.find((page) => page.path === "/germany/experienced-worker")!;
+    expect(textOf(experiencedWorkerPage.html)).toContain("BeschV (the Employment Ordinance)");
     // One page of each country carries the licence spelled out before its short form.
     for (const path of [
       "/germany/eu-blue-card-general", "/france/eu-blue-card",
       "/spain/eu-blue-card", "/netherlands/orientation-year",
     ]) {
-      const page = pages.find((x) => x.path === path)!;
+      const page = pages.find((candidate) => candidate.path === path)!;
       const said = textOf(page.html);
       expect(said, path).toContain(DATA_LICENCE_FULL);
       expect(said.indexOf(DATA_LICENCE_FULL), path)
@@ -301,8 +301,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       }
     }
     // The block that carries it names the question the interview will ask.
-    const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain("Which best describes your situation?");
+    const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
+    expect(textOf(germanBlueCardPage.html)).toContain("Which best describes your situation?");
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {
