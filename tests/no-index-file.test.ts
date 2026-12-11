@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refusalsOf, readRuleSetting } from "./code-to-lint.js";
+import { readRefusals, readRuleSetting } from "./code-to-lint.js";
 
 /**
  * The lint refuses a file named `index` in the code and the scripts (#309,
@@ -35,11 +35,11 @@ describe("the lint on files named index", () => {
   });
 
   it.each(INDEX_FILES)("%s is refused, the refusal naming the rule it breaks", async (filePath) => {
-    expect(await refusalsOf(AN_ENTRY, filePath, RULE)).toEqual([REFUSAL]);
+    expect(await readRefusals(AN_ENTRY, filePath, RULE)).toEqual([REFUSAL]);
   });
 
   it.each(NAMED_FILES)("%s, named for what it does, passes", async (filePath) => {
-    expect(await refusalsOf(AN_ENTRY, filePath, RULE)).toEqual([]);
+    expect(await readRefusals(AN_ENTRY, filePath, RULE)).toEqual([]);
   });
 
   it("a page named index is a route, outside the rule", async () => {
