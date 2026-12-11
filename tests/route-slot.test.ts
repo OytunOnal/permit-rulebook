@@ -79,7 +79,7 @@ describe("no reader sees a route slot", () => {
  */
 const SHORTAGE = "occupation_shortage";
 // A slot naming the Opportunity Card, written into the label and help so each case can see it drawn filled.
-const SLOT =`${SLOT_OPENING}de-chancenkarte}`;
+const SLOT = `${SLOT_OPENING}de-chancenkarte}`;
 
 function composeDatasetWithShortageSlots(): Dataset {
   const slotted = copyOfDataset();

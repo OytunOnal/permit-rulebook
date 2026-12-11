@@ -60,7 +60,7 @@ const ICT_PAGE = "/france/ict-seconded-employee";
 function expectClosingReasonInAuthoritysWords() {
   const algerian = makeTransferProfile("DZ");
   const html = readDrawnRoute(composeVerdictFor(algerian), "fr-ict");
-  const closing = closedBy(findResult(SHIPPED_DATASET,algerian, "fr-ict"))[0].criterion;
+  const closing = closedBy(findResult(SHIPPED_DATASET, algerian, "fr-ict"))[0].criterion;
   expect(closing.op).toBe("not-in");
   if (closing.op !== "not-in") throw new Error("fr-ict's closing criterion is not a not-in");
   // Our plain English…
@@ -109,11 +109,11 @@ function expectClosedRoutesFiledApart() {
 describe("a route the authority closes is not a result", () => {
   it("keeps it out of open, within reach and not yet", () => {
     const algerian = makeTransferProfile("DZ");
-    expect(isClosed(findResult(SHIPPED_DATASET,algerian, "fr-ict"))).toBe(true);
+    expect(isClosed(findResult(SHIPPED_DATASET, algerian, "fr-ict"))).toBe(true);
     // Every other French route this reader gets is a result like any other.
     for (const r of evaluate(SHIPPED_DATASET, algerian).filter((x) => x.country === "FR" && x.route.id !== "fr-ict"))
       expect(isClosed(r), r.route.id).toBe(false);
-    expect(isClosed(findResult(SHIPPED_DATASET,makeTransferProfile("TR"), "fr-ict"))).toBe(false);
+    expect(isClosed(findResult(SHIPPED_DATASET, makeTransferProfile("TR"), "fr-ict"))).toBe(false);
   });
 
   it("says why in the authority's own words, with the sentence and the day it was read", expectClosingReasonInAuthoritysWords);
@@ -189,7 +189,7 @@ describe("the notice carries the open question without answering it", () => {
 
 describe("a page is never quieter than a card", () => {
   it("states on the transfer card's page who the permit is not open to", () => {
-    const html = drawRoutePageAt(SHIPPED_DATASET,ICT_PAGE);
+    const html = drawRoutePageAt(SHIPPED_DATASET, ICT_PAGE);
     const closing = findClosingRule(SHIPPED_DATASET);
     expect(html).toContain(NOT_FOR_KIND);
     expect(html).toContain(sayNotOpenTo(criterionPhrase(SHIPPED_DATASET, closing)));
@@ -199,7 +199,7 @@ describe("a page is never quieter than a card", () => {
 
   it("carries the unsettled question on all four talent pages, in the notice's own words", () => {
     for (const address of TALENT_PAGES) {
-      const html = drawRoutePageAt(SHIPPED_DATASET,address);
+      const html = drawRoutePageAt(SHIPPED_DATASET, address);
       expect(html, address).toContain(OPEN_QUESTION.title);
       expect(html, address).toContain(OPEN_QUESTION.body);
       for (const source of noticeSources(OPEN_QUESTION))
@@ -211,8 +211,8 @@ describe("a page is never quieter than a card", () => {
   it("does not carry it on a page it is not about", () => {
     // The transfer card is settled — its own page says so — and a German page
     // has nothing to do with the Franco-Algerian agreement at all.
-    expect(drawRoutePageAt(SHIPPED_DATASET,ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
-    expect(drawRoutePageAt(SHIPPED_DATASET,"/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
+    expect(drawRoutePageAt(SHIPPED_DATASET, ICT_PAGE)).not.toContain(OPEN_QUESTION.title);
+    expect(drawRoutePageAt(SHIPPED_DATASET, "/germany/eu-blue-card-general")).not.toContain(OPEN_QUESTION.title);
   });
 
   it("counts the notice's read dates in the stamp of the pages that carry it", () => {

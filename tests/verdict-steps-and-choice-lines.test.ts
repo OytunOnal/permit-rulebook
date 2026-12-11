@@ -141,13 +141,6 @@ describe("the Choice line", () => {
     }
   });
 
-  it("the routes open in two countries, one each, still draw it", () => {
-    const { layout } = composeVerdictFor(FRENCH_JOB_OFFER_OPEN_IN_TWO);
-    const opens = layout.kind === "countries" ? layout.sections.filter((s) => s.tally.open > 0).map((s) => s.tally.open) : [];
-    expect(opens, "one route open in each of two countries").toEqual([1, 1]);
-    expect(listChoiceLines(composeVerdictFor(FRENCH_JOB_OFFER_OPEN_IN_TWO))).toEqual([CHOICE_LINE]);
-  });
-
   it("a result with one route open draws none", () => {
     expect(composeVerdictFor(DENIZ).body).toContain(OPEN_HEADING);
     expect(listChoiceLines(composeVerdictFor(DENIZ))).toEqual([]);

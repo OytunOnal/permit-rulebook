@@ -116,7 +116,7 @@ function drawBoxAndLedger(dataset: Dataset): string {
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
       in it is not reliably announced, and a second one created inside a card
-      dies with that card (Standards and Spec reviews, 2026-09-08).
+      dies with that card.
     -->`
     + `<p class="visually-hidden" id="${escapeAttribute(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
       drawFirstLedger(dataset, firstQuestions[0])}</div>`;

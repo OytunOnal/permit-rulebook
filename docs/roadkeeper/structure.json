@@ -483,6 +483,7 @@
   "scripts/main-measure-taps.mjs": "main",
   "scripts/main-refresh-traffic-counter-copy.mjs": "main",
   "scripts/main-render-assets.mjs": "main",
+  "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
   "scripts/make-child-env.mjs": "infrastructure",
@@ -11253,6 +11254,73 @@
     "exported": false
    }
   ],
+  "scripts/main-run-cases.mjs": [
+   {
+    "name": "OUT",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "SKIPPED_CASE",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NAMED",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "readArguments",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "matchExactly",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "decodeAttribute",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "dropLeftOut",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "out",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "file",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "keep",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "vitest",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "ran",
+    "kind": "const",
+    "exported": false
+   }
+  ],
   "scripts/main-shot.mjs": [
    {
     "name": "report",
@@ -14573,6 +14641,7 @@
   "scripts/main-measure-taps.mjs",
   "scripts/main-refresh-traffic-counter-copy.mjs",
   "scripts/main-render-assets.mjs",
+  "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
   "scripts/make-child-env.mjs",
@@ -14640,5 +14709,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "165a9af422ba9e6d45aeb391b819cc4d40e416ce18e5aa9cca2ce20929afef32"
+ "digest": "25a11900e1736791527cbdc157a4eaf72bf8b960e226a95058f7fa2b14e02dd3"
 }

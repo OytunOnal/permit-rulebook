@@ -99,7 +99,7 @@ function reckonGroups(answeredDataset: AnsweredDataset, section: Section): Verdi
     reckonRouteGroup("within-reach", grouped.near),
     reckonStepsGroup(answeredDataset, section),
     section.arranged ? { kind: "arranged" as const, ...section.arranged } : null,
-    reckonNotYetGroup(notYetReads,answeredDataset, { rows: grouped.hold, stepsAndLinesAbove: countStepsAndLinesAbove(section) }),
+    reckonNotYetGroup(notYetReads, answeredDataset, { rows: grouped.hold, stepsAndLinesAbove: countStepsAndLinesAbove(section) }),
     reckonRouteGroup("closed", grouped.closed),
   ];
   return groups.filter((g): g is VerdictGroup => g !== null);
