@@ -81,10 +81,10 @@ export class WidthFailure extends Error {}
  * failure naming both widths when that page laid out at another width, or
  * null; null too on a tab that has opened no page.
  */
-function widthCheckOn(screen) {
-  const failureAt = (width) => (width === null || width === screen.viewport.width ? null
+function makeWidthCheck(screen) {
+  const findWidthFailure = (width) => (width === null || width === screen.viewport.width ? null
     : new WidthFailure(`the page laid out at innerWidth ${width}, not the screen's ${screen.viewport.width}`));
-  return async (page) => failureAt(await page.evaluate(LAID_OUT_WIDTH));
+  return async (page) => findWidthFailure(await page.evaluate(LAID_OUT_WIDTH));
 }
 
 /**
@@ -92,24 +92,24 @@ function widthCheckOn(screen) {
  * `waitUntilNewDocumentDrawn` fail with its failure once the page has drawn,
  * and a tab it opens is checked the same way.
  */
-function checkingWidthOnDraw(page, checkWidth) {
-  const thenCheckWidth = async (drawn) => {
+function checkWidthOnDraw(page, checkWidth) {
+  const checkWidthOnceDrawn = async (drawn) => {
     await drawn;
     const failure = await checkWidth(page);
     if (failure) throw failure;
   };
   return {
     ...page,
-    goto: (url) => thenCheckWidth(page.goto(url)),
-    waitUntilNewDocumentDrawn: () => thenCheckWidth(page.waitUntilNewDocumentDrawn()),
-    openTab: async () => checkingWidthOnDraw(await page.openTab(), checkWidth),
+    goto: (url) => checkWidthOnceDrawn(page.goto(url)),
+    waitUntilNewDocumentDrawn: () => checkWidthOnceDrawn(page.waitUntilNewDocumentDrawn()),
+    openTab: async () => checkWidthOnDraw(await page.openTab(), checkWidth),
   };
 }
 
 /** The errors `walkLog` holds as the lines of a failure: each one kept under its address, then how many more there were. */
-function errorReport(walkLog) {
-  const errors = walkLog.errors();
-  const leftOut = walkLog.errorsLeftOut();
+function describeErrors(walkLog) {
+  const errors = walkLog.readErrors();
+  const leftOut = walkLog.countErrorsLeftOut();
   const lines = errors.map((e) => `  ${e.address}: ${e.message}`);
   if (leftOut > 0) lines.push(`  and ${leftOut} more, not kept`);
   return `the walk's pages threw or logged ${errors.length + leftOut} error(s):\n${lines.join("\n")}`;
@@ -117,7 +117,7 @@ function errorReport(walkLog) {
 
 /** Fails with the errors `walkLog` holds, each under its address, unless there is none. */
 function failOnErrors(walkLog) {
-  if (walkLog.errors().length > 0) throw new Error(errorReport(walkLog));
+  if (walkLog.readErrors().length > 0) throw new Error(describeErrors(walkLog));
 }
 
 /**
@@ -127,12 +127,12 @@ function failOnErrors(walkLog) {
  * still shows.
  */
 function addTheWalksErrors(failure, walkLog) {
-  if (walkLog.errors().length > 0 && failure instanceof Error) failure.message += `\n${errorReport(walkLog)}`;
+  if (walkLog.readErrors().length > 0 && failure instanceof Error) failure.message += `\n${describeErrors(walkLog)}`;
   return failure;
 }
 
 /** What `walker` returns on `site`; its failure carries the errors `walkLog` holds. */
-async function returnedBy(walker, site, walkLog) {
+async function runWalker(walker, site, walkLog) {
   try {
     return await walker(site);
   } catch (failure) {
@@ -141,12 +141,12 @@ async function returnedBy(walker, site, walkLog) {
 }
 
 /** What the walk measured once `walker` has returned `returned`, read from the browser's `walkLog`, after its width and errors are checked. */
-async function measuredAtTheEnd(walkLog, returned, { checkWidth, errorsExpected }) {
-  const onScreen = walkLog.tabOnScreen();
+async function measureAtTheEnd(walkLog, returned, { checkWidth, errorsExpected }) {
+  const onScreen = walkLog.findTabOnScreen();
   const widthFailure = await checkWidth(onScreen);
   if (widthFailure) throw addTheWalksErrors(widthFailure, walkLog);
   if (!errorsExpected) failOnErrors(walkLog);
-  return { returned, shifts: await onScreen.readLayoutShifts(), errors: walkLog.errors(), errorsLeftOut: walkLog.errorsLeftOut() };
+  return { returned, shifts: await onScreen.readLayoutShifts(), errors: walkLog.readErrors(), errorsLeftOut: walkLog.countErrorsLeftOut() };
 }
 
 /** The walk in a browser opened for it, on the site `opened`: its origin, and what makes its addresses. */
@@ -154,9 +154,9 @@ async function walkInBrowser(walk, opened, walker) {
   const options = { ...WALK_DEFAULTS, ...walk };
   const browser = await openBrowser(options, opened.origin);
   try {
-    const checkWidth = widthCheckOn(options.screen);
-    const returned = await returnedBy(walker, { page: checkingWidthOnDraw(browser.page, checkWidth), url: opened.url }, browser.walkLog);
-    return await measuredAtTheEnd(browser.walkLog, returned, { checkWidth, errorsExpected: options.errorsExpected });
+    const checkWidth = makeWidthCheck(options.screen);
+    const returned = await runWalker(walker, { page: checkWidthOnDraw(browser.page, checkWidth), url: opened.url }, browser.walkLog);
+    return await measureAtTheEnd(browser.walkLog, returned, { checkWidth, errorsExpected: options.errorsExpected });
   } finally {
     browser.close();
   }

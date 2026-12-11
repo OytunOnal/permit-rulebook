@@ -9705,17 +9705,17 @@
     "exported": true
    },
    {
-    "name": "widthCheckOn",
+    "name": "makeWidthCheck",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "checkingWidthOnDraw",
+    "name": "checkWidthOnDraw",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "errorReport",
+    "name": "describeErrors",
     "kind": "fn",
     "exported": false
    },
@@ -9730,12 +9730,12 @@
     "exported": false
    },
    {
-    "name": "returnedBy",
+    "name": "runWalker",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "measuredAtTheEnd",
+    "name": "measureAtTheEnd",
     "kind": "fn",
     "exported": false
    },
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "0f97f0c299273c4881fa694d4dd8c3844047c5dc346ec14a38fc905779b3e699"
+ "digest": "3138fe95589ee3f825bf995a8f7ebcf59a09cde3866adbf9ae119a7996ffcceb"
 }
