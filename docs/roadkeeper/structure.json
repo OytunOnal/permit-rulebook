@@ -9066,6 +9066,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/walk-site.test.ts",
+   "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/widened-screen.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -14052,5 +14057,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b946342edcf85cf5b96e85ea4dd57271d023a328488b72eb5bdafc9c3b156a2b"
+ "digest": "57f2d67f6ddb6d9ef47a3bd5041638ee93a95a67a66f111bb9ef85f0c7899e12"
 }
