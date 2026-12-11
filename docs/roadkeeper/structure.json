@@ -5482,6 +5482,41 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/clipboard.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-page.test.ts",
+   "to": "tests/s13-feedback-door.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/first-paint-arrivals.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -7549,41 +7584,6 @@
   {
    "from": "tests/s13-feedback-door.ts",
    "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/clipboard.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-page.test.ts",
-   "to": "tests/s13-feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -13893,5 +13893,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "821a4548a343e69c265c7ad3f51a38780bb59c05aea519a04d1cec971aa5d592"
+ "digest": "3ad751384d7fe72396362ec322f6801e105dfa218cf497c7b422833d5b2ff54a"
 }
