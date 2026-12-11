@@ -7,8 +7,8 @@ import {
 } from "./browser-walk.js";
 
 /**
- * #215 — Start over lands at the top and arrives again, and a returned-to
- * verdict says it is from earlier (P8/P9, F11), in a real browser: the scroll,
+ * Start over lands at the top and arrives again, and a returned-to
+ * verdict says it is from earlier, in a real browser: the scroll,
  * the focus and the drawn lines. What each gesture decides is
  * `interviewAfter`'s, walked in Node (`interview.test.ts`).
  */
@@ -86,7 +86,7 @@ function focusStartOverFromTheFoot(): string {
   return document.activeElement === restart ? "focused" : "not focused";
 }
 
-describe.skipIf(skipped !== null)("Start over lands at the page's top (P8/P9)", () => {
+describe.skipIf(skipped !== null)("Start over lands at the page's top", () => {
   for (const [name, screen] of [["390", PHONE], ["1280", DESK]] as const)
     it(`at ${name}, from the foot of a verdict: scrollY is 0 and the focus is on the first control`, async () => {
       const seen = await withSite(async (site) => {
@@ -106,7 +106,7 @@ describe.skipIf(skipped !== null)("Start over lands at the page's top (P8/P9)", 
     }, 120000);
 });
 
-describe.skipIf(skipped !== null)("a kept verdict at a country's address, and Start over there (F11)", () => {
+describe.skipIf(skipped !== null)("a kept verdict at a country's address, and Start over there", () => {
   it("from /?country=de: the resumed line is drawn, and Start over asks the question after the destination", async () => {
     const seen = await withSite(async (site) => {
       const returned = await openOnKeptVerdict(site, "/?country=de");
@@ -120,7 +120,6 @@ describe.skipIf(skipped !== null)("a kept verdict at a country's address, and St
     expect(seen.field, "Start over did not arrive again in Germany").toBe("situation");
     expect(seen.restarted.arrivalLine, "the arrival line is missing").toBe(true);
     expect(seen.restarted.resumed).toBe(false);
-    // Ruling 2 of #216 reverses #215's accepted choice 1, which kept Germany stored.
     expect(seen.restarted.storedAnswers, "the device kept something after Start over").toBeNull();
   }, 120000);
 

@@ -125,10 +125,16 @@ export function codeOfCountry(name: string): string {
   return country.code;
 }
 
+/** The country sections a verdict draws, in order; a verdict on any other
+ * layout fails the case that asked for them. */
+export function countrySectionsOf(verdict: Verdict): CountrySection[] {
+  if (verdict.layout.kind !== "countries") throw new Error(`this verdict draws no country sections: its layout is ${verdict.layout.kind}`);
+  return verdict.layout.sections;
+}
+
 /** A country's section on the several-country layout, by its name. */
 export function sectionNamed(verdict: Verdict, name: string): CountrySection {
-  if (verdict.layout.kind !== "countries") throw new Error("this verdict draws no country sections");
-  const section = verdict.layout.sections.find((s) => s.country === codeOfCountry(name));
+  const section = countrySectionsOf(verdict).find((s) => s.country === codeOfCountry(name));
   if (!section) throw new Error(`no section named ${name}`);
   return section;
 }

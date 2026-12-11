@@ -7,7 +7,7 @@ import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, notCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
-import { countryNamed, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
+import { countryNamed, countrySectionsOf, saidLineOf, verdictOn, type SaidLine } from "./verdict-cards.js";
 import { countryQuestion } from "./country-question.js";
 import { marksOn } from "./situation-marks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -22,8 +22,7 @@ const researcher = france.routes.find((r) => r.id === "fr-talent-chercheur")!;
 function tallyLinesFor(situation: string | undefined, data: Dataset = SHIPPED_DATASET): Map<string, SaidLine | null> {
   const answers = { [DESTINATION_FIELD]: "all", ...(situation === undefined ? {} : { [SITUATION_FIELD]: situation }) };
   const verdict = verdictOn(data, answers);
-  if (verdict.layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-  return new Map(verdict.layout.sections.map((s) => [countryNamed(s.country), saidLineOf(verdict, s)]));
+  return new Map(countrySectionsOf(verdict).map((s) => [countryNamed(s.country), saidLineOf(verdict, s)]));
 }
 
 /** Question 3, drawn by the one renderer, for a reader on the four-country path who declared this situation. */

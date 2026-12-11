@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { SEEK_HINT, WOULD_BE_MET, nearestLine, orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
 import {
-  PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, hintsIn, paintedAsComposedScript, placed, standingOn, stepsIn, verdictFor,
+  PAINTED_AS_COMPOSED, blocksIn, countrySectionsOf, drawnRouteOn, hintsIn, paintedAsComposedScript, placed, standingOn, stepsIn, verdictFor,
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -77,9 +77,7 @@ describe("the job-search sentence reaches only a reader without an offer", () =>
     // The sentence stands under a section's steps, so a section that offers
     // none carries none, and only the section that holds the open job-search
     // permit carries it.
-    const { layout } = verdictFor(EXPLORER);
-    if (layout.kind !== "countries") throw new Error("the explorer of all four drew no country sections");
-    for (const section of layout.sections) {
+    for (const section of countrySectionsOf(verdictFor(EXPLORER))) {
       const steps = section.groups.find((g) => g.kind === "steps");
       const drawsSeekHint = steps?.kind === "steps" && steps.drawsSeekHint;
       const seeks = evaluate(SHIPPED_DATASET, EXPLORER).some((r) => r.route.kind === "seek" && r.status !== "hold"

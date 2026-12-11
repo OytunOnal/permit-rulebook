@@ -10,8 +10,9 @@ import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
-import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { NOT_FOUND_SENTENCE_KEY, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./four-country-walks.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const textOf = (html: string): string =>
@@ -67,7 +68,7 @@ describe("the 404 says it once", () => {
     // full stop, and a check that read them back verbatim would pass its
     // return.
     const text = textOf(html.replace(/<style>[\s\S]*?<\/style>/g, " "));
-    expect(text.toLowerCase().split(SENTENCE).length - 1).toBe(1);
+    expect(text.toLowerCase().split(NOT_FOUND_SENTENCE_KEY).length - 1).toBe(1);
     expect(inner).not.toContain("<strong>");
     // And the privacy line after it is the copy's, not the template's.
     expect(inner).toContain(`<p>${NOT_FOUND_START_NOTE}</p>`);
@@ -118,7 +119,7 @@ describe("the tagline ends in a colon", () => {
 describe("the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
     const address = routeAddresses(ds).find((a) => a.route.id === "de-chancenkarte")!;
-    const html = blocksIn(drawnRouteOn(verdictFor(OPENED), "de-chancenkarte"), "scoped");
+    const html = blocksIn(drawnRouteOn(verdictFor(WALKED_TO_A_GERMAN_ROUTE), "de-chancenkarte"), "scoped");
     const m = /^<div class="scoped">([^<]*)<a class="door route-link" href="([^"]+)">([^<]*)<\/a><\/div>$/.exec(html);
     expect(m, html).not.toBeNull();
     const [, scope, href, words] = m!;
@@ -129,16 +130,15 @@ describe("the card's door is a door", () => {
     expect(href!.startsWith("/")).toBe(true);
     expect(html).not.toContain(" · <a");
     // And that card is one the walk below draws: the first whole card on its screen.
-    expect(evaluate(ds, OPENED).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
-    expect(everyDrawnRouteIn(verdictFor(OPENED)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
+    expect(evaluate(ds, WALKED_TO_A_GERMAN_ROUTE).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
+    expect(everyDrawnRouteIn(verdictFor(WALKED_TO_A_GERMAN_ROUTE)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
   });
 });
 
 describe("the four-country result's sections, from the verdict", () => {
   it("France leads, then the others in the dataset's order; France's line is the one that says the Written state's sentence", () => {
-    const { layout } = verdictFor(WALKED_TO_FOUR);
-    if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-    expect(layout.sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
-    expect(layout.sections.filter((s) => s.tally.mark !== null).map((s) => countryNamed(s.country))).toEqual(["France"]);
+    const sections = countrySectionsOf(verdictFor(WALKED_TO_NOTHING_OPEN));
+    expect(sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
+    expect(sections.filter((s) => s.tally.mark !== null).map((s) => countryNamed(s.country))).toEqual(["France"]);
   });
 });

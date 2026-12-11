@@ -301,11 +301,12 @@ describe("the written state's key and each country's mark ride on the layout", (
   });
 
   it("on the four-country path, the written-state headline carries the named country as its key", () => {
-    const { layout } = verdictFor(FRENCH_RESEARCHER_ON_FOUR);
-    if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-    expect(layout.headline).toMatchObject({
-      kind: "written-state",
-      writtenStateKey: { key: "fr", named: "fr", situation: "research", mark: FRANCE_RESEARCH_MARK },
+    expect(verdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
+      kind: "countries",
+      headline: {
+        kind: "written-state",
+        writtenStateKey: { key: "fr", named: "fr", situation: "research", mark: FRANCE_RESEARCH_MARK },
+      },
     });
   });
 

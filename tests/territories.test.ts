@@ -89,7 +89,7 @@ if (skipped) warnNotWalked("the territory line in a browser", skipped);
 /** Answers that bring the passport question next. */
 const BEFORE_PASSPORT = { destination: "de", situation: "offer", qualification: "degree", occupation_it: "no" };
 
-describe.skipIf(skipped !== null)("#160 — in the browser at 390×844", () => {
+describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("typing \"Puerto Rico\" into the passport search shows the territory line and no row", async () => {
     const seen = await withSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);

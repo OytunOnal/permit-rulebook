@@ -21,7 +21,7 @@ import {
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { marksOn, situationScreen, unscoredOf } from "./situation-marks.js";
+import { marksOn, situationScreen, writtenStateOf } from "./situation-marks.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -135,7 +135,7 @@ function expectMarkEscapesTheNamesItPrints(): void {
 
 describe("the zero-open result through a marked option is a written state", () => {
   it("the headline names the country and the situation, the subline names the route and what the rest need", () => {
-    const v = unscoredOf({ destination: "fr", situation: "research" });
+    const v = writtenStateOf({ destination: "fr", situation: "research" });
     expect(v).toBeDefined();
     expect(v!.headline).toBe(FRANCE_RESEARCH_HEADLINE);
     expect(v!.subline).toBe(FRANCE_RESEARCH_SUBLINE);
@@ -143,11 +143,11 @@ describe("the zero-open result through a marked option is a written state", () =
   });
 
   it("is only for a marked situation: every other destination and answer leaves the verdicts as they were", () => {
-    expect(unscoredOf({ destination: "es", situation: "research" })).toBeUndefined();
-    expect(unscoredOf({ destination: "fr", situation: "offer" })).toBeUndefined();
-    expect(unscoredOf({ destination: "fr", situation: "none" })).toBeUndefined();
-    expect(unscoredOf({ destination: "all", situation: "research" })).toBeUndefined();
-    expect(unscoredOf({ situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "es", situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "fr", situation: "offer" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "fr", situation: "none" })).toBeUndefined();
+    expect(writtenStateOf({ destination: "all", situation: "research" })).toBeUndefined();
+    expect(writtenStateOf({ situation: "research" })).toBeUndefined();
   });
 
   it("the masthead carries it with the door as the only markup, and announces the words", () => {

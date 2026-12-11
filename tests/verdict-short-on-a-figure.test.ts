@@ -134,7 +134,7 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
   const steps = stepsIn(verdict);
 
   it("a step's route line: \"would then be short only by up to\" the gap", () => {
-    const recognition = steps.find((s) => s.title === "full German recognition");
+    const recognition = verdict.cards.steps[stepPlaceOn(verdict, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = wouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "bounded", gap: "€5,070/year" }, field: YEARLY_SALARY },
@@ -149,7 +149,8 @@ describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftov
   });
 
   it("from a band open at the bottom, the route line names the line it asks (ruling 27)", () => {
-    const recognition = stepsIn(verdictFor(PERSONA_A_LOWEST)).find((s) => s.title === "full German recognition");
+    const lowest = verdictFor(PERSONA_A_LOWEST);
+    const recognition = lowest.cards.steps[stepPlaceOn(lowest, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = wouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "open-below", line: "€50,700/year", band: "" }, field: YEARLY_SALARY },
