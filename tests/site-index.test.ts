@@ -30,8 +30,8 @@ import TOKENS from "../tokens.css?raw";
  */
 
 const ds = dataset as unknown as Dataset;
-const routes = routePages(ds);
-const countries = countryPages(ds);
+const routes = routePages(ds, PINNED_WATCH_STATE);
+const countries = countryPages(ds, PINNED_WATCH_STATE);
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
 const VERDICT_WORDS = [
@@ -88,8 +88,8 @@ function expectSitemapListsExactlyTheIndexedPages(xml: string, locs: string[]): 
   for (const loc of locs) expect(loc.startsWith(`${SITE_URL}/`), loc).toBe(true);
 
   // The error page is built and is deliberately not offered to a crawler.
-  expect(builtPaths(ds)).toContain("/404");
-  expect(indexedPaths(ds)).not.toContain("/404");
+  expect(builtPaths(ds, PINNED_WATCH_STATE)).toContain("/404");
+  expect(indexedPaths(ds, PINNED_WATCH_STATE)).not.toContain("/404");
   expect(xml).not.toContain("/404");
 }
 
@@ -115,7 +115,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  * hand: a sitemap that names all but one page hides that page from a crawler.
  */
 function expectSitemapNamesEveryBuiltPage(): void {
-  const xml = sitemapXml(ds);
+  const xml = sitemapXml(ds, PINNED_WATCH_STATE);
   const locs = locsOf(xml);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
@@ -222,7 +222,7 @@ function expectCountryPagesHoldTheirParts(): void {
   expect(countries.length).toBe(ds.countries.length);
   for (const address of countryAddresses(ds)) {
     const country = address.country;
-    const page = countryPage(ds, address);
+    const page = countryPage(ds, address, PINNED_WATCH_STATE);
     const text = textOf(page.html);
     expect(page.path).toBe(countryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
@@ -330,7 +330,7 @@ describe("a country page prints the section sign bare", () => {
       address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
     expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
     for (const { address, route } of citing) {
-      const text = textOf(countryPage(ds, address).html);
+      const text = textOf(countryPage(ds, address, PINNED_WATCH_STATE).html);
       const cited = route.name.slice(0, route.name.lastIndexOf(")"));
       expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
     }
@@ -352,7 +352,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = locsOf(sitemapXml(ds));
+      const locs = locsOf(sitemapXml(ds, PINNED_WATCH_STATE));
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;

@@ -12,6 +12,7 @@ import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
@@ -51,7 +52,7 @@ describe("1 — the menu button says what it does", () => {
 
 describe("3 — the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = notFoundPage(ds);
+    const { html } = notFoundPage(ds, PINNED_WATCH_STATE);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -86,7 +87,7 @@ describe("5 — a route's H1 is its name", () => {
     const addresses = routeAddresses(ds);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const header = headerOf(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(nameOf(address.route));
@@ -98,7 +99,7 @@ describe("5 — a route's H1 is its name", () => {
 
   it("the <title> and the social preview do not move", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);

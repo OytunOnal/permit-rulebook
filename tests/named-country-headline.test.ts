@@ -9,7 +9,7 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { url } from "../src/lib/site.js";
 import { countrySectionsOf, saidLineOf, verdictFor } from "./verdict-cards.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry, frenchResearcherWords } from "./s26-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds, fourCountry, frenchResearcherWords } from "./four-country-walks.js";
 
 /** The direct answers: that country at question 1, the situation at question 2. */
 const direct = (situation: string, country: string): Profile =>

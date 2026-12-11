@@ -7,7 +7,7 @@ import { interviewPage } from "../src/lib/interview-page.js";
 import { questionCardHtml, standInsOverQuestionOneHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
-import { PINNED_WATCH_STATE } from "./watch-state-at.js";
+import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 /**
@@ -107,7 +107,8 @@ describe.skipIf(noBuild !== null)("the built page is the builder's", () => {
     const shipped = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
     expect(shipped, "precondition: the built page carries its policy").toMatch(POLICY_TAG);
     const built = shipped.replace(POLICY_TAG, "");
-    const { head, body, closing } = interviewPage(DATASET);
+    // On the watch's live state, the one the build draws on.
+    const { head, body, closing } = interviewPage(DATASET, LIVE_WATCH_STATE);
     expect(head, "precondition: the suite draws no policy").not.toMatch(POLICY_TAG);
     for (const [part, html] of Object.entries({ head, body, closing })) {
       expect(html.length, `the builder drew no ${part}`).toBeGreaterThan(0);

@@ -14,6 +14,7 @@ import { verdictHtml, type Verdict, type VerdictGroup } from "../src/lib/verdict
 import { countrySectionsOf, drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { resultOf, routeOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 
@@ -204,7 +205,7 @@ describe("s8 — a page is never quieter than a card", () => {
     const bent = structuredClone(ds);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
-    for (const built of routePages(bent))
+    for (const built of routePages(bent, PINNED_WATCH_STATE))
       expect(built.readDate === REREAD, built.path).toBe(TALENT_PAGES.includes(built.path));
   });
 });

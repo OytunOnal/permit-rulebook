@@ -13,7 +13,7 @@ import { expectNothingLeft } from "./wire.js";
 import { walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords } from "./s26-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, frenchResearcherWords } from "./four-country-walks.js";
 
 /**
  * The country named at question 3 — one reader, one hierarchy.

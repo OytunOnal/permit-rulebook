@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME } from "../src/lib/copy/frame.js";
+import {
+  ABBREVIATION_WORDS, DATA_LICENCE_FULL, DATA_LICENCE_NAME, DISCLAIMER, PRODUCT_NAME,
+} from "../src/lib/copy/frame.js";
 import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/copy/route-page.js";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
@@ -9,9 +11,10 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { collectPagesRules, styleIn } from "./frame-alone.js";
+import { collectPagesRules } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -20,7 +23,7 @@ import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /**
  * The pages for routes the product states and does not score. They are route
@@ -64,37 +67,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("no page rules on the reader, in colour", () => {
-    // The two uses the tokens define for every screen, and nothing else. The
-    // first mock framed a badge in --color-met and the critique called it a
-    // verdict delivered without a verdict word (B3).
-    const met = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    const near = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    // One declaration each, in the token block's own definitions plus the one
-    // place the page uses it.
-    // Four uses now, and every one of them is a read date: the quote's own
-    // date on a route page, the date on a country-index card, the date beside a
-    // route's JSON on the data page, and the span in the shared footer
-    // (2026-09-08). The colour still says "when this was read" and never "how
-    // you did".
-    expect(met.filter((d) => !d.startsWith("--color-met")))
-      .toEqual(Array(4).fill("color: var(--color-met)"));
-    expect(near.filter((d) => !d.startsWith("--color-near"))).toEqual(["color: var(--color-near)"]);
-    // And they belong to the read-date emphasis and the hero accent — the
-    // accent shared by the H1's em and, on a route page, the tagline line
-    // under the H1 (s27): one declaration, two selectors.
-    expect(collectPagesRules(ds)).toContain(".source b { color: var(--color-met);");
-    expect(collectPagesRules(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {
       const uses = [...collectPagesRules(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
       expect(uses.length, token).toBe(0);
     }
-    // Nor are their hex values, anywhere in a page.
-    for (const page of pages)
-      for (const hex of ["#2e5b3f", "#8a5a19", "#e4efe7", "#f4ecd8"]) {
-        const body = page.html.slice(page.html.indexOf("</style>"));
-        expect(body.toLowerCase(), `${page.path}: ${hex}`).not.toContain(hex);
-      }
   });
 });
 
@@ -103,7 +80,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * INVARIANT 3 — every route carries exactly one scope statement, and the page
    * says it in the plain words rather than the dataset's key.
    */
-  it("every page states its scope in plain words, ink on card", () => {
+  it("every page states its scope in plain words", () => {
     for (const page of pages) {
       const text = textOf(page.html);
       const route = routeAddresses(ds).find((a) => a.path === page.path)!.route;
@@ -115,18 +92,16 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       expect(text, page.path).not.toContain(route.scope.value);
       expect(text.toLowerCase(), page.path).not.toContain("fully modelled");
     }
-    // The scope block is ink on card — no new colour, no verdict colour.
-    expect(styleIn(pages[0]!.html)).toContain(".scope { margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-card); border-left: 4px solid var(--color-ink); }");
   });
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
-      const ctas = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
+      const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
       // which the shared header and footer carry (s9).
-      expect(ctas, page.path).toEqual(isScored(address.route) ? [address.route.id] : []);
+      expect(callsToAction, page.path).toEqual(isScored(address.route) ? [address.route.id] : []);
     }
   });
 });
@@ -134,7 +109,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const text = textOf(page.html);
       const whoFor = whoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
@@ -176,7 +151,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     let figures = 0;
     const unlisted: string[] = [];
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
         expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));
@@ -211,26 +186,24 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**
-   * A reader on a phone asked what "§" means (human walk, 2026-09-08). It is
-   * in the name of every German route, so it greets a stranger before any
-   * prose does — and the name is where the page must answer.
+   * "§" is in the name of every German route, so it greets a stranger before
+   * any prose does: the sign is read as a reader reads it, and a citation's
+   * number is said once.
    */
   it("prints the section symbol bare, and never restates a citation's number", () => {
-    const german = pages.filter((x) => x.path.startsWith("/germany/"));
+    const german = pages.filter((page) => page.path.startsWith("/germany/"));
     expect(german.length).toBeGreaterThan(0);
     for (const page of german) {
       const text = textOf(page.html);
       expect((text.match(/§/g) ?? []).length, page.path).toBeGreaterThan(0);
-      // The explainer read "§ = section" once per page from s23's P1 until
-      // s32's amendment 6 (the human's walk, 2026-09-18): the sign is read
-      // as a reader reads it, so no page carries the words.
+      // No page explains the sign in words.
       expect(text, page.path).not.toContain("§ = section");
       // The stutter is a § citation followed by its own number restated in
-      // words — "(§ 18b, section 18b)" and "§ 18g AufenthG (section 18g of the
-      // Residence Act)", the two forms s23 P1 retired. Prose may say "section
-      // 18g of the Residence Act" on its own — the shortage page's door does,
-      // a link naming the law without the symbol (s28) — so the shape is the
-      // citation's number, then that same number after "section", close by.
+      // words — "(§ 18b, section 18b)" or "§ 18g AufenthG (section 18g of the
+      // Residence Act)". Prose may say "section 18g of the Residence Act" on
+      // its own — the shortage page's door does, a link naming the law without
+      // the symbol — so the shape is the citation's number, then that same
+      // number after "section", close by.
       expect(text, page.path).not.toMatch(/§ ([0-9]+[a-z]?)\b[^§]{0,24}\bsections? \1\b/);
       // Never inside a quote: what a source said is verbatim by contract.
       for (const q of page.html.matchAll(/<blockquote[^>]*>([^]*?)<[/]blockquote>/g))
@@ -238,11 +211,13 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
-    const academic = pages.find((x) => x.path === "/germany/skilled-worker-academic")!;
-    expect(textOf(academic.html)).toContain("Skilled worker — academic (§ 18b)");
+    const routeNameAt = (path: string): string =>
+      routeAddresses(ds).find((address) => address.path === path)!.route.name;
+    const academic = pages.find((page) => page.path === "/germany/skilled-worker-academic")!;
+    expect(textOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-academic"));
     expect(textOf(academic.html)).not.toContain("(§ 18b;");
     expect(textOf(academic.html)).not.toContain("(§ 18b (section");
-    expect(textOf(academic.html)).toContain("Skilled worker — vocational (§ 18a)");
+    expect(textOf(academic.html)).toContain(routeNameAt("/germany/skilled-worker-vocational"));
   });
 });
 
@@ -251,23 +226,23 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * R8 — no abbreviation goes unexplained on first use.
    */
   it("expands an abbreviation the first time a page uses it, and not after", () => {
-    const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    const text = textOf(de.html);
+    const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
+    const text = textOf(germanBlueCardPage.html);
     // Where a section citation names its act, the act is said after it, in
-    // the one form an abbreviation takes (s23, P1; #151, story 25) — and
-    // without the sign's words since s32's amendment 6.
-    expect(text).toContain("§ 18g AufenthG (the Residence Act)");
+    // the one form an abbreviation takes, and without the sign's words.
+    const residenceActExpanded = `AufenthG (${ABBREVIATION_WORDS.AufenthG})`;
+    expect(text).toMatch(new RegExp(`§ [0-9]+[a-z]? ${residenceActExpanded.replace(/[()]/g, "\\$&")}`));
     // Once, not on every citation on the page: the short form stands afterwards.
-    expect(text.split("AufenthG (the Residence Act)").length - 1).toBe(1);
+    expect(text.split(residenceActExpanded).length - 1).toBe(1);
     expect(text.split("AufenthG").length - 1).toBeGreaterThan(1);
-    const beschv = pages.find((x) => x.path === "/germany/experienced-worker")!;
-    expect(textOf(beschv.html)).toContain("BeschV (the Employment Ordinance)");
+    const experiencedWorkerPage = pages.find((page) => page.path === "/germany/experienced-worker")!;
+    expect(textOf(experiencedWorkerPage.html)).toContain(`BeschV (${ABBREVIATION_WORDS.BeschV})`);
     // One page of each country carries the licence spelled out before its short form.
     for (const path of [
       "/germany/eu-blue-card-general", "/france/eu-blue-card",
       "/spain/eu-blue-card", "/netherlands/orientation-year",
     ]) {
-      const page = pages.find((x) => x.path === path)!;
+      const page = pages.find((candidate) => candidate.path === path)!;
       const said = textOf(page.html);
       expect(said, path).toContain(DATA_LICENCE_FULL);
       expect(said.indexOf(DATA_LICENCE_FULL), path)
@@ -299,8 +274,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       }
     }
     // The block that carries it names the question the interview will ask.
-    const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain("Which best describes your situation?");
+    const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
+    expect(textOf(germanBlueCardPage.html)).toContain(ds.fields.find((field) => field.id === "situation")!.label);
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {

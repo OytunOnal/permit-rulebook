@@ -67,8 +67,8 @@ describe("one header, every page", () => {
   it("the country a page belongs to is the one marked, and only that one", expectOnlyItsOwnCountryMarked);
 
   it("the interview and the data page mark their own word, and the 404 and the old data address nothing", () => {
-    expect(headerOf(dataPage(ds).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
-    for (const html of [statusAlias(ds).html, notFoundPage(ds).html])
+    expect(headerOf(dataPage(ds, PINNED_WATCH_STATE).html)).toContain(`href="${url(DATA_PATH)}" aria-current="page"`);
+    for (const html of [statusAlias(ds, PINNED_WATCH_STATE).html, notFoundPage(ds, PINNED_WATCH_STATE).html])
       expect(headerOf(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
     const home = interviewPage(ds, PINNED_WATCH_STATE).body;
@@ -88,14 +88,14 @@ describe("one header, every page", () => {
 
 /** Checks a country page marks its own country as the page, and a route page its country as where it sits. */
 function expectOnlyItsOwnCountryMarked() {
-  for (const page of countryPages(ds)) {
+  for (const page of countryPages(ds, PINNED_WATCH_STATE)) {
     const header = headerOf(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     expect(marks, page.path).toEqual(["page"]);
     const link = new RegExp(`href="${url(page.path)}" aria-current="page"`);
     expect(header, `${page.path} marks a country that is not its own`).toMatch(link);
   }
-  for (const page of routePages(ds)) {
+  for (const page of routePages(ds, PINNED_WATCH_STATE)) {
     const header = headerOf(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
@@ -122,7 +122,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
     const page = pages.find((p) => url(p.where) === href);
     if (page) for (const next of hrefsOf(page.html)) second.add(next);
   }
-  for (const route of routePages(ds))
+  for (const route of routePages(ds, PINNED_WATCH_STATE))
     expect(second.has(url(route.path)), `${route.path} is more than two clicks from the interview`).toBe(true);
 }
 
@@ -141,17 +141,17 @@ describe("everything is reachable, and not only from a footer", () => {
   });
 
   it("the sitemap invites a crawler to the country pages and to the data page", () => {
-    const xml = sitemapXml(ds);
+    const xml = sitemapXml(ds, PINNED_WATCH_STATE);
     for (const link of countryLinks(ds)) expect(xml).toContain(`<loc>${absolute(link.path)}</loc>`);
     expect(xml).toContain(`<loc>${absolute(DATA_PATH)}</loc>`);
-    expect(indexedPaths(ds)).toContain(DATA_PATH);
+    expect(indexedPaths(ds, PINNED_WATCH_STATE)).toContain(DATA_PATH);
     // And not to the error page, or to the data page's old address.
     expect(xml).not.toContain(`<loc>${absolute("/404")}</loc>`);
     expect(xml).not.toContain(`<loc>${absolute("/status")}</loc>`);
   });
 
   it("the old data address still answers, and says where the page went", () => {
-    const alias = statusAlias(ds);
+    const alias = statusAlias(ds, PINNED_WATCH_STATE);
     expect(alias.path).toBe("/status");
     expect(alias.html).toContain(`content="0; url=${url(DATA_PATH)}"`);
     expect(alias.html).toContain(`href="${url(DATA_PATH)}"`);
@@ -172,7 +172,7 @@ describe("everything is reachable, and not only from a footer", () => {
  */
 describe("the translation policy is stated where the data answers for itself", () => {
   it("stands beside the counter sentence on the data page, in the product's own register", () => {
-    const html = dataPage(ds).html;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
     expect(html).toContain(TRANSLATION_POLICY);
     // Beside the counter sentence, not somewhere else on the page.
     const counter = html.indexOf(TRAFFIC_COUNTER_NOTE);
@@ -183,7 +183,7 @@ describe("the translation policy is stated where the data answers for itself", (
 
   it("passes the prose gate as ours: nothing on the page is in quotation marks without its source", () => {
     // What a reader sees: the stylesheet and the scripts are not prose.
-    const text = dataPage(ds).html
+    const text = dataPage(ds, PINNED_WATCH_STATE).html
       .replace(/<style[^]*?<[/]style>/g, " ").replace(/<script[^]*?<[/]script>/g, " ")
       .replace(/<[^>]*>/g, " ").split(/\s+/).join(" ");
     const said = new Set<string>();

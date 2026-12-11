@@ -14,19 +14,17 @@ import {
 // chosen from them (s10, 2026-09-15).
 import { FIRST_PAINT_SCRIPT, FIRST_PAINT_STYLE } from "./first-paint.js";
 // The frame's pieces, the policy among them, computed where node:crypto
-// lives — never in the client bundle: the policy, the icon links, the header,
-// the footer and the menu script every other page wears (#142), and the pair,
+// lives — never in the client bundle: the policy, the icon links, the link
+// preview, the header, the footer, the menu script and the counter's tag every
+// other page wears (#142), and the pair,
 // its stamp on the dataset's newest read day (#384).
 import { interviewFrameOf, type InterviewFrame } from "./frame/framed-page.js";
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
-import {
-  HOME_DESCRIPTION, HOME_PREVIEW_TITLE, HOME_TITLE, promise, TAGLINE,
-} from "./copy/frame.js";
+import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
 import { START_OVER, YOU_DECLARED, declarationCount } from "./copy/interview.js";
-import { reckonDatasetFacts, type DatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
+import { reckonDatasetFacts } from "./dataset-facts/reckon-dataset-facts.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { headMeta, trafficCounterTagHtml, watchState } from "./site.js";
 import { INTERVIEW_PAGE_IDS } from "./interview-page-ids.js";
 
 /**
@@ -45,28 +43,22 @@ export interface InterviewDocument {
  * the watch's state the page is built on: the live one, which is what the
  * build does, or a frozen copy, so a render is about the run it is handed.
  */
-export function interviewPage(dataset: Dataset, state: WatchState = watchState): InterviewDocument {
+export function interviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(dataset, state);
   const frame = interviewFrameOf(dataset, facts);
   return {
-    head: interviewHeadHtml(frame, facts),
+    head: interviewHeadHtml(frame),
     body: interviewBodyHtml(dataset, frame),
-    closing: trafficCounterTagHtml(),
+    closing: frame.closing,
   };
 }
 
 /** Everything inside the head: the policy, the first paint, the title, the icons and the preview. */
-function interviewHeadHtml(frame: InterviewFrame, facts: DatasetFacts): string {
+function interviewHeadHtml(frame: InterviewFrame): string {
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${
     frame.policy}<script>${FIRST_PAINT_SCRIPT}</script><style>${FIRST_PAINT_STYLE}</style><title>${
-    escapeHtml(HOME_TITLE)}</title>${frame.icons}${headMeta({
-    title: HOME_PREVIEW_TITLE,
-    description: HOME_DESCRIPTION,
-    path: "/",
-    kind: "website",
-    preview: promise(facts.counts),
-  })}`;
+    escapeHtml(HOME_TITLE)}</title>${frame.icons}${frame.meta}`;
 }
 
 /** The body up to the client script: the frame around the masthead and the box, then the menu's script. */

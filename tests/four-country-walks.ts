@@ -1,7 +1,8 @@
 /**
- * What both halves of s26's suite (`named-country-headline.test.ts`, `named-country-walk.test.ts`)
- * read: the shipped dataset, the four-country answers, and the critique's two
- * walks through question 3.
+ * What the named-country headline suite and its browser walk
+ * (`named-country-headline.test.ts`, `named-country-walk.test.ts`) read: the
+ * shipped dataset, the four-country answers, the France researcher's words,
+ * and the critique's two walks through question 3.
  */
 import dataset from "permit-rulebook-data/data/dataset.json";
 import {
