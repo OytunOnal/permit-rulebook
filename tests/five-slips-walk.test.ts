@@ -263,8 +263,8 @@ async function expectMarkBesideTheNameOnEverySection(name: string, screen: Scree
     painted: typeof PAINTED_AS_COMPOSED; asDrawn: Section[]; toggled: Section[];
   };
   // The sections, their order and which line says the sentence are the
-  // verdict's ("2 — the four-country result's sections, from the
-  // verdict"); the walk ends on that verdict, painted.
+  // verdict's ("the four-country result's sections, from the verdict",
+  // in five-slips.test.ts); the walk ends on that verdict, painted.
   expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
   expect(seen.asDrawn).toHaveLength(4);
   // Both states of every section: the one it was drawn in, and the other.
@@ -362,8 +362,8 @@ async function expectDoorDrawnAsADoor(name: string, screen: Screen): Promise<voi
     await site.page.waitUntilAtRest();
     return JSON.parse(await site.page.evaluate(`(${readDoor})()`)) as Door;
   }, screen) as Door;
-  // The door's words and its internal href are the verdict's ("8 — the
-  // card's door is a door"); here, how it is drawn.
+  // The door's words and its internal href are the verdict's ("the card's
+  // door is a door", in five-slips.test.ts); here, how it is drawn.
   expect(door.decoration).toBe("underline");
   // The band colour, read back as the browser states it.
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(door.band.slice(i, i + 2), 16));
