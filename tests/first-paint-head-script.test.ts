@@ -125,8 +125,8 @@ function expectNoDatasetNameInTheScript(): void {
  * what the product writes and the script has to be right about what the
  * product never writes too (s22).
  */
-describe("the pre-paint script decides who the reader is from a few bytes (s10, s22)", () => {
-  it("every cover it writes is a declared one, and covers off takes it off and nothing else (#67)", () => {
+describe("the pre-paint script decides who the reader is from a few bytes", () => {
+  it("every cover it writes is a declared one, and covers off takes it off and nothing else", () => {
     expectEveryCoverDeclaredAndTakenOffAlone();
   });
 
@@ -146,7 +146,7 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
 
   it("reads one key, and nothing else in the record can stand in for it", () => expectOnlyTheOneKeyMarksFinished());
 
-  it("a record longer than any the page writes is no record: the head does not parse it (#25)", () => {
+  it("a record longer than any the page writes is no record: the head does not parse it", () => {
     const stored = JSON.stringify({ version: 1, answers: {}, history: [], done: true, pad: "x".repeat(RECORD_MAX_LENGTH) });
     expect(runHeadScriptFor({ stored }).cover).toBeUndefined();
   });
@@ -159,7 +159,7 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
 
   it("a browser that refuses site data is a reader with no record", () => expectABlockedStoreIsNoRecord());
 
-  it("says whether the reader has answered, so a phone paints the ledger line where it will stay (s30)",
+  it("says whether the reader has answered, so a phone paints the ledger line where it will stay",
     () => expectAnsweredSeedForRecordsAndLinks());
 
   it("names nothing from the dataset", () => expectNoDatasetNameInTheScript());

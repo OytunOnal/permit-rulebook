@@ -1,7 +1,7 @@
 // @level presentation
 import type { FieldOption } from "permit-rulebook-data";
 import { LISTBOX_KEYS, applyKey, makeStateFor, type ListboxKey, type ListboxState } from "./listbox.js";
-import { buildView, type RowMarks, type SearchView } from "./view.js";
+import { makeView, type RowMarks, type SearchView } from "./view.js";
 
 /** A key as the search reads it: an IME's composing Enter is the IME's. */
 export interface SearchKey {
@@ -40,14 +40,14 @@ export function createCountrySearch(
   return {
     typeQuery(value) {
       state = makeStateFor(value);
-      return buildView(list, state);
+      return makeView(list, state);
     },
     pressKey(event) {
       const listKey = readListKey(event, state);
       if (listKey === null) return { handled: false, view: null };
       const result = applyKey(options, state, listKey);
       state = result.state;
-      if (!result.commit) return { handled: true, view: buildView(list, state) };
+      if (!result.commit) return { handled: true, view: makeView(list, state) };
       onCommit(result.commit.value, result.commit.label);
       return { handled: true, view: null };
     },

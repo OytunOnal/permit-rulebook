@@ -30,7 +30,7 @@ import { PHONE, walkSite } from "../../browser/browser.mjs";
 import { startDev } from "./dev-server.mjs";
 import { InterviewPage } from "../../interview-page/interview-page.mjs";
 import { readInPage } from "../../read-in-page.mjs";
-import { readSiteBase } from "../../site-base.mjs";
+import { readSiteBase } from "../../read-site-base.mjs";
 import { BUILD_DIRECTORY } from "../../site-paths.mjs";
 import { PAGE_LOAD_KINDS, SMOKE_REASONS, SmokeRefusal } from "./smoke-reasons.mjs";
 

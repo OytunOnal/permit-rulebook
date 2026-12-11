@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSiteBase } from "../scripts/site-base.mjs";
+import { readSiteBase } from "../scripts/read-site-base.mjs";
 
 /**
  * The path the harness drives the site under, read off SITE_URL. A SITE_URL

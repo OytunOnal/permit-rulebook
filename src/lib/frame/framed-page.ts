@@ -9,12 +9,12 @@ import { listCountryLinks } from "../slug.js";
 import { composeContentSecurityPolicy } from "./head/csp.js";
 import { drawHeadMeta } from "./head/head-meta.js";
 import { drawTrafficCounterTag } from "./body/traffic-counter-tag-html.js";
-import { gatherFooterFacts } from "./body/footer-facts.js";
+import { gatherFooterFacts } from "./body/gather-footer-facts.js";
 import { FRAME_SHEET, convertToLineFeedEndings } from "./head/frame-sheet.js";
-import { drawIconLinks } from "./head/icon-links.js";
+import { drawIconLinks } from "./head/draw-icon-links.js";
 import { MENU_SCRIPT } from "./body/menu-script.js";
-import { drawSiteFooter, type FooterPlace } from "./body/site-footer.js";
-import { drawSiteHeader } from "./body/site-header.js";
+import { drawSiteFooter, type FooterPlace } from "./body/draw-site-footer.js";
+import { drawSiteHeader } from "./body/draw-site-header.js";
 
 /**
  * The frame: what every page of the site carries around its own content, the
@@ -114,7 +114,7 @@ export interface InterviewFrame {
  * footer, menu script, stamp and closing tag, from `facts`, the page's own
  * reckoning.
  */
-export function buildInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
+export function makeInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
   return {
     policy: composeContentSecurityPolicy(),
     icons: drawIconLinks(),

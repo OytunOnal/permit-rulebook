@@ -4,9 +4,9 @@ import { MENU, MENU_CLOSE, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START, NOT_FOUND_START_NOTE } from "../src/lib/copy/not-found.js";
 import { ROUTE_DOOR } from "../src/lib/copy/verdict.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
-import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";
@@ -55,7 +55,7 @@ describe("the menu button says what it does", () => {
 
 describe("the 404 says it once", () => {
   it("the sentence is the section's heading, the section is labelled by it, and nothing else on the page carries it", () => {
-    const { html } = buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { html } = makeNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     const section = /<section class="cta" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/.exec(html);
     expect(section, "no call-to-action section").not.toBeNull();
     const [, labelledBy, inner] = section!;
@@ -90,7 +90,7 @@ describe("a route's H1 is its name", () => {
     const addresses = listRouteAddresses(SHIPPED_DATASET);
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
-      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const header = readMastheadHeader(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
       expect(header!.h1, page.path).toBe(drawRouteName(address.route));
@@ -102,7 +102,7 @@ describe("a route's H1 is its name", () => {
 
   it("the <title> and the social preview do not move", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
-      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const title = `${address.route.name} · ${address.country.name} · ${PRODUCT_NAME}`;
       expect(page.title, page.path).toBe(title);
       expect(page.html).toContain(`<title>${title}</title>`);

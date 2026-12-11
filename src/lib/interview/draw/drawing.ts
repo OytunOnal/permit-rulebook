@@ -5,7 +5,7 @@
  */
 import type { Dataset, Question } from "permit-rulebook-data";
 import { takeCoversOff } from "../../first-paint.js";
-import type { InterviewStep } from "../flow/interview-after.js";
+import type { InterviewStep } from "../flow/step-interview.js";
 import { foldLedgerByWidth, openFoldsForPrint } from "./screen/ledger.js";
 import { drawStamp } from "./screen/masthead.js";
 import { openDrawingSurface, type GestureHands } from "./screen/drawing-surface.js";

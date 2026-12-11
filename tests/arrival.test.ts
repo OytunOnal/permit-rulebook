@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { decideArrival, type ArrivalFacts } from "../src/lib/arrival.js";
 import { drawArrivalLine } from "../src/lib/arrival-line.js";
-import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import {
   sayComingFromRouteLine, sayPlaceAsksMoreClause, sayPlaceOnRecordLine, sayPlaceOnRecordNowLine,
 } from "../src/lib/copy/interview.js";
@@ -188,7 +188,7 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const readLineText = (facts: ArrivalFacts): string => readPlainText(drawArrivalLine(SHIPPED_DATASET, facts, createPageGlossary()));
+const readLineText = (facts: ArrivalFacts): string => readPlainText(drawArrivalLine(SHIPPED_DATASET, facts, composePageGlossary()));
 /** A complete record for one country, every question answered. */
 const makeFullRecord = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
@@ -235,7 +235,7 @@ describe("the arrival line says what actually happens next", () => {
   it("is one status line, with the dataset's words escaped", () => {
     const facts = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
-    const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, createPageGlossary());
+    const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, composePageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
     expect(readPlainText(html)).toContain(route.name);
   });
@@ -323,7 +323,7 @@ function expectRouteNameGlossedOnce() {
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-  const glossary = createPageGlossary();
+  const glossary = composePageGlossary();
   expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
   expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
 }

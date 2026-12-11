@@ -8,14 +8,14 @@ import "../../identity.css";
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
 import { datasetMeta } from "permit-rulebook-data";
-import { buildInterviewPage } from "../lib/interview-page.js";
+import { makeInterviewPage } from "../lib/make-interview-page.js";
 import { dataset } from "../lib/valid-dataset.js";
 
 const meta = datasetMeta(dataset);
 // The skeleton stays here, the builder's parts inside it: the build places
 // the stylesheet links only in a <head> written in this file, and the client
 // script where it is declared.
-const page = buildInterviewPage(dataset, watchState);
+const page = makeInterviewPage(dataset, watchState);
 console.log(JSON.stringify({ level: "info", msg: "dataset valid at build boundary", ...meta }));
 ---
 <!doctype html>

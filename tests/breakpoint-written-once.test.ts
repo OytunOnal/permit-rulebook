@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
-import { buildFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
+import { makeFeedbackPage } from "../src/lib/make-feedback-page.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
-import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { listBuiltPagePaths, readBuiltSheets, listInlineSheets } from "./built-sheets.js";
 import { drawFrameAlone } from "./frame-alone.js";
@@ -101,10 +101,10 @@ describe(WRITTEN_ONCE, () => {
     // own and the route, country, data and feedback pages' rules.
     const pages = {
       frame: drawFrameAlone(SHIPPED_DATASET),
-      route: buildRoutePage(SHIPPED_DATASET, listRouteAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
-      country: buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html,
-      data: buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
-      feedback: buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
+      route: makeRoutePage(SHIPPED_DATASET, listRouteAddresses(SHIPPED_DATASET)[0]!, PINNED_WATCH_STATE).html,
+      country: makeCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)[0]!.html,
+      data: makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
+      feedback: makeFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html,
     };
     for (const [page, html] of Object.entries(pages)) {
       expectTurnsAtFirstPaintOnly(readBreakpoint(listInlineSheets(html).join("\n")), `the ${page} page`);

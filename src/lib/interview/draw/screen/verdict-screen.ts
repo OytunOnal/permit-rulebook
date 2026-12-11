@@ -5,10 +5,10 @@
  * met as the step asks.
  */
 import { drawArrivalLine } from "../../../arrival-line.js";
-import { createPageGlossary } from "../../../gloss.js";
+import { composePageGlossary } from "../../../gloss.js";
 import { drawResumedLine } from "../../../interview-screen/interview-screen.js";
 import { drawVerdict, composeVerdict, type Verdict } from "../../../verdict/verdict.js";
-import type { InterviewStep } from "../../flow/interview-after.js";
+import type { InterviewStep } from "../../flow/step-interview.js";
 import { meetVerdict } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
 import { drawStamp, drawMasthead } from "./masthead.js";
@@ -27,7 +27,7 @@ function drawLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verd
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `composeVerdict`.
-  return drawArrivalLine(surface.dataset, arrival, createPageGlossary());
+  return drawArrivalLine(surface.dataset, arrival, composePageGlossary());
 }
 
 export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep): void {

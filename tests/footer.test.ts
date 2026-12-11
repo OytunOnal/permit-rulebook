@@ -4,8 +4,8 @@ import {
   drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { listCountryLinks } from "../src/lib/slug.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -77,14 +77,14 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
     const footer = readSiteFooter(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
-  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const route of makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const footer = readSiteFooter(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
     expect(footer, route.path).toContain(`href="${resolveSiteUrl(`${route.path}.json`)}"`);
   }
-  const routePaths = new Set(buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
+  const routePaths = new Set(makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
     expect(readSiteFooter(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
@@ -93,7 +93,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
     ...listCountryLinks(SHIPPED_DATASET).map((l) => resolveSiteUrl(l.path)),
-    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
+    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
   ]);
   // The tracker's links live on /feedback/, where they are named as the option
   // for a reader with an account; the footer's own outbound links are the
@@ -331,7 +331,7 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
-    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const run = reckonDatasetFacts(SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);

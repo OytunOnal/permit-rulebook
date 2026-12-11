@@ -220,17 +220,17 @@
     }
    ],
    "files": [
-    "src/lib/frame/body/footer-facts.ts",
+    "src/lib/frame/body/draw-site-footer.ts",
+    "src/lib/frame/body/draw-site-header.ts",
+    "src/lib/frame/body/gather-footer-facts.ts",
     "src/lib/frame/body/menu-script.ts",
-    "src/lib/frame/body/site-footer.ts",
-    "src/lib/frame/body/site-header.ts",
     "src/lib/frame/body/traffic-counter-tag-html.ts",
     "src/lib/frame/framed-page.ts",
     "src/lib/frame/head/csp.ts",
+    "src/lib/frame/head/draw-icon-links.ts",
     "src/lib/frame/head/frame-sheet.ts",
     "src/lib/frame/head/frame.css",
     "src/lib/frame/head/head-meta.ts",
-    "src/lib/frame/head/icon-links.ts",
     "src/lib/frame/head/shared-blocks.css"
    ]
   },
@@ -243,7 +243,7 @@
     }
    ],
    "files": [
-    "src/lib/interview/flow/interview-after.ts",
+    "src/lib/interview/flow/step-interview.ts",
     "src/lib/interview/interview.css",
     "src/lib/interview/start-interview.ts"
    ]
@@ -258,7 +258,7 @@
    ],
    "files": [
     "src/lib/interview-history/interview-history.ts",
-    "src/lib/interview-history/list/entry-state.ts",
+    "src/lib/interview-history/list/make-entry-state.ts",
     "src/lib/interview-history/list/screen-list.ts"
    ]
   },
@@ -301,18 +301,18 @@
    "path": "src/lib/route-page",
    "entries": [
     {
-     "file": "src/lib/route-page/route-page.ts",
+     "file": "src/lib/route-page/make-route-page.ts",
      "level": "presentation"
     }
    ],
    "files": [
+    "src/lib/route-page/blocks/draw-rule-card.ts",
+    "src/lib/route-page/blocks/draw-stated-blocks.ts",
     "src/lib/route-page/blocks/notices.ts",
     "src/lib/route-page/blocks/rail.ts",
     "src/lib/route-page/blocks/route-figure.ts",
-    "src/lib/route-page/blocks/rule-card.ts",
-    "src/lib/route-page/blocks/stated-blocks.ts",
-    "src/lib/route-page/route-page.css",
-    "src/lib/route-page/route-page.ts"
+    "src/lib/route-page/make-route-page.ts",
+    "src/lib/route-page/route-page.css"
    ]
   },
   {
@@ -437,7 +437,6 @@
   "scripts/carry-assets/live-deploy/live-page.mjs": "application",
   "scripts/carry-assets/outcome/outcome.mjs": "domain",
   "scripts/check-base.mjs": "infrastructure",
-  "scripts/child-env.mjs": "infrastructure",
   "scripts/cli-carry-assets.mjs": "presentation",
   "scripts/cli-check-base.mjs": "presentation",
   "scripts/cli-deploy-finding.mjs": "presentation",
@@ -487,15 +486,16 @@
   "scripts/main-run-cases.mjs": "main",
   "scripts/main-shot.mjs": "main",
   "scripts/main-smoke.mjs": "main",
+  "scripts/make-child-env.mjs": "infrastructure",
   "scripts/print-report.mjs": "presentation",
   "scripts/read-in-page.mjs": "infrastructure",
+  "scripts/read-site-base.mjs": "infrastructure",
   "scripts/refresh-traffic-counter-copy.mjs": "infrastructure",
   "scripts/render-assets.mjs": "infrastructure",
   "scripts/run-git.mjs": "infrastructure",
   "scripts/seeded-results.mjs": "domain",
   "scripts/sha256-digest.mjs": "infrastructure",
   "scripts/shot.mjs": "infrastructure",
-  "scripts/site-base.mjs": "infrastructure",
   "scripts/site-paths.mjs": "infrastructure",
   "scripts/smoke/lib/cli-smoke.mjs": "presentation",
   "scripts/smoke/lib/dev-server.mjs": "infrastructure",
@@ -525,39 +525,35 @@
   "src/lib/copy/route-page.ts": "presentation",
   "src/lib/copy/verdict.ts": "presentation",
   "src/lib/countries.ts": "domain",
-  "src/lib/country-page.ts": "presentation",
   "src/lib/country-search/control/controller.ts": "presentation",
   "src/lib/country-search/control/listbox.ts": "presentation",
   "src/lib/country-search/control/markup.ts": "presentation",
   "src/lib/country-search/control/mount.ts": "presentation",
   "src/lib/country-search/control/view.ts": "presentation",
   "src/lib/country-search/country-search.ts": "presentation",
-  "src/lib/data-page.ts": "presentation",
   "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": "application",
   "src/lib/dataset-facts/dataset-wide/read-range.ts": "application",
   "src/lib/dataset-facts/per-page/reckon-route-facts.ts": "application",
   "src/lib/dataset-facts/reckon-dataset-facts.ts": "application",
-  "src/lib/dataset-ld.ts": "presentation",
+  "src/lib/draw-dataset-ld.ts": "presentation",
   "src/lib/escape-html.ts": "presentation",
-  "src/lib/feedback-page.ts": "presentation",
   "src/lib/first-paint.ts": "presentation",
-  "src/lib/frame/body/footer-facts.ts": "presentation",
+  "src/lib/frame/body/draw-site-footer.ts": "presentation",
+  "src/lib/frame/body/draw-site-header.ts": "presentation",
+  "src/lib/frame/body/gather-footer-facts.ts": "presentation",
   "src/lib/frame/body/menu-script.ts": "presentation",
-  "src/lib/frame/body/site-footer.ts": "presentation",
-  "src/lib/frame/body/site-header.ts": "presentation",
   "src/lib/frame/body/traffic-counter-tag-html.ts": "presentation",
   "src/lib/frame/framed-page.ts": "presentation",
   "src/lib/frame/head/csp.ts": "presentation",
+  "src/lib/frame/head/draw-icon-links.ts": "presentation",
   "src/lib/frame/head/frame-sheet.ts": "presentation",
   "src/lib/frame/head/head-meta.ts": "presentation",
-  "src/lib/frame/head/icon-links.ts": "presentation",
   "src/lib/gloss.ts": "presentation",
   "src/lib/identity.ts": "presentation",
   "src/lib/interview-history/interview-history.ts": "application",
-  "src/lib/interview-history/list/entry-state.ts": "domain",
+  "src/lib/interview-history/list/make-entry-state.ts": "domain",
   "src/lib/interview-history/list/screen-list.ts": "domain",
   "src/lib/interview-page-ids.ts": "presentation",
-  "src/lib/interview-page.ts": "presentation",
   "src/lib/interview-screen/interview-screen.ts": "presentation",
   "src/lib/interview-screen/lib/asked-for.ts": "presentation",
   "src/lib/interview-screen/lib/exits.ts": "presentation",
@@ -571,19 +567,23 @@
   "src/lib/interview/draw/screen/paint.ts": "presentation",
   "src/lib/interview/draw/screen/question-screen.ts": "presentation",
   "src/lib/interview/draw/screen/verdict-screen.ts": "presentation",
-  "src/lib/interview/flow/interview-after.ts": "application",
+  "src/lib/interview/flow/step-interview.ts": "application",
   "src/lib/interview/start-interview.ts": "main",
   "src/lib/json-response.ts": "presentation",
+  "src/lib/make-country-page.ts": "presentation",
+  "src/lib/make-data-page.ts": "presentation",
+  "src/lib/make-feedback-page.ts": "presentation",
+  "src/lib/make-interview-page.ts": "presentation",
   "src/lib/not-found.ts": "presentation",
   "src/lib/quote.ts": "presentation",
   "src/lib/record.ts": "application",
   "src/lib/route-lines.ts": "presentation",
+  "src/lib/route-page/blocks/draw-rule-card.ts": "presentation",
+  "src/lib/route-page/blocks/draw-stated-blocks.ts": "presentation",
   "src/lib/route-page/blocks/notices.ts": "presentation",
   "src/lib/route-page/blocks/rail.ts": "presentation",
   "src/lib/route-page/blocks/route-figure.ts": "presentation",
-  "src/lib/route-page/blocks/rule-card.ts": "presentation",
-  "src/lib/route-page/blocks/stated-blocks.ts": "presentation",
-  "src/lib/route-page/route-page.ts": "presentation",
+  "src/lib/route-page/make-route-page.ts": "presentation",
   "src/lib/screen.ts": "application",
   "src/lib/site.ts": "presentation",
   "src/lib/sitemap.ts": "presentation",
@@ -716,7 +716,7 @@
   },
   {
    "from": "scripts/browser/static-server/static-server.mjs",
-   "to": "scripts/site-base.mjs",
+   "to": "scripts/read-site-base.mjs",
    "kind": "dependency"
   },
   {
@@ -821,7 +821,7 @@
   },
   {
    "from": "scripts/browser/walk/walk-site.mjs",
-   "to": "scripts/site-base.mjs",
+   "to": "scripts/read-site-base.mjs",
    "kind": "dependency"
   },
   {
@@ -926,12 +926,12 @@
   },
   {
    "from": "scripts/check-base.mjs",
-   "to": "scripts/child-env.mjs",
+   "to": "scripts/list-files-under.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/check-base.mjs",
-   "to": "scripts/list-files-under.mjs",
+   "to": "scripts/make-child-env.mjs",
    "kind": "dependency"
   },
   {
@@ -1396,12 +1396,12 @@
   },
   {
    "from": "scripts/smoke/lib/dev-server.mjs",
-   "to": "scripts/child-env.mjs",
+   "to": "scripts/make-child-env.mjs",
    "kind": "dependency"
   },
   {
    "from": "scripts/smoke/lib/dev-server.mjs",
-   "to": "scripts/site-base.mjs",
+   "to": "scripts/read-site-base.mjs",
    "kind": "dependency"
   },
   {
@@ -1426,7 +1426,7 @@
   },
   {
    "from": "scripts/smoke/lib/run-smoke.mjs",
-   "to": "scripts/site-base.mjs",
+   "to": "scripts/read-site-base.mjs",
    "kind": "dependency"
   },
   {
@@ -1630,66 +1630,6 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/copy/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/copy/quotes.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/country-page.css",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/identity.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/route-lines.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/country-page.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "src/lib/country-search/control/controller.ts",
    "to": "src/lib/country-search/control/listbox.ts",
    "kind": "dependency"
@@ -1780,66 +1720,6 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/copy/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/copy/quotes.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/data-page.css",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/dataset-ld.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/identity.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/data-page.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
    "to": "src/lib/dataset-facts/dataset-wide/read-range.ts",
    "kind": "dependency"
@@ -1875,73 +1755,23 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/dataset-ld.ts",
+   "from": "src/lib/draw-dataset-ld.ts",
    "to": "src/lib/copy/data-page.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/dataset-ld.ts",
+   "from": "src/lib/draw-dataset-ld.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/dataset-ld.ts",
+   "from": "src/lib/draw-dataset-ld.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/dataset-ld.ts",
+   "from": "src/lib/draw-dataset-ld.ts",
    "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/clipboard.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/feedback-page.css",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/identity.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/feedback-page.ts",
-   "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
@@ -1960,77 +1790,77 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/footer-facts.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/footer-facts.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/frame/body/footer-facts.ts",
-   "to": "src/lib/frame/body/site-footer.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/frame/body/footer-facts.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/body/site-footer.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/body/site-footer.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-footer.ts",
-   "to": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
+   "to": "src/lib/frame/body/draw-site-header.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-footer.ts",
-   "to": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
+   "to": "src/lib/frame/body/draw-site-header.ts",
    "kind": "inheritance"
   },
   {
-   "from": "src/lib/frame/body/site-footer.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-footer.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-footer.ts",
+   "from": "src/lib/frame/body/draw-site-footer.ts",
    "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-header.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-header.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-header.ts",
    "to": "src/lib/identity.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/body/site-header.ts",
+   "from": "src/lib/frame/body/draw-site-header.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/gather-footer-facts.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/body/gather-footer-facts.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/frame/body/gather-footer-facts.ts",
+   "to": "src/lib/frame/body/draw-site-footer.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/frame/body/gather-footer-facts.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
@@ -2061,22 +1891,22 @@
   },
   {
    "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/frame/body/footer-facts.ts",
+   "to": "src/lib/frame/body/draw-site-footer.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/frame/body/draw-site-header.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/frame/body/gather-footer-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/body/menu-script.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/frame/body/site-footer.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/frame/body/site-header.ts",
    "kind": "dependency"
   },
   {
@@ -2091,17 +1921,17 @@
   },
   {
    "from": "src/lib/frame/framed-page.ts",
+   "to": "src/lib/frame/head/draw-icon-links.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/head/frame-sheet.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/frame/framed-page.ts",
    "to": "src/lib/frame/head/head-meta.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/framed-page.ts",
-   "to": "src/lib/frame/head/icon-links.ts",
    "kind": "dependency"
   },
   {
@@ -2137,6 +1967,16 @@
   {
    "from": "src/lib/frame/head/csp.ts",
    "to": "src/lib/traffic-counter.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/head/draw-icon-links.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/frame/head/draw-icon-links.ts",
+   "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
@@ -2185,16 +2025,6 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/frame/head/icon-links.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/frame/head/icon-links.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "src/lib/gloss.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -2211,7 +2041,7 @@
   },
   {
    "from": "src/lib/interview-history/interview-history.ts",
-   "to": "src/lib/interview-history/list/entry-state.ts",
+   "to": "src/lib/interview-history/list/make-entry-state.ts",
    "kind": "dependency"
   },
   {
@@ -2220,49 +2050,9 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/interview-history/list/entry-state.ts",
+   "from": "src/lib/interview-history/list/make-entry-state.ts",
    "to": "src/lib/interview-history/list/screen-list.ts",
    "kind": "type-only"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/copy/interview.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/interview-page-ids.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/interview-page.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
   },
   {
    "from": "src/lib/interview-screen/interview-screen.ts",
@@ -2431,7 +2221,7 @@
   },
   {
    "from": "src/lib/interview/draw/drawing.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2451,7 +2241,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/drawing-surface.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2476,7 +2266,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/ledger.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2511,7 +2301,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/meeting.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2566,7 +2356,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/question-screen.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2611,7 +2401,7 @@
   },
   {
    "from": "src/lib/interview/draw/screen/verdict-screen.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2620,17 +2410,17 @@
    "kind": "dependency"
   },
   {
-   "from": "src/lib/interview/flow/interview-after.ts",
+   "from": "src/lib/interview/flow/step-interview.ts",
    "to": "src/lib/arrival.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/interview/flow/interview-after.ts",
+   "from": "src/lib/interview/flow/step-interview.ts",
    "to": "src/lib/interview-history/interview-history.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/interview/flow/interview-after.ts",
+   "from": "src/lib/interview/flow/step-interview.ts",
    "to": "src/lib/record.ts",
    "kind": "type-only"
   },
@@ -2651,12 +2441,12 @@
   },
   {
    "from": "src/lib/interview/start-interview.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "dependency"
   },
   {
    "from": "src/lib/interview/start-interview.ts",
-   "to": "src/lib/interview/flow/interview-after.ts",
+   "to": "src/lib/interview/flow/step-interview.ts",
    "kind": "type-only"
   },
   {
@@ -2667,6 +2457,216 @@
   {
    "from": "src/lib/interview/start-interview.ts",
    "to": "src/lib/record.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/copy/country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/copy/quotes.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/country-page.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/route-lines.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-country-page.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/copy/data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/copy/quotes.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/data-page.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/draw-dataset-ld.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-data-page.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/clipboard.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/feedback-page.css",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-feedback-page.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/interview-page-ids.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/make-interview-page.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
@@ -2745,217 +2745,217 @@
    "kind": "type-only"
   },
   {
-   "from": "src/lib/route-page/blocks/notices.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/notices.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/route-page/blocks/notices.ts",
-   "to": "src/lib/quote.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/notices.ts",
-   "to": "src/lib/tap.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/rail.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/rail.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/route-figure.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/route-figure.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/route-page/blocks/route-figure.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/route-figure.ts",
-   "to": "src/lib/quote.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/route-figure.ts",
-   "to": "src/lib/route-lines.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/gloss.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/quote.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/route-page/blocks/rail.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/rule-card.ts",
+   "from": "src/lib/route-page/blocks/draw-rule-card.ts",
    "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/stated-blocks.ts",
+   "from": "src/lib/route-page/blocks/draw-stated-blocks.ts",
    "to": "src/lib/copy/quotes.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/stated-blocks.ts",
+   "from": "src/lib/route-page/blocks/draw-stated-blocks.ts",
    "to": "src/lib/copy/route-page.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/stated-blocks.ts",
+   "from": "src/lib/route-page/blocks/draw-stated-blocks.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/blocks/stated-blocks.ts",
+   "from": "src/lib/route-page/blocks/draw-stated-blocks.ts",
    "to": "src/lib/gloss.ts",
    "kind": "type-only"
   },
   {
-   "from": "src/lib/route-page/blocks/stated-blocks.ts",
+   "from": "src/lib/route-page/blocks/draw-stated-blocks.ts",
    "to": "src/lib/quote.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/copy/feedback.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/blocks/notices.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/frame/framed-page.ts",
-   "kind": "inheritance"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/blocks/notices.ts",
    "to": "src/lib/gloss.ts",
-   "kind": "dependency"
+   "kind": "type-only"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/identity.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/blocks/notices.ts",
    "to": "src/lib/quote.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/blocks/notices.ts",
+   "to": "src/lib/tap.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/rail.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/rail.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/blocks/route-figure.ts",
    "to": "src/lib/route-lines.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/copy/feedback.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/frame/framed-page.ts",
+   "kind": "inheritance"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/identity.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/quote.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/route-lines.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/route-page/blocks/draw-rule-card.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
+   "to": "src/lib/route-page/blocks/draw-stated-blocks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/route-page/blocks/notices.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/route-page/blocks/route-figure.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/route-page/blocks/rule-card.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
-   "to": "src/lib/route-page/blocks/stated-blocks.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/route-page/route-page.css",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/site.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/slug.ts",
    "kind": "dependency"
   },
   {
-   "from": "src/lib/route-page/route-page.ts",
+   "from": "src/lib/route-page/make-route-page.ts",
    "to": "src/lib/tap.ts",
    "kind": "dependency"
   },
@@ -3906,7 +3906,7 @@
   },
   {
    "from": "src/pages/[country]/[route].astro",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -3926,7 +3926,7 @@
   },
   {
    "from": "src/pages/[country]/[route].json.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -3941,7 +3941,7 @@
   },
   {
    "from": "src/pages/[country]/index.astro",
-   "to": "src/lib/country-page.ts",
+   "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
   {
@@ -3952,21 +3952,21 @@
   {
    "from": "src/pages/[country]/index.astro",
    "to": "src/lib/valid-dataset.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/pages/countries.json.ts",
-   "to": "src/lib/data-page.ts",
    "kind": "dependency"
   },
   {
    "from": "src/pages/countries.json.ts",
    "to": "src/lib/json-response.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "src/pages/countries.json.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
    "from": "src/pages/data.astro",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
@@ -3986,7 +3986,7 @@
   },
   {
    "from": "src/pages/feedback.astro",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -4006,12 +4006,12 @@
   },
   {
    "from": "src/pages/index.astro",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/interview/start-interview.ts",
    "kind": "dependency"
   },
   {
    "from": "src/pages/index.astro",
-   "to": "src/lib/interview/start-interview.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -4041,7 +4041,7 @@
   },
   {
    "from": "src/pages/status.astro",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
@@ -4281,7 +4281,7 @@
   },
   {
    "from": "tests/base-path.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -4321,27 +4321,27 @@
   },
   {
    "from": "tests/breakpoint-written-once.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/breakpoint-written-once.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/breakpoint-written-once.test.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/breakpoint-written-once.test.ts",
    "to": "src/lib/first-paint.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/breakpoint-written-once.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/breakpoint-written-once.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/breakpoint-written-once.test.ts",
+   "to": "src/lib/make-feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/breakpoint-written-once.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -4881,7 +4881,7 @@
   },
   {
    "from": "tests/carve-out-on-the-card.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -5016,7 +5016,7 @@
   },
   {
    "from": "tests/closed-and-unsettled-routes.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -5076,7 +5076,7 @@
   },
   {
    "from": "tests/consolidated-text.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -5416,12 +5416,12 @@
   },
   {
    "from": "tests/data-page-facts.test.ts",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/data-page-facts.test.ts",
-   "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
@@ -5456,27 +5456,27 @@
   },
   {
    "from": "tests/dataset-ld.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/dataset-ld.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/dataset-ld.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/dataset-ld.test.ts",
-   "to": "src/lib/dataset-ld.ts",
+   "to": "src/lib/draw-dataset-ld.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/dataset-ld.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/dataset-ld.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/dataset-ld.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -5541,16 +5541,6 @@
   },
   {
    "from": "tests/escaping.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/escaping.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/escaping.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -5566,17 +5556,27 @@
   },
   {
    "from": "tests/escaping.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/escaping.test.ts",
    "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/escaping.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/make-interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/escaping.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -5746,7 +5746,7 @@
   },
   {
    "from": "tests/feedback-door.ts",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -5796,7 +5796,7 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -5861,7 +5861,7 @@
   },
   {
    "from": "tests/feedback-page.test.ts",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -5906,7 +5906,7 @@
   },
   {
    "from": "tests/feedback-walk.test.ts",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -5996,12 +5996,12 @@
   },
   {
    "from": "tests/first-paint-html.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/first-paint-html.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -6161,7 +6161,7 @@
   },
   {
    "from": "tests/five-slips.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6211,7 +6211,7 @@
   },
   {
    "from": "tests/fold.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6251,11 +6251,6 @@
   },
   {
    "from": "tests/footer.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/footer.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -6266,7 +6261,12 @@
   },
   {
    "from": "tests/footer.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6331,16 +6331,6 @@
   },
   {
    "from": "tests/frame-alone.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/frame-alone.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/frame-alone.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -6351,7 +6341,17 @@
   },
   {
    "from": "tests/frame-alone.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/frame-alone.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/frame-alone.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6366,17 +6366,17 @@
   },
   {
    "from": "tests/framed-page.test.ts",
-   "to": "src/lib/country-page.ts",
+   "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/framed-page.test.ts",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/framed-page.test.ts",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -6386,7 +6386,7 @@
   },
   {
    "from": "tests/framed-page.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -6596,12 +6596,12 @@
   },
   {
    "from": "tests/hold-state.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/hold-state.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -6686,7 +6686,7 @@
   },
   {
    "from": "tests/identity-written-once.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -6926,7 +6926,7 @@
   },
   {
    "from": "tests/json-endpoints.test.ts",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
@@ -6986,7 +6986,7 @@
   },
   {
    "from": "tests/learn-link-text.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7201,7 +7201,7 @@
   },
   {
    "from": "tests/name-sweep.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7306,7 +7306,7 @@
   },
   {
    "from": "tests/no-code-subject.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -7441,17 +7441,17 @@
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "src/lib/country-page.ts",
+   "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -7461,7 +7461,7 @@
   },
   {
    "from": "tests/orientation.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7531,11 +7531,6 @@
   },
   {
    "from": "tests/page-copy.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/page-copy.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
@@ -7546,17 +7541,22 @@
   },
   {
    "from": "tests/page-copy.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/page-copy.test.ts",
    "to": "src/lib/interview-screen/interview-screen.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/page-copy.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/make-interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/page-copy.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7596,7 +7596,7 @@
   },
   {
    "from": "tests/passport-only.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7636,7 +7636,7 @@
   },
   {
    "from": "tests/paths-named.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7841,17 +7841,17 @@
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
-   "to": "src/lib/country-page.ts",
+   "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
-   "to": "src/lib/data-page.ts",
+   "to": "src/lib/make-data-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/quoted-only-routes.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -7901,22 +7901,7 @@
   },
   {
    "from": "tests/read-range.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/read-range.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/read-range.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/read-range.test.ts",
-   "to": "src/lib/feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -7926,12 +7911,27 @@
   },
   {
    "from": "tests/read-range.test.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/read-range.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/read-range.test.ts",
+   "to": "src/lib/make-feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/read-range.test.ts",
    "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/read-range.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8031,27 +8031,7 @@
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/reader-pages.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/reader-pages.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/reader-pages.ts",
    "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/reader-pages.ts",
-   "to": "src/lib/interview-page.ts",
    "kind": "dependency"
   },
   {
@@ -8061,12 +8041,32 @@
   },
   {
    "from": "tests/reader-pages.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/make-feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "src/lib/make-interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
    "to": "src/lib/not-found.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8221,7 +8221,7 @@
   },
   {
    "from": "tests/route-page-at.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8241,27 +8241,27 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/route-page-dates.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/route-page-dates.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/route-page-dates.test.ts",
-   "to": "src/lib/dataset-ld.ts",
+   "to": "src/lib/draw-dataset-ld.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/route-page-dates.test.ts",
-   "to": "src/lib/feedback-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-dates.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-dates.test.ts",
+   "to": "src/lib/make-feedback-page.ts",
    "kind": "dependency"
   },
   {
@@ -8276,7 +8276,7 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8351,12 +8351,12 @@
   },
   {
    "from": "tests/route-page-edge-readers.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-interview-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/route-page-edge-readers.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8391,7 +8391,7 @@
   },
   {
    "from": "tests/route-page-frame.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8446,7 +8446,7 @@
   },
   {
    "from": "tests/route-page-provenance.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8526,7 +8526,7 @@
   },
   {
    "from": "tests/route-page-reader-text.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8571,7 +8571,7 @@
   },
   {
    "from": "tests/route-slot.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8611,7 +8611,7 @@
   },
   {
    "from": "tests/screen-place.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8756,11 +8756,6 @@
   },
   {
    "from": "tests/shorthand.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/shorthand.test.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
@@ -8771,7 +8766,12 @@
   },
   {
    "from": "tests/shorthand.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/shorthand.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -8791,7 +8791,7 @@
   },
   {
    "from": "tests/site-base.test.ts",
-   "to": "scripts/site-base.mjs",
+   "to": "scripts/read-site-base.mjs",
    "kind": "dependency"
   },
   {
@@ -8811,22 +8811,22 @@
   },
   {
    "from": "tests/site-index.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/site-index.test.ts",
    "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/site-index.test.ts",
-   "to": "src/lib/interview-page.ts",
+   "to": "src/lib/make-country-page.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/site-index.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -9081,16 +9081,6 @@
   },
   {
    "from": "tests/unchecked-situation.test.ts",
-   "to": "src/lib/country-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/unchecked-situation.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/unchecked-situation.test.ts",
    "to": "src/lib/escape-html.ts",
    "kind": "dependency"
   },
@@ -9101,7 +9091,17 @@
   },
   {
    "from": "tests/unchecked-situation.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-country-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unchecked-situation.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -9171,17 +9171,17 @@
   },
   {
    "from": "tests/unread-sources-said.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/unread-sources-said.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/unread-sources-said.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/unread-sources-said.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -9636,17 +9636,17 @@
   },
   {
    "from": "tests/wrong-value-door.test.ts",
-   "to": "src/lib/data-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/wrong-value-door.test.ts",
    "to": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/wrong-value-door.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
+   "to": "src/lib/make-data-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/wrong-value-door.test.ts",
+   "to": "src/lib/route-page/make-route-page.ts",
    "kind": "dependency"
   },
   {
@@ -10044,7 +10044,7 @@
     "exported": true
    },
    {
-    "name": "buildInterviewFrame",
+    "name": "makeInterviewFrame",
     "kind": "fn",
     "exported": true
    }
@@ -10202,7 +10202,7 @@
     "exported": true
    }
   ],
-  "src/lib/route-page/route-page.ts": [
+  "src/lib/route-page/make-route-page.ts": [
    {
     "name": "drawNeighbours",
     "kind": "fn",
@@ -10224,12 +10224,12 @@
     "exported": false
    },
    {
-    "name": "buildRoutePage",
+    "name": "makeRoutePage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "buildRoutePages",
+    "name": "makeRoutePages",
     "kind": "fn",
     "exported": true
    },
@@ -10254,7 +10254,7 @@
     "exported": false
    },
    {
-    "name": "buildRouteRecord",
+    "name": "makeRouteRecord",
     "kind": "fn",
     "exported": false
    }
@@ -10928,13 +10928,6 @@
     "exported": true
    }
   ],
-  "scripts/child-env.mjs": [
-   {
-    "name": "makeChildEnv",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "scripts/cli-carry-assets.mjs": [
    {
     "name": "sayCarryLogLines",
@@ -11347,6 +11340,13 @@
     "exported": false
    }
   ],
+  "scripts/make-child-env.mjs": [
+   {
+    "name": "makeChildEnv",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
   "scripts/print-report.mjs": [
    {
     "name": "printReport",
@@ -11357,6 +11357,18 @@
   "scripts/read-in-page.mjs": [
    {
     "name": "readInPage",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "scripts/read-site-base.mjs": [
+   {
+    "name": "readSiteBase",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "composeAbsoluteUrl",
     "kind": "fn",
     "exported": true
    }
@@ -11558,18 +11570,6 @@
     "exported": true
    }
   ],
-  "scripts/site-base.mjs": [
-   {
-    "name": "readSiteBase",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "composeAbsoluteUrl",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "scripts/site-paths.mjs": [
    {
     "name": "SITE_ROOT",
@@ -11693,7 +11693,7 @@
     "exported": false
    },
    {
-    "name": "buildBreakpointWidthsStep",
+    "name": "composeBreakpointWidthsStep",
     "kind": "fn",
     "exported": true
    }
@@ -13544,136 +13544,7 @@
     "exported": true
    }
   ],
-  "src/lib/country-page.ts": [
-   {
-    "name": "composeCountryDescription",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "CountryCardContext",
-    "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "drawRouteCard",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "ListedRoutes",
-    "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "splitListedRoutes",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawExclusionsLink",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawCountryLede",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawCountryMasthead",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawQuotedOnlySection",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawCountryCta",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawCountryMain",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "buildCountryPage",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "buildCountryPages",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
-  "src/lib/data-page.ts": [
-   {
-    "name": "DataPageContext",
-    "kind": "type",
-    "exported": false
-   },
-   {
-    "name": "drawDataMasthead",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawDayFact",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawDatesFacts",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawHoldsSection",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawDailyCheck",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawChecksSection",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawCountryJsonLinks",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "drawTakeSection",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "buildDataPage",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "buildStatusAlias",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "buildCountriesJson",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
-  "src/lib/dataset-ld.ts": [
+  "src/lib/draw-dataset-ld.ts": [
    {
     "name": "CC_BY_4",
     "kind": "const",
@@ -13708,38 +13579,6 @@
    },
    {
     "name": "drawSentenceWithLink",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
-  "src/lib/feedback-page.ts": [
-   {
-    "name": "composeFeedbackMailto",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "composeBodyQuery",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "composeFeedbackGmail",
-    "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "drawDoor",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "COPY_ICON",
-    "kind": "const",
-    "exported": false
-   },
-   {
-    "name": "buildFeedbackPage",
     "kind": "fn",
     "exported": true
    }
@@ -13883,7 +13722,7 @@
     "exported": false
    },
    {
-    "name": "createPageGlossary",
+    "name": "composePageGlossary",
     "kind": "fn",
     "exported": true
    }
@@ -13917,14 +13756,182 @@
     "exported": true
    }
   ],
-  "src/lib/interview-page.ts": [
+  "src/lib/json-response.ts": [
+   {
+    "name": "respondWithJson",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/make-country-page.ts": [
+   {
+    "name": "composeCountryDescription",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "CountryCardContext",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "drawRouteCard",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "ListedRoutes",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "splitListedRoutes",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawExclusionsLink",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawCountryLede",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawCountryMasthead",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawQuotedOnlySection",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawCountryCta",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawCountryMain",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "makeCountryPage",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "makeCountryPages",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/make-data-page.ts": [
+   {
+    "name": "DataPageContext",
+    "kind": "type",
+    "exported": false
+   },
+   {
+    "name": "drawDataMasthead",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawDayFact",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawDatesFacts",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawHoldsSection",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawDailyCheck",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawChecksSection",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawCountryJsonLinks",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "drawTakeSection",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "makeDataPage",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "makeStatusAlias",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "makeCountriesJson",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/make-feedback-page.ts": [
+   {
+    "name": "composeFeedbackMailto",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "composeBodyQuery",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "composeFeedbackGmail",
+    "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "drawDoor",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "COPY_ICON",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "makeFeedbackPage",
+    "kind": "fn",
+    "exported": true
+   }
+  ],
+  "src/lib/make-interview-page.ts": [
    {
     "name": "InterviewDocument",
     "kind": "type",
     "exported": true
    },
    {
-    "name": "buildInterviewPage",
+    "name": "makeInterviewPage",
     "kind": "fn",
     "exported": true
    },
@@ -13959,16 +13966,9 @@
     "exported": false
    }
   ],
-  "src/lib/json-response.ts": [
-   {
-    "name": "respondWithJson",
-    "kind": "fn",
-    "exported": true
-   }
-  ],
   "src/lib/not-found.ts": [
    {
-    "name": "buildNotFoundPage",
+    "name": "makeNotFoundPage",
     "kind": "fn",
     "exported": true
    }
@@ -14623,7 +14623,6 @@
   "scripts/build-directory-on-disk.mjs",
   "scripts/carry-assets.mjs",
   "scripts/check-base.mjs",
-  "scripts/child-env.mjs",
   "scripts/cli-carry-assets.mjs",
   "scripts/cli-check-base.mjs",
   "scripts/cli-deploy-finding.mjs",
@@ -14645,15 +14644,16 @@
   "scripts/main-run-cases.mjs",
   "scripts/main-shot.mjs",
   "scripts/main-smoke.mjs",
+  "scripts/make-child-env.mjs",
   "scripts/print-report.mjs",
   "scripts/read-in-page.mjs",
+  "scripts/read-site-base.mjs",
   "scripts/refresh-traffic-counter-copy.mjs",
   "scripts/render-assets.mjs",
   "scripts/run-git.mjs",
   "scripts/seeded-results.mjs",
   "scripts/sha256-digest.mjs",
   "scripts/shot.mjs",
-  "scripts/site-base.mjs",
   "scripts/site-paths.mjs",
   "src/lib/arrival-line.ts",
   "src/lib/arrival.ts",
@@ -14671,17 +14671,17 @@
   "src/lib/copy/route-page.ts",
   "src/lib/copy/verdict.ts",
   "src/lib/countries.ts",
-  "src/lib/country-page.ts",
-  "src/lib/data-page.ts",
-  "src/lib/dataset-ld.ts",
+  "src/lib/draw-dataset-ld.ts",
   "src/lib/escape-html.ts",
-  "src/lib/feedback-page.ts",
   "src/lib/first-paint.ts",
   "src/lib/gloss.ts",
   "src/lib/identity.ts",
   "src/lib/interview-page-ids.ts",
-  "src/lib/interview-page.ts",
   "src/lib/json-response.ts",
+  "src/lib/make-country-page.ts",
+  "src/lib/make-data-page.ts",
+  "src/lib/make-feedback-page.ts",
+  "src/lib/make-interview-page.ts",
   "src/lib/not-found.ts",
   "src/lib/quote.ts",
   "src/lib/record.ts",
@@ -14709,5 +14709,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "72fd7ccb73cf829ef79eb3ba220dc375236dff4a245486f783d92c15f56146f6"
+ "digest": "332668868acdaab08a116a2ce830be8ab8dfe0c13ecf2adb1bd14d9478b96e31"
 }

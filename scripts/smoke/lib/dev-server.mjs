@@ -2,8 +2,8 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
-import { makeChildEnv } from "../../child-env.mjs";
-import { composeAbsoluteUrl, readSiteBase } from "../../site-base.mjs";
+import { makeChildEnv } from "../../make-child-env.mjs";
+import { composeAbsoluteUrl, readSiteBase } from "../../read-site-base.mjs";
 import { ASTRO_BIN, SITE_ROOT } from "../../site-paths.mjs";
 
 /**

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { drawSeal, drawStampPair } from "../src/lib/identity.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { listBuiltPagePaths, readBuiltSheets, read, resolveFromRoot } from "./built-sheets.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { drawHomeDocument } from "./reader-pages.js";
@@ -86,7 +86,7 @@ describe(ONE_DEFINITION, () => {
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    expect(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
+    expect(makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
       expect(drawHomeDocument(PINNED_WATCH_STATE) + builtCss, property)

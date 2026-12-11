@@ -4,7 +4,7 @@ import {
   OFFICIAL_PAGE, sayConsolidatedTextOn, sayLanguageNote, sayLearnLinkWithKind, sayReadOn, saySameNumberNote, sayThisRouteOn,
 } from "./copy/quotes.js";
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
-import { type Glossary, createPageGlossary } from "./gloss.js";
+import { type Glossary, composePageGlossary } from "./gloss.js";
 import { composeTapInlineClassAttribute } from "./tap.js";
 
 /**
@@ -161,7 +161,7 @@ export const drawReadDateTime = (day: string): string => `<time datetime="${esca
  * screen's cards, notices and closed rows: one line, so the two screens
  * cannot print a quote two ways.
  */
-export function drawQuoteLine(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = createPageGlossary()): string {
+export function drawQuoteLine(value: QuotedValue, options: QuoteLineOptions = {}, glossary: Glossary = composePageGlossary()): string {
   const { lang, host, note } = composeQuoteFrame(value, options.amount);
   const { shown, trimmed } = options.trimLong ? trimQuote(value.quote) : { shown: value.quote, trimmed: false };
   const citation = options.citation ?? (value.legal_basis ? glossary.prose(value.legal_basis) : "");

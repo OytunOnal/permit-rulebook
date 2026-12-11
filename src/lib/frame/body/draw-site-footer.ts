@@ -8,7 +8,7 @@ import { drawSeal } from "../../identity.js";
 import { escapeHtml, escapeAttribute } from "../../escape-html.js";
 import { DATA_PATH, FEEDBACK_PATH, resolveSiteUrl } from "../../site.js";
 import { drawOutboundLink } from "../../tap.js";
-import { composeCountryMark, type HeaderPlace, type NavLink } from "./site-header.js";
+import { composeCountryMark, type HeaderPlace, type NavLink } from "./draw-site-header.js";
 
 /**
  * The site footer: the same block under every page.

@@ -234,7 +234,7 @@ function listSectionsOpen(answers: Profile): [string, boolean][] {
 
 /** Persona C with a German offer, a recognised degree and no top-200 degree:
  * France, Spain and the Netherlands hold only not-yet rows placed elsewhere. */
-const PERSONA_C_WITH_GERMAN_OFFER: Profile = {
+const PERSONA_C_WITH_GERMAN_JOB_OFFER: Profile = {
   ...PERSONA_C, situation: "offer", situation_country: "de", recognition_de: "recognized", top200_grad: "no",
 };
 
@@ -253,7 +253,7 @@ describe("a country with something to act on opens, and its row names each actio
   // Ruling 6 of #187: rows placed in another country, with no step, line or
   // live unknown beside them, are nothing to act on.
   it("a section of not-yet rows with nothing to act on stays collapsed", () => {
-    expect(listSectionsOpen(PERSONA_C_WITH_GERMAN_OFFER)).toEqual([
+    expect(listSectionsOpen(PERSONA_C_WITH_GERMAN_JOB_OFFER)).toEqual([
       ["Germany", true], ["France", false], ["Spain", false], ["Netherlands", false],
     ]);
   });

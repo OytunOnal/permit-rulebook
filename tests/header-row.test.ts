@@ -260,7 +260,7 @@ describe.skipIf(walkSkipReason !== null)("the header row, measured at the fold",
 
   // On both sides of the narrow/wide breakpoint: the header folds below a wider width of its own.
   for (const width of [WIDE_FROM_PX, WIDE_FROM_PX - 1])
-  it(`at ${width} px the header is folded behind Menu, as it has been since 2026-09-08`,
+  it(`at ${width} px the header is folded behind Menu`,
     () => expectFoldedBehindMenuAt(width), 180000);
 
   it("at 390 the menu lists the four countries under their heading, then the three",

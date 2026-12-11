@@ -83,7 +83,7 @@ function expectBackLandsOnTheLastAnswer(seen: AroundTheVerdict): void {
   expect(seen.afterForward.state, "Forward did not return to the verdict").toBe("results");
 }
 
-describe.skipIf(skipped !== null)("every verdict is one history entry (#177)", () => {
+describe.skipIf(skipped !== null)("every verdict is one history entry", () => {
   it("on one country, Back lands on the last question answered and Forward returns to the verdict", async () => {
     // An offer in Germany, answered to the end: the one-country layout.
     expectBackLandsOnTheLastAnswer(await backAndForward(FINISHED));

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import type { Dataset } from "permit-rulebook-data";
 import { pagesYaml } from "./workflow-text.js";
@@ -35,7 +35,7 @@ const FROZEN_RUN = "1970-01-01";
  * in CI the moment the data repository was checked out at its own origin
  * (2026-09-08): a read date moved and the fingerprint called it a template
  * change. The fixture beside this one holds a dataset that never moves, so
- * what this measures is what `route-page.ts` does with it — the markup, the
+ * what this measures is what `make-route-page.ts` does with it — the markup, the
  * order, and every URL it writes at the root.
  *
  * The footer carries one value that is not the dataset's and moves by
@@ -55,7 +55,7 @@ describe("the root build is what it was", () => {
     const fixture = JSON.parse(readFileSync(new URL("fixtures/root-build.json", import.meta.url), "utf8")) as
       { base: string; pages: Record<string, string> };
     const frozen = JSON.parse(readFileSync(new URL("fixtures/frozen-dataset.json", import.meta.url), "utf8")) as Dataset;
-    const pages = buildRoutePages(frozen, composeWatchState(FROZEN_RUN));
+    const pages = makeRoutePages(frozen, composeWatchState(FROZEN_RUN));
     expect(pages.length, "the frozen dataset stopped producing its two routes").toBe(2);
     expect(Object.keys(fixture.pages).length).toBe(pages.length);
     const moved: string[] = [];

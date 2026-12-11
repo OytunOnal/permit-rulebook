@@ -9,7 +9,7 @@ import {
   FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL,
 } from "../src/lib/site.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
-import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
+import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/make-feedback-page.js";
 import { listCountryLinks } from "../src/lib/slug.js";
 import { feedbackPageBuilt } from "./feedback-door.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";

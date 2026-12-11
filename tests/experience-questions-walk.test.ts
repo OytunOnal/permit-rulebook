@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fillRouteSlots, type Profile } from "permit-rulebook-data";
 import { STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { sayResumedLine } from "../src/lib/copy/interview.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { walkFrom } from "./reader-pages.js";
 import { readPlainText } from "./text-of.js";
 import { type PageOnSite } from "../scripts/browser/browser.mjs";
@@ -103,7 +103,7 @@ async function walk(site: PageOnSite, profile: Profile, painted: string): Promis
   const interview = new InterviewPage(site);
   // Each label as its card draws it: the first words on the card, glossed
   // (#156), with any route it names said in full (#159).
-  const byLabel = new Map(ds.fields.map((f) => [createPageGlossary().prose(fillRouteSlots(f.label, ds)), f.id]));
+  const byLabel = new Map(ds.fields.map((f) => [composePageGlossary().prose(fillRouteSlots(f.label, ds)), f.id]));
   const asked: string[] = [];
   for (let i = 0; i < 24; i++) {
     const { screen, question } = await interview.readScreen();

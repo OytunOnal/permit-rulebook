@@ -159,7 +159,7 @@ function explainProse(text: string, said: ReadonlySet<string>): Explained {
 }
 
 /** A fresh glossary for one page, which has explained nothing yet. */
-export function createPageGlossary(): Glossary {
+export function composePageGlossary(): Glossary {
   const said = new Set<string>();
   const spend = ({ text, spent }: Explained): string => {
     for (const token of spent) said.add(token);

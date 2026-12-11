@@ -26,7 +26,7 @@ import { listCountryAddresses, composeCountryCheckPath, composeRoutePath, type C
 // One set of elements for the identity, and one memory of what a page has
 // already explained: a country page is a crawl landing page like any other.
 import { drawRulesReadStampPair } from "./identity.js";
-import { type Glossary, createPageGlossary } from "./gloss.js";
+import { type Glossary, composePageGlossary } from "./gloss.js";
 import COUNTRY_PAGE_RULES from "./country-page.css?raw";
 
 /**
@@ -35,7 +35,7 @@ import COUNTRY_PAGE_RULES from "./country-page.css?raw";
  * It keeps no route page orphaned: one click from the home page's footer, one
  * click from here to any route.
  *
- * It is built as a string for the reason `route-page.ts` is: what ships has to
+ * It is built as a string for the reason `make-route-page.ts` is: what ships has to
  * be readable by a test. It wears the frame that page wears, minus everything
  * a country has no business claiming — no stamp of its own, no rules, no
  * verdict vocabulary — and its own few rules sit beside it, in
@@ -166,7 +166,7 @@ function drawCountryMain(dataset: Dataset, facts: DatasetFacts, country: Country
   const quotedOnlyCount = findCountryFacts(facts, country).counts.quotedOnly;
   // One page, one memory of what it has already explained. A stranger meets
   // "§" here as readily as on a route page — this is a landing page too.
-  const cardContext: CountryCardContext = { dataset, facts, country, glossary: createPageGlossary() };
+  const cardContext: CountryCardContext = { dataset, facts, country, glossary: composePageGlossary() };
   return `<main>
     <ul class="routes" aria-label="${escapeAttribute(sayAskedRoutesLabel(phraseOf(country.code)))}">${
     scored.map((route) => drawRouteCard(cardContext, route)).join("")}
@@ -183,7 +183,7 @@ function drawCountryMain(dataset: Dataset, facts: DatasetFacts, country: Country
  * the dataset's facts, which the footer prints too: the live state, which is
  * what the build does, or a copy that carries another run.
  */
-export function buildCountryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
+export function makeCountryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
   const countryFacts = findCountryFacts(facts, country);
@@ -200,6 +200,6 @@ export function buildCountryPage(dataset: Dataset, address: CountryAddress, stat
 }
 
 /** Every country page this dataset produces. */
-export function buildCountryPages(dataset: Dataset, state: WatchState): BuiltPage[] {
-  return listCountryAddresses(dataset).map((address) => buildCountryPage(dataset, address, state));
+export function makeCountryPages(dataset: Dataset, state: WatchState): BuiltPage[] {
+  return listCountryAddresses(dataset).map((address) => makeCountryPage(dataset, address, state));
 }

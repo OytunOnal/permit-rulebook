@@ -202,7 +202,7 @@ async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
 describe.skipIf(skipped !== null)("what does not change", () => {
   it("at 1280x900 an answer scrolls nothing: the card sits beside the ledger with room above it",
     expectDeskAnswerScrollsNothing, 180000);
-  it("at 1280x900 a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved",
+  it("at 1280x900 a ✎ correction does not move a card whose top is on the screen",
     expectDeskCorrectionLeavesASeenCard, 180000);
 });
 
