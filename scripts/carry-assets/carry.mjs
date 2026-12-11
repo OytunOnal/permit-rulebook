@@ -83,12 +83,12 @@ import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-d
 import { LIVE_PAGE_REASONS, readLivePageAssetNames } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
 import { classifyOutcome } from "./outcome/outcome.mjs";
-import { sayBoundedList, sayError, pickWordForCount } from "../log-wording.mjs";
+import { sayError } from "../log-wording.mjs";
 
-// The digest list's name, why a page's reference is declined with the longest
-// name taken, and why the live page and the carry left something behind, which
-// the step's words say.
-export { DIGESTS_NAME, DECLINED, MAX_NAME, LIVE_PAGE_REASONS, ATTESTED_REASONS };
+// The digest list's name and header, why a page's reference is declined with
+// the longest name taken, and why the live page, the live list and the carry
+// left something behind, which the step's words say.
+export { DIGESTS_NAME, DIGESTS_HEADER, DECLINED, MAX_NAME, LIVE_PAGE_REASONS, LIST_REFUSALS, ATTESTED_REASONS };
 
 /**
  * The live site's answer for one URL, as `liveAnswerFor` hands it over: its
@@ -272,50 +272,30 @@ async function runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, 
   const page = await readLivePageAssetNames(address.pageUrl, run);
   if (page.needed.length === 0) return makeCarryRecord(page);
   const list = await readLiveDigestsMatchingPage(page, run);
-  const listProblems = sayLiveDigestsProblems(list);
+  const listProblems = listLiveDigestsProblems(list);
   if (!list.digests) return makeCarryRecord({ ...page, problems: [...page.problems, ...listProblems] });
   const carry = await carryAttestedAssets(page, list.digests, run);
   return makeCarryRecord({ ...page, carried: carry.carried, problems: [...page.problems, ...listProblems, ...carry.problems] });
 }
 
-/** The words of each refusal `live-deploy/live-digests.mjs` declares, from its values. */
-const LIST_REFUSAL_WORDS = new Map([
-  [LIST_REFUSALS.unanswered, ({ why }) => why],
-  [LIST_REFUSALS.notPublished, ({ status }) => `answered ${status} — the live deploy published no digest list for this one to check bytes against`],
-  [LIST_REFUSALS.bodyUnread, ({ why }) => `its body ${why}`],
-  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${sayUnreadableList(listRefusal)}`],
-]);
-
-/** Why `generation/digest-list.mjs` refused a list's text, in words, from its `refused` code and values. */
-function sayUnreadableList({ refused, line, name }) {
-  if (refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
-  if (refused === "not-a-digest-line") return `line ${line} is not a sha256 and a name`;
-  if (refused === "named-twice") return `names ${name} twice`;
-  throw new Error(`no words for the digest list's refusal ${refused}`);
-}
+/**
+ * The reason code of the problem naming the needed names the live list does
+ * not carry: not one of `LIST_REFUSALS`, since the run goes on to carry the rest.
+ */
+export const LIST_LACKS_NAMES = "list-lacks-names";
 
 /**
- * The problems the digest-list phase's answer comes to, worded: its refusal,
- * which ends the run, or the needed names its list does not carry.
+ * The problems the digest-list phase's answer comes to, as data the step
+ * words: its refusal, which ends the run, as `reason` with the refusal's
+ * values, or the needed names its list does not carry, under `names`.
  */
-function sayLiveDigestsProblems({ refusal, unlisted }) {
-  if (refusal?.code === LIST_REFUSALS.otherDeploy) {
-    const { names } = refusal;
-    return [
-      `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${sayBoundedList(names)})`
-      + " — the page and the list are from different deploys, so there is nothing to check these bytes against",
-    ];
-  }
+function listLiveDigestsProblems({ refusal, unlisted }) {
   if (refusal) {
-    const words = LIST_REFUSAL_WORDS.get(refusal.code);
-    if (words === undefined) throw new Error(`no words for the digest list's refusal code ${refusal.code}`);
-    return [`anything: ${DIGESTS_NAME}: ${words(refusal)}`];
+    const { code, ...values } = refusal;
+    return [{ reason: code, ...values }];
   }
   if (!unlisted.length) return [];
-  return [
-    `${sayBoundedList(unlisted)}: ${DIGESTS_NAME} does not name ${pickWordForCount(unlisted.length, "it", "them")},`
-    + " so there is nothing to check those bytes against",
-  ];
+  return [{ reason: LIST_LACKS_NAMES, names: unlisted }];
 }
 
 /**

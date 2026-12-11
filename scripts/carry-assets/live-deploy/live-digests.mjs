@@ -7,7 +7,7 @@ import { MAX_LIST_BYTES } from "./ceilings.mjs";
  * against, each a code: no answer for it (`why`, the port's), an answer that
  * is not 200 (`status`), a body that could not be read (`why`), a list that
  * does not parse (`listRefusal`, `readAssetDigests`' refusal with its code and values), and a list naming none
- * of the page's references (`names`, the page's). The carry words them.
+ * of the page's references (`names`, the page's). `scripts/cli-carry-assets.mjs` words them.
  */
 export const LIST_REFUSALS = Object.freeze({
   unanswered: "list-unanswered",

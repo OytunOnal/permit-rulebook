@@ -4,7 +4,9 @@
  * `carry-assets/carry.mjs`, which decides and hands back data. The command,
  * `carry-assets.mjs`, prints what this returns.
  */
-import { ATTESTED_REASONS, DECLINED, DIGESTS_NAME, LIVE_PAGE_REASONS, MAX_NAME } from "./carry-assets/carry.mjs";
+import {
+  ATTESTED_REASONS, DECLINED, DIGESTS_HEADER, DIGESTS_NAME, LIST_LACKS_NAMES, LIST_REFUSALS, LIVE_PAGE_REASONS, MAX_NAME,
+} from "./carry-assets/carry.mjs";
 import { sayBoundedList, flattenToOneLine, sayError, shortenForLog, pickWordForCount } from "./log-wording.mjs";
 
 /**
@@ -102,6 +104,33 @@ const LIVE_PAGE_SENTENCES = new Map([
   [LIVE_PAGE_REASONS.referencesPastCeiling, ({ count }) => `the ${count} further reference(s) this page named: each refused unread`],
 ]);
 
+/** Why `generation/digest-list.mjs` refused a list's text, after "it", from its `refused` code and values. */
+function sayUnreadableList({ refused, line, name }) {
+  if (refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
+  if (refused === "not-a-digest-line") return `line ${line} is not a sha256 and a name`;
+  if (refused === "named-twice") return `names ${name} twice`;
+  return `was refused for "${refused}", which has no words in cli-carry-assets.mjs`;
+}
+
+/**
+ * Each of the live digest list's reasons as a sentence, made from the values
+ * its problem carries: a refusal, which ended the run, or the needed names
+ * the list does not carry.
+ */
+const LIST_SENTENCES = new Map([
+  [LIST_REFUSALS.unanswered, ({ why }) => `anything: ${DIGESTS_NAME}: ${why}`],
+  [LIST_REFUSALS.notPublished, ({ status }) =>
+    `anything: ${DIGESTS_NAME}: answered ${status} — the live deploy published no digest list for this one to check bytes against`],
+  [LIST_REFUSALS.bodyUnread, ({ why }) => `anything: ${DIGESTS_NAME}: its body ${why}`],
+  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `anything: ${DIGESTS_NAME}: it ${sayUnreadableList(listRefusal)}`],
+  [LIST_REFUSALS.otherDeploy, ({ names }) =>
+    `anything: ${DIGESTS_NAME} names none of the ${names.length} asset(s) this page references (${sayBoundedList(names)})`
+    + " — the page and the list are from different deploys, so there is nothing to check these bytes against"],
+  [LIST_LACKS_NAMES, ({ names }) =>
+    `${sayBoundedList(names)}: ${DIGESTS_NAME} does not name ${pickWordForCount(names.length, "it", "them")},`
+    + " so there is nothing to check those bytes against"],
+]);
+
 /**
  * Each of the carry's reasons for leaving an asset behind as a sentence, made
  * from the values its problem carries.
@@ -127,13 +156,13 @@ const ATTESTED_SENTENCES = new Map([
 
 /**
  * One problem of the record as the words after "could not carry". The live
- * page's and the carry's are reason codes, worded here; the other phases still
+ * page's, the live list's and the carry's are reason codes, worded here; the other phases still
  * hand over their sentences. A reason with no words here is named rather than
  * thrown on, because this step may not fail the deploy.
  */
 function sayProblem(problem) {
   if (typeof problem === "string") return problem;
-  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
+  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason) ?? LIST_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
   return sentence ? sentence(problem) : `anything: the reason "${problem.reason}" has no words in cli-carry-assets.mjs`;
 }
 
