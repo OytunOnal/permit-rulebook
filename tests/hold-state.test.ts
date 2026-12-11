@@ -4,7 +4,7 @@ import type { Dataset } from "permit-rulebook-data";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import type { BrowserPage } from "../scripts/browser/browser.mjs";
+import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, withSite, skipReason, tapPencil } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
@@ -35,7 +35,7 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
  */
 const ds = rawDataset as unknown as Dataset;
 
-const { PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
+const { DESK, PHONE, walkSite } = await import("../scripts/browser/browser.mjs");
 
 const skipped = skipReason();
 if (skipped)
@@ -139,13 +139,13 @@ describe("the hold line ships in the masthead", () => {
 const HELD_MS = 4000;
 
 describe.skipIf(skipped !== null)("the hold state is one line under the eyebrow (point 1)", () => {
-  for (const [name, viewport, mobile] of [
-    ["390x844", { width: 390, height: 844 }, true],
-    ["390x1400", { width: 390, height: 1400 }, true],
-    ["1280x900", { width: 1280, height: 900 }, false],
+  for (const [name, screen] of [
+    ["390x844", PHONE],
+    ["390x1400", { viewport: { width: 390, height: 1400 }, mobile: true }],
+    ["1280x900", DESK],
   ] as const)
     it(`at ${name}: header, eyebrow, the line, and nothing else — then the verdict where it stays`, async () => {
-      const seen = await walkHeldThenDrawn(viewport, mobile);
+      const seen = await walkHeldThenDrawn(screen);
       expectHeldIsOneLineUnderTheEyebrow(seen.held);
 
       // The module has drawn: the line is gone, the verdict is there, and
@@ -163,8 +163,8 @@ function isBuildPaintLaidOutInPage(): boolean {
 }
 
 /** Opens a finished record with the module held, and returns the page read while held and once drawn. */
-async function walkHeldThenDrawn(viewport: { width: number; height: number }, mobile: boolean): Promise<{ held: Hold; drawn: Hold }> {
-  return (await walkSite({ site: { folder: dist, delayJsMs: HELD_MS }, screen: { viewport, mobile } }, async (site) => {
+async function walkHeldThenDrawn(screen: Screen): Promise<{ held: Hold; drawn: Hold }> {
+  return (await walkSite({ site: { folder: dist, delayJsMs: HELD_MS }, screen }, async (site) => {
     const { page, url } = site;
     await new InterviewPage(site).seed(FINISHED, { done: true });
     await page.navigate(url("/"));

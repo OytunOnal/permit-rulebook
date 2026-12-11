@@ -7,7 +7,7 @@ import {
   PAINTED_AS_COMPOSED, countryNamed, paintedAsComposedScript, routeIdsIn, saidLineOf, verdictFor,
 } from "./verdict-cards.js";
 import { expectNothingLeft } from "./wire.js";
-import { walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
+import { DESK, PHONE, walkSite, type BrowserPage, type PageOnSite, type SentRequest } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, fieldOnScreen, skipReason } from "./browser-walk.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./s26-walks.js";
@@ -226,12 +226,9 @@ const walkFrom = async (site: PageOnSite, walk: Walk): Promise<Result> => {
 };
 
 describe.skipIf(skipped !== null)("s26 — in the browser", () => {
-  for (const [name, viewport, mobile] of [
-    ["390x844", { width: 390, height: 844 }, true],
-    ["1280x900", { width: 1280, height: 900 }, false],
-  ] as const) {
+  for (const [name, screen] of [["390x844", PHONE], ["1280x900", DESK]] as const) {
     it(`${name}: all four → research → France → nothing open reads France's written state, France's section first and open; a German route opening reads the open headline; nothing leaves the device`, async () => {
-      const walk = { site: { folder: dist }, screen: { viewport, mobile }, network: true, trafficCounter: "cloudflare's copy" } as const;
+      const walk = { site: { folder: dist }, screen, network: true, trafficCounter: "cloudflare's copy" } as const;
       const seen = (await walkSite(walk, async (site) => ({
         nothingOpen: await walkFrom(site, { taps: ["none", "TR", "no", "no"], reader: WALKED_TO_NOTHING_OPEN }),
         opened: await walkFrom(site, {
