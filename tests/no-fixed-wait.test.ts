@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ARROW, FUNCTION, joinLines, refusalsOf, readRuleSetting } from "./code-to-lint.js";
+import { ARROW, FUNCTION, joinLines, readRefusals, readRuleSetting } from "./code-to-lint.js";
 
 /**
  * The lint refuses a fixed wait in a test (#230, rulings 2 and 11): a sleep, a
@@ -22,7 +22,7 @@ const STAND_IN_ORIGIN = "tests/carry-assets/stand-in-origin.ts";
  * config is seen to run the rule there. */
 async function lintForFixedWaits(code: string, filePath = A_TEST): Promise<string[]> {
   expect(await readRuleSetting(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
-  return refusalsOf(code, filePath, RULE);
+  return readRefusals(code, filePath, RULE);
 }
 
 /** What every refusal points to instead. */
