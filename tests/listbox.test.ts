@@ -30,7 +30,7 @@ const highlightedIn = (view: SearchView): string | undefined =>
 
 /** Type a needle, then press these keys. Returns what was committed and on
  * which key, if anything, and the view standing when it was. */
-function drive(query: string, keys: string[]) {
+function typeThenPress(query: string, keys: string[]) {
   const { search, commits, press } = searchKeepingCommits();
   let view = search.typeQuery(query);
   for (const key of keys) {
@@ -41,70 +41,87 @@ function drive(query: string, keys: string[]) {
   return { commit: undefined, committedOn: undefined, view, commits };
 }
 
-describe("invariant: the committed country equals the highlighted option", () => {
-  it("holds over random typed prefixes and arrow-key sequences", () => {
-    const rand = seededRandom(1861);
-    const keys = ["ArrowDown", "ArrowUp", "ArrowDown", "Home", "End", "ArrowUp"];
-    for (let i = 0; i < 400; i++) {
-      // A needle a person would plausibly type: a prefix of some country name.
-      const name = countries[Math.floor(rand() * countries.length)].label;
-      const query = name.slice(0, 1 + Math.floor(rand() * name.length));
-      const sequence: string[] = [];
-      for (let k = 0; k < Math.floor(rand() * 5); k++)
-        sequence.push(keys[Math.floor(rand() * keys.length)]);
-      sequence.push("Enter");
+function expectCommitEqualsHighlightOverRandomNeedles() {
+  const rand = seededRandom(1861);
+  const keys = ["ArrowDown", "ArrowUp", "ArrowDown", "Home", "End", "ArrowUp"];
+  for (let i = 0; i < 400; i++) {
+    // A needle a person would plausibly type: a prefix of some country name.
+    const name = countries[Math.floor(rand() * countries.length)].label;
+    const query = name.slice(0, 1 + Math.floor(rand() * name.length));
+    const sequence: string[] = [];
+    for (let k = 0; k < Math.floor(rand() * 5); k++)
+      sequence.push(keys[Math.floor(rand() * keys.length)]);
+    sequence.push("Enter");
 
-      const { commit, committedOn, view, commits } = drive(query, sequence);
-      const said = `"${query}" + ${sequence.join(",")}`;
-      expect(commit?.value, said).toBe(highlightedIn(view));
-      expect(commit, said).toBeDefined(); // a typed needle always has a highlight
-      // And nothing else: one commit, by Enter, under the option's own name.
-      expect(committedOn, said).toBe("Enter");
-      expect(commits, said).toHaveLength(1);
-      expect(commit!.label, said).toBe(countries.find((o) => o.value === commit!.value)!.label);
-    }
-  });
+    const { commit, committedOn, view, commits } = typeThenPress(query, sequence);
+    const said = `"${query}" + ${sequence.join(",")}`;
+    expect(commit?.value, said).toBe(highlightedIn(view));
+    expect(commit, said).toBeDefined(); // a typed needle always has a highlight
+    // And nothing else: one commit, by Enter, under the option's own name.
+    expect(committedOn, said).toBe("Enter");
+    expect(commits, said).toHaveLength(1);
+    expect(commit!.label, said).toBe(countries.find((o) => o.value === commit!.value)!.label);
+  }
+}
+
+function expectUntouchedBoxHighlightsNothing() {
+  const { search, commits, press } = searchKeepingCommits();
+  expect(search.typeQuery("").activeRowId).toBeNull();
+  press("Enter");
+  expect(commits).toEqual([]);
+  expect(press("ArrowDown").view?.activeRowId).toBeNull();
+}
+
+function expectHighlightStaysOnTheList() {
+  const rand = seededRandom(4242);
+  for (let i = 0; i < 200; i++) {
+    const { search, press } = searchKeepingCommits();
+    let view = search.typeQuery("an");
+    for (let k = 0; k < 20; k++)
+      view = press(rand() < 0.5 ? "ArrowDown" : "ArrowUp").view ?? view;
+    expect(rowsOf(view).findIndex((row) => row.id === view.activeRowId)).toBeGreaterThanOrEqual(0);
+    expect(highlightedIn(view)).toBeDefined();
+  }
+}
+
+function expectRetypingReturnsHighlightToTop() {
+  const { search, press } = searchKeepingCommits();
+  search.typeQuery("niger");
+  const moved = press("ArrowDown").view!;
+  expect(rowsOf(moved).findIndex((row) => row.id === moved.activeRowId)).toBe(1);
+  // Typing re-ranks the list, and the highlight returns to the top.
+  const view = search.typeQuery("nigeria");
+  expect(view.activeRowId).toBe(rowsOf(view)[0].id);
+  expect(highlightedIn(view)).toBe("NG");
+}
+
+describe("invariant: the committed country equals the highlighted option", () => {
+  it("holds over random typed prefixes and arrow-key sequences", expectCommitEqualsHighlightOverRandomNeedles);
 
   it("↓ once from a fresh needle commits the SECOND row, not the first", () => {
     // "niger" + ↓ + Enter records the second row, which is what a person who
     // pressed ↓ once is looking at.
-    const { commit } = drive("niger", ["ArrowDown", "Enter"]);
+    const { commit } = typeThenPress("niger", ["ArrowDown", "Enter"]);
     expect(matchOptions(countries, "niger").slice(0, 2).map((o) => o.value)).toEqual(["NE", "NG"]);
     expect(commit!.value).toBe("NG");
   });
 
   it("Enter with no arrow key takes the exact match", () => {
-    expect(drive("niger", ["Enter"]).commit!.value).toBe("NE");
-    expect(drive("sudan", ["Enter"]).commit!.value).toBe("SD");
-    expect(drive("sudan", ["ArrowDown", "Enter"]).commit!.value).toBe("SS");
+    expect(typeThenPress("niger", ["Enter"]).commit!.value).toBe("NE");
+    expect(typeThenPress("sudan", ["Enter"]).commit!.value).toBe("SD");
+    expect(typeThenPress("sudan", ["ArrowDown", "Enter"]).commit!.value).toBe("SS");
   });
 
   it("Escape closes the list and commits nothing", () => {
-    const { commit, view } = drive("germany", ["Escape", "Enter"]);
+    const { commit, view } = typeThenPress("germany", ["Escape", "Enter"]);
     expect(commit).toBeUndefined();
     expect(view.expanded).toBe(false);
     expect(highlightedIn(view)).toBeUndefined();
   });
 
-  it("an untouched box highlights nothing, so a habitual Enter answers nothing", () => {
-    const { search, commits, press } = searchKeepingCommits();
-    expect(search.typeQuery("").activeRowId).toBeNull();
-    press("Enter");
-    expect(commits).toEqual([]);
-    expect(press("ArrowDown").view?.activeRowId).toBeNull();
-  });
+  it("an untouched box highlights nothing, so a habitual Enter answers nothing", expectUntouchedBoxHighlightsNothing);
 
-  it("the highlight never runs off either end of the list", () => {
-    const rand = seededRandom(4242);
-    for (let i = 0; i < 200; i++) {
-      const { search, press } = searchKeepingCommits();
-      let view = search.typeQuery("an");
-      for (let k = 0; k < 20; k++)
-        view = press(rand() < 0.5 ? "ArrowDown" : "ArrowUp").view ?? view;
-      expect(rowsOf(view).findIndex((row) => row.id === view.activeRowId)).toBeGreaterThanOrEqual(0);
-      expect(highlightedIn(view)).toBeDefined();
-    }
-  });
+  it("the highlight never runs off either end of the list", expectHighlightStaysOnTheList);
 
   it("a needle that matches nothing has nothing to commit", () => {
     const { search, commits, press } = searchKeepingCommits();
@@ -114,51 +131,57 @@ describe("invariant: the committed country equals the highlighted option", () =>
     expect(press("ArrowDown").view?.activeRowId).toBeNull(); // no rows: nothing to highlight
   });
 
-  it("typing again re-ranks the list and returns the highlight to the top of it", () => {
-    const { search, press } = searchKeepingCommits();
-    search.typeQuery("niger");
-    const moved = press("ArrowDown").view!;
-    expect(rowsOf(moved).findIndex((row) => row.id === moved.activeRowId)).toBe(1);
-    // Typing re-ranks the list, and the highlight returns to the top.
-    const view = search.typeQuery("nigeria");
-    expect(view.activeRowId).toBe(rowsOf(view)[0].id);
-    expect(highlightedIn(view)).toBe("NG");
-  });
+  it("typing again re-ranks the list and returns the highlight to the top of it", expectRetypingReturnsHighlightToTop);
 });
 
+function expectTypingDrawsRankedRows() {
+  const { search, commits } = searchKeepingCommits();
+  const view = search.typeQuery("niger");
+  expect(rowsOf(view).map((row) => row.value)).toEqual(["NE", "NG"]);
+  expect(highlightedIn(view)).toBe("NE");
+  expect(view.expanded).toBe(true);
+  expect(view.status).toBe(matchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
+  expect(commits).toEqual([]);
+}
+
+function expectArrowsMoveHighlightAndCommitNothing() {
+  const { search, commits, press } = searchKeepingCommits();
+  search.typeQuery("niger");
+  const down = press("ArrowDown");
+  expect(down.handled).toBe(true);
+  expect(highlightedIn(down.view!)).toBe("NG");
+  expect(down.view!.expanded).toBe(true);
+  const up = press("ArrowUp");
+  expect(up.handled).toBe(true);
+  expect(highlightedIn(up.view!)).toBe("NE");
+  expect(commits).toEqual([]);
+}
+
+function expectHomeAndEndReachTheEndsOnceHighlighted() {
+  const { search, commits, press } = searchKeepingCommits();
+  expect(press("Home")).toEqual({ handled: false, view: null });
+  expect(press("End")).toEqual({ handled: false, view: null });
+  const rows = rowsOf(search.typeQuery("an"));
+  expect(press("End").view!.activeRowId).toBe(rows[rows.length - 1].id);
+  expect(press("Home").view!.activeRowId).toBe(rows[0].id);
+  expect(commits).toEqual([]);
+}
+
+function expectEscapeClosesTheList() {
+  const { search, commits, press } = searchKeepingCommits();
+  search.typeQuery("germany");
+  const escaped = press("Escape");
+  expect(escaped.handled).toBe(true);
+  expect(escaped.view).toMatchObject({ expanded: false, activeRowId: null, status: "" });
+  expect(commits).toEqual([]);
+}
+
 describe("the search's controller, through countrySearchOf", () => {
-  it("typing draws the ranked rows, highlights the first and counts them in the status", () => {
-    const { search, commits } = searchKeepingCommits();
-    const view = search.typeQuery("niger");
-    expect(rowsOf(view).map((row) => row.value)).toEqual(["NE", "NG"]);
-    expect(highlightedIn(view)).toBe("NE");
-    expect(view.expanded).toBe(true);
-    expect(view.status).toBe(matchesHighlightedLine(2, countries.find((o) => o.value === "NE")!.label));
-    expect(commits).toEqual([]);
-  });
+  it("typing draws the ranked rows, highlights the first and counts them in the status", expectTypingDrawsRankedRows);
 
-  it("ArrowDown and ArrowUp move the highlight, are handled, and commit nothing", () => {
-    const { search, commits, press } = searchKeepingCommits();
-    search.typeQuery("niger");
-    const down = press("ArrowDown");
-    expect(down.handled).toBe(true);
-    expect(highlightedIn(down.view!)).toBe("NG");
-    expect(down.view!.expanded).toBe(true);
-    const up = press("ArrowUp");
-    expect(up.handled).toBe(true);
-    expect(highlightedIn(up.view!)).toBe("NE");
-    expect(commits).toEqual([]);
-  });
+  it("ArrowDown and ArrowUp move the highlight, are handled, and commit nothing", expectArrowsMoveHighlightAndCommitNothing);
 
-  it("Home and End go to the first and last rows once a row is highlighted, and are the caret's before", () => {
-    const { search, commits, press } = searchKeepingCommits();
-    expect(press("Home")).toEqual({ handled: false, view: null });
-    expect(press("End")).toEqual({ handled: false, view: null });
-    const rows = rowsOf(search.typeQuery("an"));
-    expect(press("End").view!.activeRowId).toBe(rows[rows.length - 1].id);
-    expect(press("Home").view!.activeRowId).toBe(rows[0].id);
-    expect(commits).toEqual([]);
-  });
+  it("Home and End go to the first and last rows once a row is highlighted, and are the caret's before", expectHomeAndEndReachTheEndsOnceHighlighted);
 
   it("Enter commits the highlighted row with its label, and leaves the view to the next screen", () => {
     const { search, commits, press } = searchKeepingCommits();
@@ -168,14 +191,7 @@ describe("the search's controller, through countrySearchOf", () => {
     expect(commits).toEqual([{ value: "NG", label: "Nigeria" }]);
   });
 
-  it("Escape closes the list: nothing highlighted, nothing announced, nothing committed", () => {
-    const { search, commits, press } = searchKeepingCommits();
-    search.typeQuery("germany");
-    const escaped = press("Escape");
-    expect(escaped.handled).toBe(true);
-    expect(escaped.view).toMatchObject({ expanded: false, activeRowId: null, status: "" });
-    expect(commits).toEqual([]);
-  });
+  it("Escape closes the list: nothing highlighted, nothing announced, nothing committed", expectEscapeClosesTheList);
 
   it("an IME's composing Enter is the IME's: not handled, nothing committed", () => {
     const { search, commits } = searchKeepingCommits();
