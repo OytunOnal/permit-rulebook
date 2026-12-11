@@ -33,8 +33,9 @@ function expectRetiredFieldDropped() {
 
 /** Checks an answer its field no longer offers is dropped on restore. */
 function expectRetiredOptionDropped() {
-  // s25 replaced the seven-year yes/no with three rungs; a record carrying
-  // "yes" must not sit on the ledger as an answer nobody can pick.
+  // The seven-year question offers three rungs, not yes/no; a retired option
+  // is not an answer, so a record carrying "yes" must not sit on the ledger
+  // as an answer nobody can pick.
   const raw = serialize({ destination: "nl", experience_7y: "yes" }, ["destination", "experience_7y"]);
   expect(restore(raw, knownQuestions)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
 }
@@ -60,7 +61,7 @@ describe("the record survives leaving the page", () => {
     expect(restore(serialize(answers, history), knownQuestions)).toEqual({ answers, history });
   });
 
-  it("a record longer than any the page writes is no record, and is not parsed (#25)", expectOverlongRecordIsNone);
+  it("a record longer than any the page writes is no record, and is not parsed", expectOverlongRecordIsNone);
 
   it("an absent, empty or corrupt record starts a fresh interview rather than crashing", () => {
     for (const raw of [null, "", "{", "null", "[]", '"nope"', "17"])
@@ -76,7 +77,7 @@ describe("the record survives leaving the page", () => {
 
   it("an answer the field no longer offers is dropped the same way — a retired option is not an answer", expectRetiredOptionDropped);
 
-  it("a saved recognition answer that became two options is dropped, so the question is asked again (#157)", expectSplitRecognitionAnswerDropped);
+  it("a saved recognition answer that became two options is dropped, so the question is asked again", expectSplitRecognitionAnswerDropped);
 
   it("an answer with no place in the order is dropped too — it could never be shown or edited", expectUnorderedAnswerDropped);
 
@@ -91,7 +92,7 @@ describe("the record survives leaving the page", () => {
 });
 
 /**
- * The one bit the verdict already implies (s22).
+ * The one bit the verdict already implies.
  *
  * A reader who comes back with a finished record restores straight to the
  * verdict, and the page has to know that BEFORE it paints — the pre-paint
@@ -100,7 +101,7 @@ describe("the record survives leaving the page", () => {
  * under the rules they were written against, not a new thing remembered: the
  * same answers replayed give the same screen.
  */
-describe("the record says whether it was finished (s22)", () => {
+describe("the record says whether it was finished", () => {
   const { answers, history } = threeAnswerRecord;
 
   it("a finished record says so, and an unfinished one says so too", () => {
@@ -196,11 +197,10 @@ describe("the record is kept on the device, and \"Start over\" takes it with it"
 });
 
 /**
- * s6 decision 1 — the key the record lives under carries the product's name,
- * and a record written under the old one is carried across rather than thrown
- * away. The comment said the old key went with the first save; nothing did it,
- * and "Start over" removed only the new key, so the stale record came back
- * (Standards review, 2026-09-07).
+ * The key the record lives under carries the product's name, and a record
+ * written under the old one is carried across rather than thrown away: the
+ * old key is read, and moved to the new one on save. "Start over" clears both
+ * keys, so a stale record cannot come back.
  */
 describe("the rename does not cost anybody their answers", () => {
   it("reads a record left under the old key, then migrates it on the first save", () => {
