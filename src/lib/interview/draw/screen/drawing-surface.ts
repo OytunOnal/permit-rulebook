@@ -77,7 +77,7 @@ export interface DrawingSurface {
  * unit is read). A token that is not a positive duration is logged and runs
  * no beat, never a beat that refuses every click.
  */
-function beatMsOf(token: string): number {
+function readBeatMs(token: string): number {
   const duration = /^(\d*\.?\d+)(ms|s)$/.exec(token);
   const ms = duration ? Number(duration[1]) * (duration[2] === "ms" ? 1 : 1000) : NaN;
   if (Number.isFinite(ms) && ms > 0) return ms;
@@ -86,8 +86,8 @@ function beatMsOf(token: string): number {
 }
 
 /** The beat of the cards drawn into `main`. */
-function beatOf(main: HTMLElement): Beat {
-  const ms = beatMsOf(getComputedStyle(document.documentElement).getPropertyValue("--motion-beat").trim());
+function readBeat(main: HTMLElement): Beat {
+  const ms = readBeatMs(getComputedStyle(document.documentElement).getPropertyValue("--motion-beat").trim());
   let endsAt = 0;
   return {
     inside: () => performance.now() < endsAt,
@@ -102,32 +102,32 @@ function beatOf(main: HTMLElement): Beat {
   };
 }
 
-const byId = (id: string): HTMLElement => document.getElementById(id)!;
+const findElementById = (id: string): HTMLElement => document.getElementById(id)!;
 
-function pageElementsOf(): PageElements {
+function findPageElements(): PageElements {
   return {
     root: document.documentElement,
-    app: byId(INTERVIEW_PAGE_IDS.app),
-    main: byId(INTERVIEW_PAGE_IDS.main),
-    ledger: byId(INTERVIEW_PAGE_IDS.ledger) as HTMLDetailsElement,
-    ledgerList: byId(INTERVIEW_PAGE_IDS.ledgerList),
-    ledgerSetAside: byId(INTERVIEW_PAGE_IDS.ledgerSetAside),
-    ledgerSetAsideFolded: byId(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded),
-    ledgerCount: byId(INTERVIEW_PAGE_IDS.ledgerCount),
-    restart: byId(INTERVIEW_PAGE_IDS.restart),
-    headline: byId(INTERVIEW_PAGE_IDS.headline),
-    subline: byId(INTERVIEW_PAGE_IDS.subline),
-    stepsLine: byId(INTERVIEW_PAGE_IDS.stepsLine),
+    app: findElementById(INTERVIEW_PAGE_IDS.app),
+    main: findElementById(INTERVIEW_PAGE_IDS.main),
+    ledger: findElementById(INTERVIEW_PAGE_IDS.ledger) as HTMLDetailsElement,
+    ledgerList: findElementById(INTERVIEW_PAGE_IDS.ledgerList),
+    ledgerSetAside: findElementById(INTERVIEW_PAGE_IDS.ledgerSetAside),
+    ledgerSetAsideFolded: findElementById(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded),
+    ledgerCount: findElementById(INTERVIEW_PAGE_IDS.ledgerCount),
+    restart: findElementById(INTERVIEW_PAGE_IDS.restart),
+    headline: findElementById(INTERVIEW_PAGE_IDS.headline),
+    subline: findElementById(INTERVIEW_PAGE_IDS.subline),
+    stepsLine: findElementById(INTERVIEW_PAGE_IDS.stepsLine),
     masthead: document.querySelector<HTMLElement>(".masthead-with-stamps")!,
     head: document.querySelector<HTMLElement>(".site-head"),
-    stampLabel: byId(STAMP_IDS.label),
-    stampDate: byId(STAMP_IDS.date),
-    stampTime: byId(STAMP_IDS.time),
+    stampLabel: findElementById(STAMP_IDS.label),
+    stampDate: findElementById(STAMP_IDS.date),
+    stampTime: findElementById(STAMP_IDS.time),
   };
 }
 
-export function drawingSurfaceOf(dataset: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
-  const elements = pageElementsOf();
+export function openDrawingSurface(dataset: Dataset, questions: Question[], hands: GestureHands): DrawingSurface {
+  const elements = findPageElements();
   return {
     dataset, questions, elements, hands,
     // The day the build's stamp printed, from the page's one reckoning of the
@@ -136,6 +136,6 @@ export function drawingSurfaceOf(dataset: Dataset, questions: Question[], hands:
     rulesRead: elements.stampTime.getAttribute("datetime") ?? "",
     wide: window.matchMedia(WIDE_QUERY),
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
-    beat: beatOf(elements.main),
+    beat: readBeat(elements.main),
   };
 }

@@ -21,7 +21,7 @@ import { announce, unwire } from "./paint.js";
  * answers the reader outright is the whole body: the arrival line stands over
  * a comparison only.
  */
-function lineAboveVerdictHtml(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
+function renderLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
   const { arrival, resumed } = step.lines;
   if (resumed) return resumedLineHtml(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
@@ -44,7 +44,7 @@ export function drawVerdictScreen(surface: DrawingSurface, step: InterviewStep):
   const { answers, asked, arrivalRouteId } = step.state;
   const verdict = verdictOf(surface.dataset, answers, { cameFrom: arrivalRouteId, answered: asked.length });
   drawMasthead(surface, verdict.action.masthead, null);
-  main.innerHTML = lineAboveVerdictHtml(surface, step, verdict) + verdictHtml(verdict);
+  main.innerHTML = renderLineAboveVerdict(surface, step, verdict) + verdictHtml(verdict);
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   announce(verdict.action.masthead.announced);
   meetVerdict(surface, step.meeting, drawnOver);

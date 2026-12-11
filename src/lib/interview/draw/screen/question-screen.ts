@@ -67,7 +67,7 @@ function meetQuestion(surface: DrawingSurface, step: InterviewStep): void {
 
 /** The card's markup, with the lines the step says above the question and
  * its exits: Back to `backTo`, and Keep where the step says it goes. */
-function cardHtml(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
+function renderCard(surface: DrawingSurface, step: InterviewStep, { question, backTo }: { question: Question; backTo: string | null }): string {
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
@@ -99,7 +99,7 @@ export function drawQuestionScreen(
   drawMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
   announce("");
   drawLedger(surface, step, question.field);
-  paint(main, cardHtml(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
+  paint(main, renderCard(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));
   if (step.lines.resumed) lendRestartToResumedLine(surface);
   meetQuestion(surface, step);
 }
