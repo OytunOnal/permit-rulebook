@@ -3,7 +3,7 @@ import { dist, skipReason } from "./browser-walk.js";
 import { expectNothingLeft } from "./wire.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type Screen, type SentRequest,
+  DESK, PHONE, TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT, walkSite, type PageOnSite, type Screen, type SentRequest,
 } from "../scripts/browser/browser.mjs";
 
 /**
@@ -117,8 +117,7 @@ function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: Sen
 
 /** Checks a whole walk, and an answer changed after it, sent nothing but this page's own files and the counter's report. */
 async function expectWalkAndEditSendNoAnswer() {
-  const screen = { viewport: { width: 1100, height: 900 }, mobile: false };
-  const { returned } = await walkWithCounter(screen, requestsOfWalkThenEdit);
+  const { returned } = await walkWithCounter(DESK, requestsOfWalkThenEdit);
   const seen = returned as {
     answered: string[]; reached: string; walk: SentRequest[]; afterEdit: SentRequest[];
     declared: string[]; routes: string[]; origin: string;
