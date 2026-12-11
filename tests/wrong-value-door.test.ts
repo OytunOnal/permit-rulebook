@@ -5,7 +5,7 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import { datasetFactsReads } from "../src/lib/data-package.js";
 import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import {
-  COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
+  COUNTRIES_JSON_LINK, NO_LONGER_UPDATED_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
   FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, sayDataLedeClose,
   sayDataMetaDescription,
 } from "../src/lib/copy/data-page.js";
@@ -61,7 +61,7 @@ function expectFreshnessSentenceWithoutTracker(html: string): void {
   expect(readBodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
   // The sentence follows the claim and the run, on the same line.
   expect(readBodyText(html)).toMatch(new RegExp(
-    `${DAILY_CHECK_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
+    `${NO_LONGER_UPDATED_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
   expect(readBodyText(html)).not.toContain("files an issue in the tracker");
   // Nowhere in the document, the head's descriptions included.
   expect(dropStylesAndScripts(html).toLowerCase()).not.toContain("tracker");

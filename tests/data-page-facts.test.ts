@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Dataset } from "permit-rulebook-data";
 import { makeDataPage } from "../src/lib/make-data-page.js";
 import {
-  DAILY_CHECK_CLAIM, DATASET_VERSION, LAST_CHECKED, NEWEST_VALUE_CHANGED, QUOTED_VALUES, ROUTES_TERM, SCHEMA_VERSION,
+  NO_LONGER_UPDATED_CLAIM, DATASET_VERSION, LAST_CHECKED, NEWEST_VALUE_CHANGED, QUOTED_VALUES, ROUTES_TERM, SCHEMA_VERSION,
   SENTENCES_OF_OURS,
 } from "../src/lib/copy/data-page.js";
 import { RULES_READ, formatDatasetDay, drawReadRange } from "../src/lib/copy/frame.js";
@@ -100,7 +100,7 @@ describe("what /data/ says about when everything was last checked", () => {
     for (const run of ["2026-09-15", "1970-01-01"]) {
       const html = makeDataPage(SHIPPED_DATASET, composeWatchState(run)).html;
       expect(findValueUnderTerm(html, LAST_CHECKED)).toBe(run);
-      expect(readSeenText(html)).toContain(`last run ${run}`);
+      expect(readSeenText(html)).toContain(`last checked ${run}`);
     }
   });
 
@@ -122,7 +122,7 @@ describe("what /data/ says about when everything was last checked", () => {
     expect(listTerms(html)).not.toContain(LAST_CHECKED);
     expect(html).not.toContain(LAST_CHECKED);
     expect(html, "an empty date is on the page for a machine to read").not.toContain(`datetime=""`);
-    expect(readSeenText(html)).toContain(`${DAILY_CHECK_CLAIM}.`);
+    expect(readSeenText(html)).toContain(`${NO_LONGER_UPDATED_CLAIM}.`);
   });
 });
 

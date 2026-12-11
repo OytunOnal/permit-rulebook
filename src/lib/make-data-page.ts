@@ -6,7 +6,7 @@ import {
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { drawFramedPage, type BuiltPage } from "./frame/framed-page.js";
 import {
-  CHECKS_HEADING, COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_HEADLINE,
+  CHECKS_HEADING, COUNTRIES_JSON_LINK, NO_LONGER_UPDATED_CLAIM, DATASET_VERSION, DATA_HEADLINE,
   DATA_LEDE_CLOSE_TAIL, DATA_PAGE_TITLE, DOWNLOADS_LABEL, FRESHNESS_HUMAN_HAND, GATES_LEAD, HOLDS_HEADING,
   LAST_CHECKED, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, PROSE_PROVENANCE, QUOTED_VALUES, QUOTE_FIDELITY,
   QUOTE_FIDELITY_LINE, ROUTES_TERM, SCHEMA_VALIDATION, SCHEMA_VALIDATION_LINE, SCHEMA_VERSION, SENTENCES_OF_OURS,
@@ -120,11 +120,11 @@ function drawHoldsSection(context: DataPageContext): string {
     </section>`;
 }
 
-/** The daily check's claim, with the watch's last run and, on a day it missed sources, the exception. */
-function drawDailyCheck(run: WatchRun<PackageTypes>): string {
+/** The dataset's upkeep: no longer updated, the watch's last run and, where it missed sources, the exception. */
+function drawUpkeep(run: WatchRun<PackageTypes>): string {
   const { lastRun } = run;
   const clause = unreadClause(run.unread);
-  return `${escapeHtml(DAILY_CHECK_CLAIM)}${
+  return `${escapeHtml(NO_LONGER_UPDATED_CLAIM)}${
     lastRun ? ` — ${escapeHtml(LAST_RUN)} <b><time datetime="${escapeAttribute(lastRun)}">${escapeHtml(lastRun)}</time></b>` : ""
   }.${
     // The exception, on the day there is one and on no other: an unread
@@ -136,7 +136,7 @@ function drawDailyCheck(run: WatchRun<PackageTypes>): string {
   } ${escapeHtml(FRESHNESS_HUMAN_HAND)}`;
 }
 
-/** What checks the dataset: the four gates, the counter, the translation policy and the daily check. */
+/** What checks the dataset: the four gates, the counter, the translation policy and its upkeep. */
 function drawChecksSection(context: DataPageContext): string {
   const { facts } = context;
   const { prose } = facts.counts;
@@ -152,7 +152,7 @@ function drawChecksSection(context: DataPageContext): string {
       </ul>
       <p class="lede">${escapeHtml(TRAFFIC_COUNTER_NOTE)}</p>
       <p class="lede">${escapeHtml(TRANSLATION_POLICY)}</p>
-      <p class="lede">${drawDailyCheck(facts.watchRun)}</p>
+      <p class="lede">${drawUpkeep(facts.watchRun)}</p>
     </section>`;
 }
 

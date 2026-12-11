@@ -11,8 +11,12 @@ import { PRODUCT_NAME, THE_DATA } from "./frame.js";
 /** `/data/`'s label for a country's routes as JSON; `country` is its phrase. */
 export const sayCountryAsJsonLabel = (country: string): string => `${country} as JSON`;
 
-/** `/data/`, which carries the whole exception sentence after it. */
-export const DAILY_CHECK_CLAIM = "Every source is re-read daily";
+/**
+ * `/data/`'s word on its upkeep, which carries the last check's day and the
+ * whole exception sentence after it. The project stopped on 2026-12-11 and its
+ * sources are no longer re-read (Q716).
+ */
+export const NO_LONGER_UPDATED_CLAIM = "This dataset is no longer updated";
 
 /**
  * Why the proof is not in English. The quotes are in the authorities'
@@ -29,7 +33,7 @@ export const TRANSLATION_POLICY =
  *
  * They are two facts: the day a value last changed, and the day every source
  * was last checked. One word for both reads as "the numbers are old", since
- * the daily watch by design never moves a value's date.
+ * the watch by design never moved a value's date.
  *
  * "Changed" is the accurate word for the first: that date moves only when a
  * person updates a value after a flag. The second is the run the freshness
@@ -92,26 +96,13 @@ export const DATA_LEDE_CLOSE_TAIL = "tell us"; // the lede's last two words, the
 export const sayDataLedeClose = (door: string): string => `Take it, check it, and if something is wrong, ${door}.`;
 
 /**
- * How soon a person reads a flag, as the site promises it. It is the time the
- * data repository's clock keeps (`OVERDUE_AFTER_DAYS` in permit-rulebook-data's
- * `src/watch/overdue.ts`): a flag still open on the second UTC morning after
- * the day it was raised is overdue, and is named in the data repository's kept
- * issue `overdue flags` (#62, #283). Typed here and not read
- * from there (#64): it is a promise to a reader, not a threshold the site computes with, and changing the clock is
- * a #62-sized decision that changes this with it. Both sentences that make the
- * promise compose it from here.
- */
-export const FLAG_READ_WITHIN = "within two days";
-
-/**
- * The freshness sentence's second half on `/data/`: what happens when a source
- * moves, and the one thing that never happens on its own. It names no tracker,
- * which is not where a reader goes. The exception clause before it prints on
- * its own terms; this part follows it every day. How soon is `FLAG_READ_WITHIN` (#62).
+ * The freshness sentence's second half on `/data/`: what a reader can rely on
+ * now that nothing re-reads the sources. It names no tracker, which is not
+ * where a reader goes. The exception clause before it prints on its own terms.
  */
 export const FRESHNESS_HUMAN_HAND =
-  `A source that has moved raises a flag and a person reads it ${FLAG_READ_WITHIN}: the values on this site, and the dates beside `
-  + "them, change when a person changes them, never on their own.";
+  "Nothing re-reads the sources now: the values on this site, and the dates beside them, are the ones a person last "
+  + "wrote, and an authority may have changed its rules since.";
 
 /**
  * The Dataset block's description on `/data/`. A dataset index (Google's
@@ -124,7 +115,7 @@ export const sayDatasetDescription = ({ total, scored, quotedOnly, countries }: 
   + `${scored} scored against a reader's declared answers and ${quotedOnly} quoted and dated `
   + "without being scored. Every value — salary threshold, qualification, experience, language level — carries the "
   + "sentence it came from on the authority's own page and the day that page was read. "
-  + `Re-read daily; a change to a source raises a flag a person reads ${FLAG_READ_WITHIN}.`;
+  + "No longer updated: nothing re-reads its sources now.";
 
 /**
  * What a search result and a link preview say about `/data/`. The counts are

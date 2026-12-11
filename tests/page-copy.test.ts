@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   fieldOptions, forEachCriterion,
 } from "permit-rulebook-data";
-import { EITHER_PATH, sayDailyCheck } from "../src/lib/copy/route-page.js";
+import { EITHER_PATH, sayRereadState } from "../src/lib/copy/route-page.js";
 import { sayProseProvenanceCounts } from "../src/lib/copy/data-page.js";
-import { LAST_RUN, READ_DAILY, sayUnreadLabel } from "../src/lib/copy/frame.js";
+import { LAST_RUN, NO_LONGER_UPDATED, sayUnreadLabel } from "../src/lib/copy/frame.js";
 import { sayQuestionCounter } from "../src/lib/copy/interview.js";
 import { composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
@@ -64,14 +64,14 @@ function findUnreadSources(): { own: WatchedSource; other: WatchedSource } {
 /** Checks the Opportunity Card's page, with `own` unread, says so and says its values still show their read day. */
 function expectOwnUnreadSourceSaid(page: string): void {
   expect(readCollapsedText(page)).toContain(
-    "a daily check re-reads every source; the last run did not reach one of this route's sources; "
+    "the sources are no longer re-read; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read.");
-  expect(sayDailyCheck(1)).toBe(
-    "a daily check re-reads every source; the last run did not reach one of this route's sources; "
+  expect(sayRereadState(1)).toBe(
+    "the sources are no longer re-read; the last run did not reach one of this route's sources; "
     + "its values still show the day they were read");
-  expect(sayDailyCheck(2)).toContain("two of this route's sources; their values");
+  expect(sayRereadState(2)).toContain("two of this route's sources; their values");
   // No country in the sentence.
-  expect(sayDailyCheck(1)).not.toMatch(/German|Spanish|French|Dutch/);
+  expect(sayRereadState(1)).not.toMatch(/German|Spanish|French|Dutch/);
 }
 
 /** Checks, over every route page drawn with `own` unread, that only the pages citing it carry the clause. */
@@ -97,14 +97,14 @@ describe("the route page's liveness line names its own source or stays silent", 
 
   it("a route none of whose sources went unread prints the plain line, whatever went unread elsewhere", () => {
     const html = makeRoutePage(SHIPPED_DATASET, findAddress("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
-    expect(readCollapsedText(html)).toContain(`${sayDailyCheck(0)}. `);
+    expect(readCollapsedText(html)).toContain(`${sayRereadState(0)}. `);
     expect(readCollapsedText(html)).not.toContain("did not reach");
-    expect(sayDailyCheck(0)).toBe("a daily check re-reads every source");
+    expect(sayRereadState(0)).toBe("the sources are no longer re-read");
   });
 
   it("the footer's short form still counts every unread source the reader is looking at", () => {
     const html = makeRoutePage(SHIPPED_DATASET, findAddress("fr-talent-blue-card"), composeWatchState(run, [own, other])).html;
-    expect(readCollapsedText(html)).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
+    expect(readCollapsedText(html)).toContain(`${NO_LONGER_UPDATED} (${LAST_RUN} ${run} · ${sayUnreadLabel(2)})`);
   });
 
   it("over every route: only the pages citing the unread source carry the clause", () => {

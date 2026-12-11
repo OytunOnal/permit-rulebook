@@ -236,7 +236,7 @@ function listPrintedSources<T extends DataTypes>(reads: RouteFactsReads<T>, rout
  * country index, the data door and the sitemap), so it is reckoned once.
  *
  * Of `unread`, the run's list, only the sources this page quotes are its own,
- * so a route page qualifies the daily-check claim only when one of ITS sources
+ * so a route page qualifies its re-read clause only when one of ITS sources
  * went unread; a page citing nothing from an unread source says nothing of it.
  */
 export function reckonRouteFacts<T extends DataTypes>(

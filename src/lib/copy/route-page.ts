@@ -34,7 +34,7 @@ export const sayAskedRouteDescription = (countryOpening: string, routeName: stri
 /**
  * Where a route page's quotes come from, said of every source alike: a quote
  * may stand on a consolidated text, which is not the authority's page, so the
- * words claim no "official" page (GLOSSARY, Consolidated text; #151). `check` is the daily-check clause.
+ * words claim no "official" page (GLOSSARY, Consolidated text; #151). `check` is `sayRereadState`'s clause.
  */
 export const sayEveryNumberQuoted = (check: string): string =>
   `Every number below is quoted from the page each rule cites, and ${check}.`;
@@ -88,17 +88,14 @@ export const NO_FIGURE = "No salary or points threshold";
 export const NO_FIGURE_LABEL = "— what this route asks for is in the conditions below"; // beside NO_FIGURE: where to look instead
 
 /**
- * What the site says about the daily check — the claim, and the qualification a
- * partial run puts on it.
- *
- * Three surfaces say it, from this one source, so the qualification reaches
- * every surface at once.
+ * What the site says about re-reading its sources — that nothing does any more
+ * (Q716), and the qualification the last run's partial read puts on it.
  *
  * `unread` is how many sources behind the values a reader is looking at the
  * last run could not read — `unreadSources` in the data package is the one
- * place that works it out. Zero is the ordinary day, and prints the plain claim.
+ * place that works it out. Zero prints the plain statement.
  */
-const DAILY_CHECK = "a daily check re-reads every source";
+const NO_LONGER_REREAD = "the sources are no longer re-read";
 
 /**
  * The route page, inside its own sentence about what is quoted.
@@ -109,14 +106,14 @@ const DAILY_CHECK = "a daily check re-reads every source";
  * missed says so, and says what that means for the values on it. No country
  * in the sentence: the route is the page.
  */
-export const sayDailyCheck = (unread: number): string =>
-  unread === 0 ? DAILY_CHECK : `${DAILY_CHECK}; the last run did not reach ${
+export const sayRereadState = (unread: number): string =>
+  unread === 0 ? NO_LONGER_REREAD : `${NO_LONGER_REREAD}; the last run did not reach ${
     countedWords(unread, "of this route's sources", "of this route's sources")}; ${
     unread === 1 ? "its" : "their"} values still show the day they were read`;
 
 /** The rest of the route-page footer: what the date beside each quote means. */
 export const sayFreshnessNote = (unread: number): string =>
-  `Rules change; the date beside each quote is the day we last read it, and ${sayDailyCheck(unread)}.`;
+  `Rules change; the date beside each quote is the day we last read it, and ${sayRereadState(unread)}.`;
 
 /**
  * The lead-in to a criterion's paths on a route page, each path on a line of

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, READ_DAILY, ROUTE_AS_JSON, sayCopyrightNotice, formatDatasetDay,
+  CHECK_YOURS, DISCLAIMER, LAST_RUN, OWNER, PRODUCT_NAME, NO_LONGER_UPDATED, ROUTE_AS_JSON, sayCopyrightNotice, formatDatasetDay,
   drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { listCountryLinks } from "../src/lib/slug.js";
@@ -130,11 +130,10 @@ function expectDataLineStatesTheReadSpan() {
   const read = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).readRange;
   const footer = readSiteFooter(drawFrameAlone(SHIPPED_DATASET));
   expect(footer).toContain(`${READ_RANGE_OPENING}<b><time datetime="${read.oldest}">`);
-  // "Re-read daily" is a claim, so the day it last happened is printed with
-  // it, from the watch's own state — and, on a day that run left a source
-  // unread, how many.
+  // "No longer updated" says when the sources were last checked, from the
+  // watch's own state — and, where that run left a source unread, how many.
   const state = readWatchDay(PINNED_WATCH_STATE);
-  expect(readSeenText(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
+  expect(readSeenText(footer), state.day).toContain(`${NO_LONGER_UPDATED} ${state.parenthesis}`);
   expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
   expect(footer).toContain(`dataset ${formatDatasetDay(SHIPPED_DATASET.dataset_version)}`);
   // The oldest is really the oldest, and the two ends are different days.
@@ -334,13 +333,13 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  * writes one. What moves by itself is the watch's own run, so that is what is
  * printed, read from the watch's state rather than described.
  */
-describe("what the site says about the daily check is what the watch recorded", () => {
+describe("what the site says about the last check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
     const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const run = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);
-    // It says who changes a value.
+    // It says nothing re-reads the sources now.
     expect(readSeenText(html)).toContain(FRESHNESS_HUMAN_HAND);
   });
 
@@ -349,6 +348,6 @@ describe("what the site says about the daily check is what the watch recorded", 
     // On the pinned state, the one the pages are drawn on.
     for (const page of drawPages(PINNED_WATCH_STATE))
       expect(readSeenText(readSiteFooter(page.html)), `${page.where} on ${state.day}`)
-        .toContain(`${READ_DAILY} ${state.parenthesis}`);
+        .toContain(`${NO_LONGER_UPDATED} ${state.parenthesis}`);
   });
 });

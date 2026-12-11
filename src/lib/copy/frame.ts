@@ -31,7 +31,7 @@ export const sayRoutesCheckerAsksAbout = (total: number, asked: number): string 
  */
 export const sayPromise = (counts: { total: number; scored: number }): string =>
   `An open, dated, source-quoted work-permit ruleset for four countries — ${
-    sayRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read, checked daily.`;
+    sayRoutesCheckerAsksAbout(counts.total, counts.scored)} — every value with its official sentence and the day it was read; ${NO_LONGER_UPDATED}.`;
 
 /** The home page's title, and the title its link preview carries. */
 export const HOME_TITLE = `${PRODUCT_NAME} — which work-permit routes fit?`;
@@ -193,15 +193,20 @@ export const sayCopyrightNotice = (year: string, owner: string): string => `© $
 /** The health line's read range; each day is already markup, its `<time>` in bold. */
 export const drawReadRange = (oldestHtml: string, newestHtml: string): string =>
   `values read between ${oldestHtml} and ${newestHtml}`;
-export const READ_DAILY = "re-read daily"; // the health line's promise, after the read range
-export const LAST_RUN = "last run"; // opens the health line's parenthesis, before the watch's day
+/**
+ * What the site says of its upkeep since it stopped (Q716): the health line's
+ * state after the read range, the social card's bold words, and the close of
+ * the home page's promise. Its sources are no longer re-read, so no surface
+ * promises a check that does not run.
+ */
+export const NO_LONGER_UPDATED = "no longer updated";
+export const LAST_RUN = "last checked"; // opens the health line's parenthesis, before the watch's last day
 export const sayDatasetVersionLabel = (version: string): string => `dataset ${version}`;
 
 /**
  * The social card's own words: the question over the tagline, and its last
- * line's promise, the last two words in bold. Its stamp says `RULES_READ` and
- * its mark `SEAL_LETTERS`, as every page's pair does.
+ * line's promise, `NO_LONGER_UPDATED` in bold after it. Its stamp says
+ * `RULES_READ` and its mark `SEAL_LETTERS`, as every page's pair does.
  */
 export const CARD_HEADLINE = "Which work-permit routes could fit?"; // the card's h1, before the tagline
 export const CARD_PROMISE = "every value with its official sentence"; // the card's last line, before the bold words
-export const CHECKED_DAILY = "checked daily"; // the card's last line, in bold

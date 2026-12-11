@@ -23,7 +23,7 @@ import {
   ASKED_SCOPE_HEADING, BESIDE_THE_RULES, CHECK_ON_THIS_DEVICE, DATA_BEHIND_THIS_PAGE, EVERY_CONDITION_SOURCED,
   EVERY_NUMBER_SOURCED, GENERATED_FROM_DATASET,
   NOT_ASKED_SCOPE_HEADING, ROUTE_PAGE_UNSCORED_ADDENDUM, ROUTE_TAGLINE, RULES_HEADING, WHERE_DO_YOU_STAND,
-  sayAlsoInHeading, sayAskedRouteDescription, sayDailyCheck, sayEveryConditionQuoted, sayEveryNumberQuoted, sayNotAskedRouteDescription,
+  sayAlsoInHeading, sayAskedRouteDescription, sayRereadState, sayEveryConditionQuoted, sayEveryNumberQuoted, sayNotAskedRouteDescription,
   drawOnThisRoute, sayThresholdInDescription,
 } from "../copy/route-page.js";
 import {
@@ -213,12 +213,12 @@ ${drawAnswerBlock(dataset, route, routeFacts.printed)}${routeFacts.printed.notic
 
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(ASKED_SCOPE_HEADING)}</b>
-    <p>${escapeHtml(sayEveryNumberQuoted(sayDailyCheck(missed)))} ${
+    <p>${escapeHtml(sayEveryNumberQuoted(sayRereadState(missed)))} ${
     drawOnThisRoute(escapeHtml(scopeLine(route, { reader: "not-answered" })))} ${escapeHtml(route.scope.reason)}</p>
   </section>` : `
   <section class="scope" aria-labelledby="scope-h">
     <b id="scope-h">${escapeHtml(NOT_ASKED_SCOPE_HEADING)}</b>
-    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(sayEveryConditionQuoted(sayDailyCheck(missed)))}</p>
+    <p><strong>${escapeHtml(scopeLine(route, { reader: "not-answered" }))}</strong>. ${escapeHtml(route.scope.reason)} ${escapeHtml(sayEveryConditionQuoted(sayRereadState(missed)))}</p>
   </section>`;
 }
 

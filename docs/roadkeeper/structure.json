@@ -12350,7 +12350,7 @@
     "exported": true
    },
    {
-    "name": "DAILY_CHECK_CLAIM",
+    "name": "NO_LONGER_UPDATED_CLAIM",
     "kind": "const",
     "exported": true
    },
@@ -12412,11 +12412,6 @@
    {
     "name": "sayDataLedeClose",
     "kind": "fn",
-    "exported": true
-   },
-   {
-    "name": "FLAG_READ_WITHIN",
-    "kind": "const",
     "exported": true
    },
    {
@@ -12899,7 +12894,7 @@
     "exported": true
    },
    {
-    "name": "READ_DAILY",
+    "name": "NO_LONGER_UPDATED",
     "kind": "const",
     "exported": true
    },
@@ -12920,11 +12915,6 @@
    },
    {
     "name": "CARD_PROMISE",
-    "kind": "const",
-    "exported": true
-   },
-   {
-    "name": "CHECKED_DAILY",
     "kind": "const",
     "exported": true
    }
@@ -13337,12 +13327,12 @@
     "exported": true
    },
    {
-    "name": "DAILY_CHECK",
+    "name": "NO_LONGER_REREAD",
     "kind": "const",
     "exported": false
    },
    {
-    "name": "sayDailyCheck",
+    "name": "sayRereadState",
     "kind": "fn",
     "exported": true
    },
@@ -14513,7 +14503,7 @@
     "exported": false
    },
    {
-    "name": "drawDailyCheck",
+    "name": "drawUpkeep",
     "kind": "fn",
     "exported": false
    },
@@ -15377,5 +15367,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "b1f37b18c2a455ec47362172b3f2f2b74a8047a935dba8cbf0b71d8e4c21a9ea"
+ "digest": "ed34edb377ce26bb30be47ada25ce8117e9d5f126fda9557b9d6d2a443c0c71f"
 }

@@ -7,7 +7,7 @@ import { drawDatasetLd } from "../src/lib/draw-dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { datasetFactsReads } from "../src/lib/data-package.js";
 import { DATA_PATH } from "../src/lib/site.js";
-import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
+import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { makeCountryPages } from "../src/lib/make-country-page.js";
 import { makeDataPage } from "../src/lib/make-data-page.js";
 import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
@@ -60,16 +60,15 @@ function expectOnlyBuiltDownloads(): void {
 }
 
 /**
- * The promise a crawler carries is the page's own: both sentences that say
- * how soon a flag is read compose that time from one constant, so neither
- * can move without the other. The time is the
- * data repository's clock's, and is pinned with its source.
+ * What a crawler carries about upkeep is what the page says: the dataset is no
+ * longer updated, and neither promises a re-read or a flag a person reads
+ * (Q716).
  */
-function expectThePagesFlagPromise(): void {
-  expect(String(block.description)).toContain(FLAG_READ_WITHIN);
-  expect(FRESHNESS_HUMAN_HAND).toContain(FLAG_READ_WITHIN);
-  // permit-rulebook-data, src/watch/overdue.ts: OVERDUE_AFTER_DAYS = 2.
-  expect(FLAG_READ_WITHIN).toBe("within two days");
+function expectThePagesUpkeep(): void {
+  const description = String(block.description);
+  expect(description).toContain("No longer updated: nothing re-reads its sources now.");
+  expect(FRESHNESS_HUMAN_HAND).toContain("Nothing re-reads the sources now");
+  for (const text of [description, FRESHNESS_HUMAN_HAND]) expect(text).not.toMatch(/daily|raises a flag|within two days/i);
 }
 
 /**
@@ -136,8 +135,8 @@ describe("the data page's Dataset block", () => {
     expectOnlyBuiltDownloads();
   });
 
-  it("carries the page's own promise of how soon a flag is read", () => {
-    expectThePagesFlagPromise();
+  it("says what the page says of its upkeep: no longer updated", () => {
+    expectThePagesUpkeep();
   });
 
   it("states the same day and the same version as the page", () => {
