@@ -37,6 +37,9 @@ export function warnNotWalked(what: string, reason: string): void {
   ].join("\n"));
 }
 
+/** Catches what `run` threw: its message, or null where it threw nothing. */
+export const catchMessage = (run: Promise<unknown>): Promise<string | null> => run.then(() => null, (e: Error) => e.message);
+
 /** The walk's floor: the browser and the site started, as one browser case's own limit (`asked-for.test.ts`). */
 const WALK_FLOOR_MS = 120_000;
 /** Each screen the walk opens: about 0.3 s alone (232 phone screens in 72 s, 2026-12-11), held some thirty times over for a loaded run. */
