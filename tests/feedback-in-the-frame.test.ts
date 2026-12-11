@@ -14,7 +14,7 @@ import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { verdictFor } from "./verdict-cards.js";
 import { footerIn, frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { LAYOUTS, allRecord, ds, frRecord, page } from "./feedback-door.js";
+import { LAYOUTS, allRecord, ds, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
@@ -96,7 +96,7 @@ describe("the header: four countries under one word", () => {
   it("on a country's page the word is that country, and its row is marked", () => expectCountryWordOnItsPage());
 
   it("on /feedback/ the word Feedback is the marked item", () => {
-    const header = headerOf(page.html);
+    const header = headerOf(feedbackPageBuilt.html);
     expect(header).toContain(`href="${url(FEEDBACK_PATH)}" aria-current="page">${FEEDBACK}</a>`);
     expect(header).toContain(`<summary class="tap-min">${COUNTRIES}</summary>`);
   });
@@ -127,8 +127,8 @@ describe("the footer's Feedback column", () => {
   it("the tracker's two links have left it — they live on the page, named", () => {
     expect(footer).not.toContain(TRACKER_URL);
     expect(footer).not.toContain(NEW_NEED_URL);
-    expect(page.html).toContain(TRACKER_URL);
-    expect(page.html).toContain(NEW_NEED_URL);
+    expect(feedbackPageBuilt.html).toContain(TRACKER_URL);
+    expect(feedbackPageBuilt.html).toContain(NEW_NEED_URL);
   });
 });
 
