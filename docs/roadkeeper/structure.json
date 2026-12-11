@@ -7211,6 +7211,11 @@
   },
   {
    "from": "tests/name-sweep.test.ts",
+   "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/name-sweep.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
@@ -14744,5 +14749,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "8011d7a0448378556c7692b0045d5884e0853a6ad664e7fe876b9583baca2f01"
+ "digest": "d074dc9649043fedc74ab648db1b12499f8b9a7bba8b201a944d29cbcaf454c9"
 }
