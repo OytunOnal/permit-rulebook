@@ -9528,6 +9528,16 @@
     "exported": true
    },
    {
+    "name": "valueReadDaysOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "noticeReadDaysOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "countryFactsOf",
     "kind": "fn",
     "exported": true
@@ -14142,5 +14152,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c89b25f8673e40568097e026dd50b398c247c9e87731aa825b04b17fe008b2cc"
+ "digest": "aa5f65fb5431f72185992e06c1d50bf6ef02c1389fe2e1e9fa4c4cf8c096d6c8"
 }
