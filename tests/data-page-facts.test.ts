@@ -71,7 +71,7 @@ describe("what /data/ says about when a value changed", () => {
    * contrast is the thing being proved.
    */
   it("does not follow a notice's read date, though the stamp on the same page does", () => {
-    const NOTICE_DAY = "2026-11-30";
+    const NOTICE_DAY = "2026-12-12";
     const fake = structuredClone(SHIPPED_DATASET);
     findNoPermitNeededNotice(fake).source.retrieved_at = NOTICE_DAY;
 

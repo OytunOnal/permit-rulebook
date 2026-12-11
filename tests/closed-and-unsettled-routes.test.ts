@@ -219,7 +219,7 @@ describe("a page is never quieter than a card", () => {
     // The page prints every side of the notice, so a side read after
     // everything else on the page moves the stamp; on a page it is not about,
     // it moves nothing.
-    const REREAD = "2026-09-29";
+    const REREAD = "2026-12-12";
     const bent = structuredClone(SHIPPED_DATASET);
     const notice = (bent.notices ?? []).find((n) => n.id === OPEN_QUESTION.id)!;
     noticeSources(notice).at(-1)!.retrieved_at = REREAD;
