@@ -134,19 +134,19 @@ describe("a band open at the bottom names the line", () => {
   });
 });
 
-describe("a bounded band is short by up to one gap, printed one way", () => {
-  /** The gap as the headline, the card's note and the rail's row print it. */
-  function printedGaps(answers: Profile) {
-    const { route } = nearOn(answers);
-    const card = drawnRouteOn(verdictFor(answers), route);
-    const rows = rowsOf(blocksIn(card, "rail"));
-    return {
-      headline: filledIn(shortByUpToLine, emphasisOf(answers)),
-      card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
-      rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
-    };
-  }
+/** The gap as the headline, the card's note and the rail's row print it. */
+function printedGaps(answers: Profile) {
+  const { route } = nearOn(answers);
+  const card = drawnRouteOn(verdictFor(answers), route);
+  const rows = rowsOf(blocksIn(card, "rail"));
+  return {
+    headline: filledIn(shortByUpToLine, emphasisOf(answers)),
+    card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
+    rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
+  };
+}
 
+describe("a bounded band is short by up to one gap, printed one way", () => {
   it("the headline says up to, and the headline, the card and the rail print the same gap", () => {
     const band = bands.find((b) => b.min !== undefined && b.max !== undefined && b.max <= asked())!;
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
@@ -181,30 +181,30 @@ describe("a bounded band is short by up to one gap, printed one way", () => {
   });
 });
 
+/** A graduate whose degree is not yet assessed, with under two years'
+ * experience: recognition and experience are steps that bring German routes
+ * within reach on salary. */
+const STEPPER: Profile = {
+  ...QUALIFIED, recognition_de: "not_assessed", experience_5y: "lt2", experience_7y: "lt3", german: "none",
+  funds_eur_month: "band_0",
+};
+
+/** What the verdict's steps print after "would then be short only" (ruling
+ * 9 on #187). */
+const leftShortLinesIn = (answers: Profile): string[] =>
+  stepsIn(verdictFor(answers)).flatMap((s) =>
+    [...s.html.matchAll(new RegExp(`${WOULD_THEN_BE_SHORT_ONLY} ([^<]*)`, "g"))].map((m) => m[1]!));
+/** Whether one of the steps' printed gaps carries these words. */
+const printsAmong = (printed: string[], words: string): boolean => printed.some((p) => p.includes(words));
+
+/** The routes the engine's steps bring within reach on a money gap, with the
+ * answers as they would stand with each step taken. */
+const moneyReached = (answers: Profile) =>
+  unlocks(ds, answers).flatMap((u) => u.routes
+    .filter((r) => r.status === "near" && r.gap_max)
+    .map((r) => ({ r, taken: unlockProfile(u, answers) })));
+
 describe("a step prints the gap it leaves the same way", () => {
-  /** A graduate whose degree is not yet assessed, with under two years'
-   * experience: recognition and experience are steps that bring German routes
-   * within reach on salary. */
-  const STEPPER: Profile = {
-    ...QUALIFIED, recognition_de: "not_assessed", experience_5y: "lt2", experience_7y: "lt3", german: "none",
-    funds_eur_month: "band_0",
-  };
-
-  /** What the verdict's steps print after "would then be short only" (ruling
-   * 9 on #187). */
-  const leftShortLinesIn = (answers: Profile): string[] =>
-    stepsIn(verdictFor(answers)).flatMap((s) =>
-      [...s.html.matchAll(new RegExp(`${WOULD_THEN_BE_SHORT_ONLY} ([^<]*)`, "g"))].map((m) => m[1]!));
-  /** Whether one of the steps' printed gaps carries these words. */
-  const printsAmong = (printed: string[], words: string): boolean => printed.some((p) => p.includes(words));
-
-  /** The routes the engine's steps bring within reach on a money gap, with the
-   * answers as they would stand with each step taken. */
-  const moneyReached = (answers: Profile) =>
-    unlocks(ds, answers).flatMap((u) => u.routes
-      .filter((r) => r.status === "near" && r.gap_max)
-      .map((r) => ({ r, taken: unlockProfile(u, answers) })));
-
   it("a bounded band's gap, exact, with its cents and its period", () => {
     const band = bands.find((b) => b.min !== undefined && b.max !== undefined && b.max === asked())!;
     const answers: Profile = { ...STEPPER, [SALARY]: band.id };
