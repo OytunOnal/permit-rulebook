@@ -1,6 +1,7 @@
 import type { BrowserPage, LayoutShifts } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, skipReason, warnNotWalked } from "./browser-walk.js";
+import { FINISHED } from "./personas.js";
 
 /**
  * What the first-paint suites share: the built site with its module held back,
@@ -211,11 +212,7 @@ export const ARRIVALS = [
     path: "/",
     shape: "verdict",
     record: {
-      answers: {
-        destination: "de", situation: "offer", qualification: "degree", citizenship: "TR",
-        occupation_shortage: "yes", recognition_de: "recognized", experience_5y: "lt2", experience_7y: "lt3",
-        salary_eur_year: "band_4", german: "none", english: "none", funds_eur_month: "band_0",
-      },
+      answers: FINISHED,
       history: [
         "destination", "situation", "qualification", "citizenship", "occupation_shortage",
         "recognition_de", "experience_5y", "experience_7y", "salary_eur_year", "german", "english", "funds_eur_month",

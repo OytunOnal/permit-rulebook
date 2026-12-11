@@ -5092,6 +5092,11 @@
   },
   {
    "from": "tests/correction-landing.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/correction-landing.test.ts",
    "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
@@ -5906,6 +5911,11 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/first-paint-measure.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/five-slips-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -6403,6 +6413,11 @@
   {
    "from": "tests/hold-state.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/hold-state.test.ts",
+   "to": "tests/personas.ts",
    "kind": "dependency"
   },
   {
@@ -7466,6 +7481,36 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "src/lib/copy/interview.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/question-landing-walk.test.ts",
+   "to": "tests/question-landing.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/question-landing.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -8216,26 +8261,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s30.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s30.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s30.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s30.test.ts",
-   "to": "tests/question-landing.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/screen-place.test.ts",
    "to": "src/lib/route-page/route-page.ts",
    "kind": "dependency"
@@ -8538,6 +8563,11 @@
   {
    "from": "tests/start-over.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/start-over.test.ts",
+   "to": "tests/personas.ts",
    "kind": "dependency"
   },
   {
@@ -8863,6 +8893,11 @@
   {
    "from": "tests/verdict-history.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-history.test.ts",
+   "to": "tests/personas.ts",
    "kind": "dependency"
   },
   {
@@ -14107,5 +14142,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "bc1001b821e750192264af8f6fbb8e6d232a9491b1244e9f93683ae30d31bc3f"
+ "digest": "d2f51fbbb6699511a1a4e68bbaba00ff381eaa60292a41c79626e491d5599694"
 }
