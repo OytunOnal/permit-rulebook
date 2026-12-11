@@ -42,10 +42,10 @@ const arrangedTitles = (answers: Profile): string[] =>
  * each answer by its field and value, and its count of routes there. */
 function arrangedIn(answers: Profile, code: string): { field: string; value: string; routes: number }[] {
   const out = new Map<string, { field: string; value: string; routes: number }>();
-  for (const u of unlocks(ds, answers).filter((x) => x.option.is_arranged)) {
-    const n = u.routes.filter((r) => r.country === code).length;
-    const counted = out.get(u.option.value) ?? { field: u.field, value: u.option.value, routes: 0 };
-    if (n) out.set(u.option.value, { ...counted, routes: counted.routes + n });
+  for (const unlock of unlocks(ds, answers).filter((x) => x.option.is_arranged)) {
+    const routesHere = unlock.routes.filter((r) => r.country === code).length;
+    const counted = out.get(unlock.option.value) ?? { field: unlock.field, value: unlock.option.value, routes: 0 };
+    if (routesHere) out.set(unlock.option.value, { ...counted, routes: counted.routes + routesHere });
   }
   return [...out.values()];
 }
@@ -106,7 +106,9 @@ describe("#175 — an arranged answer is never a step", () => {
     }
     expect(drawn, "no section drew an arranged line").toBeGreaterThan(0);
   });
+});
 
+describe("#175 — an arranged answer is never a step", () => {
   it("an offer-holder's steps hold none, and the line after them says what one would open", () => {
     const verdict = verdictFor(DENIZ);
     if (verdict.layout.kind !== "one-country") throw new Error("Deniz's verdict is not one country flat");
@@ -164,7 +166,9 @@ describe("#175 — the job offer line", () => {
       for (const step of block!.steps) expect(html.indexOf(line)).toBeLessThan(html.indexOf(verdict.cards.steps[step.id]!.html));
     }
   });
+});
 
+describe("#175 — the job offer line", () => {
   // A job offer line promises a check, never a verdict: no group's words (ruling 9 on #187).
   it("never says met or short on a figure, and is in neither the headline's count nor Nearest", () => {
     const verdict = verdictFor(PRIYA_EXPLORING_ALL);
@@ -194,13 +198,15 @@ describe("#175 — the job offer line", () => {
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeGreaterThan(-1);
     expect(html.indexOf(escapeHtml(STEPS_HEADING))).toBeLessThan(html.indexOf(escapeHtml(jobOfferLineWords(jobOfferWordsOf(block!.jobOfferLine!)))));
   });
+});
 
+describe("#175 — the job offer line", () => {
   it("a freed route's open field with no subject is refused, not named by its id", () => {
     const [first] = routesAJobOfferFrees(ds, PRIYA_EXPLORING_ALL);
     const field = first!.fieldsLeftOpen[0]!;
     // A dataset that breaks the contract: the field written without its subject.
-    const withoutSubject = (f: Dataset["fields"][number]) =>
-      f.id === field ? Object.fromEntries(Object.entries(f).filter(([key]) => key !== "subject")) : f;
+    const withoutSubject = (entry: Dataset["fields"][number]) =>
+      entry.id === field ? Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "subject")) : entry;
     const unnamed = { ...ds, fields: ds.fields.map(withoutSubject) } as unknown as Dataset;
     expect(() => verdictOn(unnamed, PRIYA_EXPLORING_ALL)).toThrow(field);
   });
@@ -242,7 +248,8 @@ describe("#175 — the not-yet fold points up only at something above it", () =>
       for (const [code, groups] of sectionGroups(verdictFor(answers), answers)) {
         const notYet = groupOf(groups, "not-yet");
         const fold = notYet?.items.find((i) => typeof i !== "string" && i.kind === "needs-path-answers");
-        if (!fold || typeof fold === "string" || fold.kind !== "needs-path-answers") continue;
+        const isPathAnswersFold = fold !== undefined && typeof fold !== "string" && fold.kind === "needs-path-answers";
+        if (!isPathAnswersFold) continue;
         const above = standsAbove(answers, code);
         expect(fold.pointsAtStepsAbove, `${code} ${JSON.stringify(answers)}`).toBe(above);
         seen.add(above);
