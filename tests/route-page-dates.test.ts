@@ -14,7 +14,7 @@ import { ANSWER_SOURCED } from "../src/lib/copy/route-page.js";
 import { datasetDay } from "../src/lib/copy/frame.js";
 import { DATA_PATH, FEEDBACK_PATH, watchState } from "../src/lib/site.js";
 import { countryAddresses, routeAddresses } from "../src/lib/slug.js";
-import { textOf } from "./text-of.js";
+import { plainTextOf } from "./text-of.js";
 import { footerIn } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { quoteLinesIn } from "./verdict-cards.js";
@@ -41,8 +41,8 @@ describe("s6 — one page per route, generated from the dataset", () => {
       expect(page.readDate, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.readDate, page.path).toBe(quoteDatesOf(page.html).sort().at(-1));
       // Never a second date format beside it.
-      expect(textOf(page.html), page.path).not.toMatch(/\d{2}\s*·\s*\d{2}\s*·\s*\d{4}/);
-      expect(textOf(page.html), page.path).not.toMatch(/\d{4}\.\d{2}\.\d{2}/);
+      expect(plainTextOf(page.html), page.path).not.toMatch(/\d{2}\s*·\s*\d{2}\s*·\s*\d{4}/);
+      expect(plainTextOf(page.html), page.path).not.toMatch(/\d{4}\.\d{2}\.\d{2}/);
     }
   });
 
@@ -56,7 +56,7 @@ describe("s6 — one page per route, generated from the dataset", () => {
     // version's own form; the schema version moved to the data page, where a
     // reader who wants it is standing (human, 2026-09-08).
     for (const page of pages) {
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       expect(text, page.path).toContain(`dataset ${datasetDay(ds.dataset_version)}`);
       expect(text, page.path).not.toContain(`schema ${ds.schema_version}`);
     }

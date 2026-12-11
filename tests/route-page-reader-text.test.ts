@@ -10,7 +10,7 @@ import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { collectPagesRules, styleIn } from "./frame-alone.js";
-import { textOf } from "./text-of.js";
+import { plainTextOf } from "./text-of.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -57,7 +57,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       "looks open", "your eligibility", "you appear to meet",
     ];
     for (const page of pages) {
-      const said = `${textOf(page.html)} ${page.title} ${page.description}`.toLowerCase();
+      const said = `${plainTextOf(page.html)} ${page.title} ${page.description}`.toLowerCase();
       for (const word of forbidden)
         expect(said, `${page.path}: "${word}"`).not.toContain(word);
     }
@@ -107,7 +107,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("every page states its scope in plain words, ink on card", () => {
     for (const page of pages) {
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       const route = routeAddresses(ds).find((a) => a.path === page.path)!.route;
       // The reader's words, counted for this route, in the form for a page
       // with no answers (#151).
@@ -137,7 +137,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       const whoFor = whoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
       // Before the rules, not after the last of them. Anchored on the section
@@ -149,7 +149,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
   it("the disclaimer is one sentence, from one source, on every page", () => {
     for (const page of pages) {
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       expect(text, page.path).toContain(DISCLAIMER);
       // Each page carries the addendum written for what it is: the scored
       // pages say they describe rather than decide, and the ones the checker
@@ -204,7 +204,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // inventing a source. The rule is about OUR words, so the quotes come out
     // before the scan.
     for (const page of pages) {
-      const ours = textOf(page.html.replace(/<q[^>]*>[\s\S]*?<\/q>/g, " ")).toLowerCase();
+      const ours = plainTextOf(page.html.replace(/<q[^>]*>[\s\S]*?<\/q>/g, " ")).toLowerCase();
       for (const word of ["modelled", "modeled", "modelling", "criterion", "criteria", "field id", "pipeline"])
         expect(ours, `${page.path}: ${word}`).not.toContain(word);
     }
@@ -221,7 +221,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const german = pages.filter((x) => x.path.startsWith("/germany/"));
     expect(german.length).toBeGreaterThan(0);
     for (const page of german) {
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       expect((text.match(/§/g) ?? []).length, page.path).toBeGreaterThan(0);
       // The explainer read "§ = section" once per page from s23's P1 until
       // s32's amendment 6 (the human's walk, 2026-09-18): the sign is read
@@ -241,10 +241,10 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     // A route's name is the name it is known by: the citation in it stands
     // as written, in the H1 and in the list of neighbours alike.
     const academic = pages.find((x) => x.path === "/germany/skilled-worker-academic")!;
-    expect(textOf(academic.html)).toContain("Skilled worker — academic (§ 18b)");
-    expect(textOf(academic.html)).not.toContain("(§ 18b;");
-    expect(textOf(academic.html)).not.toContain("(§ 18b (section");
-    expect(textOf(academic.html)).toContain("Skilled worker — vocational (§ 18a)");
+    expect(plainTextOf(academic.html)).toContain("Skilled worker — academic (§ 18b)");
+    expect(plainTextOf(academic.html)).not.toContain("(§ 18b;");
+    expect(plainTextOf(academic.html)).not.toContain("(§ 18b (section");
+    expect(plainTextOf(academic.html)).toContain("Skilled worker — vocational (§ 18a)");
   });
 });
 
@@ -254,7 +254,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    */
   it("expands an abbreviation the first time a page uses it, and not after", () => {
     const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    const text = textOf(de.html);
+    const text = plainTextOf(de.html);
     // Where a section citation names its act, the act is said after it, in
     // the one form an abbreviation takes (s23, P1; #151, story 25) — and
     // without the sign's words since s32's amendment 6.
@@ -263,14 +263,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(text.split("AufenthG (the Residence Act)").length - 1).toBe(1);
     expect(text.split("AufenthG").length - 1).toBeGreaterThan(1);
     const beschv = pages.find((x) => x.path === "/germany/experienced-worker")!;
-    expect(textOf(beschv.html)).toContain("BeschV (the Employment Ordinance)");
+    expect(plainTextOf(beschv.html)).toContain("BeschV (the Employment Ordinance)");
     // One page of each country carries the licence spelled out before its short form.
     for (const path of [
       "/germany/eu-blue-card-general", "/france/eu-blue-card",
       "/spain/eu-blue-card", "/netherlands/orientation-year",
     ]) {
       const page = pages.find((x) => x.path === path)!;
-      const said = textOf(page.html);
+      const said = plainTextOf(page.html);
       expect(said, path).toContain(DATA_LICENCE_FULL);
       expect(said.indexOf(DATA_LICENCE_FULL), path)
         .toBeLessThan(said.lastIndexOf(DATA_LICENCE_NAME));
@@ -302,7 +302,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // The block that carries it names the question the interview will ask.
     const de = pages.find((x) => x.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain("Which best describes your situation?");
+    expect(plainTextOf(de.html)).toContain("Which best describes your situation?");
   });
 
   it("the rail's labels are a list, at every width — they cannot collide", () => {

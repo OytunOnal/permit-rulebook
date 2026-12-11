@@ -7,17 +7,10 @@ export const decode = (text: string): string => text
 
 export const squeeze = (text: string): string => text.split(/\s+/).join(" ").trim();
 
-/** A fragment of markup as the text a reader reads in it. */
+/** A fragment of markup as the text a reader reads in it: a stylesheet's text is never read. */
 export function plainTextOf(fragment: string): string {
-  return squeeze(decode(fragment.replace(/<[^>]+>/g, " ")));
+  return squeeze(decode(fragment.replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")));
 }
-
-/** The rendered text, with the markup taken away — what a reader actually reads. */
-export const textOf = (html: string): string =>
-  html.replace(/<style>[\s\S]*?<\/style>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#8599;/g, " ")
-    .replace(/\s+/g, " ");
 
 /** The rendered text with the tags dropped and every run of spaces, no-break ones included, one space. */
 export const readerSees = (html: string): string =>

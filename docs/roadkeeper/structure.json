@@ -7213,6 +7213,11 @@
   },
   {
    "from": "tests/reason.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reason.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -13933,5 +13938,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "a87c05fd3b2bdd3a6f4611d7beb289fa30751e68319610e4533820b9bfab6f17"
+ "digest": "177e88e4b714e9a43eef8550309fa6b31f954ed3ec03a232291d316aecbd41f7"
 }

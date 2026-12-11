@@ -4,6 +4,7 @@ import { deriveBands, fieldOptions, type Dataset, type FieldDef, type Profile } 
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { seededRandom } from "./seeded-random.js";
+import { plainTextOf } from "./text-of.js";
 
 const dataset = rawDataset as unknown as Dataset;
 const ids = dataset.fields.map((f) => f.id);
@@ -23,20 +24,10 @@ function randomProfile(rand: () => number, answerProb: number): Profile {
   return p;
 }
 
-/** The markup taken back off — what is left is what a person reads. */
-function textOf(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .trim();
-}
-
 /** One entry per line as it is read: the card's own line, and each unfolded row. */
 function phrasesOf(html: string): string[] {
   const rows = html.match(/<li[^>]*>[\s\S]*?<\/li>/g);
-  return (rows ?? [html]).map(textOf).filter((s) => s.length > 0);
+  return (rows ?? [html]).map(plainTextOf).filter((s) => s.length > 0);
 }
 
 /** The markup of the first element a pattern finds in a card, or "" where it finds none. */
@@ -85,7 +76,7 @@ describe("the reason column reads as prose, as rendered", () => {
   it("no identifier-shaped field id survives to the screen", () => {
     const leaks: string[] = [];
     for (const [where, html] of rendered) {
-      const text = textOf(html);
+      const text = plainTextOf(html);
       for (const id of identifierShaped) if (text.includes(id)) leaks.push(`${where}: "${text}" leaks ${id}`);
     }
     expect(leaks).toEqual([]);
