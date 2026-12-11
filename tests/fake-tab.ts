@@ -95,4 +95,4 @@ export class FakeTab implements BrowserHistory {
 }
 
 /** The step the shown entry names, as a test reads `history.state.step`. */
-export const stepOf = (tab: FakeTab): unknown => (tab.state() as { step?: unknown } | null)?.step ?? null;
+export const readStep = (tab: FakeTab): unknown => (tab.state() as { step?: unknown } | null)?.step ?? null;

@@ -8,21 +8,21 @@ import { escapeHtml } from "../src/lib/escape-html.js";
 import { PHONE } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  PAINTED_AS_COMPOSED, drawnRouteOn, everyDrawnRouteIn, paintedAsComposedScript, placed, verdictOn, withoutGlosses,
+  PAINTED_AS_COMPOSED, readDrawnRoute, listEveryDrawnRoute, composePaintedAsComposedScript, findPlaced, composeVerdictOn, dropGlosses,
 } from "./verdict-cards.js";
-import { withSite, skipReason } from "./browser-walk.js";
-import { routeOf, statementOf } from "./route-of.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { findRoute, findStatement } from "./route-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** A route's card on the verdict these answers read, its explainers taken
  * out: a card explains a shorthand on its first use on the screen. */
-const cardFor = (d: Dataset, answers: Profile, route: string): string =>
-  withoutGlosses(drawnRouteOn(verdictOn(d, answers), route));
+const drawCard = (d: Dataset, answers: Profile, route: string): string =>
+  dropGlosses(readDrawnRoute(composeVerdictOn(d, answers), route));
 
 /** The blocks a card's precondition markup draws: the not-checked list and
  * every asked block, each as its text. */
-function blocksOf(html: string): { notChecked: string | null; asked: string[] } {
+function readBlocks(html: string): { notChecked: string | null; asked: string[] } {
   const notChecked = html.match(new RegExp(`<div class="preconditions"><b>${NOT_CHECKED_HEADING}</b>([\\s\\S]*?)</div>`))?.[1] ?? null;
   const asked: string[] = [];
   const re = /<div class="preconditions asked"><b>([\s\S]*?)<\/b>([\s\S]*?)<\/div>/g;
@@ -76,10 +76,10 @@ describe("the card reads the statement's field, not its sentence", () => {
   });
 
   it("fr-ict: likewise", () => {
-    const route = routeOf(SHIPPED_DATASET, "fr-ict");
-    const tenure = statementOf(SHIPPED_DATASET, "fr-ict", "six-months-with-the-group-already");
+    const route = findRoute(SHIPPED_DATASET, "fr-ict");
+    const tenure = findStatement(SHIPPED_DATASET, "fr-ict", "six-months-with-the-group-already");
     expect(tenure.field).toBeUndefined();
-    const { notChecked, asked } = blocksOf(cardFor(SHIPPED_DATASET, TRANSFEREE_FR, route.id));
+    const { notChecked, asked } = readBlocks(drawCard(SHIPPED_DATASET, TRANSFEREE_FR, route.id));
     expect(asked).toEqual([]);
     expect(notChecked).toContain(tenure.text);
   });
@@ -89,10 +89,10 @@ describe("the card reads the statement's field, not its sentence", () => {
   });
 
   it("a field the reader has not declared is not asked of them — the heading that says so stays", () => {
-    const route = routeOf(SHIPPED_DATASET, "de-researcher");
-    const hosting = statementOf(SHIPPED_DATASET, "de-researcher", "hosting-agreement-with-a-research-facility");
+    const route = findRoute(SHIPPED_DATASET, "de-researcher");
+    const hosting = findStatement(SHIPPED_DATASET, "de-researcher", "hosting-agreement-with-a-research-facility");
     for (const answers of [{}, { destination: "de", citizenship: "TR" }] as Profile[]) {
-      const { notChecked, asked } = blocksOf(cardFor(SHIPPED_DATASET, answers, route.id));
+      const { notChecked, asked } = readBlocks(drawCard(SHIPPED_DATASET, answers, route.id));
       expect(asked).toEqual([]);
       expect(notChecked).toContain(hosting.text);
     }
@@ -105,10 +105,10 @@ describe("the card reads the statement's field, not its sentence", () => {
 
 /** Checks de-researcher's hosting agreement names the situation question and is drawn in its asked block alone. */
 function expectResearcherHostingAgreementAsked(): void {
-  const route = routeOf(SHIPPED_DATASET, "de-researcher");
-  const hosting = statementOf(SHIPPED_DATASET, "de-researcher", "hosting-agreement-with-a-research-facility");
+  const route = findRoute(SHIPPED_DATASET, "de-researcher");
+  const hosting = findStatement(SHIPPED_DATASET, "de-researcher", "hosting-agreement-with-a-research-facility");
   expect(hosting.field).toBe("situation");
-  const { notChecked, asked } = blocksOf(cardFor(SHIPPED_DATASET, RESEARCHER_DE, route.id));
+  const { notChecked, asked } = readBlocks(drawCard(SHIPPED_DATASET, RESEARCHER_DE, route.id));
   expect(asked).toHaveLength(1);
   expect(asked[0]).toContain(sayAskedHeading(answerLabel(SHIPPED_DATASET, "situation", "research")));
   expect(asked[0]).toContain(hosting.text);
@@ -118,36 +118,36 @@ function expectResearcherHostingAgreementAsked(): void {
 
 /** Checks de-ict-card's tenure names no question and stays under not checked here for a transferee. */
 function expectTransfereeTenureNotChecked(): void {
-  const route = routeOf(SHIPPED_DATASET, "de-ict-card");
-  const tenure = statementOf(SHIPPED_DATASET, "de-ict-card", "six-months-with-the-company-before-the-transfer");
+  const route = findRoute(SHIPPED_DATASET, "de-ict-card");
+  const tenure = findStatement(SHIPPED_DATASET, "de-ict-card", "six-months-with-the-company-before-the-transfer");
   expect(tenure.field).toBeUndefined();
-  const { notChecked, asked } = blocksOf(cardFor(SHIPPED_DATASET, TRANSFEREE_DE, route.id));
+  const { notChecked, asked } = readBlocks(drawCard(SHIPPED_DATASET, TRANSFEREE_DE, route.id));
   expect(asked).toEqual([]);
   expect(notChecked).toContain(tenure.text);
-  expect(notChecked).toContain(statementOf(SHIPPED_DATASET, "de-ict-card", "transfer-longer-than-ninety-days").text);
+  expect(notChecked).toContain(findStatement(SHIPPED_DATASET, "de-ict-card", "transfer-longer-than-ninety-days").text);
 }
 
 /** Checks the statement's field alone decides asked: a struck quote stays asked, a struck field does not. */
 function expectFieldDecidesWhateverTheSentences(): void {
   // The quote struck: still asked, because the field says so.
   const reworded = copyOfDataset();
-  const es = statementOf(reworded, "es-researcher", "hosting-agreement-or-contract-with-the-research-body");
+  const es = findStatement(reworded, "es-researcher", "hosting-agreement-or-contract-with-the-research-body");
   es.source!.quote = "a sentence no criterion quotes";
-  const esHtml = cardFor(reworded, { destination: "es", situation: "research", citizenship: "TR" }, "es-researcher");
-  expect(blocksOf(esHtml).asked).toHaveLength(1);
-  expect(blocksOf(esHtml).notChecked).toBeNull();
+  const esHtml = drawCard(reworded, { destination: "es", situation: "research", citizenship: "TR" }, "es-researcher");
+  expect(readBlocks(esHtml).asked).toHaveLength(1);
+  expect(readBlocks(esHtml).notChecked).toBeNull();
   // The field struck: not asked, though the criterion quotes the very sentence — the old key.
   const unfielded = copyOfDataset();
-  const nl = statementOf(unfielded, "nl-blue-card", "employment-contract-valid-for-six-months");
+  const nl = findStatement(unfielded, "nl-blue-card", "employment-contract-valid-for-six-months");
   let verbatim = false;
-  forEachCriterion(routeOf(unfielded, "nl-blue-card").criteria, (c) => {
+  forEachCriterion(findRoute(unfielded, "nl-blue-card").criteria, (c) => {
     for (const p of provenancedValuesOf(c)) if (p.value.quote === nl.source!.quote) verbatim = true;
   });
   expect(verbatim).toBe(true);
   delete nl.field;
-  const nlHtml = cardFor(unfielded, { destination: "nl", situation: "offer", citizenship: "TR" }, "nl-blue-card");
-  expect(blocksOf(nlHtml).asked).toEqual([]);
-  expect(blocksOf(nlHtml).notChecked).toContain(nl.text);
+  const nlHtml = drawCard(unfielded, { destination: "nl", situation: "offer", citizenship: "TR" }, "nl-blue-card");
+  expect(readBlocks(nlHtml).asked).toEqual([]);
+  expect(readBlocks(nlHtml).notChecked).toContain(nl.text);
 }
 
 /** Checks every scored route draws exactly the asked blocks DECIDED gives it for a reader who declared a situation. */
@@ -155,14 +155,14 @@ function expectOnlyTheElevenDrawAskedBlocks(): void {
   // Held to the list above, not to the dataset's fields: a reader who has
   // declared a situation, and nothing the employer question could cover.
   const answers: Profile = { destination: "all", citizenship: "TR", situation: "offer", situation_country: "de" };
-  const drawnRoutes = everyDrawnRouteIn(verdictOn(SHIPPED_DATASET, answers));
+  const drawnRoutes = listEveryDrawnRoute(composeVerdictOn(SHIPPED_DATASET, answers));
   expect(drawnRoutes.length).toBe(evaluate(SHIPPED_DATASET, answers).length);
   for (const drawnRoute of drawnRoutes) {
     const decided = DECIDED.filter((d) => d.route === drawnRoute.route && d.field !== undefined && answers[d.field] !== undefined);
-    const { asked } = blocksOf(withoutGlosses(drawnRoute.html));
+    const { asked } = readBlocks(dropGlosses(drawnRoute.html));
     expect(asked.length, drawnRoute.route).toBe(new Set(decided.map((d) => d.field)).size);
     for (const d of decided)
-      expect(asked.join(" "), `${drawnRoute.route}: ${d.statement}`).toContain(escapeHtml(statementOf(SHIPPED_DATASET, d.route, d.statement).text));
+      expect(asked.join(" "), `${drawnRoute.route}: ${d.statement}`).toContain(escapeHtml(findStatement(SHIPPED_DATASET, d.route, d.statement).text));
   }
 }
 
@@ -172,14 +172,14 @@ const transferee: Profile = { ...TRANSFEREE_DE, qualification: "none" };
 
 describe("the transferee's ICT card, from the verdict", () => {
   it("a transferee in Germany reads the tenure under not checked here on the ICT card, the card met", () => {
-    const verdict = verdictOn(SHIPPED_DATASET, transferee);
-    const ict = placed(verdict, "de-ict-card");
+    const verdict = composeVerdictOn(SHIPPED_DATASET, transferee);
+    const ict = findPlaced(verdict, "de-ict-card");
     expect(ict?.kind).toBe("open");
     expect(ict!.html).toContain(`<span class="badge met">${STATUS_LABEL.met}</span>`);
-    const card = withoutGlosses(ict!.html);
-    const tenure = statementOf(SHIPPED_DATASET, "de-ict-card", "six-months-with-the-company-before-the-transfer").text;
+    const card = dropGlosses(ict!.html);
+    const tenure = findStatement(SHIPPED_DATASET, "de-ict-card", "six-months-with-the-company-before-the-transfer").text;
     expect(card.match(/<div class="preconditions">/g) ?? []).toHaveLength(1);
-    const { notChecked, asked } = blocksOf(card);
+    const { notChecked, asked } = readBlocks(card);
     expect(notChecked).toContain(tenure);
     expect(asked).toEqual([]);
   });
@@ -196,7 +196,7 @@ if (skipped)
 
 describe.skipIf(skipped !== null)("the transferee's ICT card, in the browser", () => {
   it("a transferee in Germany reads the tenure under not checked here on the ICT card at 390×844", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const interview = new InterviewPage(site);
       // The transferee's finished record, stored so the page restores straight to their verdict.
@@ -204,7 +204,7 @@ describe.skipIf(skipped !== null)("the transferee's ICT card, in the browser", (
       await interview.open();
       return {
         state: await page.evaluate('document.getElementById("app").dataset.state'),
-        painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictOn(SHIPPED_DATASET, transferee)))) as typeof PAINTED_AS_COMPOSED,
+        painted: JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictOn(SHIPPED_DATASET, transferee)))) as typeof PAINTED_AS_COMPOSED,
       };
     }, PHONE);
     expect(seen.state).toBe("results");

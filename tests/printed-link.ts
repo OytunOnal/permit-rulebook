@@ -50,5 +50,5 @@ function readPrintedLinkInPage(selector: string, { readOneLineWidth, readDetache
 
 /** The script that reads, in the page, the first link `selector` finds as a
  * PrintedLink, or null where it finds none. */
-export const printedLinkScript = (selector: string): string => `JSON.stringify((${readPrintedLinkInPage})(${JSON.stringify(selector)}, {
+export const composePrintedLinkScript = (selector: string): string => `JSON.stringify((${readPrintedLinkInPage})(${JSON.stringify(selector)}, {
   readOneLineWidth: ${ONE_LINE_WIDTH}, readDetachedWidth: ${DETACHED_WIDTH}, addressStartLength: ${ADDRESS_START_LENGTH} }))`;

@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { sayDeclarationCount } from "../src/lib/copy/interview.js";
-import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
+import { evaluateAtRest, skipReason, tapPencil, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { answerFirstAndReadAtOnce, expectLanded, readWhere, type Where } from "./question-landing.js";
 
@@ -90,7 +90,7 @@ const SHORT_PHONE: Screen = { viewport: { width: 375, height: 667 }, mobile: tru
 
 /** Checks that on `screen`, a phone, every question after the first, and Back, lands under the header. */
 async function expectEachQuestionLandsUnderTheHeader(screen: Screen): Promise<void> {
-  const seen = await withSite(answerAndGoBack, screen);
+  const seen = await walkBuiltSite(answerAndGoBack, screen);
   expect(seen.cold.wide, "the breakpoint reads this width as wide").toBe(false);
   // The first paint is not a gesture: the cold load scrolls nothing, and
   // with nothing declared the question comes first (F8).
@@ -120,7 +120,7 @@ async function expectEachQuestionLandsUnderTheHeader(screen: Screen): Promise<vo
 
 /** Checks that with reduced motion a phone's landing is final in the same task as the tap. */
 async function expectReducedMotionLandsAtOnce(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     // The feature in CDP's own form (a name and a value, not a query), and
     // then the platform's query for it — spelled the way the page spells it
@@ -150,7 +150,7 @@ describe.skipIf(skipped !== null)("on a phone every question after the first com
 
 /** Checks that at the desktop an answer scrolls nothing: the card sits beside the ledger with room above it. */
 async function expectDeskAnswerScrollsNothing(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     const cold = await openOn(site, null);
     await interview.answerFirstOffered();
@@ -168,7 +168,7 @@ async function expectDeskAnswerScrollsNothing(): Promise<void> {
 
 /** Checks that at the desktop a ✎ correction keeps s20's rule: a card whose top is on the screen is not moved. */
 async function expectDeskCorrectionLeavesASeenCard(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page } = site;
     const cold = await openOn(site, null);
     await new InterviewPage(site).answerFirstOffered();
@@ -212,7 +212,7 @@ describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back u
   const halfDone = { destination: "fr", citizenship: "TR", situation: "offer", situation_country: "fr" };
 
   it("at 390x844", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const restored = await openOn(site, halfDone);
       // The reader reads a little way down — the card's top stays on the
@@ -242,7 +242,7 @@ describe.skipIf(skipped !== null)("Start over on a phone: the ledger goes back u
 
 describe.skipIf(skipped !== null)("a link the page does not know keeps the first paint's order on a phone", () => {
   it("at 390x844: ?country=zz brings no answer, and the ledger line stays where the head put it", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       await new InterviewPage(site).open("/?country=zz");
       await page.waitUntilAtRest();
@@ -288,7 +288,7 @@ function expectLedgerAboveResult(step: Where, label: string): void {
 describe.skipIf(skipped !== null)("on a phone the ledger line sits above the result too (amendment 7)", () => {
   for (const [name, screen] of [["390x844", PHONE], ["375x667", SHORT_PHONE]] as const)
     it(`at ${name}: the verdict, ✎ from it, and the way back`, async () => {
-      const seen = await withSite(walkVerdictCorrectionAndReturn, screen);
+      const seen = await walkBuiltSite(walkVerdictCorrectionAndReturn, screen);
       expect(seen.verdict.answered).toBe(true);
       expectLedgerAboveResult(seen.verdict, "on arrival");
       // ✎ from the verdict: the correction landing (amendment 6).
@@ -308,7 +308,7 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
     }, 180000);
 
   it("at 1280x900 the ledger stays beside the result", async () => {
-    const seen = await withSite(walkVerdictCorrectionAndReturn, DESK);
+    const seen = await walkBuiltSite(walkVerdictCorrectionAndReturn, DESK);
     for (const [label, step] of [["on arrival", seen.verdict], ["after the answer", seen.returned]] as const) {
       expect(step.state, label).toBe("results");
       expect(step.ledgerLeft, `${label}: the ledger is not to the left of the result`).toBeLessThan(step.mainLeft);
@@ -321,7 +321,7 @@ describe.skipIf(skipped !== null)("on a phone the ledger line sits above the res
 describe.skipIf(skipped !== null)("on a phone a correction lands too (amendment 6)", () => {
   for (const [name, screen] of [["390x844", PHONE], ["375x667", SHORT_PHONE]] as const)
     it(`at ${name}: the ledger opened, ✎ tapped — the ledger closes and lands, the question under it`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         const { page } = site;
         await openOn(site, null);
         await new InterviewPage(site).answerFirstOffered();

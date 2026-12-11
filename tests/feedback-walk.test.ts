@@ -3,8 +3,8 @@ import { COPIED, FEEDBACK_DOORS } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_ADDRESS, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
-import { withSite } from "./browser-walk.js";
+import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
+import { walkBuiltSite } from "./browser-walk.js";
 import { LAYOUTS, frRecord, walkSkipReason, warnFeedbackDoorNotWalked } from "./feedback-door.js";
 import type { Profile } from "permit-rulebook-data";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
@@ -38,7 +38,7 @@ const SAY = `(${readSayInPage})()`;
 
 /** Checks the results screen `arrival` opens on, with `profile` saved, paints its verdict with a tap-sized line and no mailto. */
 async function expectLineOnResultsScreen(profile: Profile, arrival: string): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page: tab } = site;
     const interview = new InterviewPage(site);
     await interview.seed(profile);
@@ -49,8 +49,8 @@ async function expectLineOnResultsScreen(profile: Profile, arrival: string): Pro
       // The record as the page restores it: replayed through the
       // interview, which drops what it would not ask (France never
       // asks the five-year question).
-      painted: JSON.parse(await tab.evaluate(paintedAsComposedScript(
-        verdictFor(replayRecord(SHIPPED_DATASET, profile, Object.keys(profile)).answers),
+      painted: JSON.parse(await tab.evaluate(composePaintedAsComposedScript(
+        composeVerdictFor(replayRecord(SHIPPED_DATASET, profile, Object.keys(profile)).answers),
       ))),
     };
   }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as {
@@ -78,7 +78,7 @@ function readFeedbackLinksInPage(): string {
 
 /** Checks /feedback/, reached from the results line, carries no query and only the constant mail links. */
 async function expectFeedbackHrefsAreConstants(): Promise<void> {
-  const seen = JSON.parse(await withSite(async (site) => {
+  const seen = JSON.parse(await walkBuiltSite(async (site) => {
     const { page: tab } = site;
     const interview = new InterviewPage(site);
     await interview.seed(frRecord);
@@ -102,7 +102,7 @@ async function expectFeedbackHrefsAreConstants(): Promise<void> {
 
 /** Checks neither the first question screen nor the second offers the results line. */
 async function expectNoQuestionScreenCarriesLine(): Promise<void> {
-  const seen = JSON.parse(await withSite(async (site) => {
+  const seen = JSON.parse(await walkBuiltSite(async (site) => {
     const { page: tab } = site;
     const interview = new InterviewPage(site);
     await interview.open();
@@ -188,8 +188,8 @@ function stubTheClipboardInPage(): number {
 }
 
 /** The copy button walked on /feedback/ with the clipboard stubbed: what it copied, said and looks like. */
-async function copyButtonSeen(): Promise<CopyButtonSeen> {
-  return JSON.parse(await withSite(async ({ page: tab, url }) => {
+async function readCopyButton(): Promise<CopyButtonSeen> {
+  return JSON.parse(await walkBuiltSite(async ({ page: tab, url }) => {
     await tab.goto(url("/feedback/"));
     // Headless Chrome may refuse the clipboard: the write is stood in for
     // by a stub that records what it was handed, which is the fact under
@@ -202,7 +202,7 @@ async function copyButtonSeen(): Promise<CopyButtonSeen> {
 
 /** Checks both taps copied the address and said so, the word cleared, and the button is a tap-sized bare address with its glyph. */
 async function expectCopyButtonCopiesAndSays(): Promise<void> {
-  const seen = await copyButtonSeen();
+  const seen = await readCopyButton();
 
   expect(seen.text).toBe(FEEDBACK_ADDRESS);
   // Both taps copied the address and nothing else.
@@ -228,7 +228,7 @@ function readTapTargetsInPage(): string {
 
 /** Checks every link and button on /feedback/ is at least 44 px tall and the page never scrolls sideways at `width`. */
 async function expectTapFloorAt(width: number, height: number, mobile: boolean): Promise<void> {
-  const seen = JSON.parse(await withSite(async ({ page: tab, url }) => {
+  const seen = JSON.parse(await walkBuiltSite(async ({ page: tab, url }) => {
     await tab.goto(url("/feedback/"));
     return tab.evaluate(`(${readTapTargetsInPage})()`);
   }, { viewport: { width, height }, mobile })) as

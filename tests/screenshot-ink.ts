@@ -43,7 +43,7 @@ function readTextBoxes(selectors: string[]): string {
 }
 
 /** The expression that reads the box of the text each selector finds. */
-const textBoxesOf = (selectors: string[]): string => `(${readTextBoxes})(${JSON.stringify(selectors)})`;
+const composeTextBoxesScript = (selectors: string[]): string => `(${readTextBoxes})(${JSON.stringify(selectors)})`;
 
 /** In the page: the ground and the ink over each box of the image `context` holds, its pixels `scale` times the
  * page's. */
@@ -84,11 +84,11 @@ function startInkReading(png: string, boxes: TextBox[], { reading, readInks }: {
 }
 
 /** The script that starts, in the page, decoding `png` and reading the ground and the ink over each box. */
-const inkReadingScript = (png: string, boxes: TextBox[]): string =>
+const composeInkReadingScript = (png: string, boxes: TextBox[]): string =>
   `(${startInkReading})(${JSON.stringify(png)}, ${JSON.stringify(boxes)}, { reading: ${JSON.stringify(READING)}, readInks: ${readInksOnGround} })`;
 
 /** How far apart two colours are: the straight distance between them in RGB. */
-export const distanceBetween = (a: Rgb, b: Rgb): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const measureDistance = (a: Rgb, b: Rgb): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
  * The ground and the ink of the text of the first element each selector
@@ -96,20 +96,20 @@ export const distanceBetween = (a: Rgb, b: Rgb): number => Math.hypot(a[0] - b[0
  * to be on the screen already. Throws, naming it, for a selector that finds
  * nothing, and for a screenshot the page could not decode.
  */
-export async function inksOnGroundAt(page: BrowserPage, selectors: string[]): Promise<InkOnGround[]> {
-  const boxes = JSON.parse(await page.evaluate(textBoxesOf(selectors))) as (TextBox | null)[];
+export async function readInksOnGroundAt(page: BrowserPage, selectors: string[]): Promise<InkOnGround[]> {
+  const boxes = JSON.parse(await page.evaluate(composeTextBoxesScript(selectors))) as (TextBox | null)[];
   const missing = selectors.filter((_, i) => boxes[i] === null);
   if (missing.length) throw new Error(`nothing on the screen for ${missing.join(", ")}`);
-  return inksOnGroundIn(page, boxes as TextBox[]);
+  return readInksOnGroundIn(page, boxes as TextBox[]);
 }
 
 /**
  * The ground and the ink over each box, read from one screenshot of the
  * screen as it stands. Throws for a screenshot the page could not decode.
  */
-export async function inksOnGroundIn(page: BrowserPage, boxes: TextBox[]): Promise<InkOnGround[]> {
+export async function readInksOnGroundIn(page: BrowserPage, boxes: TextBox[]): Promise<InkOnGround[]> {
   const png = (await page.screenshot()).toString("base64");
-  await page.evaluate(inkReadingScript(png, boxes));
+  await page.evaluate(composeInkReadingScript(png, boxes));
   const reading = JSON.parse(String(await page.waitUntil(`window.${READING}`, "the screenshot was never read"))) as
     InkOnGround[] | { error: string };
   if (!Array.isArray(reading)) throw new Error(`the page could not decode its screenshot: ${reading.error}`);

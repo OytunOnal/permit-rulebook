@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
-import { entryRunAsChildProcess } from "./carry-runs.js";
+import { runEntryAsChildProcess } from "./carry-runs.js";
 import {
-  CSS, CSS_NAME, astroFilesIn, distHolding, expectRefusedOver, liveDeployAnswers, sha256, sweepTemporary,
+  CSS, CSS_NAME, listAstroFiles, makeDistHolding, expectRefusedOver, makeLiveDeployAnswers, hashSha256, sweepTemporary,
 } from "./deploy-fixtures.js";
 import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
 
@@ -16,7 +16,7 @@ import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
  * held to what arrived, and bytes are counted as bytes. Why each of these is
  * so is written in `scripts/live-site-over-http.mjs`.
  *
- * Most cases drive the real entry as a child process (`entryRunAsChildProcess`)
+ * Most cases drive the real entry as a child process (`runEntryAsChildProcess`)
  * against a local stand-in for the live origin (`stand-in-origin.ts`) — the
  * deploy's own command, with the reader it passes — so the exit code is an
  * assertion. The one that reads a body in several chunks, and the ones that
@@ -37,12 +37,12 @@ async function expectIdentityAsked(): Promise<void> {
   // `readBodyWithin`. It is not what makes a carried byte trustworthy — the
   // digest list is — but it is what makes the file on disk the file rather
   // than an archive of it.
-  const live = await serveStandInOrigin(liveDeployAnswers({ [CSS_NAME]: CSS }));
-  const dist = distHolding();
+  const live = await serveStandInOrigin(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([CSS_NAME]);
+    expect(listAstroFiles(dist)).toEqual([CSS_NAME]);
     expect(live.acceptEncoding).toEqual(["identity", "identity", "identity"]);
   } finally { live.close(); }
 }
@@ -52,14 +52,14 @@ async function expectEncodedAnswerRefused(): Promise<void> {
   // The refusal the `identity` reading argues for, on the asset it was
   // measured with.
   const asset = Buffer.alloc(104_000, 0x61);
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: asset });
   answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: asset, gzip: true };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // Refused unread, on the encoding it declared — 104,000 bytes of 'a'
     // compress to 342 on the wire, so this case holds the attack's size
@@ -80,18 +80,18 @@ async function expectWholeHandFramedAnswerCarried(): Promise<void> {
   // origin on the test worker's own event loop, which a loaded runner can
   // push past the step's 10 s clock. The multi-chunk reassembly is proved
   // on a clock the case sets, through the reader the entry passes.
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   answers[`/_astro/${CSS_NAME}`] = {
     raw: { headers: ["content-type: text/css", `content-length: ${CSS.length}`], body: CSS },
   };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
     // With the step's own reason, because the only interesting way for a
     // hand-framed answer to fail is one the step will have printed.
-    expect(astroFilesIn(dist), run.out).toEqual([CSS_NAME]);
+    expect(listAstroFiles(dist), run.out).toEqual([CSS_NAME]);
     expect(readFileSync(join(dist,"_astro", CSS_NAME)).equals(CSS), run.out).toBe(true);
   } finally { live.close(); }
 }
@@ -102,19 +102,19 @@ async function expectUndescribedBodyRefused(): Promise<void> {
   // a 104,000-byte stylesheet arrive looking whole; the digest is what
   // refuses them.
   const asset = Buffer.alloc(104_000, 0x61);
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: asset });
   answers[`/_astro/${CSS_NAME}`] = { raw: { headers: ["content-type: text/css"], body: asset.subarray(0, 5_000) } };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // The 104,000 bytes this case is named for live in the digest, not on the
     // wire: 5,000 of them are sent, and the step's verdict is that they are
     // not what the build recorded. See `expectRefusedOver`.
-    expectRefusedOver(run.out, `sha256:${sha256(asset)}`, "checking the digest the build recorded");
+    expectRefusedOver(run.out, `sha256:${hashSha256(asset)}`, "checking the digest the build recorded");
   } finally { live.close(); }
 }
 
@@ -124,19 +124,19 @@ async function expectLowDeclaredLengthRefused(): Promise<void> {
   // bytes declared for a file that is 5,000 bytes of 104,000; the digest is
   // what refuses it.
   const asset = Buffer.alloc(104_000, 0x61);
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: asset });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: asset });
   answers[`/_astro/${CSS_NAME}`] = { raw: { headers: ["content-type: text/css", "content-length: 5000"], body: asset } };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // The origin writes all 104,000; the client stops at the 5,000 it was
     // promised and never waits on the rest, which is why this case can hold
     // the attack's size and the control above cannot. See `expectRefusedOver`.
-    expectRefusedOver(run.out, `sha256:${sha256(asset)}`, "checking the digest the build recorded");
+    expectRefusedOver(run.out, `sha256:${hashSha256(asset)}`, "checking the digest the build recorded");
   } finally { live.close(); }
 }
 
@@ -170,7 +170,7 @@ async function expectChunksReassembled(): Promise<void> {
  * The body of the one answer a stand-in origin gives, read through the reader
  * the entry passes, under `byteCeiling`, on a timeout the case sets.
  */
-async function bodyServedAs(answer: HttpAnswer, byteCeiling: number): Promise<{ ok: boolean; why?: string }> {
+async function readBodyServedAs(answer: HttpAnswer, byteCeiling: number): Promise<{ ok: boolean; why?: string }> {
   const live = await serveStandInOrigin({ "/body.css": answer });
   try {
     const read = await fetchLiveAnswerOverHttp(`${live.url}/body.css`, { byteCeiling, timeoutMs: 30_000 });
@@ -181,28 +181,28 @@ async function bodyServedAs(answer: HttpAnswer, byteCeiling: number): Promise<{ 
 
 /** An answer that declares an encoding is refused by the reader, on that encoding. */
 async function expectReaderRefusesEncoding(): Promise<void> {
-  const body = await bodyServedAs({ type: "text/css", body: CSS, gzip: true }, 4 * 1024 * 1024);
+  const body = await readBodyServedAs({ type: "text/css", body: CSS, gzip: true }, 4 * 1024 * 1024);
   expect(body).toEqual({ ok: false, why: "arrived gzip-encoded, which is not the bytes the page asks for" });
 }
 
 /** A declared length over the ceiling is refused before a byte is read. */
 async function expectReaderRefusesDeclaredOverCeiling(): Promise<void> {
   const raw = { headers: ["content-type: text/css", "content-length: 5000"], body: Buffer.alloc(5_000, 0x61) };
-  const body = await bodyServedAs({ raw }, 1_000);
+  const body = await readBodyServedAs({ raw }, 1_000);
   expect(body).toEqual({ ok: false, why: "declares 5000 bytes, over the 1000-byte ceiling" });
 }
 
 /** With no declared length, the bytes counted are held to the ceiling. */
 async function expectReaderRefusesCountedOverCeiling(): Promise<void> {
   const raw = { headers: ["content-type: text/css"], body: Buffer.alloc(5_000, 0x61) };
-  const body = await bodyServedAs({ raw }, 1_000);
+  const body = await readBodyServedAs({ raw }, 1_000);
   expect(body).toEqual({ ok: false, why: "is over the 1000-byte ceiling" });
 }
 
 /** A body that ends short of the length it declared is refused, not handed back short. */
 async function expectReaderRefusesBodyShortOfDeclared(): Promise<void> {
   const raw = { headers: ["content-type: text/css", "content-length: 6000"], body: Buffer.alloc(5_000, 0x61) };
-  const body = await bodyServedAs({ raw }, 4 * 1024 * 1024);
+  const body = await readBodyServedAs({ raw }, 4 * 1024 * 1024);
   expect(body.ok, JSON.stringify(body)).toBe(false);
 }
 
@@ -210,20 +210,20 @@ async function expectReaderRefusesBodyShortOfDeclared(): Promise<void> {
 async function expectGzipCallingItselfIdentityRefused(): Promise<void> {
   // The header says what the origin chose to say; the bytes are gzip. Nothing
   // in the exchange can tell them apart — the digest can.
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   answers[`/_astro/${CSS_NAME}`] = {
     raw: { headers: ["content-type: text/css", "content-encoding: identity"], body: gzipSync(CSS) },
   };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // By the digest — the point of the case is that nothing else could have
     // caught it, so the digest is the verdict to assert. See `expectRefusedOver`.
-    expectRefusedOver(run.out, `sha256:${sha256(CSS)}`, "checking the digest the build recorded");
+    expectRefusedOver(run.out, `sha256:${hashSha256(CSS)}`, "checking the digest the build recorded");
   } finally { live.close(); }
 }
 

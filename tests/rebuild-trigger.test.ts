@@ -33,7 +33,7 @@ const BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
 const dataClone = findDataClonePath();
 
 /** The first `cron:` of a workflow, as minutes since midnight UTC. */
-function cronMinutes(yaml: string): number {
+function readCronMinutes(yaml: string): number {
   const match = /-\s*cron:\s*"(\d+)\s+(\d+)\s+\*\s+\*\s+\*"/.exec(yaml);
   expect(match, "no daily `- cron: \"M H * * *\"` line found").not.toBeNull();
   return Number(match![2]) * 60 + Number(match![1]);
@@ -56,8 +56,8 @@ describe("the site rebuilds when the data moves", () => {
 
   it("and its hour sits comfortably after the watch that feeds it", () => {
     const watch = readText(join(dataClone, ".github", "workflows", "watch.yml"));
-    const site = cronMinutes(pages);
-    const data = cronMinutes(watch);
+    const site = readCronMinutes(pages);
+    const data = readCronMinutes(watch);
     expect(data, "the data watch is no longer at 05:17 UTC").toBe(5 * 60 + 17);
     // The watch installs, builds, fetches every watched source over the network
     // and commits before the site has anything new to read, and GitHub delays

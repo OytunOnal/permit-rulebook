@@ -26,7 +26,7 @@ let sitesOpened = 0;
  * at all" are measurements rather than inferences. A path it was not told
  * about answers 404, as a static host does.
  */
-export function liveSiteInMemory(answers: Record<string, Answer>): { url: string; asked: string[]; close: () => void } {
+export function openLiveSiteInMemory(answers: Record<string, Answer>): { url: string; asked: string[]; close: () => void } {
   sitesOpened += 1;
   const url = `http://live-${sitesOpened}.test`;
   const asked: string[] = [];
@@ -35,7 +35,7 @@ export function liveSiteInMemory(answers: Record<string, Answer>): { url: string
 }
 
 /** What the open site at `url`'s origin answers for its path, or why nothing does. */
-export async function liveAnswerFor(url: string, { byteCeiling }: { byteCeiling: number; timeoutMs: number }): Promise<LiveAnswer> {
+export async function readLiveAnswerInMemory(url: string, { byteCeiling }: { byteCeiling: number; timeoutMs: number }): Promise<LiveAnswer> {
   const at = new URL(url);
   const site = openSites.get(at.origin);
   if (!site) return { ok: false, why: `fetch failed (nothing answers at ${at.host})` };

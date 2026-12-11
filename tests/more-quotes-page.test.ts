@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { sayMoreQuotes } from "../src/lib/copy/verdict.js";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { RECOGNISED_A } from "./personas.js";
-import { routeOf } from "./route-of.js";
-import { distanceBetween, inksOnGroundIn, type InkOnGround, type TextBox } from "./screenshot-ink.js";
+import { findRoute } from "./route-of.js";
+import { measureDistance, readInksOnGroundIn, type InkOnGround, type TextBox } from "./screenshot-ink.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -23,7 +23,7 @@ function findRouteCard(name: string): Element | undefined {
 }
 
 /** The shortage Blue Card's name, as the probes below are handed it. */
-const SHORTAGE_NAME = JSON.stringify(routeOf(SHIPPED_DATASET, "de-blue-card-shortage").name);
+const SHORTAGE_NAME = JSON.stringify(findRoute(SHIPPED_DATASET, "de-blue-card-shortage").name);
 
 /** The two colour schemes a reader's device may ask for, each set explicitly.
  * The site has no dark palette, so dark draws the light page; both run so a
@@ -73,7 +73,7 @@ function readLaidOutCard(findCard: typeof findRouteCard, name: string): string {
   const card = findCard(name);
   if (!card) return JSON.stringify(null);
   const summary = card.querySelector("details.more-quotes > summary");
-  const textBox = (el: Element) => {
+  const readTextBox = (el: Element) => {
     const range = document.createRange();
     range.selectNodeContents(el);
     const { left, top, width, height } = range.getBoundingClientRect();
@@ -85,7 +85,7 @@ function readLaidOutCard(findCard: typeof findRouteCard, name: string): string {
     // it by content-visibility, which checkVisibility reads.
     const box = quote.getBoundingClientRect();
     const drawn = quote.checkVisibility() && box.width > 0 && box.height > 0;
-    return { quote: drawn ? textBox(quote) : { left: 0, top: 0, width: 0, height: 0 }, isNotTaken: line.classList.contains("unapplied") };
+    return { quote: drawn ? readTextBox(quote) : { left: 0, top: 0, width: 0, height: 0 }, isNotTaken: line.classList.contains("unapplied") };
   });
   if (!summary) return JSON.stringify({ lines, control: null });
   const control = summary.getBoundingClientRect();
@@ -95,7 +95,7 @@ function readLaidOutCard(findCard: typeof findRouteCard, name: string): string {
     lines,
     control: {
       words: (summary.textContent ?? "").trim(),
-      text: textBox(summary),
+      text: readTextBox(summary),
       under: { left: cardBox.left + edge + 1, top: control.bottom + 1, width: cardBox.width - 2 * edge - 2,
         height: cardBox.bottom - edge - control.bottom - 2 },
     },
@@ -114,7 +114,7 @@ function scrollControlToMiddle(findCard: typeof findRouteCard, name: string): vo
 }
 
 /** The card as laid out now; throws where the page draws no such card. */
-async function laidOutCard(page: BrowserPage): Promise<LaidOutCard> {
+async function measureLaidOutCard(page: BrowserPage): Promise<LaidOutCard> {
   const card = JSON.parse(await page.evaluate(`(${readLaidOutCard})(${findRouteCard}, ${SHORTAGE_NAME})`)) as LaidOutCard | null;
   if (!card) throw new Error("the result draws no shortage Blue Card");
   return card;
@@ -129,13 +129,13 @@ interface QuoteInk {
 }
 
 /** Each quote's ink on its ground, each read with its line scrolled to the screen's middle. */
-async function quoteInksOf(page: BrowserPage, count: number): Promise<QuoteInk[]> {
+async function readQuoteInks(page: BrowserPage, count: number): Promise<QuoteInk[]> {
   const read: QuoteInk[] = [];
   for (let i = 0; i < count; i++) {
     await page.evaluate(`(${scrollQuoteToMiddle})(${findRouteCard}, ${SHORTAGE_NAME}, ${i})`);
     await page.waitUntilAtRest();
-    const line = (await laidOutCard(page)).lines[i]!;
-    const [ink] = await inksOnGroundIn(page, [line.quote]);
+    const line = (await measureLaidOutCard(page)).lines[i]!;
+    const [ink] = await readInksOnGroundIn(page, [line.quote]);
     read.push({ ink: ink!, isNotTaken: line.isNotTaken });
   }
   return read;
@@ -156,7 +156,7 @@ interface SchemeSeen {
 
 /** Opens persona A's result, recognised degree, in `scheme`, reads the card
  * before a tap, taps its control at its centre, and reads it opened. */
-async function seenIn(site: PageOnSite, scheme: ColourScheme): Promise<SchemeSeen> {
+async function readSchemeSeen(site: PageOnSite, scheme: ColourScheme): Promise<SchemeSeen> {
   const { page } = site;
   await page.emulateMedia([{ name: "prefers-color-scheme", value: scheme }]);
   const interview = new InterviewPage(site);
@@ -166,18 +166,18 @@ async function seenIn(site: PageOnSite, scheme: ColourScheme): Promise<SchemeSee
   const isSet = Boolean(await page.evaluate(`matchMedia("(prefers-color-scheme: ${scheme})").matches`));
   await page.evaluate(`(${scrollControlToMiddle})(${findRouteCard}, ${SHORTAGE_NAME})`);
   await page.waitUntilAtRest();
-  const beforeTap = await laidOutCard(page);
+  const beforeTap = await measureLaidOutCard(page);
   if (!beforeTap.control) return { scheme, isSet, beforeTap, beforeTapInks: [], opened: beforeTap, openedInks: [] };
   const { text, under } = beforeTap.control;
   const inView = beforeTap.lines.filter((l) => isDrawn(l.quote)).map((l) => l.quote);
-  const beforeTapInks = await inksOnGroundIn(page, [...inView, text, under]);
+  const beforeTapInks = await readInksOnGroundIn(page, [...inView, text, under]);
   await page.clickAt(text.left + text.width / 2, text.top + text.height / 2);
   await page.waitUntilAtRest();
-  const opened = await laidOutCard(page);
-  return { scheme, isSet, beforeTap, beforeTapInks, opened, openedInks: await quoteInksOf(page, opened.lines.length) };
+  const opened = await measureLaidOutCard(page);
+  return { scheme, isSet, beforeTap, beforeTapInks, opened, openedInks: await readQuoteInks(page, opened.lines.length) };
 }
 
-const contrastOf = ({ ink, ground }: InkOnGround): number => distanceBetween(ink, ground);
+const measureContrast = ({ ink, ground }: InkOnGround): number => measureDistance(ink, ground);
 
 /** Folded: the first two quotes are laid out and drawn, the rest nowhere; the
  * control is drawn, and under it the card's ground is blank to its foot. */
@@ -186,8 +186,8 @@ function expectTwoInView({ scheme, beforeTap, beforeTapInks }: SchemeSeen): void
     .toEqual(beforeTap.lines.map((_, i) => i < 2));
   const [first, second, control, under] = beforeTapInks;
   for (const [what, ink] of [["the first quote", first!], ["the second quote", second!], ["the control", control!]] as const)
-    expect(contrastOf(ink), `${scheme}: ${what} is drawn`).toBeGreaterThan(TEXT_CONTRAST_AT_LEAST);
-  expect(contrastOf(under!), `${scheme}: the space under the control is blank`).toBeLessThan(BLANK_CONTRAST_AT_MOST);
+    expect(measureContrast(ink), `${scheme}: ${what} is drawn`).toBeGreaterThan(TEXT_CONTRAST_AT_LEAST);
+  expect(measureContrast(under!), `${scheme}: the space under the control is blank`).toBeLessThan(BLANK_CONTRAST_AT_MOST);
 }
 
 /** Opened: every quote is laid out and drawn, and each quote of a path not
@@ -196,9 +196,9 @@ function expectOpenedAndDimmed({ scheme, opened, openedInks }: SchemeSeen): void
   expect(opened.lines.every((l) => isDrawn(l.quote)), `${scheme}: a quote is still hidden after the tap`).toBe(true);
   expect(openedInks.length).toBe(opened.lines.length);
   for (const [i, { ink }] of openedInks.entries())
-    expect(contrastOf(ink), `${scheme}: quote ${i + 1} is drawn`).toBeGreaterThan(TEXT_CONTRAST_AT_LEAST);
-  const own = openedInks.filter((q) => !q.isNotTaken).map((q) => contrastOf(q.ink));
-  const notTaken = openedInks.filter((q) => q.isNotTaken).map((q) => contrastOf(q.ink));
+    expect(measureContrast(ink), `${scheme}: quote ${i + 1} is drawn`).toBeGreaterThan(TEXT_CONTRAST_AT_LEAST);
+  const own = openedInks.filter((q) => !q.isNotTaken).map((q) => measureContrast(q.ink));
+  const notTaken = openedInks.filter((q) => q.isNotTaken).map((q) => measureContrast(q.ink));
   expect(notTaken.length, `precondition, ${scheme}: the card quotes a path not taken`).toBeGreaterThan(0);
   expect(Math.max(...notTaken), `${scheme}: dimmed ${notTaken.map(Math.round)}, own ${own.map(Math.round)}`)
     .toBeLessThan(Math.min(...own) - DIMMED_BY_AT_LEAST);
@@ -206,9 +206,9 @@ function expectOpenedAndDimmed({ scheme, opened, openedInks }: SchemeSeen): void
 
 describe.skipIf(skipped !== null)("More quotes on a phone, read from a screenshot's pixels", () => {
   it("the met shortage Blue Card shows two of its five quote lines under \"3 more quotes\"; one tap shows them all; a quote of a path not taken is dimmed — at 390 px, in the light and the dark scheme", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const read: SchemeSeen[] = [];
-      for (const scheme of COLOUR_SCHEMES) read.push(await seenIn(site, scheme));
+      for (const scheme of COLOUR_SCHEMES) read.push(await readSchemeSeen(site, scheme));
       return read;
     }, PHONE);
     expect(seen.map((s) => s.scheme)).toEqual([...COLOUR_SCHEMES]);

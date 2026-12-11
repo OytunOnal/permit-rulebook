@@ -7,7 +7,7 @@ import { drawQuestionCard, drawStandInsOverQuestionOne } from "../src/lib/interv
 import { FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -91,7 +91,7 @@ describe("the first question ships in the HTML (s10)", () => {
 });
 
 /** Why the built page cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/index.html");
+const noBuild = sayWhyNoBuild("dist/index.html");
 if (noBuild) warnBuildNotTested("the builder's parts in the built page", noBuild);
 
 /**

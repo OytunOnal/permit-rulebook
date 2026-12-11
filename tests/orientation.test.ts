@@ -11,9 +11,9 @@ import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { dist } from "./browser-walk.js";
-import { frameAlone, headerIn } from "./frame-alone.js";
+import { drawFrameAlone, readSiteHeader } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { drawnPages, type ReaderPage } from "./reader-pages.js";
+import { drawPages, type ReaderPage } from "./reader-pages.js";
 import { readText } from "./read-text.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -29,7 +29,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The header as it stands in the page, from `<header class="site-head">` to its close. */
-const headerOf = (html: string): string => {
+const findSiteHeader = (html: string): string => {
   const start = html.indexOf('<header class="site-head">');
   if (start < 0) return "";
   const end = html.indexOf("</header>", start);
@@ -43,33 +43,33 @@ const headerOf = (html: string): string => {
  * name on a page that belongs to one (`tests/feedback-in-the-frame.test.ts`). Everything else in the
  * header must be the same bytes on every page.
  */
-const unmarked = (header: string): string =>
+const dropMarks = (header: string): string =>
   header.replace(/ aria-current="(page|true)"/g, "")
     .replace(/<summary class="tap-min">[^<]*<\/summary>/, '<summary class="tap-min">WORD</summary>')
     .replace(/\s+/g, " ").trim();
 
 describe("one header, every page", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
 
   it("every page carries the header, and it is the same markup on all of them", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
-    const reference = unmarked(headerIn(frameAlone(SHIPPED_DATASET)));
+    const reference = dropMarks(readSiteHeader(drawFrameAlone(SHIPPED_DATASET)));
     for (const page of pages) {
-      const header = headerOf(page.html);
+      const header = findSiteHeader(page.html);
       expect(header, `${page.where} has no site header`).not.toBe("");
-      expect(unmarked(header), `${page.where}'s header differs from every other page's`).toBe(reference);
+      expect(dropMarks(header), `${page.where}'s header differs from every other page's`).toBe(reference);
     }
   });
 
   it("the country a page belongs to is the one marked, and only that one", expectOnlyItsOwnCountryMarked);
 
   it("the interview and the data page mark their own word, and the 404 and the old data address nothing", () => {
-    expect(headerOf(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html)).toContain(`href="${resolveSiteUrl(DATA_PATH)}" aria-current="page"`);
+    expect(findSiteHeader(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html)).toContain(`href="${resolveSiteUrl(DATA_PATH)}" aria-current="page"`);
     for (const html of [buildStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html, buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html])
-      expect(headerOf(html)).not.toContain("aria-current");
+      expect(findSiteHeader(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
     const home = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
-    expect([...headerOf(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
+    expect([...findSiteHeader(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
       .toEqual([`${resolveSiteUrl("/")} page`]);
   });
 
@@ -86,14 +86,14 @@ describe("one header, every page", () => {
 /** Checks a country page marks its own country as the page, and a route page its country as where it sits. */
 function expectOnlyItsOwnCountryMarked() {
   for (const page of buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
-    const header = headerOf(page.html);
+    const header = findSiteHeader(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     expect(marks, page.path).toEqual(["page"]);
     const link = new RegExp(`href="${resolveSiteUrl(page.path)}" aria-current="page"`);
     expect(header, `${page.path} marks a country that is not its own`).toMatch(link);
   }
   for (const page of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
-    const header = headerOf(page.html);
+    const header = findSiteHeader(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
     expect(marks, page.path).toEqual(["true"]);
@@ -105,26 +105,26 @@ function expectOnlyItsOwnCountryMarked() {
 }
 
 /** Where a page can be reached from, by the links it actually emits. */
-const hrefsOf = (html: string): string[] =>
+const listHrefs = (html: string): string[] =>
   [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!).filter((h) => h.startsWith(resolveSiteUrl("/")));
 
 /** Checks every route page is among the pages two clicks from the interview. */
 function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
   const home = pages.find((p) => p.where === "/");
   expect(home, "no home page was drawn").toBeDefined();
-  const first = new Set(hrefsOf(home!.html));
+  const first = new Set(listHrefs(home!.html));
   const second = new Set<string>(first);
   for (const href of first) {
     // A link names a page's address as `resolveSiteUrl` writes it.
     const page = pages.find((p) => resolveSiteUrl(p.where) === href);
-    if (page) for (const next of hrefsOf(page.html)) second.add(next);
+    if (page) for (const next of listHrefs(page.html)) second.add(next);
   }
   for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE))
     expect(second.has(resolveSiteUrl(route.path)), `${route.path} is more than two clicks from the interview`).toBe(true);
 }
 
 describe("everything is reachable, and not only from a footer", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
 
   it("every route page is two clicks from the interview", () => expectEveryRouteTwoClicksFromInterview(pages));
 
@@ -132,7 +132,7 @@ describe("everything is reachable, and not only from a footer", () => {
     // Every country page, the data page and the feedback page are in the
     // header, which is above the fold on every screen: the footer is a second
     // way, never the only one.
-    const header = headerIn(frameAlone(SHIPPED_DATASET));
+    const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET));
     for (const link of [...listCountryLinks(SHIPPED_DATASET).map((l) => l.path), "/", DATA_PATH, FEEDBACK_PATH])
       expect(header, `${link} is only reachable from a footer`).toContain(`href="${resolveSiteUrl(link)}"`);
   });

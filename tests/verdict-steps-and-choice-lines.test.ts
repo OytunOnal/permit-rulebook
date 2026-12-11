@@ -7,13 +7,13 @@ import {
 } from "../src/lib/copy/verdict.js";
 import type { Verdict } from "../src/lib/verdict/verdict.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import {
   DUTCH_JOB_OFFER_ON_FOUR, FRENCH_JOB_OFFER_NO_STEPS, FRENCH_JOB_OFFER_TWO_STEPS, GERMAN_JOB_OFFER_ON_FOUR,
 } from "../scripts/seeded-results.mjs";
 import { DENIZ, PERSONA_A, PRIYA_EXPLORING_ALL } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { PAINTED_AS_COMPOSED, layoutPinOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
+import { readPlainText } from "./text-of.js";
+import { PAINTED_AS_COMPOSED, makeLayoutPin, composePaintedAsComposedScript, listSteps, composeVerdictFor } from "./verdict-cards.js";
 
 /**
  * The first screen says which steps would unlock more, and that choosing
@@ -35,24 +35,24 @@ const FRENCH_OFFER_OPEN_IN_TWO: Profile = {
 
 /** The Steps line's words as the masthead carries them, under its rule (ruling
  * 24 on #362), or null where the result draws none. */
-function stepsLineOf(verdict: Verdict): string | null {
+function readStepsLine(verdict: Verdict): string | null {
   const html = verdict.action.masthead.stepsLineHtml;
   if (html === undefined) return null;
-  const lines = stepsLinesIn(html);
+  const lines = listStepsLines(html);
   expect(lines.length, "the masthead carries one Steps line").toBe(1);
   return lines[0]!;
 }
 
 /** The words of each Steps line element in `html`, in order. */
-const stepsLinesIn = (html: string): string[] =>
+const listStepsLines = (html: string): string[] =>
   [...html.matchAll(/<p class="steps-line">([\s\S]*?)<\/p>/g)].map((m) => m[1]!);
 
 /** Each link on a line: its words and the fragment it leads to. */
-const linksOn = (line: string): { text: string; href: string }[] =>
-  [...line.matchAll(/<a href="([^"]*)">([\s\S]*?)<\/a>/g)].map((m) => ({ text: plainTextOf(m[2]!), href: m[1]! }));
+const listLinks = (line: string): { text: string; href: string }[] =>
+  [...line.matchAll(/<a href="([^"]*)">([\s\S]*?)<\/a>/g)].map((m) => ({ text: readPlainText(m[2]!), href: m[1]! }));
 
 /** A country section's markup on the four-country result, by the country's name. */
-function sectionMarkupOf(verdict: Verdict, name: string): string {
+function readSectionMarkup(verdict: Verdict, name: string): string {
   const section = verdict.body.split(`<details class="country-sec"`).find((s) => s.includes(`<span class="country-name">${name}</span>`));
   if (section === undefined) throw new Error(`no section named ${name}`);
   return section;
@@ -60,81 +60,81 @@ function sectionMarkupOf(verdict: Verdict, name: string): string {
 
 /** The words of the heading a fragment link lands on within `markup`, or
  * null where no heading there carries its id. */
-function headingLandedOn(markup: string, href: string): string | null {
+function readHeadingLandedOn(markup: string, href: string): string | null {
   expect(href.startsWith("#"), `${href} is a link within the page`).toBe(true);
   const heading = new RegExp(`<h2 [^>]*id="${href.slice(1)}"[^>]*>([\\s\\S]*?)</h2>`).exec(markup);
-  return heading ? plainTextOf(heading[1]!) : null;
+  return heading ? readPlainText(heading[1]!) : null;
 }
 
 /** The Choice line's words wherever the result draws it, in order. */
-const choiceLinesIn = (verdict: Verdict): string[] =>
-  [...verdict.body.matchAll(/<p class="choice-line">([\s\S]*?)<\/p>/g)].map((m) => plainTextOf(m[1]!));
+const listChoiceLines = (verdict: Verdict): string[] =>
+  [...verdict.body.matchAll(/<p class="choice-line">([\s\S]*?)<\/p>/g)].map((m) => readPlainText(m[1]!));
 
 describe("the Steps line under the headline", () => {
   it("the four-country result with steps in two countries counts each, in screen order, each a link to its section's steps", () => {
-    const verdict = verdictFor(DUTCH_JOB_OFFER_ON_FOUR);
-    const line = stepsLineOf(verdict);
+    const verdict = composeVerdictFor(DUTCH_JOB_OFFER_ON_FOUR);
+    const line = readStepsLine(verdict);
     expect(line).not.toBeNull();
     const counts = [sayStepsCountIn(1, phraseOf("NL")), sayStepsCountIn(1, phraseOf("DE"))];
-    expect(plainTextOf(line!)).toBe(`${STEPS_LINE_LEAD} ${counts.join(" · ")}`);
-    const links = linksOn(line!);
+    expect(readPlainText(line!)).toBe(`${STEPS_LINE_LEAD} ${counts.join(" · ")}`);
+    const links = listLinks(line!);
     expect(links.map((l) => l.text)).toEqual(counts);
-    expect(headingLandedOn(sectionMarkupOf(verdict, "Netherlands"), links[0]!.href)).toBe(STEPS_HERE_HEADING);
-    expect(headingLandedOn(sectionMarkupOf(verdict, "Germany"), links[1]!.href)).toBe(STEPS_HERE_HEADING);
+    expect(readHeadingLandedOn(readSectionMarkup(verdict, "Netherlands"), links[0]!.href)).toBe(STEPS_HERE_HEADING);
+    expect(readHeadingLandedOn(readSectionMarkup(verdict, "Germany"), links[1]!.href)).toBe(STEPS_HERE_HEADING);
   });
 
   it("the line stands in the masthead, never in the body, so a Notice above the body cannot push it down", () => {
     for (const reader of [DUTCH_JOB_OFFER_ON_FOUR, PERSONA_A]) {
-      const verdict = verdictFor(reader);
-      expect(stepsLineOf(verdict)).not.toBeNull();
-      expect(stepsLinesIn(verdict.body)).toEqual([]);
+      const verdict = composeVerdictFor(reader);
+      expect(readStepsLine(verdict)).not.toBeNull();
+      expect(listStepsLines(verdict.body)).toEqual([]);
     }
   });
 
   it("a one-country result with two steps draws one link, \"2 steps that would unlock more\"", () => {
-    const verdict = verdictFor(PERSONA_A);
-    const line = stepsLineOf(verdict);
+    const verdict = composeVerdictFor(PERSONA_A);
+    const line = readStepsLine(verdict);
     expect(line).not.toBeNull();
-    expect(plainTextOf(line!)).toBe(sayStepsThatWouldUnlockMore(2));
-    const links = linksOn(line!);
+    expect(readPlainText(line!)).toBe(sayStepsThatWouldUnlockMore(2));
+    const links = listLinks(line!);
     expect(links.map((l) => l.text)).toEqual([sayStepsThatWouldUnlockMore(2)]);
-    expect(headingLandedOn(verdict.body, links[0]!.href)).toBe(`${STEPS_HEADING} — ${STEPS_HEADING_TAIL}`);
-    expect(plainTextOf(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_TWO_STEPS))!)).toBe(sayStepsThatWouldUnlockMore(2));
+    expect(readHeadingLandedOn(verdict.body, links[0]!.href)).toBe(`${STEPS_HEADING} — ${STEPS_HEADING_TAIL}`);
+    expect(readPlainText(readStepsLine(composeVerdictFor(FRENCH_JOB_OFFER_TWO_STEPS))!)).toBe(sayStepsThatWouldUnlockMore(2));
   });
 });
 
 describe("where no Steps line is drawn", () => {
   it("a result whose headline names its nearest step draws none", () => {
-    expect(layoutPinOf(verdictFor(PRIYA_EXPLORING_ALL)).headline.step, "precondition: the headline names a step").not.toBeNull();
-    expect(stepsLineOf(verdictFor(PRIYA_EXPLORING_ALL))).toBeNull();
+    expect(makeLayoutPin(composeVerdictFor(PRIYA_EXPLORING_ALL)).headline.step, "precondition: the headline names a step").not.toBeNull();
+    expect(readStepsLine(composeVerdictFor(PRIYA_EXPLORING_ALL))).toBeNull();
   });
 
   it("a result with no steps draws none", () => {
-    expect(stepsIn(verdictFor(FRENCH_JOB_OFFER_NO_STEPS)), "precondition: the result offers no step").toEqual([]);
-    expect(stepsLineOf(verdictFor(FRENCH_JOB_OFFER_NO_STEPS))).toBeNull();
+    expect(listSteps(composeVerdictFor(FRENCH_JOB_OFFER_NO_STEPS)), "precondition: the result offers no step").toEqual([]);
+    expect(readStepsLine(composeVerdictFor(FRENCH_JOB_OFFER_NO_STEPS))).toBeNull();
   });
 });
 
 describe("the Choice line", () => {
   /** The markup from the open group's heading to the end of its stack. */
-  const openGroupOf = (markup: string): string => {
+  const readOpenGroup = (markup: string): string => {
     const at = markup.indexOf(`<h2 class="group-heading "><b>${OPEN_HEADING}</b>`);
     expect(at, "the result draws an open group").toBeGreaterThan(-1);
     return markup.slice(at);
   };
 
   it("a one-country result with two routes open draws it under the open heading, before the first open card", () => {
-    const verdict = verdictFor(PERSONA_A);
-    expect(choiceLinesIn(verdict)).toEqual([CHOICE_LINE]);
-    const open = openGroupOf(verdict.body);
+    const verdict = composeVerdictFor(PERSONA_A);
+    expect(listChoiceLines(verdict)).toEqual([CHOICE_LINE]);
+    const open = readOpenGroup(verdict.body);
     expect(open.indexOf(`<p class="choice-line">`)).toBeGreaterThan(-1);
     expect(open.indexOf(`<p class="choice-line">`), "before the first card").toBeLessThan(open.indexOf("<article"));
   });
 
   it("a four-country result with two routes open draws it once, under the Strip, above the country sections", () => {
     for (const reader of [GERMAN_JOB_OFFER_ON_FOUR, FRENCH_OFFER_OPEN_IN_TWO]) {
-      const { body } = verdictFor(reader);
-      expect(choiceLinesIn(verdictFor(reader))).toEqual([CHOICE_LINE]);
+      const { body } = composeVerdictFor(reader);
+      expect(listChoiceLines(composeVerdictFor(reader))).toEqual([CHOICE_LINE]);
       const at = body.indexOf(`<p class="choice-line">`);
       expect(at, "under the Strip").toBeGreaterThan(body.indexOf(`<div class="strip"`));
       expect(at, "above the first country section").toBeLessThan(body.indexOf(`<details class="country-sec"`));
@@ -142,15 +142,15 @@ describe("the Choice line", () => {
   });
 
   it("the routes open in two countries, one each, still draw it", () => {
-    const { layout } = verdictFor(FRENCH_OFFER_OPEN_IN_TWO);
+    const { layout } = composeVerdictFor(FRENCH_OFFER_OPEN_IN_TWO);
     const opens = layout.kind === "countries" ? layout.sections.filter((s) => s.tally.open > 0).map((s) => s.tally.open) : [];
     expect(opens, "one route open in each of two countries").toEqual([1, 1]);
-    expect(choiceLinesIn(verdictFor(FRENCH_OFFER_OPEN_IN_TWO))).toEqual([CHOICE_LINE]);
+    expect(listChoiceLines(composeVerdictFor(FRENCH_OFFER_OPEN_IN_TWO))).toEqual([CHOICE_LINE]);
   });
 
   it("a result with one route open draws none", () => {
-    expect(verdictFor(DENIZ).body).toContain(OPEN_HEADING);
-    expect(choiceLinesIn(verdictFor(DENIZ))).toEqual([]);
+    expect(composeVerdictFor(DENIZ).body).toContain(OPEN_HEADING);
+    expect(listChoiceLines(composeVerdictFor(DENIZ))).toEqual([]);
   });
 });
 
@@ -160,25 +160,25 @@ if (skipped) warnNotWalked("THE STEPS LINE'S PLACE", skipped);
 /** In the page: where the page drew the Steps line and what stands around it, each box's top and bottom in the
  * document, as JSON. */
 function readPlacesInPage(): string {
-  const box = (el: Element | null) => { const r = el!.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
+  const readBox = (el: Element | null) => { const r = el!.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; };
   return JSON.stringify({
-    masthead: box(document.querySelector(".masthead-with-stamps")),
-    stepsLine: box(document.querySelector(".steps-line")),
-    declared: box(document.getElementById("decl")),
-    notice: box(document.querySelector("#main article.notice")),
+    masthead: readBox(document.querySelector(".masthead-with-stamps")),
+    stepsLine: readBox(document.querySelector(".steps-line")),
+    declared: readBox(document.getElementById("decl")),
+    notice: readBox(document.querySelector("#main article.notice")),
   });
 }
 
 describe.skipIf(skipped !== null)("the Steps line on a phone", () => {
   it("stands under the masthead, before \"You declared\" and the Notice, on the first screen", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const interview = new InterviewPage(site);
       await interview.seed(DUTCH_JOB_OFFER_ON_FOUR);
       await interview.open();
       return {
         places: JSON.parse(await page.evaluate(`(${readPlacesInPage})()`)),
-        painted: JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(DUTCH_JOB_OFFER_ON_FOUR)))),
+        painted: JSON.parse(await page.evaluate(composePaintedAsComposedScript(composeVerdictFor(DUTCH_JOB_OFFER_ON_FOUR)))),
       };
     }, PHONE) as { places: Record<"masthead" | "stepsLine" | "declared" | "notice", { top: number; bottom: number }>;
       painted: typeof PAINTED_AS_COMPOSED; };

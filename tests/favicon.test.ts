@@ -20,7 +20,7 @@ const svg = readText(`${publicDir}favicon.svg`);
 
 /** PNG's Paeth predictor: the neighbour nearest to left + up − upper-left,
  * left winning a tie, then up. */
-function paeth(left: number, up: number, upperLeft: number): number {
+function predictPaeth(left: number, up: number, upperLeft: number): number {
   const estimate = left + up - upperLeft;
   const toLeft = Math.abs(estimate - left), toUp = Math.abs(estimate - up), toUpperLeft = Math.abs(estimate - upperLeft);
   if (toLeft <= toUp && toLeft <= toUpperLeft) return left;
@@ -56,7 +56,7 @@ function decodePngPixels(file: string): { width: number; height: number; rgba: B
       if (filter === 1) value += left;
       else if (filter === 2) value += up;
       else if (filter === 3) value += (left + up) >> 1;
-      else if (filter === 4) value += paeth(left, up, upperLeft);
+      else if (filter === 4) value += predictPaeth(left, up, upperLeft);
       out[y * stride + x] = value & 255;
     }
   }

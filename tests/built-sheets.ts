@@ -2,7 +2,7 @@ import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dist } from "./browser-walk.js";
-import { builtPages } from "./reader-pages.js";
+import { readBuiltPages } from "./reader-pages.js";
 import { readText } from "./read-text.js";
 
 /**
@@ -12,33 +12,33 @@ import { readText } from "./read-text.js";
  */
 
 /** A path from the repository's root, as this machine names it. */
-export const root = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+export const resolveFromRoot = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 
 /** A file under the repository's root, its line ends read as LF. */
-export const read = (p: string) => readText(root(p));
+export const read = (p: string) => readText(resolveFromRoot(p));
 
 /** Every built page under `dist/`, by its path from the root. Throws where there is no build. */
-export function builtPagePaths(): string[] {
-  return builtPages().map((page) => `dist${page.where}`);
+export function listBuiltPagePaths(): string[] {
+  return readBuiltPages().map((page) => `dist${page.where}`);
 }
 
 /** The text of every `<style>` element in a page's HTML, in order. */
-export const inlineSheetsOf = (html: string): string[] =>
+export const listInlineSheets = (html: string): string[] =>
   [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!);
 
 /** A built page's stylesheets as the browser receives them: the inline ones and the ones it links. */
-export function builtSheetsOf(page: string): string {
+export function readBuiltSheets(page: string): string {
   const html = read(page);
-  const inline = inlineSheetsOf(html);
+  const inline = listInlineSheets(html);
   const linked = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
-    .map((m) => linkedSheet(m[1]!));
+    .map((m) => readLinkedSheet(m[1]!));
   return [...inline, ...linked].join("\n");
 }
 
 /** The sheet a page links at `href`, read from `dist/`, its line ends read as
  * LF. Throws unless its real path, every link followed, stays inside `dist/`'s
  * and names a plain file: the path is built from page text. */
-function linkedSheet(href: string): string {
+function readLinkedSheet(href: string): string {
   const realDist = realpathSync(dist);
   const named = resolve(realDist, `./${decodeURIComponent(href.replace(/^.*\/_astro\//, "_astro/"))}`);
   let real: string;

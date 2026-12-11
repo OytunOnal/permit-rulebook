@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import { CHOOSE_COMMIT_REFUSALS, readLockedSha } from "../scripts/data-lock/data-lock.mjs";
 import { READ_BUILT_COMMIT_REFUSALS, wordReason, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
-import { CUT_SHA_LENGTH, goodLockText, withLineDropped, withSecondLine, withShaCutShort } from "./broken-lock.js";
-import { type StepRun, annotationsOf, expectRefusedStep, runStepCommand, workflowStepValueOf } from "./step-run.js";
-import { LF, commitInThrowaway, inThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
+import { CUT_SHA_LENGTH, composeGoodLockText, dropLine, addSecondLine, cutShaShort } from "./broken-lock.js";
+import { type StepRun, listAnnotations, expectRefusedStep, runStepCommand, readWorkflowStepValue } from "./step-run.js";
+import { LF, commitInThrowaway, runInThrowawayFolder, initThrowawayRepository } from "./throwaway-folder.js";
 import { readText } from "./read-text.js";
 import {
-  checkoutRefOf, jobNamesOf, jobNeedsOf, jobOf, pagesYaml as pages, stepScriptOf, stepsOf,
+  readCheckoutRef, listJobNames, listJobNeeds, readJob, pagesYaml as pages, readStepScript, listJobSteps,
 } from "./workflow-text.js";
 
 /**
@@ -35,8 +35,8 @@ const LOCKED = readLockedSha(lockText);
 const PAYLOAD = "0123456789abcdef0123456789abcdef01234567";
 
 /** The one step that chooses the data commit, by its id, in whichever job holds it. */
-function choosingStep(): string {
-  const steps = jobNamesOf(pages).flatMap((name) => stepsOf(jobOf(pages, name))).filter((step) => /^ {8}id: data$/m.test(step));
+function findChoosingStep(): string {
+  const steps = listJobNames(pages).flatMap((name) => listJobSteps(readJob(pages, name))).filter((step) => /^ {8}id: data$/m.test(step));
   expect(steps, "no step, or more than one, has id: data").toHaveLength(1);
   return steps[0]!;
 }
@@ -50,18 +50,18 @@ function runChoice(folder: string, env: Record<string, string>, site: SiteFiles 
   mkdirSync(siteFolder);
   writeFileSync(join(siteFolder, "data.lock"), site.lock ?? lockText);
   writeFileSync(join(siteFolder, "package.json"), site.manifest ?? manifestText);
-  return runStepCommand(choosingStep(), siteFolder, { RUN_ATTEMPT: "1", PAYLOAD_SHA: "", ...env });
+  return runStepCommand(findChoosingStep(), siteFolder, { RUN_ATTEMPT: "1", PAYLOAD_SHA: "", ...env });
 }
 
 describe("the data commit is chosen once, by the run module's choose-commit", () => {
   it("the step that chooses it is in data-commit", () => {
-    expect(stepsOf(jobOf(pages, "data-commit"))).toContain(choosingStep());
+    expect(listJobSteps(readJob(pages, "data-commit"))).toContain(findChoosingStep());
   });
 
   it.each([
     ["push", "1"], ["pull_request", "1"], ["workflow_dispatch", "1"], ["schedule", "2"], ["repository_dispatch", "2"],
   ])("a %s run, attempt %s, hands on the lock's commit", async (event, attempt) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const { exitCode, outputLines, printed } = runChoice(folder, { EVENT_NAME: event, RUN_ATTEMPT: attempt, PAYLOAD_SHA: PAYLOAD });
       expect(exitCode, printed).toBe(0);
       expect(outputLines).toEqual(["dir=permit-rulebook-data", `locked=${LOCKED}`, `sha=${LOCKED}`]);
@@ -69,7 +69,7 @@ describe("the data commit is chosen once, by the run module's choose-commit", ()
   });
 
   it("a dispatch's first attempt hands on its payload's commit", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const { exitCode, outputLines, printed } = runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: PAYLOAD });
       expect(exitCode, printed).toBe(0);
       expect(outputLines).toEqual(["dir=permit-rulebook-data", `locked=${LOCKED}`, `sha=${PAYLOAD}`]);
@@ -79,7 +79,7 @@ describe("the data commit is chosen once, by the run module's choose-commit", ()
   // Read once, here, so data-check and build check the same commit even when
   // the watch commits between them.
   it("a schedule's first attempt hands on the data master's commit at that moment", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const dataRepository = join(folder, "data");
       initThrowawayRepository(dataRepository);
       commitInThrowaway(dataRepository, "--allow-empty", "-m", "the newest data");
@@ -99,7 +99,7 @@ describe("the data commit is chosen once, by the run module's choose-commit", ()
  */
 
 /** A good lock, which each malformed one the choice refuses breaks by a named step. */
-const goodLock = goodLockText({ sha: LOCKED, datasetVersion: "2026.11.10" });
+const goodLock = composeGoodLockText({ sha: LOCKED, datasetVersion: "2026.11.10" });
 /** A malformed lock's text, and the value in it a refusal must not print, if any. */
 type MalformedLock = { lock: string; refused?: string };
 
@@ -109,18 +109,18 @@ describe("the choice writes nothing it has not checked", () => {
   const events = ["push", "pull_request", "schedule", "repository_dispatch"];
   it.each<[string, string, MalformedLock]>([
     ...events.map((event): [string, string, MalformedLock] =>
-      [event, "not 40 hex", { lock: withShaCutShort(goodLock), refused: LOCKED.slice(0, CUT_SHA_LENGTH) }]),
+      [event, "not 40 hex", { lock: cutShaShort(goodLock), refused: LOCKED.slice(0, CUT_SHA_LENGTH) }]),
     ...events.map((event): [string, string, MalformedLock] =>
-      [event, "a second sha line", { lock: withSecondLine(goodLock, "sha", secondLine), refused: secondLine }]),
-    ["push", "no sha", { lock: withLineDropped(goodLock, "sha") }],
+      [event, "a second sha line", { lock: addSecondLine(goodLock, "sha", secondLine), refused: secondLine }]),
+    ["push", "no sha", { lock: dropLine(goodLock, "sha") }],
   ])("a %s run refuses a lock with %s, before any output, saying why without the value", async (event, _what, { lock, refused }) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefusedStep(runChoice(folder, { EVENT_NAME: event, PAYLOAD_SHA: PAYLOAD }, { lock }), CHOOSE_COMMIT_REFUSALS, { refusal: "lock", refused });
     });
   });
 
   it("a dispatch's first attempt refuses a payload that is not 40 hex, before any output, saying why without the value", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefusedStep(
         runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: notACommit }), CHOOSE_COMMIT_REFUSALS, { refusal: "chosenCommit", refused: notACommit },
       );
@@ -131,7 +131,7 @@ describe("the choice writes nothing it has not checked", () => {
   it("a manifest naming a data folder that is not a plain name is refused, before any output, saying why without the value", async () => {
     const manifest = JSON.parse(manifestText) as { dependencies: Record<string, string> };
     manifest.dependencies["permit-rulebook-data"] = "file:../Data Folder";
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefusedStep(
         runChoice(folder, { EVENT_NAME: "push" }, { manifest: JSON.stringify(manifest) }), CHOOSE_COMMIT_REFUSALS, { refusal: "dataFolder", refused: "Data Folder" },
       );
@@ -146,7 +146,7 @@ describe("the choice writes nothing it has not checked", () => {
  */
 describe("a refusal is one error line, with an annotation under Actions", () => {
   it.each([["outside Actions", "", false], ["under Actions", "true", true]])("%s", async (_where, githubActions, annotated) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const reason = wordReason(CHOOSE_COMMIT_REFUSALS.chosenCommit);
       const run = runChoice(folder, { EVENT_NAME: "repository_dispatch", PAYLOAD_SHA: "main", GITHUB_ACTIONS: githubActions });
       expect(run.exitCode, run.printed).toBe(1);
@@ -156,7 +156,7 @@ describe("a refusal is one error line, with an annotation under Actions", () => 
       expect(errorLines).toHaveLength(1);
       expect(errorLines[0]!.level).toBe("error");
       expect(errorLines[0]!.msg).toContain(reason);
-      const annotations = annotationsOf(run.printed);
+      const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(annotated ? 1 : 0);
       if (annotated) expect(annotations[0]).toContain(reason);
     });
@@ -165,7 +165,7 @@ describe("a refusal is one error line, with an annotation under Actions", () => 
   // Only a declared refusal is one line (Q314): a git crash, like a bug, is
   // no refusal, and Node prints it with its stack.
   it("an error that is no declared refusal keeps its stack, not the one-line form", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runChoice(folder, { EVENT_NAME: "schedule", DATA_REPOSITORY_URL: join(folder, "no-repository-here"), GITHUB_ACTIONS: "true" });
       expect(run.exitCode, run.printed).not.toBe(0);
       expect(run.outputLines).toEqual([]);
@@ -179,7 +179,7 @@ describe("a refusal is one error line, with an annotation under Actions", () => 
 // A step whose outputs have nowhere to go is refused, not crashed (Q317 on #446).
 describe("a run with nowhere to write its outputs", () => {
   it("is refused in one line", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runChoice(folder, { EVENT_NAME: "push", GITHUB_OUTPUT: "", GITHUB_ACTIONS: "" });
       expect(run.exitCode, run.printed).toBe(1);
       const lines = run.printed.split(LF).map((line) => line.trimEnd()).filter((line) => line !== "");
@@ -199,8 +199,8 @@ describe("a run with nowhere to write its outputs", () => {
  * the step's own `working-directory:` and `DATA_DIR`.
  */
 /** The build's one step that reads the commit and version it built. */
-function builtStep(): string {
-  const steps = stepsOf(jobOf(pages, "build")).filter((step) => /^ {8}id: built$/m.test(step));
+function findBuiltStep(): string {
+  const steps = listJobSteps(readJob(pages, "build")).filter((step) => /^ {8}id: built$/m.test(step));
   expect(steps, "the build has no step, or more than one, with id: built").toHaveLength(1);
   return steps[0]!;
 }
@@ -222,17 +222,17 @@ function runBuiltStep(
   mkdirSync(join(dataFolder, "data"));
   writeFileSync(join(dataFolder, "data", "dataset.json"), JSON.stringify(dataset));
   commitInThrowaway(dataFolder, "--allow-empty", "-m", "the data");
-  const step = builtStep();
-  const siteFolder = join(workspace, workflowStepValueOf(step, 8, "working-directory"));
+  const step = findBuiltStep();
+  const siteFolder = join(workspace, readWorkflowStepValue(step, 8, "working-directory"));
   mkdirSync(siteFolder, { recursive: true });
-  const dataDir = workflowStepValueOf(step, 10, "DATA_DIR").replace("${{ needs.data-commit.outputs.dir }}", "permit-rulebook-data");
+  const dataDir = readWorkflowStepValue(step, 10, "DATA_DIR").replace("${{ needs.data-commit.outputs.dir }}", "permit-rulebook-data");
   const run = runStepCommand(step, siteFolder, { DATA_DIR: dataDir, ...env });
   return { ...run, commit: runGit(dataFolder, "rev-parse", "HEAD") };
 }
 
 describe("the build hands on the commit and version it built, through the run module's read-built-commit", () => {
   it("a YYYY.MM.DD version is handed on beside the commit, and the run's log names both", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const { exitCode, outputLines, printed, commit } = runBuiltStep(folder, { dataset_version: "2026.11.10" });
       expect(exitCode, printed).toBe(0);
       expect(outputLines).toEqual([`sha=${commit}`, "version=2026.11.10"]);
@@ -252,7 +252,7 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
     ["a list holding a good version", { dataset_version: ["2026.11.10"] }, undefined],
     ["none at all", {}, undefined],
   ])("a version with %s is refused, before any output, saying why without the value", async (_what, dataset, refused) => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefusedStep(runBuiltStep(folder, dataset), READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion", refused });
     });
   });
@@ -260,24 +260,24 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
   // Unset, the data folder would read as the site's own checkout, whose HEAD
   // is no data commit.
   it("a step with no DATA_DIR is refused, before any output", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expectRefusedStep(runBuiltStep(folder, { dataset_version: "2026.11.10" }, { env: { DATA_DIR: "" } }), READ_BUILT_COMMIT_REFUSALS, { refusal: "dataDir" });
     });
   });
 
   // A sha256 repository's HEAD is 64 hex: no commit a lock can name.
   it("a data clone whose HEAD is not 40 hex is refused, before any output, saying why without the value", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runBuiltStep(folder, { dataset_version: "2026.11.10" }, { objectFormat: "sha256" });
       expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "head", refused: run.commit });
     });
   });
 
   it("a refusal under Actions also prints its annotation", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const run = runBuiltStep(folder, { dataset_version: "2026-11-10" }, { env: { GITHUB_ACTIONS: "true" } });
       expectRefusedStep(run, READ_BUILT_COMMIT_REFUSALS, { refusal: "datasetVersion" });
-      const annotations = annotationsOf(run.printed);
+      const annotations = listAnnotations(run.printed);
       expect(annotations).toHaveLength(1);
       expect(annotations[0]).toContain(wordReason(READ_BUILT_COMMIT_REFUSALS.datasetVersion));
     });
@@ -286,26 +286,26 @@ describe("the build's read-built-commit writes nothing it has not checked", () =
 
 describe("data-check and build read the one commit data-commit chose", () => {
   /** A job's checkout of the data repository; a failure when it has none. */
-  function dataCheckoutOf(name: string): string {
-    const checkout = stepsOf(jobOf(pages, name)).find((step) => /^ {10}repository: OytunOnal\/permit-rulebook-data$/m.test(step));
+  function findDataCheckout(name: string): string {
+    const checkout = listJobSteps(readJob(pages, name)).find((step) => /^ {10}repository: OytunOnal\/permit-rulebook-data$/m.test(step));
     expect(checkout, `${name} checks out no data`).toBeDefined();
     return checkout!;
   }
 
   it.each(["data-check", "build"])("%s waits on data-commit and checks out the data at its sha", (name) => {
-    expect(jobNeedsOf(jobOf(pages, name))).toContain("data-commit");
-    expect(checkoutRefOf(dataCheckoutOf(name))).toBe("${{ needs.data-commit.outputs.sha }}");
+    expect(listJobNeeds(readJob(pages, name))).toContain("data-commit");
+    expect(readCheckoutRef(findDataCheckout(name))).toBe("${{ needs.data-commit.outputs.sha }}");
   });
 
   it("data-check runs the data package's whole check, and build only builds it", () => {
-    const scriptsOf = (name: string): string[] => stepsOf(jobOf(pages, name)).map(stepScriptOf).filter((script) => script !== "");
-    expect(scriptsOf("data-check")).toContainEqual(`npm ci${LF}npm run check`);
-    expect(scriptsOf("build")).toContainEqual(`npm ci${LF}npm run build`);
-    expect(jobOf(pages, "build")).not.toMatch(/^\s+npm run check$/m);
+    const listScripts = (name: string): string[] => listJobSteps(readJob(pages, name)).map(readStepScript).filter((script) => script !== "");
+    expect(listScripts("data-check")).toContainEqual(`npm ci${LF}npm run check`);
+    expect(listScripts("build")).toContainEqual(`npm ci${LF}npm run build`);
+    expect(readJob(pages, "build")).not.toMatch(/^\s+npm run check$/m);
   });
 
   // A red data check reddens the run as a red build does, and nothing deploys.
   it("deploy waits on build and data-check", () => {
-    expect(jobNeedsOf(jobOf(pages, "deploy")).sort()).toEqual(["build", "data-check"]);
+    expect(listJobNeeds(readJob(pages, "deploy")).sort()).toEqual(["build", "data-check"]);
   });
 });

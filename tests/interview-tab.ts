@@ -1,5 +1,5 @@
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
-import { FakeTab, stepOf } from "./fake-tab.js";
+import { FakeTab, readStep } from "./fake-tab.js";
 
 /**
  * `history-corners.test.ts`' helper, in a file of its own because the two
@@ -38,7 +38,7 @@ class Page {
 
   constructor(private readonly store: Store, tab: FakeTab) {
     this.asked = [...store.asked];
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history = openInterviewHistory(tab, { asked: this.asked, showing: this.shown });
     this.history.onMove((move) => {
       this.editing = move.field;
@@ -56,11 +56,11 @@ class Page {
     if (this.editing) this.editing = null;
     else this.asked.push(this.shown!);
     this.store.asked = [...this.asked];
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history.pushScreen(this.shown);
   }
 
-  screenBack(): void {
+  pressScreenBack(): void {
     const move = this.history.back({ asked: this.asked, editing: this.editing });
     if (move.kind !== "in-place") return;
     this.editing = move.field;
@@ -73,11 +73,11 @@ class Page {
     this.store.asked = [];
     this.editing = null;
     this.history.startOver();
-    this.shown = this.next();
+    this.shown = this.findNextField();
     this.history.replaceScreen(this.shown);
   }
 
-  private next(): string | null {
+  private findNextField(): string | null {
     return this.editing ?? QUESTIONS.find((field) => !this.asked.includes(field)) ?? null;
   }
 }
@@ -96,7 +96,7 @@ export class InterviewTab {
 
   readWhere(): Where {
     const { path, length } = this.tab;
-    return { path, question: this.page?.shown ?? null, step: stepOf(this.tab), length };
+    return { path, question: this.page?.shown ?? null, step: readStep(this.tab), length };
   }
 
   /** `/` opened onto the record as it is: an outside entrance. */
@@ -131,8 +131,8 @@ export class InterviewTab {
     return this.readWhere();
   }
 
-  screenBack(): Where {
-    this.page!.screenBack();
+  pressScreenBack(): Where {
+    this.page!.pressScreenBack();
     return this.readWhere();
   }
 
@@ -141,11 +141,11 @@ export class InterviewTab {
     return this.readWhere();
   }
 
-  browserBack(): Where {
+  pressBrowserBack(): Where {
     return this.moveAndReadWhere(() => this.tab.back());
   }
 
-  browserForward(): Where {
+  pressBrowserForward(): Where {
     return this.moveAndReadWhere(() => this.tab.forward());
   }
 

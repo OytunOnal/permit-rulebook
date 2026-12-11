@@ -22,13 +22,13 @@ export const projectRoot = fileURLToPath(new URL("..", import.meta.url));
 export const projectEslint = new ESLint({ cwd: projectRoot });
 
 /** The setting of `rule` in the project's config for the file at `filePath`, or undefined when it runs none there. */
-export async function ruleSettingFor(filePath: string, rule: string): Promise<unknown> {
+export async function readRuleSetting(filePath: string, rule: string): Promise<unknown> {
   const config = await projectEslint.calculateConfigForFile(filePath) as { rules?: Record<string, unknown> };
   return config.rules?.[rule];
 }
 
 /** The reader of a rule's messages on code linted by `linter`, for a suite that lints with a config of its own too. */
-export const refusalsBy = (linter: ESLint) =>
+export const makeRefusalReader = (linter: ESLint) =>
   async (code: string, filePath: string, rule: string): Promise<string[]> => {
     const [result] = await linter.lintText(code, { filePath });
     if (!result) throw new Error(`ESLint returned no result for ${filePath}`);
@@ -36,7 +36,7 @@ export const refusalsBy = (linter: ESLint) =>
   };
 
 /** The messages of `rule` on `code` linted with the project's config as the file at `filePath`. */
-export const refusalsOf = refusalsBy(projectEslint);
+export const refusalsOf = makeRefusalReader(projectEslint);
 
 /** Lines of code, joined into one text. */
-export const lines = (...code: string[]) => code.join("\n");
+export const joinLines = (...code: string[]) => code.join("\n");

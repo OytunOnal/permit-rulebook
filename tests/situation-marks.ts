@@ -1,6 +1,6 @@
 import { SITUATION_FIELD, remainingQuestions, type Profile } from "permit-rulebook-data";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { verdictFor } from "./verdict-cards.js";
+import { composeVerdictFor } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -21,26 +21,26 @@ export interface WrittenState {
  * its masthead is the only one whose subline is drawn in markup, for the door
  * in it.
  */
-export function writtenStateOf(answers: Profile): WrittenState | undefined {
-  const m = verdictFor(answers).action.masthead;
+export function readWrittenState(answers: Profile): WrittenState | undefined {
+  const m = composeVerdictFor(answers).action.masthead;
   if (m.sublineHtml === undefined) return undefined;
   const door = /<a href="([^"]*)">([^<]*)<\/a>/.exec(m.sublineHtml);
   return { headline: m.announced, subline: m.subline, ...(door ? { door: { text: door[2]!, href: door[1]! } } : {}) };
 }
 
-const situationQuestion = () => remainingQuestions(SHIPPED_DATASET, { destination: "fr" }).find((q) => q.field === SITUATION_FIELD)!;
+const findSituationQuestion = () => remainingQuestions(SHIPPED_DATASET, { destination: "fr" }).find((q) => q.field === SITUATION_FIELD)!;
 
 /** The situation screen, drawn by the one renderer, for a reader who declared this destination. */
-export const situationScreen = (destination: string): string =>
+export const drawSituationScreen = (destination: string): string =>
   drawQuestionCard({
-    dataset: SHIPPED_DATASET, question: situationQuestion(), answers: { destination }, asked: ["destination"],
+    dataset: SHIPPED_DATASET, question: findSituationQuestion(), answers: { destination }, asked: ["destination"],
     editing: null, total: 12,
   });
 
 /** The marks on a drawn situation screen, keyed by the option they sit under.
  * The mark carries an id since s21 (its button is described by it); what is
  * read here is the mark, whatever else it carries. */
-export function marksOn(html: string): Record<string, string> {
+export function readMarks(html: string): Record<string, string> {
   const out: Record<string, string> = {};
   const re = /<small class="opt-mark"[^>]*data-for="([^"]+)"[^>]*>([\s\S]*?)<\/small>/g;
   for (let m = re.exec(html); m; m = re.exec(html)) out[m[1]!] = m[2]!;

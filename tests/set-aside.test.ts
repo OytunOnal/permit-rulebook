@@ -4,8 +4,8 @@ import { EDIT_LINE } from "../src/lib/copy/interview.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, tapPencil, waitUntilPastTheBeat, warnNotWalked, withSite } from "./browser-walk.js";
-import { shiftScoreSince } from "./layout-shifts.js";
+import { skipReason, tapPencil, waitUntilPastTheBeat, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { measureShiftScoreSince } from "./layout-shifts.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -59,12 +59,12 @@ describe("the replay reports what it set aside", () => {
   });
 
   it("the walks are what their names say", () => {
-    const after = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
+    const readAnswersAfter = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
     for (const w of [TO_A_QUESTION, TO_THE_RESULT, NOTHING_SET_ASIDE])
       expect(remainingQuestions(SHIPPED_DATASET, w.answers), "the France record is not finished").toEqual([]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(TO_THE_RESULT))).toEqual([]);
-    expect(remainingQuestions(SHIPPED_DATASET, after(NOTHING_SET_ASIDE))).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(TO_THE_RESULT))).toEqual([]);
+    expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(NOTHING_SET_ASIDE))).toEqual([]);
   });
 });
 
@@ -107,7 +107,7 @@ type Seen = Awaited<ReturnType<typeof readSeenScreen>>;
  * screen is over, and reads the screen it draws once the page is at rest: its
  * beat's fade over, so what it shows is drawn as it stays.
  */
-async function screenAfter(page: BrowserPage, make: () => Promise<unknown>): Promise<Seen> {
+async function readScreenAfter(page: BrowserPage, make: () => Promise<unknown>): Promise<Seen> {
   await waitUntilPastTheBeat(page);
   await make();
   await page.waitUntilAtRest();
@@ -116,7 +116,7 @@ async function screenAfter(page: BrowserPage, make: () => Promise<unknown>): Pro
 
 /** Taps the ✎ of `field`'s row, and reads the screen it draws. */
 const tapPencilAndRead = (page: BrowserPage, field: string): Promise<Seen> =>
-  screenAfter(page, () => tapPencil(page, field));
+  readScreenAfter(page, () => tapPencil(page, field));
 /** `field` answered with `value`, and the screen it draws, at rest. */
 async function answerAndRead(site: PageOnSite, field: string, value: string): Promise<Seen> {
   await new InterviewPage(site).answer(field, value);
@@ -171,11 +171,11 @@ const SUMMARY = `(${readSummary})()`;
 interface Summary { collapsed: boolean; shown: { field: string; inSummary: boolean }[] }
 
 /** A tap that draws a screen, and the screen it draws, out of its beat. */
-const tapToNext = (page: BrowserPage, selector: string): Promise<Seen> => screenAfter(page, () => page.tapOn(selector));
+const tapToNext = (page: BrowserPage, selector: string): Promise<Seen> => readScreenAfter(page, () => page.tapOn(selector));
 
 describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   it("France → Spain to a question: its panel names the French answers, the screen after does not", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const moved = await moveDestination(site, TO_A_QUESTION, "es");
       const after = await answerAndRead(site, "qualification_recent", "yes");
       return { ...moved, after };
@@ -191,7 +191,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   }, 180_000);
 
   it("a change that leads straight to the result names the set-aside answers in its panel", async () => {
-    const seen = await withSite((site) => moveDestination(site, TO_THE_RESULT, "es"), DESKTOP);
+    const seen = await walkBuiltSite((site) => moveDestination(site, TO_THE_RESULT, "es"), DESKTOP);
     expect(seen.verdict.state, "the France record did not restore to its verdict").toBe("results");
     expect(seen.editing.field, "the pencil did not reopen the destination").toBe("destination");
     expect(seen.next.state, "Spain asked another question").toBe("results");
@@ -200,7 +200,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   }, 180_000);
 
   it("a change that sets nothing aside draws no set-aside line", async () => {
-    const seen = await withSite((site) => moveDestination(site, NOTHING_SET_ASIDE, "es"), DESKTOP);
+    const seen = await walkBuiltSite((site) => moveDestination(site, NOTHING_SET_ASIDE, "es"), DESKTOP);
     expect(seen.verdict.state, "the France record did not restore to its verdict").toBe("results");
     expect(seen.editing.field, "the pencil did not reopen the destination").toBe("destination");
     expect(seen.next.state, "the change did not lead to the verdict").toBe("results");
@@ -211,7 +211,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
 
 describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   it("changing back to France asks the set-aside question again", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const moved = await moveDestination(site, TO_A_QUESTION, "es");
       const inSpain = await answerAndRead(site, "qualification_recent", "yes");
       const editing = await tapPencilAndRead(site.page, "destination");
@@ -225,7 +225,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   }, 180_000);
 
   it("the edit line's words come from the copy module", async () => {
-    const seen = await withSite((site) => moveDestination(site, NOTHING_SET_ASIDE, "es"), DESKTOP);
+    const seen = await walkBuiltSite((site) => moveDestination(site, NOTHING_SET_ASIDE, "es"), DESKTOP);
     expect(seen.editing.field, "the pencil did not reopen the destination").toBe("destination");
     expect(EDIT_LINE, "the copy module holds no edit line").toBeTypeOf("string");
     expect(seen.editing.meta).toBe(EDIT_LINE);
@@ -234,7 +234,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
 
 describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
   it("on a phone, with the panel folded, the summary row names them, the screen after does not, and nothing shifts", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const verdict = await openOnVerdict(site, TO_A_QUESTION);
       await page.tapOn("#decl > summary");
@@ -244,7 +244,7 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
       const nextRow = JSON.parse(await page.evaluate(SUMMARY)) as Summary;
       const after = await tapAnswerAndRead(site, "qualification_recent", "yes");
       const afterRow = JSON.parse(await page.evaluate(SUMMARY)) as Summary;
-      const shiftScore = await shiftScoreSince(page);
+      const shiftScore = await measureShiftScoreSince(page);
       return { verdict, editing, next, nextRow, after, afterRow, shiftScore };
     }, PHONE) as {
       verdict: Seen; editing: Seen; next: Seen; nextRow: Summary; after: Seen; afterRow: Summary;

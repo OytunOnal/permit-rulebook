@@ -7,9 +7,9 @@ import { decideArrival } from "../src/lib/arrival.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, tapPencil, warnNotWalked, withSite } from "./browser-walk.js";
-import { BEFORE_PASSPORT, FIRST_ANSWER, findLabel, firstQuestion, withInterview } from "./interview-on-site.js";
-import { plainTextOf } from "./text-of.js";
+import { skipReason, tapPencil, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { BEFORE_PASSPORT, FIRST_ANSWER, findLabel, firstQuestion, walkWithInterview } from "./interview-on-site.js";
+import { readPlainText } from "./text-of.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -25,13 +25,13 @@ if (skipped) warnNotWalked("THE QUESTION CARD READ THROUGH INTERVIEWPAGE", skipp
 const NO_RECORD = { answers: {}, order: [] };
 
 /** Reads the first question's card from a cold start. */
-const readColdCard = () => withInterview(async (interview) => {
+const readColdCard = () => walkWithInterview(async (interview) => {
   await interview.open();
   return interview.readScreen();
 });
 
 /** Reads the first question reopened by its ✎ on a record of its answer, once the page is at rest. */
-const readReopenedCard = () => withSite(async (site) => {
+const readReopenedCard = () => walkBuiltSite(async (site) => {
   const interview = new InterviewPage(site);
   await interview.seed(FIRST_ANSWER);
   await interview.open();
@@ -41,13 +41,13 @@ const readReopenedCard = () => withSite(async (site) => {
 }, DESK);
 
 /** Reads the card a route page's call to action opens on, with nothing on the record. */
-const readArrivedCard = (search: string) => withInterview(async (interview) => {
+const readArrivedCard = (search: string) => walkWithInterview(async (interview) => {
   await interview.open(`/${search}`);
   return interview.readScreen();
 });
 
 /** Reads the card `answers` open on. */
-const readSeededCard = (answers: Profile) => withInterview(async (interview) => {
+const readSeededCard = (answers: Profile) => walkWithInterview(async (interview) => {
   await interview.seed(answers);
   await interview.open();
   return interview.readScreen();
@@ -71,7 +71,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("an arrival from a route page: the arrival line above the question, as the page words it", async () => {
     const search = "?route=de-blue-card-general";
     const card = await readArrivedCard(search);
-    expect(card.arrival).toBe(plainTextOf(drawArrivalLine(SHIPPED_DATASET, decideArrival(SHIPPED_DATASET, search, NO_RECORD).line!, createPageGlossary())));
+    expect(card.arrival).toBe(readPlainText(drawArrivalLine(SHIPPED_DATASET, decideArrival(SHIPPED_DATASET, search, NO_RECORD).line!, createPageGlossary())));
   }, 120000);
 });
 

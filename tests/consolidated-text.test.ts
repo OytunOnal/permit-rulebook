@@ -9,13 +9,13 @@ import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
+import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { builtPages } from "./reader-pages.js";
-import { plainTextOf } from "./text-of.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
-import { routeOf } from "./route-of.js";
-import { blocksIn, drawnRouteOn, verdictFor, verdictOn } from "./verdict-cards.js";
+import { readBuiltPages } from "./reader-pages.js";
+import { readPlainText } from "./text-of.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
+import { findRoute } from "./route-of.js";
+import { readCardBlocks, readDrawnRoute, composeVerdictFor, composeVerdictOn } from "./verdict-cards.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -32,23 +32,23 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 interface Link { href: string; text: string; where: string }
 
 /** The bare host a consolidated-text link names, or undefined for any other link. */
-function consolidatedHostOf(href: string): string | undefined {
+function findConsolidatedHost(href: string): string | undefined {
   let host: string;
   try { host = new URL(href.split("&amp;").join("&")).host; } catch { return undefined; }
   return CONSOLIDATED_TEXT_HOSTS.includes(host) ? host.replace(/^www\./, "") : undefined;
 }
 
 /** Every link in a piece of markup, its text with the tags inside it dropped. */
-const linksIn = (html: string, where: string): Link[] =>
+const listLinks = (html: string, where: string): Link[] =>
   [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: /href="([^"]*)"/.exec(m[1])?.[1] ?? "", text: m[2].replace(/<[^>]*>/g, ""), where,
   }));
 
 /** The decision, over every link given: the ones to a consolidated text, each
  * carrying its label and not the authority's. Hands back how many it held. */
-function checkedConsolidatedLinkCount(links: Link[]): number {
+function countCheckedConsolidatedLinks(links: Link[]): number {
   const held = links.flatMap((l) => {
-    const host = consolidatedHostOf(l.href);
+    const host = findConsolidatedHost(l.href);
     return host ? [{ ...l, host }] : [];
   });
   for (const l of held) {
@@ -61,14 +61,14 @@ function checkedConsolidatedLinkCount(links: Link[]): number {
 const skipped = skipReason();
 if (skipped) warnNotWalked("#158's pages", skipped);
 
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("#158's built pages", noBuild);
 
 describe.skipIf(noBuild !== null)("every page the build draws", () => {
   it("every link to a consolidated text carries that label, and none the authority's", () => {
-    const pages = builtPages();
+    const pages = readBuiltPages();
     expect(pages.length, "no built page").toBeGreaterThan(0);
-    const held = checkedConsolidatedLinkCount(pages.flatMap((p) => linksIn(p.html, p.where)));
+    const held = countCheckedConsolidatedLinks(pages.flatMap((p) => listLinks(p.html, p.where)));
     // The German statutes are read at buzer.de, so the route pages link there.
     expect(held, "no built page links to a consolidated text").toBeGreaterThan(0);
   });
@@ -76,18 +76,18 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("every question card", () => {
   it("a learn link to a consolidated text carries that label, and not the authority's", () => {
-    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(drawQuestionCard({
+    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => listLinks(drawQuestionCard({
       dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     }), question.field));
     // The shortage question's learn link opens the statute at buzer.de.
-    expect(checkedConsolidatedLinkCount(links), "no question card links to a consolidated text").toBeGreaterThan(0);
+    expect(countCheckedConsolidatedLinks(links), "no question card links to a consolidated text").toBeGreaterThan(0);
   });
 });
 
 describe("a notice that names no page of its own links its source by its kind", () => {
   /** The shipped dataset with one route's notice quoted from a consolidated
    * text and given no learn link: the label must come from the source's host. */
-  const datasetWithConsolidatedNotice = (): { dataset: Dataset; route: string } => {
+  const composeDatasetWithConsolidatedNotice = (): { dataset: Dataset; route: string } => {
     const altered = copyOfDataset();
     const notice = altered.notices!.find((n) => (n.routes ?? []).length > 0)!;
     notice.source.source_url = `https://${CONSOLIDATED_TEXT_HOSTS[0]}/18g_AufenthG.htm`;
@@ -96,17 +96,17 @@ describe("a notice that names no page of its own links its source by its kind", 
   };
 
   it("on the results card", () => {
-    const { dataset: altered } = datasetWithConsolidatedNotice();
+    const { dataset: altered } = composeDatasetWithConsolidatedNotice();
     // Every notice the dataset carries, on the verdict of a passport it stands for.
     const links = ["TR", "DZ", "IT"].flatMap((citizenship) =>
-      linksIn(verdictOn(altered, { destination: "all", citizenship }).notices, citizenship));
-    expect(checkedConsolidatedLinkCount(links)).toBeGreaterThan(0);
+      listLinks(composeVerdictOn(altered, { destination: "all", citizenship }).notices, citizenship));
+    expect(countCheckedConsolidatedLinks(links)).toBeGreaterThan(0);
   });
 
   it("on the route page it stands on", () => {
-    const { dataset: altered, route } = datasetWithConsolidatedNotice();
+    const { dataset: altered, route } = composeDatasetWithConsolidatedNotice();
     const address = listRouteAddresses(altered).find((a) => a.route.id === route)!;
-    expect(checkedConsolidatedLinkCount(linksIn(buildRoutePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
+    expect(countCheckedConsolidatedLinks(listLinks(buildRoutePage(altered, address, PINNED_WATCH_STATE).html, route))).toBeGreaterThan(0);
   });
 });
 
@@ -120,11 +120,11 @@ describe("a card's link to its route's Authority's route page names the site it 
     const answers: Profile = { destination: "fr", citizenship: "DZ", situation: "ict", situation_country: "fr" };
     const altered = structuredClone(SHIPPED_DATASET);
     const authorityRoutePageUrl = `https://${CONSOLIDATED_TEXT_HOSTS[0]}/21_AufenthG.htm`;
-    routeOf(altered, "fr-ict").info_url = authorityRoutePageUrl;
-    const html = drawnRouteOn(verdictOn(altered, answers), "fr-ict");
+    findRoute(altered, "fr-ict").info_url = authorityRoutePageUrl;
+    const html = readDrawnRoute(composeVerdictOn(altered, answers), "fr-ict");
     expect(html, "fr-ict is not closed to this reader").not.toBe("");
-    const toItsPage = linksIn(html, "fr-ict").filter((l) => l.href === authorityRoutePageUrl);
-    expect(toItsPage.map((l) => l.text)).toEqual([sayThisRouteOn(consolidatedHostOf(authorityRoutePageUrl)!)]);
+    const toItsPage = listLinks(html, "fr-ict").filter((l) => l.href === authorityRoutePageUrl);
+    expect(toItsPage.map((l) => l.text)).toEqual([sayThisRouteOn(findConsolidatedHost(authorityRoutePageUrl)!)]);
     expect(toItsPage[0]!.text).not.toContain(OFFICIAL_PAGE);
   });
 });
@@ -137,8 +137,8 @@ describe("a card's link to its route's Authority's route page names the site it 
 const CLAIMS_OFFICIAL = /\bofficial\b/i;
 
 /** Each caveat a route quotes from a consolidated text. */
-const consolidatedCaveats = (route: Route) => routeStatements(route)
-  .filter((s) => s.kind === "caveat" && s.source && consolidatedHostOf(s.source.source_url));
+const listConsolidatedCaveats = (route: Route) => routeStatements(route)
+  .filter((s) => s.kind === "caveat" && s.source && findConsolidatedHost(s.source.source_url));
 
 /** Checks each route page's scope paragraph, in our own words, claims no official page. */
 function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address: RouteAddress; html: string }[]): void {
@@ -147,7 +147,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
     const section = /<section class="scope"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
     expect(section, `${address.path}: no scope paragraph`).not.toBe("");
     // Our own words in it: without the route's scope line and its authored reason.
-    const ours = plainTextOf(section)
+    const ours = readPlainText(section)
       .split(address.route.scope.reason).join(" ")
       .split(scopeLine(address.route, { reader: "not-answered" })).join(" ");
     expect(ours, address.path).not.toMatch(CLAIMS_OFFICIAL);
@@ -156,7 +156,7 @@ function expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated: { address
 
 describe("no word claims an official page over a consolidated text (#151's fix round, ruling 1)", () => {
   const pages = listRouteAddresses(SHIPPED_DATASET).map((address) => ({ address, html: buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html }));
-  const quotingConsolidated = pages.filter(({ html }) => linksIn(html, "").some((l) => consolidatedHostOf(l.href)));
+  const quotingConsolidated = pages.filter(({ html }) => listLinks(html, "").some((l) => findConsolidatedHost(l.href)));
 
   it("a route page that quotes a consolidated text says in its scope paragraph where its quotes come from without 'official'", () => {
     expectScopeParagraphsClaimNoOfficialPage(quotingConsolidated);
@@ -168,7 +168,7 @@ describe("no word claims an official page over a consolidated text (#151's fix r
       const blocks = [...html.matchAll(/<div class="precond"><b>([^<]*)<\/b>/g)];
       blocks.forEach((m, i) => {
         const body = html.slice(m.index!, blocks[i + 1]?.index ?? html.length);
-        if (!linksIn(body, "").some((l) => consolidatedHostOf(l.href))) return;
+        if (!listLinks(body, "").some((l) => findConsolidatedHost(l.href))) return;
         held++;
         expect(m[1], address.path).not.toMatch(CLAIMS_OFFICIAL);
       });
@@ -178,12 +178,12 @@ describe("no word claims an official page over a consolidated text (#151's fix r
 
   it("a results card's caveats quoted from a consolidated text are headed without 'official'", () => {
     // A route the checker quotes but does not score is never a results card.
-    const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes).filter((r) => isScored(r) && consolidatedCaveats(r).length > 0);
+    const routes = SHIPPED_DATASET.countries.flatMap((c) => c.routes).filter((r) => isScored(r) && listConsolidatedCaveats(r).length > 0);
     expect(routes.length, "precondition: a route quotes a caveat from a consolidated text").toBeGreaterThan(0);
     // Each card as the verdict of a reader who has answered nothing draws it.
-    const blank = verdictFor({});
+    const blank = composeVerdictFor({});
     for (const route of routes) {
-      const heading = /<div class="caveat"><b>([^<]*)<\/b>/.exec(blocksIn(drawnRouteOn(blank, route.id), "caveat"))?.[1];
+      const heading = /<div class="caveat"><b>([^<]*)<\/b>/.exec(readCardBlocks(readDrawnRoute(blank, route.id), "caveat"))?.[1];
       expect(heading, route.id).toBeDefined();
       expect(heading, route.id).not.toMatch(CLAIMS_OFFICIAL);
     }
@@ -208,7 +208,7 @@ const RESULT_LINKS = `(${readResultLinksInPage})()`;
 
 describe.skipIf(skipped !== null)("the results screen, as drawn", () => {
   it("every link to a consolidated text carries that label, and none the authority's", async () => {
-    const seen = await withSite(async (site: PageOnSite) => {
+    const seen = await walkBuiltSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
       await interview.seed(UNSURE);
       await interview.open();
@@ -219,6 +219,6 @@ describe.skipIf(skipped !== null)("the results screen, as drawn", () => {
     }, { viewport: { width: 1100, height: 1200 }, mobile: false });
 
     expect(seen.state).toBe("results");
-    expect(checkedConsolidatedLinkCount(seen.links), "the results screen links to no consolidated text").toBeGreaterThan(0);
+    expect(countCheckedConsolidatedLinks(seen.links), "the results screen links to no consolidated text").toBeGreaterThan(0);
   }, 180000);
 });

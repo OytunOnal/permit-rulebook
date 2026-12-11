@@ -5,8 +5,8 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, HOSTILE, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
+import { readPlainText } from "./text-of.js";
+import { makeLayoutPin, findSection, readSummaryRow, composeVerdictFor, type LayoutPin } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -26,7 +26,7 @@ const PERSONA_A_LOWEST: Profile = { ...PERSONA_A, salary_eur_year: "band_0" };
 
 /** The title the dataset gives the step for this answer, for these answers'
  * reader; an answer with no row, or rows titled apart, fails the case. */
-function stepTitleOf(answers: Profile, field: string, value: string): string {
+function findStepTitle(answers: Profile, field: string, value: string): string {
   const titles = new Set(unlocks(SHIPPED_DATASET, answers)
     .filter((u) => u.field === field && u.option.value === value)
     .map((u) => unlockTitleOf(SHIPPED_DATASET, u, answers)));
@@ -53,7 +53,7 @@ const PERSONA_A_PIN: LayoutPin = {
     { kind: "open", routes: ["de-blue-card-shortage", "de-experienced-worker"] },
     {
       kind: "steps", jobOfferLine: false,
-      steps: [stepTitleOf(PERSONA_A, "recognition_de", "recognized"), stepTitleOf(PERSONA_A, "funds_eur_month", "band_1")],
+      steps: [findStepTitle(PERSONA_A, "recognition_de", "recognized"), findStepTitle(PERSONA_A, "funds_eur_month", "band_1")],
     },
     ARRANGED,
     { kind: "not-yet", count: 6, items: GERMAN_NOT_YET },
@@ -71,8 +71,8 @@ const PERSONA_A_LOWEST_PIN: LayoutPin = {
     {
       kind: "steps", jobOfferLine: false,
       steps: [
-        stepTitleOf(PERSONA_A_LOWEST, "recognition_de", "recognized"), stepTitleOf(PERSONA_A_LOWEST, "salary_eur_year", "band_4"),
-        stepTitleOf(PERSONA_A_LOWEST, "funds_eur_month", "band_1"),
+        findStepTitle(PERSONA_A_LOWEST, "recognition_de", "recognized"), findStepTitle(PERSONA_A_LOWEST, "salary_eur_year", "band_4"),
+        findStepTitle(PERSONA_A_LOWEST, "funds_eur_month", "band_1"),
       ],
     },
     ARRANGED,
@@ -92,35 +92,35 @@ interface NotYetCounts {
 }
 
 /** A section's tally of not-yet rows only, as persona C's are. */
-const notYetTally = (counts: NotYetCounts) =>
+const makeNotYetTally = (counts: NotYetCounts) =>
   ({ open: 0, unsettled: 0, withinReach: 0, closed: 0, ...counts, mark: null });
 
 /** A fold of rows gated on a path answer alone, collapsed. */
-const gatedFold = (routes: string[]) => ({ fold: "needs-path-answers", open: false, routes });
+const makeGatedFold = (routes: string[]) => ({ fold: "needs-path-answers", open: false, routes });
 
 /** A steps block that holds the job offer line and no step. */
 const JOB_OFFER_LINE_ONLY = { kind: "steps", steps: [], jobOfferLine: true };
 
 /** The step persona C's headline calls nearest, and Germany's steps list first. */
-const PERSONA_C_NEAREST_STEP = stepTitleOf(PERSONA_C, "recognition_de", "recognized");
+const PERSONA_C_NEAREST_STEP = findStepTitle(PERSONA_C, "recognition_de", "recognized");
 
 /** Persona C's German section: three steps, the arranged line, two rows and a
  * fold of six. A recognition not yet assessed or refused is no step: only the
  * answers the dataset marks as reachable by acting are (ruling 28 on #310). */
 const PERSONA_C_GERMANY = {
   country: "Germany", open: true,
-  tally: notYetTally({ notYet: 8, openUnknowns: 1, steps: 3, checkedWithJobOffer: 4, openedByArrangedAnswers: 2 }),
+  tally: makeNotYetTally({ notYet: 8, openUnknowns: 1, steps: 3, checkedWithJobOffer: 4, openedByArrangedAnswers: 2 }),
   groups: [
     {
       kind: "steps", jobOfferLine: true,
       steps: [
-        PERSONA_C_NEAREST_STEP, stepTitleOf(PERSONA_C, "recognition_de", "partial"), sayOrAbove(stepTitleOf(PERSONA_C, "german", "b1")),
+        PERSONA_C_NEAREST_STEP, findStepTitle(PERSONA_C, "recognition_de", "partial"), sayOrAbove(findStepTitle(PERSONA_C, "german", "b1")),
       ],
     },
     ARRANGED,
     {
       kind: "not-yet", count: 8,
-      items: ["de-skilled-vocational", "de-chancenkarte", gatedFold([
+      items: ["de-skilled-vocational", "de-chancenkarte", makeGatedFold([
         "de-blue-card-shortage", "de-blue-card-general", "de-skilled-academic", "de-experienced-worker",
         "de-researcher", "de-ict-card",
       ])],
@@ -140,25 +140,25 @@ const PERSONA_C_PIN: LayoutPin = {
     PERSONA_C_GERMANY,
     {
       country: "France", open: true,
-      tally: notYetTally({ notYet: 5, openUnknowns: 0, steps: 0, checkedWithJobOffer: 3, openedByArrangedAnswers: 0 }),
+      tally: makeNotYetTally({ notYet: 5, openUnknowns: 0, steps: 0, checkedWithJobOffer: 3, openedByArrangedAnswers: 0 }),
       groups: [JOB_OFFER_LINE_ONLY, {
         kind: "not-yet", count: 5,
-        items: [gatedFold(["fr-talent-qualifie", "fr-talent-blue-card", "fr-ict", "fr-talent-innovante", "fr-talent-mission"])],
+        items: [makeGatedFold(["fr-talent-qualifie", "fr-talent-blue-card", "fr-ict", "fr-talent-innovante", "fr-talent-mission"])],
       }],
     },
     {
       country: "Spain", open: true,
-      tally: notYetTally({ notYet: 4, openUnknowns: 0, steps: 0, checkedWithJobOffer: 2, openedByArrangedAnswers: 2 }),
+      tally: makeNotYetTally({ notYet: 4, openUnknowns: 0, steps: 0, checkedWithJobOffer: 2, openedByArrangedAnswers: 2 }),
       groups: [JOB_OFFER_LINE_ONLY, ARRANGED, {
-        kind: "not-yet", count: 4, items: [gatedFold(["es-blue-card", "es-highly-qualified", "es-ict", "es-researcher"])],
+        kind: "not-yet", count: 4, items: [makeGatedFold(["es-blue-card", "es-highly-qualified", "es-ict", "es-researcher"])],
       }],
     },
     {
       country: "Netherlands", open: true,
-      tally: notYetTally({ notYet: 6, openUnknowns: 1, steps: 0, checkedWithJobOffer: 2, openedByArrangedAnswers: 0 }),
+      tally: makeNotYetTally({ notYet: 6, openUnknowns: 1, steps: 0, checkedWithJobOffer: 2, openedByArrangedAnswers: 0 }),
       groups: [JOB_OFFER_LINE_ONLY, {
         kind: "not-yet", count: 6,
-        items: ["nl-hsm-under30", "nl-orientation-year", gatedFold(["nl-hsm-30plus", "nl-blue-card", "nl-ict", "nl-researcher"])],
+        items: ["nl-hsm-under30", "nl-orientation-year", makeGatedFold(["nl-hsm-30plus", "nl-blue-card", "nl-ict", "nl-researcher"])],
       }],
     },
   ],
@@ -166,8 +166,8 @@ const PERSONA_C_PIN: LayoutPin = {
 
 /** A salary step from a band with a floor, for these answers' reader, titled
  * by its bound, "up to" (ruling 1 on #187, leftover 2). */
-const salaryStepUpTo = (answers: Profile, field: string, band: string) =>
-  ({ kind: "steps", steps: [sayUpToTitle(stepTitleOf(answers, field, band))], jobOfferLine: false });
+const makeSalaryStepUpTo = (answers: Profile, field: string, band: string) =>
+  ({ kind: "steps", steps: [sayUpToTitle(findStepTitle(answers, field, band))], jobOfferLine: false });
 
 /** Priya: the Dutch Blue Card within reach and named by the headline, five not yet. */
 const PRIYA_PIN: LayoutPin = {
@@ -175,7 +175,7 @@ const PRIYA_PIN: LayoutPin = {
   strip: { open: 0, withinReach: 1, unsettled: 0, closed: 0, notYet: 5, openUnknowns: 2 },
   groups: [
     { kind: "within-reach", routes: ["nl-blue-card"] },
-    salaryStepUpTo(PRIYA, "salary_eur_month", "band_6"),
+    makeSalaryStepUpTo(PRIYA, "salary_eur_month", "band_6"),
     ARRANGED,
     { kind: "not-yet", count: 5, items: ["nl-hsm-30plus", "nl-hsm-under30", "nl-ict", "nl-orientation-year", "nl-researcher"] },
   ],
@@ -187,7 +187,7 @@ const NIGERIAN_PIN: LayoutPin = {
   strip: { open: 0, withinReach: 1, unsettled: 0, closed: 0, notYet: 7, openUnknowns: 0 },
   groups: [
     { kind: "within-reach", routes: ["de-experienced-worker"] },
-    salaryStepUpTo(NIGERIAN, "salary_eur_year", "band_4"),
+    makeSalaryStepUpTo(NIGERIAN, "salary_eur_year", "band_4"),
     ARRANGED,
     { kind: "not-yet", count: 7, items: ["de-blue-card-shortage", ...GERMAN_NOT_YET] },
   ],
@@ -202,7 +202,7 @@ const ALGERIAN_PIN: LayoutPin = {
   groups: [
     { kind: "unsettled", routes: ["fr-talent-qualifie"] },
     { kind: "within-reach", routes: ["fr-talent-blue-card"] },
-    salaryStepUpTo(ALGERIAN, "salary_eur_year", "band_7"),
+    makeSalaryStepUpTo(ALGERIAN, "salary_eur_year", "band_7"),
     { kind: "not-yet", count: 2, items: ["fr-talent-innovante", "fr-talent-mission"] },
     { kind: "closed", routes: ["fr-ict"] },
   ],
@@ -221,13 +221,13 @@ const GUARDED: [string, Profile, LayoutPin][] = [
 describe("the verdict's layout, as data, at its entry", () => {
   for (const [reader, answers, pin] of GUARDED)
     it(`${reader}: the layout is today's`, () => {
-      expect(layoutPinOf(verdictFor(answers))).toEqual(pin);
+      expect(makeLayoutPin(composeVerdictFor(answers))).toEqual(pin);
     });
 });
 
 /** Each country section's name and whether it opens, in the order drawn. */
-function sectionsOpenIn(answers: Profile): [string, boolean][] {
-  const { sections } = layoutPinOf(verdictFor(answers));
+function listSectionsOpen(answers: Profile): [string, boolean][] {
+  const { sections } = makeLayoutPin(composeVerdictFor(answers));
   if (!sections) throw new Error("this verdict draws no country sections");
   return sections.map((s) => [s.country, s.open]);
 }
@@ -239,13 +239,13 @@ const PERSONA_C_WITH_GERMAN_OFFER: Profile = {
 };
 
 /** A country's summary row as the reader reads it, without its markup. */
-const summaryRowTextOf = (answers: Profile, name: string): string => plainTextOf(summaryRowOf(verdictFor(answers), name));
+const readSummaryRowText = (answers: Profile, name: string): string => readPlainText(readSummaryRow(composeVerdictFor(answers), name));
 
 describe("a country with something to act on opens, and its row names each action", () => {
   // Ruling 6 of #187: France opens on its job offer line, the Netherlands on
   // its job offer line and persona C's own "I don't know".
   it("persona C: all four sections open", () => {
-    expect(sectionsOpenIn(PERSONA_C)).toEqual([
+    expect(listSectionsOpen(PERSONA_C)).toEqual([
       ["Germany", true], ["France", true], ["Spain", true], ["Netherlands", true],
     ]);
   });
@@ -253,7 +253,7 @@ describe("a country with something to act on opens, and its row names each actio
   // Ruling 6 of #187: rows placed in another country, with no step, line or
   // live unknown beside them, are nothing to act on.
   it("a section of not-yet rows with nothing to act on stays collapsed", () => {
-    expect(sectionsOpenIn(PERSONA_C_WITH_GERMAN_OFFER)).toEqual([
+    expect(listSectionsOpen(PERSONA_C_WITH_GERMAN_OFFER)).toEqual([
       ["Germany", true], ["France", false], ["Spain", false], ["Netherlands", false],
     ]);
   });
@@ -262,11 +262,11 @@ describe("a country with something to act on opens, and its row names each actio
   // check and the routes the arranged line would open — Spain's transfer and
   // hosting agreement open one route each.
   it("persona C: France's and Spain's summary rows count the job offer line's and the arranged line's routes", () => {
-    const verdict = verdictFor(PERSONA_C);
-    expect(sectionNamed(verdict, "France").tally).toMatchObject({ checkedWithJobOffer: 3, openedByArrangedAnswers: 0 });
-    expect(sectionNamed(verdict, "Spain").tally).toMatchObject({ checkedWithJobOffer: 2, openedByArrangedAnswers: 2 });
-    expect(summaryRowTextOf(PERSONA_C, "France")).toBe([sayNotYetCount(5), sayMoreWithJobOfferCount(3)].join(" · "));
-    expect(summaryRowTextOf(PERSONA_C, "Spain"))
+    const verdict = composeVerdictFor(PERSONA_C);
+    expect(findSection(verdict, "France").tally).toMatchObject({ checkedWithJobOffer: 3, openedByArrangedAnswers: 0 });
+    expect(findSection(verdict, "Spain").tally).toMatchObject({ checkedWithJobOffer: 2, openedByArrangedAnswers: 2 });
+    expect(readSummaryRowText(PERSONA_C, "France")).toBe([sayNotYetCount(5), sayMoreWithJobOfferCount(3)].join(" · "));
+    expect(readSummaryRowText(PERSONA_C, "Spain"))
       .toBe([sayNotYetCount(4), sayMoreWithJobOfferCount(2), sayMoreWithDifferentSituationCount(2)].join(" · "));
   });
 });
@@ -289,7 +289,7 @@ const FRANCE_RESEARCH_MARK = { country: "France", quoted: { country: { code: "FR
 // written-state headline; a country's mark per country, on its tally.
 describe("the written state's key and each country's mark ride on the layout", () => {
   it("on the direct path, the written-state headline carries its key: the destination, no named country, the mark and the situation", () => {
-    const { layout } = verdictFor(FRENCH_RESEARCHER_DIRECT);
+    const { layout } = composeVerdictFor(FRENCH_RESEARCHER_DIRECT);
     if (layout.kind === "notice") throw new Error("the direct verdict draws a notice screen");
     expect(layout.headline).toMatchObject({
       kind: "written-state",
@@ -298,7 +298,7 @@ describe("the written state's key and each country's mark ride on the layout", (
   });
 
   it("on the four-country path, the written-state headline carries the named country as its key", () => {
-    expect(verdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
+    expect(composeVerdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
       kind: "countries",
       headline: {
         kind: "written-state",
@@ -309,10 +309,10 @@ describe("the written state's key and each country's mark ride on the layout", (
 
   it("a country whose scored routes do not take the reader's situation carries its mark on its tally; one whose routes take it carries none", () => {
     for (const answers of [FRENCH_RESEARCHER_ON_FOUR, FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE]) {
-      const verdict = verdictFor(answers);
-      expect(sectionNamed(verdict, "France").tally).toMatchObject({ mark: FRANCE_RESEARCH_MARK });
+      const verdict = composeVerdictFor(answers);
+      expect(findSection(verdict, "France").tally).toMatchObject({ mark: FRANCE_RESEARCH_MARK });
       for (const name of ["Germany", "Spain", "Netherlands"])
-        expect(sectionNamed(verdict, name).tally.mark, name).toBeNull();
+        expect(findSection(verdict, name).tally.mark, name).toBeNull();
     }
   });
 });
@@ -326,15 +326,15 @@ const SPANISH_TRANSFER_ON_FOUR: Profile = {
 const DUTCH_HOSTING_ON_FOUR: Profile = { ...SPANISH_TRANSFER_ON_FOUR, situation: "research", situation_country: "nl" };
 
 /** The country the layout leads with, by name, or null. */
-function leadIn(answers: Profile): string | null {
-  const { lead } = layoutPinOf(verdictFor(answers));
+function readLead(answers: Profile): string | null {
+  const { lead } = makeLayoutPin(composeVerdictFor(answers));
   if (lead === undefined) throw new Error("this verdict draws no country sections");
   return lead;
 }
 
 /** The sections' names in the order drawn, once the first is checked open. */
-function sectionNamesWithFirstOpen(answers: Profile): string[] {
-  const sections = sectionsOpenIn(answers);
+function listSectionNamesWithFirstOpen(answers: Profile): string[] {
+  const sections = listSectionsOpen(answers);
   expect(sections[0]![1], `${sections[0]![0]} is drawn first, collapsed`).toBe(true);
   return sections.map(([name]) => name);
 }
@@ -343,32 +343,32 @@ function sectionNamesWithFirstOpen(answers: Profile): string[] {
 // is open elsewhere; the others keep the dataset's order.
 describe("on the four-country result, the country named at question 3 leads, open", () => {
   it("a job offer in the Netherlands: the Netherlands first and open, then Germany, France, Spain", () => {
-    expect(sectionNamesWithFirstOpen(DUTCH_JOB_OFFER_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
-    expect(leadIn(DUTCH_JOB_OFFER_ON_FOUR)).toBe("Netherlands");
+    expect(listSectionNamesWithFirstOpen(DUTCH_JOB_OFFER_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
+    expect(readLead(DUTCH_JOB_OFFER_ON_FOUR)).toBe("Netherlands");
   });
 
   it("a transfer to Spain: Spain first and open, then Germany, France, the Netherlands", () => {
-    expect(sectionNamesWithFirstOpen(SPANISH_TRANSFER_ON_FOUR)).toEqual(["Spain", "Germany", "France", "Netherlands"]);
-    expect(leadIn(SPANISH_TRANSFER_ON_FOUR)).toBe("Spain");
+    expect(listSectionNamesWithFirstOpen(SPANISH_TRANSFER_ON_FOUR)).toEqual(["Spain", "Germany", "France", "Netherlands"]);
+    expect(readLead(SPANISH_TRANSFER_ON_FOUR)).toBe("Spain");
   });
 
   it("a hosting agreement in the Netherlands: the Netherlands first and open, then Germany, France, Spain", () => {
-    expect(sectionNamesWithFirstOpen(DUTCH_HOSTING_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
-    expect(leadIn(DUTCH_HOSTING_ON_FOUR)).toBe("Netherlands");
+    expect(listSectionNamesWithFirstOpen(DUTCH_HOSTING_ON_FOUR)).toEqual(["Netherlands", "Germany", "France", "Spain"]);
+    expect(readLead(DUTCH_HOSTING_ON_FOUR)).toBe("Netherlands");
   });
 
   it("a named country holding only not-yet rows, a route open in Germany: France first and open all the same", () => {
-    const verdict = verdictFor(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE);
-    expect(layoutPinOf(verdict).strip.open).toBeGreaterThan(0);
-    expect(sectionNamed(verdict, "France").groups.map((g) => g.kind)).toEqual(["not-yet"]);
-    expect(sectionsOpenIn(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE)).toEqual([
+    const verdict = composeVerdictFor(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE);
+    expect(makeLayoutPin(verdict).strip.open).toBeGreaterThan(0);
+    expect(findSection(verdict, "France").groups.map((g) => g.kind)).toEqual(["not-yet"]);
+    expect(listSectionsOpen(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE)).toEqual([
       ["France", true], ["Germany", true], ["Spain", false], ["Netherlands", false],
     ]);
-    expect(leadIn(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE)).toBe("France");
+    expect(readLead(FRENCH_RESEARCHER_WITH_A_GERMAN_ROUTE)).toBe("France");
   });
 
   it("no country named: the explorer keeps the dataset's order, and nothing leads", () => {
-    expect(sectionsOpenIn(PERSONA_C).map(([name]) => name)).toEqual(["Germany", "France", "Spain", "Netherlands"]);
-    expect(leadIn(PERSONA_C)).toBeNull();
+    expect(listSectionsOpen(PERSONA_C).map(([name]) => name)).toEqual(["Germany", "France", "Spain", "Netherlands"]);
+    expect(readLead(PERSONA_C)).toBeNull();
   });
 });

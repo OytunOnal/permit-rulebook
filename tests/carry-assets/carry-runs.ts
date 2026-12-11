@@ -6,7 +6,7 @@ import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/car
 import { makeCarryLogLines } from "../../scripts/cli-carry-assets.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
-import { liveAnswerFor, liveSiteInMemory, type Answer } from "./live-site-in-memory.js";
+import { readLiveAnswerInMemory, openLiveSiteInMemory, type Answer } from "./live-site-in-memory.js";
 
 /**
  * One run of the carry, as its tests read it: its status and what it printed.
@@ -29,7 +29,7 @@ const entry = join(root, "scripts", "carry-assets.mjs");
  * The clock the flow's cases run on: one instant, so no case's outcome turns
  * on how long a runner takes.
  */
-export const fixedClock = (): number => Date.UTC(2026, 9, 23);
+export const readFixedClock = (): number => Date.UTC(2026, 9, 23);
 
 /**
  * The flow, run in this process as the entry runs it, against every in-memory
@@ -41,13 +41,13 @@ export const fixedClock = (): number => Date.UTC(2026, 9, 23);
  * when it threw. Beside the words, `result` is what the flow handed back, so
  * a case asserts the outcome and each refusal's reason rather than a sentence.
  */
-export async function flowRunInProcess(
+export async function runFlowInProcess(
   origin: string,
   into: BuildDirectory | undefined,
   { dryRun = false }: { dryRun?: boolean } = {},
 ): Promise<FlowRun> {
   try {
-    const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor, now: fixedClock, digestOf: hashSha256Hex, dryRun });
+    const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock, digestOf: hashSha256Hex, dryRun });
     return { status: 0, out: makeCarryLogLines(result, { dryRun }).map((line: string) => `${line}\n`).join(""), result };
   } catch (error) {
     return { status: 1, out: String(error), result: undefined };
@@ -60,14 +60,14 @@ export async function flowRunInProcess(
  * status 0, and the site closed whatever the run did. It hands back the run,
  * every path the site was asked for, and the build the flow filled.
  */
-export async function flowRunOnSiteInMemory(
+export async function runFlowOnSiteInMemory(
   answers: Record<string, Answer>,
   have: Record<string, Buffer> = {},
 ): Promise<{ run: CarryRun; asked: string[]; build: BuildInMemory }> {
-  const live = liveSiteInMemory(answers);
+  const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory(have);
   try {
-    const run = await flowRunInProcess(live.url, build);
+    const run = await runFlowInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);
     return { run, asked: live.asked, build };
   } finally { live.close(); }
@@ -93,7 +93,7 @@ export async function flowRunOnSiteInMemory(
  * of its own is how a regression lands somewhere it can be asserted rather
  * than in the working tree.
  */
-export function entryRunAsChildProcess(origin: string, args: string[] = [], cwd?: string): Promise<CarryRun> {
+export function runEntryAsChildProcess(origin: string, args: string[] = [], cwd?: string): Promise<CarryRun> {
   return new Promise((resolve) => {
     const env = { ...process.env, CARRY_ORIGIN: origin };
     execFile(process.execPath, [entry, ...args], { encoding: "utf8", env, cwd }, (error, stdout, stderr) => {
@@ -110,7 +110,7 @@ export function entryRunAsChildProcess(origin: string, args: string[] = [], cwd?
  * line, anchored. Every, and not the first, because one page can be wrong in
  * more than one way at once and each way sends the reader somewhere else.
  */
-export const annotationsOf = (out: string): string => out.split("\n").filter((line) => line.startsWith("::warning::")).join("\n");
+export const readAnnotations = (out: string): string => out.split("\n").filter((line) => line.startsWith("::warning::")).join("\n");
 
 /** Every line the run printed, in order, with no empty one after the last. */
-export const logLinesOf = (out: string): string[] => out.trim().split("\n");
+export const listLogLines = (out: string): string[] => out.trim().split("\n");

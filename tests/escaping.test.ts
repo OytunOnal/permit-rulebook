@@ -18,9 +18,9 @@ import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
-import { builtPages, drawnPages, type ReaderPage } from "./reader-pages.js";
+import { readBuiltPages, drawPages, type ReaderPage } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -35,7 +35,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the attributes the build writes", noBuild);
 
 /** Checks no attribute on `pages` runs into markup, which is what an unescaped
@@ -70,14 +70,14 @@ describe("nothing reaches an attribute unescaped", () => {
   });
 
   it("and no page carries a broken attribute", () => {
-    const pages = drawnPages(PINNED_WATCH_STATE);
+    const pages = drawPages(PINNED_WATCH_STATE);
     expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expectNoBrokenAttribute(pages);
   });
 
   // The policy, the stylesheet links and the client script's tag are written by the build alone.
   it.skipIf(noBuild !== null)("and the build writes no broken attribute into a built page", () => {
-    const pages = builtPages();
+    const pages = readBuiltPages();
     expectAtLeastTheFewestPages(pages, "the build wrote too few pages");
     expectNoBrokenAttribute(pages);
   });
@@ -89,24 +89,24 @@ const TAG = "<img src=https://example.org/x>";
 const TAG_AS_TEXT = "&lt;img src=https://example.org/x&gt;";
 
 /** The middle band of a field's derived bands. */
-const middleBandOf = (seen: Dataset, field: string): string => {
+const findMiddleBand = (seen: Dataset, field: string): string => {
   const bands = deriveBands(seen, field);
   return bands[Math.floor(bands.length / 2)]!.id;
 };
 /** A German job offer that leaves the Opportunity Card open beside the work
  * routes: its funds question is asked for that one route (asked-for.test.ts). */
-const germanyJobOffer = (seen: Dataset): Profile => ({
+const makeGermanyJobOffer = (seen: Dataset): Profile => ({
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree", qualification_recent: "no",
   recognition_de: "not_assessed", experience_5y: "2plus", experience_7y: "3to5", occupation_shortage: "yes",
-  occupation_it: "no", salary_eur_year: middleBandOf(seen, "salary_eur_year"), german: "a1", english: "b2",
+  occupation_it: "no", salary_eur_year: findMiddleBand(seen, "salary_eur_year"), german: "a1", english: "b2",
   age_band: "a30to35", de_stay6m: "no", partner_ck: "no",
 });
 
 /** The asked-for line on the funds question of that walk, or "" where none is drawn. */
-function askedForLineOf(seen: Dataset): string {
+function drawAskedForLine(seen: Dataset): string {
   const question = deriveQuestions(seen).find((q) => q.field === "funds_eur_month")!;
   const html = drawQuestionCard({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   });
   return /<p class="asked-for"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
 }
@@ -117,7 +117,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
     const germany = wrecked.countries.find((c) => c.code === "DE")!;
     germany.name = TAG;
     germany.routes.find((r) => r.id === "de-chancenkarte")!.name = TAG;
-    const line = askedForLineOf(wrecked);
+    const line = drawAskedForLine(wrecked);
     // The line names the route, so both values are in it to be escaped.
     expect(line, "the walk draws no asked-for line").toContain('data-route="de-chancenkarte"');
     expect(line).not.toContain("<img");
@@ -140,7 +140,7 @@ describe("nothing from the dataset reaches the asked-for line's or the set-aside
  * each answer's label and short phrase — the job offer line names the offer and
  * the fields' subjects, the arranged line the arranged answers.
  */
-function wreckedForTheVerdict(): Dataset {
+function wreckForTheVerdict(): Dataset {
   const wrecked = copyOfDataset();
   for (const country of wrecked.countries) {
     country.name = `${country.name} ${TAG}`;
@@ -173,27 +173,27 @@ const BERLIN_JOB_OFFER: Profile = {
 };
 
 /** Everything a verdict paints from these answers: its masthead and its body. */
-const paintedOf = (seen: Dataset, answers: Profile): string => {
+const drawPainted = (seen: Dataset, answers: Profile): string => {
   const verdict = composeVerdict(seen, answers, { cameFrom: null, answered: Object.keys(answers).length });
   const masthead = verdict.action.masthead;
   return [masthead.headline, masthead.sublineHtml ?? escapeHtml(masthead.subline), drawVerdict(verdict)].join("");
 };
 
 describe("nothing from the dataset reaches the verdict's markup unescaped (#167)", () => {
-  const lineOf = (html: string, className: string): string =>
+  const readLine = (html: string, className: string): string =>
     [...html.matchAll(new RegExp(`<p class="${className}">[\\s\\S]*?</p>`, "g"))].map((m) => m[0]).join("");
 
   it("the job offer line draws the offer and the fields it names as text", () => {
-    const html = paintedOf(wreckedForTheVerdict(), EXPLORER);
-    const jobOfferLine = lineOf(html, "job-offer-line");
+    const html = drawPainted(wreckForTheVerdict(), EXPLORER);
+    const jobOfferLine = readLine(html, "job-offer-line");
     expect(jobOfferLine, "precondition: the explorer reads a job offer line").not.toBe("");
     expect(jobOfferLine).toContain(TAG_AS_TEXT);
     expect(html).not.toContain("<img");
   });
 
   it("the arranged line draws the arranged answers as text", () => {
-    const html = paintedOf(wreckedForTheVerdict(), BERLIN_JOB_OFFER);
-    const arranged = lineOf(html, "arranged-line");
+    const html = drawPainted(wreckForTheVerdict(), BERLIN_JOB_OFFER);
+    const arranged = readLine(html, "arranged-line");
     expect(arranged, "precondition: the offer-holder reads an arranged line").not.toBe("");
     expect(arranged).toContain(TAG_AS_TEXT);
     expect(html).not.toContain("<img");
@@ -202,7 +202,7 @@ describe("nothing from the dataset reaches the verdict's markup unescaped (#167)
 
 /** What `draw` returns, run with the Netherlands' name in the country list
  * carrying a tag; the list is put back after. */
-function withTaggedNetherlands<T>(draw: () => T): T {
+function runWithTaggedNetherlands<T>(draw: () => T): T {
   const netherlands = countryVocabulary.countries.find((c) => c.code === "NL");
   if (!netherlands) throw new Error("precondition: the country list holds the Netherlands");
   const name = netherlands.name;
@@ -215,17 +215,17 @@ function withTaggedNetherlands<T>(draw: () => T): T {
 }
 
 describe("nothing from the country list reaches the first screen's country phrases unescaped", () => {
-  const verdictOfDutchOffer = () =>
+  const composeDutchOfferVerdict = () =>
     composeVerdict(SHIPPED_DATASET, DUTCH_JOB_OFFER_ON_FOUR, { cameFrom: null, answered: Object.keys(DUTCH_JOB_OFFER_ON_FOUR).length });
 
   it("the Steps line draws a country's phrase as text", () => {
-    const stepsLine = withTaggedNetherlands(() => verdictOfDutchOffer().action.masthead.stepsLineHtml ?? "");
+    const stepsLine = runWithTaggedNetherlands(() => composeDutchOfferVerdict().action.masthead.stepsLineHtml ?? "");
     expect(stepsLine, "precondition: the Dutch offer on four draws a Steps line naming the Netherlands").toContain(TAG_AS_TEXT);
     expect(stepsLine).not.toContain("<img");
   });
 
   it("the headline's \"One in <country>\" draws the country's phrase as text", () => {
-    const headline = withTaggedNetherlands(() => verdictOfDutchOffer().action.masthead.headline);
+    const headline = runWithTaggedNetherlands(() => composeDutchOfferVerdict().action.masthead.headline);
     expect(headline, "precondition: the Dutch offer on four's headline names the Netherlands").toContain(TAG_AS_TEXT);
     expect(headline).not.toContain("<img");
   });
@@ -233,15 +233,15 @@ describe("nothing from the country list reaches the first screen's country phras
 
 describe("nothing from the dataset reaches a card's path line, badge or gap sentence unescaped", () => {
   it("a full card's path line, its badge's short label and a not-yet row's gap sentence draw the dataset's words as text", () => {
-    const seen = wreckedWithPathWords();
-    const lowest = paintedOf(seen, { ...PERSONA_A, salary_eur_year: "band_0" });
+    const seen = wreckWithPathWords();
+    const lowest = drawPainted(seen, { ...PERSONA_A, salary_eur_year: "band_0" });
     const pathLines = [...lowest.matchAll(/<div class="path">[\s\S]*?<\/div>/g)].map((m) => m[0]).join("");
     const badges = [...lowest.matchAll(/<span class="badge [^"]*">[\s\S]*?<\/span>/g)].map((m) => m[0]).join("");
     expect(pathLines).toContain(escapeHtml(`the IT-specialist path ${TAG}`));
-    expect(badges).toContain(escapeHtml(sayShortOn([figureOn(seen, "salary_eur_year")])));
-    const priya = paintedOf(seen, PRIYA);
+    expect(badges).toContain(escapeHtml(sayShortOn([sayFigure(seen, "salary_eur_year")])));
+    const priya = drawPainted(seen, PRIYA);
     const gap = sayFigureGapSentence({
-      kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: figureOn(seen, "salary_eur_month"),
+      kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: sayFigure(seen, "salary_eur_month"),
     });
     expect(priya).toContain(escapeHtml(gap));
     expect(lowest + priya).not.toContain("<img");
@@ -250,8 +250,8 @@ describe("nothing from the dataset reaches a card's path line, badge or gap sent
 
 /** The verdict's written dataset with a tag in every path's words too, which a
  * full card's path line names. */
-function wreckedWithPathWords(): Dataset {
-  const wrecked = wreckedForTheVerdict();
+function wreckWithPathWords(): Dataset {
+  const wrecked = wreckForTheVerdict();
   for (const route of wrecked.countries.flatMap((c) => c.routes))
     forEachCriterion(route.criteria, (c) => {
       if (c.op !== "any") return;
@@ -261,7 +261,7 @@ function wreckedWithPathWords(): Dataset {
 }
 
 /** A money field as a badge and a gap sentence name it, on a dataset. */
-const figureOn = (seen: Dataset, field: string): string => shortLabelOf(seen, field).toLowerCase();
+const sayFigure = (seen: Dataset, field: string): string => shortLabelOf(seen, field).toLowerCase();
 
 describe("nothing from the dataset reaches the social card's markup (#25)", () => {
   it("a country's name with a tag in it is drawn as text", () => {
@@ -281,7 +281,7 @@ const QUOTE_MARK = 'Q"MARK';
 const ATTRIBUTE_SOURCES = new Set(["name", "label", "short_label", "subject", "quote", "source_url", "info_url", "url"]);
 
 /** The dataset with QUOTE_MARK after every string held under one of ATTRIBUTE_SOURCES' keys. */
-function wreckedWithQuotes(): Dataset {
+function wreckWithQuotes(): Dataset {
   const wrecked = structuredClone(SHIPPED_DATASET);
   const markStrings = (node: unknown): void => {
     if (node === null || typeof node !== "object") return;
@@ -297,25 +297,25 @@ function wreckedWithQuotes(): Dataset {
 
 /** Every page and screen drawn from `seen`: the home page, each country and route page, the data page, every
  * question card on the German job offer's walk, and the explorer's and the Berlin offer's verdicts. */
-function screensDrawnOn(seen: Dataset): ReaderPage[] {
+function drawScreens(seen: Dataset): ReaderPage[] {
   const { head, body, closing } = buildInterviewPage(seen, PINNED_WATCH_STATE);
   const pages = [
     ...buildCountryPages(seen, PINNED_WATCH_STATE), ...buildRoutePages(seen, PINNED_WATCH_STATE), buildDataPage(seen, PINNED_WATCH_STATE),
   ];
   const cards = deriveQuestions(seen).map((question) => drawQuestionCard({
-    dataset: seen, question, answers: germanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
   }));
   return [
     { where: "/", html: head + body + closing },
     ...pages.map(({ path, html }) => ({ where: path, html })),
     { where: "question cards", html: cards.join("") },
-    { where: "verdicts", html: paintedOf(seen, EXPLORER) + paintedOf(seen, BERLIN_JOB_OFFER) },
+    { where: "verdicts", html: drawPainted(seen, EXPLORER) + drawPainted(seen, BERLIN_JOB_OFFER) },
   ];
 }
 
 describe("a quotation mark in the dataset closes no attribute on any screen drawn from it", () => {
   it("every tag carrying the mark carries it escaped", () => {
-    const screens = screensDrawnOn(wreckedWithQuotes());
+    const screens = drawScreens(wreckWithQuotes());
     expect(screens.map((s) => s.html).join(""), "precondition: the mark reaches an attribute")
       .toContain(escapeAttribute(QUOTE_MARK));
     const broken = screens.flatMap(({ where, html }) => [...html.matchAll(/<[a-zA-Z][^>]*>/g)]

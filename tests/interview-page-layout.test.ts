@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { middleBandOf, skipReason, topBandOf, warnNotWalked } from "./browser-walk.js";
-import { FIRST_ANSWER, findLabel, firstQuestion, withInterview } from "./interview-on-site.js";
+import { findMiddleBand, skipReason, findTopBand, warnNotWalked } from "./browser-walk.js";
+import { FIRST_ANSWER, findLabel, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 
 /**
  * `InterviewPage.readCardLayout()` and `readAnswerAt()` on the built site
@@ -15,12 +15,12 @@ if (skipped) warnNotWalked("THE QUESTION CARD'S LAYOUT READ THROUGH INTERVIEWPAG
 const FINISHED: Profile = {
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree", qualification_recent: "no",
   recognition_de: "recognized", experience_5y: "2plus", experience_7y: "3to5", occupation_shortage: "yes",
-  occupation_it: "yes", salary_eur_year: topBandOf("salary_eur_year"), german: "a1", english: "b2",
-  age_band: "a30to35", de_stay6m: "no", partner_ck: "no", funds_eur_month: middleBandOf("funds_eur_month"),
+  occupation_it: "yes", salary_eur_year: findTopBand("salary_eur_year"), german: "a1", english: "b2",
+  age_band: "a30to35", de_stay6m: "no", partner_ck: "no", funds_eur_month: findMiddleBand("funds_eur_month"),
 };
 
 /** Reads the card after the first answer: its layout, its answers, and the answer read at each answer's centre. */
-const readCardAfterAnAnswer = () => withInterview(async (interview) => {
+const readCardAfterAnAnswer = () => walkWithInterview(async (interview) => {
   await interview.open();
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!);
   const layout = (await interview.readCardLayout())!;
@@ -30,7 +30,7 @@ const readCardAfterAnAnswer = () => withInterview(async (interview) => {
 });
 
 /** Reads the layout of the first paint's card, of a card with an asked-for line, and of the verdict. */
-const readThreeLayouts = () => withInterview(async (interview) => {
+const readThreeLayouts = () => walkWithInterview(async (interview) => {
   await interview.open();
   const cold = await interview.readCardLayout();
   await interview.seed({ destination: "all", citizenship: "IN" });

@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { PageLoad } from "../scripts/smoke/smoke.mjs";
 import { THE_DATA } from "../src/lib/copy/frame.js";
-import { inThrowawayFolder } from "./throwaway-folder.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { runInThrowawayFolder } from "./throwaway-folder.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 
 /**
  * Does the site actually run in a browser?
@@ -26,10 +26,10 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
 
 const { serve, ERRORS_KEPT } = await import("../scripts/browser/browser.mjs");
 const { smoke, CHECKS, DEFAULT_SURFACES, findWhyNotOurDevServer } = await import("../scripts/smoke/smoke.mjs");
-const { dist, skipReason, whyNoChrome } = await import("./browser-walk.js");
+const { dist, skipReason, sayWhyNoChrome } = await import("./browser-walk.js");
 
 /** Why the built site cannot be served here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the harness's refusal of the built site served statically", noBuild);
 
 const skipped = skipReason();
@@ -123,7 +123,7 @@ const VIEWPORT_META = '<meta name="viewport" content="width=device-width, initia
 const QUIET = `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>nothing happens here</p></body></html>`;
 
 /** A fixture page that throws `message` as it loads. */
-const throwing = (message: string) =>
+const drawThrowingPage = (message: string) =>
   `<!doctype html><html><head>${VIEWPORT_META}</head><body><script>throw new Error(${JSON.stringify(message)});</script></body></html>`;
 
 /** Every page smoke's checks open, quiet, by file name, and the icon Chrome asks every site for, so its absence is no error. */
@@ -136,10 +136,10 @@ const QUIET_SITE: Record<string, string> = {
 };
 
 /** Smoke's results on the `dist` surface over `pages`, served from a folder made for this walk alone and removed after it. */
-async function smokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
+async function runSmokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
   let results: PageLoad[] = [];
-  // inThrowawayFolder gives its body's value back to no one, so the walk's results are kept here.
-  await inThrowawayFolder(async (folder) => {
+  // runInThrowawayFolder gives its body's value back to no one, so the walk's results are kept here.
+  await runInThrowawayFolder(async (folder) => {
     for (const [name, html] of Object.entries(pages)) {
       mkdirSync(dirname(join(folder, name)), { recursive: true });
       writeFileSync(join(folder, name), html);
@@ -149,12 +149,12 @@ async function smokeOver(pages: Record<string, string>): Promise<PageLoad[]> {
   return results;
 }
 
-const noChrome = whyNoChrome();
+const noChrome = sayWhyNoChrome();
 
 describe.skipIf(noChrome !== null)("smoke's results over fixture pages", () => {
   it("a page that throws fails that page's check with the page-threw reason, carrying its error", async () => {
     const thrown = "the interview broke";
-    const results = await smokeOver({ ...QUIET_SITE, "index.html": throwing(thrown) });
+    const results = await runSmokeOver({ ...QUIET_SITE, "index.html": drawThrowingPage(thrown) });
     const interview = results.find((r) => r.path === "/");
     expect(interview?.kind).toBe("check");
     expect(interview?.failures).toContainEqual(
@@ -167,7 +167,7 @@ describe.skipIf(noChrome !== null)("smoke's results over fixture pages", () => {
     // The interview's stand-in line keeps the first page from counting as
     // drawn, so the walk waits on the page it sends the reader to.
     const sendsTheReaderOn = `<!doctype html><html><head>${VIEWPORT_META}<script>location.replace("moved/");</script></head><body><p class="stand-in">…</p></body></html>`;
-    const results = await smokeOver({ ...QUIET_SITE, "index.html": sendsTheReaderOn, "moved/index.html": throwing(thrown) });
+    const results = await runSmokeOver({ ...QUIET_SITE, "index.html": sendsTheReaderOn, "moved/index.html": drawThrowingPage(thrown) });
     const unplaced = results.filter((r) => r.kind === "unplaced");
     expect(unplaced.map((r) => r.path.endsWith("/moved/"))).toEqual([true]);
     expect(unplaced[0]?.failures).toEqual(
@@ -181,7 +181,7 @@ describe.skipIf(noChrome !== null)("smoke's results over fixture pages", () => {
     const logsPastTheCap = `<!doctype html><html><head>${VIEWPORT_META}</head><body><script>
 for (let i = 0; i < ${ERRORS_KEPT + pastTheCap}; i++) console.error("logged error " + i);
 </script></body></html>`;
-    const results = await smokeOver({ ...QUIET_SITE, "index.html": logsPastTheCap });
+    const results = await runSmokeOver({ ...QUIET_SITE, "index.html": logsPastTheCap });
     const pastTheCapLoads = results.filter((r) => r.failures.some((f) => f.reason === "errors-past-the-cap"));
     expect(pastTheCapLoads.map((r) => [r.kind, r.path, r.failures])).toEqual(
       [["past-the-cap", "*", [{ reason: "errors-past-the-cap", count: pastTheCap }]]]);
@@ -190,7 +190,7 @@ for (let i = 0; i < ${ERRORS_KEPT + pastTheCap}; i++) console.error("logged erro
 
 describe("smoke over a build that is not there", () => {
   it("refuses to walk with the no-build reason, carrying the build directory and no sentence", async () => {
-    await inThrowawayFolder(async (folder) => {
+    await runInThrowawayFolder(async (folder) => {
       const buildDirectory = join(folder, "dist");
       await expect(smoke({ buildDirectory, surfaces: ["dist"] })).rejects.toMatchObject(
         { name: "SmokeRefusal", reason: "no-build", values: { buildDirectory }, message: "no-build" });
@@ -223,7 +223,7 @@ async function probeRefusalFor(answers: Map<string, string>): Promise<string | n
  * Our name on `/data/` and a Vite client, as a copy of the frame would give,
  * with someone else's `/countries.json`: a bare list of names.
  */
-async function lookalikeAnswers(): Promise<Map<string, string>> {
+async function makeLookalikeAnswers(): Promise<Map<string, string>> {
   const { PRODUCT_NAME } = await import("../src/lib/copy/frame.ts");
   return new Map([
     ["/data/", `<h1>${PRODUCT_NAME}</h1>`],
@@ -260,7 +260,7 @@ describe("the harness refuses to walk a process it did not start", () => {
   }, 30000);
 
   it("rejects a dev server that shows the product's name but not this project's country list", async () => {
-    const reason = await probeRefusalFor(await lookalikeAnswers());
+    const reason = await probeRefusalFor(await makeLookalikeAnswers());
     expect(reason).toContain("/countries.json");
     expect(reason).toContain("not this project's country list");
   }, 30000);

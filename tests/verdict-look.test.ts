@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { DESK, PHONE, type BrowserPage, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason, warnNotWalked } from "./browser-walk.js";
-import { distanceBetween, inksOnGroundIn, type InkOnGround, type Rgb, type TextBox } from "./screenshot-ink.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
+import { measureDistance, readInksOnGroundIn, type InkOnGround, type Rgb, type TextBox } from "./screenshot-ink.js";
 
 /**
  * What looks like a control on the results, and where the status badge
@@ -68,8 +68,8 @@ interface Look {
 
 /** In the page: the geometry a case below measures on a drawn results screen, read in one evaluation, as JSON. */
 function readLook(): string {
-  const box = (el: Element) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
-  const lines = (el: Element) => {
+  const readBox = (el: Element) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+  const countLines = (el: Element) => {
     const range = document.createRange();
     range.selectNodeContents(el);
     return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
@@ -79,7 +79,7 @@ function readLook(): string {
     cards: [...document.querySelectorAll("#app article.route")].map((card) => {
       const title = card.querySelector("h3")!;
       const chip = card.querySelector(".country");
-      return { title: box(title), titleLines: lines(title), badge: box(card.querySelector(".badge")!), chip: chip ? box(chip) : null };
+      return { title: readBox(title), titleLines: countLines(title), badge: readBox(card.querySelector(".badge")!), chip: chip ? readBox(chip) : null };
     }),
     railTicks: [...document.querySelectorAll("#app article.route .bar")].flatMap((bar) => {
       const edge = bar.getBoundingClientRect();
@@ -124,17 +124,17 @@ const TALLY_COUNT = "#app .tally i";
 type Part = "text" | "lead" | "edges";
 
 /** In the page: the elements `selector` finds that are drawn, in order. */
-function drawnOf(selector: string): Element[] {
+function listDrawn(selector: string): Element[] {
   return [...document.querySelectorAll(selector)].filter((el) => el.getClientRects().length > 0);
 }
 
 /** In the page: how many of the elements `selector` finds are drawn. */
-function countDrawn(selector: string, drawn: typeof drawnOf): number {
+function countDrawn(selector: string, drawn: typeof listDrawn): number {
   return drawn(selector).length;
 }
 
 /** In the page: scrolls the `index`th drawn element `selector` finds to the middle of the screen. */
-function scrollToMiddle(selector: string, index: number, drawn: typeof drawnOf): void {
+function scrollToMiddle(selector: string, index: number, drawn: typeof listDrawn): void {
   drawn(selector)[index]!.scrollIntoView({ block: "center" });
 }
 
@@ -146,16 +146,16 @@ interface PartOf {
 }
 
 /** In the page: the boxes of `target`'s part, as JSON. */
-function readPartBoxes({ selector, index, part }: PartOf, drawn: typeof drawnOf): string {
+function readPartBoxes({ selector, index, part }: PartOf, drawn: typeof listDrawn): string {
   const el = drawn(selector)[index]!;
-  const textBox = (node: Node) => {
+  const readTextBox = (node: Node) => {
     const range = document.createRange();
     range.selectNodeContents(node);
     const { left, top, width, height } = range.getBoundingClientRect();
     return { left, top, width, height };
   };
-  if (part === "text") return JSON.stringify([textBox(el)]);
-  if (part === "lead") return JSON.stringify([textBox(el.firstChild!)]);
+  if (part === "text") return JSON.stringify([readTextBox(el)]);
+  if (part === "lead") return JSON.stringify([readTextBox(el.firstChild!)]);
   const { left, top, width, height } = el.getBoundingClientRect();
   return JSON.stringify([
     { left, top, width, height },
@@ -179,39 +179,39 @@ function toggleInkSwatch(): string {
 }
 
 /** The ink as the screen draws it: the swatch's own colour, from a screenshot. */
-async function inkOnScreen(page: BrowserPage): Promise<Rgb> {
+async function readInkOnScreen(page: BrowserPage): Promise<Rgb> {
   const swatch = JSON.parse(await page.evaluate(`(${toggleInkSwatch})()`)) as TextBox;
-  const [read] = await inksOnGroundIn(page, [swatch]);
+  const [read] = await readInksOnGroundIn(page, [swatch]);
   await page.evaluate(`(${toggleInkSwatch})()`);
   return read!.ground;
 }
 
 /** How many of the elements `selector` finds are drawn. */
-async function drawnCount(page: BrowserPage, selector: string): Promise<number> {
-  return Number(await page.evaluate(`(${countDrawn})(${JSON.stringify(selector)}, ${drawnOf})`));
+async function countDrawnElements(page: BrowserPage, selector: string): Promise<number> {
+  return Number(await page.evaluate(`(${countDrawn})(${JSON.stringify(selector)}, ${listDrawn})`));
 }
 
 /** The ground and the ink over the boxes of `target`'s part, its element scrolled to the middle of the screen,
  * read from one screenshot. */
-async function inksOfPart(page: BrowserPage, target: PartOf): Promise<InkOnGround[]> {
-  await page.evaluate(`(${scrollToMiddle})(${JSON.stringify(target.selector)}, ${target.index}, ${drawnOf})`);
+async function readInksOfPart(page: BrowserPage, target: PartOf): Promise<InkOnGround[]> {
+  await page.evaluate(`(${scrollToMiddle})(${JSON.stringify(target.selector)}, ${target.index}, ${listDrawn})`);
   await page.waitUntilAtRest();
-  const boxes = JSON.parse(await page.evaluate(`(${readPartBoxes})(${JSON.stringify(target)}, ${drawnOf})`)) as TextBox[];
-  return inksOnGroundIn(page, boxes);
+  const boxes = JSON.parse(await page.evaluate(`(${readPartBoxes})(${JSON.stringify(target)}, ${listDrawn})`)) as TextBox[];
+  return readInksOnGroundIn(page, boxes);
 }
 
 /** The ground and the ink of the `part` of each drawn element `selector` finds, each read on its own. */
-async function inksOfEach(page: BrowserPage, selector: string, part: Part): Promise<InkOnGround[][]> {
+async function readInksOfEach(page: BrowserPage, selector: string, part: Part): Promise<InkOnGround[][]> {
   const read: InkOnGround[][] = [];
-  for (let index = 0; index < await drawnCount(page, selector); index++)
-    read.push(await inksOfPart(page, { selector, index, part }));
+  for (let index = 0; index < await countDrawnElements(page, selector); index++)
+    read.push(await readInksOfPart(page, { selector, index, part }));
   return read;
 }
 
 /** The ink of the text of the first drawn card link, or null where none is drawn. */
-async function linkInkOf(page: BrowserPage): Promise<Rgb | null> {
-  if (await drawnCount(page, DOOR) === 0) return null;
-  return (await inksOfPart(page, { selector: DOOR, index: 0, part: "text" }))[0]!.ink;
+async function readLinkInk(page: BrowserPage): Promise<Rgb | null> {
+  if (await countDrawnElements(page, DOOR) === 0) return null;
+  return (await readInksOfPart(page, { selector: DOOR, index: 0, part: "text" }))[0]!.ink;
 }
 
 /** What one colour scheme showed: whether the page read it as set, the
@@ -226,8 +226,8 @@ interface SchemeSeen<T> {
 
 /** The results screen these answers draw, on `screen`, in each colour scheme set in turn, read by `read` once
  * drawn. */
-async function seenInEachScheme<T>(screen: Screen, answers: Profile, read: (page: BrowserPage) => Promise<T>): Promise<SchemeSeen<T>[]> {
-  return await withSite(async (site) => {
+async function readInEachScheme<T>(screen: Screen, answers: Profile, read: (page: BrowserPage) => Promise<T>): Promise<SchemeSeen<T>[]> {
+  return await walkBuiltSite(async (site) => {
     const { page } = site;
     const interview = new InterviewPage(site);
     const out: SchemeSeen<T>[] = [];
@@ -238,7 +238,7 @@ async function seenInEachScheme<T>(screen: Screen, answers: Profile, read: (page
       await page.waitUntilAtRest();
       const isSet = Boolean(await page.evaluate(`matchMedia("(prefers-color-scheme: ${scheme})").matches`));
       const state = String(await page.evaluate(`document.getElementById("app").dataset.state`));
-      out.push({ scheme, isSet, state, ink: await inkOnScreen(page), seen: await read(page) });
+      out.push({ scheme, isSet, state, ink: await readInkOnScreen(page), seen: await read(page) });
     }
     return out;
   }, screen);
@@ -255,8 +255,8 @@ function expectEachSchemeOnResults(seen: SchemeSeen<unknown>[]): void {
 
 /** The results screens these answers draw, each a finished record so the page draws its verdict on arrival, read
  * once each is drawn. */
-async function looksAt(screen: Screen, profiles: Profile[]): Promise<Look[]> {
-  return await withSite(async (site) => {
+async function readLooks(screen: Screen, profiles: Profile[]): Promise<Look[]> {
+  return await walkBuiltSite(async (site) => {
     const interview = new InterviewPage(site);
     const out: Look[] = [];
     for (const answers of profiles) {
@@ -269,7 +269,7 @@ async function looksAt(screen: Screen, profiles: Profile[]): Promise<Look[]> {
 }
 
 /** Where a box's vertical centre is. */
-const centreOf = (b: Box): number => (b.top + b.bottom) / 2;
+const findCentre = (b: Box): number => (b.top + b.bottom) / 2;
 
 describe.skipIf(skipped !== null)("verdict look — in the browser", () => {
   for (const [name, screen] of [["390x844", PHONE], ["1280x900", DESK]] as const) {
@@ -297,7 +297,7 @@ describe.skipIf(skipped !== null)("verdict look — in the browser", () => {
 
 /** Checks, on this screen, each card's badge sits above its title, on the country's name's line where it carries one. */
 async function expectBadgeOnTheCardsFirstLine(screen: Screen): Promise<void> {
-  const [flat, sections] = await looksAt(screen, [SPAIN_JOB_OFFER, FOUR_SPAIN_JOB_OFFER]);
+  const [flat, sections] = await readLooks(screen, [SPAIN_JOB_OFFER, FOUR_SPAIN_JOB_OFFER]);
   for (const look of [flat!, sections!]) expect(look.state).toBe("results");
   // The precondition: cards with the chip, cards without, and at 390 a
   // one-line and a two-line title among the cards with it.
@@ -310,7 +310,7 @@ async function expectBadgeOnTheCardsFirstLine(screen: Screen): Promise<void> {
   for (const card of [...withChip, ...withoutChip]) {
     expect(card.badge.bottom, "the badge is not above the title").toBeLessThanOrEqual(card.title.top + 0.5);
     if (!card.chip) continue;
-    const centre = centreOf(card.badge);
+    const centre = findCentre(card.badge);
     expect(centre, "the badge's centre is above the country's name's line").toBeGreaterThanOrEqual(card.chip.top);
     expect(centre, "the badge's centre is below the country's name's line").toBeLessThanOrEqual(card.chip.bottom);
   }
@@ -319,23 +319,23 @@ async function expectBadgeOnTheCardsFirstLine(screen: Screen): Promise<void> {
 /** Asserts the link is drawn, and in a colour that is not ink, so a text in the link's colour fails. */
 function expectLinkNotInInk(scheme: ColourScheme, link: Rgb | null, ink: Rgb): void {
   expect(link, `precondition, ${scheme}: a card's link is drawn`).not.toBeNull();
-  expect(distanceBetween(link!, ink), `precondition, ${scheme}: the link is drawn ${link}, the ink is ${ink}`)
+  expect(measureDistance(link!, ink), `precondition, ${scheme}: the link is drawn ${link}, the ink is ${ink}`)
     .toBeGreaterThan(INK_TOLERANCE);
 }
 
 /** Asserts `what` is drawn in ink. */
 function expectInInk(what: string, read: InkOnGround, ink: Rgb): void {
-  expect(distanceBetween(read.ink, read.ground), `precondition: ${what} is drawn`).toBeGreaterThan(DRAWN_AT_LEAST);
-  expect(distanceBetween(read.ink, ink), `${what} is drawn ${read.ink}, the ink is ${ink}`).toBeLessThan(INK_TOLERANCE);
+  expect(measureDistance(read.ink, read.ground), `precondition: ${what} is drawn`).toBeGreaterThan(DRAWN_AT_LEAST);
+  expect(measureDistance(read.ink, ink), `${what} is drawn ${read.ink}, the ink is ${ink}`).toBeLessThan(INK_TOLERANCE);
 }
 
 /** Checks, on this screen and in each colour scheme, each step heading and its step's name are drawn in ink, not
  * the link's colour. */
 async function expectStepHeadingsInInk(screen: Screen): Promise<void> {
-  const seen = await seenInEachScheme(screen, GERMANY_JOB_OFFER, async (page) => ({
-    link: await linkInkOf(page),
-    headings: await inksOfEach(page, STEP_HEADING, "lead"),
-    names: await inksOfEach(page, STEP_NAME, "text"),
+  const seen = await readInEachScheme(screen, GERMANY_JOB_OFFER, async (page) => ({
+    link: await readLinkInk(page),
+    headings: await readInksOfEach(page, STEP_HEADING, "lead"),
+    names: await readInksOfEach(page, STEP_NAME, "text"),
   }));
   expectEachSchemeOnResults(seen);
   for (const { scheme, ink, seen: { link, headings, names } } of seen) {
@@ -350,9 +350,9 @@ async function expectStepHeadingsInInk(screen: Screen): Promise<void> {
 /** Checks, on this screen and in each colour scheme, each country tally's counts are drawn in ink, not the link's
  * colour. */
 async function expectTallyCountsInInk(screen: Screen): Promise<void> {
-  const seen = await seenInEachScheme(screen, FOUR_GERMANY_JOB_OFFER, async (page) => ({
-    link: await linkInkOf(page),
-    counts: await inksOfEach(page, TALLY_COUNT, "text"),
+  const seen = await readInEachScheme(screen, FOUR_GERMANY_JOB_OFFER, async (page) => ({
+    link: await readLinkInk(page),
+    counts: await readInksOfEach(page, TALLY_COUNT, "text"),
   }));
   expectEachSchemeOnResults(seen);
   for (const { scheme, ink, seen: { link, counts } } of seen) {
@@ -365,15 +365,15 @@ async function expectTallyCountsInInk(screen: Screen): Promise<void> {
 /** Checks, on this screen and in each colour scheme, no edge of a strip's counter reads other than the counter's
  * own ground. */
 async function expectCountersWithoutBorder(screen: Screen): Promise<void> {
-  const seen = await seenInEachScheme(screen, SPAIN_JOB_OFFER, (page) => inksOfEach(page, COUNTER, "edges"));
+  const seen = await readInEachScheme(screen, SPAIN_JOB_OFFER, (page) => readInksOfEach(page, COUNTER, "edges"));
   expectEachSchemeOnResults(seen);
   for (const { scheme, seen: counters } of seen) {
     expect(counters.length, `precondition, ${scheme}: counters on the strip`).toBeGreaterThan(0);
     for (const [i, [box, ...edges]] of counters.entries()) {
-      expect(distanceBetween(box!.ink, box!.ground), `precondition, ${scheme}: counter ${i + 1} is drawn`)
+      expect(measureDistance(box!.ink, box!.ground), `precondition, ${scheme}: counter ${i + 1} is drawn`)
         .toBeGreaterThan(DRAWN_AT_LEAST);
       for (const [side, edge] of ["top", "right", "bottom", "left"].map((s, j) => [s, edges[j]!] as const))
-        expect(distanceBetween(edge.ground, box!.ground), `${scheme}: counter ${i + 1}'s ${side} edge reads ${edge.ground}`)
+        expect(measureDistance(edge.ground, box!.ground), `${scheme}: counter ${i + 1}'s ${side} edge reads ${edge.ground}`)
           .toBeLessThan(BORDER_TOLERANCE);
     }
   }
@@ -381,7 +381,7 @@ async function expectCountersWithoutBorder(screen: Screen): Promise<void> {
 
 /** Checks, on this screen, each rail tick sits on the amount it marks, where a margin would move it off. */
 async function expectRailTicksOnTheirAmounts(screen: Screen): Promise<void> {
-  const [look] = await looksAt(screen, [GERMANY_JOB_OFFER]);
+  const [look] = await readLooks(screen, [GERMANY_JOB_OFFER]);
   expect(look!.state).toBe("results");
   expect(look!.railTicks.length, "precondition: a card draws a rail").toBeGreaterThan(0);
   for (const tick of look!.railTicks) {

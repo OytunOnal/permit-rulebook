@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { ARROW, FUNCTION, lines, refusalsOf, ruleSettingFor } from "./code-to-lint.js";
+import { ARROW, FUNCTION, joinLines, refusalsOf, readRuleSetting } from "./code-to-lint.js";
 
 /**
  * The lint refuses a fixed wait in a test (#230, rulings 2 and 11): a sleep, a
@@ -21,7 +21,7 @@ const STAND_IN_ORIGIN = "tests/carry-assets/stand-in-origin.ts";
 /** The rule's messages on `code` linted as the file at `filePath`, once the
  * config is seen to run the rule there. */
 async function lintForFixedWaits(code: string, filePath = A_TEST): Promise<string[]> {
-  expect(await ruleSettingFor(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
+  expect(await readRuleSetting(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
   return refusalsOf(code, filePath, RULE);
 }
 
@@ -32,7 +32,7 @@ const expectItPointsAtTheWaits = (message: string | undefined) => {
 
 describe("the lint on a fixed wait", () => {
   it("a sleep in a test file is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       `export async ${FUNCTION} read(): Promise<void> {`,
       `  await new Promise((r) ${ARROW} setTimeout(r, 900));`,
       `  await new Promise<void>((resolve) ${ARROW} { setTimeout(() ${ARROW} resolve(), 300); });`,
@@ -43,7 +43,7 @@ describe("the lint on a fixed wait", () => {
   });
 
   it("goto(url, 900) is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       "interface Page { goto(url: string, ms?: number): Promise<void> }",
       `export async ${FUNCTION} open(page: Page, url: string): Promise<void> {`,
       "  await page.goto(url, 900);",
@@ -57,7 +57,7 @@ describe("the lint on a fixed wait", () => {
 
 describe("the lint on a navigation given a time", () => {
   it("a bare goto(url, 900) is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       `declare ${FUNCTION} goto(url: string, ms?: number): Promise<void>;`,
       `export async ${FUNCTION} open(url: string): Promise<void> {`,
       "  await goto(url, 900);",
@@ -69,7 +69,7 @@ describe("the lint on a navigation given a time", () => {
   });
 
   it("navigate(url, 900) is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       "interface Page { navigate(url: string, ms?: number): Promise<void> }",
       `export async ${FUNCTION} open(page: Page, url: string): Promise<void> {`,
       "  await page.navigate(url, 900);",
@@ -89,7 +89,7 @@ describe("the lint on Node's promised timers", () => {
     ["a dynamic import", [`export const read = async () ${ARROW} (await import("node:timers/promises")).setTimeout(900);`]],
   ] as const)
     it(`Node's promised timers taken by ${how} are an error`, async () => {
-      const refused = await lintForFixedWaits(lines(...code));
+      const refused = await lintForFixedWaits(joinLines(...code));
       expect(refused).toHaveLength(1);
       expectItPointsAtTheWaits(refused[0]);
     });
@@ -97,7 +97,7 @@ describe("the lint on Node's promised timers", () => {
 
 describe("the lint on a sleep by another timer or another name", () => {
   it("a setInterval that resolves a promise is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       `export async ${FUNCTION} read(): Promise<void> {`,
       `  await new Promise<void>((resolve) ${ARROW} { const every = setInterval(() ${ARROW} { clearInterval(every); resolve(); }, 300); });`,
       "}",
@@ -107,7 +107,7 @@ describe("the lint on a sleep by another timer or another name", () => {
   });
 
   it("a timer handed a promise's resolve under another name is an error", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       `export async ${FUNCTION} read(): Promise<void> {`,
       `  await new Promise<void>((resolve) ${ARROW} { const done = resolve; setTimeout(done, 300); });`,
       `  let release = () ${ARROW} {};`,
@@ -129,7 +129,7 @@ describe("the lint on a timer that is no wait", () => {
   });
 
   it("a setTimeout inside a string sent to the page is not", async () => {
-    const refused = await lintForFixedWaits(lines(
+    const refused = await lintForFixedWaits(joinLines(
       "interface Page { evaluate(expression: string): Promise<string> }",
       `export async ${FUNCTION} tapNextTask(page: Page): Promise<void> {`,
       `  await page.evaluate('setTimeout(() ${ARROW} { window.__arrived = "here"; }, 300), 0');`,

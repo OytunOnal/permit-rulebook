@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
-import { interviewFrameAlone } from "./frame-alone.js";
-import { POLICY_TAG, builtPages, type ReaderPage } from "./reader-pages.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { drawInterviewFrameAlone } from "./frame-alone.js";
+import { POLICY_TAG, readBuiltPages, type ReaderPage } from "./reader-pages.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { FIRST_PAINT_SCRIPT } from "../src/lib/first-paint.js";
 import { COPY_SCRIPT } from "../src/lib/clipboard.js";
 import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../src/lib/traffic-counter.js";
@@ -21,14 +21,14 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The menu script, read through the frame's entry: the frame keeps it private. */
-const MENU_SCRIPT = interviewFrameAlone(SHIPPED_DATASET).menuScript;
+const MENU_SCRIPT = drawInterviewFrameAlone(SHIPPED_DATASET).menuScript;
 
 /** A script's hash as a policy names it: CSP's `'sha256-…'` source, over the script's UTF-8 bytes. */
-const sha256 = (source: string): string =>
+const composeHashSource = (source: string): string =>
   `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
 
 /** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 
 /**
  * The policy as SHIPPED. It is read off a built page rather than recomputed
@@ -36,7 +36,7 @@ const noBuild = whyNoBuild("dist/");
  * scripts it would block, and a test process is a dev environment
  * (2026-09-08).
  */
-const shipped = (pages: ReaderPage[]): string => {
+const readShippedPolicy = (pages: ReaderPage[]): string => {
   const home = pages.find((p) => p.where === "/index.html");
   expect(home, "nothing is built — run npm run build").toBeDefined();
   const found = POLICY_TAG.exec(home!.html);
@@ -61,7 +61,7 @@ function expectTheSamePolicyEverywhere(pages: ReaderPage[]): void {
 
 /** Checks the policy names the counter's two hosts and nothing else off this site. */
 function expectOnlyTheCounterOffSite(pages: ReaderPage[]): void {
-  const policy = shipped(pages);
+  const policy = readShippedPolicy(pages);
   expect(policy).toContain(`script-src 'self' ${TRAFFIC_COUNTER_SCRIPT}`);
   expect(policy).toContain(`connect-src 'self' ${new URL(TRAFFIC_COUNTER_REPORTS).origin}`);
   expect(policy).toContain("default-src 'self'");
@@ -86,7 +86,7 @@ function expectInlineScriptsHashed(page: ReaderPage, policy: string): void {
       expect(() => JSON.parse(source!), `${page.where}: a data block that is not data`).not.toThrow();
       continue;
     }
-    expect(policy, `${page.where}: an inline script the policy does not hash`).toContain(sha256(source!));
+    expect(policy, `${page.where}: an inline script the policy does not hash`).toContain(composeHashSource(source!));
   }
 }
 
@@ -101,7 +101,7 @@ function expectInlineScriptsHashed(page: ReaderPage, policy: string): void {
  * policy for a string only one page carries.
  */
 function expectEveryRunningInlineScriptHashed(pages: ReaderPage[]): void {
-  const policy = shipped(pages);
+  const policy = readShippedPolicy(pages);
   for (const page of pages) expectInlineScriptsHashed(page, policy);
 }
 
@@ -114,18 +114,18 @@ function expectEveryRunningInlineScriptHashed(pages: ReaderPage[]): void {
  * script, or a page quietly running one it should not, turns this red.
  */
 function expectExactlyTheScriptsEachPageNeeds(pages: ReaderPage[]): void {
-  const policy = shipped(pages);
+  const policy = readShippedPolicy(pages);
   const hashes = [...policy.matchAll(/'sha256-[^']*'/g)].map((m) => m[0]);
   expect(hashes.length).toBe(3);
-  expect(new Set(hashes)).toEqual(new Set([MENU_SCRIPT, FIRST_PAINT_SCRIPT, COPY_SCRIPT].map(sha256)));
+  expect(new Set(hashes)).toEqual(new Set([MENU_SCRIPT, FIRST_PAINT_SCRIPT, COPY_SCRIPT].map(composeHashSource)));
   const scriptsOfPage: Record<string, string[]> = {
     "/index.html": [FIRST_PAINT_SCRIPT, MENU_SCRIPT],
     "/feedback/index.html": [MENU_SCRIPT, COPY_SCRIPT],
   };
   for (const page of pages) {
-    const running = [...page.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => sha256(m[1]!));
+    const running = [...page.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => composeHashSource(m[1]!));
     const wanted = scriptsOfPage[page.where] ?? [MENU_SCRIPT];
-    expect(running, `${page.where} runs ${running.length} inline scripts`).toEqual(wanted.map(sha256));
+    expect(running, `${page.where} runs ${running.length} inline scripts`).toEqual(wanted.map(composeHashSource));
   }
 }
 
@@ -142,7 +142,7 @@ if (noBuild) warnBuildNotTested("the built pages' content policy", noBuild);
 
 describe.skipIf(noBuild !== null)("every page states what may run on it", () => {
   // Read only where there is a build: a skipped describe's body still runs, and the read throws without one.
-  const pages = noBuild === null ? builtPages() : [];
+  const pages = noBuild === null ? readBuiltPages() : [];
 
   beforeAll(() => {
     expectAtLeastTheFewestPages(pages, "nothing is built — run npm run build");

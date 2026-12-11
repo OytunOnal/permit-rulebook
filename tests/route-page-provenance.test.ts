@@ -10,13 +10,13 @@ import { listRouteAddresses, composeRoutePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
 import { NOTE_SEPARATOR, composeSeparatorNote } from "../src/lib/quote.js";
-import { plainTextOf } from "./text-of.js";
+import { readPlainText } from "./text-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
-import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
+import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
+import { findAuthorityRoutePageLinks } from "./authority-route-page-links.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
-import { routeOf } from "./route-of.js";
-import { everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
+import { findRoute } from "./route-of.js";
+import { listEveryDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -32,7 +32,7 @@ const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 type GteCriterion = Extract<Criterion, { op: "gte" }>;
 
 /** The notices the dataset says are about `route`. */
-const noticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
+const listNoticesOn = (d: Dataset, route: Route): Notice[] => (d.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("renders a page for every route, at an address a person can read", () => {
@@ -59,7 +59,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount and every quote on every page is the dataset's", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-      const text = plainTextOf(page.html);
+      const text = readPlainText(page.html);
       const route = address.route;
       let checked = 0;
       forEachCriterion(route.criteria, (c) => {
@@ -94,7 +94,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
     const address = listRouteAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = plainTextOf(buildRoutePage(moved, address, PINNED_WATCH_STATE).html);
+    const text = readPlainText(buildRoutePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -107,11 +107,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     }
     // And the frame says which language, in the reader's words.
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    const salary = routeOf(SHIPPED_DATASET, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
+    const salary = findRoute(SHIPPED_DATASET, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
     const frame = sayLanguageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
-    expect(plainTextOf(de.html)).toContain(frame);
+    expect(readPlainText(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(plainTextOf(de.html)).toContain(`${sayReadOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
+    expect(readPlainText(de.html)).toContain(`${sayReadOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
@@ -121,7 +121,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(composeSeparatorNote(50700, "at least 50,700 euro")).toBe("");
     expect(composeSeparatorNote(50700, "the general threshold applies")).toBe("");
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(plainTextOf(de.html)).toContain(saySameNumberNote("50.700", "50,700"));
+    expect(readPlainText(de.html)).toContain(saySameNumberNote("50.700", "50,700"));
   });
 });
 
@@ -156,7 +156,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         address.route.summary ?? "", address.route.scope.reason,
         ...routeStatements(address.route).flatMap((st) => [st.text, st.source?.quote ?? ""]),
         ...(address.route.readings ?? []).map((r) => r.text),
-        noPermitNeededNoticeOf(SHIPPED_DATASET).body, noPermitNeededNoticeOf(SHIPPED_DATASET).source.quote,
+        findNoPermitNeededNotice(SHIPPED_DATASET).body, findNoPermitNeededNotice(SHIPPED_DATASET).source.quote,
       ].join(" ");
       for (const amount of printed) {
         if (prose.includes(amount)) continue;
@@ -183,7 +183,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // with no reader shows both, so it holds both.
       for (const st of routeStatements(address.route))
         for (const value of statementSources(st)) held.add(escapeHtml(value.quote));
-      held.add(escapeHtml(noPermitNeededNoticeOf(SHIPPED_DATASET).source.quote));
+      held.add(escapeHtml(findNoPermitNeededNotice(SHIPPED_DATASET).source.quote));
       // And every side of a notice the dataset says is about THIS route: the
       // Algerian talent question stands on two authorities disagreeing and on
       // the page that says what the reader gets instead, and all three are
@@ -191,7 +191,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // than a card (s8). The scoping is the dataset's, not the page's: a
       // notice held for another route is still a sentence this page may not
       // print.
-      for (const n of noticesOn(SHIPPED_DATASET, address.route))
+      for (const n of listNoticesOn(SHIPPED_DATASET, address.route))
         for (const value of noticeSources(n)) held.add(escapeHtml(value.quote));
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const q of quoted)
@@ -202,16 +202,16 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 /** A link's markup without what is its route's own, its address and its
  * words: what every route's link shares. */
-const markupAround = (link: string): string => link.replace(/\bhref="[^"]*"/, 'href=""').replace(/>[^<]*</, "><");
+const readMarkupAround = (link: string): string => link.replace(/\bhref="[^"]*"/, 'href=""').replace(/>[^<]*</, "><");
 
 /** A route page's header: its route's name, the lede under it and the read stamp. */
-const mastheadOf = (html: string): string => /<header class="masthead\b[^"]*">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+const readMasthead = (html: string): string => /<header class="masthead\b[^"]*">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
 
 describe("a route page links to its authority's route page in its header", () => {
   it("every route page carries, in its header under the summary, exactly one link to its route's authority's route page, as the result card draws it", () => {
-    const onCards = everyDrawnRouteIn(verdictFor(PRIYA_EXPLORING_ALL)).flatMap((drawn) => {
-      const route = routeOf(SHIPPED_DATASET, drawn.route);
-      return authorityRoutePageLinksIn(drawn.html, route.info_url).map((link) => markupAround(link.markup));
+    const onCards = listEveryDrawnRoute(composeVerdictFor(PRIYA_EXPLORING_ALL)).flatMap((drawn) => {
+      const route = findRoute(SHIPPED_DATASET, drawn.route);
+      return findAuthorityRoutePageLinks(drawn.html, route.info_url).map((link) => readMarkupAround(link.markup));
     });
     const cardMarkup = [...new Set(onCards)];
     expect(onCards.length, "precondition: the results screen draws the link").toBeGreaterThan(0);
@@ -221,13 +221,13 @@ describe("a route page links to its authority's route page in its header", () =>
     const offenders: string[] = [];
     addresses.forEach(({ route }, i) => {
       const { html, path } = pages[i]!;
-      const header = mastheadOf(html);
-      const inHeader = authorityRoutePageLinksIn(header, route.info_url);
-      const onPage = authorityRoutePageLinksIn(html, route.info_url);
+      const header = readMasthead(html);
+      const inHeader = findAuthorityRoutePageLinks(header, route.info_url);
+      const onPage = findAuthorityRoutePageLinks(html, route.info_url);
       const afterSummary = header.indexOf("</p>", header.indexOf('class="lede"'));
       if (inHeader.length !== 1 || onPage.length !== 1) offenders.push(`${path}: ${inHeader.length} in its header, ${onPage.length} on the page`);
       else if (inHeader[0]!.at < afterSummary) offenders.push(`${path}: before the end of its summary`);
-      else if (markupAround(inHeader[0]!.markup) !== cardMarkup[0]) offenders.push(`${path}: ${inHeader[0]!.markup} where the card draws ${cardMarkup[0]}`);
+      else if (readMarkupAround(inHeader[0]!.markup) !== cardMarkup[0]) offenders.push(`${path}: ${inHeader[0]!.markup} where the card draws ${cardMarkup[0]}`);
     });
     expect(offenders).toEqual([]);
   });

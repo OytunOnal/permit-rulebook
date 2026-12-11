@@ -28,10 +28,10 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * browser hands back from `getAttribute` — an `&` between two parameters is
  * `&amp;` in the attribute and an `&` to everything that reads it.
  */
-const mailtos = (html: string): string[] =>
+const listMailtos = (html: string): string[] =>
   [...html.matchAll(/href="(mailto:[^"]*)"/g)].map((m) => m[1]!.split("&amp;").join("&"));
 /** And every Gmail link, the same way. */
-const gmails = (html: string): string[] =>
+const listGmailLinks = (html: string): string[] =>
   [...html.matchAll(/href="(https:\/\/mail\.google\.com\/[^"]*)"/g)].map((m) => m[1]!.split("&amp;").join("&"));
 
 /** Checks the page sits at /feedback/ and its own sentences are the copy's. */
@@ -68,15 +68,15 @@ function expectButtonsOpenGmail(): void {
   // The button opens Gmail, as a mailto: opens nothing on a desktop with no
   // mail app. Same address, same subject, same headings, in Gmail's query.
   const wanted = FEEDBACK_DOORS.map(composeFeedbackGmail);
-  expect(gmails(feedbackPageBuilt.html)).toEqual(wanted);
-  const body = (lines: string) => encodeURIComponent(lines);
+  expect(listGmailLinks(feedbackPageBuilt.html)).toEqual(wanted);
+  const encodeBody = (lines: string) => encodeURIComponent(lines);
   expect(wanted[0]).toBe(
     `${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=Wrong%20information&body=${
-      body("Page:\nWhat it says:\nWhat the source says:\nWhere (link):")}`,
+      encodeBody("Page:\nWhat it says:\nWhat the source says:\nWhere (link):")}`,
   );
   expect(wanted[1]).toBe(
     `${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=Missing&body=${
-      body("What:\nWhere you looked for it:")}`,
+      encodeBody("What:\nWhere you looked for it:")}`,
   );
   expect(wanted[2]).toBe(`${GMAIL_COMPOSE_URL}?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_ADDRESS)}&su=Feedback`);
   // Each button is the door's own, in order, and leaves the site the way
@@ -91,7 +91,7 @@ function expectButtonsOpenGmail(): void {
 /** Checks each door's own-app line is its exact mailto, after the button and before the template. */
 function expectOwnAppLineUnderEachButton(): void {
   const wanted = FEEDBACK_DOORS.map(composeFeedbackMailto);
-  expect(mailtos(feedbackPageBuilt.html).slice(0, 3)).toEqual(wanted);
+  expect(listMailtos(feedbackPageBuilt.html).slice(0, 3)).toEqual(wanted);
   expect(wanted[0]).toBe(
     `mailto:${FEEDBACK_ADDRESS}?subject=Wrong%20information&body=${
       encodeURIComponent("Page:\nWhat it says:\nWhat the source says:\nWhere (link):")}`,
@@ -145,7 +145,7 @@ function expectAddressIsCopyButton(): void {
   const seen = feedbackPageBuilt.html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, " ").replace(/<[^>]*>/g, " ");
   expect(seen.match(/\bCopy\b/), "a visible Copy word").toBeNull();
   // The page's mailto: links are the three doors' second links, and no other.
-  expect(mailtos(feedbackPageBuilt.html)).toEqual(FEEDBACK_DOORS.map(composeFeedbackMailto));
+  expect(listMailtos(feedbackPageBuilt.html)).toEqual(FEEDBACK_DOORS.map(composeFeedbackMailto));
   // And the page runs the script that makes the button work.
   expect(feedbackPageBuilt.html).toContain(`<script>${COPY_SCRIPT}</script>`);
 }
@@ -243,8 +243,8 @@ function expectGmailIsCopyAndAddressOnly(): void {
 /** Checks no mail link on the page names a country, a route id or an arrival query. */
 function expectNoMailLinkNamesAnAnswer(): void {
   const fields = new Set(SHIPPED_DATASET.countries.flatMap((c) => c.routes.map((r) => r.id)));
-  expect(gmails(feedbackPageBuilt.html).length, "no Gmail links on the page").toBe(FEEDBACK_DOORS.length);
-  for (const href of [...mailtos(feedbackPageBuilt.html), ...gmails(feedbackPageBuilt.html)]) {
+  expect(listGmailLinks(feedbackPageBuilt.html).length, "no Gmail links on the page").toBe(FEEDBACK_DOORS.length);
+  for (const href of [...listMailtos(feedbackPageBuilt.html), ...listGmailLinks(feedbackPageBuilt.html)]) {
     const decoded = decodeURIComponent(href).toLowerCase();
     for (const link of listCountryLinks(SHIPPED_DATASET))
       expect(decoded.includes(link.label.toLowerCase()), `${href} names ${link.label}`).toBe(false);

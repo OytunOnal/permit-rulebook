@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refusalsOf, ruleSettingFor } from "./code-to-lint.js";
+import { refusalsOf, readRuleSetting } from "./code-to-lint.js";
 
 /**
  * The lint refuses a file named `index` in the code and the scripts (#309,
@@ -31,7 +31,7 @@ const NAMED_FILES = ["src/lib/a-module/a-module.ts", "scripts/a-tool/open-tool.m
 describe("the lint on files named index", () => {
   it("the config runs the rule on every file the cases lint", async () => {
     for (const filePath of [...INDEX_FILES, ...NAMED_FILES])
-      expect(await ruleSettingFor(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
+      expect(await readRuleSetting(filePath, RULE), `the config runs no ${RULE} on ${filePath}`).toEqual([2]);
   });
 
   it.each(INDEX_FILES)("%s is refused, the refusal naming the rule it breaks", async (filePath) => {
@@ -43,7 +43,7 @@ describe("the lint on files named index", () => {
   });
 
   it("a page named index is a route, outside the rule", async () => {
-    expect(await ruleSettingFor("src/pages/index.astro", RULE)).toBeUndefined();
-    expect(await ruleSettingFor("src/pages/[country]/index.astro", RULE)).toBeUndefined();
+    expect(await readRuleSetting("src/pages/index.astro", RULE)).toBeUndefined();
+    expect(await readRuleSetting("src/pages/[country]/index.astro", RULE)).toBeUndefined();
   });
 });

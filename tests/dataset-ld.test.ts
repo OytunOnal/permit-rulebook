@@ -10,9 +10,9 @@ import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-pag
 import { buildCountryPages } from "../src/lib/country-page.js";
 import { buildDataPage } from "../src/lib/data-page.js";
 import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { LD_JSON_BLOCK, POLICY_TAG, drawnHomeDocument } from "./reader-pages.js";
+import { LD_JSON_BLOCK, POLICY_TAG, drawHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 
 /**
  * The data page tells a dataset index what it is holding.
@@ -28,9 +28,9 @@ import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
  * the page itself prints.
  */
 const dataset = rawDataset as Dataset;
-const root = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const resolveFromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 /** Why the built site cannot be read here, or null when it can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the built downloads and the built pages' policy", noBuild);
 const blockText = drawDatasetLd(dataset, DATA_PATH, reckonDatasetFacts(dataset, PINNED_WATCH_STATE));
 const block = JSON.parse(blockText) as Record<string, unknown>;
@@ -53,8 +53,8 @@ function expectOnlyBuiltDownloads(): void {
   for (const distribution of distributions) {
     expect(distribution.encodingFormat).toBe("application/json");
     const path = new URL(distribution.contentUrl).pathname;
-    expect(existsSync(root(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
-    JSON.parse(readFileSync(root(`dist${path}`), "utf8")); // and it is JSON
+    expect(existsSync(resolveFromRoot(`dist${path}`)), `${distribution.contentUrl} is offered but not built`).toBe(true);
+    JSON.parse(readFileSync(resolveFromRoot(`dist${path}`), "utf8")); // and it is JSON
   }
 }
 
@@ -104,16 +104,16 @@ function expectTheBlockInTheDataPage(): void {
  * written: the suite draws none.
  */
 function expectTheHomePagesPolicyOnTheDataPage(): void {
-  const policyOf = (page: string) =>
-    readFileSync(root(page), "utf8").match(POLICY_TAG)?.[1] ?? "";
-  expect(policyOf("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
-  expect(policyOf("dist/data/index.html")).toBe(policyOf("dist/index.html"));
+  const readPolicy = (page: string) =>
+    readFileSync(resolveFromRoot(page), "utf8").match(POLICY_TAG)?.[1] ?? "";
+  expect(readPolicy("dist/index.html"), "precondition: the built home page carries a policy").not.toBe("");
+  expect(readPolicy("dist/data/index.html")).toBe(readPolicy("dist/index.html"));
 }
 
 /** Checks the home, a country and a route page carry no structured data block. */
 function expectNoBlockOffTheDataPage(): void {
   const pages = {
-    "/": drawnHomeDocument(PINNED_WATCH_STATE),
+    "/": drawHomeDocument(PINNED_WATCH_STATE),
     "/germany": buildCountryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
     "/germany/eu-blue-card-general": buildRoutePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
   };

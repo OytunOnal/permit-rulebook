@@ -8,7 +8,7 @@ import { type Dataset, type Profile } from "permit-rulebook-data";
 
 export const ds = rawDataset as unknown as Dataset;
 /** The text of this HTML, tags and non-breaking spaces read as single spaces. */
-export const textOf = (html: string): string =>
+export const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 // The five-year experience field's id, named once since nearly every case reads it.
@@ -29,4 +29,4 @@ export const JOB_OFFER: Profile = {
   german: "a1", english: "none", funds_eur_month: "band_1", age_band: "a30to35", de_stay6m: "no", partner_ck: "no",
 };
 /** The critique's reader with these two experience answers. */
-export const withExperience = (five: string, seven: string): Profile => ({ ...JOB_OFFER, [FIVE]: five, [SEVEN]: seven });
+export const makeExperienceReader = (five: string, seven: string): Profile => ({ ...JOB_OFFER, [FIVE]: five, [SEVEN]: seven });

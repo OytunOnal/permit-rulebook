@@ -11,11 +11,11 @@ import {
 import { composeQuestionMasthead } from "../src/lib/interview-screen/interview-screen.js";
 import type { Masthead } from "../src/lib/screen.js";
 import { composeVerdict, type Verdict } from "../src/lib/verdict/verdict.js";
-import { stepsIn } from "./verdict-cards.js";
+import { listSteps } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
-import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
+import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { seededRandom } from "./seeded-random.js";
+import { makeSeededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const rules = bindInterviewRules(SHIPPED_DATASET);
@@ -43,14 +43,14 @@ function claimsAComparison(text: string): boolean {
 
 /** The masthead a step's screen shows: the question card's on a question
  * screen, the one the verdict composed on the verdict — as the page draws it. */
-function mastheadOn(step: InterviewStep): Masthead {
+function composeMastheadOn(step: InterviewStep): Masthead {
   if (step.screen.kind === "question") return composeQuestionMasthead(step.screen);
   const { answers, asked } = step.state;
   return composeVerdict(SHIPPED_DATASET, answers, { cameFrom: step.state.arrivalRouteId, answered: asked.length }).action.masthead;
 }
 
 /** The step a gesture leads to, where it leads to one. */
-function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
+function readStepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
   const step = stepInterview(rules, state, gesture);
   if (step === null) throw new Error(`precondition: ${gesture.kind} leads to a step`);
   return step;
@@ -58,7 +58,7 @@ function stepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
 
 /** The page opened onto `answers`, asked in the order they are written. */
 const openOnto = (answers: Profile): InterviewStep =>
-  stepAfter(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
+  readStepAfter(EMPTY_INTERVIEW, { kind: "loaded", record: { answers, history: Object.keys(answers) }, search: "" });
 
 /** A reader of the Netherlands alone, with an offer there: one route open,
  * one within reach, the rest not yet. */
@@ -71,17 +71,17 @@ const FRANCE_NOTHING: Profile = { destination: "fr", situation: "none", citizens
 /** A passport free movement covers: the notice answers outright. */
 const EU_PASSPORT: Profile = { destination: "de", citizenship: "PL" };
 
-const verdictOn = (data: Dataset, answers: Profile, answered = Object.keys(answers).length): Verdict =>
+const composeVerdictOn = (data: Dataset, answers: Profile, answered = Object.keys(answers).length): Verdict =>
   composeVerdict(data, answers, { cameFrom: null, answered });
 
 /** The routes the engine leaves on a one-country reader's screen: the
  * destination's, less the ones their passport is shut out of. */
-const routesChecked = (answers: Profile): number =>
+const countRoutesChecked = (answers: Profile): number =>
   evaluate(SHIPPED_DATASET, answers).filter((r) => r.country === answers.destination!.toUpperCase() && !isClosed(r)).length;
 
 /** The dataset with France and a second country that has no routes: two
  * countries on the screen, and still nothing a step could open. */
-function twoCountriesNothingOpen(): Dataset {
+function composeTwoCountriesNothingOpen(): Dataset {
   const copy = copyOfDataset();
   const france = copy.countries.find((c) => c.code === "FR")!;
   const empty = { ...copy.countries.find((c) => c.code === "NL")!, routes: [] };
@@ -90,7 +90,7 @@ function twoCountriesNothingOpen(): Dataset {
 }
 
 /** The dataset with one Dutch route only. */
-function oneDutchRoute(): Dataset {
+function composeOneDutchRoute(): Dataset {
   const copy = copyOfDataset();
   const nl = copy.countries.find((c) => c.code === "NL")!;
   nl.routes = nl.routes.filter((r) => r.id === "nl-orientation-year");
@@ -112,7 +112,7 @@ const pick = <T>(rand: () => number, items: readonly T[]): T => items[Math.floor
  * answer from its options, Keep on an edit, Back in place; anywhere, a ledger
  * row's ✎, the browser's Back or Forward and Start over.
  */
-function gestureOn(rand: () => number, step: InterviewStep): Gesture {
+function pickGesture(rand: () => number, step: InterviewStep): Gesture {
   const { asked, editing } = step.state;
   const anywhere: Gesture[] = [
     { kind: "restarted", search: pick(rand, START_OVER_ON) }, { kind: "browserMoved", field: null, ontoFirstScreen: false },
@@ -129,8 +129,8 @@ function gestureOn(rand: () => number, step: InterviewStep): Gesture {
 }
 
 /** Whether the masthead `step` draws claims a comparison, with where it was drawn. */
-function claimOn(step: InterviewStep): { claims: boolean; where: string } {
-  const { headline, subline } = mastheadOn(step);
+function readClaim(step: InterviewStep): { claims: boolean; where: string } {
+  const { headline, subline } = composeMastheadOn(step);
   return { claims: claimsAComparison(headline) || claimsAComparison(subline), where: subline };
 }
 
@@ -138,19 +138,19 @@ function assertNoWalkClaimsAComparison(): void {
   // A claim can outlive the answers it was about when a gesture clears them
   // and leaves the masthead standing, so the walk is what is tested: every
   // gesture the page can make, in any order, Start over and an edit included.
-  const rand = seededRandom(2718);
+  const rand = makeSeededRandom(2718);
   const trails: string[][] = [];
   for (let walk = 0; walk < 300; walk++) {
     let step = openOnto({});
     const trail: string[] = [];
     trails.push(trail);
     for (let move = 0; move < 12; move++) {
-      const gesture = gestureOn(rand, step);
+      const gesture = pickGesture(rand, step);
       trail.push(gesture.kind === "restarted" ? `restarted on "${gesture.search}"` : gesture.kind);
       step = stepInterview(rules, step.state, gesture) ?? step;
       // Only the verdict states what was compared.
       if (step.screen.kind === "verdict") continue;
-      const { claims, where } = claimOn(step);
+      const { claims, where } = readClaim(step);
       expect(claims, `after ${trail.join(" → ")}: "${where}"`).toBe(false);
     }
     // And from wherever that walk ended — the verdict included — both ways
@@ -158,7 +158,7 @@ function assertNoWalkClaimsAComparison(): void {
     const backs: Gesture[] = START_OVER_ON.map((search) => ({ kind: "restarted", search }));
     if (step.state.asked.length > 0) backs.push({ kind: "editedRow", field: step.state.asked[0] });
     for (const back of backs)
-      expect(claimOn(stepAfter(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
+      expect(readClaim(readStepAfter(step.state, back)).claims, `${back.kind} after ${trail.join(" → ")}`).toBe(false);
   }
   for (const search of START_OVER_ON)
     expect(trails.flat(), `precondition: Start over on "${search}" was walked`).toContain(`restarted on "${search}"`);
@@ -170,12 +170,12 @@ function assertUnderWayShortAndUntouchedLong(): void {
     { kind: "answered", value: "degree" }, { kind: "editedRow", field: "situation" },
     { kind: "back", field: "citizenship" }, { kind: "browserMoved", field: "destination", ontoFirstScreen: true },
   ];
-  expect(mastheadOn(threeAnswered).subline, "loaded").toBe(SHORT_SUBLINE);
-  for (const gesture of underWay) expect(mastheadOn(stepAfter(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
+  expect(composeMastheadOn(threeAnswered).subline, "loaded").toBe(SHORT_SUBLINE);
+  for (const gesture of underWay) expect(composeMastheadOn(readStepAfter(threeAnswered.state, gesture)).subline, gesture.kind).toBe(SHORT_SUBLINE);
   const untouched = openOnto({});
-  expect(mastheadOn(untouched).subline, "loaded").toBe(INTRO_SUBLINE);
-  const moved = stepAfter(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
-  expect(mastheadOn(moved).subline, "browserMoved").toBe(INTRO_SUBLINE);
+  expect(composeMastheadOn(untouched).subline, "loaded").toBe(INTRO_SUBLINE);
+  const moved = readStepAfter(untouched.state, { kind: "browserMoved", field: "destination", ontoFirstScreen: true });
+  expect(composeMastheadOn(moved).subline, "browserMoved").toBe(INTRO_SUBLINE);
 }
 
 function assertQuestionPromiseClaimsNothing(): void {
@@ -195,9 +195,9 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   it("\"Start over\" starts over regardless of what the caller believes", () => {
     // The reset does not take a count on trust: nothing was answered, so the
     // long promise is what a first-time reader gets, every time.
-    const restarted = stepAfter(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
+    const restarted = readStepAfter(openOnto(DUTCH_JOB_OFFER).state, { kind: "restarted", search: "" });
     expect(restarted.screen).toMatchObject({ kind: "question", started: false });
-    expect(mastheadOn(restarted).subline).toBe(INTRO_SUBLINE);
+    expect(composeMastheadOn(restarted).subline).toBe(INTRO_SUBLINE);
   });
 
   it("an interview under way keeps the short promise, and an untouched one the long", assertUnderWayShortAndUntouchedLong);
@@ -205,43 +205,43 @@ describe("invariant: a screen that has compared nothing claims nothing", () => {
   it("the promise on a question screen is present tense, and counts nothing", assertQuestionPromiseClaimsNothing);
 
   it("only a result screen states what was compared, and states it exactly", () => {
-    const { subline } = verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 13).action.masthead;
+    const { subline } = composeVerdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 13).action.masthead;
     expect(subline).toContain("13 answers");
-    expect(subline).toContain(`the published rules of ${routesChecked(DUTCH_JOB_OFFER)} routes`);
+    expect(subline).toContain(`the published rules of ${countRoutesChecked(DUTCH_JOB_OFFER)} routes`);
     expect(claimsAComparison(subline)).toBe(true);
   });
 
   it("one answer and one route are singular, and the verb agrees with the one answer", () => {
-    const { subline } = verdictOn(oneDutchRoute(), DUTCH_JOB_OFFER, 1).action.masthead;
+    const { subline } = composeVerdictOn(composeOneDutchRoute(), DUTCH_JOB_OFFER, 1).action.masthead;
     expect(subline).toContain(sayAnswersCheckedLine(1, 1));
   });
 
   it("the no-permit-needed screen says a comparison did not happen, and is a result", () => {
-    const { action } = verdictOn(SHIPPED_DATASET, EU_PASSPORT);
+    const { action } = composeVerdictOn(SHIPPED_DATASET, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(openOnto(EU_PASSPORT).screen.kind).toBe("verdict");
-    expect(action.masthead.headline).toBe(sayNoticeHeadline(noPermitNeededNoticeOf(SHIPPED_DATASET).title));
+    expect(action.masthead.headline).toBe(sayNoticeHeadline(findNoPermitNeededNotice(SHIPPED_DATASET).title));
     expect(action.masthead.subline).toMatch(/nothing to compare/i);
   });
 });
 
 describe("the masthead has exactly one author", () => {
   it("the nothing-open screen's own next step comes from here, not from a second writer", () => {
-    const one = verdictOn(SHIPPED_DATASET, FRANCE_NOTHING, 3).action.masthead;
-    const several = verdictOn(twoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
+    const one = composeVerdictOn(SHIPPED_DATASET, FRANCE_NOTHING, 3).action.masthead;
+    const several = composeVerdictOn(composeTwoCountriesNothingOpen(), { ...FRANCE_NOTHING, destination: "all" }, 3).action.masthead;
     expect(one.headline).toBe(NOTHING_OPEN_HEADLINE);
     expect(several.headline).toBe(NOTHING_OPEN_HEADLINE);
-    expect(one.subline.startsWith(sayAnswersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
-    expect(several.subline.startsWith(sayAnswersCheckedLine(3, routesChecked(FRANCE_NOTHING)))).toBe(true);
+    expect(one.subline.startsWith(sayAnswersCheckedLine(3, countRoutesChecked(FRANCE_NOTHING)))).toBe(true);
+    expect(several.subline.startsWith(sayAnswersCheckedLine(3, countRoutesChecked(FRANCE_NOTHING)))).toBe(true);
     // A single country has no country sections to send anyone to.
     expect(one.subline).toContain(EXPLORE_ONE_COUNTRY);
     expect(several.subline).toContain(EXPLORE_SEVERAL_COUNTRIES);
   });
 
   it("a nearest near-miss and an explore hint never fight over the same sentence", () => {
-    const verdict = verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
+    const verdict = composeVerdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL);
     const { subline } = verdict.action.masthead;
-    const steps = stepsIn(verdict).map((s) => s.title);
+    const steps = listSteps(verdict).map((s) => s.title);
     expect(steps.length, "precondition: the explorer is offered steps").toBeGreaterThan(0);
     expect(steps.some((title) => subline.endsWith(sayNearestLine(title))), subline).toBe(true);
     expect(subline).not.toContain(EXPLORE_ONE_COUNTRY);
@@ -254,18 +254,18 @@ describe("the comparison has no subject called \"Code\"", () => {
   // and the claim, a comparison by code rather than a judgement by a person,
   // stays.
   it("the results screen says what was compared, in the passive, with the counts", () => {
-    const { subline } = verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 3).action.masthead;
-    expect(subline).toBe(`${sayAnswersCheckedLine(3, routesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
+    const { subline } = composeVerdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER, 3).action.masthead;
+    expect(subline).toBe(`${sayAnswersCheckedLine(3, countRoutesChecked(DUTCH_JOB_OFFER))} ${EVERY_VALUE_BELOW_QUOTED}`);
   });
 
   it("no masthead line, on any screen, has \"Code\" as the subject of the comparison", () => {
     const mastheads: Array<[string, Masthead]> = [
       ["question, fresh", composeQuestionMasthead({ kind: "question", started: false })],
       ["question, started", composeQuestionMasthead({ kind: "question", started: true })],
-      ["results, open", verdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER).action.masthead],
-      ["results, nearest", verdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).action.masthead],
-      ["results, explore", verdictOn(SHIPPED_DATASET, FRANCE_NOTHING).action.masthead],
-      ["notice", verdictOn(SHIPPED_DATASET, EU_PASSPORT).action.masthead],
+      ["results, open", composeVerdictOn(SHIPPED_DATASET, DUTCH_JOB_OFFER).action.masthead],
+      ["results, nearest", composeVerdictOn(SHIPPED_DATASET, PRIYA_EXPLORING_ALL).action.masthead],
+      ["results, explore", composeVerdictOn(SHIPPED_DATASET, FRANCE_NOTHING).action.masthead],
+      ["notice", composeVerdictOn(SHIPPED_DATASET, EU_PASSPORT).action.masthead],
     ];
     for (const [where, { headline, subline }] of mastheads) {
       expect(subline, where).not.toMatch(/\bCode compar/);
@@ -328,8 +328,8 @@ describe("the headline escapes what the dataset says", () => {
 
   it("a notice's title", () => {
     const data = copyOfDataset();
-    noPermitNeededNoticeOf(data).title = HOSTILE;
-    const { action } = verdictOn(data, EU_PASSPORT);
+    findNoPermitNeededNotice(data).title = HOSTILE;
+    const { action } = composeVerdictOn(data, EU_PASSPORT);
     expect(action.kind).toBe("answered-outright");
     expect(hasTagOtherThanBold(action.masthead.headline)).toBe(false);
   });
@@ -339,7 +339,7 @@ describe("the headline escapes what the dataset says", () => {
     // dataset's word for the field's amount.
     const data = copyOfDataset();
     data.fields.find((f) => f.id === "salary_eur_month")!.period = HOSTILE as "month";
-    const { headline } = verdictOn(data, DUTCH_JOB_OFFER).action.masthead;
+    const { headline } = composeVerdictOn(data, DUTCH_JOB_OFFER).action.masthead;
     expect(headline).toContain("<b>");
     expect(headline).toContain("&lt;meta");
     expect(hasTagOtherThanBold(headline)).toBe(false);
@@ -351,7 +351,7 @@ describe("the headline escapes what the dataset says", () => {
     const option = data.fields.find((f) => f.id === SITUATION_FIELD)!.options!.find((o) => o.value === "research")!;
     option.short = HOSTILE;
     const answers: Profile = { destination: "fr", situation: "research" };
-    const masthead = verdictOn(data, answers).action.masthead;
+    const masthead = composeVerdictOn(data, answers).action.masthead;
     // Only the written state carries a subline in markup, for its door.
     expect(masthead.sublineHtml, "precondition: the written state").toBeDefined();
     expect(hasTagOtherThanBold(masthead.headline)).toBe(false);

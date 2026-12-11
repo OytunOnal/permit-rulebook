@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { findDataClonePath } from "../scripts/data-lock/data-lock.mjs";
 import { runGit } from "../scripts/run-git.mjs";
-import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder } from "./throwaway-folder.js";
+import { commitInThrowaway, initThrowawayRepository, runInThrowawayFolder } from "./throwaway-folder.js";
 
 /**
  * Every copy of the site finds the same data clone: the one beside the site's
@@ -15,7 +15,7 @@ import { commitInThrowaway, initThrowawayRepository, inThrowawayFolder } from ".
  */
 
 /** A site at `site` whose manifest names the data clone beside it, committed, with a worktree at `worktree`. */
-function siteWithWorktree(site: string, worktree: string): void {
+function makeSiteWithWorktree(site: string, worktree: string): void {
   initThrowawayRepository(site);
   writeFileSync(join(site, "package.json"), JSON.stringify({ dependencies: { "permit-rulebook-data": "file:../permit-rulebook-data" } }));
   runGit(site, "add", "package.json");
@@ -25,10 +25,10 @@ function siteWithWorktree(site: string, worktree: string): void {
 
 describe("every copy of the site finds the same data clone", () => {
   it("from a worktree nested in the main checkout, and from the main checkout, names the main checkout's data clone", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       const site = join(folder, "site");
       const worktree = join(site, "nested", "copy");
-      siteWithWorktree(site, worktree);
+      makeSiteWithWorktree(site, worktree);
       const mainCheckoutsClone = resolve(folder, "permit-rulebook-data");
       expect(findDataClonePath(worktree)).toBe(mainCheckoutsClone);
       expect(findDataClonePath(site)).toBe(mainCheckoutsClone);
@@ -36,7 +36,7 @@ describe("every copy of the site finds the same data clone", () => {
   });
 
   it("outside a git repository, refuses with a sentence naming the folder", async () => {
-    await inThrowawayFolder((folder) => {
+    await runInThrowawayFolder((folder) => {
       expect(() => findDataClonePath(folder)).toThrow(folder);
     });
   });

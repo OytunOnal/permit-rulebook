@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ask, OUTSIDE, servedFolder } from "./served-folder.js";
+import { ask, OUTSIDE, serveFolder } from "./served-folder.js";
 
 /**
  * The test server (`serve`, from `scripts/browser/browser.mjs`) serves only what is
@@ -10,7 +10,7 @@ import { ask, OUTSIDE, servedFolder } from "./served-folder.js";
  * inside the folder, may reach a file beside the folder.
  */
 
-const server = servedFolder();
+const server = serveFolder();
 
 describe("the test server serves only what is inside its folder", () => {
   it("a file inside the folder is served, a name starting with two dots included", async () => {

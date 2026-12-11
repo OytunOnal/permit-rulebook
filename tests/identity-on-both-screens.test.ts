@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, withSite } from "./browser-walk.js";
+import { skipReason, walkBuiltSite } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
@@ -66,11 +66,11 @@ function readHeadingInPage(): string {
   const next = h1.nextElementSibling;
   const tagline = h1.querySelector("em") || (next && next.classList.contains("tagline") ? next : null);
   if (!tagline) return JSON.stringify({ display: "no tagline", rects: 0, smaller: false });
-  const size = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
+  const readFontSize = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
   return JSON.stringify({
     display: getComputedStyle(tagline).display,
     rects: tagline.getClientRects().length,
-    smaller: size(tagline) < size(h1),
+    smaller: readFontSize(tagline) < readFontSize(h1),
   });
 }
 
@@ -120,7 +120,7 @@ function readPairDrawingInPage(readStampText: typeof readStampTextInPage): strin
   const box = document.querySelector(".stamps");
   if (!box) return JSON.stringify({ missing: true });
   box.removeAttribute("hidden");
-  const corner = (el: HTMLElement, ux: number, uy: number) => {
+  const findCorner = (el: HTMLElement, ux: number, uy: number) => {
     const r = el.getBoundingClientRect();
     const m = new DOMMatrixReadOnly(getComputedStyle(el).transform.replace("none", ""));
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -128,8 +128,8 @@ function readPairDrawingInPage(readStampText: typeof readStampTextInPage): strin
     return { x: cx + m.a * px + m.c * py, y: cy + m.b * px + m.d * py };
   };
   const mark = box.querySelector<HTMLElement>(".mark")!, stamp = box.querySelector<HTMLElement>(".stamp")!;
-  const br = corner(mark, 1, 1);
-  const mid = corner(stamp, 0.5, 0);
+  const br = findCorner(mark, 1, 1);
+  const mid = findCorner(stamp, 0.5, 0);
   const b = box.getBoundingClientRect();
   return JSON.stringify({
     dx: +(br.x - mid.x).toFixed(1), dy: +(br.y - mid.y).toFixed(1),
@@ -185,7 +185,7 @@ const readStampOnEveryScreenInTheFallbackStack = (site: PageOnSite) =>
 async function measureBothScreens(
   probe: (readStampText: typeof readStampTextInPage) => string, viewport: { width: number; height: number }, fonts: (typeof STACKS)[number],
 ): Promise<Record<string, Measure>> {
-  return await withSite(async (site) => {
+  return await walkBuiltSite(async (site) => {
     const { page, url } = site;
     const out: Record<string, Measure> = {};
     for (const path of [RESULTS, ROUTE]) {
@@ -296,7 +296,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
     ["the fallback stack", readStampOnEveryScreenInTheFallbackStack],
   ] as const)
   it(`states the rules-read date on the questions and the record's date on the results, in ${stack}`, async () => {
-    const seen = await withSite(
+    const seen = await walkBuiltSite(
       (site) => readStamp(site),
       { viewport: { width: 1100, height: 1000 }, mobile: false },
     ) as Record<string, Measure>;
@@ -323,7 +323,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
    */
   for (const { name: stack, force } of STACKS)
   it(`keeps the tagline on a line of its own, at every width, in ${stack}`, async () => {
-    const seen = await withSite(async ({ page, url }) => {
+    const seen = await walkBuiltSite(async ({ page, url }) => {
       const out: Record<string, Measure> = {};
       for (const [label, path] of [["interview", "/"], ["route", ROUTE]] as const) {
         await page.goto(url(path));

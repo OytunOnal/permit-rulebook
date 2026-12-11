@@ -7,9 +7,9 @@ import type { Dataset } from "permit-rulebook-data";
 import { escapeAttribute } from "../src/lib/escape-html.js";
 import * as counter from "../src/lib/traffic-counter.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { interviewFrameAlone } from "./frame-alone.js";
+import { drawInterviewFrameAlone } from "./frame-alone.js";
 import { MOVES_EARLY_AND_ON_A_TAP, tapAndWaitUntilAtRest, waitUntilItsEarlyMoveIsReported } from "./layout-shifts.js";
-import { inThrowawayFolder } from "./throwaway-folder.js";
+import { runInThrowawayFolder } from "./throwaway-folder.js";
 
 /**
  * The browser walk (`walkSite`, from `scripts/browser/browser.mjs`), over
@@ -130,7 +130,7 @@ for (let i = 0; i < ${ERRORS_LOGGED}; i++) console.error("logged error " + i);
 window.__logged = true;
 </script></body></html>`,
   "counted.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>counted</p>${
-    interviewFrameAlone(dataset as unknown as Dataset).closing}</body></html>`,
+    drawInterviewFrameAlone(dataset as unknown as Dataset).closing}</body></html>`,
   "aborts.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>aborts its requests</p><script>
 (${abortOwnRequestsInPage})(${ABORTED}, ${JSON.stringify(counter.TRAFFIC_COUNTER_REPORTS)});
 </script></body></html>`,
@@ -179,33 +179,33 @@ function hasTheOpenedTabLeftItsBlankPageInPage(): boolean {
 }
 
 /** A walker that opens the page logging many errors and returns once it has logged them all. */
-const openingTheManyErrors: Parameters<typeof walkSite>[1] = async ({ page, url }) => {
+const openTheManyErrors: Parameters<typeof walkSite>[1] = async ({ page, url }) => {
   await page.goto(url("/logs-many.html"));
   await page.waitUntil("window.__logged === true", "the page never finished logging");
 };
 
 /** `body` run on a throwaway folder holding the fixture pages, removed after. */
-const inAFolderOfThePages = (body: (folder: string) => Promise<void>): Promise<void> =>
-  inThrowawayFolder(async (folder) => {
+const runInAFolderOfThePages = (body: (folder: string) => Promise<void>): Promise<void> =>
+  runInThrowawayFolder(async (folder) => {
     for (const [name, html] of Object.entries(PAGES)) writeFileSync(join(folder, name), html);
     await body(folder);
   });
 
 /** The message a walk failed with, or "" when it did not fail. */
-const failureOf = (walked: Promise<unknown>): Promise<string> => walked.then(() => "", (e: Error) => e.message);
+const readFailure = (walked: Promise<unknown>): Promise<string> => walked.then(() => "", (e: Error) => e.message);
 
 /** A walker that opens one fixture page and returns once it has drawn. */
-const opening = (path: string): Parameters<typeof walkSite>[1] => async ({ page, url }) => { await page.goto(url(path)); };
+const openOnePage = (path: string): Parameters<typeof walkSite>[1] => async ({ page, url }) => { await page.goto(url(path)); };
 
 describe.skipIf(skipped !== null)("the browser walk's width check", () => {
-  it("a phone walk over a page with no viewport meta fails, naming the screen's width and the page's", () => inAFolderOfThePages(async (folder) => {
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, opening("/no-viewport-meta.html")));
+  it("a phone walk over a page with no viewport meta fails, naming the screen's width and the page's", () => runInAFolderOfThePages(async (folder) => {
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/no-viewport-meta.html")));
     expect(failure).toContain("390");
     expect(failure).toContain("980");
   }), 60000);
 
-  it("a phone walk that moves from a page with the viewport meta to one without fails, naming both widths", () => inAFolderOfThePages(async (folder) => {
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+  it("a phone walk that moves from a page with the viewport meta to one without fails, naming both widths", () => runInAFolderOfThePages(async (folder) => {
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/quiet.html"));
       await page.goto(url("/no-viewport-meta.html"));
     }));
@@ -215,15 +215,15 @@ describe.skipIf(skipped !== null)("the browser walk's width check", () => {
 });
 
 describe.skipIf(skipped !== null)("the browser walk's errors", () => {
-  it("a page that throws fails the walk with the error listed, and with errors expected the walk returns it", () => inAFolderOfThePages(async (folder) => {
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, opening("/throws.html")));
+  it("a page that throws fails the walk with the error listed, and with errors expected the walk returns it", () => runInAFolderOfThePages(async (folder) => {
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openOnePage("/throws.html")));
     expect(failure).toContain(THROWN);
-    const { errors } = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, opening("/throws.html"));
+    const { errors } = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, openOnePage("/throws.html"));
     expect(errors.map((e) => e.message).join("\n")).toContain(THROWN);
   }), 60000);
 
-  it("a walker that throws fails the walk with the pages' errors listed under its own failure, each with its address", () => inAFolderOfThePages(async (folder) => {
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+  it("a walker that throws fails the walk with the pages' errors listed under its own failure, each with its address", () => runInAFolderOfThePages(async (folder) => {
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/throws.html"));
       throw new Error(WALKER_GAVE_UP);
     }));
@@ -231,20 +231,20 @@ describe.skipIf(skipped !== null)("the browser walk's errors", () => {
     expect(failure).toContain(`/throws.html: exception: Error: ${THROWN}`);
   }), 60000);
 
-  it("the walk keeps the first errors up to its cap and says how many more there were", () => inAFolderOfThePages(async (folder) => {
+  it("the walk keeps the first errors up to its cap and says how many more there were", () => runInAFolderOfThePages(async (folder) => {
     const leftOut = ERRORS_LOGGED - ERRORS_KEPT;
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, openingTheManyErrors));
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, openTheManyErrors));
     expect(failure.split("\n").filter((line) => line.includes("logged error")).length).toBe(ERRORS_KEPT);
     expect(failure).toContain(`${leftOut} more`);
-    const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, openingTheManyErrors);
+    const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, openTheManyErrors);
     expect(walked.errors.map((e) => e.message)).toEqual(
       Array.from({ length: ERRORS_KEPT }, (_, i) => `console.error: logged error ${i}`));
     expect(walked.errorsLeftOut).toBe(leftOut);
   }), 60000);
 
-  it("a walk that throws on its first page and navigates to a quiet second fails, naming the first page's address and the error", () => inAFolderOfThePages(async (folder) => {
+  it("a walk that throws on its first page and navigates to a quiet second fails, naming the first page's address and the error", () => runInAFolderOfThePages(async (folder) => {
     let first = "";
-    const failure = await failureOf(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
+    const failure = await readFailure(walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       first = url("/throws.html");
       await page.goto(first);
       await page.goto(url("/quiet.html"));
@@ -254,7 +254,7 @@ describe.skipIf(skipped !== null)("the browser walk's errors", () => {
 });
 
 describe.skipIf(skipped !== null)("the browser walk's traffic counter", () => {
-  it("a page loading the counter, walked with no option, runs an empty script in its place and returns with no error", () => inAFolderOfThePages(async (folder) => {
+  it("a page loading the counter, walked with no option, runs an empty script in its place and returns with no error", () => runInAFolderOfThePages(async (folder) => {
     const { returned, errors } = await walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/counted.html"));
       await page.waitUntilAtRest();
@@ -264,7 +264,7 @@ describe.skipIf(skipped !== null)("the browser walk's traffic counter", () => {
     expect(errors).toEqual([]);
   }));
 
-  it("a page loading the counter, walked with Cloudflare's copy and its requests kept, shows the copy's report POST for this site, answered inside the browser", () => inAFolderOfThePages(async (folder) => {
+  it("a page loading the counter, walked with Cloudflare's copy and its requests kept, shows the copy's report POST for this site, answered inside the browser", () => runInAFolderOfThePages(async (folder) => {
     const walk = { site: { folder }, screen: PHONE, network: true, trafficCounter: "cloudflare's copy" } as const;
     const { returned } = await walkSite(walk, async ({ page, url }) => {
       await page.goto(url("/counted.html"));
@@ -282,14 +282,14 @@ describe.skipIf(skipped !== null)("the browser walk's traffic counter", () => {
 });
 
 /** The addresses of `errors`, each with how many errors it holds. */
-const errorsByAddress = (errors: { address: string }[]): Map<string, number> => {
+const countErrorsByAddress = (errors: { address: string }[]): Map<string, number> => {
   const counts = new Map<string, number>();
   for (const { address } of errors) counts.set(address, (counts.get(address) ?? 0) + 1);
   return counts;
 };
 
 describe.skipIf(skipped !== null)("the browser walk's outside requests", () => {
-  it("a page fetching an address on another origin fails its walk: one of its errors, under that address", () => inAFolderOfThePages(async (folder) => {
+  it("a page fetching an address on another origin fails its walk: one of its errors, under that address", () => runInAFolderOfThePages(async (folder) => {
     let outside = "";
     const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, async ({ page, url }) => {
       const inSite = url("/quiet.html");
@@ -298,10 +298,10 @@ describe.skipIf(skipped !== null)("the browser walk's outside requests", () => {
       await page.goto(`${url("/fetches-outside.html")}?fetch=${encodeURIComponent(outside)}`);
       await page.waitUntil("window.__fetched === true", "the page's fetch never settled");
     });
-    expect(errorsByAddress(walked.errors).get(outside), JSON.stringify(walked.errors)).toBe(1);
+    expect(countErrorsByAddress(walked.errors).get(outside), JSON.stringify(walked.errors)).toBe(1);
   }));
 
-  it("a page opening an address on another origin in a new tab fails its walk: one of its errors, under that address", () => inAFolderOfThePages(async (folder) => {
+  it("a page opening an address on another origin in a new tab fails its walk: one of its errors, under that address", () => runInAFolderOfThePages(async (folder) => {
     let outside = "";
     const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, async ({ page, url }) => {
       outside = moveToAnotherOrigin(url("/quiet.html"));
@@ -311,12 +311,12 @@ describe.skipIf(skipped !== null)("the browser walk's outside requests", () => {
       // the error page of a refused load, stands in it.
       await page.waitUntil(`(${hasTheOpenedTabLeftItsBlankPageInPage})()`, "the new tab never left its blank page");
     });
-    expect(errorsByAddress(walked.errors).get(outside), JSON.stringify(walked.errors)).toBe(1);
+    expect(countErrorsByAddress(walked.errors).get(outside), JSON.stringify(walked.errors)).toBe(1);
   }));
 });
 
 describe.skipIf(skipped !== null)("the browser walk's gestures", () => {
-  it("a tap that opens a tab returns though the page never reports its first input", () => inAFolderOfThePages(async (folder) => {
+  it("a tap that opens a tab returns though the page never reports its first input", () => runInAFolderOfThePages(async (folder) => {
     const { returned } = await walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       await page.goto(url("/opens-from-a-frame.html"));
       await page.waitUntil('document.getElementById("frame").contentDocument?.getElementById("open") != null',
@@ -331,7 +331,7 @@ describe.skipIf(skipped !== null)("the browser walk's gestures", () => {
 });
 
 describe.skipIf(skipped !== null)("the browser walk's requests a page drops", () => {
-  it("a page aborting its requests to its own origin and to the counter before the walk answers them returns no error", () => inAFolderOfThePages(async (folder) => {
+  it("a page aborting its requests to its own origin and to the counter before the walk answers them returns no error", () => runInAFolderOfThePages(async (folder) => {
     const { errors } = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, async ({ page, url }) => {
       await page.goto(url("/aborts.html"));
       await page.waitUntil("window.__aborted === true", "the page's aborted requests never settled");
@@ -339,7 +339,7 @@ describe.skipIf(skipped !== null)("the browser walk's requests a page drops", ()
     expect(errors, JSON.stringify(errors.slice(0, 3))).toEqual([]);
   }));
 
-  it("a page aborting its requests to another origin has each refused at most once, under its address", () => inAFolderOfThePages(async (folder) => {
+  it("a page aborting its requests to another origin has each refused at most once, under its address", () => runInAFolderOfThePages(async (folder) => {
     const walked = await walkSite({ site: { folder }, screen: PHONE, errorsExpected: true }, async ({ page, url }) => {
       const outside = moveToAnotherOrigin(url("/quiet.html"));
       await page.goto(`${url("/aborts-outside.html")}?outside=${encodeURIComponent(outside)}`);
@@ -347,14 +347,14 @@ describe.skipIf(skipped !== null)("the browser walk's requests a page drops", ()
       return outside;
     });
     expect(walked.errorsLeftOut, "the walk left errors out, which may hide a second line under an address").toBe(0);
-    const counts = errorsByAddress(walked.errors.filter((e) => e.address.startsWith(walked.returned)));
+    const counts = countErrorsByAddress(walked.errors.filter((e) => e.address.startsWith(walked.returned)));
     expect(counts.size, "no outside request reached the walk to be refused").toBeGreaterThan(0);
     expect([...counts.values()].filter((count) => count > 1), JSON.stringify(walked.errors)).toEqual([]);
   }));
 });
 
 describe.skipIf(skipped !== null)("the browser walk's shifts", () => {
-  it("a page that shifts without input returns that shift, labelled with its address, and a shift after a real tap is not counted", () => inAFolderOfThePages(async (folder) => {
+  it("a page that shifts without input returns that shift, labelled with its address, and a shift after a real tap is not counted", () => runInAFolderOfThePages(async (folder) => {
     let address = "";
     const { shifts } = await walkSite({ site: { folder }, screen: PHONE }, async ({ page, url }) => {
       address = url("/moves.html");

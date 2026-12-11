@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PHONE } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { BEFORE_PASSPORT, FIRST_ANSWER, catchMessage, firstQuestion, withInterview } from "./interview-on-site.js";
+import { BEFORE_PASSPORT, FIRST_ANSWER, catchMessage, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 import { EXIT_IDS } from "../src/lib/interview-screen/interview-screen.js";
 
 /**
@@ -22,7 +22,7 @@ function tapBackLaterInPage(laterMs: number, backId: string): number {
 }
 
 /** Reads the screen the card's Back draws after the first answer, as the wait read it, and as it stands at rest. */
-const readScreenBackDraws = () => withInterview(async (interview, page) => {
+const readScreenBackDraws = () => walkWithInterview(async (interview, page) => {
   await interview.open();
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!);
   const from = await interview.readScreen();
@@ -45,7 +45,7 @@ describe.skipIf(skipped !== null)("waitUntilScreenChanges() waits in the page un
 
 /** Answers the first question by hand from a cold start, and the passport by hand on the search, reading the
  * record after each; with what an answer by an unknown gesture throws. */
-const answerByHand = () => withInterview(async (interview) => {
+const answerByHand = () => walkWithInterview(async (interview) => {
   await interview.open();
   const unknownGesture = await catchMessage(interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!, { by: "voice" } as never));
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!, { by: "hand" });
@@ -60,7 +60,7 @@ const answerByHand = () => withInterview(async (interview) => {
 const PUERTO_RICO_LINE = "Puerto Rico is not on this list: people from Puerto Rico hold a passport of the United States. Choose United States.";
 
 /** Searches for a territory with no passport of its own, then for a country, reading each as the screen shows it. */
-const searchTwice = () => withInterview(async (interview) => {
+const searchTwice = () => walkWithInterview(async (interview) => {
   await interview.seed(BEFORE_PASSPORT);
   await interview.open();
   await interview.searchFor("Puerto Rico");
@@ -95,7 +95,7 @@ function addInPage(first: number, second: number): number {
 }
 
 /** Answers whatever is offered first on a button card and on the search, reading the record after each. */
-const answerFirstOnBothCards = () => withInterview(async (interview) => {
+const answerFirstOnBothCards = () => walkWithInterview(async (interview) => {
   await interview.open();
   const onButtons = await interview.answerFirstOffered();
   const afterButtons = await interview.readRecord();
@@ -106,7 +106,7 @@ const answerFirstOnBothCards = () => withInterview(async (interview) => {
 });
 
 /** Answers the first offered with a read in the tap's own task, with motion and without, reading the card at rest. */
-const answerFirstAndReadAtOnce = () => withInterview(async (interview, page) => {
+const answerFirstAndReadAtOnce = () => walkWithInterview(async (interview, page) => {
   await interview.open();
   await interview.answer(firstQuestion.field, FIRST_ANSWER[firstQuestion.field]!);
   const moving = await interview.answerFirstOffered({ readAtOnce: { probe: addInPage, args: [2, 3] } });

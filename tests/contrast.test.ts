@@ -12,23 +12,23 @@ import { readText } from "./read-text.js";
 
 const tokens = readText(fileURLToPath(new URL("../tokens.css", import.meta.url)));
 
-const valueOf = (name: string): string => {
+const readTokenValue = (name: string): string => {
   const found = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(tokens);
   expect(found, `--${name} is not a six-digit hex in tokens.css`).toBeTruthy();
   return found![1]!;
 };
 
 /** WCAG 2.1 relative luminance and contrast ratio. */
-const channel = (channelValue: number): number => {
+const linearizeChannel = (channelValue: number): number => {
   const fraction = channelValue / 255;
   return fraction <= 0.03928 ? fraction / 12.92 : ((fraction + 0.055) / 1.055) ** 2.4;
 };
-const luminance = (hex: string): number => {
+const measureLuminance = (hex: string): number => {
   const rgb = parseInt(hex.slice(1), 16);
-  return 0.2126 * channel((rgb >> 16) & 255) + 0.7152 * channel((rgb >> 8) & 255) + 0.0722 * channel(rgb & 255);
+  return 0.2126 * linearizeChannel((rgb >> 16) & 255) + 0.7152 * linearizeChannel((rgb >> 8) & 255) + 0.0722 * linearizeChannel(rgb & 255);
 };
-const contrast = (inkHex: string, groundHex: string): number => {
-  const [lighter, darker] = [luminance(inkHex), luminance(groundHex)].sort((x, y) => y - x);
+const measureContrast = (inkHex: string, groundHex: string): number => {
+  const [lighter, darker] = [measureLuminance(inkHex), measureLuminance(groundHex)].sort((x, y) => y - x);
   return (lighter! + 0.05) / (darker! + 0.05);
 };
 
@@ -39,7 +39,7 @@ describe("text tokens clear AA on every ground they are set on", () => {
   for (const ink of ["color-hold", "color-muted", "color-ink"])
     it(`--${ink} is at least 4.5:1 everywhere`, () => {
       for (const ground of GROUNDS) {
-        const ratio = contrast(valueOf(ink), valueOf(ground));
+        const ratio = measureContrast(readTokenValue(ink), readTokenValue(ground));
         expect(
           Math.round(ratio * 100) / 100,
           `--${ink} on --${ground} is ${ratio.toFixed(2)}:1`,

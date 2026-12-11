@@ -3,7 +3,7 @@ import type { Profile } from "permit-rulebook-data";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  fieldOnScreen, skipReason, warnNotWalked, withSite,
+  readFieldOnScreen, skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { FINISHED } from "./personas.js";
 
@@ -40,7 +40,7 @@ async function walkToTheVerdict(site: PageOnSite, reader: Profile): Promise<stri
   const asked: string[] = [];
   for (let i = 0; i < 30; i++) {
     if ((await interview.readScreen()).screen === "results") return asked;
-    const field = await fieldOnScreen(page);
+    const field = await readFieldOnScreen(page);
     const value = reader[field];
     if (value === undefined) throw new Error(`the reader has no answer for ${field}`);
     await interview.answer(field, value, { by: "hand" });
@@ -58,21 +58,21 @@ interface AroundTheVerdict {
 /** The screen a history move draws: once the browser has taken its turn and
  * the interview is on another screen, at rest. Each move here crosses the
  * verdict, so the screen it leaves is never the one it draws. */
-async function screenAfterMove(page: BrowserPage, move: () => Promise<void>): Promise<{ state: string; field: string }> {
+async function readScreenAfterMove(page: BrowserPage, move: () => Promise<void>): Promise<{ state: string; field: string }> {
   const interview = new InterviewPage({ page });
   const before = await interview.readScreen();
   await move();
   const { screen: state } = await interview.waitUntilScreenChanges(before);
   await page.waitUntilAtRest();
-  return { state, field: state === "questions" ? await fieldOnScreen(page) : "" };
+  return { state, field: state === "questions" ? await readFieldOnScreen(page) : "" };
 }
 
 async function backAndForward(reader: Profile): Promise<AroundTheVerdict> {
-  return withSite(async (site) => {
+  return walkBuiltSite(async (site) => {
     const { page } = site;
     const asked = await walkToTheVerdict(site, reader);
-    const afterBack = await screenAfterMove(page, () => page.back());
-    const afterForward = await screenAfterMove(page, () => page.forward());
+    const afterBack = await readScreenAfterMove(page, () => page.back());
+    const afterForward = await readScreenAfterMove(page, () => page.forward());
     return { lastAnswered: asked.at(-1)!, afterBack, afterForward };
   }, PHONE);
 }

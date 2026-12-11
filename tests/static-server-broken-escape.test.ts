@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ask, servedFolder } from "./served-folder.js";
+import { ask, serveFolder } from "./served-folder.js";
 
 /**
  * A path whose escapes cannot be decoded, in a file of its own: on a server
@@ -7,7 +7,7 @@ import { ask, servedFolder } from "./served-folder.js";
  * in the same file would end with it, unreported.
  */
 
-const server = servedFolder();
+const server = serveFolder();
 
 describe("the test server serves only what is inside its folder", () => {
   it("a path that cannot be decoded is a bad request, and the server goes on serving", async () => {

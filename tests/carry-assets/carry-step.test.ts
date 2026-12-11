@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { fixedClock } from "./carry-runs.js";
-import { whyNoBuild } from "../why-no-build.js";
+import { readFixedClock } from "./carry-runs.js";
+import { sayWhyNoBuild } from "../why-no-build.js";
 import { LF } from "../throwaway-folder.js";
 import { readText } from "../read-text.js";
 import { pagesYaml } from "../workflow-text.js";
@@ -23,7 +23,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
  * reading the script's source.
  */
 const dist = join(root, "dist");
-const missing = whyNoBuild("dist/");
+const missing = sayWhyNoBuild("dist/");
 
 /**
  * The carrier reads ONE live page, so the whole exposure has to be one page.
@@ -77,7 +77,7 @@ async function expectReaderFindsEveryBuiltAsset(): Promise<void> {
     liveAnswerFor: async (url) => (url === origin
       ? { ok: true, status: 200, contentType: "text/html; charset=utf-8", readBody: async () => ({ ok: true, bytes: page }) }
       : { ok: false, why: "nothing answers here" }),
-    now: fixedClock,
+    now: readFixedClock,
     digestOf: hashSha256Hex,
   });
   expect([...record.alreadyBuilt].sort(), "a built asset the carrier's reader cannot see in the page that names it")

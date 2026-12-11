@@ -9,14 +9,14 @@ import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
-import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
-import { blocksIn, countryNamed, countrySectionsOf, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
-import { NOT_FOUND_SENTENCE_KEY, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
+import { drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";
+import { readCardBlocks, readCountryName, listCountrySections, readDrawnRoute, listEveryDrawnRoute, composeVerdictFor } from "./verdict-cards.js";
+import { NOT_FOUND_SENTENCE_KEY, readMastheadHeader, readMasthead, drawRouteName } from "./masthead-of.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country-walks.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();
 
 /** The qualification answer's label as the dataset words it. */
@@ -35,8 +35,8 @@ const DEGREE = SHIPPED_DATASET.fields.find((f) => f.id === "qualification")!.opt
 
 describe("the menu button says what it does", () => {
   it("the two words live in the copy module and reach the button as attributes; the script carries neither", () => {
-    const header = headerIn(frameAlone(SHIPPED_DATASET));
-    const menuScript = interviewFrameAlone(SHIPPED_DATASET).menuScript;
+    const header = readSiteHeader(drawFrameAlone(SHIPPED_DATASET));
+    const menuScript = drawInterviewFrameAlone(SHIPPED_DATASET).menuScript;
     const button = /<button class="menu[^"]*"([^>]*)>([^<]*)<\/button>/.exec(header);
     expect(button, "no menu button in the header").not.toBeNull();
     // Closed at rest, and says so.
@@ -68,7 +68,7 @@ describe("the 404 says it once", () => {
     // hidden heading it replaces spelled the words without the "Or" and the
     // full stop, and a check that read them back verbatim would pass its
     // return.
-    const text = textOf(html.replace(/<style>[\s\S]*?<\/style>/g, " "));
+    const text = readCollapsedText(html.replace(/<style>[\s\S]*?<\/style>/g, " "));
     expect(text.toLowerCase().split(NOT_FOUND_SENTENCE_KEY).length - 1).toBe(1);
     expect(inner).not.toContain("<strong>");
     // And the privacy line after it is the copy's, not the template's.
@@ -81,7 +81,7 @@ describe("the pencil never stands alone", () => {
     const html = drawDeclaration(SHIPPED_DATASET, { answers: { qualification: "degree" }, asked: ["qualification"], currentField: null });
     expect(html).toContain(`${DEGREE}&nbsp;<span class="pen" aria-hidden="true">✎</span>`);
     // The words are what they were: the label, then the pen.
-    expect(textOf(html)).toContain(`${DEGREE} ✎`);
+    expect(readCollapsedText(html)).toContain(`${DEGREE} ✎`);
   });
 });
 
@@ -91,12 +91,12 @@ describe("a route's H1 is its name", () => {
     expect(addresses.length).toBeGreaterThan(20);
     for (const address of addresses) {
       const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-      const header = headerOf(page.html);
+      const header = readMastheadHeader(page.html);
       expect(header, `${page.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
-      expect(header!.h1, page.path).toBe(nameOf(address.route));
+      expect(header!.h1, page.path).toBe(drawRouteName(address.route));
       expect(header!.h1, page.path).not.toMatch(/\.$/);
       expect(header!.next).toBe(ROUTE_TAGLINE);
-      expect(mastheadOf(page.html), page.path).not.toContain("<em>");
+      expect(readMasthead(page.html), page.path).not.toContain("<em>");
     }
   });
 
@@ -120,7 +120,7 @@ describe("the tagline ends in a colon", () => {
 describe("the card's door is a door", () => {
   it("the scope line stands alone, no separator after it; the door follows as its own element, the copy's words, an internal href", () => {
     const address = listRouteAddresses(SHIPPED_DATASET).find((a) => a.route.id === "de-chancenkarte")!;
-    const html = blocksIn(drawnRouteOn(verdictFor(WALKED_TO_A_GERMAN_ROUTE), "de-chancenkarte"), "scoped");
+    const html = readCardBlocks(readDrawnRoute(composeVerdictFor(WALKED_TO_A_GERMAN_ROUTE), "de-chancenkarte"), "scoped");
     const m = /^<div class="scoped">([^<]*)<a class="door route-link" href="([^"]+)">([^<]*)<\/a><\/div>$/.exec(html);
     expect(m, html).not.toBeNull();
     const [, scope, href, words] = m!;
@@ -132,14 +132,14 @@ describe("the card's door is a door", () => {
     expect(html).not.toContain(" · <a");
     // And that card is one the walk below draws: the first whole card on its screen.
     expect(evaluate(SHIPPED_DATASET, WALKED_TO_A_GERMAN_ROUTE).find((r) => r.route.id === "de-chancenkarte")!.status).toBe("met");
-    expect(everyDrawnRouteIn(verdictFor(WALKED_TO_A_GERMAN_ROUTE)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
+    expect(listEveryDrawnRoute(composeVerdictFor(WALKED_TO_A_GERMAN_ROUTE)).find((c) => c.html.includes('<article class="route"'))?.route).toBe("de-chancenkarte");
   });
 });
 
 describe("the four-country result's sections, from the verdict", () => {
   it("France leads, then the others in the dataset's order; France's line is the one that says the Written state's sentence", () => {
-    const sections = countrySectionsOf(verdictFor(WALKED_TO_NOTHING_OPEN));
-    expect(sections.map((s) => countryNamed(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
-    expect(sections.filter((s) => s.tally.mark !== null).map((s) => countryNamed(s.country))).toEqual(["France"]);
+    const sections = listCountrySections(composeVerdictFor(WALKED_TO_NOTHING_OPEN));
+    expect(sections.map((s) => readCountryName(s.country))).toEqual(["France", "Germany", "Spain", "Netherlands"]);
+    expect(sections.filter((s) => s.tally.mark !== null).map((s) => readCountryName(s.country))).toEqual(["France"]);
   });
 });

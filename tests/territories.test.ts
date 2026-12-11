@@ -7,7 +7,7 @@ import { createCountrySearch } from "../src/lib/country-search/country-search.js
 import { PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
-  skipReason, warnNotWalked, withSite,
+  skipReason, warnNotWalked, walkBuiltSite,
 } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -24,7 +24,7 @@ const passports = fieldOptions(SHIPPED_DATASET, "citizenship");
  */
 
 /** The line the search should draw for a territory, from the dataset's names. */
-const expectedTerritoryLine = (typed: string): string => {
+const sayExpectedTerritoryLine = (typed: string): string => {
   const found = findTerritory(typed)!;
   return sayTerritoryLine(
     { atStart: territoryPhraseAtStartOf(found.territory), inSentence: territoryPhraseOf(found.territory) },
@@ -49,7 +49,7 @@ describe("the passport search's no-match decision", () => {
     expect(matchOptions(passports, typed)).toEqual([]);
     const said = searchFor(typed);
     expect(said.rows).toBe(0);
-    expect(said.line).toBe(expectedTerritoryLine(typed));
+    expect(said.line).toBe(sayExpectedTerritoryLine(typed));
     expect(said.line).not.toBe(NO_COUNTRY_MATCHES);
     // The live region reads the same sentence the list shows.
     expect(said.status).toBe(said.line);
@@ -59,7 +59,7 @@ describe("the passport search's no-match decision", () => {
     const territory = (countryVocabulary.territories ?? []).find((t) => t.aliases?.length)!;
     const alias = territory.aliases![0];
     expect(matchOptions(passports, alias)).toEqual([]);
-    expect(searchFor(alias)).toMatchObject({ rows: 0, line: expectedTerritoryLine(territory.name) });
+    expect(searchFor(alias)).toMatchObject({ rows: 0, line: sayExpectedTerritoryLine(territory.name) });
   });
 
   it("a name that is neither a country nor a territory: today's line, and no row", () => {
@@ -91,7 +91,7 @@ const BEFORE_PASSPORT = { destination: "de", situation: "offer", qualification: 
 
 describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
   it("typing \"Puerto Rico\" into the passport search shows the territory line and no row", async () => {
-    const seen = await withSite(async (site: PageOnSite) => {
+    const seen = await walkBuiltSite(async (site: PageOnSite) => {
       const interview = new InterviewPage(site);
       await interview.seed(BEFORE_PASSPORT);
       await interview.open();
@@ -102,7 +102,7 @@ describe.skipIf(skipped !== null)("in the browser at 390×844", () => {
     }, PHONE);
 
     expect(seen.rows).toBe(0);
-    expect(seen.line).toBe(expectedTerritoryLine("Puerto Rico"));
+    expect(seen.line).toBe(sayExpectedTerritoryLine("Puerto Rico"));
     expect(seen.status).toBe(seen.line);
   }, 120000);
 });

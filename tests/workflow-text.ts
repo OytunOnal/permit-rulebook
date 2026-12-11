@@ -19,28 +19,28 @@ export const pagesYaml = readText(join(workflowsDir, "pages.yml"));
 const JOB_HEADER = /^ {2}([a-z][a-z0-9-]*):\n/gm;
 
 /** Each job's header, in the order the file declares them. The keys under `on:` are triggers, not jobs. */
-const jobHeadersOf = (yaml: string): { jobs: string; headers: RegExpMatchArray[] } => {
+const readJobHeaders = (yaml: string): { jobs: string; headers: RegExpMatchArray[] } => {
   const jobs = yaml.slice(yaml.indexOf("jobs:"));
   return { jobs, headers: [...jobs.matchAll(JOB_HEADER)] };
 };
 
 /** Every job's name, in the order the file declares them. */
-export const jobNamesOf = (yaml: string): string[] => jobHeadersOf(yaml).headers.map((m) => m[1]!);
+export const listJobNames = (yaml: string): string[] => readJobHeaders(yaml).headers.map((m) => m[1]!);
 
 /** A key's value on its own line in a job's text, at the job's own indent; "" if absent. */
-const jobKeyValueOf = (job: string, key: string): string =>
+const readJobKeyValue = (job: string, key: string): string =>
   new RegExp(`^ {4}${key}:\\s*(.+)$`, "m").exec(job)?.[1]?.trim() ?? "";
 
 /** The jobs a job's `needs:` names, as one name or a `[a, b]` list; [] when it has none. */
-export const jobNeedsOf = (job: string): string[] => {
-  const needs = jobKeyValueOf(job, "needs");
+export const listJobNeeds = (job: string): string[] => {
+  const needs = readJobKeyValue(job, "needs");
   if (needs === "") return [];
   return needs.replace(/^\[(.*)\]$/, "$1").split(",").map((name) => name.trim());
 };
 
 /** One job's text: from its name to the next job's; "" if absent. */
-export const jobOf = (yaml: string, name: string): string => {
-  const { jobs, headers } = jobHeadersOf(yaml);
+export const readJob = (yaml: string, name: string): string => {
+  const { jobs, headers } = readJobHeaders(yaml);
   const at = headers.findIndex((m) => m[1] === name);
   if (at < 0) return "";
   return jobs.slice(headers[at]!.index, headers[at + 1]?.index);
@@ -50,7 +50,7 @@ export const jobOf = (yaml: string, name: string): string => {
 const isContentLine = (line: string): boolean => line.trim() !== "" && !line.trimStart().startsWith("#");
 
 /** A key's block: its own line at `indent` spaces and every line under it, up to the next content line at that indent or less; [] if absent. */
-const blockLinesOf = (text: string, indent: number, key: string): string[] => {
+const readBlockLines = (text: string, indent: number, key: string): string[] => {
   const lines = text.split("\n");
   const at = lines.findIndex((line) => line.startsWith(`${" ".repeat(indent)}${key}:`));
   if (at < 0) return [];
@@ -61,8 +61,8 @@ const blockLinesOf = (text: string, indent: number, key: string): string[] => {
 };
 
 /** A key's value at `indent` spaces: its line's, or a `|` block's lines joined by spaces, with a `${{ }}` around the whole taken off; "" if absent. */
-const keyExpressionOf = (text: string, indent: number, key: string): string => {
-  const [keyLine, ...under] = blockLinesOf(text, indent, key);
+const readKeyExpression = (text: string, indent: number, key: string): string => {
+  const [keyLine, ...under] = readBlockLines(text, indent, key);
   if (keyLine === undefined) return "";
   const inline = keyLine.slice(indent + key.length + 1).trim();
   const parts = /^[|>][-+]?$/.test(inline) ? under.filter(isContentLine).map((line) => line.trim()) : [inline];
@@ -70,55 +70,55 @@ const keyExpressionOf = (text: string, indent: number, key: string): string => {
 };
 
 /** A job's `if:`, as one line with no `${{ }}` around it; "" when the job has none. */
-export const jobConditionOf = (job: string): string => keyExpressionOf(job, 4, "if");
+export const readJobCondition = (job: string): string => readKeyExpression(job, 4, "if");
 
 /** Each step of a job, as its text from after its `- `. */
-export const stepsOf = (job: string): string[] => job.split(/^ {6}- /m).slice(1);
+export const listJobSteps = (job: string): string[] => job.split(/^ {6}- /m).slice(1);
 
 /** A workflow's job's one step with `id: <id>`; a failure when it has none, or more than one. */
-export function stepWithId(yaml: string, job: string, id: string): string {
-  const steps = stepsOf(jobOf(yaml, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
+export function findStepWithId(yaml: string, job: string, id: string): string {
+  const steps = listJobSteps(readJob(yaml, job)).filter((step) => new RegExp(`^ {8}id: ${id}$`, "m").test(step));
   expect(steps, `${job} has no step, or more than one, with id: ${id}`).toHaveLength(1);
   return steps[0]!;
 }
 
 /** A step's `if:` on a line of its own, as one line with no `${{ }}` around it; "" when the step has none. */
-export const stepConditionOf = (step: string): string => keyExpressionOf(step, 8, "if");
+export const readStepCondition = (step: string): string => readKeyExpression(step, 8, "if");
 
 /**
  * A step's `run: |` block as the runner gets it: its lines up to the first one, a comment's too, written left of
  * the block's indent, each without that indent, and no blank lines after the last; "" when the step has no such block.
  */
-export const stepScriptOf = (step: string): string => {
-  const [keyLine, ...under] = blockLinesOf(step, 8, "run");
+export const readStepScript = (step: string): string => {
+  const [keyLine, ...under] = readBlockLines(step, 8, "run");
   if (keyLine?.trimEnd() !== `${" ".repeat(8)}run: |`) return "";
   const end = under.findIndex((line) => line.trim() !== "" && !line.startsWith(" ".repeat(10)));
   return under.slice(0, end < 0 ? undefined : end).map((line) => line.slice(10)).join("\n").trimEnd();
 };
 
 /** A step's `run:` written on its own line, trimmed; "" when the step has none or runs a `|` block. */
-export const stepRunLineOf = (step: string): string => {
+export const readStepRunLine = (step: string): string => {
   const command = /^ {8}run:(.*)$/m.exec(step)?.[1]?.trim() ?? "";
   return /^[|>]/.test(command) ? "" : command;
 };
 
 /** A checkout step's `ref:` under its `with:`, trimmed; "" when it has none. */
-export const checkoutRefOf = (step: string): string => /^ {10}ref:\s*(.+)$/m.exec(step)?.[1]?.trim() ?? "";
+export const readCheckoutRef = (step: string): string => /^ {10}ref:\s*(.+)$/m.exec(step)?.[1]?.trim() ?? "";
 
 /** The scopes a job's `permissions:` block grants, each as `scope: level`; [] when it has no such block. */
-export const jobPermissionsOf = (job: string): string[] =>
-  blockLinesOf(job, 4, "permissions").slice(1).filter(isContentLine).map((line) => line.trim());
+export const listJobPermissions = (job: string): string[] =>
+  readBlockLines(job, 4, "permissions").slice(1).filter(isContentLine).map((line) => line.trim());
 
 /** A trigger's `paths:` list under `on:`, each entry without its quotes, in the file's order; [] when it has none. */
-export const triggerPathsOf = (yaml: string, trigger: string): string[] => {
-  const triggers = blockLinesOf(yaml, 0, "on").join("\n");
-  const triggerBlock = blockLinesOf(triggers, 2, trigger).join("\n");
-  return blockLinesOf(triggerBlock, 4, "paths").slice(1).filter(isContentLine)
+export const listTriggerPaths = (yaml: string, trigger: string): string[] => {
+  const triggers = readBlockLines(yaml, 0, "on").join("\n");
+  const triggerBlock = readBlockLines(triggers, 2, trigger).join("\n");
+  return readBlockLines(triggerBlock, 4, "paths").slice(1).filter(isContentLine)
     .map((line) => line.trim().replace(/^- "?(.*?)"?$/, "$1"));
 };
 
 /** The workflow's own `concurrency:`: its group and whether it cancels a run in progress, each with no `${{ }}` around it. */
-export const concurrencyOf = (yaml: string): { group: string; cancelInProgress: string } => {
-  const block = blockLinesOf(yaml, 0, "concurrency").join("\n");
-  return { group: keyExpressionOf(block, 2, "group"), cancelInProgress: keyExpressionOf(block, 2, "cancel-in-progress") };
+export const readConcurrency = (yaml: string): { group: string; cancelInProgress: string } => {
+  const block = readBlockLines(yaml, 0, "concurrency").join("\n");
+  return { group: readKeyExpression(block, 2, "group"), cancelInProgress: readKeyExpression(block, 2, "cancel-in-progress") };
 };

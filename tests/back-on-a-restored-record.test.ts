@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { withSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -16,7 +16,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The question each field asks, in the dataset's own words. */
-const asks = (field: string) => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
+const readQuestionAsked = (field: string) => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
 
 /** Three answers, in the order they were given. */
 const RECORD = { destination: "de", citizenship: "IN", situation: "offer" };
@@ -80,7 +80,7 @@ async function openFromData(site: PageOnSite, record: "stored" | "none"): Promis
  * the question on the screen, `openFromOutside()` opens `/` onto the three
  * answers seeded from `/data/` — an outside entrance — and `live(n)` answers
  * n questions in the tab. */
-function walker(page: BrowserPage, url: (path: string) => string) {
+function makeWalker(page: BrowserPage, url: (path: string) => string) {
   const interview = new InterviewPage({ page, url });
   const at = () => readWhere(interview, page);
   // The gesture runs on the page's next task, so the evaluation has returned
@@ -119,14 +119,14 @@ function walker(page: BrowserPage, url: (path: string) => string) {
     },
   };
 }
-type Walker = ReturnType<typeof walker>;
+type Walker = ReturnType<typeof makeWalker>;
 
 /** The desktop the fault was measured at; the phone is the entry's `PHONE`. */
 const WIDE: Screen = { viewport: { width: 1100, height: 900 }, mobile: false };
 
 /** `walk` in a fresh browser of `size` over the built site; the cases assert the tabs' errors themselves. */
 function walkInBrowser<T>(size: Screen, walk: (tab: Walker, site: PageOnSite) => Promise<T>): Promise<T> {
-  return withSite((site: PageOnSite) => walk(walker(site.page, site.url), site), size);
+  return walkBuiltSite((site: PageOnSite) => walk(makeWalker(site.page, site.url), site), size);
 }
 
 const skipped = skipReason();
@@ -189,7 +189,7 @@ async function expectBrowserBackLeavesTheOutsideEntrance(): Promise<void> {
     const entrance = await tab.openFromOutside();
     return { entrance, back: await tab.actAcross(BROWSER_BACK) };
   });
-  expect(seen.entrance.question).toBe(asks("qualification"));
+  expect(seen.entrance.question).toBe(readQuestionAsked("qualification"));
   expect(seen.back.path, "the browser's Back was held on the site").toBe("/data/");
 }
 
@@ -201,9 +201,9 @@ async function expectScreenBacksOnAPhoneStayOnTheSite(): Promise<void> {
     for (let i = 0; i < 3; i++) backs.push(await tab.act(SCREEN_BACK));
     return { entrance, backs };
   });
-  expect(seen.entrance.question, "the record did not restore to the fourth question").toBe(asks("qualification"));
+  expect(seen.entrance.question, "the record did not restore to the fourth question").toBe(readQuestionAsked("qualification"));
   expect(seen.backs.map((s) => s.question), "a tap is not the question before")
-    .toEqual(["situation", "citizenship", "destination"].map(asks));
+    .toEqual(["situation", "citizenship", "destination"].map(readQuestionAsked));
   for (const back of seen.backs)
     expect([back.path, back.length], "a tap left the site or changed the browser's history")
       .toEqual(["/", seen.entrance.length]);
@@ -215,7 +215,7 @@ async function expectTabAReloadsOntoTabBsRecord(): Promise<void> {
     const entrance = await tabA.openFromOutside();
     const pageB = await page.openTab();
     await pageB.front();
-    const tabB = walker(pageB, url);
+    const tabB = makeWalker(pageB, url);
     const inB = [await tabB.openOnto("/"), await tabB.answer(), await tabB.answer()];
     await page.front();
     const reloaded = await tabA.actAcross(RELOAD);

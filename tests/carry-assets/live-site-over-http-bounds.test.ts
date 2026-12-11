@@ -3,9 +3,9 @@ import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { fetchLiveAnswerOverHttp } from "../../scripts/live-site-over-http.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
-import { entryRunAsChildProcess } from "./carry-runs.js";
+import { runEntryAsChildProcess } from "./carry-runs.js";
 import {
-  CSS, CSS_NAME, DIGESTS, astroFilesIn, distHolding, expectRefusedOver, liveDeployAnswers, sweepTemporary,
+  CSS, CSS_NAME, DIGESTS, listAstroFiles, makeDistHolding, expectRefusedOver, makeLiveDeployAnswers, sweepTemporary,
 } from "./deploy-fixtures.js";
 import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
 
@@ -16,7 +16,7 @@ import { serveStandInOrigin, type HttpAnswer } from "./stand-in-origin.js";
  * budget holds against a silent host. Why each of these is so is written in
  * `scripts/live-site-over-http.mjs`.
  *
- * Most cases drive the real entry as a child process (`entryRunAsChildProcess`)
+ * Most cases drive the real entry as a child process (`runEntryAsChildProcess`)
  * against a local stand-in for the live origin (`stand-in-origin.ts`), so the
  * exit code is an assertion. The one that holds the run's budget calls the
  * flow with this reader, on a clock of its own. What the bytes of an answer over HTTP are taken
@@ -31,15 +31,15 @@ async function expectOriginTakenFromEnvironmentOnly(): Promise<void> {
   // address is a value, read from the environment, and a command line that
   // spells an origin is inert: this case hands it one, pointing at a host
   // that would answer, and measures that not a packet reached it.
-  const live = await serveStandInOrigin(liveDeployAnswers({ [CSS_NAME]: CSS }));
-  const decoy = await serveStandInOrigin(liveDeployAnswers({ "index.DECOYAAA.css": CSS }));
-  const dist = distHolding();
+  const live = await serveStandInOrigin(makeLiveDeployAnswers({ [CSS_NAME]: CSS }));
+  const decoy = await serveStandInOrigin(makeLiveDeployAnswers({ "index.DECOYAAA.css": CSS }));
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist, "--origin", decoy.url]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist, "--origin", decoy.url]);
     expect(run.status, run.out).toBe(0);
     expect(decoy.asked, "the command line moved the origin").toEqual([]);
     expect(live.asked).toEqual(["/", `/${DIGESTS}`, `/_astro/${CSS_NAME}`]);
-    expect(astroFilesIn(dist)).toEqual([CSS_NAME]);
+    expect(listAstroFiles(dist)).toEqual([CSS_NAME]);
   } finally { live.close(); decoy.close(); }
 }
 
@@ -49,15 +49,15 @@ async function expectRedirectOffHostRefused(): Promise<void> {
   // so the only reason it goes uncarried is that the redirect was refused.
   const moved = "index.GGGGGGGG.css";
   const elsewhere = await serveStandInOrigin({ "/pwn.css": { type: "text/css; charset=utf-8", body: CSS } });
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [moved]: CSS });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [moved]: CSS });
   answers[`/_astro/${moved}`] = { redirectTo: `${elsewhere.url}/pwn.css` };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
     expect(elsewhere.asked, "the carrier followed the redirect off the host").toEqual([]);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(moved);
     // On the redirect, and not on the clock: a starved origin can leave all
     // three assertions above holding while the step never saw a `location:`
@@ -70,15 +70,15 @@ async function expectRedirectOffHostRefused(): Promise<void> {
 }
 
 async function expectBodyStoppedHalfwayNotCarried(): Promise<void> {
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: CSS, dropAfter: 4 };
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
     // Not a truncated stylesheet on disk: nothing at all.
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // The mark is `<name>: its body`, and every word of it is this step's
     // own: that prefix is written where an answer's headers were read, a
@@ -113,13 +113,13 @@ async function expectBodyOverCeilingNotCarried(): Promise<void> {
   // Chunked, so there is no content-length to refuse it by: the ceiling has
   // to hold while the bytes are arriving.
   const big = Buffer.alloc(5 * 1024 * 1024, 0x61);
-  const answers = liveDeployAnswers({ [CSS_NAME]: big });
+  const answers = makeLiveDeployAnswers({ [CSS_NAME]: big });
   const live = await serveStandInOrigin(answers);
-  const dist = distHolding();
+  const dist = makeDistHolding();
   try {
-    const run = await entryRunAsChildProcess(live.url, ["--dist", dist]);
+    const run = await runEntryAsChildProcess(live.url, ["--dist", dist]);
     expect(run.status, run.out).toBe(0);
-    expect(astroFilesIn(dist)).toEqual([]);
+    expect(listAstroFiles(dist)).toEqual([]);
     expect(run.out).toContain(CSS_NAME);
     // This is the largest drain here — measured, 4 MB of the 5 reach the
     // child before the ceiling trips — and it is safe because the client
@@ -140,7 +140,7 @@ async function expectSpentBudgetGivesUp(): Promise<void> {
   // What it bounds is waiting on the network, which is what this case
   // measures: a host that has stopped answering. It does not bound the
   // step's own work — the ceiling on that is the ceiling on the page.
-  const answers: Record<string, HttpAnswer> = liveDeployAnswers({ [CSS_NAME]: CSS });
+  const answers: Record<string, HttpAnswer> = makeLiveDeployAnswers({ [CSS_NAME]: CSS });
   answers[`/_astro/${CSS_NAME}`] = { type: "text/css; charset=utf-8", body: CSS, delayMs: 5_000 };
   const live = await serveStandInOrigin(answers);
   const build = openBuildDirectoryInMemory();
@@ -152,9 +152,9 @@ async function expectSpentBudgetGivesUp(): Promise<void> {
     // read after: half a second is what is left of the run's 60 s budget
     // for every request this run makes.
     let reads = 0;
-    const lateClock = (): number => Date.now() + (reads++ === 0 ? 0 : 59_500);
+    const readLateClock = (): number => Date.now() + (reads++ === 0 ? 0 : 59_500);
     const result = await carryAssets({
-      origin: live.url, buildDirectory: build, liveAnswerFor: fetchLiveAnswerOverHttp, now: lateClock, digestOf: hashSha256Hex,
+      origin: live.url, buildDirectory: build, liveAnswerFor: fetchLiveAnswerOverHttp, now: readLateClock, digestOf: hashSha256Hex,
     });
     const took = Date.now() - began;
     expect(result.carried).toEqual([]);

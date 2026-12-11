@@ -3,7 +3,7 @@ import { deriveBands, fillRouteSlots, type Profile } from "permit-rulebook-data"
 import { createPageGlossary } from "../src/lib/gloss.js";
 import { findChromePath, walkSite, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { whyNoBuild } from "./why-no-build.js";
+import { sayWhyNoBuild } from "./why-no-build.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -15,14 +15,14 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 export const dist = fileURLToPath(new URL("../dist", import.meta.url));
 
 /** Why Chrome cannot open a page here, or null when it can. */
-export function whyNoChrome(): string | null {
+export function sayWhyNoChrome(): string | null {
   try { findChromePath(); } catch (e) { return (e as Error).message; }
   return null;
 }
 
 /** Why the browser cannot walk here: no Chrome, or no build. Null when it can. */
 export function skipReason(): string | null {
-  return whyNoChrome() ?? whyNoBuild("dist/");
+  return sayWhyNoChrome() ?? sayWhyNoBuild("dist/");
 }
 
 /** Says, loudly, that a suite's walk did not run, so a skipped suite is not
@@ -41,7 +41,7 @@ export function warnNotWalked(what: string, reason: string): void {
  * returns what `run` returned. The walk fails on an error thrown or logged on
  * any page it opened, in any tab, naming that page's address and the error,
  * so a browser case writes no check of its own for it. */
-export async function withSite<T>(run: (site: PageOnSite) => Promise<T>, screen: Screen): Promise<T> {
+export async function walkBuiltSite<T>(run: (site: PageOnSite) => Promise<T>, screen: Screen): Promise<T> {
   const { returned } = await walkSite({ site: { folder: dist }, screen }, run);
   return returned;
 }
@@ -101,12 +101,12 @@ export async function tapPencil(page: Pick<BrowserPage, "evaluate">, field: stri
 }
 
 /** A band in the middle of a money field's ladder, for a reader who knows. */
-export const middleBandOf = (field: string): string => {
+export const findMiddleBand = (field: string): string => {
   const bands = deriveBands(SHIPPED_DATASET, field);
   return bands[Math.floor(bands.length / 2)]!.id;
 };
 /** A money field's top band. */
-export const topBandOf = (field: string): string => {
+export const findTopBand = (field: string): string => {
   const bands = deriveBands(SHIPPED_DATASET, field);
   return bands[bands.length - 1]!.id;
 };
@@ -114,7 +114,7 @@ export const topBandOf = (field: string): string => {
 /** The field of the question on the screen, from its label as the card draws
  * it: the first words on the card, glossed on the card's own memory (#156),
  * with any route it names said in full (#159). */
-export async function fieldOnScreen(page: BrowserPage): Promise<string> {
+export async function readFieldOnScreen(page: BrowserPage): Promise<string> {
   const label = (await new InterviewPage({ page }).readScreen()).question;
   const field = SHIPPED_DATASET.fields.find((f) => createPageGlossary().prose(fillRouteSlots(f.label, SHIPPED_DATASET)) === label)?.id;
   if (!field) throw new Error(`no field for the question "${label}"`);
@@ -133,7 +133,7 @@ export async function walkTo(site: PageOnSite, reader: Profile, target: string):
   const asked: string[] = [];
   for (let i = 0; i < 30; i++) {
     if ((await interview.readScreen()).screen === "results") throw new Error(`the verdict came before ${target}; asked ${asked.join(", ")}`);
-    const field = await fieldOnScreen(page);
+    const field = await readFieldOnScreen(page);
     if (field === target) return asked;
     const value = reader[field];
     if (value === undefined) throw new Error(`the reader has no answer for ${field}`);

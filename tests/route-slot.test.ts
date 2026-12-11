@@ -7,14 +7,14 @@ import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.j
 import { buildRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
-import { builtPages, headingsOf, questionCards } from "./reader-pages.js";
-import { blocksIn, drawnRouteOn, verdictOn } from "./verdict-cards.js";
-import { warnBuildNotTested, whyNoBuild } from "./why-no-build.js";
+import { readBuiltPages, listHeadings, drawQuestionCards } from "./reader-pages.js";
+import { readCardBlocks, readDrawnRoute, composeVerdictOn } from "./verdict-cards.js";
+import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /** Why the built pages cannot be read here, or null when they can. */
-const noBuild = whyNoBuild("dist/");
+const noBuild = sayWhyNoBuild("dist/");
 if (noBuild) warnBuildNotTested("the route slots on the built pages", noBuild);
 
 /**
@@ -33,9 +33,9 @@ const SLOT_OPENING = "{route:";
 const SPOUSE = "partner_ck";
 
 /** The spouse question's card, drawn by the renderer every question card is
- * drawn with: no walk of `questionCards` reaches the spouse question, so it
+ * drawn with: no walk of `drawQuestionCards` reaches the spouse question, so it
  * is drawn here on its own. */
-const spouseCard = (): string => drawQuestionCard({
+const drawSpouseCard = (): string => drawQuestionCard({
   dataset: SHIPPED_DATASET, question: deriveQuestions(SHIPPED_DATASET).find((q) => q.field === SPOUSE)!,
   answers: {}, asked: [], editing: null, total: 10,
 });
@@ -44,12 +44,12 @@ describe("the spouse question's card", () => {
   it("shows the slot filled", () => {
     const label = SHIPPED_DATASET.fields.find((f) => f.id === SPOUSE)!.label;
     expect(label, "the spouse question names no route through a slot").toContain(SLOT_OPENING);
-    expect(headingsOf(spouseCard())).toContain(fillRouteSlots(label, SHIPPED_DATASET));
+    expect(listHeadings(drawSpouseCard())).toContain(fillRouteSlots(label, SHIPPED_DATASET));
   });
 
   it("draws its learn link to the card's own page with its host's label", () => {
     const learn = SHIPPED_DATASET.fields.find((f) => f.id === SPOUSE)!.learn!;
-    const link = /<p class="qlearn">[\s\S]*?<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(spouseCard());
+    const link = /<p class="qlearn">[\s\S]*?<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(drawSpouseCard());
     expect(link, "the spouse card draws no learn link").not.toBeNull();
     expect(link![1]).toBe(learn.url);
     // An authority's page: the label as written, and no consolidated-text kind after it.
@@ -61,13 +61,13 @@ describe("the spouse question's card", () => {
 
 describe("no reader sees a route slot", () => {
   it("on any question card a walk meets", () => {
-    const cards = questionCards();
+    const cards = drawQuestionCards();
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) expect(card.html, card.where).not.toContain(SLOT_OPENING);
   });
 
   it.skipIf(noBuild !== null)("on any page the build draws", () => {
-    for (const page of builtPages()) expect(page.html, page.where).not.toContain(SLOT_OPENING);
+    for (const page of readBuiltPages()) expect(page.html, page.where).not.toContain(SLOT_OPENING);
   });
 });
 
@@ -81,7 +81,7 @@ const SHORTAGE = "occupation_shortage";
 // A slot naming the Opportunity Card, written into the label and help so each case can see it drawn filled.
 const SLOT =`${SLOT_OPENING}de-chancenkarte}`;
 
-function datasetWithShortageSlots(): Dataset {
+function composeDatasetWithShortageSlots(): Dataset {
   const slotted = copyOfDataset();
   const field = slotted.fields.find((f) => f.id === SHORTAGE)!;
   field.label = `Is your occupation on the shortage list, which ${SLOT} does not read?`;
@@ -101,7 +101,7 @@ describe("a slot in a question's label or help is drawn filled", () => {
   const filled = fillRouteSlots(SLOT, SHIPPED_DATASET);
 
   it("on its question card", () => {
-    const slotted = datasetWithShortageSlots();
+    const slotted = composeDatasetWithShortageSlots();
     const question = deriveQuestions(slotted).find((q) => q.field === SHORTAGE)!;
     const html = drawQuestionCard({ dataset: slotted, question, answers: {}, asked: [], editing: null, total: 10 });
     expect(html).not.toContain(SLOT_OPENING);
@@ -109,15 +109,15 @@ describe("a slot in a question's label or help is drawn filled", () => {
   });
 
   it("in a results card's learn box", () => {
-    const slotted = datasetWithShortageSlots();
-    const html = blocksIn(drawnRouteOn(verdictOn(slotted, UNSURE), "de-blue-card-shortage"), "learn");
+    const slotted = composeDatasetWithShortageSlots();
+    const html = readCardBlocks(readDrawnRoute(composeVerdictOn(slotted, UNSURE), "de-blue-card-shortage"), "learn");
     expect(html, "the shortage card draws no learn box").not.toBe("");
     expect(html).not.toContain(SLOT_OPENING);
     expect(html).toContain(filled);
   });
 
   it("on the route page's asks block", () => {
-    const slotted = datasetWithShortageSlots();
+    const slotted = composeDatasetWithShortageSlots();
     const address = listRouteAddresses(slotted).find((a) => a.route.id === "de-blue-card-shortage")!;
     const { html } = buildRoutePage(slotted, address, PINNED_WATCH_STATE);
     expect(html).not.toContain(SLOT_OPENING);

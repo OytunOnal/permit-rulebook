@@ -12,7 +12,7 @@ import { DATASET_ON_GITHUB, LAST_RUN, ROUTE_AS_JSON } from "../src/lib/copy/fram
 import { DATA_BEHIND_THIS_PAGE } from "../src/lib/copy/route-page.js";
 import { FEEDBACK_DOORS, WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, REPO_DATA, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
-import { readerSees } from "./text-of.js";
+import { readSeenText } from "./text-of.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -24,24 +24,24 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The page as a reader meets it: the body, without its styles and scripts. */
-const bodyText = (html: string): string =>
-  readerSees(html.slice(html.indexOf("<body")).replace(/<(style|script)[\s\S]*?<\/\1>/g, ""));
+const readBodyText = (html: string): string =>
+  readSeenText(html.slice(html.indexOf("<body")).replace(/<(style|script)[\s\S]*?<\/\1>/g, ""));
 
 /** The whole document but its styles and scripts — the head's descriptions included. */
-const wholeDocument = (html: string): string => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, "");
+const dropStylesAndScripts = (html: string): string => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, "");
 
 /** The rows of "What it holds today", whichever list holds them. */
-const facts = (html: string): [string, string][] =>
-  [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map((row) => [readerSees(row[1]!), readerSees(row[2]!)]);
+const listFacts = (html: string): [string, string][] =>
+  [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map((row) => [readSeenText(row[1]!), readSeenText(row[2]!)]);
 
 /** Every `<a>` in a `<nav>` of the given label, as [href, attributes, text]. */
-function doorsOf(html: string, navLabel: string): { href: string; tag: string; text: string }[] {
+function listDoors(html: string, navLabel: string): { href: string; tag: string; text: string }[] {
   const nav = new RegExp(`<nav aria-label="${navLabel}">([\\s\\S]*?)</nav>`).exec(html);
   expect(nav, `no <nav aria-label="${navLabel}">`).toBeTruthy();
   return [...nav![1]!.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: /href="([^"]*)"/.exec(m[1]!)?.[1] ?? "",
     tag: m[1]!,
-    text: readerSees(m[2]!),
+    text: readSeenText(m[2]!),
   }));
 }
 
@@ -50,20 +50,20 @@ const feedbackDoor = { href: resolveSiteUrl(FEEDBACK_PATH), text: FEEDBACK_DOORS
 
 function expectOursCountedInPlainWords(html: string): void {
   const ours = proseProvenance(SHIPPED_DATASET).ours;
-  expect(facts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
-  expect(bodyText(html)).not.toContain("declared and shown as ours");
+  expect(listFacts(html)).toContainEqual([SENTENCES_OF_OURS, `${ours}, ${PROSE_OURS_TAIL}`]);
+  expect(readBodyText(html)).not.toContain("declared and shown as ours");
   // The gate's own line further down keeps its own vocabulary.
-  expect(bodyText(html)).toContain("and what is ours is declared ours");
+  expect(readBodyText(html)).toContain("and what is ours is declared ours");
 }
 
 function expectFreshnessSentenceWithoutTracker(html: string): void {
-  expect(bodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
+  expect(readBodyText(html)).toContain(FRESHNESS_HUMAN_HAND);
   // The sentence follows the claim and the run, on the same line.
-  expect(bodyText(html)).toMatch(new RegExp(
+  expect(readBodyText(html)).toMatch(new RegExp(
     `${DAILY_CHECK_CLAIM} — ${LAST_RUN} \\d{4}-\\d{2}-\\d{2}\\.( .*?)? ${FRESHNESS_HUMAN_HAND.split(" ").slice(0, 7).join(" ")}`));
-  expect(bodyText(html)).not.toContain("files an issue in the tracker");
+  expect(readBodyText(html)).not.toContain("files an issue in the tracker");
   // Nowhere in the document, the head's descriptions included.
-  expect(wholeDocument(html).toLowerCase()).not.toContain("tracker");
+  expect(dropStylesAndScripts(html).toLowerCase()).not.toContain("tracker");
 }
 
 function expectMetaDescriptionWithoutTheDoor(html: string): void {
@@ -77,7 +77,7 @@ function expectMetaDescriptionWithoutTheDoor(html: string): void {
 }
 
 function expectTakeItDoors(html: string): void {
-  const doors = doorsOf(html, DOWNLOADS_LABEL);
+  const doors = listDoors(html, DOWNLOADS_LABEL);
   const door = doors.find((d) => d.text === feedbackDoor.text);
   expect(door, `no "${feedbackDoor.text}" link in Take it`).toBeTruthy();
   expect(door!.href).toBe(feedbackDoor.href);
@@ -103,9 +103,9 @@ function expectTakeItDoors(html: string): void {
  */
 function expectLedeClosingOnTheDoor(html: string): void {
   const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(html)![1]!;
-  expect(readerSees(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
-  expect(readerSees(lede)).not.toContain("tell us it is wrong");
-  expect(readerSees(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
+  expect(readSeenText(lede)).toMatch(/\. Take it, check it, and if something is wrong, tell us\.$/);
+  expect(readSeenText(lede)).not.toContain("tell us it is wrong");
+  expect(readSeenText(lede).startsWith(DATA_LEDE_OPEN)).toBe(true);
   const link = /<a ([^>]*)>([^<]*)<\/a>/.exec(lede);
   expect(link, "the lede has no link").toBeTruthy();
   expect(link![2]).toBe("tell us");
@@ -138,7 +138,7 @@ describe("/data/ in the reader's words", () => {
     expectLedeClosingOnTheDoor(html));
 
   it("the two dates stay: Dataset version and Newest value changed are two facts that coincide today", () => {
-    const terms = facts(html).map(([t]) => t);
+    const terms = listFacts(html).map(([t]) => t);
     expect(terms).toContain(DATASET_VERSION);
     expect(terms).toContain(NEWEST_VALUE_CHANGED);
   });
@@ -150,7 +150,7 @@ describe("every route page's data door", () => {
   it("is the site's door, in the site's words, and never the tracker", () => {
     expect(pages.length).toBeGreaterThan(20);
     for (const page of pages) {
-      const doors = doorsOf(page.html, DATA_BEHIND_THIS_PAGE);
+      const doors = listDoors(page.html, DATA_BEHIND_THIS_PAGE);
       expect(doors.map((d) => d.text), page.path).toEqual([ROUTE_AS_JSON, DATASET_ON_GITHUB, feedbackDoor.text]);
       const door = doors[2]!;
       expect(door.href, page.path).toBe(feedbackDoor.href);

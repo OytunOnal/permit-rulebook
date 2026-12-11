@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openInterviewHistory, type InterviewHistory } from "../src/lib/interview-history/interview-history.js";
-import { FakeTab, stepOf } from "./fake-tab.js";
+import { FakeTab, readStep } from "./fake-tab.js";
 import { QUESTIONS } from "./interview-tab.js";
 
 /**
@@ -20,7 +20,7 @@ import { QUESTIONS } from "./interview-tab.js";
 const ASKED = QUESTIONS.slice(0, 3);
 
 /** A tab that has just opened `/` from outside. */
-function freshTab(): FakeTab {
+function openFreshTab(): FakeTab {
   const tab = new FakeTab();
   tab.open("/");
   return tab;
@@ -28,7 +28,7 @@ function freshTab(): FakeTab {
 
 /** A tab that walked `fields` live: the first shown on opening, each next one by answering. */
 function walkLive(fields: string[]): { tab: FakeTab; history: InterviewHistory } {
-  const tab = freshTab();
+  const tab = openFreshTab();
   const history = openInterviewHistory(tab, { asked: [], showing: fields[0]! });
   for (const field of fields.slice(1)) history.pushScreen(field);
   return { tab, history };
@@ -36,7 +36,7 @@ function walkLive(fields: string[]): { tab: FakeTab; history: InterviewHistory }
 
 /** The page opened onto the three stored answers, on an entry whose state is `state`. */
 function openOnEntry(state: unknown): { tab: FakeTab; history: InterviewHistory } {
-  const tab = freshTab();
+  const tab = openFreshTab();
   tab.replace(state);
   return { tab, history: openInterviewHistory(tab, { asked: ASKED, showing: "qualification" }) };
 }
@@ -48,7 +48,7 @@ function reloadOnto(tab: FakeTab, asked: string[], showing: string | null): Inte
 }
 
 /** Every question the browser's moves draw, in order; null for the verdict. */
-function shownOnMoves(history: InterviewHistory): (string | null)[] {
+function listShownOnMoves(history: InterviewHistory): (string | null)[] {
   const shown: (string | null)[] = [];
   history.onMove((move) => shown.push(move.field));
   return shown;
@@ -56,7 +56,7 @@ function shownOnMoves(history: InterviewHistory): (string | null)[] {
 
 /** Whether the screen's Back asks the browser, on a page opened onto `answered` answers and `state`. */
 function holdsBehind(state: unknown, answered: number): boolean {
-  const tab = freshTab();
+  const tab = openFreshTab();
   tab.replace(state);
   const asked = QUESTIONS.slice(0, answered);
   const history = openInterviewHistory(tab, { asked, showing: QUESTIONS[answered]! });
@@ -66,12 +66,12 @@ function holdsBehind(state: unknown, answered: number): boolean {
 /** The browser's Back onto an entry whose state is `state`, from a page opened onto `answered`
  * answers: what it drew, and whether the screen's Back asks the browser after it. */
 function popOnto(state: unknown, answered: number): { shown: (string | null)[]; held: boolean } {
-  const tab = freshTab();
+  const tab = openFreshTab();
   tab.replace(state);
   tab.push(null);
   const asked = QUESTIONS.slice(0, answered);
   const history = openInterviewHistory(tab, { asked, showing: QUESTIONS[answered]! });
-  const shown = shownOnMoves(history);
+  const shown = listShownOnMoves(history);
   tab.back();
   return { shown, held: history.back({ asked, editing: shown[0] ?? null }).kind === "browser" };
 }
@@ -81,27 +81,27 @@ describe("a reloaded page rebuilds the entries the browser kept", () => {
     const { tab } = walkLive(["destination", "situation", "qualification", "citizenship"]);
     const history = reloadOnto(tab, ["destination", "situation", "qualification"], "citizenship");
     // Standing on the last one, which is what the browser is showing.
-    expect(stepOf(tab)).toBe(3);
-    const shown = shownOnMoves(history);
+    expect(readStep(tab)).toBe(3);
+    const shown = listShownOnMoves(history);
     for (let i = 0; i < 3; i++) tab.back();
     expect(shown).toEqual(["qualification", "situation", "destination"]);
   });
 
   it("a fresh interview rebuilds to the one screen it is showing", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     const history = openInterviewHistory(tab, { asked: [], showing: "destination" });
-    expect([tab.length, stepOf(tab)]).toEqual([1, 0]);
+    expect([tab.length, readStep(tab)]).toEqual([1, 0]);
     expect(history.back({ asked: [], editing: null })).toEqual({ kind: "none" });
   });
 
   it("a step the rebuilt list is shorter than lands on the nearest question", () => {
     // The browser kept an entry for a question the record no longer holds.
-    const tab = freshTab();
+    const tab = openFreshTab();
     tab.replace({ step: 1, held: 1 });
     tab.push({ step: 7, held: 7 });
     tab.push(null);
     const history = openInterviewHistory(tab, { asked: ["destination", "situation"], showing: "qualification" });
-    const shown = shownOnMoves(history);
+    const shown = listShownOnMoves(history);
     tab.back();
     tab.back();
     expect(shown).toEqual(["qualification", "situation"]);
@@ -117,27 +117,27 @@ const ONE_ENTRY_PER_QUESTION = "one history entry per question";
 
 describe(ONE_ENTRY_PER_QUESTION, () => {
   it("advancing pushes, everything else replaces where it stands", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     // The first screen replaces the page's own entry: pushing there would trap
     // the visitor, because Back would always land on another of our screens.
     const history = openInterviewHistory(tab, { asked: [], showing: "destination" });
-    expect([tab.length, stepOf(tab)]).toEqual([1, 0]);
+    expect([tab.length, readStep(tab)]).toEqual([1, 0]);
     history.pushScreen("situation");
-    expect([tab.length, stepOf(tab)]).toEqual([2, 1]);
+    expect([tab.length, readStep(tab)]).toEqual([2, 1]);
     history.pushScreen("citizenship");
-    expect([tab.length, stepOf(tab)]).toEqual([3, 2]);
+    expect([tab.length, readStep(tab)]).toEqual([3, 2]);
     // An edit is not a new screen: it rewrites the entry it is standing on.
     history.replaceScreen("citizenship");
     // Three questions answered, three entries — never four, never one.
-    expect([tab.length, stepOf(tab)]).toEqual([3, 2]);
+    expect([tab.length, readStep(tab)]).toEqual([3, 2]);
   });
 
   it("every entry names the question it was showing", () => {
     const { tab, history } = walkLive(["destination", "situation", "citizenship"]);
     // The results screen is an entry too, and names no question.
     history.pushScreen(null);
-    expect(stepOf(tab)).toBe(3);
-    const shown = shownOnMoves(history);
+    expect(readStep(tab)).toBe(3);
+    const shown = listShownOnMoves(history);
     for (let i = 0; i < 3; i++) tab.back();
     for (let i = 0; i < 3; i++) tab.forward();
     expect(shown).toEqual(["citizenship", "situation", "destination", "situation", "citizenship", null]);
@@ -152,11 +152,11 @@ describe(ONE_ENTRY_PER_QUESTION, () => {
 describe(ONE_ENTRY_PER_QUESTION, () => {
   it("answering after going back drops what was ahead", () => {
     const { tab, history } = walkLive(["destination", "situation", "citizenship"]);
-    const shown = shownOnMoves(history);
+    const shown = listShownOnMoves(history);
     // Back to the second question, then a different answer.
     tab.back();
     history.pushScreen("qualification");
-    expect([tab.length, stepOf(tab)]).toEqual([3, 2]);
+    expect([tab.length, readStep(tab)]).toEqual([3, 2]);
     tab.back();
     tab.forward();
     expect(shown).toEqual(["situation", "situation", "qualification"]);
@@ -179,7 +179,7 @@ const BACK_ASKS_FOR_HELD = "the screen's Back asks the browser only for entries 
 describe(BACK_ASKS_FOR_HELD, () => {
   it("an outside entrance onto a stored record holds nothing behind the screen it opened on", () => {
     const { tab, history } = openOnEntry(null);
-    expect(stepOf(tab)).toBe(3);
+    expect(readStep(tab)).toBe(3);
     expect(history.back({ asked: ASKED, editing: null })).toEqual({ kind: "in-place", field: "situation" });
     expect(tab.length).toBe(1);
   });
@@ -280,16 +280,16 @@ describe(BACK_ASKS_FOR_HELD, () => {
     const { tab, history } = openOnEntry(null);
     const asked = [...ASKED, "qualification"];
     history.pushScreen("occupation_it");
-    expect([tab.length, stepOf(tab)]).toEqual([2, 4]);
+    expect([tab.length, readStep(tab)]).toEqual([2, 4]);
     // One entry of ours behind: the browser can go back onto it.
-    const shown = shownOnMoves(history);
+    const shown = listShownOnMoves(history);
     expect(history.back({ asked, editing: null })).toEqual({ kind: "browser" });
     expect(shown).toEqual(["qualification"]);
     // Back on the screen it opened on, nothing of ours is behind again.
     expect(history.back({ asked, editing: "qualification" })).toEqual({ kind: "in-place", field: "situation" });
     // Stepping back in place rewrites the entry; it never moves the edge.
     history.replaceScreen("situation");
-    expect([tab.length, stepOf(tab)]).toEqual([2, 3]);
+    expect([tab.length, readStep(tab)]).toEqual([2, 3]);
     expect(history.back({ asked, editing: "situation" })).toEqual({ kind: "in-place", field: "citizenship" });
   });
 
@@ -305,7 +305,7 @@ describe(BACK_ASKS_FOR_HELD, () => {
   });
 
   it("a live walk from the first question holds every step", () => {
-    const tab = freshTab();
+    const tab = openFreshTab();
     const history = openInterviewHistory(tab, { asked: [], showing: "destination" });
     expect(history.back({ asked: [], editing: null })).toEqual({ kind: "none" });
     history.pushScreen("citizenship");

@@ -56,12 +56,12 @@ function walkWithCounter<T>(screen: Screen, walker: (site: PageOnSite) => Promis
 }
 
 /** The reports the counter sent, of the requests given. */
-function reportsIn(requests: SentRequest[]): SentRequest[] {
+function listReports(requests: SentRequest[]): SentRequest[] {
   return requests.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_REPORTS) && r.method === "POST");
 }
 
 /** The answers the record on the device holds, by value. */
-async function declaredOn(interview: InterviewPage): Promise<string[]> {
+async function readDeclared(interview: InterviewPage): Promise<string[]> {
   return Object.values((await interview.readRecord())?.answers ?? {});
 }
 
@@ -69,7 +69,7 @@ async function declaredOn(interview: InterviewPage): Promise<string[]> {
  * The requests a whole walk to the verdict sent, and those an answer changed
  * after it sent, with what was answered and the routes the verdict named.
  */
-async function requestsOfWalkThenEdit(site: PageOnSite) {
+async function readRequestsOfWalkThenEdit(site: PageOnSite) {
   const { page, url } = site;
   const interview = new InterviewPage(site);
   await page.goto(url("/"));
@@ -88,7 +88,7 @@ async function requestsOfWalkThenEdit(site: PageOnSite) {
   await answerOne(interview);
   const afterEdit = page.readRequests();
 
-  const declared = await declaredOn(interview);
+  const declared = await readDeclared(interview);
   // Every route the verdict named: none of these may reach the counter
   // either — which of them fit is the reader's business.
   const routes = await page.evaluate(`(${readRoutesNamedInPage})()`);
@@ -103,7 +103,7 @@ function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: Sen
   // The counter was actually running: a blocked counter would make every
   // assertion above pass by having nothing to check.
   const fetched = seen.walk.filter((r) => r.url.startsWith(TRAFFIC_COUNTER_SCRIPT));
-  const reports = reportsIn([...seen.walk, ...seen.afterEdit]);
+  const reports = listReports([...seen.walk, ...seen.afterEdit]);
   expect(fetched.length, "the counter's script was never fetched").toBeGreaterThan(0);
   expect(reports.length, "the counter sent no report at all").toBeGreaterThan(0);
   // One report per page LOAD, not per answered question. Cloudflare's
@@ -115,7 +115,7 @@ function expectCounterRanOncePerLoad(seen: { walk: SentRequest[]; afterEdit: Sen
 
 /** Checks a whole walk, and an answer changed after it, sent nothing but this page's own files and the counter's report. */
 async function expectWalkAndEditSendNoAnswer() {
-  const { returned } = await walkWithCounter(DESK, requestsOfWalkThenEdit);
+  const { returned } = await walkWithCounter(DESK, readRequestsOfWalkThenEdit);
   const seen = returned as {
     answered: string[]; reached: string; walk: SentRequest[]; afterEdit: SentRequest[];
     declared: string[]; routes: string[]; origin: string;
@@ -178,12 +178,12 @@ describe.skipIf(skipped !== null)("arriving pre-scoped sends no more than arrivi
       for (let step = 0; step < 4; step++) {
         await answerOne(interview);
       }
-      return { sent: page.readRequests(), declared: await declaredOn(interview), origin: new URL(url("/")).origin };
+      return { sent: page.readRequests(), declared: await readDeclared(interview), origin: new URL(url("/")).origin };
     });
     const seen = returned as { sent: SentRequest[]; declared: string[]; origin: string };
 
     const { origin } = seen;
-    const reports = reportsIn(seen.sent);
+    const reports = listReports(seen.sent);
     expect(seen.declared.length, "the pre-scoped walk answered nothing").toBeGreaterThan(3);
     expect(reports.length, `${reports.length} reports for one page load`).toBeLessThanOrEqual(2);
 

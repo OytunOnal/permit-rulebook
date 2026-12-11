@@ -7,7 +7,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { drawHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { readText } from "./read-text.js";
 
@@ -29,7 +29,7 @@ import { readText } from "./read-text.js";
  * manifests, the workflows, the schema, the issue templates — is in scope.
  */
 
-const here = (url: string): string =>
+const resolveHere = (url: string): string =>
   fileURLToPath(new URL(url, import.meta.url)).replace(/[\\/]+$/, "");
 
 /**
@@ -40,7 +40,7 @@ const here = (url: string): string =>
  * there for a reason that has nothing to do with the name.
  */
 const REPOS = {
-  "permit-rulebook": here(".."),
+  "permit-rulebook": resolveHere(".."),
   "permit-rulebook-data": dirname(fileURLToPath(
     new URL("../node_modules/permit-rulebook-data/package.json", import.meta.url),
   )),
@@ -71,7 +71,7 @@ const isHistory = (file: string): boolean =>
  * `--others --exclude-standard` adds what is new and still honours .gitignore,
  * so `node_modules` and `dist` stay out.
  */
-const inRepo = (repo: string): string[] =>
+const listRepoFiles = (repo: string): string[] =>
   execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
     cwd: repo, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
   }).split("\n").map((l) => l.trim()).filter(Boolean);
@@ -80,7 +80,7 @@ const inRepo = (repo: string): string[] =>
 const read = (repo: string, file: string): string => readText(`${repo}/${file}`);
 
 /** A sentence wrapped across two lines of prose is still the sentence. */
-const flowed = (repo: string, file: string): string => read(repo, file).replace(/\s+/g, " ");
+const readFlowed = (repo: string, file: string): string => read(repo, file).replace(/\s+/g, " ");
 
 // The product's working names, in any spacing or case: the strings the rename of decision 1 retired.
 const WORKING_NAME = /visa[\s_-]?navigator|visa[\s_-]?rules/i;
@@ -137,9 +137,9 @@ const isTheMigratedKey = (file: string, line: string): boolean =>
   file === "src/lib/record.ts" && /^export const LEGACY_STORAGE_KEY = /.test(line.trim());
 
 /** Every line of `repo`'s files outside the excluded history that still carries the working name, with its file. */
-function offendersIn(repo: string): string[] {
+function listOffenders(repo: string): string[] {
   const offenders: string[] = [];
-  for (const file of inRepo(repo)) {
+  for (const file of listRepoFiles(repo)) {
     if (isHistory(file)) continue;
     // A deletion not yet staged is still listed, and has nothing left to say.
     if (!existsSync(`${repo}/${file}`)) continue;
@@ -159,8 +159,8 @@ function expectNewNameInDecisionOnesPlaces(): void {
   const data = REPOS["permit-rulebook-data"];
   expect(JSON.parse(read(site, "package.json")).name).toBe("permit-rulebook");
   expect(JSON.parse(read(data, "package.json")).name).toBe("permit-rulebook-data");
-  expect(flowed(site, "README.md")).toContain(PRODUCT_NAME);
-  expect(flowed(data, "README.md")).toContain(PRODUCT_NAME);
+  expect(readFlowed(site, "README.md")).toContain(PRODUCT_NAME);
+  expect(readFlowed(data, "README.md")).toContain(PRODUCT_NAME);
   // The route pages, which the suite renders without a build.
   const page = buildRoutePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
   expect(page.title).toContain(PRODUCT_NAME);
@@ -172,7 +172,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
 function expectNewNameOnTheHomePage(): void {
   // What the page's builder actually draws, not which identifier it happens
   // to use: a page could import PRODUCT_NAME and print nothing.
-  const html = drawnHomeDocument(PINNED_WATCH_STATE);
+  const html = drawHomeDocument(PINNED_WATCH_STATE);
   expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toContain(PRODUCT_NAME);
   expect(html).not.toMatch(WORKING_NAME);
 }
@@ -181,7 +181,7 @@ function expectNewNameOnTheHomePage(): void {
 function expectTaglineAndDisclaimerQuotedFromOneSource(): void {
   const site = REPOS["permit-rulebook"];
   const data = REPOS["permit-rulebook-data"];
-  for (const readme of [flowed(site, "README.md"), flowed(data, "README.md")]) {
+  for (const readme of [readFlowed(site, "README.md"), readFlowed(data, "README.md")]) {
     expect(readme).toContain(TAGLINE);
     expect(readme).toContain(DISCLAIMER);
   }
@@ -190,7 +190,7 @@ function expectTaglineAndDisclaimerQuotedFromOneSource(): void {
 describe("s6 — the working name is gone from everything a reader can see (ledgers, GLOSSARY.md, docs/roadkeeper, docs/adr, data/verify-* and git history excluded by name)", () => {
   for (const [name, repo] of Object.entries(REPOS))
     it(`${name}: no tracked file outside the excluded history carries the working name`, () => {
-      expect(offendersIn(repo)).toEqual([]);
+      expect(listOffenders(repo)).toEqual([]);
     });
 
   it("and the new name is actually there, in the places decision 1 names", expectNewNameInDecisionOnesPlaces);

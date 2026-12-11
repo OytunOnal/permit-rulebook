@@ -55,10 +55,10 @@ const FAIL_LINE_OF_EACH_KIND: Record<string, [{ kind: string; path: string }, st
 };
 
 /** The summary line of a run of `loads` page loads, `broken` of them broken. */
-const summaryLineOf = (loads: number, broken: number) => `\n${loads} page loads in a real browser — ${broken} broken`;
+const saySummaryLine = (loads: number, broken: number) => `\n${loads} page loads in a real browser — ${broken} broken`;
 
 /** A page load on `dist` that read nothing and threw nothing, of `kind` at `path`, failing with `failures`. */
-const handMadePageLoadOf = (kind: string, path: string, failures: object[]) =>
+const makePageLoad = (kind: string, path: string, failures: object[]) =>
   ({ surface: "dist", path, kind, value: {}, thrown: [], failures });
 
 describe("smoke's report", () => {
@@ -72,18 +72,18 @@ describe("smoke's report", () => {
   });
 
   it.each(Object.entries(EXPECTED_SENTENCES))("words the reason %s", (reason, [values, sentence]) => {
-    const report = makeSmokeReport([handMadePageLoadOf(PAGE_LOAD_KINDS.check, "/", [{ reason, ...values }])]);
-    expect(report.out).toEqual(["FAIL [dist] / (the interview)", `     ${sentence}`, summaryLineOf(1, 1)]);
+    const report = makeSmokeReport([makePageLoad(PAGE_LOAD_KINDS.check, "/", [{ reason, ...values }])]);
+    expect(report.out).toEqual(["FAIL [dist] / (the interview)", `     ${sentence}`, saySummaryLine(1, 1)]);
     expect(report.exitCode).toBe(1);
   });
 
   it("names every check's page, each passing load on one ok line, and exits 0 when none broke", () => {
     expect(Object.keys(EXPECTED_CHECK_PAGE_NAMES).sort()).toEqual(CHECKS.map((check) => check.path).sort());
-    const loads = Object.keys(EXPECTED_CHECK_PAGE_NAMES).map((path) => ({ ...handMadePageLoadOf(PAGE_LOAD_KINDS.check, path, []), value: { facts: 6 } }));
+    const loads = Object.keys(EXPECTED_CHECK_PAGE_NAMES).map((path) => ({ ...makePageLoad(PAGE_LOAD_KINDS.check, path, []), value: { facts: 6 } }));
     const report = makeSmokeReport(loads);
     expect(report.out).toEqual([
       ...Object.entries(EXPECTED_CHECK_PAGE_NAMES).map(([path, name]) => `ok   [dist] ${path} (${name}) — {"facts":6}, 0 console errors`),
-      summaryLineOf(4, 0),
+      saySummaryLine(4, 0),
     ]);
     expect(report.exitCode).toBe(0);
   });
@@ -91,10 +91,10 @@ describe("smoke's report", () => {
   it("names every kind of page load", () => {
     expect(Object.keys(FAIL_LINE_OF_EACH_KIND).sort()).toEqual(Object.values(PAGE_LOAD_KINDS).sort());
     const threw = { reason: SMOKE_REASONS.pageThrew, message: "boom" };
-    const report = makeSmokeReport(Object.values(FAIL_LINE_OF_EACH_KIND).map(([{ kind, path }]) => handMadePageLoadOf(kind, path, [threw])));
+    const report = makeSmokeReport(Object.values(FAIL_LINE_OF_EACH_KIND).map(([{ kind, path }]) => makePageLoad(kind, path, [threw])));
     expect(report.out).toEqual([
       ...Object.values(FAIL_LINE_OF_EACH_KIND).flatMap(([, failLine]) => [failLine, "     the page threw — boom"]),
-      summaryLineOf(3, 3),
+      saySummaryLine(3, 3),
     ]);
   });
 });

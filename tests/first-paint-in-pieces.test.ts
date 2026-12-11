@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { walkSite } from "../scripts/browser/browser.mjs";
-import { ABOVE_THE_BOX, shiftsBeforeAndAfterATap } from "./layout-shifts.js";
+import { ABOVE_THE_BOX, readShiftsBeforeAndAfterATap } from "./layout-shifts.js";
 import { dist, openAtRest } from "./browser-walk.js";
 import { HELD_MODULE, VIEWPORTS, describeMeasured, readMeasured, skipped } from "./first-paint-measure.js";
 
@@ -37,7 +37,7 @@ describe.skipIf(skipped !== null)("the page arriving in pieces paints where it s
     }, 120000);
   for (const screen of VIEWPORTS.filter((s) => s.mobile))
     it(`${screen.name} · the measure counts a shift Chrome marks as input until a tap reaches the page`, async () => {
-      const { returned: { before, after } } = await walkSite({ site: { folder: dist }, screen }, ({ page }) => shiftsBeforeAndAfterATap(page));
+      const { returned: { before, after } } = await walkSite({ site: { folder: dist }, screen }, ({ page }) => readShiftsBeforeAndAfterATap(page));
       expect(before.every.map((s) => s.markedAsInput), `none marked as input, so no subject: ${JSON.stringify(before)}`).toEqual([true]);
       expect(before.counted, "the page's own shift in its first frames went uncounted").toEqual(before.every.map((s) => s.value));
       expect(after.every.map((s) => s.markedAsInput), `the tap moved nothing: ${JSON.stringify(after)}`).toEqual([true, true]);

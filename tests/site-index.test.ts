@@ -5,7 +5,7 @@ import { buildRoutePages } from "../src/lib/route-page/route-page.js";
 import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, resolveAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
-import { frameAlone, styleIn } from "./frame-alone.js";
+import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -42,22 +42,22 @@ const VERDICT_COLOURS = [...TOKENS.matchAll(/(--color-(?:met|near)[a-z-]*):\s*(#
   .map((m) => [m[1]!, m[2]!.toLowerCase()] as const);
 
 /** Every href a page ships, in the order it ships them. */
-const hrefsOf = (html: string): string[] =>
+const listHrefs = (html: string): string[] =>
   [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!);
 
 /** Every location a sitemap lists, in its order. */
-const locsOf = (xml: string): string[] =>
+const listLocs = (xml: string): string[] =>
   [...xml.matchAll(/<loc>([^<]*)<[/]loc>/g)].map((m) => m[1]!);
 
 /** The rendered text, with the markup and the stylesheet taken away. */
-const textOf = (html: string): string =>
+const readCollapsedText = (html: string): string =>
   html.replace(/<style>[\s\S]*?<\/style>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#8599;/g, " ")
     .replace(/\s+/g, " ");
 
 /** Every `<a>` and `<button>` a page ships, with the classes it carries. */
-const controlsOf = (html: string): string[][] =>
+const listControls = (html: string): string[][] =>
   [...html.matchAll(/<(?:a|button)\b([^>]*)>/g)]
     .map((m) => (/class="([^"]*)"/.exec(m[1])?.[1] ?? "").split(/\s+/).filter(Boolean));
 
@@ -114,7 +114,7 @@ function expectSitemapWellFormed(xml: string, locs: string[]): void {
  */
 function expectSitemapNamesEveryBuiltPage(): void {
   const xml = drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE);
-  const locs = locsOf(xml);
+  const locs = listLocs(xml);
   expectSitemapListsExactlyTheIndexedPages(xml, locs);
   expectSitemapWellFormed(xml, locs);
 }
@@ -152,7 +152,7 @@ function expectEveryRoutePageWithinTwoClicks(): void {
   for (const href of firstClicks) {
     const html = built.get(href);
     expect(html, `the home page links ${href}, where the build emits no page`).toBeDefined();
-    for (const link of hrefsOf(html!)) reached.add(link);
+    for (const link of listHrefs(html!)) reached.add(link);
   }
 
   const orphans = routes.map((p) => resolveSiteUrl(p.path)).filter((href) => !reached.has(href));
@@ -181,7 +181,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // checker; a one-segment path that is none of those has to be a country
   // page the build made.
   const elsewhere = new Set([resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH)]);
-  for (const href of hrefsOf(footer)) {
+  for (const href of listHrefs(footer)) {
     const isOtherOneSegmentPath = /^[/][a-z-]+[/]$/.test(href) && !elsewhere.has(href) && !href.includes("?");
     if (isOtherOneSegmentPath)
       expect(countryPaths.has(href), `the footer links ${href}, which is no country page`).toBe(true);
@@ -203,7 +203,7 @@ function expectRouteCrumbsLinkTheirCountry(): void {
 function expectCountryPagesNeverRule(): void {
   expect(VERDICT_COLOURS.map(([name]) => name)).toEqual(expect.arrayContaining(["--color-met", "--color-near"]));
   for (const page of countries) {
-    const said = `${textOf(page.html)} ${page.title} ${page.description}`.toLowerCase();
+    const said = `${readCollapsedText(page.html)} ${page.title} ${page.description}`.toLowerCase();
     for (const words of VERDICT_WORDS)
       expect(said, `${page.path}: "${words}"`).not.toContain(words.toLowerCase());
     // And no verdict colour is painted into the body, by its value or its token.
@@ -221,7 +221,7 @@ function expectCountryPagesHoldTheirParts(): void {
   for (const address of listCountryAddresses(SHIPPED_DATASET)) {
     const country = address.country;
     const page = buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
-    const text = textOf(page.html);
+    const text = readCollapsedText(page.html);
     expect(page.path).toBe(composeCountryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
     // and nobody else's.
@@ -236,7 +236,7 @@ function expectCountryPagesHoldTheirParts(): void {
       if (summary && summary.length <= 110)
         expect(text, `${page.path}: ${route.id} gist`).toContain(summary);
     }
-    const linked = hrefsOf(page.html).filter((h) => /^[/][a-z-]+[/][a-z0-9-]+[/]$/.test(h));
+    const linked = listHrefs(page.html).filter((h) => /^[/][a-z-]+[/][a-z0-9-]+[/]$/.test(h));
     expect(new Set(linked).size, page.path).toBe(country.routes.length);
     // No crumb row: the shared header's marked country says where you are.
     // Then the way into the interview.
@@ -245,14 +245,14 @@ function expectCountryPagesHoldTheirParts(): void {
     expect(page.html, page.path).toContain(`href="${resolveSiteUrl("/")}"`);
     expect(text, page.path).toContain(DISCLAIMER);
     // The page's stylesheet opens with the frame's, not a second copy of it.
-    expect(page.html, page.path).toContain(`<style>${styleIn(frameAlone(SHIPPED_DATASET))}`);
+    expect(page.html, page.path).toContain(`<style>${readStyle(drawFrameAlone(SHIPPED_DATASET))}`);
   }
 }
 
 /** Checks every control on a country page carries exactly one tap rule. */
 function expectEveryCountryControlHasATapRule(): void {
   for (const page of countries) {
-    const controls = controlsOf(page.html);
+    const controls = listControls(page.html);
     expect(controls.length, page.path).toBeGreaterThan(3);
     for (const classes of controls) {
       const claimed = classes.filter((c) => c === "tap" || c === "tap-min");
@@ -268,7 +268,7 @@ function expectEveryCountryPathIsTheHelpers(): void {
   // back. What it does catch is the shape a helper never emits: a path with
   // no leading slash, or a doubled one, written by hand into the template.
   for (const page of countries)
-    for (const href of hrefsOf(page.html)) {
+    for (const href of listHrefs(page.html)) {
       // Neither an outbound address nor a mail address is a path the helper
       // writes: the footer's mailto: is the one constant in `site.ts`.
       if (/^(https?:|mailto:)/.test(href)) continue;
@@ -328,7 +328,7 @@ describe("a country page prints the section sign bare", () => {
       address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
     expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
     for (const { address, route } of citing) {
-      const text = textOf(buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
+      const text = readCollapsedText(buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
       const cited = route.name.slice(0, route.name.lastIndexOf(")"));
       expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
     }
@@ -350,7 +350,7 @@ describe("every address the site publishes is the address it serves", () => {
   it.skipIf(notServed !== null)("every sitemap URL answers 200 with no redirect, and matches the page's own canonical", async () => {
     const server = await serve(dist);
     try {
-      const locs = locsOf(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
+      const locs = listLocs(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
       expect(locs.length).toBeGreaterThan(25);
       for (const loc of locs) {
         const path = new URL(loc).pathname;

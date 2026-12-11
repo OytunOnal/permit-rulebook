@@ -8,12 +8,12 @@ import {
   sayWouldThenBeShortOnly,
 } from "../src/lib/copy/verdict.js";
 import { PERSONA_A, PRIYA } from "./personas.js";
-import { plainTextOf } from "./text-of.js";
-import { routeOf } from "./route-of.js";
+import { readPlainText } from "./text-of.js";
+import { findRoute } from "./route-of.js";
 import type { RouteStanding, StepPlace, Verdict } from "../src/lib/verdict/verdict.js";
 import {
-  badgeOf, drawnRouteOn, foldedLineOf, groupHeadingsIn, groupsIn, placed, standingOn, stepsIn, stripTextOf,
-  summaryRowOf, verdictFor, verdictOn,
+  readBadge, readDrawnRoute, readFoldedLine, listGroupHeadings, listGroups, findPlaced, findStanding, listSteps, readStripText,
+  readSummaryRow, composeVerdictFor, composeVerdictOn,
 } from "./verdict-cards.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -43,38 +43,38 @@ const SALARY = "salary_eur_year";
 type FigureGap = RouteStanding["figureGaps"][number];
 
 /** The figure a gap is on: a money gap's field, or points. */
-const figureOf = (gap: FigureGap): string => (gap.kind === "money" ? gap.shortfall.field : gap.kind);
+const readFigure = (gap: FigureGap): string => (gap.kind === "money" ? gap.shortfall.field : gap.kind);
 
 /** A money field as a badge and a gap name it: its short label, in lower case. */
-const figureNamed = (field: string): string => shortLabelOf(SHIPPED_DATASET, field).toLowerCase();
-const YEARLY_SALARY = figureNamed("salary_eur_year");  // persona A's figure
-const MONTHLY_SALARY = figureNamed("salary_eur_month");  // Priya's figure
+const sayFigure = (field: string): string => shortLabelOf(SHIPPED_DATASET, field).toLowerCase();
+const YEARLY_SALARY = sayFigure("salary_eur_year");  // persona A's figure
+const MONTHLY_SALARY = sayFigure("salary_eur_month");  // Priya's figure
 
 /** The general Blue Card's name, as a step's route line opens on it. */
-const GENERAL_BLUE_CARD = routeOf(SHIPPED_DATASET, "de-blue-card-general").name;
+const GENERAL_BLUE_CARD = findRoute(SHIPPED_DATASET, "de-blue-card-general").name;
 
 describe("the lowest band: the group says what is missing (rulings 8 and 9)", () => {
-  const verdict = verdictFor(PERSONA_A_LOWEST);
+  const verdict = composeVerdictFor(PERSONA_A_LOWEST);
   /** The same reader on all four countries, the offer in Germany. */
-  const everywhere = verdictFor({ ...PERSONA_A_LOWEST, destination: "all", situation_country: "de" });
+  const everywhere = composeVerdictFor({ ...PERSONA_A_LOWEST, destination: "all", situation_country: "de" });
 
   it("both routes sit under \"Short on a figure\", each badged \"Short on yearly salary\"", () => {
-    for (const route of BOTH_SHORT_ON_SALARY) expect(placed(verdict, route)?.kind, route).toBe("within-reach");
-    expect(groupHeadingsIn(verdict)).toContain(SHORT_ON_A_FIGURE_HEADING);
+    for (const route of BOTH_SHORT_ON_SALARY) expect(findPlaced(verdict, route)?.kind, route).toBe("within-reach");
+    expect(listGroupHeadings(verdict)).toContain(SHORT_ON_A_FIGURE_HEADING);
     // The reckoning: each route is short on yearly salary alone, as its
     // standing's figure gaps say (ruling 7 on #322); the badge words them.
     for (const route of BOTH_SHORT_ON_SALARY)
-      expect(standingOn(verdict, route).figureGaps.map(figureOf), route).toEqual([SALARY]);
+      expect(findStanding(verdict, route).figureGaps.map(readFigure), route).toEqual([SALARY]);
   });
 
   it("the strip and a country's summary row count \"2 short on a figure\"", () => {
-    expect(stripTextOf(verdict)).toContain(sayShortOnAFigureCount(2));
-    expect(plainTextOf(summaryRowOf(everywhere, "Germany"))).toContain(sayShortOnAFigureCount(2));
+    expect(readStripText(verdict)).toContain(sayShortOnAFigureCount(2));
+    expect(readPlainText(readSummaryRow(everywhere, "Germany"))).toContain(sayShortOnAFigureCount(2));
   });
 
   it("no screen says within reach", () => {
     for (const shown of [verdict, everywhere])
-      expect(plainTextOf(shown.body).toLowerCase()).not.toContain("within reach");
+      expect(readPlainText(shown.body).toLowerCase()).not.toContain("within reach");
   });
 });
 
@@ -83,7 +83,7 @@ describe("the lowest band: the group says what is missing (rulings 8 and 9)", ()
  * points, and a vocational reader with an offer falls short of both by a
  * bounded gap — the shipped dataset has no route short on two figures.
  */
-function salaryOnTheOpportunityCard(): Dataset {
+function composeSalaryOnTheOpportunityCard(): Dataset {
   const written = structuredClone(SHIPPED_DATASET);
   const routes = written.countries.flatMap((c) => c.routes);
   const salary = routes.find((r) => r.id === "de-experienced-worker")!.criteria.find((c) => c.op === "gte")!;
@@ -101,27 +101,27 @@ const POINTS_AND_SALARY_SHORT: Profile = {
 
 describe("a route short on two figures names both (ruling 9)", () => {
   it("its badge reads \"Short on yearly salary and points\"", () => {
-    const written = salaryOnTheOpportunityCard();
+    const written = composeSalaryOnTheOpportunityCard();
     const card = evaluate(written, POINTS_AND_SALARY_SHORT).find((r) => r.route.id === "de-chancenkarte")!;
     expect(card.status, "precondition: the route is short on a figure").toBe("near");
     expect(card.gap_max, "precondition: a salary gap").toBeGreaterThan(0);
     expect(card.gap_points, "precondition: a points gap").toBeGreaterThan(0);
-    const verdict = verdictOn(written, POINTS_AND_SALARY_SHORT);
-    expect(badgeOf(drawnRouteOn(verdict, "de-chancenkarte"))).toBe(sayShortOn([YEARLY_SALARY, POINTS_FIGURE]));
-    expect(plainTextOf(verdict.body).toLowerCase()).not.toContain("within reach");
+    const verdict = composeVerdictOn(written, POINTS_AND_SALARY_SHORT);
+    expect(readBadge(readDrawnRoute(verdict, "de-chancenkarte"))).toBe(sayShortOn([YEARLY_SALARY, POINTS_FIGURE]));
+    expect(readPlainText(verdict.body).toLowerCase()).not.toContain("within reach");
   });
 
   it("its standing carries both figure gaps in the dataset's order, the salary's a bounded gap (#375)", () => {
-    const written = salaryOnTheOpportunityCard();
+    const written = composeSalaryOnTheOpportunityCard();
     const card = evaluate(written, POINTS_AND_SALARY_SHORT).find((r) => r.route.id === "de-chancenkarte")!;
-    const salary = routeOf(written, "de-chancenkarte").criteria.at(-1)!;
+    const salary = findRoute(written, "de-chancenkarte").criteria.at(-1)!;
     expect(salary.op, "precondition: the salary the written dataset adds").toBe("gte");
     const line = salary.op === "gte" ? salary.threshold.amount : NaN;
     const band = deriveBands(written, SALARY).find((b) => b.id === POINTS_AND_SALARY_SHORT[SALARY])!;
     expect(band.min, "precondition: a band with a lower edge").toBeDefined();
     // The route's points come before the salary the written dataset appends;
     // the card's lead line says them in that order, the badge amounts first.
-    expect(standingOn(verdictOn(written, POINTS_AND_SALARY_SHORT), "de-chancenkarte").figureGaps).toEqual([
+    expect(findStanding(composeVerdictOn(written, POINTS_AND_SALARY_SHORT), "de-chancenkarte").figureGaps).toEqual([
       { kind: "points", points: card.gap_points },
       { kind: "money", shortfall: { kind: "bounded", field: SALARY, gap: expect.closeTo(line - band.min!, 2) } },
     ]);
@@ -130,46 +130,46 @@ describe("a route short on two figures names both (ruling 9)", () => {
 
 describe("a step states the gap it leaves as a bound (ruling 9; ruling 1, leftover 2)", () => {
   /** €45,630–€45,934.20: the shortage Blue Card €304.20 away at most. */
-  const verdict = verdictFor({ ...PERSONA_A, salary_eur_year: "band_4" });
-  const steps = stepsIn(verdict);
+  const verdict = composeVerdictFor({ ...PERSONA_A, salary_eur_year: "band_4" });
+  const steps = listSteps(verdict);
 
   it("a step's route line: \"would then be short only by up to\" the gap", () => {
-    const recognition = verdict.cards.steps[stepPlaceOn(verdict, RECOGNITION).id];
+    const recognition = verdict.cards.steps[findStepPlace(verdict, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "bounded", gap: "€5,070/year" }, field: YEARLY_SALARY },
     ]);
-    expect(plainTextOf(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
+    expect(readPlainText(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
   });
 
   it("a step title on a bounded gap keeps its bound: \"With up to €304.20/year more\"", () => {
     const salary = steps.find((s) => s.title.includes("€304.20/year"));
     expect(salary, "precondition: the salary step").toBeDefined();
-    expect(plainTextOf(salary!.html)).toContain(plainTextOf(sayWithStepHtml(sayUpToTitle("€304.20/year more"))));
+    expect(readPlainText(salary!.html)).toContain(readPlainText(sayWithStepHtml(sayUpToTitle("€304.20/year more"))));
   });
 
   it("from a band open at the bottom, the route line names the line it asks (ruling 27)", () => {
-    const lowest = verdictFor(PERSONA_A_LOWEST);
-    const recognition = lowest.cards.steps[stepPlaceOn(lowest, RECOGNITION).id];
+    const lowest = composeVerdictFor(PERSONA_A_LOWEST);
+    const recognition = lowest.cards.steps[findStepPlace(lowest, RECOGNITION).id];
     expect(recognition, "precondition: the recognition step").toBeDefined();
     const leftShort = sayWouldThenBeShortOnly([
       { kind: "money", shortfall: { kind: "open-below", line: "€50,700/year", band: "" }, field: YEARLY_SALARY },
     ]);
-    expect(plainTextOf(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
+    expect(readPlainText(recognition!.html)).toContain(`${GENERAL_BLUE_CARD} — ${leftShort}`);
   });
 });
 
 /** The one step a verdict places on a question, by the question's field;
  * none, or more than one, fails the case. */
-function stepPlaceOn(verdict: Verdict, field: string): StepPlace {
-  const places = groupsIn(verdict).flatMap((g) => (g.kind === "steps" ? g.steps : []))
+function findStepPlace(verdict: Verdict, field: string): StepPlace {
+  const places = listGroups(verdict).flatMap((g) => (g.kind === "steps" ? g.steps : []))
     .filter((place) => place.step.startsWith(`${field}=`));
   if (places.length !== 1) throw new Error(`${places.length} steps on ${field} on this verdict`);
   return places[0]!;
 }
 
 /** A yearly salary band of the shipped dataset, by its id. */
-function salaryBand(id: string): Band {
+function findSalaryBand(id: string): Band {
   const band = deriveBands(SHIPPED_DATASET, SALARY).find((b) => b.id === id);
   if (!band) throw new Error(`no salary band ${id}`);
   return band;
@@ -180,7 +180,7 @@ const RECOGNITION = "recognition_de";
 
 /** The amount a route asks of a reader once the step a place names is taken,
  * as the engine measures it on the answers with the step taken. */
-function amountAskedWithStepTaken(answers: Profile, place: StepPlace, route: string): number {
+function measureAmountAskedWithStepTaken(answers: Profile, place: StepPlace, route: string): number {
   const unlock = unlocks(SHIPPED_DATASET, answers).find((u) => `${u.field}=${u.option.value}` === place.step);
   const result = unlock?.routes.find((r) => r.route.id === route);
   if (!unlock || !result) throw new Error(`the step ${place.step} opens no ${route}`);
@@ -192,23 +192,23 @@ function amountAskedWithStepTaken(answers: Profile, place: StepPlace, route: str
 describe("a step's place says whether its title is a bounded gap, and how each route it opens would stand (#378)", () => {
   /** €45,630–€45,934.20: a band with a floor. */
   const FROM_A_FLOOR: Profile = { ...PERSONA_A, salary_eur_year: "band_4" };
-  const fromAFloor = verdictFor(FROM_A_FLOOR);
+  const fromAFloor = composeVerdictFor(FROM_A_FLOOR);
 
   it("a salary step from a band with a floor to a band with a floor has a bounded-gap title", () => {
-    expect(salaryBand("band_4").min, "precondition: the reader's band has a floor").toBeDefined();
-    const place = stepPlaceOn(fromAFloor, SALARY);
-    expect(salaryBand(place.step.split("=")[1]!).min, "precondition: the band the step asks has a floor").toBeDefined();
+    expect(findSalaryBand("band_4").min, "precondition: the reader's band has a floor").toBeDefined();
+    const place = findStepPlace(fromAFloor, SALARY);
+    expect(findSalaryBand(place.step.split("=")[1]!).min, "precondition: the band the step asks has a floor").toBeDefined();
     expect(place.titleIsBoundedGap).toBe(true);
   });
 
   it("a salary step from a band open at the bottom has not", () => {
-    expect(salaryBand(PERSONA_A_LOWEST[SALARY]!).min, "precondition: the band is open at the bottom").toBeUndefined();
-    expect(stepPlaceOn(verdictFor(PERSONA_A_LOWEST), SALARY).titleIsBoundedGap).toBe(false);
+    expect(findSalaryBand(PERSONA_A_LOWEST[SALARY]!).min, "precondition: the band is open at the bottom").toBeUndefined();
+    expect(findStepPlace(composeVerdictFor(PERSONA_A_LOWEST), SALARY).titleIsBoundedGap).toBe(false);
   });
 
   it("each route a step opens says met, or its figure gaps with the step taken", () => {
-    const place = stepPlaceOn(fromAFloor, RECOGNITION);
-    const gap = amountAskedWithStepTaken(FROM_A_FLOOR, place, "de-blue-card-general") - salaryBand("band_4").min!;
+    const place = findStepPlace(fromAFloor, RECOGNITION);
+    const gap = measureAmountAskedWithStepTaken(FROM_A_FLOOR, place, "de-blue-card-general") - findSalaryBand("band_4").min!;
     expect(place.withStepTaken).toEqual({
       "de-blue-card-general": {
         kind: "short", figureGaps: [{ kind: "money", shortfall: { kind: "bounded", field: SALARY, gap: expect.closeTo(gap, 2) } }],
@@ -219,26 +219,26 @@ describe("a step's place says whether its title is a bounded gap, and how each r
   });
 
   it("from a band open at the bottom, a route the step leaves short carries the line it asks", () => {
-    const place = stepPlaceOn(verdictFor(PERSONA_A_LOWEST), RECOGNITION);
-    const line = amountAskedWithStepTaken(PERSONA_A_LOWEST, place, "de-blue-card-general");
+    const place = findStepPlace(composeVerdictFor(PERSONA_A_LOWEST), RECOGNITION);
+    const line = measureAmountAskedWithStepTaken(PERSONA_A_LOWEST, place, "de-blue-card-general");
     expect(place.withStepTaken).toMatchObject({
       "de-blue-card-general": {
         kind: "short",
-        figureGaps: [{ kind: "money", shortfall: { kind: "open-below", field: SALARY, line, band: salaryBand("band_0") } }],
+        figureGaps: [{ kind: "money", shortfall: { kind: "open-below", field: SALARY, line, band: findSalaryBand("band_0") } }],
       },
     });
   });
 });
 
 describe("Priya's not-yet row gives its gap before its unknown (ruling 10)", () => {
-  const verdict = verdictFor(PRIYA);
+  const verdict = composeVerdictFor(PRIYA);
   const ROUTE = "nl-hsm-30plus";
 
   it("the highly-skilled-migrant row stays under \"Not yet\" and reads the gap first", () => {
-    expect(placed(verdict, ROUTE)?.kind).toBe("not-yet");
+    expect(findPlaced(verdict, ROUTE)?.kind).toBe("not-yet");
     const result = evaluate(SHIPPED_DATASET, PRIYA).find((r) => r.route.id === ROUTE)!;
     const unknown = reasonFor(SHIPPED_DATASET, result, PRIYA).line.replace(/\.$/, "");
-    const line = foldedLineOf(drawnRouteOn(verdict, ROUTE));
+    const line = readFoldedLine(readDrawnRoute(verdict, ROUTE));
     const gap = sayFigureGapSentence({ kind: "money", shortfall: { kind: "bounded", gap: "€1,585/month" }, field: MONTHLY_SALARY });
     expect(line.startsWith(gap)).toBe(true);
     expect(line.indexOf(unknown), "the unknown follows the gap").toBeGreaterThan(0);

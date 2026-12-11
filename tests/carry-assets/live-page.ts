@@ -4,7 +4,7 @@
  */
 
 /** The live page, naming whatever a case wants it to name, verbatim. */
-export const pageOf = (refs: string[]): Buffer => Buffer.from(
+export const drawLivePage = (refs: string[]): Buffer => Buffer.from(
   `<!DOCTYPE html><html><head>${refs
     .map((ref) => (ref.endsWith(".css")
       ? `<link rel="stylesheet" href="${ref}">`
@@ -18,11 +18,11 @@ export const pageOf = (refs: string[]): Buffer => Buffer.from(
  * because the cost a case measures with this is per NAME kept, not per byte
  * scanned.
  */
-export const pageOfSize = (bytes: number): string => {
+export const drawLivePageOfSize = (bytes: number): string => {
   const refs: string[] = [];
   for (let i = 0, n = 0; n < bytes; i += 1) {
     refs.push(`/_astro/index.${String(i).padStart(8, "0")}.css`);
     n += refs.at(-1)!.length + 30;
   }
-  return pageOf(refs).toString("utf8");
+  return drawLivePage(refs).toString("utf8");
 };

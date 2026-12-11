@@ -6,8 +6,8 @@ import type { Dataset } from "permit-rulebook-data";
 import { INTRO_SUBLINE, SHORT_SUBLINE } from "../src/lib/copy/interview.js";
 import { buildInterviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { drawnPages } from "./reader-pages.js";
-import { readerSees } from "./text-of.js";
+import { drawPages } from "./reader-pages.js";
+import { readSeenText } from "./text-of.js";
 import { readText } from "./read-text.js";
 import { runGit } from "../scripts/run-git.mjs";
 
@@ -23,7 +23,7 @@ import { runGit } from "../scripts/run-git.mjs";
  * from everything that writes it, so no page can carry it.
  */
 
-const here = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
+const resolveHere = (url: string): string => fileURLToPath(new URL(url, import.meta.url));
 
 /** "Code" as the comparison's subject, in either tense. */
 const CODE_AS_SUBJECT = /\bCode compar/;
@@ -32,7 +32,7 @@ describe("the comparison has no subject called \"Code\"", () => {
   it("nothing under src/ writes \"Code compar\" — the sweep the scenario names, as a case", () => {
     // Run over what git tracks and what is new, so an untracked file under
     // src/ is inspected too.
-    const root = here("..");
+    const root = resolveHere("..");
     const files = runGit(root, "ls-files", "--cached", "--others", "--exclude-standard", "src")
       .split("\n").map((l) => l.trim()).filter(Boolean);
     expect(files.length, "src/ has no files").toBeGreaterThan(5);
@@ -49,11 +49,11 @@ describe("the comparison has no subject called \"Code\"", () => {
 });
 
 describe("every page, as a reader meets it", () => {
-  const pages = drawnPages(PINNED_WATCH_STATE);
+  const pages = drawPages(PINNED_WATCH_STATE);
 
   it("no page carries \"Code compar\"", () => {
     expect(pages.length, "the builders drew too few pages").toBeGreaterThan(20);
-    const carrying = pages.filter((p) => CODE_AS_SUBJECT.test(readerSees(p.html)) || CODE_AS_SUBJECT.test(p.html));
+    const carrying = pages.filter((p) => CODE_AS_SUBJECT.test(readSeenText(p.html)) || CODE_AS_SUBJECT.test(p.html));
     expect(carrying.map((p) => p.where)).toEqual([]);
   });
 });
@@ -64,7 +64,7 @@ describe("the home page, as a reader meets it", () => {
     // script picks one, so the HTML itself has to say the sentences: a module
     // that swapped them in afterwards would leave the first paint without them.
     const home = buildInterviewPage(dataset as unknown as Dataset, PINNED_WATCH_STATE);
-    const words = readerSees(home.body);
+    const words = readSeenText(home.body);
     expect(words).toContain(INTRO_SUBLINE);
     expect(words).toContain(SHORT_SUBLINE);
     expect(words).toContain("Your answers are compared against published rules");

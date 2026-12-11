@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { remainingQuestions, type Profile } from "permit-rulebook-data";
 import { START_OVER, sayResumedLine } from "../src/lib/copy/interview.js";
-import { drawnHomeDocument } from "./reader-pages.js";
+import { drawHomeDocument } from "./reader-pages.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { createPageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { evaluateAtRest, openAtRest, withSite, skipReason, tapPencil } from "./browser-walk.js";
+import { evaluateAtRest, openAtRest, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -60,7 +60,7 @@ describe("the resumed line, as copy and as markup", () => {
   });
 
   it("is not in the cold / HTML: nothing is known before paint", () => {
-    const cold = drawnHomeDocument(PINNED_WATCH_STATE);
+    const cold = drawHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("Continuing where you left off");
     expect(cold).not.toContain('class="resumed"');
   });
@@ -93,7 +93,7 @@ function readReaderPlaceInPage(): string {
   const head = document.querySelector(".masthead-with-stamps");
   const h1 = document.getElementById("headline");
   const active = document.activeElement;
-  const nameOf = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
+  const nameElement = (el: Element) => (el.id ? "#" + el.id : el.tagName + "." + (el.className || "").split(" ")[0]);
   const resumed = document.querySelector("#main .resumed");
   const resumedRestart = document.querySelector<HTMLElement>("#main .resumed #restart");
   return JSON.stringify({
@@ -103,7 +103,7 @@ function readReaderPlaceInPage(): string {
     headTop: head ? Math.round(head.getBoundingClientRect().top) : null,
     h1Bottom: h1 ? Math.round(h1.getBoundingClientRect().bottom) : null,
     headline: h1 ? (h1.textContent ?? "").trim() : "",
-    active: active ? nameOf(active) : "",
+    active: active ? nameElement(active) : "",
     resumed: resumed ? (resumed.textContent ?? "").trim() : null,
     resumedRestart: resumedRestart ? !resumedRestart.hidden && getComputedStyle(resumedRestart).display !== "none" : false,
     restartsOnPage: document.querySelectorAll("#restart").length,
@@ -167,7 +167,7 @@ describe.skipIf(skipped !== null)("✎ on a result lands on the question and the
     ["1240x900, where the panel is a sidebar", { width: 1240, height: 900 }, false],
   ] as const)
     it(`at ${name}`, async () => {
-      const seen = await withSite(walkCorrectionOnResult, { viewport, mobile });
+      const seen = await walkBuiltSite(walkCorrectionOnResult, { viewport, mobile });
       expect(seen.result.state, "the finished record did not restore to a result").toBe("results");
 
       // After ✎: the question is on the screen, from its top, and its first
@@ -198,7 +198,7 @@ describe.skipIf(skipped !== null)("✎ on a result lands on the question and the
 
 describe.skipIf(skipped !== null)("every answer moves the focus to the next question's first control", () => {
   it("three questions in a row, from a cold /", async () => {
-    const seen = await withSite(async (site) => {
+    const seen = await walkBuiltSite(async (site) => {
       const { page } = site;
       const interview = await openOnRecord(site, null);
       const steps: ReaderPlace[] = [await readReaderPlace(page)];
@@ -233,7 +233,7 @@ describe.skipIf(skipped !== null)("a resumed interview says so", () => {
     ["a finished record, which restores to the verdict", FINISHED, "results", true],
   ] as const)
     it(`is ${resumes ? "there, with the one Start over control," : "absent"} on ${name}`, async () => {
-      const seen = await withSite(async (site) => {
+      const seen = await walkBuiltSite(async (site) => {
         await openOnRecord(site, record);
         return readReaderPlace(site.page);
       }, PHONE);
@@ -246,7 +246,7 @@ describe.skipIf(skipped !== null)("a resumed interview says so", () => {
 
 /** Checks that a half-done record arrives with the resumed line and its count, which go after one answer, and its Start over clears the record. */
 async function expectHalfDoneRecordSaysResumed(): Promise<void> {
-  const seen = await withSite(async (site) => {
+  const seen = await walkBuiltSite(async (site) => {
     const { page, url } = site;
     const interview = await openOnRecord(site, halfDone);
     const resumed = await readReaderPlace(page);

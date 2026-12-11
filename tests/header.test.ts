@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dist, withSite, skipReason } from "./browser-walk.js";
+import { dist, walkBuiltSite, skipReason } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { DESK, PHONE, walkSite, type Screen } from "../scripts/browser/browser.mjs";
 
@@ -49,7 +49,7 @@ type MarkPlace = { left: number; top: number };
  * would take none. Throws when a page laid out at another width than the
  * screen's, or drew no wordmark set in from its edge.
  */
-async function wordmarkPlacesAt(screen: Screen): Promise<{ interview: MarkPlace; route: MarkPlace }> {
+async function measureWordmarkPlaces(screen: Screen): Promise<{ interview: MarkPlace; route: MarkPlace }> {
   const walk = { site: { folder: dist }, screen, scrollbars: true };
   const { returned } = await walkSite(walk, async ({ page, url }) => {
     const at: Record<string, MarkPlace> = {};
@@ -73,7 +73,7 @@ async function wordmarkPlacesAt(screen: Screen): Promise<{ interview: MarkPlace;
  */
 describe.skipIf(notMeasured !== null)("the header is one object, measured", () => {
   it("the same box, wordmark and seal on the interview and on a route page", async () => {
-    const seen = await withSite(async ({ page, url }) => {
+    const seen = await walkBuiltSite(async ({ page, url }) => {
       const at: Record<string, unknown> = {};
       for (const [name, path] of [
         ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],
@@ -88,15 +88,15 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
     // Everything identity.css owns: the header's box, the wordmark, the seal,
     // the type and the rule. The box's width is the column's, and identity.css
     // draws the one column every page sits in, so it is compared too.
-    const owned = (box: unknown) => {
+    const readOwned = (box: unknown) => {
       const header = box as { head: { height: number; width: number }; mark: unknown; seal: unknown;
         family: string; size: string; weight: string; rule: string };
       return JSON.stringify({ height: header.head.height, width: header.head.width, mark: header.mark,
         seal: header.seal, family: header.family, size: header.size, weight: header.weight, rule: header.rule });
     };
-    const reference = owned(seen.route);
+    const reference = readOwned(seen.route);
     for (const [name, box] of Object.entries(seen))
-      expect(owned(box), `${name}'s header is not the route page's header`).toBe(reference);
+      expect(readOwned(box), `${name}'s header is not the route page's header`).toBe(reference);
     // And it is a real header, not four identically-missing ones.
     const route = seen.route as { head: { height: number }; seal: { height: number } };
     expect(route.head.height).toBeGreaterThan(40);
@@ -105,15 +105,15 @@ describe.skipIf(notMeasured !== null)("the header is one object, measured", () =
 
   it("the wordmark stands at the same place on the interview and on a route page, at 390 px and at desktop width", async () => {
     for (const screen of [PHONE, DESK]) {
-      const seen = await wordmarkPlacesAt(screen);
+      const seen = await measureWordmarkPlaces(screen);
       expect(seen.interview, `the interview's wordmark at ${screen.viewport.width} px`).toEqual(seen.route);
     }
   }, 180000);
 });
 
 /** Each page's header row, as `row` reads it, at 1100 px with the generic font stack forced. */
-async function headerRowsOnTheFallbackStack(row: string) {
-  return await withSite(async ({ page, url }) => {
+async function readHeaderRowsOnTheFallbackStack(row: string) {
+  return await walkBuiltSite(async ({ page, url }) => {
     const at: Record<string, unknown> = {};
     for (const [name, path] of [
       ["interview", "/"], ["route", "/germany/eu-blue-card-general/"],
@@ -162,7 +162,7 @@ describe.skipIf(notMeasured !== null)("the header holds on a machine with none o
   const ROW = `(${readHeaderRowInPage})()`;
 
   it("one row at 1100 px, with room to spare, on every page", async () => {
-    const seen = await headerRowsOnTheFallbackStack(ROW);
+    const seen = await readHeaderRowsOnTheFallbackStack(ROW);
 
     const heights = new Set(Object.values(seen).map((v) => v.height));
     expect(heights.size, `header heights: ${[...heights].join(", ")}`).toBe(1);
