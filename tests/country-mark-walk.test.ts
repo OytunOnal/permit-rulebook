@@ -10,7 +10,7 @@ import {
 } from "./verdict-cards.js";
 import { withSite, skipReason } from "./browser-walk.js";
 import { InterviewPage, type ScreenShown } from "../scripts/interview-page/interview-page.mjs";
-import { countryQuestion } from "./s21-country-question.js";
+import { countryQuestion } from "./country-question.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawnHomeDocument } from "./reader-pages.js";
 

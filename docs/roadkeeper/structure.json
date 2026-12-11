@@ -5057,12 +5057,12 @@
   },
   {
    "from": "tests/country-mark-walk.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/country-question.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/country-mark-walk.test.ts",
-   "to": "tests/s21-country-question.ts",
+   "to": "tests/reader-pages.ts",
    "kind": "dependency"
   },
   {
@@ -5102,7 +5102,7 @@
   },
   {
    "from": "tests/country-mark.test.ts",
-   "to": "tests/s21-country-question.ts",
+   "to": "tests/country-question.ts",
    "kind": "dependency"
   },
   {
@@ -14002,5 +14002,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "4c377af09db476706f51b431ab76906a4f879d93fea63bfd860dd32c4a5e1a09"
+ "digest": "51a07f0e30495db931585bce403c8c7bc72c085dd1fd9fd1dce6390ba68d9999"
 }
