@@ -12,7 +12,7 @@ import {
   ROUTES_TERM, dataLedeOpen, dataMetaDescription, datasetDescription, routesCount,
 } from "../src/lib/copy/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { DATA_PATH, watchState } from "../src/lib/site.js";
+import { DATA_PATH } from "../src/lib/site.js";
 import { socialCardFacts, socialCardHtml } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
 import { skipReason, warnNotWalked, withSite } from "./browser-walk.js";
@@ -90,7 +90,7 @@ describe("the walk's own precondition", () => {
 });
 
 describe("the social card counts routes as the checker does", () => {
-  const facts = socialCardFacts(ds, reckonDatasetFacts(ds, watchState), {
+  const facts = socialCardFacts(ds, reckonDatasetFacts(ds, PINNED_WATCH_STATE), {
     product: PRODUCT_NAME, tagline: TAGLINE, routesLineOf: routesCheckerAsksAbout,
   });
 
@@ -170,7 +170,7 @@ function expectDataPageKeepsItsTerms(html: string): void {
   }
   // Unchanged: each place reads what /data/'s own words compose from the
   // dataset's counts, in the model's terms, which #151 leaves as they were.
-  const counts = reckonDatasetFacts(ds, watchState).counts;
+  const counts = reckonDatasetFacts(ds, PINNED_WATCH_STATE).counts;
   const { scored, quotedOnly } = counts;
   const countries = ds.countries.length;
   expect(plainTextOf(places.lede!)).toContain(dataLedeOpen(scored, quotedOnly, countries));

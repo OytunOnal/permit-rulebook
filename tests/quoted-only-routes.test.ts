@@ -15,7 +15,7 @@ import {
 } from "../src/lib/copy/country-page.js";
 import { dataLedeOpen, dataMetaDescription, routesCount } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, PRODUCT_NAME } from "../src/lib/copy/frame.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const ds = dataset as unknown as Dataset;
 const WATCH_STATE = watchStateAt("2026-09-10"); // one run for every page, so a data update does not move them
@@ -152,7 +152,7 @@ describe("a route page with no verdict is otherwise like every route page", () =
       expect(page.html, address.route.id).toContain(LAST_RUN);
       expect(page.readDate, address.route.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(page.json.route, address.route.id).toEqual(address.route);
-      expect(indexedPaths(ds), address.route.id).toContain(address.path);
+      expect(indexedPaths(ds, PINNED_WATCH_STATE), address.route.id).toContain(address.path);
     }
   });
 });
@@ -160,7 +160,7 @@ describe("a route page with no verdict is otherwise like every route page", () =
 /** The country page at a country code, with its address. */
 const countryPageFor = (code: string) => {
   const address = countryAddresses(ds).find((candidate) => candidate.country.code === code)!;
-  return { address, page: countryPage(ds, address) };
+  return { address, page: countryPage(ds, address, PINNED_WATCH_STATE) };
 };
 
 /** Where a country page links a route's page, or -1 where it does not. */
@@ -229,7 +229,7 @@ describe("a country page's heading", () => {
 
 /** `/data` counts them for what they are, from the dataset, not from a number somebody typed. */
 describe("the data page states both counts", () => {
-  const page = dataPage(ds);
+  const page = dataPage(ds, PINNED_WATCH_STATE);
   const text = textOf(page.html);
 
   it("says both counts, in the words the reader gets", () => {

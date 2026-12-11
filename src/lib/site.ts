@@ -1,13 +1,4 @@
 // @level presentation
-import type { WatchState } from "permit-rulebook-data";
-// The watch's own record of when it last ran. It is a fact about the data
-// repository, not about the dataset, and it is the only date on this site that
-// moves without a person (devils-advocate, 2026-09-08).
-import watchStateJson from "permit-rulebook-data/watch/state.json";
-import { escapeAttribute } from "./escape-html.js";
-import { PRODUCT_NAME, TAGLINE } from "./copy/frame.js";
-import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH } from "./social-card.js";
-import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "./traffic-counter.js";
 /**
  * Where this build believes it lives, and where the data behind it lives.
  *
@@ -24,7 +15,7 @@ import { TRAFFIC_COUNTER_SCRIPT, TRAFFIC_COUNTER_TOKEN } from "./traffic-counter
  */
 const DEFAULT_SITE_URL = "https://permitrulebook.com";
 
-
+// The deploy's own address when it sets one, else the default, with no trailing slash so a path joins it once.
 export const SITE_URL: string = (import.meta.env.SITE ?? DEFAULT_SITE_URL).replace(/[/]+$/, "");
 
 /**
@@ -46,12 +37,9 @@ const BASE = import.meta.env.BASE_URL.replace(/[/]+$/, "");
  * outside the site (2026-09-08). One helper, so there is one place that can be
  * wrong — and at the root it returns the path unchanged, so the root build is
  * byte-for-byte what it was.
- *
- * `base` is a parameter only so a test can ask what a path becomes under a
- * subpath without building the whole site; nothing passes it in production.
  */
-export const url = (path: string, base: string = BASE): string => {
-  const joined = `${base.replace(/[/]+$/, "")}/${String(path).replace(/^[/]+/, "")}`;
+export const url = (path: string): string => {
+  const joined = `${BASE}/${String(path).replace(/^[/]+/, "")}`;
   // A page's address ends in a slash, because that is the address the host
   // serves. Without it every URL in the sitemap answered 301 to its own slash
   // form while the canonical and the og:url named the slash-less one — a
@@ -106,7 +94,7 @@ export const TRACKER_URL = `${REPO_DATA}/issues/new/choose`;
  * name is the proposed one until they say it works**: the gate before the
  * merge is a mail sent to the alias from another address arriving in their
  * inbox, and only then does this constant become the live name
- * (`tests/s13-feedback-page.test.ts`; the decision of 2026-09-16). Until then the branch builds with the
+ * (`tests/feedback-page.test.ts`; the decision of 2026-09-16). Until then the branch builds with the
  * name below and does not merge — merge is the deploy, and the deploy names
  * the address.
  *
@@ -152,79 +140,9 @@ export const NEW_NEED_URL = `${REPO_DATA}/issues/new?template=new-need.yml`;
  */
 export const SPONSOR_URL = "https://github.com/sponsors/OytunOnal";
 
-/**
- * The counter, exactly as Cloudflare issued it. One source, every page: a page
- * that quietly stopped counting would be a number nobody could trust.
- *
- * `spa: false` turns off Cloudflare's single-page tracking. It follows every
- * `pushState`, and this interview pushes one per answered question: a
- * seven-answer walk sent thirteen reports, which counts a reader's progress
- * through their own answers even though it never carries what they answered
- * (Security review, 2026-09-08). One report per page load is the number this
- * site wants.
- *
- * It goes at the END of the body, not in the head. In the head it is a module
- * script fetched before the page's own, and when it cannot reach Cloudflare —
- * a sandbox, a blocked network, a slow DNS — the interview rendered a second
- * late and the smoke check found no question on the screen (2026-09-08). A
- * traffic counter may never be in front of the product.
- */
-export const trafficCounterTagHtml = (): string =>
-  `<script type="module" src="${escapeAttribute(TRAFFIC_COUNTER_SCRIPT)}" data-cf-beacon='${
-    escapeAttribute(JSON.stringify({ token: TRAFFIC_COUNTER_TOKEN, spa: false }))}'></script>`;
-
 /** The dataset licence, linked rather than stated as unlinked text (the mock's
  * P4: a door with no handle). */
 export const DATA_LICENCE_URL = `${REPO_DATA}/blob/master/data/LICENSE`;
 
 /** The social card, rendered at `SOCIAL_CARD_WIDTH`×`SOCIAL_CARD_HEIGHT` and committed under `public/`. */
 export const SOCIAL_CARD_PATH = "/social-card.png";
-
-/**
- * The head a page shares with every other page: the description a search
- * result reads, the canonical address, and the card a link preview draws.
- *
- * It was written out three times — the route page, the country page, the data
- * page — with the same eleven tags and three chances to drift (Standards
- * review, 2026-09-08). The title and the description are the page's own; the
- * rest is the product's, and the product says it once.
- */
-export function headMeta(page: {
-  title: string;
-  description: string;
-  path: string;
-  /** `article` for a route page, `website` for an index. */
-  kind?: "article" | "website";
-  /**
-   * What a link preview says, where it is not the tagline and the description.
-   * The interview's is its own promise, written for the person who has not
-   * clicked yet (Standards review, 2026-09-08 — it used to hand-write thirteen
-   * tags to say so).
-   */
-  preview?: string;
-}): string {
-  const preview = page.preview ?? `${TAGLINE} ${page.description}`;
-  return [
-    `<meta name="description" content="${escapeAttribute(page.description)}">`,
-    `<link rel="canonical" href="${escapeAttribute(absolute(page.path))}">`,
-    `<meta property="og:site_name" content="${escapeAttribute(PRODUCT_NAME)}">`,
-    `<meta property="og:title" content="${escapeAttribute(page.title)}">`,
-    `<meta property="og:description" content="${escapeAttribute(preview)}">`,
-    `<meta property="og:type" content="${escapeAttribute(page.kind ?? "website")}">`,
-    `<meta property="og:url" content="${escapeAttribute(absolute(page.path))}">`,
-    `<meta property="og:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
-    `<meta property="og:image:width" content="${SOCIAL_CARD_WIDTH}">`,
-    `<meta property="og:image:height" content="${SOCIAL_CARD_HEIGHT}">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escapeAttribute(page.title)}">`,
-    `<meta name="twitter:description" content="${escapeAttribute(preview)}">`,
-    `<meta name="twitter:image" content="${escapeAttribute(absolute(SOCIAL_CARD_PATH))}">`,
-  ].join("\n");
-}
-
-/**
- * The watch's own record: when it last ran, and what that run could not read.
- * The one read of it the site makes; whoever builds a page hands it to the
- * reckoning of the dataset's facts, which reads no file.
- */
-export const watchState: WatchState = watchStateJson as WatchState;

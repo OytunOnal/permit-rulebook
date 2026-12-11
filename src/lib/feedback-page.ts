@@ -10,7 +10,7 @@ import {
 } from "./copy/feedback.js";
 import { FEEDBACK, PRODUCT_NAME } from "./copy/frame.js";
 import {
-  FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL, watchState,
+  FEEDBACK_ADDRESS, FEEDBACK_PATH, GMAIL_COMPOSE_URL, NEW_NEED_URL, TRACKER_URL,
 } from "./site.js";
 import { rulesRead } from "./identity.js";
 import { COPY_SCRIPT } from "./clipboard.js";
@@ -38,7 +38,7 @@ import FEEDBACK_PAGE_RULES from "./feedback-page.css?raw";
  *
  * It takes the door and nothing else. There is no record to read here, no
  * query string and no screen: the mail carries nothing the reader declared,
- * held by construction rather than by care (`tests/s13-feedback-page.test.ts`), and it is
+ * held by construction rather than by care (`tests/feedback-page.test.ts`), and it is
  * the bound that replaced "the GitHub account
  * requirement is said before the click" when the door stopped being GitHub.
  */
@@ -97,7 +97,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
  * `state`. Nothing else about a reader's answers or the routes reaches
  * this render, which is what keeps the mail links constants.
  */
-export function feedbackPage(dataset: Dataset, state: WatchState = watchState): BuiltPage {
+export function feedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;

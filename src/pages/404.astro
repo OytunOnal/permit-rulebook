@@ -1,5 +1,7 @@
 ---
 // @level presentation
+// The watch's own record of its last run: the one input of this page that moves without a person.
+import watchState from "permit-rulebook-data/watch/state.json";
 import { notFoundPage } from "../lib/not-found.js";
 import { dataset } from "../lib/valid-dataset.js";
 
@@ -8,6 +10,6 @@ import { dataset } from "../lib/valid-dataset.js";
  * not have, in place of GitHub's own error page, which carries another
  * company's branding and no way back to the site.
  */
-const { html } = notFoundPage(dataset);
+const { html } = notFoundPage(dataset, watchState);
 ---
 <Fragment set:html={html} />

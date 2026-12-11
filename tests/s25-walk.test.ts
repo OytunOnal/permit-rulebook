@@ -11,7 +11,7 @@ import {
   PAINTED_AS_COMPOSED, blocksIn, drawnRouteOn, paintedAsComposedScript, placed, verdictFor,
 } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
-import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./s25-experience.js";
+import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
 
 /**
  * s25 — the experience ladder is two questions (v1.1 critique F2).

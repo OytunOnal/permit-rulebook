@@ -14,6 +14,7 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { collectPagesRules } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
 import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
+import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 /**
  * What a reader reads on a route page: it describes and never rules on them,
@@ -22,7 +23,7 @@ import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
  */
 
 const ds = dataset as unknown as Dataset;
-const pages = routePages(ds);
+const pages = routePages(ds, PINNED_WATCH_STATE);
 
 /**
  * The pages for routes the product states and does not score. They are route
@@ -95,7 +96,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
@@ -108,7 +109,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       const text = textOf(page.html);
       const whoFor = whoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
@@ -150,7 +151,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     let figures = 0;
     const unlisted: string[] = [];
     for (const address of routeAddresses(ds)) {
-      const page = routePage(ds, address);
+      const page = routePage(ds, address, PINNED_WATCH_STATE);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
         expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(ds, field)));

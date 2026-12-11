@@ -17,24 +17,25 @@ import { drawnHomeDocument } from "./reader-pages.js";
 const ds = dataset as unknown as Dataset;
 
 /**
- * s21 — the mark on the country, and on the four-country result: the walk.
+ * The mark on the country at question 3, and the sentence on its line in the
+ * four-country result: the walk.
  *
- * The same researcher on the "Any of these four" path answers research at
- * question 2 and France at question 3, and met "Nothing open on these answers"
- * thirteen questions later, France's line saying "5 not yet" (v1.1 gate
- * critique, N1). This file walks that path, from the verdict and in the browser.
+ * A researcher on the "Any of these four" path answers research at question 2
+ * and France at question 3, where no route we check takes research; the
+ * quickest profile from there ends with nothing open. This file walks that
+ * path, from the verdict and in the browser.
  */
 
-/** The critique's walk: all four, research, France at question 3, then the
- * quickest profile to a result that contradicts nothing — no qualification, a
- * Turkish passport, no Dutch graduation, no top-200 degree. */
+/** The walk: all four, research, France at question 3, then the quickest
+ * profile to a result that contradicts nothing — no qualification, a Turkish
+ * passport, no Dutch graduation, no top-200 degree. */
 const WALKED: Profile = {
   [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research", [SITUATION_COUNTRY_FIELD]: "fr", qualification: "none",
   citizenship: "TR", nl_recent_grad: "no", top200_grad: "no",
 };
 
-describe("s21 — the walk's result, from the verdict", () => {
-  it("France's written state heads it; France's line says the sentence with its link, over the not-yet rows as before; the other three lines are their counts", () => {
+describe("the walk's result, from the verdict", () => {
+  it("France's written state heads it; France's line says the sentence with its link, over its not-yet rows; the other three lines are their counts", () => {
     expectWalkedVerdictSaysItOnFranceLine();
   });
 });
@@ -46,12 +47,9 @@ type CountrySection = Extract<ReturnType<typeof verdictOn>["layout"], { kind: "c
 function expectWalkedVerdictSaysItOnFranceLine(): void {
   const verdict = verdictOn(ds, WALKED);
   expect(verdict.notices).not.toContain("Both cannot be true");
-  // The headline this walk ended on was "Nothing open on these answers."
-  // when s21 built it — the France line did the saying, third in the
-  // list. s26 gave the headline to the country the reader named at
-  // question 3 and led with its section; tests/s26 pins those two, and
-  // what this case keeps is s21's own: the sentence with its link on
-  // France's line.
+  // The named country's headline and leading section are pinned in
+  // named-country-headline.test.ts; this case's own is the sentence with its
+  // link on France's line.
   expect(verdict.action.masthead.announced).toBe("No route we check in France takes a research hosting agreement.");
   if (verdict.layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
   const sections = verdict.layout.sections;
@@ -64,22 +62,21 @@ function expectWalkedVerdictSaysItOnFranceLine(): void {
   const link = /<a ([^>]*)href="([^"]*)">([^<]*)<\/a>/.exec(said!.html);
   expect({ text: link?.[3], href: link?.[2] }).toEqual({ text: "Talent — researcher (chercheur)", href: url("/france/talent-researcher") });
   expect(link?.[1]).not.toMatch(/class="[^"]*\bout\b/);
-  expectFranceNotYetRowsAsBefore(fr!, verdict.cards.routes);
-  // The other three lines, unchanged: each its not-yet count and nothing
-  // else — no job offer line and no arranged line for them to name either
-  // (ruling 7 of #187).
+  expectFranceNotYetRows(fr!, verdict.cards.routes);
+  // The other three lines: each its not-yet count and nothing else — no job
+  // offer line and no arranged line for them to name either (ruling 7 of #187).
   expect(germany!.tally).toEqual(notYetOnlyTally(8));
   expect(spain!.tally).toEqual(notYetOnlyTally(4));
   expect(netherlands!.tally).toEqual(notYetOnlyTally(6));
-  // The critique's four strings, absent from the whole page then, present now.
+  // The four strings that name the quoted route, each on the page.
   for (const word of ["chercheur", "researcher", "talent-researcher", "research hosting"])
     expect(verdictHtml(verdict) + link?.[2], word).toContain(word);
 }
 
 /** Checks France's section keeps its five not-yet rows: four folded on a path answer, one on its own. */
-function expectFranceNotYetRowsAsBefore(fr: CountrySection, routeCards: Record<string, string>): void {
-  // The body stays: the not-yet rows, as before. One of the five also lacks
-  // the degree and is listed on its own; the other four fold.
+function expectFranceNotYetRows(fr: CountrySection, routeCards: Record<string, string>): void {
+  // One of the five also lacks the degree and is listed on its own; the other
+  // four fold.
   expect(fr.groups.filter((g) => g.kind !== "arranged").map((g) => g.kind)).toEqual(["not-yet"]);
   const notYet = fr.groups.find((g) => g.kind === "not-yet");
   if (notYet?.kind !== "not-yet") throw new Error("France draws no not-yet group");
@@ -98,13 +95,10 @@ const notYetOnlyTally = (notYetCount: number): Tally => ({
   checkedWithJobOffer: 0, openedByArrangedAnswers: 0, mark: null,
 });
 
-/**
- * The browser: the walk the critique took, with the mark where it was missing
- * and the sentence where "5 not yet" was.
- */
+/** The browser: the walk, with the mark at question 3 and the sentence on France's line. */
 const skipped = skipReason();
 if (skipped)
-  process.stderr.write(`\n  !! THE S21 WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+  process.stderr.write(`\n  !! THE COUNTRY-MARK WALK WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
 
 /** Each mark drawn under an answer on the screen, with its id and link glyph, so the walk compares what the reader gets. */
 const listMarks = ({ answers }: ScreenShown) =>
@@ -120,7 +114,7 @@ function readLinkGlyphsInPage(): string {
 const LINK_GLYPHS = `(${readLinkGlyphsInPage})()`;
 
 // The cold HTML is the builder's, so this block needs no browser.
-describe("s21 — the cold page", () => {
+describe("the cold page", () => {
   it("question 3 is never in the cold HTML; the mark is drawn from the two answers before it", () => {
     const cold = drawnHomeDocument(PINNED_WATCH_STATE);
     expect(cold).not.toContain("opt-mark");
@@ -129,7 +123,7 @@ describe("s21 — the cold page", () => {
   });
 });
 
-describe.skipIf(skipped !== null)("s21 — in the browser", () => {
+describe.skipIf(skipped !== null)("in the browser", () => {
   it("all four → research: France is marked at question 3, announced, with an internal link; the walk ends with the sentence on France's line", async () => {
     expectAllFourResearchWalk(await walkAllFourResearchThroughFrance());
   }, 120_000);
@@ -159,8 +153,8 @@ async function walkAllFourResearchThroughFrance(): Promise<AllFourWalk> {
     const q3 = { question: third.question, marks: listMarks(third), described: listDescriptions(third) };
     // France, by the button — then the quickest profile to a result that
     // contradicts nothing: no qualification, a Turkish passport, no Dutch
-    // graduation, no top-200 degree. Seven answers; nothing open, as the
-    // critique's walk ended, with the France line now saying why.
+    // graduation, no top-200 degree. Seven answers; nothing open, with
+    // France's line saying why.
     await interview.answer(SITUATION_COUNTRY_FIELD, "fr");
     const q4 = (await interview.readScreen()).question;
     await interview.answer("qualification", "none");
@@ -198,8 +192,8 @@ function expectAllFourResearchWalk(seen: AllFourWalk): void {
 
   expect(result.state).toBe("results");
   // The walk ends on the verdict its answers compose — France's written
-  // state, the sentence with its link on France's line ("s21 — the walk's
-  // result, from the verdict" reads it) — and France's link, the only one
+  // state, the sentence with its link on France's line ("the walk's result,
+  // from the verdict" reads it) — and France's link, the only one
   // in a line, is drawn with no outbound mark.
   expect(result.painted).toEqual(PAINTED_AS_COMPOSED);
   expect(result.glyphs).toEqual(["none"]);

@@ -7,9 +7,8 @@ import {
   SENTENCES_OF_OURS,
 } from "../src/lib/copy/data-page.js";
 import { RULES_READ, datasetDay, readRangeHtml } from "../src/lib/copy/frame.js";
-import { watchState } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { watchStateAt } from "./watch-state-at.js";
+import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { readerSees } from "./text-of.js";
 import { stampedDayOf } from "./frame-alone.js";
@@ -24,7 +23,7 @@ import { stampedDayOf } from "./frame-alone.js";
 
 const ds = dataset as unknown as Dataset;
 /** The dataset's facts on the watch's own state. */
-const datasetFactsOf = (d: Dataset) => reckonDatasetFacts(d, watchState);
+const datasetFactsOf = (d: Dataset) => reckonDatasetFacts(d, PINNED_WATCH_STATE);
 
 /**
  * "What it holds today", as the reader meets it: three lists, each of one kind,
@@ -54,13 +53,13 @@ const spain = {
 
 describe("what /data/ says about when a value changed", () => {
   it("says changed, under the word that means it, and never 'read' again", () => {
-    const html = dataPage(ds).html;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
     expect(termsOf(html)).toContain(NEWEST_VALUE_CHANGED);
     expect(html, "the misread label is still on the page").not.toContain("Newest value read");
   });
 
   it("prints the newest retrieved_at among the dataset's values", () => {
-    expect(valueUnderTerm(dataPage(ds).html, NEWEST_VALUE_CHANGED)).toBe(datasetFactsOf(ds).newestValueChanged);
+    expect(valueUnderTerm(dataPage(ds, PINNED_WATCH_STATE).html, NEWEST_VALUE_CHANGED)).toBe(datasetFactsOf(ds).newestValueChanged);
   });
 
   /**
@@ -90,8 +89,8 @@ describe("what /data/ says about when a value changed", () => {
 
 describe("what /data/ says about when everything was last checked", () => {
   it("carries the watch's last run as its own row, directly beneath the one above", () => {
-    const terms = termsOf(dataPage(ds).html);
-    expect(valueUnderTerm(dataPage(ds).html, LAST_CHECKED)).toBe(datasetFactsOf(ds).watchRun.lastRun);
+    const terms = termsOf(dataPage(ds, PINNED_WATCH_STATE).html);
+    expect(valueUnderTerm(dataPage(ds, PINNED_WATCH_STATE).html, LAST_CHECKED)).toBe(datasetFactsOf(ds).watchRun.lastRun);
     expect(terms.indexOf(LAST_CHECKED)).toBe(terms.indexOf(NEWEST_VALUE_CHANGED) + 1);
   });
 
@@ -154,7 +153,7 @@ describe("how the list is grouped, after the human read it on the live page", ()
    * still pass every other case here.
    */
   it("holds the seven facts in three lists, each of one kind", () => {
-    expect(factLists(dataPage(ds).html).map((list) => [list.kind, list.rows.map(([term]) => term)]))
+    expect(factLists(dataPage(ds, PINNED_WATCH_STATE).html).map((list) => [list.kind, list.rows.map(([term]) => term)]))
       .toEqual([
         ["facts-dates", [DATASET_VERSION, SCHEMA_VERSION, NEWEST_VALUE_CHANGED, LAST_CHECKED]],
         ["facts-counts", [QUOTED_VALUES, SENTENCES_OF_OURS]],
@@ -168,7 +167,7 @@ describe("how the list is grouped, after the human read it on the live page", ()
    */
   it("leaves the Routes sentence its full wording, alone on its row", () => {
     const { counts } = datasetFactsOf(ds);
-    expect(valueUnderTerm(dataPage(ds).html, ROUTES_TERM)).toBe(
+    expect(valueUnderTerm(dataPage(ds, PINNED_WATCH_STATE).html, ROUTES_TERM)).toBe(
       `${counts.scored} scored, ${counts.quotedOnly} quoted and dated but not scored, in ${
         ds.countries.length} countries`);
   });
@@ -180,7 +179,7 @@ describe("how the list is grouped, after the human read it on the live page", ()
    */
   it("prints the dataset version as a day, like every other date beside it", () => {
     const day = datasetDay(ds.dataset_version);
-    const html = dataPage(ds).html;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
     expect(valueUnderTerm(html, DATASET_VERSION)).toBe(day);
     expect(valueUnderTerm(html, DATASET_VERSION), "dots among dashes").not.toContain(".");
     expect(ds.dataset_version, "the dataset's own version string was rewritten").toContain(".");
@@ -193,7 +192,7 @@ describe("what this slice does not touch", () => {
    * sentence was taken from that page on that day.
    */
   it("leaves the stamp, the quote dates and the footer's range alone", () => {
-    const html = dataPage(ds).html;
+    const html = dataPage(ds, PINNED_WATCH_STATE).html;
     const seen = readerSees(html);
     expect(seen).toContain(RULES_READ);
     expect(seen).toContain(readRangeHtml("\u0000", "\u0000").split("\u0000")[0]!.trim());
@@ -203,7 +202,7 @@ describe("what this slice does not touch", () => {
 
   /** And every fact that was in the list is still in it, once. */
   it("carries the same seven facts, none lost and none said twice", () => {
-    const terms = termsOf(dataPage(ds).html);
+    const terms = termsOf(dataPage(ds, PINNED_WATCH_STATE).html);
     expect(terms).toEqual([
       DATASET_VERSION, SCHEMA_VERSION, NEWEST_VALUE_CHANGED, LAST_CHECKED,
       QUOTED_VALUES, SENTENCES_OF_OURS, ROUTES_TERM,
