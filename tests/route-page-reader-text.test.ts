@@ -187,9 +187,9 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**
-   * A reader on a phone asked what "§" means (human walk, 2026-09-08). It is
-   * in the name of every German route, so it greets a stranger before any
-   * prose does — and the name is where the page must answer.
+   * "§" is in the name of every German route, so it greets a stranger before
+   * any prose does: the sign is read as a reader reads it, and a citation's
+   * number is said once.
    */
   it("prints the section symbol bare, and never restates a citation's number", () => {
     const german = pages.filter((page) => page.path.startsWith("/germany/"));
@@ -197,16 +197,14 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const page of german) {
       const text = textOf(page.html);
       expect((text.match(/§/g) ?? []).length, page.path).toBeGreaterThan(0);
-      // The explainer read "§ = section" once per page from s23's P1 until
-      // s32's amendment 6 (the human's walk, 2026-09-18): the sign is read
-      // as a reader reads it, so no page carries the words.
+      // No page explains the sign in words.
       expect(text, page.path).not.toContain("§ = section");
       // The stutter is a § citation followed by its own number restated in
-      // words — "(§ 18b, section 18b)" and "§ 18g AufenthG (section 18g of the
-      // Residence Act)", the two forms s23 P1 retired. Prose may say "section
-      // 18g of the Residence Act" on its own — the shortage page's door does,
-      // a link naming the law without the symbol (s28) — so the shape is the
-      // citation's number, then that same number after "section", close by.
+      // words — "(§ 18b, section 18b)" or "§ 18g AufenthG (section 18g of the
+      // Residence Act)". Prose may say "section 18g of the Residence Act" on
+      // its own — the shortage page's door does, a link naming the law without
+      // the symbol — so the shape is the citation's number, then that same
+      // number after "section", close by.
       expect(text, page.path).not.toMatch(/§ ([0-9]+[a-z]?)\b[^§]{0,24}\bsections? \1\b/);
       // Never inside a quote: what a source said is verbatim by contract.
       for (const q of page.html.matchAll(/<blockquote[^>]*>([^]*?)<[/]blockquote>/g))
@@ -232,8 +230,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const germanBlueCardPage = pages.find((page) => page.path === "/germany/eu-blue-card-general")!;
     const text = textOf(germanBlueCardPage.html);
     // Where a section citation names its act, the act is said after it, in
-    // the one form an abbreviation takes (s23, P1; #151, story 25) — and
-    // without the sign's words since s32's amendment 6.
+    // the one form an abbreviation takes, and without the sign's words.
     const residenceActExpanded = `AufenthG (${ABBREVIATION_WORDS.AufenthG})`;
     expect(text).toMatch(new RegExp(`§ [0-9]+[a-z]? ${residenceActExpanded.replace(/[()]/g, "\\$&")}`));
     // Once, not on every citation on the page: the short form stands afterwards.
