@@ -37,6 +37,70 @@ const rowsOf = (html: string) => [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)]
 const asksRowsOf = (html: string) => rowsOf(html).filter((row) => row.includes(WHAT_THIS_ROUTE_ASKS));
 const bandLeft = (html: string) => /class="you" style="left:([^;]+);width:([^"]+)"/.exec(html);
 
+function expectBandStartsOnItsTick() {
+    // A band with two edges is drawn as a bar; this one starts on the one
+    // amount the German experienced worker's route asks of this reader.
+    const answers: Profile = {
+      destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
+      occupation_it: "yes", experience_5y: "2plus", salary_eur_year: "band_4",
+    };
+    const band = deriveBands(ds, "salary_eur_year").find((b) => b.id === answers.salary_eur_year)!;
+    expect(band.max, "precondition: a band with two edges").toBeDefined();
+    const rail = railFor(answers, "de-experienced-worker");
+    const drawn = bandLeft(rail);
+    expect(drawn, "the band is not drawn").not.toBeNull();
+    expect(ticksOf(rail).length, "precondition: the route asks one amount").toBe(1);
+    expect(rail).toContain(`€${band.min!.toLocaleString("en-US")}/year`);
+    // The band's left edge and the tick are the same string, not two roundings
+    // of one number.
+    expect(drawn![1]).toBe(ticksOf(rail)[0]);
+    expect(drawn![1]).toMatch(/^\d+\.\d{2}%$/);
+}
+
+function expectEveryDecidingAmountLabelled() {
+    // The Dutch Blue Card states two salaries — the standard one and the
+    // reduced one for a recent graduate — as a choice of paths.
+    const profile: Profile = {
+      destination: "nl", citizenship: "TR", situation: "offer", salary_eur_month: "band_3",
+      qualification: "degree", experience_5y: "2plus", experience_7y: "3to5", nl_recent_grad: "yes", top200_grad: "no",
+      age_band: "a30to35",
+    };
+    const r = evaluate(ds, profile).find((x) => x.route.id === "nl-blue-card")!;
+    expect(r.status, "a not-yet row draws no rail").not.toBe("hold");
+    // The amounts the route states on the salary it is measured on, from the dataset.
+    const amounts = new Set<number>();
+    forEachCriterion(r.route.criteria, (c) => {
+      if (c.op === "gte" && c.field === "salary_eur_month") amounts.add(c.threshold.amount);
+    });
+    expect(amounts.size).toBeGreaterThan(1);
+    const html = railFor(profile, "nl-blue-card");
+    // However many amounts decide it, that many ticks and that many named rows,
+    // each naming one of the route's own amounts.
+    const asks = asksRowsOf(html);
+    expect(asks.length).toBeGreaterThan(0);
+    expect(ticksOf(html).length).toBe(asks.length);
+    expect(rowsOf(html).length).toBe(asks.length + 1);
+    const named = (amount: number) => `€${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}/month`;
+    for (const row of asks)
+      expect([...amounts].some((amount) => row.includes(named(amount))), `${row} names no amount the route asks`).toBe(true);
+}
+
+function expectEveryDrawnRailNamesItsTicks() {
+    // Every route, every band: as many ticks as named amounts, always.
+    let drawn = 0;
+    for (const country of ds.countries)
+      for (const drawnRoute of everyDrawnRouteIn(verdictFor({ ...WALK, destination: country.code.toLowerCase() }))) {
+        const html = blocksIn(drawnRoute.html, "rail");
+        if (!html) continue;
+        drawn++;
+        const ticks = ticksOf(html).length;
+        expect(rowsOf(html).length, `${drawnRoute.route}: ${ticks} ticks, ${rowsOf(html).length} rows`)
+          .toBe(ticks + 1);
+        expect(html, `${drawnRoute.route} still hides a mark in a title`).not.toContain("title=");
+      }
+    expect(drawn, "no card on these verdicts draws a rail").toBeGreaterThan(0);
+}
+
 describe("the rail draws only what it names", () => {
   const html = railFor(WALK, "nl-ict");
 
@@ -66,55 +130,11 @@ describe("the rail draws only what it names", () => {
     expect(html).not.toContain("translateX(-50%)");
   });
 
-  it("one scale and one rounding: a band starting on an amount starts on its tick", () => {
-    // A band with two edges is drawn as a bar; this one starts on the one
-    // amount the German experienced worker's route asks of this reader.
-    const answers: Profile = {
-      destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
-      occupation_it: "yes", experience_5y: "2plus", salary_eur_year: "band_4",
-    };
-    const band = deriveBands(ds, "salary_eur_year").find((b) => b.id === answers.salary_eur_year)!;
-    expect(band.max, "precondition: a band with two edges").toBeDefined();
-    const rail = railFor(answers, "de-experienced-worker");
-    const drawn = bandLeft(rail);
-    expect(drawn, "the band is not drawn").not.toBeNull();
-    expect(ticksOf(rail).length, "precondition: the route asks one amount").toBe(1);
-    expect(rail).toContain(`€${band.min!.toLocaleString("en-US")}/year`);
-    // The band's left edge and the tick are the same string, not two roundings
-    // of one number.
-    expect(drawn![1]).toBe(ticksOf(rail)[0]);
-    expect(drawn![1]).toMatch(/^\d+\.\d{2}%$/);
-  });
+  it("one scale and one rounding: a band starting on an amount starts on its tick", expectBandStartsOnItsTick);
 });
 
 describe("the rail says where the reader stands", () => {
-  it("labels every amount on the deciding path, not just one", () => {
-    // The Dutch Blue Card states two salaries — the standard one and the
-    // reduced one for a recent graduate — as a choice of paths.
-    const profile: Profile = {
-      destination: "nl", citizenship: "TR", situation: "offer", salary_eur_month: "band_3",
-      qualification: "degree", experience_5y: "2plus", experience_7y: "3to5", nl_recent_grad: "yes", top200_grad: "no",
-      age_band: "a30to35",
-    };
-    const r = evaluate(ds, profile).find((x) => x.route.id === "nl-blue-card")!;
-    expect(r.status, "a not-yet row draws no rail").not.toBe("hold");
-    // The amounts the route states on the salary it is measured on, from the dataset.
-    const amounts = new Set<number>();
-    forEachCriterion(r.route.criteria, (c) => {
-      if (c.op === "gte" && c.field === "salary_eur_month") amounts.add(c.threshold.amount);
-    });
-    expect(amounts.size).toBeGreaterThan(1);
-    const html = railFor(profile, "nl-blue-card");
-    // However many amounts decide it, that many ticks and that many named rows,
-    // each naming one of the route's own amounts.
-    const asks = asksRowsOf(html);
-    expect(asks.length).toBeGreaterThan(0);
-    expect(ticksOf(html).length).toBe(asks.length);
-    expect(rowsOf(html).length).toBe(asks.length + 1);
-    const named = (amount: number) => `€${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}/month`;
-    for (const row of asks)
-      expect([...amounts].some((amount) => row.includes(named(amount))), `${row} names no amount the route asks`).toBe(true);
-  });
+  it("labels every amount on the deciding path, not just one", expectEveryDecidingAmountLabelled);
 
   it("says how the band stands against each amount, in the card's own words", () => {
     // The reader who answered the band that starts on the route's amount.
@@ -143,21 +163,7 @@ describe("the rail says where the reader stands", () => {
     expect(rowsOf(html)[0]).toContain(upToShort(formatEURPer(5942 - declared.min!, "month")));
   });
 
-  it("never draws a rail it cannot name", () => {
-    // Every route, every band: as many ticks as named amounts, always.
-    let drawn = 0;
-    for (const country of ds.countries)
-      for (const drawnRoute of everyDrawnRouteIn(verdictFor({ ...WALK, destination: country.code.toLowerCase() }))) {
-        const html = blocksIn(drawnRoute.html, "rail");
-        if (!html) continue;
-        drawn++;
-        const ticks = ticksOf(html).length;
-        expect(rowsOf(html).length, `${drawnRoute.route}: ${ticks} ticks, ${rowsOf(html).length} rows`)
-          .toBe(ticks + 1);
-        expect(html, `${drawnRoute.route} still hides a mark in a title`).not.toContain("title=");
-      }
-    expect(drawn, "no card on these verdicts draws a rail").toBeGreaterThan(0);
-  });
+  it("never draws a rail it cannot name", expectEveryDrawnRailNamesItsTicks);
 });
 
 /**
