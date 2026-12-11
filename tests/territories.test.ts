@@ -3,7 +3,7 @@ import {
   phraseOf, countryVocabulary, fieldOptions, findTerritory, matchOptions, territoryPhraseAtStartOf, territoryPhraseOf,
 } from "permit-rulebook-data";
 import { NO_COUNTRY_MATCHES, NO_COUNTRY_MATCHES_STATUS, composeTerritoryLine } from "../src/lib/copy/interview.js";
-import { countrySearchOf } from "../src/lib/country-search/country-search.js";
+import { createCountrySearch } from "../src/lib/country-search/country-search.js";
 import { PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
@@ -35,7 +35,7 @@ const expectedTerritoryLine = (typed: string): string => {
 /** What the passport search draws for `typed`: its rows, the line the list
  * shows in their place, and what the live region reads. */
 function searchFor(typed: string) {
-  const view = countrySearchOf(passports, { chosen: undefined, classed: null }, () => {}).typeQuery(typed);
+  const view = createCountrySearch(passports, { chosen: undefined, classed: null }, () => {}).typeQuery(typed);
   return {
     rows: (view.listHtml.match(/role="option"/g) ?? []).length,
     line: view.listHtml.replace(/<[^>]*>/g, ""),

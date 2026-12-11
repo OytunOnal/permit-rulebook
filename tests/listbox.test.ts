@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-data";
 import { composeMatchesHighlightedLine } from "../src/lib/copy/interview.js";
-import { QUERY_MAX_LENGTH, countrySearchOf, type SearchView } from "../src/lib/country-search/country-search.js";
+import { QUERY_MAX_LENGTH, createCountrySearch, type SearchView } from "../src/lib/country-search/country-search.js";
 import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
 import { seededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -11,7 +11,7 @@ const countries = fieldOptions(SHIPPED_DATASET, "citizenship");
 /** A search over the passports that keeps what it commits. */
 function searchKeepingCommits() {
   const commits: Array<{ value: string; label: string }> = [];
-  const search = countrySearchOf(countries, { chosen: undefined, classed: null }, (value, label) => {
+  const search = createCountrySearch(countries, { chosen: undefined, classed: null }, (value, label) => {
     commits.push({ value, label });
   });
   const press = (key: string) => search.pressKey({ key, isComposing: false });

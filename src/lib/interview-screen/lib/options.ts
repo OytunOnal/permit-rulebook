@@ -1,7 +1,7 @@
 // @level presentation
 import { optionMeans, type Question } from "permit-rulebook-data";
 import { READ_IT_HERE, composeNotCheckedLine, composeNotCheckedQuotedLine } from "../../copy/interview.js";
-import { countrySearchHtml } from "../../country-search/country-search.js";
+import { renderCountrySearch } from "../../country-search/country-search.js";
 import type { Glossary } from "../../gloss.js";
 import { escapeHtml, escapeAttribute, sentenceWithLinkHtml } from "../../escape-html.js";
 import { url } from "../../site.js";
@@ -24,7 +24,7 @@ export const isLongList = (question: Question): boolean => question.options.leng
 export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
   const { dataset, question, answers, glossary } = screen;
   if (isLongList(question)) {
-    return countrySearchHtml(question, question.options.find((option) => option.value === answers[question.field]));
+    return renderCountrySearch(question, question.options.find((option) => option.value === answers[question.field]));
   }
   return `<div class="opts">
             ${question.options.map((option) => {

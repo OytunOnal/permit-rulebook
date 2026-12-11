@@ -16,7 +16,7 @@ export const COUNTRY_SEARCH_IDS = { box: "cfilter", list: "clist" } as const;
  * file stands in the box and is named under it. The indentation is the card's,
  * so the card reads the same whichever file drew it.
  */
-export function countrySearchHtml(question: Question, declared: FieldOption | undefined): string {
+export function renderCountrySearch(question: Question, declared: FieldOption | undefined): string {
   const hint = hasClasses(question) ? `<p class="hint">${escapeHtml(PASSPORT_CLASSES_HINT)}</p>` : "";
   return `
             <div class="csearch">

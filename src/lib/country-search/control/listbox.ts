@@ -41,21 +41,21 @@ export const QUERY_MAX_LENGTH = 64;
  * needle the first row is the first country in the alphabet, and a habitual
  * Enter would answer "Afghanistan" for someone who never chose it.
  */
-export function stateFor(query: string): ListboxState {
+export function createStateFor(query: string): ListboxState {
   const bounded = query.slice(0, QUERY_MAX_LENGTH);
   return { query: bounded, active: bounded.trim() ? 0 : -1, open: true };
 }
 
 /** The rows on screen, in the order the matcher ranks them (exact name first). */
-export function shownOptions(options: FieldOption[], state: ListboxState): FieldOption[] {
+export function listShownOptions(options: FieldOption[], state: ListboxState): FieldOption[] {
   if (!state.query.trim()) return [];
   return matchOptions(options, state.query).slice(0, SHOWN_LIMIT);
 }
 
 /** The row the highlight is on — the only row Enter can ever commit. */
-export function activeOption(options: FieldOption[], state: ListboxState): FieldOption | undefined {
+export function findActiveOption(options: FieldOption[], state: ListboxState): FieldOption | undefined {
   if (!state.open || state.active < 0) return undefined;
-  return shownOptions(options, state)[state.active];
+  return listShownOptions(options, state)[state.active];
 }
 
 export interface KeyResult {
@@ -64,8 +64,8 @@ export interface KeyResult {
   commit?: FieldOption;
 }
 
-export function onKey(options: FieldOption[], state: ListboxState, key: ListboxKey): KeyResult {
-  const rows = shownOptions(options, state);
+export function applyKey(options: FieldOption[], state: ListboxState, key: ListboxKey): KeyResult {
+  const rows = listShownOptions(options, state);
   const last = rows.length - 1;
   const movesHighlight = key !== "Escape" && key !== "Enter";
   if (movesHighlight && rows.length === 0) return { state };
@@ -82,7 +82,7 @@ export function onKey(options: FieldOption[], state: ListboxState, key: ListboxK
       // Closes, and commits nothing — the answer on file is untouched.
       return { state: { ...state, open: false, active: -1 } };
     case "Enter": {
-      const option = activeOption(options, state);
+      const option = findActiveOption(options, state);
       return option ? { state, commit: option } : { state };
     }
   }
@@ -106,4 +106,4 @@ export function composeNoMatchLine(query: string): { line: string; status: strin
 }
 
 /** The DOM id of a row, for `aria-activedescendant`. */
-export const rowId = (index: number): string => `copt-${index}`;
+export const composeRowId = (index: number): string => `copt-${index}`;

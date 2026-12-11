@@ -7,7 +7,7 @@
 import { remainingQuestions, type Question } from "permit-rulebook-data";
 import { arrivalLineHtml } from "../../../arrival-line.js";
 import {
-  COUNTRY_SEARCH_IDS, countrySearchOf, hasClasses, mountCountrySearch,
+  COUNTRY_SEARCH_IDS, createCountrySearch, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
 import { pageGlossary } from "../../../gloss.js";
 import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
@@ -35,7 +35,7 @@ function wireQuestion(surface: DrawingSurface, question: Question, chosen: strin
   };
   if (isLongList(question)) {
     const classed = hasClasses(question) ? { dataset: surface.dataset, field: question.field } : null;
-    mountCountrySearch(main, countrySearchOf(question.options, { chosen, classed }, answer));
+    mountCountrySearch(main, createCountrySearch(question.options, { chosen, classed }, answer));
   } else {
     main.querySelectorAll<HTMLButtonElement>(".opt").forEach((btn) =>
       btn.addEventListener("click", () => answer(btn.dataset.value!)));
