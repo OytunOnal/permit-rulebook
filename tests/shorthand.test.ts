@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, type Profile } from "permit-rulebook-data";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { makeCountryPages } from "../src/lib/country-page.js";
+import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
@@ -95,10 +95,10 @@ function listBreaches(page: Page): string[] {
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => readMarkupPage(p.path, p.html)),
-  ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => readMarkupPage(p.path, p.html)),
+  ...makeRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => readMarkupPage(p.path, p.html)),
+  ...makeCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => readMarkupPage(p.path, p.html)),
   ...deriveQuestions(SHIPPED_DATASET).map((question) => readMarkupPage(`question ${question.field}`, drawQuestionCard({
-    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: composePageGlossary(),
   }))),
 ];
 

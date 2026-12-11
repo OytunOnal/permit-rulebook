@@ -10043,7 +10043,7 @@
     "exported": true
    },
    {
-    "name": "buildInterviewFrame",
+    "name": "makeInterviewFrame",
     "kind": "fn",
     "exported": true
    }
@@ -10223,12 +10223,12 @@
     "exported": false
    },
    {
-    "name": "buildRoutePage",
+    "name": "makeRoutePage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "buildRoutePages",
+    "name": "makeRoutePages",
     "kind": "fn",
     "exported": true
    },
@@ -10253,7 +10253,7 @@
     "exported": false
    },
    {
-    "name": "buildRouteRecord",
+    "name": "makeRouteRecord",
     "kind": "fn",
     "exported": false
    }
@@ -11625,7 +11625,7 @@
     "exported": false
    },
    {
-    "name": "buildBreakpointWidthsStep",
+    "name": "composeBreakpointWidthsStep",
     "kind": "fn",
     "exported": true
    }
@@ -13533,12 +13533,12 @@
     "exported": false
    },
    {
-    "name": "buildCountryPage",
+    "name": "makeCountryPage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "buildCountryPages",
+    "name": "makeCountryPages",
     "kind": "fn",
     "exported": true
    }
@@ -13590,17 +13590,17 @@
     "exported": false
    },
    {
-    "name": "buildDataPage",
+    "name": "makeDataPage",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "buildStatusAlias",
+    "name": "makeStatusAlias",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "buildCountriesJson",
+    "name": "makeCountriesJson",
     "kind": "fn",
     "exported": true
    }
@@ -13671,7 +13671,7 @@
     "exported": false
    },
    {
-    "name": "buildFeedbackPage",
+    "name": "makeFeedbackPage",
     "kind": "fn",
     "exported": true
    }
@@ -13815,7 +13815,7 @@
     "exported": false
    },
    {
-    "name": "createPageGlossary",
+    "name": "composePageGlossary",
     "kind": "fn",
     "exported": true
    }
@@ -13856,7 +13856,7 @@
     "exported": true
    },
    {
-    "name": "buildInterviewPage",
+    "name": "makeInterviewPage",
     "kind": "fn",
     "exported": true
    },
@@ -13900,7 +13900,7 @@
   ],
   "src/lib/not-found.ts": [
    {
-    "name": "buildNotFoundPage",
+    "name": "makeNotFoundPage",
     "kind": "fn",
     "exported": true
    }
@@ -14640,5 +14640,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "58a89e776dfb70a00fd7fc5ab7ae0da9b99b3435035c67df57240715e8a6d93e"
+ "digest": "b3f6be52c0846830a9ae2210011c7fc6567d85b1bccafe2cb3db90d2cd43d060"
 }

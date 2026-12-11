@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
 import { composeLearnLinkText } from "../src/lib/quote.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
@@ -43,10 +43,10 @@ const SHORTAGE = "occupation_shortage";
 const SYMBOL_LABEL = "§ 18g AufenthG lists the shortage groups";
 /** What glossing the label adds — the act on first use (the sign's own
  * explainer is gone from every screen since s32's amendment 6). */
-const ACT_EXPANSION = createPageGlossary().prose("AufenthG");
+const ACT_EXPANSION = composePageGlossary().prose("AufenthG");
 
 /** A label as a screen that has explained nothing prints it. */
-const sayFirstUse = (label: string): string => createPageGlossary().prose(label);
+const sayFirstUse = (label: string): string => composePageGlossary().prose(label);
 
 /** A door's link text on a screen that has explained nothing: the label's
  * first use, then the page's kind where it is a consolidated text (#158). */
@@ -177,7 +177,7 @@ function expectHeldCardBoxCarriesTheDoor(field: string, route: string, profile: 
 
 describe("the three surfaces agree", () => {
   const doors = SHIPPED_DATASET.fields.flatMap((f) => (f.learn ? [{ field: f.id, ...f.learn }] : []));
-  const pages = buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01"));
+  const pages = makeRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01"));
 
   it("there are doors to agree on", () => {
     expect(doors.length).toBeGreaterThan(0);

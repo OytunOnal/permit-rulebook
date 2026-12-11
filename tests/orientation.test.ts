@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { buildCountryPages } from "../src/lib/country-page.js";
+import { makeCountryPages } from "../src/lib/country-page.js";
 import { listCountryLinks } from "../src/lib/slug.js";
-import { buildDataPage, buildStatusAlias } from "../src/lib/data-page.js";
+import { makeDataPage, makeStatusAlias } from "../src/lib/data-page.js";
 import { TRAFFIC_COUNTER_NOTE, TRANSLATION_POLICY } from "../src/lib/copy/data-page.js";
 import { hasUnbalancedQuotationMark, quotedSpans, routeProvenance } from "permit-rulebook-data";
-import { buildNotFoundPage } from "../src/lib/not-found.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeNotFoundPage } from "../src/lib/not-found.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { listIndexedPaths, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/interview-page.js";
 import { dist } from "./browser-walk.js";
 import { drawFrameAlone, readSiteHeader } from "./frame-alone.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -64,11 +64,11 @@ describe("one header, every page", () => {
   it("the country a page belongs to is the one marked, and only that one", expectOnlyItsOwnCountryMarked);
 
   it("the interview and the data page mark their own word, and the 404 and the old data address nothing", () => {
-    expect(findSiteHeader(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html)).toContain(`href="${resolveSiteUrl(DATA_PATH)}" aria-current="page"`);
-    for (const html of [buildStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html, buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html])
+    expect(findSiteHeader(makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html)).toContain(`href="${resolveSiteUrl(DATA_PATH)}" aria-current="page"`);
+    for (const html of [makeStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE).html, makeNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html])
       expect(findSiteHeader(html)).not.toContain("aria-current");
     // The interview as its builder draws it: it places the frame's header itself.
-    const home = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
+    const home = makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
     expect([...findSiteHeader(home).matchAll(/href="([^"]*)" aria-current="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`))
       .toEqual([`${resolveSiteUrl("/")} page`]);
   });
@@ -85,14 +85,14 @@ describe("one header, every page", () => {
 
 /** Checks a country page marks its own country as the page, and a route page its country as where it sits. */
 function expectOnlyItsOwnCountryMarked() {
-  for (const page of buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const page of makeCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const header = findSiteHeader(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     expect(marks, page.path).toEqual(["page"]);
     const link = new RegExp(`href="${resolveSiteUrl(page.path)}" aria-current="page"`);
     expect(header, `${page.path} marks a country that is not its own`).toMatch(link);
   }
-  for (const page of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const page of makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const header = findSiteHeader(page.html);
     const marks = [...header.matchAll(/aria-current="([^"]*)"/g)].map((m) => m[1]);
     // A route page sits UNDER a country; it is not that country's page.
@@ -119,7 +119,7 @@ function expectEveryRouteTwoClicksFromInterview(pages: ReaderPage[]) {
     const page = pages.find((p) => resolveSiteUrl(p.where) === href);
     if (page) for (const next of listHrefs(page.html)) second.add(next);
   }
-  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE))
+  for (const route of makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE))
     expect(second.has(resolveSiteUrl(route.path)), `${route.path} is more than two clicks from the interview`).toBe(true);
 }
 
@@ -148,7 +148,7 @@ describe("everything is reachable, and not only from a footer", () => {
   });
 
   it("the old data address still answers, and says where the page went", () => {
-    const alias = buildStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const alias = makeStatusAlias(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(alias.path).toBe("/status");
     expect(alias.html).toContain(`content="0; url=${resolveSiteUrl(DATA_PATH)}"`);
     expect(alias.html).toContain(`href="${resolveSiteUrl(DATA_PATH)}"`);
@@ -169,7 +169,7 @@ describe("everything is reachable, and not only from a footer", () => {
  */
 describe("the translation policy is stated where the data answers for itself", () => {
   it("stands beside the counter sentence on the data page, in the product's own register", () => {
-    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     expect(html).toContain(TRANSLATION_POLICY);
     // Beside the counter sentence, not somewhere else on the page.
     const counter = html.indexOf(TRAFFIC_COUNTER_NOTE);
@@ -180,7 +180,7 @@ describe("the translation policy is stated where the data answers for itself", (
 
   it("passes the prose gate as ours: nothing on the page is in quotation marks without its source", () => {
     // What a reader sees: the stylesheet and the scripts are not prose.
-    const text = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html
+    const text = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html
       .replace(/<style[^]*?<[/]style>/g, " ").replace(/<script[^]*?<[/]script>/g, " ")
       .replace(/<[^>]*>/g, " ").split(/\s+/).join(" ");
     const said = new Set<string>();

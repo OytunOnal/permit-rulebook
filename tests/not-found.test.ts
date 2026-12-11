@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
 import { fileURLToPath } from "node:url";
-import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { listCountryLinks } from "../src/lib/slug.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
@@ -27,7 +27,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * so out loud, and CI may not skip it.
  */
 
-const page = buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const page = makeNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
 /** The frame's own stylesheet, the one every page built as a string opens with. */
 const frameSheet = readStyle(drawFrameAlone(SHIPPED_DATASET));
 /** The built error page, from the project's root, as GitHub Pages serves it. */

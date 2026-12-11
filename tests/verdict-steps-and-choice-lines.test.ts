@@ -25,7 +25,7 @@ import { PAINTED_AS_COMPOSED, makeLayoutPin, composePaintedAsComposedScript, lis
 /** An offer in France, all four countries asked, an Indian passport, a
  * degree recognised in Germany and in France: one route open in France and
  * one in Germany. */
-const FRENCH_OFFER_OPEN_IN_TWO: Profile = {
+const FRENCH_JOB_OFFER_OPEN_IN_TWO: Profile = {
   destination: "all", citizenship: "IN", situation: "offer", situation_country: "fr", qualification: "degree",
   recognition_de: "recognized", occupation_shortage: "yes", experience_5y: "2plus", experience_7y: "5plus",
   german: "b1", english: "c1", nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35", funds_eur_month: "band_1",
@@ -132,7 +132,7 @@ describe("the Choice line", () => {
   });
 
   it("a four-country result with two routes open draws it once, under the Strip, above the country sections", () => {
-    for (const reader of [GERMAN_JOB_OFFER_ON_FOUR, FRENCH_OFFER_OPEN_IN_TWO]) {
+    for (const reader of [GERMAN_JOB_OFFER_ON_FOUR, FRENCH_JOB_OFFER_OPEN_IN_TWO]) {
       const { body } = composeVerdictFor(reader);
       expect(listChoiceLines(composeVerdictFor(reader))).toEqual([CHOICE_LINE]);
       const at = body.indexOf(`<p class="choice-line">`);
@@ -142,10 +142,10 @@ describe("the Choice line", () => {
   });
 
   it("the routes open in two countries, one each, still draw it", () => {
-    const { layout } = composeVerdictFor(FRENCH_OFFER_OPEN_IN_TWO);
+    const { layout } = composeVerdictFor(FRENCH_JOB_OFFER_OPEN_IN_TWO);
     const opens = layout.kind === "countries" ? layout.sections.filter((s) => s.tally.open > 0).map((s) => s.tally.open) : [];
     expect(opens, "one route open in each of two countries").toEqual([1, 1]);
-    expect(listChoiceLines(composeVerdictFor(FRENCH_OFFER_OPEN_IN_TWO))).toEqual([CHOICE_LINE]);
+    expect(listChoiceLines(composeVerdictFor(FRENCH_JOB_OFFER_OPEN_IN_TWO))).toEqual([CHOICE_LINE]);
   });
 
   it("a result with one route open draws none", () => {

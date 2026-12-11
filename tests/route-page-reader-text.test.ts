@@ -6,7 +6,7 @@ import { ROUTE_PAGE_ADDENDUM, ROUTE_PAGE_UNSCORED_ADDENDUM } from "../src/lib/co
 import {
   criterionPhrase, formatEURPer, periodOf, scopeLine, isScored, thresholdsUnder, type Criterion,
 } from "permit-rulebook-data";
-import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { composeWhoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
@@ -22,7 +22,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * in the reader's words.
  */
 
-const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const pages = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /**
  * The pages for routes the product states and does not score. They are route
@@ -95,7 +95,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
-      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
@@ -108,7 +108,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("says who the page is for before the first rule", () => {
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
-      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       const text = readPlainText(page.html);
       const whoFor = composeWhoRoutesAreForSentence(address.country);
       expect(text, page.path).toContain(whoFor);
@@ -150,7 +150,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     let figures = 0;
     const unlisted: string[] = [];
     for (const address of listRouteAddresses(SHIPPED_DATASET)) {
-      const page = buildRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+      const page = makeRoutePage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
       for (const thresholdCriterion of address.route.criteria.flatMap(thresholdsUnder)) {
         const { threshold, field } = thresholdCriterion;
         expect(page.description, page.path).toContain(formatEURPer(threshold.amount, periodOf(SHIPPED_DATASET, field)));

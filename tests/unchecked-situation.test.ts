@@ -10,11 +10,11 @@ import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/co
 import { READ_IT_HERE, sayNotCheckedLine, sayNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { sayCountryHeadline } from "../src/lib/copy/country-page.js";
 import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
-import { buildCountryPage } from "../src/lib/country-page.js";
+import { makeCountryPage } from "../src/lib/country-page.js";
 import { listCountryAddresses } from "../src/lib/slug.js";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeDataPage } from "../src/lib/data-page.js";
 import { drawHomeDocument } from "./reader-pages.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, listEveryDrawnRoute, listGroups, composePaintedAsComposedScript, findPlaced, composeVerdictFor,
@@ -261,9 +261,9 @@ function expectNoAskedPreconditionNotCheckedOnAFullProfile(): void {
 describe("the quoted route, the counts and the data page follow", () => {
   it("France's page says 7 routes, the checker asks about 5, and the researcher page renders through the quoted path", () => {
     const address = listCountryAddresses(SHIPPED_DATASET).find((a) => a.country.code === "FR")!;
-    const page = buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    const page = makeCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     expect(page.html).toContain(`<h1>${escapeHtml(sayCountryHeadline(phraseAtStartOf("FR"), 7, 5))}`);
-    const researcher = buildRoutePages(SHIPPED_DATASET, composeWatchState("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
+    const researcher = makeRoutePages(SHIPPED_DATASET, composeWatchState("2026-09-16")).find((p) => p.path === "/france/talent-researcher");
     expect(researcher).toBeDefined();
     expect(readCollapsedText(researcher!.html))
       .toContain(scopeWords("rules-quoted-nothing-asked", { stated: 0, noted: 0 }, { reader: "not-answered" }));
@@ -272,7 +272,7 @@ describe("the quoted route, the counts and the data page follow", () => {
 
   it("/data/ says schema 0.8.6, and counts 23 scored and 6 quoted", () => {
     // The pin moves with the dataset's schema: each schema change updates it here.
-    const text = readCollapsedText(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
+    const text = readCollapsedText(makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html);
     expect(text).toContain("0.8.6");
     expect(text).toContain("2026-09-16");
     expect(text).toContain("23 routes scored against your answers");

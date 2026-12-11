@@ -344,7 +344,7 @@ describe("nothing that says \"you may qualify for less\" renders as a requiremen
 });
 
 /** A reader with a German offer whose Blue Card card quotes German statute. */
-const GERMAN_OFFER: Profile = {
+const GERMAN_JOB_OFFER: Profile = {
   destination: "de", citizenship: "third_country", situation: "offer",
   qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",
   experience_5y: "2plus", experience_7y: "3to5", german: "b1", funds_eur_month: "band_1", salary_eur_year: "band_4",
@@ -357,7 +357,7 @@ const sayGermanNote = (): string => sayLanguageNote(LANGUAGE_NAMES.de!, readHost
  * does: a screen reader reads it in its own language, and a reader is told
  * which language it is and whose page it came from. */
 describe("a quote on the results card is framed the way it is on a route page", () => {
-  const readBlueCardSources = () => readSources(readDrawnRouteFor(GERMAN_OFFER, "de-blue-card-general"));
+  const readBlueCardSources = () => readSources(readDrawnRouteFor(GERMAN_JOB_OFFER, "de-blue-card-general"));
 
   it("carries the quote's own language, never the page's", () => {
     const html = readBlueCardSources();

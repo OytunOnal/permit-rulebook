@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   phraseAtStartOf, isScored, scopeLine, scopeWords, routeStatements, type Country, type Route,
 } from "permit-rulebook-data";
-import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { buildCountryPage } from "../src/lib/country-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeCountryPage } from "../src/lib/country-page.js";
+import { makeDataPage } from "../src/lib/data-page.js";
 import { listIndexedPaths } from "../src/lib/sitemap.js";
 import { listCountryAddresses, listRouteAddresses, composeRoutePath, type RouteAddress } from "../src/lib/slug.js";
 import { decideArrival } from "../src/lib/arrival.js";
@@ -18,10 +18,10 @@ import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 const WATCH_STATE = composeWatchState("2026-09-10"); // one run for every page, so a data update does not move them
-const pages = buildRoutePages(SHIPPED_DATASET, WATCH_STATE);
+const pages = makeRoutePages(SHIPPED_DATASET, WATCH_STATE);
 
 /** The route page at an address, drawn against the one pinned watch state. */
-const drawRoutePageOn = (address: RouteAddress) => buildRoutePage(SHIPPED_DATASET, address, WATCH_STATE);
+const drawRoutePageOn = (address: RouteAddress) => makeRoutePage(SHIPPED_DATASET, address, WATCH_STATE);
 
 const readCollapsedText = (html: string): string =>
   html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")
@@ -159,7 +159,7 @@ describe("a route page with no verdict is otherwise like every route page", () =
 /** The country page at a country code, with its address. */
 const buildCountryPageFor = (code: string) => {
   const address = listCountryAddresses(SHIPPED_DATASET).find((candidate) => candidate.country.code === code)!;
-  return { address, page: buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE) };
+  return { address, page: makeCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE) };
 };
 
 /** Where a country page links a route's page, or -1 where it does not. */
@@ -228,7 +228,7 @@ describe("a country page's heading", () => {
 
 /** `/data` counts them for what they are, from the dataset, not from a number somebody typed. */
 describe("the data page states both counts", () => {
-  const page = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const page = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
   const text = readCollapsedText(page.html);
 
   it("says both counts, in the words the reader gets", () => {

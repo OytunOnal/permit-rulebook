@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { drawVerdict, composeVerdict } from "../src/lib/verdict/verdict.js";
 import { drawQuestionCard, drawSetAside } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePage, buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeRoutePage, makeRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeCountryPages } from "../src/lib/country-page.js";
+import { makeDataPage } from "../src/lib/data-page.js";
+import { makeInterviewPage } from "../src/lib/interview-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -63,7 +63,7 @@ describe("nothing reaches an attribute unescaped", () => {
     const route = country.routes[0]!;
     route.name = 'A "quoted" route';
     route.info_url = 'https://example.org/a"b';
-    const html = buildRoutePage(wrecked, listRouteAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
+    const html = makeRoutePage(wrecked, listRouteAddresses(wrecked)[0]!, PINNED_WATCH_STATE).html;
     expectNoBrokenAttribute([{ where: "route page", html }]);
     expect(html).not.toContain('href="https://example.org/a"b"');
     expect(html).toContain("&quot;");
@@ -106,7 +106,7 @@ const makeGermanyJobOffer = (seen: Dataset): Profile => ({
 function drawAskedForLine(seen: Dataset): string {
   const question = deriveQuestions(seen).find((q) => q.field === "funds_eur_month")!;
   const html = drawQuestionCard({
-    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: composePageGlossary(),
   });
   return /<p class="asked-for"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
 }
@@ -298,12 +298,12 @@ function wreckWithQuotes(): Dataset {
 /** Every page and screen drawn from `seen`: the home page, each country and route page, the data page, every
  * question card on the German job offer's walk, and the explorer's and the Berlin offer's verdicts. */
 function drawScreens(seen: Dataset): ReaderPage[] {
-  const { head, body, closing } = buildInterviewPage(seen, PINNED_WATCH_STATE);
+  const { head, body, closing } = makeInterviewPage(seen, PINNED_WATCH_STATE);
   const pages = [
-    ...buildCountryPages(seen, PINNED_WATCH_STATE), ...buildRoutePages(seen, PINNED_WATCH_STATE), buildDataPage(seen, PINNED_WATCH_STATE),
+    ...makeCountryPages(seen, PINNED_WATCH_STATE), ...makeRoutePages(seen, PINNED_WATCH_STATE), makeDataPage(seen, PINNED_WATCH_STATE),
   ];
   const cards = deriveQuestions(seen).map((question) => drawQuestionCard({
-    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: seen, question, answers: makeGermanyJobOffer(seen), asked: [], editing: null, total: 10, glossary: composePageGlossary(),
   }));
   return [
     { where: "/", html: head + body + closing },

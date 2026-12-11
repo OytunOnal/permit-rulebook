@@ -1,4 +1,4 @@
-import { buildFeedbackPage } from "../src/lib/feedback-page.js";
+import { makeFeedbackPage } from "../src/lib/feedback-page.js";
 import { skipReason } from "./browser-walk.js";
 import type { Profile } from "permit-rulebook-data";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -11,7 +11,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  */
 
 /** The /feedback/ page as the build makes it. */
-export const feedbackPageBuilt = buildFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+export const feedbackPageBuilt = makeFeedbackPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /**
  * The two seeds the browser cases walk with, each ANSWERED THROUGH: a

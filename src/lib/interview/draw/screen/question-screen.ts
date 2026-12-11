@@ -9,7 +9,7 @@ import { drawArrivalLine } from "../../../arrival-line.js";
 import {
   COUNTRY_SEARCH_IDS, createCountrySearch, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
-import { createPageGlossary } from "../../../gloss.js";
+import { composePageGlossary } from "../../../gloss.js";
 import { EXIT_IDS, isLongList, drawQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
@@ -71,7 +71,7 @@ function drawSurfaceCard(surface: DrawingSurface, step: InterviewStep, { questio
   const { state, lines } = step;
   // A symbol a stranger cannot read is explained the first time a screen
   // uses it: one memory per screen, shared by the arrival line and the card.
-  const glossary = createPageGlossary();
+  const glossary = composePageGlossary();
   const remaining = remainingQuestions(surface.dataset, state.answers);
   const arrival = lines.arrival ? drawArrivalLine(surface.dataset, lines.arrival, glossary) : "";
   return drawQuestionCard({

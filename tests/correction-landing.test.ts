@@ -4,7 +4,7 @@ import { START_OVER, sayResumedLine } from "../src/lib/copy/interview.js";
 import { drawHomeDocument } from "./reader-pages.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { evaluateAtRest, openAtRest, walkBuiltSite, skipReason, tapPencil } from "./browser-walk.js";
@@ -48,7 +48,7 @@ describe("the resumed line, as copy and as markup", () => {
     const question = remainingQuestions(SHIPPED_DATASET, halfDone)[0];
     const asked = Object.keys(halfDone);
     const base = {
-      dataset: SHIPPED_DATASET, question, answers: halfDone, asked, editing: null, total: 8, glossary: createPageGlossary(),
+      dataset: SHIPPED_DATASET, question, answers: halfDone, asked, editing: null, total: 8, glossary: composePageGlossary(),
     };
     const plain = drawQuestionCard(base);
     expect(plain).not.toContain("Continuing where you left off");

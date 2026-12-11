@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { sayConsolidatedTextOn } from "../src/lib/copy/quotes.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { readBuiltPages, listHeadings, drawQuestionCards } from "./reader-pages.js";
@@ -119,7 +119,7 @@ describe("a slot in a question's label or help is drawn filled", () => {
   it("on the route page's asks block", () => {
     const slotted = composeDatasetWithShortageSlots();
     const address = listRouteAddresses(slotted).find((a) => a.route.id === "de-blue-card-shortage")!;
-    const { html } = buildRoutePage(slotted, address, PINNED_WATCH_STATE);
+    const { html } = makeRoutePage(slotted, address, PINNED_WATCH_STATE);
     expect(html).not.toContain(SLOT_OPENING);
     expect(html).toContain(filled);
   });

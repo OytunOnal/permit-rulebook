@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { proseProvenance } from "permit-rulebook-data";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeDataPage } from "../src/lib/data-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import {
   COUNTRIES_JSON_LINK, DAILY_CHECK_CLAIM, DATASET_VERSION, DATA_LEDE_OPEN, DOWNLOADS_LABEL,
   FRESHNESS_HUMAN_HAND, NEWEST_VALUE_CHANGED, PROSE_OURS_TAIL, SENTENCES_OF_OURS, WHOLE_DATASET_AS_JSON, sayDataLedeClose,
@@ -72,7 +72,7 @@ function expectMetaDescriptionWithoutTheDoor(html: string): void {
   expect(desc).toBe(`What Permit Rulebook holds today: ${scored} routes scored against your answers and ${
     quotedOnly} quoted and dated but not scored, across ${SHIPPED_DATASET.countries.length} countries, every value carrying `
     + "its source and the day it was read — with the downloads and the checks.");
-  expect(buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).description).toBe(desc);
+  expect(makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).description).toBe(desc);
   expect(html).toContain(`<meta name="description" content="${desc}">`);
 }
 
@@ -118,7 +118,7 @@ function expectLedeClosingOnTheDoor(html: string): void {
 }
 
 describe("/data/ in the reader's words", () => {
-  const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+  const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
 
   it("counts our sentences in words that stand on their own", () => expectOursCountedInPlainWords(html));
 
@@ -145,7 +145,7 @@ describe("/data/ in the reader's words", () => {
 });
 
 describe("every route page's data door", () => {
-  const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const pages = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
   it("is the site's door, in the site's words, and never the tracker", () => {
     expect(pages.length).toBeGreaterThan(20);

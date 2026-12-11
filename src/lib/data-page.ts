@@ -188,7 +188,7 @@ function drawTakeSection(context: DataPageContext): string {
  * does, or a copy that carries another run, so a render can be asked about a
  * run other than today's.
  */
-export function buildDataPage(dataset: Dataset, state: WatchState): BuiltPage {
+export function makeDataPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const { counts } = facts;
   const context: DataPageContext = { dataset, facts };
@@ -225,7 +225,7 @@ export function buildDataPage(dataset: Dataset, state: WatchState): BuiltPage {
  * ignores the refresh. Its stamp and its footer come from `state`'s reckoning
  * of the dataset's facts, the page's it points to.
  */
-export function buildStatusAlias(dataset: Dataset, state: WatchState): BuiltPage {
+export function makeStatusAlias(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(dataset, state);
   const target = resolveSiteUrl(DATA_PATH);
   const title = STATUS_ALIAS_TITLE;
@@ -250,4 +250,4 @@ export function buildStatusAlias(dataset: Dataset, state: WatchState): BuiltPage
 }
 
 /** The vocabulary the passport question is built from, as the site serves it. */
-export const buildCountriesJson = (): unknown => countryVocabulary;
+export const makeCountriesJson = (): unknown => countryVocabulary;

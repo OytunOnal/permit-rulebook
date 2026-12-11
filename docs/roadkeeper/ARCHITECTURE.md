@@ -247,7 +247,7 @@ behind one.
   status) through `drawFramedPage`, a page handing over only what differs:
   its title, preview lines, own head lines, own style rules, place, facts,
   content and own scripts. It gives the interview its pieces, the masthead's
-  "Rules read" stamp among them, through `buildInterviewFrame`. It
+  "Rules read" stamp among them, through `makeInterviewFrame`. It
   marks the header item for the page it draws, and imports no page. Each
   page hands it the page's dataset facts, and the footer prints them; the
   frame reckons none itself (#382). Each
@@ -470,11 +470,11 @@ behind one.
   entirely in the browser. The page, `index.astro` (`main`), is wiring alone
   around a bare `<html><head><body>` skeleton, kept there so the build can
   place its stylesheet links and its client script: it validates the
-  dataset, places the document `buildInterviewPage` draws, and builds the
+  dataset, places the document `makeInterviewPage` draws, and builds the
   browser's history adapter and the record's store and starts the
   interview, one deep module, `src/lib/interview/`, entered through
   `start-interview.ts`'s `startInterview` (#309). The document is drawn in
-  Node by `buildInterviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
+  Node by `makeInterviewPage(dataset, state)` in `src/lib/interview-page.ts`, as
   every other page's is, returning its head, the body up to the client
   script, and what follows it, so a test draws the page with no build
   (#496). Each element id the interview reads is written once: the page's

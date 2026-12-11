@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { formatEURPer, isScored, periodOf, thresholdsUnder } from "permit-rulebook-data";
 import { NO_FIGURE } from "../src/lib/copy/route-page.js";
@@ -26,7 +26,7 @@ const blueCardFigure = formatEURPer(blueCardThreshold.threshold.amount, periodOf
  */
 
 describe("the answer is above the fold", () => {
-  const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+  const pages = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
   /** The pages that have an answer to put above the fold (s9). */
   const listScoredPages = () => {
     const unscored = new Set(listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path));

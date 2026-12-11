@@ -114,7 +114,7 @@ export interface InterviewFrame {
  * footer, menu script, stamp and closing tag, from `facts`, the page's own
  * reckoning.
  */
-export function buildInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
+export function makeInterviewFrame(dataset: Dataset, facts: DatasetFacts): InterviewFrame {
   return {
     policy: composeContentSecurityPolicy(),
     icons: drawIconLinks(),

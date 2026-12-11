@@ -4,14 +4,14 @@ import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions,
   type Notice, type Profile, type Question, type WatchState,
 } from "permit-rulebook-data";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { buildDataPage, buildStatusAlias } from "../src/lib/data-page.js";
-import { buildFeedbackPage } from "../src/lib/feedback-page.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
-import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { makeCountryPages } from "../src/lib/country-page.js";
+import { makeDataPage, makeStatusAlias } from "../src/lib/data-page.js";
+import { makeFeedbackPage } from "../src/lib/feedback-page.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
+import { makeInterviewPage } from "../src/lib/interview-page.js";
+import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/route-page.js";
 import { WidthFailure, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist } from "./browser-walk.js";
@@ -68,15 +68,15 @@ export function readBuiltPages(): ReaderPage[] {
  * page, each route page, `/data`, `/status`, `/feedback` and the 404. */
 export function drawPages(state: WatchState): ReaderPage[] {
   const pages = [
-    ...buildCountryPages(SHIPPED_DATASET, state), ...buildRoutePages(SHIPPED_DATASET, state),
-    buildDataPage(SHIPPED_DATASET, state), buildStatusAlias(SHIPPED_DATASET, state), buildFeedbackPage(SHIPPED_DATASET, state), buildNotFoundPage(SHIPPED_DATASET, state),
+    ...makeCountryPages(SHIPPED_DATASET, state), ...makeRoutePages(SHIPPED_DATASET, state),
+    makeDataPage(SHIPPED_DATASET, state), makeStatusAlias(SHIPPED_DATASET, state), makeFeedbackPage(SHIPPED_DATASET, state), makeNotFoundPage(SHIPPED_DATASET, state),
   ];
   return [{ where: "/", html: drawHomeDocument(state) }, ...pages.map(({ path, html }) => ({ where: path, html }))];
 }
 
 /** The home page's whole document as its builder draws it on `state`: its head, body and closing, in order. */
 export function drawHomeDocument(state: WatchState): string {
-  const { head, body, closing } = buildInterviewPage(SHIPPED_DATASET, state);
+  const { head, body, closing } = makeInterviewPage(SHIPPED_DATASET, state);
   return head + body + closing;
 }
 
@@ -332,7 +332,7 @@ export const listFailures = (screens: DrawnScreen[]): string[] =>
 /** Whether `heading` is `notice`'s title as a card draws it: bare, or glossed
  * where the screen glosses it first. */
 const isHeadingOf = (notice: Notice, heading: string): boolean =>
-  heading === notice.title || heading === createPageGlossary().prose(notice.title);
+  heading === notice.title || heading === composePageGlossary().prose(notice.title);
 
 /** The id of each Notice in the dataset that no screen of `screens` draws. */
 export const listNoticesDrawnOnNone = (screens: DrawnScreen[]): string[] =>

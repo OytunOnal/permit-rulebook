@@ -7,7 +7,7 @@ import {
   RETURNING_LINE, SHORT_SUBLINE, drawJustRecordedLine, sayQuestionCounter, sayResumedLine, saySetAsideLead, drawSetAsideLine,
 } from "../copy/interview.js";
 import { COVERS } from "../first-paint.js";
-import { type Glossary, createPageGlossary } from "../gloss.js";
+import { type Glossary, composePageGlossary } from "../gloss.js";
 import { escapeHtml, escapeAttribute } from "../escape-html.js";
 import { composeGlossedLearnLinkText } from "../quote.js";
 import type { Masthead, Screen } from "../screen.js";
@@ -76,7 +76,7 @@ export function drawQuestionCard(screen: QuestionScreen): string {
   const { dataset, question } = screen;
   // One card, one memory: the label, the asked-for line, the help and every
   // answer's words spend from it in the order they are drawn.
-  const glossary: Glossary = screen.glossary ?? createPageGlossary();
+  const glossary: Glossary = screen.glossary ?? composePageGlossary();
   return `
         <section class="qcard">
           ${drawLinesAboveQuestion(screen)}

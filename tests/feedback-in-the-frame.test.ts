@@ -13,7 +13,7 @@ import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { composeVerdictFor } from "./verdict-cards.js";
 import { readSiteFooter, drawFrameAlone, readSiteHeader, drawInterviewFrameAlone } from "./frame-alone.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/interview-page.js";
 import { LAYOUTS, allRecord, feedbackPageBuilt, frRecord } from "./feedback-door.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -174,7 +174,7 @@ describe("the results line", () => {
   });
 
   it("is nowhere in the first paint: a cold / is a question, not a result", () => {
-    const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { body } = makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     const main = /<main id="main">([\s\S]*?)<\/main>/.exec(body)?.[1] ?? "";
     expect(main, "the cold first paint offers the feedback line").not.toContain(resolveSiteUrl(FEEDBACK_PATH));
     expect(main).not.toContain(RESULT_FEEDBACK_ASK);
