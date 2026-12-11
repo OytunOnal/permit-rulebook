@@ -9,6 +9,7 @@ import { WRONG_DOOR_LABEL } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { collectPagesRules, styleIn } from "./frame-alone.js";
 import { readText } from "./read-text.js";
+import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 
 /**
  * A route page in its frame: the head a pasted link renders, the header, the
@@ -23,9 +24,6 @@ const pages = routePages(ds);
 const controlsOf = (html: string): string[][] =>
   [...html.matchAll(/<(?:a|button)\b([^>]*)>/g)]
     .map((m) => (/class="([^"]*)"/.exec(m[1])?.[1] ?? "").split(/\s+/).filter(Boolean));
-
-// The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const ONE_PAGE_PER_ROUTE = "s6 — one page per route, generated from the dataset";
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   /**

@@ -18,6 +18,7 @@ import { textOf } from "./text-of.js";
 import { footerIn } from "./frame-alone.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { quoteLinesIn } from "./verdict-cards.js";
+import { ONE_PAGE_PER_ROUTE } from "./one-page-per-route.js";
 
 /**
  * The dates a route page prints: its stamp, each figure's reading, the
@@ -34,7 +35,7 @@ const quoteDatesOf = (html: string): string[] =>
 /** The panel a route page opens on: the figure it asks for, and the day it was read. */
 const answerOf = (html: string): string => /<section class="answer"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
 
-describe("s6 — one page per route, generated from the dataset", () => {
+describe(ONE_PAGE_PER_ROUTE, () => {
   it("the stamp is the newest date among the quotes the page prints, and every date is ISO", () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address);
