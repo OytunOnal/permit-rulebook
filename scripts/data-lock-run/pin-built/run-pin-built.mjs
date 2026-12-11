@@ -9,12 +9,12 @@
  * does, in shell.
  */
 import { PIN_REFUSALS, pinBuiltCommit } from "../../data-lock/data-lock.mjs";
-import { pinBuiltOptionsOf, pinBuiltReportOf } from "./lib/cli-pin-built.mjs";
+import { parsePinBuiltOptions, makePinBuiltReport } from "./lib/cli-pin-built.mjs";
 
 /** Why the deploy's write of the lock is refused: the reasons a pinned lock is refused for, a value unset by the workflow included, since "" has neither shape. */
 export const PIN_BUILT_REFUSALS = PIN_REFUSALS;
 
 /** The built commit and version written into the lock on the process's environment, as its report; it takes no arguments. */
 export function runPinBuilt() {
-  return pinBuiltReportOf(pinBuiltCommit(pinBuiltOptionsOf(process.env)));
+  return makePinBuiltReport(pinBuiltCommit(parsePinBuiltOptions(process.env)));
 }

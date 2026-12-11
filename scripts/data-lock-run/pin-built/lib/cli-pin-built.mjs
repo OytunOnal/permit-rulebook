@@ -11,11 +11,11 @@
 import { makeStepReport } from "../../step-report/step-report.mjs";
 
 /** The built commit and dataset version the step's environment `env` names, each "" when the workflow passes none. */
-export function pinBuiltOptionsOf(env) {
+export function parsePinBuiltOptions(env) {
   return { sha: env.BUILT ?? "", datasetVersion: env.VERSION ?? "" };
 }
 
 /** The step's report: its outputs, the `sha` and `version` the lock now names, for the commit message after it, as `makeStepReport` shapes it. */
-export function pinBuiltReportOf({ sha, datasetVersion }) {
+export function makePinBuiltReport({ sha, datasetVersion }) {
   return makeStepReport("data.lock now names the data commit this run built", { sha, version: datasetVersion });
 }
