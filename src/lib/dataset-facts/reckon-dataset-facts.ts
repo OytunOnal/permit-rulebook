@@ -14,11 +14,13 @@
  * Its imports name their `.ts` files, so the social card's render script,
  * plain Node with no build step, reaches it as the site and the suite do.
  */
-import type { Country, Dataset, Route, WatchState } from "permit-rulebook-data";
+import {
+  noticeSources, routeProvenance, type Country, type Dataset, type Route, type WatchState,
+} from "permit-rulebook-data";
 import {
   datasetCountsOf, routeCountsOf, type DatasetCounts, type RouteCounts,
 } from "./dataset-wide/dataset-counts.ts";
-import { newestDayOf, newestValueChangedOf, readRangeOf, type ReadRange } from "./dataset-wide/read-range.ts";
+import { newestDayOf, readRangeOf, type ReadRange } from "./dataset-wide/read-range.ts";
 import { watchRunOf, type WatchRun } from "./dataset-wide/watch-run.ts";
 import { reckonRouteFacts, type RouteFacts } from "./per-page/reckon-route-facts.ts";
 
@@ -59,9 +61,12 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
   // A country page's stamp is the newest of its route pages' stamps: the day
   // the newest sentence any of them prints was read.
   const stampOf = (route: Route): string => routeFactsIn(routes, route).stamp;
+  const valueDays = valueReadDaysOf(dataset);
   return {
-    readRange: readRangeOf(dataset),
-    newestValueChanged: newestValueChangedOf(dataset),
+    readRange: readRangeOf([...valueDays, ...noticeReadDaysOf(dataset)]),
+    // Values and nothing else, the only date the word "changed" allows:
+    // re-reading a notice is not a value moving (Spec review, 2026-09-15).
+    newestValueChanged: newestDayOf(valueDays),
     watchRun,
     counts: datasetCountsOf(dataset),
     countries: new Map(dataset.countries.map((country) => [country.code, {
@@ -70,6 +75,17 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
     }])),
     routes,
   };
+}
+
+/** The day every value in the dataset was read on. */
+function valueReadDaysOf(dataset: Dataset): string[] {
+  return dataset.countries.flatMap((country) => country.routes)
+    .flatMap((route) => routeProvenance(route).map((entry) => entry.value.retrieved_at));
+}
+
+/** The day every notice's quoted sentence was read on. */
+function noticeReadDaysOf(dataset: Dataset): string[] {
+  return (dataset.notices ?? []).flatMap((notice) => noticeSources(notice).map((value) => value.retrieved_at));
 }
 
 /** `country`'s facts in `facts`. Throws, naming the country, where the reckoning holds none. */

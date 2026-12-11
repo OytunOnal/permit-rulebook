@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/lib/dataset-facts/dataset-wide/read-range.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "src/lib/dataset-facts/dataset-wide/watch-run.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
