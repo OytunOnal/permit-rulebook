@@ -175,7 +175,7 @@ function expectEscapeClosesTheList() {
   expect(commits).toEqual([]);
 }
 
-describe("the search's controller, through countrySearchOf", () => {
+describe("the search's controller, through createCountrySearch", () => {
   it("typing draws the ranked rows, highlights the first and counts them in the status", expectTypingDrawsRankedRows);
 
   it("ArrowDown and ArrowUp move the highlight, are handled, and commit nothing", expectArrowsMoveHighlightAndCommitNothing);

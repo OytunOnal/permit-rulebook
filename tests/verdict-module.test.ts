@@ -13,7 +13,7 @@ const DUTCH_JOB_OFFER: Profile = {
   qualification: "none", experience_7y: "lt3", occupation_it: "yes", salary_eur_month: "band_0", nl_recent_grad: "yes",
 };
 
-describe("verdictOf — the one-country layout's groups", () => {
+describe("composeVerdict — the one-country layout's groups", () => {
   it("a one-country reader's groups come in the order open, within reach, not yet, each listing its routes", () => {
     const verdict = composeVerdictFor(DUTCH_JOB_OFFER);
     expect(verdict.layout.kind).toBe("one-country");
@@ -46,7 +46,7 @@ function listWholeCards(answers: Profile): string[] {
     .flatMap((g) => listDrawnRoutes(verdict, g).map((c) => c.html));
 }
 
-describe("verdictHtml's cards — the badge's one home (#95; ruling 10 on #55)", () => {
+describe("drawVerdict's cards — the badge's one home (#95; ruling 10 on #55)", () => {
   it("on the one-country layout a card's first line is the country's chip and the badge, above the title", () => {
     const cards = listWholeCards(DUTCH_JOB_OFFER);
     expect(cards.length, "precondition: whole cards on the verdict").toBeGreaterThan(0);
