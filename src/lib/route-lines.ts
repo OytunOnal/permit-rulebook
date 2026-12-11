@@ -19,7 +19,7 @@ import type { PrintedQuotes } from "./dataset-facts/reckon-dataset-facts.js";
 /**
  * Who the page is for, said before the first rule. An Irish reader who lands on
  * a German route page from a search is told here, not after seven rules and a
- * refusal (`tests/s6-edges.test.ts`), and the call to action below leads to the notice
+ * refusal (`tests/route-page-edge-readers.test.ts`), and the call to action below leads to the notice
  * that answers her rather than to a rejection.
  */
 export const whoRoutesAreForSentence = (country: Country): string => whoRoutesAreForLine(phraseOf(country.code));

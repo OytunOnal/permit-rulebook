@@ -4072,7 +4072,7 @@
   },
   {
    "from": "tests/answers.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -4127,12 +4127,12 @@
   },
   {
    "from": "tests/arrival.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/arrival.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -4382,6 +4382,11 @@
   },
   {
    "from": "tests/built-sheets.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/built-sheets.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -4402,12 +4407,12 @@
   },
   {
    "from": "tests/card-path.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/card-path.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -4462,12 +4467,12 @@
   },
   {
    "from": "tests/card.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/card.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -4897,6 +4902,11 @@
   },
   {
    "from": "tests/checked-words.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/checked-words.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -4953,6 +4963,11 @@
   {
    "from": "tests/consolidated-text.test.ts",
    "to": "tests/route-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/consolidated-text.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -5472,6 +5487,11 @@
   },
   {
    "from": "tests/experience-questions-walk.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/experience-questions-walk.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -5531,6 +5551,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/feedback-door.ts",
+   "to": "src/lib/feedback-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-door.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/feedback-in-the-frame.test.ts",
    "to": "src/lib/clipboard.ts",
    "kind": "dependency"
@@ -5587,12 +5622,12 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/frame-alone.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
@@ -5637,7 +5672,7 @@
   },
   {
    "from": "tests/feedback-page.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -5677,7 +5712,7 @@
   },
   {
    "from": "tests/feedback-walk.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -5842,12 +5877,87 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
-   "to": "tests/s27-slips.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/five-slips-walk.test.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/interview-screen/interview-screen.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/frame-alone.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/masthead-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips.test.ts",
+   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -5953,6 +6063,11 @@
   {
    "from": "tests/four-country-walks.ts",
    "to": "src/lib/situations.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/four-country-walks.ts",
+   "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
   {
@@ -6067,7 +6182,7 @@
   },
   {
    "from": "tests/gloss.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -6147,7 +6262,7 @@
   },
   {
    "from": "tests/header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
+   "to": "tests/feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -6412,7 +6527,7 @@
   },
   {
    "from": "tests/interview-page-card.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -6577,6 +6692,11 @@
   },
   {
    "from": "tests/learn-link-text.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/learn-link-text.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -6636,6 +6756,21 @@
    "kind": "dependency"
   },
   {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/gloss.ts",
+   "kind": "dependency"
+  },
+  {
    "from": "tests/means.test.ts",
    "to": "scripts/interview-page/interview-page.mjs",
    "kind": "dependency"
@@ -6657,7 +6792,7 @@
   },
   {
    "from": "tests/means.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -6768,6 +6903,51 @@
   {
    "from": "tests/named-country-headline.test.ts",
    "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "scripts/interview-page/interview-page.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/copy/verdict.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/site.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "src/lib/verdict/verdict.ts",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/verdict-cards.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/named-country-walk.test.ts",
+   "to": "tests/wire.ts",
    "kind": "dependency"
   },
   {
@@ -7187,6 +7367,11 @@
   },
   {
    "from": "tests/place-slot.test.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/place-slot.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -7477,6 +7662,11 @@
   },
   {
    "from": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.ts",
    "to": "tests/why-no-build.ts",
    "kind": "dependency"
   },
@@ -7488,6 +7678,11 @@
   {
    "from": "tests/reason.test.ts",
    "to": "tests/seeded-random.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reason.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -7692,6 +7887,51 @@
   },
   {
    "from": "tests/route-page-dates.test.ts",
+   "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/arrival.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/copy/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/interview-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/route-page/route-page.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
+   "to": "tests/no-permit-needed-notice.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/route-page-edge-readers.test.ts",
    "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
@@ -7906,146 +8146,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "src/lib/feedback-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-feedback-door.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "scripts/interview-page/interview-page.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "src/lib/verdict/verdict.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/four-country-walks.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walk.test.ts",
-   "to": "tests/wire.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/copy/verdict.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/interview-screen/interview-screen.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/site.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "tests/frame-alone.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "tests/s27-slips.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "tests/verdict-cards.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "tests/watch-state-at.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s30.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "dependency"
@@ -8063,51 +8163,6 @@
   {
    "from": "tests/s30.test.ts",
    "to": "tests/question-landing.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/arrival.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/copy/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/interview-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/route-page/route-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "tests/no-permit-needed-notice.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s6-edges.test.ts",
-   "to": "tests/watch-state-at.ts",
    "kind": "dependency"
   },
   {
@@ -8163,6 +8218,11 @@
   {
    "from": "tests/screen-place.test.ts",
    "to": "tests/reader-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/screen-place.test.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8707,7 +8767,7 @@
   },
   {
    "from": "tests/verdict-cards.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8752,7 +8812,7 @@
   },
   {
    "from": "tests/verdict-headline.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8792,7 +8852,7 @@
   },
   {
    "from": "tests/verdict-layout.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8887,12 +8947,12 @@
   },
   {
    "from": "tests/verdict-quotes-once.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/verdict-quotes-once.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8917,12 +8977,12 @@
   },
   {
    "from": "tests/verdict-short-on-a-figure.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/route-of.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/verdict-short-on-a-figure.test.ts",
-   "to": "tests/route-of.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -8967,7 +9027,7 @@
   },
   {
    "from": "tests/verdict-steps-and-choice-lines.test.ts",
-   "to": "tests/reader-pages.ts",
+   "to": "tests/text-of.ts",
    "kind": "dependency"
   },
   {
@@ -14012,5 +14072,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "c19f336ef33a09ba7af54d654eb1635cb4fefd72c13fc3c26118b92b7daab6ad"
+ "digest": "8d3236eaca9440a68056cc0f9fa16628479d2c4615ee9ea19cbb8bb8fb0f7bf8"
 }

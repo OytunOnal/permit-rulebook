@@ -11,12 +11,13 @@ import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verd
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./s27-slips.js";
+import { NOT_FOUND_SENTENCE_KEY, headerOf, nameOf } from "./masthead-of.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./four-country-walks.js";
 
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**
- * Five small slips (v1.1 gate critique, P8): the walks. `s27.test.ts`
+ * Five small slips (v1.1 gate critique, P8): the walks. `five-slips.test.ts`
  * holds the decisions read from the copy, the markup and the verdict.
  *
  * The browser: the four slips a stylesheet decides are measured on the built
@@ -254,7 +255,7 @@ async function expectMarkBesideTheNameOnEverySection(name: string, screen: Scree
   const seen = await withSite(async (site) => {
     const { page } = site;
     await walkToFour(site);
-    const painted = JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(WALKED_TO_FOUR))));
+    const painted = JSON.parse(await page.evaluate(paintedAsComposedScript(verdictFor(WALKED_TO_NOTHING_OPEN))));
     const asDrawn = JSON.parse(await page.evaluate(SECTIONS)) as Section[];
     await evaluateAtRest(page, `(${toggleEverySectionInPage})()`);
     const toggled = JSON.parse(await page.evaluate(SECTIONS)) as Section[];
@@ -263,8 +264,8 @@ async function expectMarkBesideTheNameOnEverySection(name: string, screen: Scree
     painted: typeof PAINTED_AS_COMPOSED; asDrawn: Section[]; toggled: Section[];
   };
   // The sections, their order and which line says the sentence are the
-  // verdict's ("2 — the four-country result's sections, from the
-  // verdict"); the walk ends on that verdict, painted.
+  // verdict's ("the four-country result's sections, from the verdict",
+  // in five-slips.test.ts); the walk ends on that verdict, painted.
   expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
   expect(seen.asDrawn).toHaveLength(4);
   // Both states of every section: the one it was drawn in, and the other.
@@ -296,7 +297,7 @@ function expectMarkBesideTheName(where: string, s: Section, screen: Screen): voi
 async function expectNotFoundSaysItOnce(screen: Screen): Promise<void> {
   const seen = JSON.parse(await withSite(async ({ page, url: addressOf }) => {
     await page.goto(addressOf("/404.html"));
-    return page.evaluate(`(${readNotFoundHeading})(${JSON.stringify(SENTENCE)})`);
+    return page.evaluate(`(${readNotFoundHeading})(${JSON.stringify(NOT_FOUND_SENTENCE_KEY)})`);
   }, screen) as string) as { tag: string; text: string; visible: boolean; carriers: number; carrierIsLabel: boolean };
   expect(seen.tag).toBe("H2");
   expect(seen.text).toBe(NOT_FOUND_START);
@@ -357,13 +358,13 @@ interface Door { decoration: string; color: string; band: string; beneath: boole
 async function expectDoorDrawnAsADoor(name: string, screen: Screen): Promise<void> {
   const door = await withSite(async (site) => {
     const interview = new InterviewPage(site);
-    await interview.seed(OPENED);
+    await interview.seed(WALKED_TO_A_GERMAN_ROUTE);
     await interview.open();
     await site.page.waitUntilAtRest();
     return JSON.parse(await site.page.evaluate(`(${readDoor})()`)) as Door;
   }, screen) as Door;
-  // The door's words and its internal href are the verdict's ("8 — the
-  // card's door is a door"); here, how it is drawn.
+  // The door's words and its internal href are the verdict's ("the card's
+  // door is a door", in five-slips.test.ts); here, how it is drawn.
   expect(door.decoration).toBe("underline");
   // The band colour, read back as the browser states it.
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(door.band.slice(i, i + 2), 16));

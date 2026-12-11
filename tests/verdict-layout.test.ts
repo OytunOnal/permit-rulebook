@@ -6,7 +6,7 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
 import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
 
 const ds = dataset as unknown as Dataset;
@@ -303,11 +303,12 @@ describe("the written state's key and each country's mark ride on the layout", (
   });
 
   it("on the four-country path, the written-state headline carries the named country as its key", () => {
-    const { layout } = verdictFor(FRENCH_RESEARCHER_ON_FOUR);
-    if (layout.kind !== "countries") throw new Error("the four-country verdict draws no country sections");
-    expect(layout.headline).toMatchObject({
-      kind: "written-state",
-      writtenStateKey: { key: "fr", named: "fr", situation: "research", mark: FRANCE_RESEARCH_MARK },
+    expect(verdictFor(FRENCH_RESEARCHER_ON_FOUR).layout).toMatchObject({
+      kind: "countries",
+      headline: {
+        kind: "written-state",
+        writtenStateKey: { key: "fr", named: "fr", situation: "research", mark: FRANCE_RESEARCH_MARK },
+      },
     });
   });
 

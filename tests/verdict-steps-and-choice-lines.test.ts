@@ -12,7 +12,7 @@ import {
   DUTCH_JOB_OFFER_ON_FOUR, FRENCH_JOB_OFFER_NO_STEPS, FRENCH_JOB_OFFER_TWO_STEPS, GERMAN_JOB_OFFER_ON_FOUR,
 } from "../scripts/seeded-results.mjs";
 import { DENIZ, PERSONA_A, PRIYA_EXPLORING_ALL } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, layoutPinOf, paintedAsComposedScript, stepsIn, verdictFor } from "./verdict-cards.js";
 
 /**

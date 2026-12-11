@@ -11,7 +11,7 @@ import {
   NOTHING_OPEN_HEADLINE, RULES_MET, STATUS_LABEL, UNSETTLED_SECTION_LINE, unsettledHeadline,
 } from "../src/lib/copy/verdict.js";
 import { verdictHtml, type Verdict, type VerdictGroup } from "../src/lib/verdict/verdict.js";
-import { drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
+import { countrySectionsOf, drawnRouteOn, groupsIn, placed, routeIdsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { resultOf, routeOf } from "./route-of.js";
 import { pageAt } from "./route-page-at.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -247,8 +247,7 @@ describe("both layouts of the results screen partition the same way", () => {
         for (const id of UNSETTLED) expect(routeIdsIn(group), `${name}: ${id}`).not.toContain(id);
       if (verdict.layout.kind === "one-country") expect(verdict.layout.strip).toMatchObject({ open: 0, unsettled: 2 });
     }
-    if (several.layout.kind !== "countries") throw new Error("the four-country reader drew no country sections");
-    expect(several.layout.sections.find((s) => s.country === "FR")!.tally).toMatchObject({ open: 0, unsettled: 2 });
+    expect(countrySectionsOf(several).find((s) => s.country === "FR")!.tally).toMatchObject({ open: 0, unsettled: 2 });
   });
 
   it("the card in that section does not wear the met badge", () => {

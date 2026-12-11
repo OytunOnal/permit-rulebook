@@ -11,7 +11,7 @@ import { routeAddresses, routePath } from "../src/lib/slug.js";
 // The frame round a quote lives with the quote, not with the page that shows
 // one: the results card puts the same words round the same sentence.
 import { NOTE_SEPARATOR, separatorNote } from "../src/lib/quote.js";
-import { textOf } from "./text-of.js";
+import { plainTextOf } from "./text-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { noPermitNeededNoticeOf } from "./no-permit-needed-notice.js";
 import { authorityRoutePageLinksIn } from "./authority-route-page-links.js";
@@ -60,7 +60,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
   it("every amount and every quote on every page is the dataset's", () => {
     for (const address of routeAddresses(ds)) {
       const page = routePage(ds, address, PINNED_WATCH_STATE);
-      const text = textOf(page.html);
+      const text = plainTextOf(page.html);
       const route = address.route;
       let checked = 0;
       forEachCriterion(route.criteria, (c) => {
@@ -95,7 +95,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const salary = route.criteria.find((c): c is GteCriterion => c.op === "gte")!;
     salary.threshold.amount = 51234;
     const address = routeAddresses(moved).find((a) => a.route.id === "de-blue-card-general")!;
-    const text = textOf(routePage(moved, address, PINNED_WATCH_STATE).html);
+    const text = plainTextOf(routePage(moved, address, PINNED_WATCH_STATE).html);
     expect(text).toContain("€51,234/year");
     expect(text).not.toContain("€50,700/year");
   });
@@ -110,9 +110,9 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
     const salary = routeOf(ds, "de-blue-card-general").criteria.find((c): c is GteCriterion => c.op === "gte")!;
     const frame = languageNote(LANGUAGE_NAMES.de!, "arbeitsagentur.de");
-    expect(textOf(de.html)).toContain(frame);
+    expect(plainTextOf(de.html)).toContain(frame);
     // And it is separated from the date it follows, wherever a quote renders (F2).
-    expect(textOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
+    expect(plainTextOf(de.html)).toContain(`${readOn(salary.threshold.retrieved_at)}${NOTE_SEPARATOR}${frame}`);
   });
 
   it("says once where the source spells a number differently from the page", () => {
@@ -122,7 +122,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(separatorNote(50700, "at least 50,700 euro")).toBe("");
     expect(separatorNote(50700, "the general threshold applies")).toBe("");
     const de = pages.find((p) => p.path === "/germany/eu-blue-card-general")!;
-    expect(textOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
+    expect(plainTextOf(de.html)).toContain(sameNumberNote("50.700", "50,700"));
   });
 });
 
