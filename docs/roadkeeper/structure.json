@@ -3673,7 +3673,7 @@
   {
    "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
    "to": "src/lib/verdict/reckon/lib/in-view.ts",
-   "kind": "dependency"
+   "kind": "type-only"
   },
   {
    "from": "src/lib/verdict/reckon/layout/lib/headline.ts",
@@ -9802,6 +9802,16 @@
   ],
   "src/lib/verdict/reckon/layout/layout.ts": [
    {
+    "name": "namedCountryOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "headlineReadsOf",
+    "kind": "fn",
+    "exported": false
+   },
+   {
     "name": "countryMarkOf",
     "kind": "fn",
     "exported": false
@@ -14097,5 +14107,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "69196dba358e6826b1c10c54d2a35bd66d07378f3b7942bee01a6db3fddbd54d"
+ "digest": "78a8ba41f3ba88cf4e5895222e0094344b2f99145c801213a99d9d1a30bd4adf"
 }
