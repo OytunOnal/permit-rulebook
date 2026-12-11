@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fieldOptions, matchOptions, remainingQuestions } from "permit-rulebook-data";
 import { composeMatchesHighlightedLine } from "../src/lib/copy/interview.js";
 import { QUERY_MAX_LENGTH, createCountrySearch, type SearchView } from "../src/lib/country-search/country-search.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { seededRandom } from "./seeded-random.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -231,7 +231,7 @@ describe("the search is bounded by length (#25)", () => {
 
   it("the box takes no more than the cap", () => {
     const question = remainingQuestions(SHIPPED_DATASET, {}).find((q) => q.field === "citizenship")!;
-    const html = questionCardHtml({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 12 });
+    const html = renderQuestionCard({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 12 });
     expect(html).toMatch(new RegExp(`id="cfilter"[^>]*maxlength="${QUERY_MAX_LENGTH}"`));
   });
 });

@@ -3,7 +3,7 @@ import {
   deriveQuestions, fillRouteSlots, hostKindOf, type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { composeConsolidatedTextOn } from "../src/lib/copy/quotes.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
@@ -35,7 +35,7 @@ const SPOUSE = "partner_ck";
 /** The spouse question's card, drawn by the renderer every question card is
  * drawn with: no walk of `questionCards` reaches the spouse question, so it
  * is drawn here on its own. */
-const spouseCard = (): string => questionCardHtml({
+const spouseCard = (): string => renderQuestionCard({
   dataset: SHIPPED_DATASET, question: deriveQuestions(SHIPPED_DATASET).find((q) => q.field === SPOUSE)!,
   answers: {}, asked: [], editing: null, total: 10,
 });
@@ -103,7 +103,7 @@ describe("a slot in a question's label or help is drawn filled", () => {
   it("on its question card", () => {
     const slotted = datasetWithShortageSlots();
     const question = deriveQuestions(slotted).find((q) => q.field === SHORTAGE)!;
-    const html = questionCardHtml({ dataset: slotted, question, answers: {}, asked: [], editing: null, total: 10 });
+    const html = renderQuestionCard({ dataset: slotted, question, answers: {}, asked: [], editing: null, total: 10 });
     expect(html).not.toContain(SLOT_OPENING);
     expect(html.split(filled).length - 1, "the label and the help, each filled").toBe(2);
   });

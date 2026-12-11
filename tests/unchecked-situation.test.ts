@@ -4,7 +4,7 @@ import {
   type Profile,
 } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
-import { writtenStateMarkHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderWrittenStateMark } from "../src/lib/interview-screen/interview-screen.js";
 import { writtenStateMarkFor } from "../src/lib/situations.js";
 import { NOT_CHECKED_HEADING, READ_ITS_RULES, STATUS_LABEL } from "../src/lib/copy/verdict.js";
 import { READ_IT_HERE, composeNotCheckedLine, composeNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
@@ -72,7 +72,7 @@ describe("the interview knows which situations a destination's scored routes ask
 
   it("the plain line, where no quoted route carries the situation", () => {
     expect(composeNotCheckedLine("France")).toBe("Not checked for France yet.");
-    expect(writtenStateMarkHtml({ country: "France" })).toBe("Not checked for France yet.");
+    expect(renderWrittenStateMark({ country: "France" })).toBe("Not checked for France yet.");
     expect(composeNotCheckedQuotedLine("France", "Talent — researcher (chercheur)"))
       .toBe("Not checked for France yet — Talent — researcher (chercheur) is quoted, not checked: read it here.");
   });
@@ -126,7 +126,7 @@ function expectMarkEscapesTheNamesItPrints(): void {
     country: { ...country, name: "A" },
     route: { ...route, name: "<x>", slug: "b?c=d&e" },
   };
-  const html = writtenStateMarkHtml({ country: "A & B", quoted });
+  const html = renderWrittenStateMark({ country: "A & B", quoted });
   expect(html).toContain("A &amp; B");
   expect(html).toContain("&lt;x&gt;");
   // Through `url`, like every internal link: the page's slash, then the query.

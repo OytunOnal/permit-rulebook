@@ -6,7 +6,7 @@
  */
 import { arrivalLineHtml } from "../../../arrival-line.js";
 import { pageGlossary } from "../../../gloss.js";
-import { resumedLineHtml } from "../../../interview-screen/interview-screen.js";
+import { renderResumedLine } from "../../../interview-screen/interview-screen.js";
 import { verdictHtml, verdictOf, type Verdict } from "../../../verdict/verdict.js";
 import type { InterviewStep } from "../../flow/interview-after.js";
 import { meetVerdict } from "./meeting.js";
@@ -23,7 +23,7 @@ import { announce, unwire } from "./paint.js";
  */
 function renderLineAboveVerdict(surface: DrawingSurface, step: InterviewStep, verdict: Verdict): string {
   const { arrival, resumed } = step.lines;
-  if (resumed) return resumedLineHtml(resumed);
+  if (resumed) return renderResumedLine(resumed);
   if (!arrival || verdict.layout.kind === "notice") return "";
   // The arrival line's own memory of the symbols it explained; the verdict's
   // cards keep theirs inside `verdictOf`.

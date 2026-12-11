@@ -6,7 +6,7 @@ import { remainingQuestions, type Dataset, type Question, type WatchState } from
 // The question screens' masthead is drawn by the same function, server and
 // client alike, so "Start over" cannot leave a stale claim on question 1.
 import {
-  declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, standInsOverQuestionOneHtml,
+  renderDeclaration, renderHoldLine, renderQuestionCard, composeQuestionMasthead, renderStandInsOverQuestionOne,
 } from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
@@ -90,10 +90,10 @@ function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
  * never moves: only the words and the date inside it change.
  */
 function interviewMastheadHtml(frame: InterviewFrame): string {
-  const intro = questionMastheadOf({ kind: "question", started: false });
-  const started = questionMastheadOf({ kind: "question", started: true });
+  const intro = composeQuestionMasthead({ kind: "question", started: false });
+  const started = composeQuestionMasthead({ kind: "question", started: true });
   return `<header class="masthead-with-stamps"><div><div class="brand">${escapeHtml(TAGLINE)}</div>${
-    holdLineHtml()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
+    renderHoldLine()}<h1 id="${escapeAttribute(INTERVIEW_PAGE_IDS.headline)}">${intro.headline}</h1><p class="sub" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.subline)}"><span class="standing-promise"><span class="sub-fresh">${
     escapeHtml(intro.subline)}</span><span class="sub-started">${escapeHtml(started.subline)}</span></span></p></div>${
     frame.stamp}</header>`;
@@ -134,10 +134,10 @@ function boxAndLedgerHtml(dataset: Dataset): string {
  * interview loads.
  */
 function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
-  return questionCardHtml({
+  return renderQuestionCard({
     dataset, question: firstQuestions[0], answers: {}, asked: [], editing: null,
     total: firstQuestions.length,
-  }) + standInsOverQuestionOneHtml();
+  }) + renderStandInsOverQuestionOne();
 }
 
 /** The ledger: nothing declared yet, `first`'s field pending, and Start over hidden. */
@@ -147,7 +147,7 @@ function ledgerHtml(dataset: Dataset, first: Question): string {
     escapeHtml(composeDeclarationCount(0))}</span><span class="decl-set-aside-folded" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAsideFolded)}"></span></summary><dl id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerList)}">${
-    declarationHtml(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
+    renderDeclaration(dataset, { answers: {}, asked: [], currentField: first.field })}</dl><div id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.ledgerSetAside)}"></div><a class="edit" href="#" id="${
     escapeAttribute(INTERVIEW_PAGE_IDS.restart)}" hidden>${escapeHtml(START_OVER)}</a></details>`;
 }

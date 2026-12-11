@@ -4,7 +4,7 @@ import {
   type Dataset, type Profile, type Route,
 } from "permit-rulebook-data";
 import { OFFICIAL_PAGE, composeConsolidatedTextOn, composeThisRouteOn } from "../src/lib/copy/quotes.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage } from "../src/lib/route-page/route-page.js";
 import { routeAddresses, type RouteAddress } from "../src/lib/slug.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
@@ -76,7 +76,7 @@ describe.skipIf(noBuild !== null)("every page the build draws", () => {
 
 describe("every question card", () => {
   it("a learn link to a consolidated text carries that label, and not the authority's", () => {
-    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(questionCardHtml({
+    const links = deriveQuestions(SHIPPED_DATASET).flatMap((question) => linksIn(renderQuestionCard({
       dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10,
     }), question.field));
     // The shortage question's learn link opens the statute at buzer.de.

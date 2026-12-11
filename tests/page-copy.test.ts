@@ -7,7 +7,7 @@ import { composeProseProvenanceCounts } from "../src/lib/copy/data-page.js";
 import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.js";
 import { composeQuestionCounter } from "../src/lib/copy/interview.js";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
@@ -177,7 +177,7 @@ describe("/data/'s provenance line", () => {
 describe("the question counter", () => {
   it("says about, not up to", () => {
     expect(composeQuestionCounter(1, 24)).toBe("Question 1 of about 24");
-    const html = questionCardHtml({
+    const html = renderQuestionCard({
       dataset: SHIPPED_DATASET, question: { field: "destination", label: "x", options: fieldOptions(SHIPPED_DATASET, "destination") },
       answers: {}, asked: [], editing: null, total: 24,
     });

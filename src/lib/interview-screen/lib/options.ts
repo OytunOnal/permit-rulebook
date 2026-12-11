@@ -21,7 +21,7 @@ export const LONG_LIST_ABOVE = 12;
 export const isLongList = (question: Question): boolean => question.options.length > LONG_LIST_ABOVE;
 
 /** The answers: a search over a long list, or a button each. */
-export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): string {
+export function renderOptions(screen: QuestionScreen & { glossary: Glossary }): string {
   const { dataset, question, answers, glossary } = screen;
   if (isLongList(question)) {
     return renderCountrySearch(question, question.options.find((option) => option.value === answers[question.field]));
@@ -48,14 +48,14 @@ export function optionsHtml(screen: QuestionScreen & { glossary: Glossary }): st
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
                 means ? `<small class="opt-means">${escapeHtml(glossary.prose(means))}</small>` : ""}</button>${
-                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${writtenStateMarkHtml(mark)}</small>` : ""}`;
+                mark ? `<small class="opt-mark" id="mark-${escapeAttribute(option.value)}" data-for="${escapeAttribute(option.value)}">${renderWrittenStateMark(mark)}</small>` : ""}`;
             }).join("")}
           </div>`;
 }
 
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
-export function writtenStateMarkHtml(mark: WrittenStateMark): string {
+export function renderWrittenStateMark(mark: WrittenStateMark): string {
   if (!mark.quoted) return escapeHtml(composeNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
   return sentenceWithLinkHtml(composeNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, url(routePath(country, route)));

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DESTINATION_FIELD, SITUATION_FIELD, fieldOptions, remainingQuestions, situationsAsked, type Country, type Dataset,
 } from "permit-rulebook-data";
-import { writtenStateMarkHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderWrittenStateMark, renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { SITUATION_COUNTRY_FIELD, markUnder, writtenStateMarkFor } from "../src/lib/situations.js";
 import { IS_QUOTED_NOT_CHECKED, READ_IT_HERE, composeNotCheckedQuotedLine } from "../src/lib/copy/interview.js";
 import { writtenStateHeadline, writtenStateTallyLine } from "../src/lib/copy/verdict.js";
@@ -27,7 +27,7 @@ function tallyLinesFor(situation: string | undefined, data: Dataset = SHIPPED_DA
 
 /** Question 3, drawn by the one renderer, for a reader on the four-country path who declared this situation. */
 const countryScreen = (situation: string): string =>
-  questionCardHtml({
+  renderQuestionCard({
     dataset: SHIPPED_DATASET, question: countryQuestion(), answers: { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: situation },
     asked: [DESTINATION_FIELD, SITUATION_FIELD], editing: null, total: 15,
   });
@@ -69,7 +69,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("the mark's link is internal and says so: no out class", () => {
-    expect(writtenStateMarkHtml(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
+    expect(renderWrittenStateMark(writtenStateMarkFor(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
     expect(countryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
@@ -114,7 +114,7 @@ function expectMarkAnnouncedByItsOptionAlone(): void {
   expect(button).toContain(` aria-describedby="${id}"`);
   expect(html.match(/aria-describedby/g)!.length).toBe(1);
   // Question 2 for France, the same way (its mark, announced too).
-  const q2 = questionCardHtml({
+  const q2 = renderQuestionCard({
     dataset: SHIPPED_DATASET, question: remainingQuestions(SHIPPED_DATASET, { [DESTINATION_FIELD]: "fr" }).find((q) => q.field === SITUATION_FIELD)!,
     answers: { [DESTINATION_FIELD]: "fr" }, asked: [DESTINATION_FIELD], editing: null, total: 12,
   });

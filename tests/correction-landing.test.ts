@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { remainingQuestions, type Profile } from "permit-rulebook-data";
 import { START_OVER, composeResumedLine } from "../src/lib/copy/interview.js";
 import { drawnHomeDocument } from "./reader-pages.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { pageGlossary } from "../src/lib/gloss.js";
 import { PHONE, type BrowserPage, type PageOnSite } from "../scripts/browser/browser.mjs";
@@ -50,9 +50,9 @@ describe("the resumed line, as copy and as markup", () => {
     const base = {
       dataset: SHIPPED_DATASET, question, answers: halfDone, asked, editing: null, total: 8, glossary: pageGlossary(),
     };
-    const plain = questionCardHtml(base);
+    const plain = renderQuestionCard(base);
     expect(plain).not.toContain("Continuing where you left off");
-    const resumed = questionCardHtml({ ...base, resumed: asked.length });
+    const resumed = renderQuestionCard({ ...base, resumed: asked.length });
     expect(resumed).toContain(`<p class="resumed">${composeResumedLine(4)}</p>`);
     // Above the counter and the question, inside the card.
     expect(resumed.indexOf('class="resumed"')).toBeLessThan(resumed.indexOf('class="qmeta"'));

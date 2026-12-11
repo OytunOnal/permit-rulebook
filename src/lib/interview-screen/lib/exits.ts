@@ -9,7 +9,7 @@ export const EXIT_IDS = { back: "back", keep: "done" } as const;
 
 /** The two exits, each saying where it goes by the question's short label:
  * Back, where there is a question behind, and Keep, on an edit. */
-export function exitsHtml({ dataset, exits }: QuestionScreen): string {
+export function renderExits({ dataset, exits }: QuestionScreen): string {
   const backTo = exits?.backTo ?? null;
   const keepTo = exits?.keepTo ?? null;
   const keepLine = keepTo?.kind === "question" ? composeKeepNextLine(shortLabelOf(dataset, keepTo.field)) : KEEP_TO_RESULT_LINE;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import { ABBREVIATIONS, pageGlossary } from "../src/lib/gloss.js";
-import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { verdictHtml } from "../src/lib/verdict/verdict.js";
 import { plainTextOf } from "./text-of.js";
@@ -111,7 +111,7 @@ describe("the results card carries the sign without an explainer, from the verdi
   it("prints the § names bare — no explainer, no number restated (amendment 6)", () => {
     // The results screen's box and its ledger, as the verdict and the
     // declaration renderer compose them for the reader's record.
-    const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + declarationHtml(SHIPPED_DATASET, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
+    const text = plainTextOf(verdictHtml(verdictFor(GERMAN)) + renderDeclaration(SHIPPED_DATASET, { answers: GERMAN, asked: Object.keys(GERMAN), currentField: null }));
     expect(text, "no German route name reached the card").toContain("§ 18");
     expect(text).not.toContain(RETIRED_EXPLAINER);
     expect(text).not.toMatch(/section [0-9]/);

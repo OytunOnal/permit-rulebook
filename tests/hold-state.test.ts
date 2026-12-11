@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RETURNING_LINE } from "../src/lib/copy/interview.js";
-import { holdLineHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderHoldLine } from "../src/lib/interview-screen/interview-screen.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import type { BrowserPage, Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
@@ -125,7 +125,7 @@ describe("the hold line ships in the masthead", () => {
     const said = /<p class="stand-in stand-in-verdict">([^<]*)<\/p>/.exec(masthead)?.[1] ?? "";
     expect(said, "the hold line shipped empty, or not in the masthead").not.toBe("");
     expect(said).toBe(RETURNING_LINE);
-    expect(masthead).toContain(holdLineHtml());
+    expect(masthead).toContain(renderHoldLine());
     expect(masthead.indexOf('class="brand"')).toBeLessThan(masthead.indexOf("stand-in-verdict"));
     expect(masthead.indexOf("stand-in-verdict")).toBeLessThan(masthead.indexOf('id="headline"'));
   });

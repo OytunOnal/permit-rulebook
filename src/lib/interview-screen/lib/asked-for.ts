@@ -19,20 +19,20 @@ const NAMED_UP_TO = 2;
  * a question reopened with the pencil names what it would be asked for had
  * it not been answered (spec #133, decision 7).
  */
-export function askedForLineHtml({ dataset, answers, question, glossary }: QuestionScreen): string {
+export function renderAskedForLine({ dataset, answers, question, glossary }: QuestionScreen): string {
   const unanswered: Profile = { ...answers };
   delete unanswered[question.field];
   const { asked_for: askedFor, open } = reckonAskingRoutes(dataset, unanswered, question.field);
   if (askedFor.length === 0 || askedFor.length === open.length) return "";
   const body = askedFor.length <= NAMED_UP_TO
-    ? namedRoutesHtml(dataset, askedFor, glossary ?? pageGlossary())
-    : countedRoutesHtml(askedFor);
+    ? renderNamedRoutes(dataset, askedFor, glossary ?? pageGlossary())
+    : renderCountedRoutes(askedFor);
   return `<p class="asked-for" data-asked-for>${escapeHtml(ASKED_FOR)} ${body}</p>`;
 }
 
 /** Each route by its card's name, through the screen's "§" expansion, and
  * its country's name; each name carries its route's mark. */
-function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
+function renderNamedRoutes(dataset: Dataset, routes: OpenRoute[], glossary: Glossary): string {
   return joinAnd(routes.map(({ route, country }) => renderAskedForRoute(
     `<span data-route="${escapeAttribute(route.id)}" data-country="${escapeAttribute(country)}">${escapeHtml(glossary.section(route.name))}</span>`,
     escapeHtml(countryOf(dataset, country).name),
@@ -41,7 +41,7 @@ function namedRoutesHtml(dataset: Dataset, routes: OpenRoute[], glossary: Glossa
 
 /** How many routes per country, in the dataset's order of countries; each
  * count carries its country's mark. */
-function countedRoutesHtml(routes: OpenRoute[]): string {
+function renderCountedRoutes(routes: OpenRoute[]): string {
   const perCountry = new Map<string, number>();
   for (const { country } of routes) perCountry.set(country, (perCountry.get(country) ?? 0) + 1);
   return [...perCountry].map(([country, count], i) => {

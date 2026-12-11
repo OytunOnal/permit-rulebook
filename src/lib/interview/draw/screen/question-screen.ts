@@ -10,7 +10,7 @@ import {
   COUNTRY_SEARCH_IDS, createCountrySearch, hasClasses, mountCountrySearch,
 } from "../../../country-search/country-search.js";
 import { pageGlossary } from "../../../gloss.js";
-import { EXIT_IDS, isLongList, questionCardHtml, questionMastheadOf } from "../../../interview-screen/interview-screen.js";
+import { EXIT_IDS, isLongList, renderQuestionCard, composeQuestionMasthead } from "../../../interview-screen/interview-screen.js";
 import type { InterviewScreen, InterviewStep } from "../../flow/interview-after.js";
 import { focusFirst, scrollToQuestion } from "./meeting.js";
 import { lendRestartToResumedLine, drawLedger } from "./ledger.js";
@@ -74,7 +74,7 @@ function renderCard(surface: DrawingSurface, step: InterviewStep, { question, ba
   const glossary = pageGlossary();
   const remaining = remainingQuestions(surface.dataset, state.answers);
   const arrival = lines.arrival ? arrivalLineHtml(surface.dataset, lines.arrival, glossary) : "";
-  return questionCardHtml({
+  return renderQuestionCard({
     dataset: surface.dataset, question, answers: state.answers, asked: state.asked, editing: state.editing,
     total: state.asked.length + remaining.length, arrival, justRecorded: lines.justRecorded,
     resumed: lines.resumed ?? undefined, glossary, exits: { backTo, keepTo: step.keepGoesTo },
@@ -96,7 +96,7 @@ export function drawQuestionScreen(
     drawStamp(surface, "rules-read");
     app.dataset.state = "questions";
   }
-  drawMasthead(surface, questionMastheadOf(screen), screen.started ? "started" : "fresh");
+  drawMasthead(surface, composeQuestionMasthead(screen), screen.started ? "started" : "fresh");
   announce("");
   drawLedger(surface, step, question.field);
   paint(main, renderCard(surface, step, { question, backTo }), () => wireQuestion(surface, question, answers[question.field]));

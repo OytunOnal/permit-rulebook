@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, evaluate, type Dataset, type Profile } from "permit-rulebook-data";
 import { pageGlossary } from "../src/lib/gloss.js";
-import { questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { routePages } from "../src/lib/route-page/route-page.js";
 import { FIND_OUT_YOURSELF } from "../src/lib/copy/route-page.js";
@@ -120,7 +120,7 @@ describe("link text is glossed on the screen's memory (#151, ruling 8)", () => {
   it("the question line prints the same label, explained on the card's first use", () => {
     const seen = withLabel(SHORTAGE, SYMBOL_LABEL);
     const question = deriveQuestions(seen).find((q) => q.field === SHORTAGE)!;
-    const html = questionCardHtml({
+    const html = renderQuestionCard({
       dataset: seen, question, answers: {}, asked: [], editing: null, total: 10,
     });
     const line = /<p class="qlearn">([\s\S]*?)<\/p>/.exec(html);
@@ -138,7 +138,7 @@ type FieldDoor = NonNullable<Dataset["fields"][number]["learn"]> & { field: stri
  * question, carry the one label and the one href. */
 function expectQuestionLineAndRoutePagesAgreeOn(door: FieldDoor, asks: { path: string; html: string }[]): void {
   const question = deriveQuestions(SHIPPED_DATASET).find((q) => q.field === door.field)!;
-  const qhtml = questionCardHtml({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10 });
+  const qhtml = renderQuestionCard({ dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10 });
   const qline = /<p class="qlearn">([\s\S]*?)<\/p>/.exec(qhtml)![1];
   // Each surface is a screen of its own, and nothing before the door on
   // any of them uses its shorthand: each prints the label's first use.

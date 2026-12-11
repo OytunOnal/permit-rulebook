@@ -399,7 +399,7 @@ click on the tracker link. Answers never leave the device.
   landing, paint) are private under `draw/screen/` (#261, #496).
   The question screen's markup, which the build's first paint and the
   drawing both draw from, is one deep module, `src/lib/interview-screen/`,
-  entered through `interview-screen.ts`: the card (`questionCardHtml`), its
+  entered through `interview-screen.ts`: the card (`renderQuestionCard`), its
   masthead, the ledger's rows and set-aside line, the resumed line and the
   first paint's stand-ins; the asked-for line, the options and the exits are
   private under its `lib/`, and the not-checked mark is drawn there too.
@@ -472,7 +472,7 @@ click on the tracker link. Answers never leave the device.
   the page. The box takes no room until the ledger after it is parsed, so a
   page arriving in pieces paints where it stays (#236).
   The masthead has one writer per screen: a question screen's is
-  `questionMastheadOf`, beside the question card; a results or notice
+  `composeQuestionMasthead`, beside the question card; a results or notice
   screen's is composed inside the verdict module and carried by the screen
   as data, so no question screen can carry a claim about a comparison (#172).
   Its own markup is one emphasis, and every other word, the dataset's

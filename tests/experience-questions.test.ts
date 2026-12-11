@@ -9,7 +9,7 @@ import {
 import { restore, serialize } from "../src/lib/record.js";
 import { orAbove, pointsOfNeeded } from "../src/lib/copy/verdict.js";
 import { composeResumedLine } from "../src/lib/copy/interview.js";
-import { declarationHtml, questionCardHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderDeclaration, renderQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { blocksIn, drawnRouteOn, stepsIn, verdictFor, verdictOn } from "./verdict-cards.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, textOf, withExperience } from "./experience-reader.js";
@@ -76,7 +76,7 @@ function expectEachCardDrawsTheDatasetsLabelAndOptions(): void {
   for (const field of [FIVE, SEVEN]) {
     const def = ds.fields.find((f) => f.id === field)!;
     const question = deriveQuestions(ds).find((q) => q.field === field)!;
-    const html = questionCardHtml({
+    const html = renderQuestionCard({
       dataset: ds, question, answers: {}, asked: [], editing: null, total: 10,
     });
     expect(html).toContain(`<h2 class="qlabel">${def.label}</h2>`);
@@ -112,7 +112,7 @@ describe("the two questions are asked from the dataset, in order, after recognit
 
   it("the declared rows carry the short labels and the chosen labels", () => {
     const answers = withExperience("2plus", "3to5");
-    const html = declarationHtml(ds, { answers, asked: [FIVE, SEVEN], currentField: null });
+    const html = renderDeclaration(ds, { answers, asked: [FIVE, SEVEN], currentField: null });
     expect(textOf(html)).toContain(`${shortLabelOfField(FIVE)} ${optionLabelOf(FIVE, "2plus")}`);
     expect(textOf(html)).toContain(`${shortLabelOfField(SEVEN)} ${optionLabelOf(SEVEN, "3to5")}`);
   });

@@ -5,7 +5,7 @@ import { deriveBands, fieldOptions } from "permit-rulebook-data";
 import { MENU, MENU_CLOSE } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_START } from "../src/lib/copy/not-found.js";
 import { ROUTE_TAGLINE } from "../src/lib/copy/route-page.js";
-import { declarationHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { routeAddresses, routePath } from "../src/lib/slug.js";
 import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verdict-cards.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
@@ -112,7 +112,7 @@ const ledgerRows = (): string => {
       ...fieldOptions(SHIPPED_DATASET, field.id).map((o) => o.value),
       ...(field.type === "money_band" ? deriveBands(SHIPPED_DATASET, field.id).map((b) => b.id) : []),
     ];
-    for (const value of values) rows.push(declarationHtml(SHIPPED_DATASET, { answers: { [field.id]: value }, asked: [field.id], currentField: null }));
+    for (const value of values) rows.push(renderDeclaration(SHIPPED_DATASET, { answers: { [field.id]: value }, asked: [field.id], currentField: null }));
   }
   return rows.join("");
 };

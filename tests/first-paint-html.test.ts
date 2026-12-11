@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { remainingQuestions, type Dataset } from "permit-rulebook-data";
 import { LINK_ARRIVAL_LINE, NO_SCRIPT_LINE, RETURNING_LINE } from "../src/lib/copy/interview.js";
 import { interviewPage } from "../src/lib/interview-page.js";
-import { questionCardHtml, standInsOverQuestionOneHtml } from "../src/lib/interview-screen/interview-screen.js";
+import { renderQuestionCard, renderStandInsOverQuestionOne } from "../src/lib/interview-screen/interview-screen.js";
 import { FEEDBACK_PATH, url } from "../src/lib/site.js";
 import { POLICY_TAG } from "./reader-pages.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -23,10 +23,10 @@ function expectTheRenderersMarkup(dataset: Dataset, inMain: string): void {
   // each one means and the help link are in the page because the renderer
   // put them there, so there is no second copy to drift.
   const questions = remainingQuestions(dataset, {});
-  expect(inMain).toBe(questionCardHtml({
+  expect(inMain).toBe(renderQuestionCard({
     dataset, question: questions[0], answers: {}, asked: [], editing: null,
     total: questions.length,
-  }) + standInsOverQuestionOneHtml());
+  }) + renderStandInsOverQuestionOne());
 }
 
 /** Checks the noscript box ships the product's one sentence saying JavaScript is missing. */

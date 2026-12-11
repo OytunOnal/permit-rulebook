@@ -10134,27 +10134,27 @@
   ],
   "src/lib/interview-screen/interview-screen.ts": [
    {
-    "name": "questionMastheadOf",
+    "name": "composeQuestionMasthead",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "resumedLineHtml",
+    "name": "renderResumedLine",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "linesAboveQuestionHtml",
+    "name": "renderLinesAboveQuestion",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "learnLineHtml",
+    "name": "renderLearnLine",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "questionCardHtml",
+    "name": "renderQuestionCard",
     "kind": "fn",
     "exported": true
    },
@@ -10164,22 +10164,22 @@
     "exported": true
    },
    {
-    "name": "declarationHtml",
+    "name": "renderDeclaration",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "setAsideHtml",
+    "name": "renderSetAside",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "standInsOverQuestionOneHtml",
+    "name": "renderStandInsOverQuestionOne",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "holdLineHtml",
+    "name": "renderHoldLine",
     "kind": "fn",
     "exported": true
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3fca5b991a8f104539453c06087dde4d273cdb1a779c319ff796cfad7382eed2"
+ "digest": "2de725d131962d7418f2b96d3f365efb37c64b3e7fbb05fc463aeb8bc2f361b7"
 }
