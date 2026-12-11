@@ -43,6 +43,46 @@ const TALENT_PAGES = [
 ];
 const ICT_PAGE = "/france/ict-seconded-employee";
 
+function expectClosingReasonInAuthoritysWords() {
+  const algerian = transferring("DZ");
+  const html = drawnRouteOn(verdictFor(algerian), "fr-ict");
+  const closing = closedBy(resultOf(ds,algerian, "fr-ict"))[0].criterion;
+  expect(closing.op).toBe("not-in");
+  if (closing.op !== "not-in") throw new Error("unreachable");
+  // Our plain English…
+  expect(html).toContain(closing.text);
+  // …and the page's own sentence under it, tagged as the French it is.
+  expect(html).toContain(closing.source.quote);
+  expect(html).toContain('lang="fr"');
+  expect(html).toContain("read 2026-09-10");
+  expect(html).toContain("service-public.gouv.fr");
+  // Never a shortfall, and never a promise of "not yet".
+  expect(html).not.toContain("Not yet");
+  expect(html).not.toContain("Needs ");
+}
+
+function expectClosedRoutesFiledApart() {
+  // Both layouts draw it — a block the verdict forgets to draw is a block
+  // that does not exist (s5e) — and the route is filed once, under the
+  // heading that tells the truth about it, and never also under one that
+  // invites the reader back (Standards review, 2026-09-10).
+  for (const answers of [transferring("DZ"), { ...transferring("DZ"), destination: "all" }]) {
+    const verdict = verdictFor(answers);
+    expect(placed(verdict, "fr-ict")?.kind, answers.destination).toBe("closed");
+    const filings = groupsIn(verdict).filter((g) => routeIdsIn(g).includes("fr-ict"));
+    expect(filings.length, answers.destination).toBe(1);
+  }
+  const results = evaluate(ds, transferring("DZ"));
+  const closed = results.filter(isClosed).map((x) => x.route.id);
+  expect(closed, "the transfer card is not filed as closed").toContain("fr-ict");
+  // The page draws its three verdict groups from what is left after the
+  // closed ones are taken out, so the two partitions must be complementary:
+  // a route in both would be told "never yours" and "not yet" on one screen.
+  const open = results.filter((x) => !isClosed(x)).map((x) => x.route.id);
+  expect(open, "a closed route is still among the ones the page groups").not.toContain("fr-ict");
+  expect(open.length + closed.length, "the two partitions do not add up").toBe(results.length);
+}
+
 /**
  * s8 — an Algerian passport, on the screens a reader actually sees.
  *
@@ -63,23 +103,7 @@ describe("s8 — a route the authority closes is not a result", () => {
     expect(isClosed(resultOf(ds,transferring("TR"), "fr-ict"))).toBe(false);
   });
 
-  it("says why in the authority's own words, with the sentence and the day it was read", () => {
-    const algerian = transferring("DZ");
-    const html = drawnRouteOn(verdictFor(algerian), "fr-ict");
-    const closing = closedBy(resultOf(ds,algerian, "fr-ict"))[0].criterion;
-    expect(closing.op).toBe("not-in");
-    if (closing.op !== "not-in") throw new Error("unreachable");
-    // Our plain English…
-    expect(html).toContain(closing.text);
-    // …and the page's own sentence under it, tagged as the French it is.
-    expect(html).toContain(closing.source.quote);
-    expect(html).toContain('lang="fr"');
-    expect(html).toContain("read 2026-09-10");
-    expect(html).toContain("service-public.gouv.fr");
-    // Never a shortfall, and never a promise of "not yet".
-    expect(html).not.toContain("Not yet");
-    expect(html).not.toContain("Needs ");
-  });
+  it("says why in the authority's own words, with the sentence and the day it was read", expectClosingReasonInAuthoritysWords);
 
   it("escapes what it prints, like every other block", () => {
     const algerian = transferring("DZ");
@@ -91,37 +115,39 @@ describe("s8 — a route the authority closes is not a result", () => {
     expect(drawnRouteOn(verdictOn(altered, algerian), "fr-ict")).toContain("a &amp; b &lt;em&gt;c&lt;/em&gt;");
   });
 
-  it("the results page files them apart from the three verdicts, on both card layouts", () => {
-    // Both layouts draw it — a block the verdict forgets to draw is a block
-    // that does not exist (s5e) — and the route is filed once, under the
-    // heading that tells the truth about it, and never also under one that
-    // invites the reader back (Standards review, 2026-09-10).
-    for (const answers of [transferring("DZ"), { ...transferring("DZ"), destination: "all" }]) {
-      const verdict = verdictFor(answers);
-      expect(placed(verdict, "fr-ict")?.kind, answers.destination).toBe("closed");
-      const filings = groupsIn(verdict).filter((g) => routeIdsIn(g).includes("fr-ict"));
-      expect(filings.length, answers.destination).toBe(1);
-    }
-    const results = evaluate(ds, transferring("DZ"));
-    const closed = results.filter(isClosed).map((x) => x.route.id);
-    expect(closed, "the transfer card is not filed as closed").toContain("fr-ict");
-    // The page draws its three verdict groups from what is left after the
-    // closed ones are taken out, so the two partitions must be complementary:
-    // a route in both would be told "never yours" and "not yet" on one screen.
-    const open = results.filter((x) => !isClosed(x)).map((x) => x.route.id);
-    expect(open, "a closed route is still among the ones the page groups").not.toContain("fr-ict");
-    expect(open.length + closed.length, "the two partitions do not add up").toBe(results.length);
-  });
+  it("the results page files them apart from the three verdicts, on both card layouts", expectClosedRoutesFiledApart);
 });
 
-describe("s8 — the notice carries the open question without answering it", () => {
-  /** The notice card as the verdict of an Algerian passport draws it. */
-  const html = (): string => {
-    const card = /<article class="notice open-question">[\s\S]*?<\/article>/.exec(verdictFor(withPassport("DZ")).notices);
-    if (!card) throw new Error("the verdict draws no open-question notice");
-    return card[0];
-  };
+/** The notice card as the verdict of an Algerian passport draws it. */
+const html = (): string => {
+  const card = /<article class="notice open-question">[\s\S]*?<\/article>/.exec(verdictFor(withPassport("DZ")).notices);
+  if (!card) throw new Error("the verdict draws no open-question notice");
+  return card[0];
+};
 
+function expectEverySideFramed() {
+  for (const source of noticeSources(OPEN_QUESTION)) {
+    // A long quote is shown to its first sentence and carried whole on the
+    // element (tracker #5, restored by the Standards review 2026-09-10): the
+    // evidence stays complete either way, so the card is read for one or the
+    // other and never for neither.
+    if (!html().includes(escapeHtml(source.quote))) {
+      expect(html(), `${source.source_url}: the whole passage is not on the element`)
+        .toContain(`title="${escapeAttribute(source.quote)}"`);
+      expect(html(), `${source.source_url}: the passage is not begun on the card`)
+        .toContain(escapeHtml(source.quote.slice(0, 40)));
+    }
+    expect(html(), source.source_url).toContain(source.legal_basis!);
+  }
+  // French from a French court, English from EUR-Lex — one voice per quote.
+  expect(html()).toContain('lang="fr"');
+  expect(html()).toContain('lang="en"');
+  expect(html()).toContain("read 2026-09-10");
+  expect(html()).toContain("legifrance.gouv.fr");
+  expect(html()).toContain("eur-lex.europa.eu");
+}
+
+describe("s8 — the notice carries the open question without answering it", () => {
   it("stands for an Algerian passport and for nobody else", () => {
     expect(notices(ds, withPassport("DZ")).map((n) => n.id)).toContain(OPEN_QUESTION.id);
     for (const passport of ["TR", "JP", "eu_eea_ch"])
@@ -135,27 +161,7 @@ describe("s8 — the notice carries the open question without answering it", () 
     expect(html()).toContain('class="notice open-question"');
   });
 
-  it("shows every side, each quote framed with its language, host and read date", () => {
-    for (const source of noticeSources(OPEN_QUESTION)) {
-      // A long quote is shown to its first sentence and carried whole on the
-      // element (tracker #5, restored by the Standards review 2026-09-10): the
-      // evidence stays complete either way, so the card is read for one or the
-      // other and never for neither.
-      if (!html().includes(escapeHtml(source.quote))) {
-        expect(html(), `${source.source_url}: the whole passage is not on the element`)
-          .toContain(`title="${escapeAttribute(source.quote)}"`);
-        expect(html(), `${source.source_url}: the passage is not begun on the card`)
-          .toContain(escapeHtml(source.quote.slice(0, 40)));
-      }
-      expect(html(), source.source_url).toContain(source.legal_basis!);
-    }
-    // French from a French court, English from EUR-Lex — one voice per quote.
-    expect(html()).toContain('lang="fr"');
-    expect(html()).toContain('lang="en"');
-    expect(html()).toContain("read 2026-09-10");
-    expect(html()).toContain("legifrance.gouv.fr");
-    expect(html()).toContain("eur-lex.europa.eu");
-  });
+  it("shows every side, each quote framed with its language, host and read date", expectEverySideFramed);
 
   it("sends the reader on to the page that is theirs, not to the court", () => {
     expect(html()).toContain(OPEN_QUESTION.learn!.url.replace(/&/g, "&amp;"));
@@ -209,6 +215,43 @@ describe("s8 — a page is never quieter than a card", () => {
   });
 });
 
+/** The Algerian reader with a qualified offer: France alone, and all four. */
+const flat = verdictFor(withPassport("DZ"));
+const several = verdictFor({ ...withPassport("DZ"), destination: "all" });
+const layouts = [["one country", flat], ["four countries", several]] as const;
+// The talent routes this reader meets the rules of, whose passport question the notice leaves open.
+const UNSETTLED = ["fr-talent-qualifie", "fr-talent-blue-card"];
+/** The groups France's routes are drawn in, on either layout. */
+const franceGroups = (verdict: Verdict): VerdictGroup[] =>
+  verdict.layout.kind === "countries"
+    ? verdict.layout.sections.find((s) => s.country === "FR")!.groups
+    : groupsIn(verdict);
+
+function expectUnsettledAfterEveryMet() {
+  const ORDER = ["open", "unsettled", "within-reach", "steps", "not-yet", "closed"];
+  for (const [name, verdict] of layouts) {
+    const kinds = franceGroups(verdict).map((g) => g.kind);
+    expect(kinds, name).toContain("unsettled");
+    expect(kinds, name).toEqual([...kinds].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)));
+    for (const id of UNSETTLED) expect(placed(verdict, id)?.kind, `${name}: ${id}`).toBe("unsettled");
+  }
+}
+
+function expectUnsettledCountedInSummaryAndHeadline() {
+  // Taking the unsettled routes out of "met" made the screen say "Nothing
+  // open on these answers." directly above a section holding one, and left
+  // them out of every tally on the page.
+  expect(flat.action.kind).toBe("compare");
+  expect(flat.action.masthead.announced).toBe(unsettledHeadline(2));
+  expect(flat.action.masthead.announced).not.toBe(NOTHING_OPEN_HEADLINE);
+  if (flat.layout.kind !== "one-country") throw new Error("the France reader drew country sections");
+  expect(flat.layout.strip.unsettled).toBe(2);
+  // A closed route is counted on the summary too, apart from the three verdicts.
+  const closing = verdictFor(transferring("DZ"));
+  if (closing.layout.kind !== "one-country") throw new Error("the France reader drew country sections");
+  expect(closing.layout.strip.closed).toBe(1);
+}
+
 /**
  * The results screen has two layouts, and a fix applied to one of them is a
  * fix for half the readers.
@@ -219,26 +262,7 @@ describe("s8 — a page is never quieter than a card", () => {
  * screen the partition exists to stop (human's walk, 2026-09-10).
  */
 describe("both layouts of the results screen partition the same way", () => {
-  /** The Algerian reader with a qualified offer: France alone, and all four. */
-  const flat = verdictFor(withPassport("DZ"));
-  const several = verdictFor({ ...withPassport("DZ"), destination: "all" });
-  const layouts = [["one country", flat], ["four countries", several]] as const;
-  const UNSETTLED = ["fr-talent-qualifie", "fr-talent-blue-card"];
-  /** The groups France's routes are drawn in, on either layout. */
-  const franceGroups = (verdict: Verdict): VerdictGroup[] =>
-    verdict.layout.kind === "countries"
-      ? verdict.layout.sections.find((s) => s.country === "FR")!.groups
-      : groupsIn(verdict);
-
-  it("every met section is followed by the unsettled one", () => {
-    const ORDER = ["open", "unsettled", "within-reach", "steps", "not-yet", "closed"];
-    for (const [name, verdict] of layouts) {
-      const kinds = franceGroups(verdict).map((g) => g.kind);
-      expect(kinds, name).toContain("unsettled");
-      expect(kinds, name).toEqual([...kinds].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)));
-      for (const id of UNSETTLED) expect(placed(verdict, id)?.kind, `${name}: ${id}`).toBe("unsettled");
-    }
-  });
+  it("every met section is followed by the unsettled one", expectUnsettledAfterEveryMet);
 
   it("neither layout counts an unsettled route as open", () => {
     for (const [name, verdict] of layouts) {
@@ -261,20 +285,7 @@ describe("both layouts of the results screen partition the same way", () => {
     }
   });
 
-  it("neither the summary nor the headline says nothing is open when one is unsettled", () => {
-    // Taking the unsettled routes out of "met" made the screen say "Nothing
-    // open on these answers." directly above a section holding one, and left
-    // them out of every tally on the page.
-    expect(flat.action.kind).toBe("compare");
-    expect(flat.action.masthead.announced).toBe(unsettledHeadline(2));
-    expect(flat.action.masthead.announced).not.toBe(NOTHING_OPEN_HEADLINE);
-    if (flat.layout.kind !== "one-country") throw new Error("the France reader drew country sections");
-    expect(flat.layout.strip.unsettled).toBe(2);
-    // A closed route is counted on the summary too, apart from the three verdicts.
-    const closing = verdictFor(transferring("DZ"));
-    if (closing.layout.kind !== "one-country") throw new Error("the France reader drew country sections");
-    expect(closing.layout.strip.closed).toBe(1);
-  });
+  it("neither the summary nor the headline says nothing is open when one is unsettled", expectUnsettledCountedInSummaryAndHeadline);
   it("the section's own line names no country and no passport", () => {
     for (const word of ["France", "Algeria", "Algerian", "French"])
       expect(UNSETTLED_SECTION_LINE, word).not.toContain(word);

@@ -143,9 +143,6 @@
     }
   },
   "tests/closed-and-unsettled-routes.test.ts": {
-    "max-lines-per-function": {
-      "count": 3
-    },
     "roadkeeper/constant-reason": {
       "count": 2
     }
