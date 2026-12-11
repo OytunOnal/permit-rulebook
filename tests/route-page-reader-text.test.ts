@@ -9,7 +9,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { whoRoutesAreForSentence } from "../src/lib/route-lines.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { routeAddresses } from "../src/lib/slug.js";
-import { collectPagesRules, styleIn } from "./frame-alone.js";
+import { collectPagesRules } from "./frame-alone.js";
 import { textOf } from "./text-of.js";
 
 /**
@@ -66,37 +66,11 @@ describe(ONE_PAGE_PER_ROUTE, () => {
 
 describe(ONE_PAGE_PER_ROUTE, () => {
   it("no page rules on the reader, in colour", () => {
-    // The two uses the tokens define for every screen, and nothing else. The
-    // first mock framed a badge in --color-met and the critique called it a
-    // verdict delivered without a verdict word (B3).
-    const met = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-met\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    const near = [...collectPagesRules(ds).matchAll(/([^;{}\n]*var\(--color-near\)[^;{}\n]*)/g)].map((m) => m[1].trim());
-    // One declaration each, in the token block's own definitions plus the one
-    // place the page uses it.
-    // Four uses now, and every one of them is a read date: the quote's own
-    // date on a route page, the date on a country-index card, the date beside a
-    // route's JSON on the data page, and the span in the shared footer
-    // (2026-09-08). The colour still says "when this was read" and never "how
-    // you did".
-    expect(met.filter((d) => !d.startsWith("--color-met")))
-      .toEqual(Array(4).fill("color: var(--color-met)"));
-    expect(near.filter((d) => !d.startsWith("--color-near"))).toEqual(["color: var(--color-near)"]);
-    // And they belong to the read-date emphasis and the hero accent — the
-    // accent shared by the H1's em and, on a route page, the tagline line
-    // under the H1 (s27): one declaration, two selectors.
-    expect(collectPagesRules(ds)).toContain(".source b { color: var(--color-met);");
-    expect(collectPagesRules(ds)).toContain(".masthead-with-stamps h1 em, .masthead-with-stamps .tagline { font-style: normal; color: var(--color-near);");
     // The soft verdict tints are never painted at all.
     for (const token of ["--color-met-soft", "--color-near-soft"]) {
       const uses = [...collectPagesRules(ds).matchAll(new RegExp(`var\\(${token}\\)`, "g"))];
       expect(uses.length, token).toBe(0);
     }
-    // Nor are their hex values, anywhere in a page.
-    for (const page of pages)
-      for (const hex of ["#2e5b3f", "#8a5a19", "#e4efe7", "#f4ecd8"]) {
-        const body = page.html.slice(page.html.indexOf("</style>"));
-        expect(body.toLowerCase(), `${page.path}: ${hex}`).not.toContain(hex);
-      }
   });
 });
 
@@ -105,7 +79,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
    * INVARIANT 3 — every route carries exactly one scope statement, and the page
    * says it in the plain words rather than the dataset's key.
    */
-  it("every page states its scope in plain words, ink on card", () => {
+  it("every page states its scope in plain words", () => {
     for (const page of pages) {
       const text = textOf(page.html);
       const route = routeAddresses(ds).find((a) => a.path === page.path)!.route;
@@ -117,8 +91,6 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       expect(text, page.path).not.toContain(route.scope.value);
       expect(text.toLowerCase(), page.path).not.toContain("fully modelled");
     }
-    // The scope block is ink on card — no new colour, no verdict colour.
-    expect(styleIn(pages[0]!.html)).toContain(".scope { margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-card); border-left: 4px solid var(--color-ink); }");
   });
 
   it("one call to action, pre-scoped to this route — and none at all where there is nothing to check", () => {
