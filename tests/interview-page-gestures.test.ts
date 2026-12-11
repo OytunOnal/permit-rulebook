@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PHONE } from "../scripts/browser/browser.mjs";
-import { skipReason, warnNotWalked } from "./browser-walk.js";
-import { BEFORE_PASSPORT, FIRST_ANSWER, catchMessage, firstQuestion, walkWithInterview } from "./interview-on-site.js";
+import { catchMessage, skipReason, warnNotWalked } from "./browser-walk.js";
+import { BEFORE_PASSPORT, FIRST_ANSWER, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 import { EXIT_IDS } from "../src/lib/interview-screen/interview-screen.js";
 
 /**

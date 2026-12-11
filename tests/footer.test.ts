@@ -14,6 +14,7 @@ import { PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { readSiteFooter, drawFrameAlone } from "./frame-alone.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { drawPages, type ReaderPage } from "./reader-pages.js";
 import { readSeenText } from "./text-of.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -62,7 +63,7 @@ const dropPermittedDifferences = (footer: string): string =>
 
 /** Checks every page carries the site footer, the same block as the frame's own. */
 function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
-  expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+  expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
   const reference = dropPermittedDifferences(readSiteFooter(drawFrameAlone(SHIPPED_DATASET)));
   for (const page of pages) {
     expect(() => readSiteFooter(page.html), `${page.where} has no site footer`).not.toThrow();

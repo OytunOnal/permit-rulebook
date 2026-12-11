@@ -890,11 +890,6 @@
    "kind": "dependency"
   },
   {
-   "from": "scripts/carry-assets/carry.mjs",
-   "to": "scripts/log-wording.mjs",
-   "kind": "dependency"
-  },
-  {
    "from": "scripts/carry-assets/generation/digest-list.mjs",
    "to": "scripts/carry-assets/generation/asset-names.mjs",
    "kind": "dependency"
@@ -5841,6 +5836,11 @@
   },
   {
    "from": "tests/feedback-in-the-frame.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/feedback-in-the-frame.test.ts",
    "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
@@ -6131,6 +6131,11 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/five-slips-walk.test.ts",
    "to": "tests/shipped-dataset.ts",
    "kind": "dependency"
   },
@@ -6297,6 +6302,11 @@
   {
    "from": "tests/footer.test.ts",
    "to": "tests/fallback-stack.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/footer.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -7206,6 +7216,11 @@
   },
   {
    "from": "tests/name-sweep.test.ts",
+   "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/name-sweep.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
   },
@@ -7492,6 +7507,11 @@
   {
    "from": "tests/orientation.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/orientation.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -7996,6 +8016,11 @@
   },
   {
    "from": "tests/reader-pages.test.ts",
+   "to": "tests/fewest-pages.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/reader-pages.test.ts",
    "to": "tests/printed-link.ts",
    "kind": "dependency"
   },
@@ -8093,6 +8118,11 @@
    "from": "tests/reader-pages.ts",
    "to": "tests/card-link.ts",
    "kind": "inheritance"
+  },
+  {
+   "from": "tests/reader-pages.ts",
+   "to": "tests/read-text.ts",
+   "kind": "dependency"
   },
   {
    "from": "tests/reader-pages.ts",
@@ -8857,6 +8887,11 @@
   {
    "from": "tests/site-index.test.ts",
    "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/site-index.test.ts",
+   "to": "tests/fewest-pages.ts",
    "kind": "dependency"
   },
   {
@@ -9795,6 +9830,16 @@
    {
     "name": "carryAssets",
     "kind": "fn",
+    "exported": true
+   },
+   {
+    "name": "RUN_REASONS",
+    "kind": "const",
+    "exported": true
+   },
+   {
+    "name": "NOWHERE",
+    "kind": "const",
     "exported": true
    },
    {
@@ -10986,6 +11031,16 @@
    },
    {
     "name": "ATTESTED_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "RUN_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
+    "name": "NOWHERE_PHRASES",
     "kind": "const",
     "exported": false
    },
@@ -14719,5 +14774,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "061fcf77369ee0897bd0d308d7ad3ccdc99cc73ce02959b58e5ef3c7208766ec"
+ "digest": "a469ec6f4a7ad4f1fb0ba870b77512b31046b2f923800d0f65549072f0f76467"
 }

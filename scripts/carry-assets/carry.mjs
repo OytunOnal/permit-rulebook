@@ -83,7 +83,6 @@ import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-d
 import { LIVE_PAGE_REASONS, readLivePageAssetNames } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
 import { classifyOutcome } from "./outcome/outcome.mjs";
-import { sayError } from "../log-wording.mjs";
 
 // The digest list's name and header, why a page's reference is declined with
 // the longest name taken, and why the live page, the live list and the carry
@@ -197,17 +196,35 @@ function publishDigestList(buildDirectory, { dryRun, digestOf }) {
  */
 export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun = false } = {}) {
   const digestList = publishDigestList(buildDirectory, { dryRun, digestOf });
-  // A throw is not one of the run's own bails and has none of their phrases to
-  // carry, so this one blames nothing: what stopped the run is the caught
-  // error, printed as its own line just above.
-  let record = makeCarryRecord({ problems: [], where: "nowhere — the line above says what stopped this run" });
+  // A throw is not one of the run's own bails, so this one blames nothing:
+  // what stopped the run is the caught error, its own problem.
+  let record = makeCarryRecord({ problems: [], nowhere: NOWHERE.stopped });
   try {
     record = await runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
-  } catch (e) {
-    record.problems.push(`anything: ${sayError(e)}`);
+  } catch (error) {
+    record.problems.push({ reason: RUN_REASONS.threw, error });
   }
   return { ...record, outcome: classifyOutcome(record), digestList };
 }
+
+/**
+ * The reason codes of the problems that end a run before any page is read:
+ * the run threw (with its `error`), no origin was given, the origin is not an
+ * absolute http(s) address or not a URL, or no build directory was given.
+ * The step words each; none carries anything of the origin's value.
+ */
+export const RUN_REASONS = Object.freeze({
+  threw: "run-threw", noOrigin: "run-no-origin", originNotHttp: "run-origin-not-http", originNotUrl: "run-origin-not-url", noBuild: "run-no-build",
+});
+
+/**
+ * Why a run read no page, which the counted line names where a page would be:
+ * the origin was unset, it did not parse, no build directory was given, or
+ * the run stopped on a throw. Decided at the bail that ends the run.
+ */
+export const NOWHERE = Object.freeze({
+  unsetOrigin: "unset-origin", unparsedOrigin: "unparsed-origin", noBuild: "no-build", stopped: "stopped",
+});
 
 /**
  * What one run did: which names it carried and from where, which it left
@@ -240,11 +257,11 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  * file.
  *
  * `from` is the page this run actually read, once there is one: what was
- * parsed, not what was handed in. `where` is what the counted line names where
- * a page would be, when there is no page. It is decided AT THE BAIL that ends
- * the run, because that is the only place that knows which bail it was: three
- * phrases reach the counted line with no page read, the two `parsePageUrl` chooses
- * about the origin and the one below about the build. Nothing of an unparsed value ever enters it.
+ * parsed, not what was handed in. `nowhere` is the `NOWHERE` code the counted
+ * line names where a page would be, when there is no page. It is decided AT
+ * THE BAIL that ends the run, because that is the only place that knows which
+ * bail it was: the two `parsePageUrl` chooses about the origin and the one
+ * below about the build. Nothing of an unparsed value ever enters it.
  */
 async function runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun }) {
   const deadline = now() + BUDGET_MS;
@@ -265,10 +282,7 @@ async function runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, 
   // A build to fill, checked before a request is spent on a page whose assets
   // there is nowhere to put. The one bail that is not about the origin, so the
   // counted line says so rather than naming a variable nothing was wrong with.
-  if (!buildDirectory) {
-    const where = "nowhere — no build directory was given, so no page was asked for";
-    return makeCarryRecord({ problems: ["anything: no build directory was given"], where });
-  }
+  if (!buildDirectory) return makeCarryRecord({ problems: [{ reason: RUN_REASONS.noBuild }], nowhere: NOWHERE.noBuild });
   const page = await readLivePageAssetNames(address.pageUrl, run);
   if (page.needed.length === 0) return makeCarryRecord(page);
   const list = await readLiveDigestsMatchingPage(page, run);
@@ -300,17 +314,16 @@ function listLiveDigestsProblems({ refusal, unlisted }) {
 
 /**
  * The record `classifyOutcome` and the step's words read, from what the phases that ran found: a phase
- * that never ran found nothing, and `where` is the page read whenever there
- * is one.
+ * that never ran found nothing, and `nowhere` is "" whenever there is a page.
  */
-function makeCarryRecord({ carried = [], declined = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", where = from }) {
-  return { carried, declined, problems, alreadyBuilt, needed, unserved, looked, from, where };
+function makeCarryRecord({ carried = [], declined = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", nowhere = "" }) {
+  return { carried, declined, problems, alreadyBuilt, needed, unserved, looked, from, nowhere };
 }
 
 /**
  * The address to read the live page from, parsed, in `pageUrl` — or "" there,
- * with `problems` saying why there is none and `where` the phrase the counted
- * line names in its place. The origin has to be given, and has to be an
+ * with `problems` saying why there is none and `nowhere` the `NOWHERE` code
+ * the counted line names in its place. The origin has to be given, and has to be an
  * address rather than something that merely arrived in the variable that
  * holds one.
  *
@@ -350,21 +363,17 @@ function makeCarryRecord({ carried = [], declined = [], problems, alreadyBuilt =
  * request or in a log line.
  */
 function parsePageUrl(origin) {
-  // The two parse failures say nothing of the value, so they share one phrase.
-  const unparsed = `a ${ORIGIN_VAR} no page could be read from`;
+  // The two parse failures carry nothing of the value, so they share one `nowhere`.
   if (typeof origin !== "string" || origin.trim() === "")
-    return { pageUrl: "", problems: ["anything: no origin was given"], where: `an unset ${ORIGIN_VAR}` };
+    return { pageUrl: "", problems: [{ reason: RUN_REASONS.noOrigin }], nowhere: NOWHERE.unsetOrigin };
   const given = origin.trim();
-  if (!/^https?:\/\//i.test(given)) {
-    const problem = `anything: ${ORIGIN_VAR} is not an absolute http(s) address, so it is not somewhere to read a page from`;
-    return { pageUrl: "", problems: [problem], where: unparsed };
-  }
+  if (!/^https?:\/\//i.test(given))
+    return { pageUrl: "", problems: [{ reason: RUN_REASONS.originNotHttp }], nowhere: NOWHERE.unparsedOrigin };
   let home;
   try { home = new URL(given); } catch {
-    // Not `sayError(e)` either: the error's wording is the runtime's,
-    // which is free to start putting the input it refused into it.
-    const problem = `anything: ${ORIGIN_VAR} is not a URL, so it is not somewhere to read a page from`;
-    return { pageUrl: "", problems: [problem], where: unparsed };
+    // Not the caught error either: its wording is the runtime's, which is
+    // free to start putting the input it refused into it.
+    return { pageUrl: "", problems: [{ reason: RUN_REASONS.originNotUrl }], nowhere: NOWHERE.unparsedOrigin };
   }
   home.hash = "";
   home.search = "";
@@ -375,5 +384,5 @@ function parsePageUrl(origin) {
   // The origin as given, path and all: a site served from a subpath carries
   // it in its address (`check:base` guards the same edge).
   if (!home.pathname.endsWith("/")) home.pathname += "/";
-  return { pageUrl: home.href, problems: [], where: home.href };
+  return { pageUrl: home.href, problems: [] };
 }

@@ -19,9 +19,6 @@ export const BEFORE_PASSPORT: Profile = { destination: "de", situation: "offer",
 /** Finds the label of `field`'s question, as the dataset words it. */
 export const findLabel = (field: string): string => SHIPPED_DATASET.fields.find((f) => f.id === field)!.label;
 
-/** Catches what `run` threw: its message, or null where it threw nothing. */
-export const catchMessage = (run: Promise<unknown>): Promise<string | null> => run.then(() => null, (e: Error) => e.message);
-
 /** Walks the built site on `screen` (the desk by default), handing `run` an interview on its page, and the page
  * for a gesture or a read the interview does not make. */
 export async function walkWithInterview<T>(run: (interview: InterviewPage, page: BrowserPage) => Promise<T>, screen: Screen = DESK): Promise<T> {

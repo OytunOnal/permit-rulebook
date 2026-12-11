@@ -6,7 +6,7 @@ import { replayRecord } from "../src/lib/arrival.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { readPlainText } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -120,14 +120,7 @@ describe("the results card carries the sign without an explainer, from the verdi
 
 /** And the results card carries the sign bare, in the route names that cite it, as painted. */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE SECTION SIGN WAS NOT SEEN ON THE RESULTS CARD: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE SECTION SIGN ON THE RESULTS CARD", skipped);
 
 describe.skipIf(skipped !== null)("the results card carries the sign without an explainer", () => {
   it("prints the § names bare — no explainer, no number restated (amendment 6)", async () => {

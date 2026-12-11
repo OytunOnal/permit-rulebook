@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { skipReason, walkBuiltSite } from "./browser-walk.js";
+import { skipReason, walkBuiltSite, warnNotWalked } from "./browser-walk.js";
 import { FALLBACK_STACK } from "./fallback-stack.js";
 import { WIDE_FROM_PX } from "../src/lib/first-paint.js";
 import { RECORD_GENERATED, RULES_READ } from "../src/lib/copy/frame.js";
@@ -17,14 +17,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * made is geometric — the corner meets the middle of the top edge.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE IDENTITY PAIR WAS NOT MEASURED: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE IDENTITY PAIR", skipped);
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
 const LANDS_IDENTICALLY = "the identity pair lands identically on both screens";

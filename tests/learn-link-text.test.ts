@@ -9,7 +9,7 @@ import { composeLearnLinkText } from "../src/lib/quote.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
 import { walkFrom } from "./reader-pages.js";
 import { readPlainText } from "./text-of.js";
-import { readFieldOnScreen, walkBuiltSite, skipReason } from "./browser-walk.js";
+import { readFieldOnScreen, walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   PAINTED_AS_COMPOSED, readCardBlocks, readDrawnRoute, listEveryDrawnRoute, composePaintedAsComposedScript, findStanding, composeVerdictFor,
@@ -277,8 +277,7 @@ describe("a route standing carries its live unknowns and whether its row opens",
 const { PHONE } = await import("../scripts/browser/browser.mjs");
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE LEARN LINK WAS NOT READ IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE LEARN LINK", skipped);
 
 /** One link read off the page: its text as drawn and where it goes. */
 interface Link { text: string; href: string }

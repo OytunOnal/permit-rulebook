@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
-import { carryAssets } from "../../scripts/carry-assets/carry.mjs";
+import { ATTESTED_REASONS, LIVE_PAGE_REASONS, RUN_REASONS, carryAssets } from "../../scripts/carry-assets/carry.mjs";
 import { openBuildDirectoryInMemory } from "./build-directory-in-memory.js";
 import { runEntryAsChildProcess, readFixedClock, runFlowInProcess } from "./carry-runs.js";
 import {
@@ -81,8 +81,7 @@ describe("the carrier takes the live generation forward", () => {
       const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([]);
-      expect(run.out).toContain(CSS_NAME);
-      expect(run.out).toContain("404");
+      expect(run.result?.problems, run.out).toEqual([{ reason: ATTESTED_REASONS.notOk, name: CSS_NAME, status: 404 }]);
     } finally { live.close(); }
   });
 
@@ -98,8 +97,8 @@ describe("the carrier takes the live generation forward", () => {
       const run = await runFlowInProcess(live.url, build);
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([]);
-      expect(run.out).toContain(CSS_NAME);
-      expect(run.out).toContain("text/html");
+      expect(run.result?.problems, run.out)
+        .toEqual([{ reason: ATTESTED_REASONS.notCarriable, name: CSS_NAME, contentType: "text/html" }]);
     } finally { live.close(); }
   });
 });
@@ -112,7 +111,8 @@ describe("the carrier takes the live generation forward", () => {
     const run = await runFlowInProcess("http://127.0.0.1:1", build);
     expect(run.status, run.out).toBe(0);
     expect(build.assetNames()).toEqual([]);
-    expect(run.out).toMatch(/could not/i);
+    expect(run.result?.problems, run.out).toEqual([expect.objectContaining({ reason: LIVE_PAGE_REASONS.pageUnanswered })]);
+    expect(run.result?.outcome.kind, run.out).toBe("could not look");
   });
 
   it("reads the page the origin actually names, base path and all", async () => {
@@ -141,7 +141,7 @@ describe("the carrier takes the live generation forward", () => {
       expect(run.status, run.out).toBe(0);
       expect(build.assetNames()).toEqual([JS_NAME]);
       expect([...build.besidePage.keys()]).toEqual([]);
-      expect(run.out).toContain(CSS_NAME);
+      expect(run.result?.carried.map(({ name }: { name: string }) => name), run.out).toEqual([CSS_NAME]);
     } finally { live.close(); }
   });
 
@@ -194,7 +194,7 @@ describe("the carrier takes the live generation forward", () => {
       const result = await carryAssets({ origin: live.url, liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock });
       expect(result.carried).toEqual([]);
       expect(result.alreadyBuilt).toEqual([]);
-      expect(result.problems).toHaveLength(1);
+      expect(result.problems).toEqual([{ reason: RUN_REASONS.noBuild }]);
       // It gave up before spending a request on a build it could not fill.
       expect(live.asked).toEqual([]);
     } finally { live.close(); }

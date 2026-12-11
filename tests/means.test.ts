@@ -4,7 +4,7 @@ import { sayWithStepHtml } from "../src/lib/copy/verdict.js";
 import { readPlainText } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, sayAnswerWords, composePaintedAsComposedScript, listSteps, composeVerdictFor } from "./verdict-cards.js";
 import { findLabel } from "./interview-on-site.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
@@ -125,14 +125,7 @@ describe("the step says what it means, from the verdict", () => {
 
 /** And the page actually shows both, where the reader was standing. */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! THE ANSWER AND STEP WORDING WAS NOT SEEN ON THE PAGE: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("THE ANSWER AND STEP WORDING ON THE PAGE", skipped);
 
 /** The situation question and its answers' sentences, and the walk's results as painted, read in the browser. */
 async function readWhatThePageShowsWhereTheReaderStood() {

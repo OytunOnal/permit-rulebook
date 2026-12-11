@@ -10,7 +10,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
   PAINTED_AS_COMPOSED, readDrawnRoute, listEveryDrawnRoute, composePaintedAsComposedScript, findPlaced, composeVerdictOn, dropGlosses,
 } from "./verdict-cards.js";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { findRoute, findStatement } from "./route-of.js";
 import { copyOfDataset } from "./copy-of-dataset.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -190,8 +190,7 @@ describe("the transferee's ICT card, from the verdict", () => {
  * the card the case above reads, as the phone paints it.
  */
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write(`\n  !! THE TRANSFEREE'S ICT CARD WAS NOT SEEN IN A BROWSER: ${skipped}.\n     Run: npm run build && npm test\n\n`);
+if (skipped) warnNotWalked("THE TRANSFEREE'S ICT CARD", skipped);
 
 describe.skipIf(skipped !== null)("the transferee's ICT card, in the browser", () => {
   it("a transferee in Germany reads the tenure under not checked here on the ICT card at 390×844", async () => {

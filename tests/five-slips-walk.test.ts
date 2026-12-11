@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { deriveBands, fieldOptions } from "permit-rulebook-data";
 import { MENU, MENU_CLOSE } from "../src/lib/copy/frame.js";
@@ -13,9 +13,8 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { NOT_FOUND_SENTENCE_KEY, readMastheadHeader, drawRouteName } from "./masthead-of.js";
 import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN } from "./four-country-walks.js";
+import { readText } from "./read-text.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
-
-const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
 /**
  * Five small slips: the walks. `five-slips.test.ts`
@@ -381,7 +380,7 @@ function expectEveryBuiltRoutePageHeadedByItsName(): void {
   for (const address of addresses) {
     const built = join(dist, address.path, "index.html");
     expect(existsSync(built), `${address.path} was not built`).toBe(true);
-    const header = readMastheadHeader(read(built));
+    const header = readMastheadHeader(readText(built));
     expect(header, `${address.path}: the H1 is not a name followed by the tagline`).not.toBeNull();
     expect(header!.h1, address.path).toBe(drawRouteName(address.route));
     expect(header!.h1, address.path).not.toMatch(/\.$/);

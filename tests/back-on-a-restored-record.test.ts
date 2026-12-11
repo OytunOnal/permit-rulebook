@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PHONE, type BrowserPage, type PageOnSite, type Screen } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
-import { walkBuiltSite, skipReason } from "./browser-walk.js";
+import { walkBuiltSite, skipReason, warnNotWalked } from "./browser-walk.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
@@ -130,14 +130,7 @@ function walkInBrowser<T>(size: Screen, walk: (tab: Walker, site: PageOnSite) =>
 }
 
 const skipped = skipReason();
-if (skipped)
-  process.stderr.write([
-    "",
-    `  !! BACK ON A RESTORED RECORD WAS NOT WALKED: ${skipped}.`,
-    "     Run: npm run build && npm test",
-    "",
-    "",
-  ].join("\n"));
+if (skipped) warnNotWalked("BACK ON A RESTORED RECORD", skipped);
 
 describe("Back on a restored record, in a real browser", () => {
   it("never lets a pipeline skip the walk", () => {

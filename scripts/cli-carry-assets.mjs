@@ -6,6 +6,7 @@
  */
 import {
   ATTESTED_REASONS, DECLINED, DIGESTS_HEADER, DIGESTS_NAME, LIST_LACKS_NAMES, LIST_REFUSALS, LIVE_PAGE_REASONS, MAX_NAME,
+  NOWHERE, ORIGIN_VAR, RUN_REASONS,
 } from "./carry-assets/carry.mjs";
 import { sayBoundedList, flattenToOneLine, sayError, shortenForLog, pickWordForCount } from "./log-wording.mjs";
 
@@ -59,14 +60,15 @@ function sayRunLogLines(record, outcome, { dryRun }) {
   }
   for (const declined of record.declined) lines.push(flattenToOneLine(`could not carry ${sayDeclinedLine(declined)}`));
   for (const problem of record.problems) lines.push(flattenToOneLine(`could not carry ${sayProblem(problem)}`));
-  // Where the page came from, and only ever the parse: `where` is `from` — set
-  // the moment `new URL` succeeds — whenever there is one, so this names a host
-  // exactly when a request was built for one. With no parse there is no
-  // address to report, so what is printed is the phrase the bail that ended
-  // the run chose for itself; the lines above have already said why.
+  // Where the page came from, and only ever the parse: `from` is set the
+  // moment `new URL` succeeds, so this names a host exactly when a request was
+  // built for one. With no parse there is no address to report, so what is
+  // printed is the phrase for the `nowhere` the bail that ended the run chose;
+  // the lines above have already said why.
+  const where = record.from || (NOWHERE_PHRASES.get(record.nowhere) ?? `nowhere ("${record.nowhere}" has no words in cli-carry-assets.mjs)`);
   lines.push(flattenToOneLine(
     `${record.carried.length} asset(s) ${dryRun ? "would be carried" : "carried"} `
-    + `from ${record.where}, `
+    + `from ${where}, `
     + `${record.alreadyBuilt.length} already in this build, ${record.declined.length + record.problems.length} left behind`,
   ));
   return [...lines, ...sayVerdictLines(outcome)];
@@ -155,14 +157,35 @@ const ATTESTED_SENTENCES = new Map([
 ]);
 
 /**
- * One problem of the record as the words after "could not carry". The live
- * page's, the live list's and the carry's are reason codes, worded here; the other phases still
- * hand over their sentences. A reason with no words here is named rather than
- * thrown on, because this step may not fail the deploy.
+ * Each of the run's own bails as a sentence: a throw, with its error, and the
+ * origin or the build it could not start without. None prints anything of the
+ * origin's value (`carry.mjs`'s `parsePageUrl` says why).
+ */
+const RUN_SENTENCES = new Map([
+  [RUN_REASONS.threw, ({ error }) => `anything: ${sayError(error)}`],
+  [RUN_REASONS.noOrigin, () => "anything: no origin was given"],
+  [RUN_REASONS.originNotHttp, () => `anything: ${ORIGIN_VAR} is not an absolute http(s) address, so it is not somewhere to read a page from`],
+  [RUN_REASONS.originNotUrl, () => `anything: ${ORIGIN_VAR} is not a URL, so it is not somewhere to read a page from`],
+  [RUN_REASONS.noBuild, () => "anything: no build directory was given"],
+]);
+
+/** What the counted line names where a page would be, by the `NOWHERE` code of the bail that ended the run. */
+const NOWHERE_PHRASES = new Map([
+  [NOWHERE.unsetOrigin, `an unset ${ORIGIN_VAR}`],
+  // The two parse failures say nothing of the value, so they share one phrase.
+  [NOWHERE.unparsedOrigin, `a ${ORIGIN_VAR} no page could be read from`],
+  [NOWHERE.noBuild, "nowhere — no build directory was given, so no page was asked for"],
+  [NOWHERE.stopped, "nowhere — the line above says what stopped this run"],
+]);
+
+/**
+ * One problem of the record as the words after "could not carry": every
+ * phase's is a reason code, worded here. A reason with no words here is named
+ * rather than thrown on, because this step may not fail the deploy.
  */
 function sayProblem(problem) {
-  if (typeof problem === "string") return problem;
-  const sentence = LIVE_PAGE_SENTENCES.get(problem.reason) ?? LIST_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
+  const sentence = RUN_SENTENCES.get(problem.reason) ?? LIVE_PAGE_SENTENCES.get(problem.reason)
+    ?? LIST_SENTENCES.get(problem.reason) ?? ATTESTED_SENTENCES.get(problem.reason);
   return sentence ? sentence(problem) : `anything: the reason "${problem.reason}" has no words in cli-carry-assets.mjs`;
 }
 

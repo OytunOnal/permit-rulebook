@@ -63,7 +63,7 @@ export async function runFlowInProcess(
 export async function runFlowOnSiteInMemory(
   answers: Record<string, Answer>,
   have: Record<string, Buffer> = {},
-): Promise<{ run: CarryRun; asked: string[]; build: BuildInMemory }> {
+): Promise<{ run: FlowRun; asked: string[]; build: BuildInMemory }> {
   const live = openLiveSiteInMemory(answers);
   const build = openBuildDirectoryInMemory(have);
   try {
