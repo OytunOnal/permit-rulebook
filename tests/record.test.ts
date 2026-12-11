@@ -7,13 +7,19 @@ import { RECORD_MAX_LENGTH, RECORD_VERSION,
 } from "../src/lib/record.js";
 
 const dataset = rawDataset as unknown as Dataset;
-const known = deriveQuestions(dataset);
+const knownQuestions = deriveQuestions(dataset);
+
+/** A record of three answers, in the order they were asked. */
+const threeAnswerRecord = {
+  answers: { destination: "nl", citizenship: "TR", situation: "offer" },
+  history: ["destination", "citizenship", "situation"],
+};
 
 /** Checks a record longer than the page ever writes restores as no record at all. */
 function expectOverlongRecordIsNone() {
   const answers = { destination: "nl" };
   const raw = JSON.stringify({ version: RECORD_VERSION, answers, history: ["destination"], pad: "x".repeat(RECORD_MAX_LENGTH) });
-  expect(restore(raw, known)).toEqual({ answers: {}, history: [] });
+  expect(restore(raw, knownQuestions)).toEqual({ answers: {}, history: [] });
 }
 
 /** Checks an answer to a field the rules no longer ask is dropped on restore. */
@@ -22,7 +28,7 @@ function expectRetiredFieldDropped() {
     { destination: "nl", legacy_field: "yes" },
     ["destination", "legacy_field"],
   );
-  expect(restore(raw, known)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
+  expect(restore(raw, knownQuestions)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
 }
 
 /** Checks an answer its field no longer offers is dropped on restore. */
@@ -30,40 +36,39 @@ function expectRetiredOptionDropped() {
   // s25 replaced the seven-year yes/no with three rungs; a record carrying
   // "yes" must not sit on the ledger as an answer nobody can pick.
   const raw = serialize({ destination: "nl", experience_7y: "yes" }, ["destination", "experience_7y"]);
-  expect(restore(raw, known)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
+  expect(restore(raw, knownQuestions)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
 }
 
 /** Checks the recognition answer that split into two options is dropped, so the question comes back. */
 function expectSplitRecognitionAnswerDropped() {
   // `not_yet` covered both "Not assessed yet" and "Assessed and not
   // recognised"; a reader who holds it picks again between the two.
-  expect(known.map((q) => q.field)).toContain("recognition_de"); // precondition: the question is still asked
+  expect(knownQuestions.map((q) => q.field)).toContain("recognition_de"); // precondition: the question is still asked
   const raw = serialize({ destination: "de", recognition_de: "not_yet" }, ["destination", "recognition_de"]);
-  expect(restore(raw, known)).toEqual({ answers: { destination: "de" }, history: ["destination"] });
+  expect(restore(raw, knownQuestions)).toEqual({ answers: { destination: "de" }, history: ["destination"] });
 }
 
 /** Checks an answer whose field is missing from the order is dropped on restore. */
 function expectUnorderedAnswerDropped() {
   const raw = JSON.stringify({ version: RECORD_VERSION, answers: { destination: "nl", citizenship: "TR" }, history: ["destination"] });
-  expect(restore(raw, known)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
+  expect(restore(raw, knownQuestions)).toEqual({ answers: { destination: "nl" }, history: ["destination"] });
 }
 
 describe("the record survives leaving the page", () => {
   it("comes back exactly as it went in", () => {
-    const answers = { destination: "nl", citizenship: "TR", situation: "offer" };
-    const history = ["destination", "citizenship", "situation"];
-    expect(restore(serialize(answers, history), known)).toEqual({ answers, history });
+    const { answers, history } = threeAnswerRecord;
+    expect(restore(serialize(answers, history), knownQuestions)).toEqual({ answers, history });
   });
 
   it("a record longer than any the page writes is no record, and is not parsed (#25)", expectOverlongRecordIsNone);
 
   it("an absent, empty or corrupt record starts a fresh interview rather than crashing", () => {
     for (const raw of [null, "", "{", "null", "[]", '"nope"', "17"])
-      expect(restore(raw, known), JSON.stringify(raw)).toEqual({ answers: {}, history: [] });
+      expect(restore(raw, knownQuestions), JSON.stringify(raw)).toEqual({ answers: {}, history: [] });
   });
 
   it("a record written by an older format is not half-read", () => {
-    expect(restore(JSON.stringify({ version: 0, answers: { destination: "nl" }, history: ["destination"] }), known))
+    expect(restore(JSON.stringify({ version: 0, answers: { destination: "nl" }, history: ["destination"] }), knownQuestions))
       .toEqual({ answers: {}, history: [] });
   });
 
@@ -77,7 +82,7 @@ describe("the record survives leaving the page", () => {
 
   it("a duplicated field in the order is recorded once", () => {
     const raw = JSON.stringify({ version: RECORD_VERSION, answers: { destination: "nl" }, history: ["destination", "destination"] });
-    expect(restore(raw, known).history).toEqual(["destination"]);
+    expect(restore(raw, knownQuestions).history).toEqual(["destination"]);
   });
 
   it("the key is versioned, so a future format change cannot half-read this one", () => {
@@ -96,8 +101,7 @@ describe("the record survives leaving the page", () => {
  * same answers replayed give the same screen.
  */
 describe("the record says whether it was finished (s22)", () => {
-  const answers = { destination: "nl", citizenship: "TR", situation: "offer" };
-  const history = ["destination", "citizenship", "situation"];
+  const { answers, history } = threeAnswerRecord;
 
   it("a finished record says so, and an unfinished one says so too", () => {
     expect(JSON.parse(serialize(answers, history, true)).done).toBe(true);
@@ -107,9 +111,9 @@ describe("the record says whether it was finished (s22)", () => {
   });
 
   it("the bit changes nothing about what comes back: the screen is computed from the answers", () => {
-    expect(restore(serialize(answers, history, true), known)).toEqual({ answers, history });
+    expect(restore(serialize(answers, history, true), knownQuestions)).toEqual({ answers, history });
     // A record from before the bit existed is read the same way.
-    expect(restore(JSON.stringify({ version: RECORD_VERSION, answers, history }), known)).toEqual({ answers, history });
+    expect(restore(JSON.stringify({ version: RECORD_VERSION, answers, history }), knownQuestions)).toEqual({ answers, history });
   });
 
   it("the record holds exactly these four things, and nothing else", () => {
@@ -154,18 +158,17 @@ function expectStartOverLeavesNothing(answers: Record<string, string>, history: 
   const store = fakeStore();
   saveRecord(store, { answers, history });
   clearRecord(store);
-  expect(loadRecord(store, known)).toEqual({ answers: {}, history: [] });
+  expect(loadRecord(store, knownQuestions)).toEqual({ answers: {}, history: [] });
   expect(store.size).toBe(0);
 }
 
 describe("the record is kept on the device, and \"Start over\" takes it with it", () => {
-  const answers = { destination: "nl", citizenship: "TR", situation: "offer" };
-  const history = ["destination", "citizenship", "situation"];
+  const { answers, history } = threeAnswerRecord;
 
   it("what was answered is there again after the tab closes", () => {
     const store = fakeStore();
     saveRecord(store, { answers, history });
-    expect(loadRecord(store, known)).toEqual({ answers, history });
+    expect(loadRecord(store, knownQuestions)).toEqual({ answers, history });
   });
 
   it("\"Start over\" hands the next person nothing", () => expectStartOverLeavesNothing(answers, history));
@@ -181,14 +184,14 @@ describe("the record is kept on the device, and \"Start over\" takes it with it"
   it("a browser that refuses site data does not break the interview", () => {
     expect(() => saveRecord(refusingStore, { answers, history })).not.toThrow();
     expect(() => clearRecord(refusingStore)).not.toThrow();
-    expect(loadRecord(refusingStore, known)).toEqual({ answers: {}, history: [] });
+    expect(loadRecord(refusingStore, knownQuestions)).toEqual({ answers: {}, history: [] });
   });
 
   it("no storage at all is the same as an empty one", () => {
     // `localStorage` can throw on the property access itself, so the page may
     // have nothing to hand over.
     expect(() => saveRecord(null, { answers, history })).not.toThrow();
-    expect(loadRecord(null, known)).toEqual({ answers: {}, history: [] });
+    expect(loadRecord(null, knownQuestions)).toEqual({ answers: {}, history: [] });
   });
 });
 
@@ -207,7 +210,7 @@ describe("the rename does not cost anybody their answers", () => {
     store.setItem(LEGACY_STORAGE_KEY, serialize(answers, history));
 
     // It is found where it was left.
-    expect(loadRecord(store, known)).toEqual({ answers, history });
+    expect(loadRecord(store, knownQuestions)).toEqual({ answers, history });
 
     // The first save puts it under the new key and takes the old one away.
     saveRecord(store, { answers, history });
@@ -222,6 +225,6 @@ describe("the rename does not cost anybody their answers", () => {
     store.setItem(STORAGE_KEY, serialize({ destination: "de" }, ["destination"]));
     clearRecord(store);
     expect(store.size).toBe(0);
-    expect(loadRecord(store, known)).toEqual({ answers: {}, history: [] });
+    expect(loadRecord(store, knownQuestions)).toEqual({ answers: {}, history: [] });
   });
 });
