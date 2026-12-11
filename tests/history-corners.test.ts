@@ -18,9 +18,9 @@ import { InterviewTab, QUESTIONS, type Store, type Where } from "./interview-tab
 
 const findQuestion = (n: number) => QUESTIONS[n]!;
 const makeStore = (): Store => ({ asked: [] });
-// the screen's "← Back", as a gesture changedThenBack taps
+// the screen's "← Back", as a gesture walkChangeThenBack taps
 const SCREEN_BACK = (tab: InterviewTab) => tab.pressScreenBack();
-// the browser's own Back, as a gesture changedThenBack taps
+// the browser's own Back, as a gesture walkChangeThenBack taps
 const BROWSER_BACK = (tab: InterviewTab) => tab.pressBrowserBack();
 
 /** The first proof: three screen Backs from the outside entrance, each a

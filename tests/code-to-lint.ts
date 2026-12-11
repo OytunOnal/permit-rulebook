@@ -36,7 +36,7 @@ export const makeRefusalReader = (linter: ESLint) =>
   };
 
 /** The messages of `rule` on `code` linted with the project's config as the file at `filePath`. */
-export const refusalsOf = makeRefusalReader(projectEslint);
+export const readRefusals = makeRefusalReader(projectEslint);
 
 /** Lines of code, joined into one text. */
 export const joinLines = (...code: string[]) => code.join("\n");
