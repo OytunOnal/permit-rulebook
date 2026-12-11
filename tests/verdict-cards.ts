@@ -312,10 +312,10 @@ export function quoteLinesIn(html: string): QuoteLine[] {
  * what was composed.
  */
 export function paintedAsComposedScript(verdict: Verdict): string {
-  const m = verdict.action.masthead;
+  const masthead = verdict.action.masthead;
   const composed: Composed = {
-    headline: m.headline, subline: m.subline ?? null, sublineHtml: m.sublineHtml ?? null,
-    stepsLineHtml: m.stepsLineHtml ?? "", bodyHtml: verdictHtml(verdict),
+    headline: masthead.headline, subline: masthead.subline ?? null, sublineHtml: masthead.sublineHtml ?? null,
+    stepsLineHtml: masthead.stepsLineHtml ?? "", bodyHtml: verdictHtml(verdict),
   };
   return `(${readPaintedAsComposedInPage})(${JSON.stringify(composed)})`;
 }
