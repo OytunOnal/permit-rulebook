@@ -14,7 +14,7 @@ import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-fact
 import { DATA_PATH } from "../src/lib/site.js";
 import { reckonSocialCardFacts, drawSocialCard } from "../src/lib/social-card.js";
 import { DESK } from "../scripts/browser/browser.mjs";
-import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
+import { limitForScreens, skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import {
@@ -196,12 +196,6 @@ function countResults(answers: Profile): number {
 const composeCountSentencePattern = (): RegExp => new RegExp(sayAnswersCheckedLine(1001, 1002)
   .replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("1001", "(\\d+)").replace("1002", "(\\d+)"));
 
-/** The walk's floor: the browser and the site started, as one browser case's own limit (`asked-for.test.ts`). */
-const WALK_FLOOR_MS = 120_000;
-/** Each screen the walk opens: about 0.3 s alone (36 screens in 11 s, 2026-12-10), held some thirty times over for a loaded run. */
-const WALK_MS_PER_SCREEN = 10_000;
-const walkLimitMs = WALK_FLOOR_MS + WALK_MS_PER_SCREEN * listScreensToOpen().length;
-
 describe.skipIf(notWalked !== null)("every screen the module draws", () => {
   it("carries no avoid-list word; only a results card says checked against your answers; the masthead counts routes from the dataset", async () => {
     const screens = await walkBuiltSite(readDrawnScreens, DESK);
@@ -229,5 +223,5 @@ describe.skipIf(notWalked !== null)("every screen the module draws", () => {
         .toEqual([walk.order.length, countResults(walk.answers)]);
     }
     expect(counted, "no masthead counted the routes").toBeGreaterThan(0);
-  }, walkLimitMs);
+  }, limitForScreens(listScreensToOpen().length));
 });
