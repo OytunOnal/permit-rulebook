@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PHONE, walkSite } from "../scripts/browser/browser.mjs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
+import { escapeAttribute } from "../src/lib/escape-html.js";
 import * as counter from "../src/lib/traffic-counter.js";
 import { skipReason, warnNotWalked } from "./browser-walk.js";
 import { interviewFrameAlone } from "./frame-alone.js";
@@ -117,9 +118,6 @@ function fetchTheGivenAddressInPage(): void {
     .finally(() => { (window as unknown as Noted).__fetched = true; });
 }
 
-/** Escapes `text` to stand in a double-quoted attribute's value. */
-const escapeForAnAttribute = (text: string): string => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-
 /** The fixture pages, by file name, and the icon Chrome asks every site for, so its absence is no error. */
 const PAGES = {
   "favicon.ico": "",
@@ -151,7 +149,7 @@ window.__logged = true;
 </script></body></html>`,
   // A tap on the frame lands in the frame's document, so the page around it never reports a first input.
   "opens-from-a-frame.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><iframe id="frame" style="width:300px;height:200px;border:0" srcdoc="${
-    escapeForAnAttribute(`<button id=open style='position:fixed;inset:0;width:100%;height:100%'>open</button><script>(${openAPageFromTheFrameOnATapInPage})();</script>`)
+    escapeAttribute(`<button id=open style='position:fixed;inset:0;width:100%;height:100%'>open</button><script>(${openAPageFromTheFrameOnATapInPage})();</script>`)
   }"></iframe></body></html>`,
   "fetches-outside.html": `<!doctype html><html><head>${VIEWPORT_META}</head><body><p>fetches the address it is given</p><script>
 (${fetchTheGivenAddressInPage})();

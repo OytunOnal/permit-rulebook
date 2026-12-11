@@ -9042,6 +9042,11 @@
   },
   {
    "from": "tests/walk-site.test.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/walk-site.test.ts",
    "to": "src/lib/traffic-counter.ts",
    "kind": "dependency"
   },
@@ -14047,5 +14052,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "db13bd48549e0cadfd1556d3913bc45915b74d9207a6b7655ab0ba6463477a0f"
+ "digest": "b946342edcf85cf5b96e85ea4dd57271d023a328488b72eb5bdafc9c3b156a2b"
 }
