@@ -4523,11 +4523,6 @@
   },
   {
    "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
-   "to": "tests/carry-assets/live-page.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/carry-assets/carry-carries-only-attested-bytes.test.ts",
    "to": "tests/carry-assets/live-site-in-memory.ts",
    "kind": "dependency"
   },
@@ -4544,11 +4539,6 @@
   {
    "from": "tests/carry-assets/carry-fetches-from-our-origin-only.test.ts",
    "to": "tests/carry-assets/deploy-fixtures.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/carry-assets/carry-fetches-from-our-origin-only.test.ts",
-   "to": "tests/carry-assets/live-page.ts",
    "kind": "dependency"
   },
   {
@@ -13903,5 +13893,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "04b3dd30a3869ec8a760038051a5e323c0906900c70e5310f91f41cdef20dc94"
+ "digest": "0c797d9ae5c776694413945058604f9f9b6da730066063a9ec700227a7f1a4c2"
 }
