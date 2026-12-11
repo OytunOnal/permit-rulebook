@@ -11,7 +11,7 @@ import { routeAddresses } from "../src/lib/slug.js";
 import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./s27-slips.js";
+import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
 
 const textOf = (html: string): string =>
   html.replace(/<[^>]*>/g, " ").split("&nbsp;").join(" ").split(/\s+/).join(" ").split(String.fromCharCode(160)).join(" ").trim();

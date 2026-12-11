@@ -5643,7 +5643,7 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
-   "to": "tests/s27-slips.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
@@ -6369,6 +6369,21 @@
   {
    "from": "tests/lock-run-refusals.test.ts",
    "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/copy/not-found.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/escape-html.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/masthead-of.ts",
+   "to": "src/lib/gloss.ts",
    "kind": "dependency"
   },
   {
@@ -7887,21 +7902,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/copy/not-found.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/escape-html.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27-slips.ts",
-   "to": "src/lib/gloss.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s27.test.ts",
    "to": "src/lib/copy/frame.ts",
    "kind": "dependency"
@@ -7953,7 +7953,7 @@
   },
   {
    "from": "tests/s27.test.ts",
-   "to": "tests/s27-slips.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
@@ -13928,5 +13928,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3fafbbdf56d353113ebf4dd2a552b4a2ac35299d19eaf539a871964df0931b98"
+ "digest": "892e0cf28c478e72d0d7a996d4cfc19ef9e70d6b310f647cc2c783a6d412ca87"
 }

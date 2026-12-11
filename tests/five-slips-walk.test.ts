@@ -11,7 +11,7 @@ import { PAINTED_AS_COMPOSED, paintedAsComposedScript, verdictFor } from "./verd
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
-import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./s27-slips.js";
+import { OPENED, SENTENCE, WALKED_TO_FOUR, ds, headerOf, nameOf } from "./masthead-of.js";
 
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
