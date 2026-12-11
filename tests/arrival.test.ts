@@ -12,7 +12,7 @@ import {
 import { restore, serialize } from "../src/lib/record.js";
 import { CAME_FROM_LINE } from "../src/lib/copy/verdict.js";
 import type { Dataset, Profile } from "permit-rulebook-data";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { everyDrawnRouteIn, verdictOn } from "./verdict-cards.js";
 import { routeOf } from "./route-of.js";
 import { withSite, skipReason } from "./browser-walk.js";

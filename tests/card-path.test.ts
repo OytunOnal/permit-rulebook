@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { otherPathNeedsLine, pathTakenLine } from "../src/lib/copy/verdict.js";
 import { PERSONA_A } from "./personas.js";
-import { plainTextOf } from "./reader-pages.js";
+import { plainTextOf } from "./text-of.js";
 import { routeOf } from "./route-of.js";
 import { blocksIn, drawnRouteOn, placed, verdictFor, verdictOn, withoutGlosses } from "./verdict-cards.js";
 
