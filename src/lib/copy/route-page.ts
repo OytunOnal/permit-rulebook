@@ -12,12 +12,10 @@ import { ANSWERED_HERE_ONLY } from "./frame.js";
  * The route page says something narrower under its own name.
  *
  * The product's tagline is a claim about the whole rulebook; a route page is
- * one route, and its second line has said so since the approved route-page mock
- * ("The rules, quoted and dated."). Both live here rather than one of them
- * living in a template, so a change of voice is one edit and a test can read
- * which page says which (Spec review, 2026-09-08). Since s27 the line is its
- * own element under the route's name, and it ends in a colon: it introduces
- * what follows (the human's walk, 2026-09-17).
+ * one route, and its second line says so. Both live here rather than one of
+ * them living in a template, so a change of voice is one edit and a test can
+ * read which page says which. The line is its own element under the route's
+ * name, and it ends in a colon: it introduces what follows.
  */
 export const ROUTE_TAGLINE = "The rules, quoted and dated:";
 
@@ -36,8 +34,7 @@ export const askedRouteDescription = (countryOpening: string, routeName: string,
 /**
  * Where a route page's quotes come from, said of every source alike: a quote
  * may stand on a consolidated text, which is not the authority's page, so the
- * words claim no "official" page (GLOSSARY, Consolidated text; #151's fix
- * round, ruling 1). `check` is the daily-check clause.
+ * words claim no "official" page (GLOSSARY, Consolidated text; #151). `check` is the daily-check clause.
  */
 export const everyNumberQuoted = (check: string): string =>
   `Every number below is quoted from the page each rule cites, and ${check}.`;
@@ -58,7 +55,7 @@ export const ROUTE_PAGE_ADDENDUM = "This page describes the rules; it does not d
  * and is not the thing a stranger needs first. A reader who arrives on one of
  * these from a search has to be told, in the same breath as the route's name,
  * that the checker will never rule on this one: the sentence under the heading
- * explains why, and this is the half-line that gets them there (s9).
+ * explains why, and this is the half-line that gets them there.
  */
 export const ROUTE_PAGE_UNSCORED_ADDENDUM =
   "This route is one the checker does not ask about — the rules are stated here, quoted and dated.";
@@ -94,18 +91,12 @@ export const NO_FIGURE_LABEL = "— what this route asks for is in the condition
  * What the site says about the daily check — the claim, and the qualification a
  * partial run puts on it.
  *
- * Three surfaces say it, and they said it in four wordings typed into four
- * files. When s11 taught the qualification to two of them, the route page went
- * on asserting on twenty-eight pages that a daily check re-reads every source,
- * on days it had not — and a fourth copy sat in this file, rendered by nothing,
- * waiting to be picked up (Standards review, 2026-09-15). One fact, one source,
- * three surfaces: the shape the "within reach" sentence has followed since
- * 2026-09-08.
+ * Three surfaces say it, from this one source, so the qualification reaches
+ * every surface at once.
  *
  * `unread` is how many sources behind the values a reader is looking at the
  * last run could not read — `unreadSources` in the data package is the one
- * place that works it out. Zero is the ordinary day, and says what the product
- * has always said, to the byte.
+ * place that works it out. Zero is the ordinary day, and prints the plain claim.
  */
 const DAILY_CHECK = "a daily check re-reads every source";
 
@@ -113,11 +104,8 @@ const DAILY_CHECK = "a daily check re-reads every source";
  * The route page, inside its own sentence about what is quoted.
  *
  * `unread` here is how many of THIS ROUTE's sources the last run could not
- * read — the s11 list filtered by the page's own source set. The first form
- * counted the whole list, so on the day BAMF's graduate page did not answer,
- * 27 of 28 route pages cast doubt on sources that had been read fine and
- * none of them named the one that had not (v1.1 gate critique, F3). A page
- * whose own sources were all read says the plain thing; one whose source was
+ * read — the unread list filtered by the page's own source set, so one
+ * unreachable source casts no doubt on other routes' pages. A page whose own sources were all read says the plain thing; one whose source was
  * missed says so, and says what that means for the values on it. No country
  * in the sentence: the route is the page.
  */

@@ -9,15 +9,11 @@ import { DATA_PATH, FEEDBACK_PATH, url } from "../../site.js";
 /**
  * The site header: the identity and the navigation, on every page from here.
  *
- * The site map born on 2026-09-08 found the space between the screens owned by
- * nobody: 29 pages, each navigating its own way — the interview by its footer,
- * the route page by a crumb, the country page by nothing — and no move from
- * one country to another at all. The header is the fix, and it is one string
- * because the Orientation lens reads a header that differs between pages as a
- * finding.
+ * One string for every page, so every page navigates the same way and a
+ * reader can move from one country to another from anywhere.
  *
- * There are no crumbs anywhere any more (human, revision 3 of the mock): the
- * wordmark and the marked country say where you are, and the h1 names the page.
+ * There are no crumbs: the wordmark and the marked country say where you are,
+ * and the h1 names the page.
  */
 
 /** Where a page stands in the navigation, so the header can mark it. */
@@ -31,7 +27,7 @@ export interface HeaderPlace {
    * `/data/` and `/feedback/` each mark their own word the way a country page
    * marks its country. A country's path
    * never goes here: that one lives inside the disclosure and is marked by
-   * `countryPath` (s13).
+   * `countryPath`.
    */
   here?: string;
 }
@@ -68,11 +64,9 @@ function navItemHtml(link: NavLink, place: HeaderPlace): string {
 }
 
 /**
- * The four countries under one word (the human's second amendment,
- * 2026-09-16). The row held seven items and now holds four, and on a page
- * that belongs to a country the word is that country's own name — so the
- * header still says where you are, which is what the crumbs were removed in
- * favour of.
+ * The four countries under one word, which keeps the row to four items; on a
+ * page that belongs to a country the word is that country's own name, so the
+ * header says where you are.
  *
  * A `<details>`, so it opens with no script and the keyboard reaches it. The
  * phone menu shows the same four rows under the heading inside it, which is
@@ -91,17 +85,16 @@ export function siteHeader(countries: NavLink[], place: HeaderPlace = {}): strin
   const links = [
     countriesDisclosureHtml(countries, place),
     '<span class="sep" aria-hidden="true"></span>',
-    // One name for it, the human's own: the header says "Check yours" and so
-    // does the footer; the page's own button says which country (footer
-    // critique, 2026-09-08).
+    // One name for it: the header says "Check yours" and so does the footer;
+    // the page's own button says which country.
     item({ path: "/", label: CHECK_YOURS, action: true }),
     item({ path: DATA_PATH, label: THE_DATA }),
     // The word a reader meets the moment any page opens on a desktop, and one
-    // tap behind Menu on a phone (s13).
+    // tap behind Menu on a phone.
     item({ path: FEEDBACK_PATH, label: FEEDBACK }),
   ].join("");
   // The button's two words ride on it as attributes: the script that swaps
-  // them reads the button and never a word of its own (s27).
+  // them reads the button and never a word of its own.
   return `<header class="site-head">
       <a class="wordmark tap-min" href="${escapeAttribute(url("/"))}">${seal()}${escapeHtml(PRODUCT_NAME)}</a>
       <button class="menu tap-min" type="button" aria-expanded="false" aria-controls="site-nav" data-word-closed="${

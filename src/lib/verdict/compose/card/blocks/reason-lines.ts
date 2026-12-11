@@ -10,9 +10,8 @@ import { escapeHtml, escapeAttribute } from "../../../../escape-html.js";
  * reason column is prose, never engine output" has its property test. What
  * this file adds is the only step left between that prose and a person: the
  * markup. It lives in the card's markup rather than the page's so the rendered
- * result can be read by a test, through the verdict the page draws — the
- * check the page had before asserted on its own SOURCE text, and renaming a
- * table silenced it while the blocker came back intact (review S4).
+ * result can be read by a test, through the verdict the page draws: a check
+ * on source text goes silent when a name changes.
  */
 
 /** The one line a card leads with. */

@@ -98,6 +98,6 @@ export function startInterview({ browserHistory, store }: InterviewPorts): void 
   });
   drawing.uncover();
   // The record keeps only the questions this interview can ask, with the
-  // answers each takes (s25).
+  // answers each takes.
   apply({ kind: "loaded", record: loadRecord(store, questions), search: location.search });
 }

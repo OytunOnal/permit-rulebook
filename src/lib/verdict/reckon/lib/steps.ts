@@ -12,7 +12,7 @@ import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
 /**
  * The unlock steps as the results screen offers them: which rows are steps,
  * which come first, which are one step, and whether the reader is exploring
- * (s23, F1, F4) — and what the two lines beside them stand on: what each
+ * — and what the two lines beside them stand on: what each
  * arranged answer opens, and the answer that is a job offer (#175); whether a
  * step's title is a bounded gap, and how each route it opens would stand with
  * it taken (ruling 5 on #322). No words: a step's title and the lines' words
@@ -47,7 +47,7 @@ export interface Step {
  * one-field form keys its rows on the item's `field`; the `rows` form names
  * the field on each row, for an item the law spreads over two questions — the
  * Opportunity Card's experience item, two points for two years in the last
- * five and three for five in the last seven (schema 0.8.1, s25). Only the
+ * five and three for five in the last seven. Only the
  * rows on THIS field say whether the table climbs it.
  */
 function readsAsLadder(dataset: Dataset, field: string): boolean {

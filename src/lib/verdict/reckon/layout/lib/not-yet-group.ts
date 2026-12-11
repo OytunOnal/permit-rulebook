@@ -74,8 +74,8 @@ function elsewhereItems(rows: RouteResult[]): (string | Fold)[] {
 /**
  * The not-yet group: each route with its own reason keeps its own row; rows
  * gated on a path answer alone collapse into one fold when there are three or
- * more (one "needs a job offer" row per country was information, sixteen
- * were noise — critique #5); rows placed in another country fold last. The
+ * more (one "needs a job offer" row per country is information, sixteen
+ * are noise); rows placed in another country fold last. The
  * items are listed in the order they are drawn, so the first row to use an
  * abbreviation explains it.
  */

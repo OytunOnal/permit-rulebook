@@ -71,7 +71,7 @@ function arrangedLineHtml(dataset: Dataset, line: ArrangedLine): string {
   return `<p class="arranged-line">${escapeHtml(arrangedLine({ country: phraseOf(line.country), answers }))}</p>`;
 }
 
-/** The job-search sentence under the steps, where the layout stands it (s23, F1a). */
+/** The job-search sentence under the steps, where the layout stands it. */
 const SEEK_HINT_HTML = `<p class="unlock-hint">${escapeHtml(SEEK_HINT)}</p>`;
 
 /** What one section's groups are drawn with besides their own: the steps
@@ -128,16 +128,16 @@ function stripHtml(strip: Strip): string {
         </div>`;
 }
 
-/** The s19 sentence that stands in a country's not-yet count, worded from the
- * mark its tally carries (s21). */
+/** The written state's sentence that stands in a country's not-yet count,
+ * worded from the mark its tally carries. */
 function writtenStateTallyHtml(screen: VerdictScreen, mark: WrittenStateMark): string {
   const situation = screen.answers[SITUATION_FIELD];
   if (situation === undefined) throw new Error(`the layout marks ${mark.country} for a situation the answers do not declare`);
   return writtenStateTally(screen.dataset, mark, situation).html;
 }
 
-/** A country's not-yet count, or the s19 sentence that stands in its place
- * (s21). */
+/** A country's not-yet count, or the written state's sentence that stands in
+ * its place. */
 function notYetPart(screen: VerdictScreen, section: CountrySection): string {
   const { tally } = section;
   if (tally.mark) return writtenStateTallyHtml(screen, tally.mark);
@@ -188,7 +188,7 @@ const flatAdditionsOf = (layout: ComparedLayout & { kind: "one-country" }): Sect
 /**
  * The offer, at the end of the body: after the last section and before the
  * footer — quieter than a card, louder than the footer, never between the
- * reader and what they came for (the human's walk, 2026-09-16). A link to
+ * reader and what they came for. A link to
  * `/feedback/` carrying nothing at all: not the record, not the query
  * string, not the screen. It is drawn with the sections, which are the
  * results screen's own, so it never reaches a question screen.

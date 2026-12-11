@@ -10,7 +10,7 @@ import type { Explore } from "../reckon/reckon-verdict.js";
 
 /** What the masthead says of a comparison: the verdict in words, the words
  * after it the headline stresses, the next step it names, the nothing-open
- * screen's way forward, or the s19 written state in place of the subline. */
+ * screen's way forward, or the written state in place of the subline. */
 export interface Headline {
   headline: string;
   emphasis?: string;
@@ -37,7 +37,7 @@ const headlineHtml = ({ headline, emphasis }: Headline): string =>
  */
 const announcedOf = ({ headline, emphasis }: Headline): string => (emphasis ? `${headline} ${emphasis}` : headline);
 
-/** The s19 written state's subline: the whole sentence as text, and the door
+/** The written state's subline: the whole sentence as text, and the door
  * a link only in the HTML form, so what is announced is what is read. */
 function writtenStateMasthead(headline: Headline, writtenState: WrittenState): VerdictMasthead {
   const { subline, door } = writtenState;

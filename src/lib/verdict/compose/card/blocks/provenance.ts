@@ -7,7 +7,7 @@ import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, moreQuotes, perPeriod,
 } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
-// One line for every quote the product shows (2026-09-08; #387).
+// One line for every quote the product shows (#387).
 import { quoteLineHtml, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
 import { routeAsStated } from "./route-statements.js";

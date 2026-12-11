@@ -14,7 +14,7 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
 /**
  * What the verdict says where the declared situation is one no scored route
- * in a country takes (s19): the country's line on the four-country result,
+ * in a country takes: the country's line on the four-country result,
  * and the written state a zero-open result reads. Where the marks stand is
  * the layout's: a country's mark rides on its tally, the written state's key
  * on the written-state headline (ruling 3 on #322); this only words what it
@@ -29,16 +29,16 @@ const quotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => 
 
 /**
  * One country's summary line on the four-country result, when the declared
- * situation is one its scored routes do not take (s21).
+ * situation is one its scored routes do not take.
  *
- * The country's own line carries the s19 sentence in place of a not-yet
- * count, which would say "5 not yet" of routes that cannot take the reader's
- * situation at all: the headline s19 would have written for
+ * The country's own line carries the written state's sentence in place of a
+ * not-yet count, which would say "5 not yet" of routes that cannot take the
+ * reader's situation at all: the headline the written state would say for
  * that country alone, then the quoted route, whose name is the link. The
  * text form is what the line reads as; the HTML form is the same words with
  * the door on the route's name. It is the line whatever the headline is:
  * the open one when something is open elsewhere, the named country's own
- * written state when nothing is (s26) — the line is the section's tally,
+ * written state when nothing is — the line is the section's tally,
  * and a reader who skips the masthead lands on it.
  */
 export interface WrittenStateTally {
@@ -55,7 +55,7 @@ export function writtenStateTally(dataset: Dataset, mark: WrittenStateMark, situ
 
 /**
  * The written state a zero-open result reads when the declared situation is
- * marked for the declared destination (s19): its headline, and its subline
+ * marked for the declared destination: its headline, and its subline
  * with the one door in it.
  */
 export interface WrittenState {
@@ -68,7 +68,7 @@ export interface WrittenState {
 
 /**
  * The written state itself, in place of "Nothing open", never in addition to
- * it (s19, point 3).
+ * it.
  *
  * `steps` is what the country's scored routes do take: the situations the
  * engine says they ask, less the fallback, in the option's short words and
@@ -78,8 +78,8 @@ export interface WrittenState {
  * On the four-country path the destination answer is "all", under which
  * nothing is marked — but the reader who answered it was asked which country
  * their agreement is in, and that answer is a one-country destination answer
- * (s21). It is the key there (s26), so the reader gets s19's written state on
- * both paths. One function, one copy — the direct path and the four-country
+ * and it is the key there, so the reader gets the same written state on both
+ * paths. One function, one copy — the direct path and the four-country
  * path read the same headline for the same answers, and only the rest sentence names the country, since
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.

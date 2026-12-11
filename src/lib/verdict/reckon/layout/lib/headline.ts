@@ -96,10 +96,10 @@ function nearestRouteWithinReach(answeredDataset: AnsweredDataset, reads: Headli
 }
 
 /** The headline's kind with nothing open, none unsettled and none within
- * reach. With steps, the step worth naming is the first the list offers
- * (s23) — an arranged answer or the job offer line is no step, so neither is
+ * reach. With steps, the step worth naming is the first the list offers —
+ * an arranged answer or the job offer line is no step, so neither is
  * counted or named (#175); with neither, nothing open, pointing at country
- * sections only where there are some (F7). */
+ * sections only where there are some. */
 function stepsOrNothingOpenHeadlineOf(compared: Compared): HeadlineLayout {
   const nearest = nearestStep(compared.steps);
   if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: stepKeyOf(nearest) };
@@ -108,10 +108,10 @@ function stepsOrNothingOpenHeadlineOf(compared: Compared): HeadlineLayout {
 
 /**
  * The headline's kind. A situation no scored route in the declared country
- * takes reads its written state (s19) — keyed, on the four-country path, by
- * the country the reader named at question 3 (s26) — in place of the
- * zero-open headlines. Nothing open otherwise: their rules met under an open
- * question is not "nothing open" (human's walk, 2026-09-10), and they lead
+ * takes reads its written state — keyed, on the four-country path, by
+ * the country the reader named at question 3 — in place of the
+ * zero-open headlines. Nothing open otherwise, unsettled routes: their rules
+ * met under an open question is not "nothing open", and they lead
  * whatever else is on screen, the route nearest within reach second (ruling
  * 12 on #187). Something open: the open routes, and that nearest route.
  */

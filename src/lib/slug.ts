@@ -24,9 +24,8 @@ const DIACRITICS = /\p{M}/gu;
 
 /**
  * Brackets come off from the inside out. A single pass over `\([^)]*\)` stops
- * at the first closing bracket, so "Researcher (Directive (EU) 2016/801)" kept
- * its tail and addressed itself `/netherlands/researcher-2016-801` — a URL
- * built from a directive number nobody searches for.
+ * at the first closing bracket, so "Researcher (Directive (EU) 2016/801)" would
+ * keep its tail and address itself by a directive number nobody searches for.
  */
 const withoutBrackets = (s: string): string => {
   let out = s;
@@ -49,10 +48,8 @@ export const countrySlug = (country: Country): string => slugify(country.name);
  * A route's address: its own `slug` where it has pinned one, and its name
  * otherwise.
  *
- * The name is for the reader and changes when it reads badly — the human's
- * walk on 2026-09-10 corrected four of them. The address is a promise to
- * everyone who linked to it, and it moved with the name until this line
- * (four live pages, days after the sitemap went to the search engines).
+ * The name is for the reader and changes when it reads badly. The address is
+ * a promise to everyone who linked to it, so a pinned slug holds it still.
  */
 export const routeSlug = (route: Route): string => route.slug ?? slugify(route.name);
 
@@ -62,10 +59,8 @@ export const routePath = (country: Country, route: Route): string =>
 /**
  * The country's own page — the directory the route pages already live in.
  *
- * `/germany/` answered 404 on the live host while `/germany/eu-blue-card-general`
- * answered 200: the address a person shortens a URL to, and the one a crawler
- * climbs to, was the one address nothing was served at (product critique B2,
- * 2026-09-08). No trailing slash, so it is written the way every other internal
+ * It is the address a person shortens a route's URL to, and the one a crawler
+ * climbs to, so something must be served there. No trailing slash, so it is written the way every other internal
  * path here is written and reaches `url()` the same shape.
  */
 export const countryPath = (country: Country): string => `/${countrySlug(country)}`;
@@ -79,7 +74,7 @@ export const routeCheckPath = (route: Route): string => `/?route=${route.id}`;
 /**
  * A country page's address. It lives beside the route pages' addresses, not in
  * the country page, so the 404 and the sitemap read it without importing a page
- * (ruling 2 on #323).
+ * (#323).
  */
 export interface CountryAddress {
   country: Country;

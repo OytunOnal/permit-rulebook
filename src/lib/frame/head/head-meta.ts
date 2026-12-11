@@ -8,10 +8,8 @@ import { SOCIAL_CARD_HEIGHT, SOCIAL_CARD_WIDTH } from "../../social-card.js";
  * The head a page shares with every other page: the description a search
  * result reads, the canonical address, and the card a link preview draws.
  *
- * It was written out three times — the route page, the country page, the data
- * page — with the same eleven tags and three chances to drift (Standards
- * review, 2026-09-08). The title and the description are the page's own; the
- * rest is the product's, and the product says it once.
+ * The title and the description are the page's own; the rest is the
+ * product's, and the product says it once, so no page's tags can drift.
  */
 export function headMeta(page: {
   title: string;
@@ -22,8 +20,7 @@ export function headMeta(page: {
   /**
    * What a link preview says, where it is not the tagline and the description.
    * The interview's is its own promise, written for the person who has not
-   * clicked yet (Standards review, 2026-09-08 — it used to hand-write thirteen
-   * tags to say so).
+   * clicked yet.
    */
   preview?: string;
 }): string {

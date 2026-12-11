@@ -9,9 +9,8 @@ import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../traffic-c
 /**
  * The content-security policy every page carries, as a meta element.
  *
- * The traffic counter is the first third-party script this site has ever run
- * (2026-09-08), and a page with no policy would let any injected script talk to
- * anywhere. This names the two hosts the product actually uses and hashes the
+ * The traffic counter is a third-party script, and a page with no policy would
+ * let any injected script talk to anywhere. This names the two hosts the product actually uses and hashes the
  * one script that is written inline, so nothing else executes.
  *
  * A meta policy cannot express `frame-ancestors` or `report-uri` — those need a
@@ -32,10 +31,9 @@ import { TRAFFIC_COUNTER_REPORTS, TRAFFIC_COUNTER_SCRIPT } from "../../traffic-c
  *
  * One policy for the whole site: a test reads the home page's and asserts
  * every other page carries the same bytes, because a page with a policy of its
- * own is a page nobody compares. Assembling the list at each call site is how
- * the interview's pre-paint script gave the home page a policy three other
- * pages did not have (s10, 2026-09-15). A page that does not run one of these
- * is not harmed by its hash being named.
+ * own is a page nobody compares, so the list is assembled here and not at each
+ * call site. A page that does not run one of these is not harmed by its hash
+ * being named.
  */
 const INLINE_SCRIPTS = [MENU_SCRIPT, FIRST_PAINT_SCRIPT, COPY_SCRIPT];
 
@@ -46,8 +44,7 @@ export function contentSecurityPolicy(): string {
   // `astro dev` injects inline scripts of its own (hot reload, the toolbar),
   // which this policy blocks — and hashing a dev server's changing script would
   // be hashing nothing. The policy ships with the BUILD, and the built site is
-  // where it is proven: `npm run smoke` and the CSP cases both walk `dist`
-  // (2026-09-08).
+  // where it is proven: `npm run smoke` and the CSP cases both walk `dist`.
   if (import.meta.env?.DEV) return "";
   const scripts = ["'self'", TRAFFIC_COUNTER_SCRIPT, ...INLINE_SCRIPTS.map(sha256)];
   const policy = [

@@ -2,16 +2,15 @@
 import { remainingQuestions, type Dataset, type Question, type WatchState } from "permit-rulebook-data";
 // The first question is the same for everyone until an answer is given, so the
 // build draws it — through the very code the interview draws every later
-// screen with, never a second copy of the markup (s10, 2026-09-15).
+// screen with, never a second copy of the markup.
 // The question screens' masthead is drawn by the same function, server and
-// client alike, so "Start over" cannot leave a stale claim on question 1
-// (product-critique v0.7, B4).
+// client alike, so "Start over" cannot leave a stale claim on question 1.
 import {
   declarationHtml, holdLineHtml, questionCardHtml, questionMastheadOf, standInsOverQuestionOneHtml,
 } from "./interview-screen/interview-screen.js";
 // The three things the page must know about the reader before it paints, read
 // in <head>, and the rules that paint the shape the interview would have
-// chosen from them (s10, 2026-09-15).
+// chosen from them.
 import { FIRST_PAINT_SCRIPT, FIRST_PAINT_STYLE } from "./first-paint.js";
 // The frame's pieces, the policy among them, computed where node:crypto
 // lives — never in the client bundle: the policy, the icon links, the link
@@ -64,8 +63,8 @@ function interviewHeadHtml(frame: InterviewFrame): string {
 /** The body up to the client script: the frame around the masthead and the box, then the menu's script. */
 function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
   // A verdict's Steps line sits under the masthead's rule and before the
-  // declarations and the notices, so it is on a phone's first screen (ruling
-  // 24 on #420). Empty on every other screen.
+  // declarations and the notices, so it is on a phone's first screen (#420).
+  // Empty on every other screen.
   return `<div class="wrap">${frame.header}${interviewMastheadHtml(frame)}<div id="${escapeAttribute(INTERVIEW_PAGE_IDS.stepsLine)}"></div>${
     boxAndLedgerHtml(dataset)}${frame.footer}</div>`
     + "<!-- The header's menu, from the same source the generated pages inline. -->"
@@ -79,15 +78,15 @@ function interviewBodyHtml(dataset: Dataset, frame: InterviewFrame): string {
  * The promise shortens once it has been read, and a reader with a record read
  * it last time. Both are painted, and the promise the pre-paint script seeds
  * says which one this reader gets, so nothing swaps the text after the first
- * paint (s10).
+ * paint.
  *
  * For the reader owed a verdict, the hold line says where they are under the
  * eyebrow: their headline has no shape a stylesheet could reserve, so nothing
- * below the eyebrow is painted for them at all while the interview draws (s31).
+ * below the eyebrow is painted for them at all while the interview draws.
  *
  * The pair is one pair, two states. On the question screens it states the
  * same fact the route page states — when the rules were last read — and on
- * the results it becomes the record's own date (human, 2026-09-08). The box
+ * the results it becomes the record's own date. The box
  * never moves: only the words and the date inside it change.
  */
 function interviewMastheadHtml(frame: InterviewFrame): string {
@@ -106,7 +105,7 @@ function interviewMastheadHtml(frame: InterviewFrame): string {
  *
  * The question comes first in the document. On a phone the single column then
  * opens on the question instead of on the masthead, the intro and a growing
- * ledger (product-critique v0.7, F8); on a wide screen the grid puts the
+ * ledger; on a wide screen the grid puts the
  * ledger back on the left.
  */
 function boxAndLedgerHtml(dataset: Dataset): string {
@@ -132,7 +131,7 @@ function boxAndLedgerHtml(dataset: Dataset): string {
  * And, over it, the line for a reader whose own screen is not this one. The
  * card stays in the box under it, so the box is the same box, and a returning
  * reader is never shown a question they have already answered while the
- * interview loads (human's walk, 2026-09-15).
+ * interview loads.
  */
 function firstScreenHtml(dataset: Dataset, firstQuestions: Question[]): string {
   return questionCardHtml({

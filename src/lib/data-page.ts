@@ -34,13 +34,9 @@ import DATA_PAGE_RULES from "./data-page.css?raw";
 /**
  * The data page — the header's "The data", and the footer's.
  *
- * The critique's developer persona found "open data · CC BY 4.0" as unlinked
- * text with no repository, no JSON and no way to consume a product whose whole
- * claim is freshness (B3, 2026-09-08); the site map found the old `/status`
- * page — a Spine flow diagram written for us, not for a reader — reachable from
- * nowhere at all. This is the page that proves the liveness, one step from
- * anywhere: what the dataset holds today, what checks it, where to download it,
- * and where to say it is wrong.
+ * The page that proves the liveness, one step from anywhere: what the dataset
+ * holds today, what checks it, where to download it, and where to say it is
+ * wrong.
  *
  * `/status` still answers, because a URL that has been shared is a promise.
  */
@@ -56,7 +52,7 @@ interface DataPageContext {
  * end of the read range, every sentence of every notice included, since this
  * page hands the whole dataset over: a notice re-read today is a page read
  * today. The footer's range ends on the same reckoned day, so the two cannot
- * disagree (#323, ruling 1).
+ * disagree (#323).
  */
 function dataMastheadHtml(context: DataPageContext): string {
   const { facts: { counts, readRange } } = context;
@@ -65,8 +61,7 @@ function dataMastheadHtml(context: DataPageContext): string {
       <h1>${escapeHtml(DATA_HEADLINE)} <em>${escapeHtml(TAGLINE)}</em></h1>
       <p class="lede">${escapeHtml(dataLedeOpen(counts.scored, counts.quotedOnly, counts.countries))} ${
     // The last words are the door, in the page's inline link style: the lede
-    // is prose, so `tap` and not the button's `tap-min` (human's walk of the
-    // s16 preview, 2026-09-16).
+    // is prose, so `tap` and not the button's `tap-min`.
     dataLedeClose(`<a class="tap" href="${escapeAttribute(url(FEEDBACK_PATH))}">${escapeHtml(DATA_LEDE_CLOSE_TAIL)}</a>`)}</p>
     </div>
     ${rulesRead(readRange.newest)}
@@ -84,15 +79,12 @@ const dayFactHtml = (term: string, day: string): string =>
  * `changed` is the newest `retrieved_at` among VALUES and nothing else, which
  * is the only date the word "changed" allows: re-reading a notice is not a
  * value moving. It is narrower than the masthead's read date and can only ever
- * be older. They coincide on today's dataset, and coinciding today is not a
- * reason to print either one for the other (Spec review, 2026-09-15).
+ * be older. When the two coincide, that is no reason to print either one for
+ * the other.
  *
- * Decision 12: one date format on a page. `dataset_version` is stamped
- * 2026.09.10 and printed 2026.09.10, dots among dashes, two spellings of one
- * day in one list — which is the third format the route-page mock was made to
- * drop (critique F3). `datasetDay` is what the `datetime` attribute and the
- * footer have always taken; the visible text takes it too now (human's walk,
- * 2026-09-15). The version string in the dataset is untouched.
+ * One date format on a page: `dataset_version` is stamped with dots, so its
+ * visible text, like its `datetime` attribute and the footer, takes
+ * `datasetDay`'s dashed form. The version string in the dataset is untouched.
  */
 function datesFactsHtml(dataset: Dataset, facts: DatasetFacts): string {
   const { newestValueChanged: changed, watchRun: { lastRun } } = facts;
@@ -134,9 +126,8 @@ function dailyCheckHtml(run: WatchRun): string {
   return `${escapeHtml(DAILY_CHECK_CLAIM)}${
     lastRun ? ` — ${escapeHtml(LAST_RUN)} <b><time datetime="${escapeAttribute(lastRun)}">${escapeHtml(lastRun)}</time></b>` : ""
   }.${
-    // The exception, on the day there is one and on no other. The claim was
-    // true of 42 sources and false of two for five days in September, and the
-    // two backed values on live pages (s11). The date it names is the
+    // The exception, on the day there is one and on no other: an unread
+    // source can back values on live pages. The date it names is the
     // sources', so it is marked up like every other date on the site — which
     // is why the clause hands it over apart from its words.
     clause ? ` ${escapeHtml(clause.before)}<b><time datetime="${escapeAttribute(clause.since)}">${
@@ -227,8 +218,8 @@ export function dataPage(dataset: Dataset, state: WatchState): BuiltPage {
 /**
  * The old address, kept working.
  *
- * `/status` was linked from nowhere on the site, but a URL that has been shared
- * is a promise: it now says where the page went, links there, and sends a
+ * `/status` is linked from nowhere on the site, but a URL that has been shared
+ * is a promise: it says where the page went, links there, and sends a
  * browser after it. A static host has no redirect to offer, so the page is the
  * redirect — and it names its destination in words, for a reader whose browser
  * ignores the refresh. Its stamp and its footer come from `state`'s reckoning

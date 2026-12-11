@@ -13,15 +13,12 @@ import { countryMarkOf, type HeaderPlace, type NavLink } from "./site-header.js"
 /**
  * The site footer: the same block under every page.
  *
- * Each page had grown its own — the interview three links, a route page a
- * disclaimer and a health line, the country page three ends — so the way out
- * of the product depended on which page you were standing on (site map,
- * 2026-09-08). One footer, from the same source as the header.
+ * One footer, from the same source as the header, so the way out of the
+ * product does not depend on which page a reader is standing on.
  *
  * Its links look like links at rest: a resting underline, not the header's
- * borderless row. The isolated critique of the mock called an underline-on-
- * hover column "a list of words a mouse discovers", and a phone has no hover
- * at all.
+ * borderless row, since an underline on hover alone is found only by a mouse,
+ * and a phone has no hover at all.
  */
 export interface FooterPlace extends HeaderPlace {
   /** The route's own JSON, on a route page only. */
@@ -67,11 +64,9 @@ const SEP = "\u00a0\u00b7 ";
  * non-breaking space before the dot, its ordinary space after, with the held
  * token closed and reopened around that space.
  *
- * The parenthesis is a held token, and on the first day it carried a count —
- * "(last run 2026-09-16 · 1 source unread)", 2026-09-16, run 35098352421 — it
- * measured 350 px in a 348 px column at 390. So each half is held in its own
- * token, whole, and the line may break between them; the words are the same
- * to the byte, and on a clean day so is the markup (s15).
+ * The parenthesis with a count is wider than the 348 px column at 390, so each
+ * half is held in its own token, whole, and the line may break between them;
+ * on a clean day the markup has no break.
  */
 const SEP_BREAK = `${SEP.trimEnd()}</span> <span class="keep">`;
 

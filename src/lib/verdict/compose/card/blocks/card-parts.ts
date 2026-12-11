@@ -31,7 +31,7 @@ export const routeName = (screen: VerdictScreen, routeResult: RouteResult): stri
 /**
  * The route the reader arrived from, marked and findable: the mark is on the
  * card itself, so whichever group it lands in it is the same card the reader
- * was reading a moment ago (isolated v1-gate critique, 2026-09-08, B2).
+ * was reading a moment ago.
  */
 export const cameFromMark = (screen: VerdictScreen, routeResult: RouteResult): string =>
   routeResult.route.id === screen.cameFrom ? ` data-came-from="${escapeAttribute(routeResult.route.id)}"` : "";
@@ -43,7 +43,7 @@ export const cameFromNote = (screen: VerdictScreen, routeResult: RouteResult): s
 /**
  * What the interview asks of this route, in the plain words the route page
  * shows, and the door to the page itself: the same declared fact in both
- * places (route-page critique B3). An item the card dropped, linked to a path
+ * places. An item the card dropped, linked to a path
  * its route did not take (`notTaken`), is not counted (#315, ruling 5).
  */
 export function scopeFor(screen: VerdictScreen, routeResult: RouteResult, notTaken: ReadonlySet<string> = new Set()): string {
@@ -83,20 +83,19 @@ export function pointsLineHtml(dataset: Dataset, routeResult: RouteResult): stri
 
 /**
  * The way to look an unknown up, on the card it still binds — the dataset's
- * own `learn` link, never hardcoded (s3).
+ * own `learn` link, never hardcoded.
  *
  * Only on the route's live unknowns, as its standing hands them: on a
  * hard-failed route finding out changes nothing, and the link sends the reader
- * down a path that cannot open (critique #4). The box ends on the link, with
+ * down a path that cannot open. The box ends on the link, with
  * no full stop after it: the link is a tap-height box the line it sits on
  * cannot break inside (its own label wraps within it), so on a phone a stop
- * after it wraps onto a line of its own (v1.1 gate critique, P5), as the
- * route page's own box has it.
+ * after it wraps onto a line of its own, as the route page's own box has it.
  *
  * The label is the text of the link: a link says what the reader does there.
  * It is glossed like the rest of the card's words, on the screen's memory
  * (#151, ruling 8); the dataset's contract keeps citations out of it, whose
- * explainer would make a sentence underlined end to end (s28). Where the page
+ * explainer would make a sentence underlined end to end. Where the page
  * is a consolidated text, the glossed label is followed by what the page is
  * (#158). Any route the label names is said in full (#159).
  */

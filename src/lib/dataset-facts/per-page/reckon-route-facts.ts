@@ -3,7 +3,7 @@
  * Which quotes a route page prints, rule by rule, and the facts reckoned on
  * them: the page's stamp, and the sources the watch's last run could not read
  * of the ones it prints. The route page draws its cards from this one answer,
- * so a page and its stamp cannot disagree (#323, ruling 8).
+ * so a page and its stamp cannot disagree (#323).
  */
 import {
   deriveQuestions, forEachCriterion, isLocalization, isScored, noticeSources, provenancedValuesOf, referencedFields,
@@ -66,12 +66,9 @@ export interface RouteFacts {
  * Every provenanced value under one criterion, its paths included.
  *
  * `provenancedValuesOf` answers for a single criterion, and a disjunction's own
- * answer is only its condition source — so a card built on it alone printed the
- * `any` and dropped the two thresholds inside it. That is not a rendering
- * detail: the Spanish Blue Card states both of its salaries inside a
- * disjunction, and the page showed neither amount and neither quote. The
- * invariant caught it (`de-experienced-worker`, `es-blue-card`), which is what
- * the invariant is for.
+ * answer is only its condition source, so a card built on it alone would drop
+ * the thresholds inside it (the Spanish Blue Card states both of its salaries
+ * inside a disjunction).
  */
 function valuesUnder(criterion: Criterion): ProvenanceEntry[] {
   const out: ProvenanceEntry[] = [];
@@ -161,11 +158,9 @@ function printedCard(criterion: Criterion, notice?: Notice): PrintedCard {
  * The notices this route's page carries — the ones the dataset says are about
  * this permit.
  *
- * A route page has no reader, so nothing on it can match a notice's `when`.
- * Without this the unsettled question about an Algerian passport and the four
- * French talent cards would have stood on the results card and been silent on
- * the four pages that raise it: a page would have been quieter than a card
- * (s8).
+ * A route page has no reader, so nothing on it can match a notice's `when`;
+ * the page carries a notice by its route list, so it is never quieter than a
+ * results card about the same route.
  */
 function noticesOn(dataset: Dataset, route: Route): Notice[] {
   return (dataset.notices ?? []).filter((n) => (n.routes ?? []).includes(route.id));
@@ -174,7 +169,7 @@ function noticesOn(dataset: Dataset, route: Route): Notice[] {
 /**
  * The notices a route page prints: the ones about it, on a page that scores.
  * A page that does not score carries no results furniture, these blocks
- * included (s9).
+ * included.
  */
 function printedNotices(dataset: Dataset, route: Route): Notice[] {
   return isScored(route) ? noticesOn(dataset, route) : [];
@@ -220,9 +215,7 @@ function printedSources(route: Route, printed: PrintedQuotes): ProvenanceEntry["
  *
  * Of `unread`, the run's list, only the sources this page quotes are its own,
  * so a route page qualifies the daily-check claim only when one of ITS sources
- * went unread. The line used to count the whole list, and on the day one
- * German page did not answer, twenty-seven route pages that cite nothing on it
- * said "the last run did not reach one of them" (v1.1 gate critique, F3).
+ * went unread; a page citing nothing from an unread source says nothing of it.
  */
 export function reckonRouteFacts(dataset: Dataset, route: Route, unread: UnreadSource[]): RouteFacts {
   const printed = printedQuotesOf(dataset, route);

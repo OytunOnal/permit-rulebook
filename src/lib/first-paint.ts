@@ -8,16 +8,12 @@ import { RECORD_MAX_LENGTH, STORAGE_KEY } from "./record.js";
  * rules keyed to them, the seeds, the threshold, and the one step that takes
  * the covers off.
  *
- * s10 put the first question in the HTML, and the interview stopped moving.
- * What still moved was everything the module decided AFTER the HTML had
- * painted: the masthead's promise shortens for a reader who has answered
- * something, and the declaration panel folds away on a narrow screen. Both
- * decisions were taken 700 ms late, when the 220 KB module landed, and both
- * moved the page under a reader who was already reading it — the footer by
- * 44 to 140 px at 390x1400, which is only out of frame at 390x844 (Spec
- * review, 2026-09-15).
+ * The first question is in the HTML, but the masthead's promise shortens for a
+ * reader who has answered something, and the declaration panel folds away on a
+ * narrow screen. Taken when the module lands, both decisions would move the
+ * page under a reader already reading it.
  *
- * So the decisions are taken before the first paint instead, by the smallest
+ * So the decisions are taken before the first paint, by the smallest
  * script that can take them: it reads the two things the module would read —
  * the record, and the link the reader followed — plus the width, and writes
  * what it found on `<html>`. The stylesheet below does the rest, so the page
@@ -67,7 +63,7 @@ const HIDING: Record<Hiding, string> = {
 
 /** Where a stand-in stands while its cover is on: over the box, which keeps
  * its room because the card under it is hidden in place; or in the masthead,
- * under the eyebrow, where the reader's headline is about to be (s31). */
+ * under the eyebrow, where the reader's headline is about to be. */
 type Standing = "over the box" | "in the masthead";
 
 interface Cover {
@@ -94,7 +90,7 @@ const HIDDEN_UNDER_A_BOX_STAND_IN = {
  * answered, so the box says only that it is setting up. Both stand-ins sit
  * OVER question one rather than in place of it: the card keeps its height
  * because its contents are still there, only hidden, so the box those readers
- * meet is the box a fresh visit meets and nothing below it moves (s10). The
+ * meet is the box a fresh visit meets and nothing below it moves. The
  * screen the module then draws for them is not that box's height, so the
  * footer takes no room until it does, and appears at the page's end, where it
  * stays; and the ledger's count, which says "nothing yet" until the module
@@ -104,7 +100,7 @@ const HIDDEN_UNDER_A_BOX_STAND_IN = {
  * verdict and nothing the build painted is theirs but the frame. The
  * masthead's question is not their headline, and the verdict's has no one
  * shape a stylesheet could reserve — one to three lines, and a subline of two
- * to five, by what the rules said (measured 2026-09-16, s22). The card is not
+ * to five, by what the rules said. The card is not
  * their screen, and the ledger and the footer are about to be carried
  * thousands of pixels down by the routes. They take no room at all until the
  * module draws, because covered in place they would leave a thousand pixels
@@ -112,7 +108,7 @@ const HIDDEN_UNDER_A_BOX_STAND_IN = {
  * failure; the line stands in the masthead directly under the eyebrow. The
  * rule under the masthead goes with them: the masthead's height is the
  * verdict's, and a line that moved with it would be the one thing left to
- * watch (s31).
+ * watch.
  *
  * A fresh visit gets no cover: the page the build painted is already right.
  */
@@ -139,8 +135,8 @@ export const COVERS = {
  * The head script.
  *
  * The two started readers are told apart because the sentence for one is false
- * for the other: a reader with no answers cannot have answers brought back
- * (human's walk, 2026-09-15). A record wins over a link, because a reader who
+ * for the other: a reader with no answers cannot have answers brought back.
+ * A record wins over a link, because a reader who
  * has both does have answers on the device.
  *
  * The finished reader is told apart by one key of the record, read as the
@@ -151,8 +147,8 @@ export const COVERS = {
  *
  * `data-answered` says the reader has answered something (a record, or the
  * link that answered question one), so on a phone the ledger line already
- * stands above the question, where the module will keep it (s30, amendment
- * 6) — for the first screen even when the link's code is one the page does
+ * stands above the question, where the module will keep it — for the first
+ * screen even when the link's code is one the page does
  * not know: the head seeds the first paint, and the module writes it from its
  * own count only from the first gesture on. `data-narrow` says the ledger is a
  * disclosure here, and a closed one.
@@ -162,12 +158,11 @@ export const COVERS = {
  * route — because this string is inlined into the page, where nothing checks
  * a name against the dataset.
  *
- * The record is looked for under the current key only. The module still reads
- * the pre-rename one and carries it across, but its name is the working name
- * this product buried, and this script is INLINED into the page — where the
- * working name may not appear at all (s6 decision 1, and the sweep that holds
- * it). The cost is one masthead swap for whoever still has a record from
- * before the rename and has not answered anything since.
+ * The record is looked for under the current key only. The module also reads
+ * the legacy key and carries it across, but that key holds the product's
+ * retired working name, which may not appear in this INLINED script (the name
+ * sweep holds it). The cost is one masthead swap for a reader whose record is
+ * still under the legacy key.
  */
 export const FIRST_PAINT_SCRIPT = `
   (() => {
@@ -220,15 +215,15 @@ function coverRules(name: CoverName): string {
  * always the height of the longer one. Which one shows is seeded before the
  * first paint, but the seed cannot always be the page's word: a link whose
  * code the site no longer knows is painted as a reader who has started, and
- * the module finds nothing answered. Swapping promises of two heights moved
- * the whole interview under the reader (s10; #13), and the head cannot know
+ * the module finds nothing answered. Swapping promises of two heights would move
+ * the whole interview under the reader (#13), and the head cannot know
  * the codes without naming the dataset.
  *
  * The ledger ships open — that is what a reader with no script should get —
  * and on a narrow screen it is folded away here until the module closes it
  * properly, in the same task it takes the seed down. On a narrow screen, once
  * something is answered, the ledger line stands above the question and above
- * the verdict (s30, amendments 6–7).
+ * the verdict.
  *
  * The box takes no room until the ledger after it has been parsed. The
  * question comes first in the document and the grid puts the ledger beside it

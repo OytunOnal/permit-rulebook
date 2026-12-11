@@ -41,7 +41,7 @@ export const readOn = (day: string): string => `read ${day}`;
  * — a reason from a fixed set and the day we last looked — and these are its
  * sentences, on a route page and a results card alike, so one absence never
  * reads two ways. The free prose beside them (which document, what was tried)
- * is an addition, never the whole answer (review 2026-09-07).
+ * is an addition, never the whole answer.
  */
 export const UNSOURCED_REASON_SAID: Record<UnsourcedReasonWord, string> = {
   "scanned-image": "The authority publishes it only as a scan, so there is no text to quote.",

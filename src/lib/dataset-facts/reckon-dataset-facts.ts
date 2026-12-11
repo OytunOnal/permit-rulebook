@@ -6,7 +6,7 @@
  * print two newest days. `reckonDatasetFacts`, `countryFactsOf`, `routeFactsOf`
  * and the types leave this entry. Which quotes each route page prints is part
  * of the facts, so a route page draws its cards from the answer its stamp is
- * reckoned on (#323, ruling 8).
+ * reckoned on (#323).
  *
  * It reads no file: whoever builds a page reads the watch's state and passes
  * it in, so the facts can be reckoned on any dataset and any state.
@@ -34,8 +34,7 @@ export type { PrintedCard, PrintedQuotes, RouteFacts, RuleCardKind } from "./per
  *
  * The day is the one date on this site that moves without a person: every run
  * of the watch writes it, changed or not. The newest `retrieved_at` only a
- * person writes, so this is the one printed beside "re-read daily"
- * (devils-advocate, 2026-09-08).
+ * person writes, so this is the one printed beside "re-read daily".
  */
 export interface WatchRun {
   /** The day the watch last ran — empty where it never has. */
@@ -79,7 +78,7 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
   return {
     readRange: readRangeOf([...valueDays, ...noticeReadDaysOf(dataset)]),
     // Values and nothing else, the only date the word "changed" allows:
-    // re-reading a notice is not a value moving (Spec review, 2026-09-15).
+    // re-reading a notice is not a value moving.
     newestValueChanged: newestDayOf(valueDays),
     watchRun,
     counts: datasetCountsOf(dataset),
@@ -94,7 +93,7 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
 /**
  * The run `state` records: its day, and the sources that pass could not read,
  * of the ones a reader is looking at. A render about another run is handed a
- * state that carries that run (#382, ruling 22).
+ * state that carries that run (#382).
  */
 function watchRunOf(dataset: Dataset, state: WatchState): WatchRun {
   return { lastRun: state.last_run ?? "", unread: unreadSources(dataset, state) };

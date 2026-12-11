@@ -76,7 +76,7 @@ details.country-sec > summary > .country-name::before{content:"▸";display:inli
 details.country-sec[open] > summary > .country-name::before{content:"▾"}
 .tally{flex:1 1 0;font:600 .68rem var(--font-mono);letter-spacing:.06em;color:var(--color-muted);text-transform:none;text-align:right}
 /* The steps count is not a link, so it wears no link colour: ink, like the
-   step headings (ruling 9 on #55; the human's ruling on #178). */
+   step headings (ruling 9 on #55; #178). */
 .tally i{font-style:normal;color:var(--color-ink)}
 /* A Tally that is a sentence rather than a count: a sentence
    is read, not tallied, so it takes the mark's voice — the sans, the

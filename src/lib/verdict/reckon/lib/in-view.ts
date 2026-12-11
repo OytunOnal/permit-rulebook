@@ -10,17 +10,17 @@ import type { Step } from "./steps.js";
 export interface ResultsInView {
   /** The countries the destination answer leaves on the screen: the ones
    * it rules out disappear entirely, since their routes fail on a fact the
-   * reader chose, which is not information (s5). */
+   * reader chose, which is not information. */
   visible: Country[];
   /** Every scored result in those countries the authority does not close to
    * this passport, the route the reader came from first in its group. */
   results: RouteResult[];
   /** The routes this passport is shut out of: not open, not within reach
    * and above all not "not yet", a heading that invites the reader back with
-   * a better salary on a permit that will never be theirs (s8). */
+   * a better salary on a permit that will never be theirs. */
   closed: RouteResult[];
   /** The ids an open question hangs over: their rules are met, and whether
-   * the permit is open to the passport at all is the notice's question (s8). */
+   * the permit is open to the passport at all is the notice's question. */
   unsettledIds: Set<string>;
   notices: Notice[];
   /** The route the reader came from, by its id, or none. */
@@ -75,7 +75,7 @@ export function groupedRoutesOf(results: RouteResult[], closed: RouteResult[], u
 
 /** What a comparison is drawn from: the results in view, the whole screen's
  * groups, whether nothing is open anywhere, the steps in the order the screen
- * offers them (s23), the rows of the arranged answers, and what a job offer
+ * offers them, the rows of the arranged answers, and what a job offer
  * would free for an explorer (#175). */
 export interface Compared {
   inView: ResultsInView;
