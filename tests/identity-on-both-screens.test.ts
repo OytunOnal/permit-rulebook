@@ -60,7 +60,7 @@ function readStampStateInPage(readStampText: typeof readStampTextInPage): string
 
 /** In the page: the tagline under the question, as JSON: its own line, one step smaller. On a
  * route page it is the H1's next element rather than its em — the heading is
- * the route's name alone since s27 — and the same three things must hold. */
+ * the route's name alone — and the same three things must hold. */
 function readHeadingInPage(): string {
   const h1 = document.querySelector("h1")!;
   const next = h1.nextElementSibling;
@@ -194,7 +194,7 @@ async function measureBothScreens(
       if (path === RESULTS) {
         // The results screen, which is where this page carries the
         // "Record generated" stamp; unseeded, `/` is question one and
-        // states the rules-read date instead (human, 2026-09-08).
+        // states the rules-read date instead.
         const interview = new InterviewPage(site);
         await interview.seed(FINISHED);
         await openAtRest(interview, page);
@@ -265,7 +265,7 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
 
       // The pair must never push the page sideways. `measure:taps` walks the
       // results screen before any answers, where the stamp is still hidden,
-      // so this is the only check that sees it (2026-09-08).
+      // so this is the only check that sees it.
       for (const [path, m] of Object.entries(seen))
         expect(m.overflow as number, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
 
@@ -282,10 +282,10 @@ describe.skipIf(skipped !== null)(LANDS_IDENTICALLY, () => {
 });
 
 /**
- * The first screen carries the pair too (human, 2026-09-08).
+ * The first screen carries the pair too.
  *
- * It was hidden until a record existed, so the one screen every reader sees
- * first had an empty right-hand side. On the questions it states the fact a
+ * Hidden until a record exists, it would leave the one screen every reader
+ * sees first with an empty right-hand side. On the questions it states the fact a
  * route page states — when the rules were last read — and on the results it
  * becomes the record's own date. One pair, two states, and the box does not
  * move between them.

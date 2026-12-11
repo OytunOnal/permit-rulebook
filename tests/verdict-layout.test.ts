@@ -273,7 +273,7 @@ describe("a country with something to act on opens, and its row names each actio
 
 /** A researcher with a French hosting agreement on the direct path: nothing open. */
 const FRENCH_RESEARCHER_DIRECT: Profile = { destination: "fr", situation: "research" };
-/** The same researcher on all four, France named at question 3, nothing open anywhere (s26's walk). */
+/** The same researcher on all four, France named at question 3, nothing open anywhere. */
 const FRENCH_RESEARCHER_ON_FOUR: Profile = {
   destination: "all", situation: "research", situation_country: "fr", citizenship: "TR", qualification: "none",
   nl_recent_grad: "no", top200_grad: "no",

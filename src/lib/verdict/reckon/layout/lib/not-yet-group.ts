@@ -26,7 +26,7 @@ export interface NotYetRows {
 }
 
 /** The fewest step-gated rows that fold into one line (the Fold's floor): one
- * "needs a job offer" row per country was information, sixteen were noise. */
+ * "needs a job offer" row per country is information, sixteen are noise. */
 const FOLD_MIN_GATED_ROWS = 3;
 /** The fewest rows placed in another country that fold into one line: one
  * such route keeps its own row. */

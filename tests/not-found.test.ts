@@ -12,14 +12,14 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * B4 — a wrong URL landed the visitor on GitHub's own error page.
+ * A wrong URL lands the visitor on this product's own error page.
  *
- * The isolated critique of 2026-09-08 requested `/nope-not-here` from the live
- * host and got a body titled "Page not found · GitHub Pages": another company's
- * branding, no masthead, no way back, nothing. A mistyped link, a shared link
- * that lost a character, a route slug that changed — every one of them ended
- * there. GitHub Pages serves `/404.html` for an unknown path if the site
- * carries one, so the fix is a page in this product's own design.
+ * Without one, `/nope-not-here` on the live host answers with a body titled
+ * "Page not found · GitHub Pages": another company's branding, no masthead, no
+ * way back, nothing. A mistyped link, a shared link that lost a character, a
+ * route slug that changed — every one of them ends there. GitHub Pages serves
+ * `/404.html` for an unknown path if the site carries one, so the site carries
+ * a page in this product's own design.
  *
  * Two halves, as with the browser checks: the page as it is generated, which
  * this suite can read without a build, and the file the build actually emits,

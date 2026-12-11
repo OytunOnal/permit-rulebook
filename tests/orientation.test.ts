@@ -18,14 +18,13 @@ import { readText } from "./read-text.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * The Orientation lens (RUBRIC 1.3), which the site map's own birth demanded.
+ * The Orientation lens (RUBRIC 1.3).
  *
- * The product reached 29 pages with every screen approved on its own and nobody
- * owning the space between them: the interview navigated by its footer, a route
- * page by a crumb, a country page by nothing, and from Germany there was no way
- * to France at all (site map, 2026-09-08). A header that differs between pages
- * is the same defect wearing a fix, so the first case here is that every page
- * ships the identical header markup.
+ * Screens approved one by one leave nobody owning the space between them: the
+ * interview navigated by its footer, a route page by a crumb, a country page
+ * by nothing, and no way from Germany to France at all. A header that differs
+ * between pages is the same defect wearing a fix, so the first case here is
+ * that every page ships the identical header markup.
  */
 
 /** The header as it stands in the page, from `<header class="site-head">` to its close. */
@@ -38,8 +37,8 @@ const findSiteHeader = (html: string): string => {
 
 /**
  * The same header with the two things that legitimately differ taken off, so
- * pages compare: the current-page marks, and — since s13 put the four countries
- * under one word — the disclosure's word itself, which is the country's own
+ * pages compare: the current-page marks, and — with the four countries under
+ * one word — the disclosure's word itself, which is the country's own
  * name on a page that belongs to one (`tests/feedback-in-the-frame.test.ts`). Everything else in the
  * header must be the same bytes on every page.
  */
@@ -162,8 +161,7 @@ describe("everything is reachable, and not only from a footer", () => {
  * Why the proof is not in English, said on the page that answers for the data.
  *
  * A reader from India, Nigeria or Brazil meets six sentences of German statute
- * on a results card and is told nothing about why they are not translated
- * (isolated v1-gate critique, 2026-09-08, F4). The human's ruling: they never
+ * on a results card and must be told why they are not translated: they never
  * will be, and the site says so — a translation would be our words standing
  * beside the authority's, and the original is the record.
  */

@@ -179,7 +179,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
         for (const e of provenancedValuesOf(c)) held.add(escapeHtml(e.value.quote));
       });
       // Both halves of a statement: its own words, and — where the authority
-      // names the passports it does not bind — the carve-out's (s7). A page
+      // names the passports it does not bind — the carve-out's. A page
       // with no reader shows both, so it holds both.
       for (const st of routeStatements(address.route))
         for (const value of statementSources(st)) held.add(escapeHtml(value.quote));
@@ -188,7 +188,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       // Algerian talent question stands on two authorities disagreeing and on
       // the page that says what the reader gets instead, and all three are
       // printed on the four pages that raise it — a page is never quieter
-      // than a card (s8). The scoping is the dataset's, not the page's: a
+      // than a card. The scoping is the dataset's, not the page's: a
       // notice held for another route is still a sentence this page may not
       // print.
       for (const n of listNoticesOn(SHIPPED_DATASET, address.route))

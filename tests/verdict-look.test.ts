@@ -38,7 +38,7 @@ const FOUR_SPAIN_JOB_OFFER: Profile = {
   fr_local_contract: "no", nl_recent_grad: "no", top200_grad: "no", de_stay6m: "no", partner_ck: "no",
 };
 
-/** An offer in Berlin (persona P1, s23): steps the reader can take —
+/** An offer in Berlin (persona P1): steps the reader can take —
  * recognition, experience, German. Spain's reader above has none: what would
  * open more there is a hosting agreement, an arranged answer (#175). */
 const GERMANY_JOB_OFFER: Profile = {

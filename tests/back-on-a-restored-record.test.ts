@@ -293,11 +293,10 @@ describe.skipIf(skipped !== null)("back and forward walk the questions", () => {
   }, 180000);
 
   /**
-   * A mid-interview reload emptied the page's own list while the browser
-   * kept every entry it had pushed: `step` restarted at 0 with
-   * `history.length` still at 5, so browser Back found no screen to restore
-   * and the page's own Back fell through to the edit path (Spec review,
-   * 2026-09-08).
+   * A mid-interview reload must not empty the page's own list while the
+   * browser keeps every entry it has pushed: with `step` back at 0 and
+   * `history.length` still at 5, browser Back finds no screen to restore and
+   * the page's own Back falls through to the edit path.
    */
   it("after a reload both Backs still land on the same previous question, and forward returns", async () => {
     await expectBothBacksAgreeAfterAReload();

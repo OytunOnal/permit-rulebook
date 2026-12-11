@@ -127,8 +127,8 @@ function expectDataLineStatesTheReadSpan() {
   const footer = readSiteFooter(drawFrameAlone(SHIPPED_DATASET));
   expect(footer).toContain(`${READ_RANGE_OPENING}<b><time datetime="${read.oldest}">`);
   // "Re-read daily" is a claim, so the day it last happened is printed with
-  // it, from the watch's own state (devils-advocate, 2026-09-08) — and, on
-  // a day that run left a source unread, how many (s11).
+  // it, from the watch's own state — and, on a day that run left a source
+  // unread, how many.
   const state = readWatchDay();
   expect(readSeenText(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
   expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
@@ -317,7 +317,7 @@ async function expectNothingHeldWiderThanItsColumn() {
 describe.skipIf(skipped !== null)("the footer lays out where it says it does", () => {
   // The mock's own steps: three columns, two on the narrow side, one below 480. Measured
   // per page, because a count that depends on how wide the page happens to be
-  // is not a design (Spec review, 2026-09-08).
+  // is not a design.
   for (const [width, columns] of [[1100, 3], [WIDE_FROM_PX, 3], [WIDE_FROM_PX - 1, 2], [600, 2], [481, 2], [390, 1]] as const)
     it(`${columns} column${columns === 1 ? "" : "s"} at ${width} px`, () => expectFooterColumnsAt(width, columns), 180000);
 

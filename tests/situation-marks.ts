@@ -5,7 +5,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
  * The situation question's marks and the written state they lead to, as the
- * s19 cases and the mark's markup guard read them (ruling 22 on #312).
+ * written-state cases and the mark's markup guard read them.
  */
 
 /** The written state as a reader meets it: the headline, the subline as
@@ -38,7 +38,7 @@ export const drawSituationScreen = (destination: string): string =>
   });
 
 /** The marks on a drawn situation screen, keyed by the option they sit under.
- * The mark carries an id since s21 (its button is described by it); what is
+ * The mark carries an id (its button is described by it); what is
  * read here is the mark, whatever else it carries. */
 export function readMarks(html: string): Record<string, string> {
   const out: Record<string, string> = {};

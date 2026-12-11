@@ -23,14 +23,14 @@ const readCollapsedText = (html: string): string =>
 const DEGREE = SHIPPED_DATASET.fields.find((f) => f.id === "qualification")!.options!.find((o) => o.value === "degree")!.label;
 
 /**
- * Five small slips (v1.1 gate critique, P8).
+ * Five small slips.
  *
- * Five things the critic saw on the live build and the walks confirmed: the
- * phone's Menu button says Menu while open; the disclosure mark on a country
- * section sits at the far left of the line with the name in the middle; the
- * 404 says "start from your own situation" twice to a screen reader and once
- * to a sighted one; the ledger's pencil wraps alone to a second line; a route
- * page's H1 is a name, a full stop and a sentence. Each is a decision below.
+ * Five things easy to get wrong: the phone's Menu button saying Menu while
+ * open; the disclosure mark on a country section at the far left of the line
+ * with the name in the middle; the 404 saying "start from your own situation"
+ * twice to a screen reader and once to a sighted one; the ledger's pencil
+ * wrapping alone to a second line; a route page's H1 as a name, a full stop
+ * and a sentence. Each is a decision below.
  */
 
 describe("the menu button says what it does", () => {

@@ -9,20 +9,20 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * The human's walk, 2026-09-08.
+ * A transfer is not a job offer, and the screen says so where the reader would ask.
  *
  * Profile: the Netherlands, a transfer to the employer's branch there, a
  * Turkish passport, €5,942 or more, no Dutch degree, not a designated
- * institution, 30–35. The leverage box said "With a job offer → Highly skilled
- * migrant — 30 or older would be met", and the reader asked: I already have my
- * employer's branch there — doesn't that count as a job offer?
+ * institution, 30–35. Offered "With a job offer → Highly skilled migrant — 30
+ * or older would be met", this reader asks: I already have my employer's
+ * branch there — doesn't that count as a job offer?
  *
- * It does not, and the two places that could have said so said nothing: the
- * answer he picked, and the step he was offered. Both say it now, and neither
- * names a country — the place comes from what he declared.
+ * It does not, and the two places that can say so do: the answer he picked,
+ * and the step he is offered. Neither names a country — the place comes from
+ * what he declared.
  */
 
-// The human's walk above, answer for answer, so every case reads the profile the reader was standing on.
+// The walk above, answer for answer, so every case reads the profile the reader stands on.
 const WALK = {
   destination: "nl", citizenship: "TR", situation: "ict", salary_eur_month: "band_6",
   nl_recent_grad: "no", top200_grad: "no", age_band: "a30to35",
@@ -69,7 +69,7 @@ describe("the answer and the step both say what they mean", () => {
 
 /** Still deciding where to go: every step forks per country, so each row has a
  * place of its own that the reader has not declared. A real passport, since
- * the record keeps only answers a question offers (s25). */
+ * the record keeps only answers a question offers. */
 const EXPLORER = {
   destination: "all", citizenship: "IN", situation: "none",
   qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",
@@ -101,10 +101,10 @@ describe("the step says what it means, from the verdict", () => {
   });
 
   /**
-   * The phone walk of 2026-09-08: a reader still deciding where to go was told
-   * "With a job offer in your offer, transfer or agreement in Germany", and
-   * under it a sentence about "an employer there itself" — the place wrong
-   * once and stated twice, then missing from the sentence entirely.
+   * A reader still deciding where to go is told the step's country once, and
+   * the sentence under it names the same one: never "With a job offer in your
+   * offer, transfer or agreement in Germany" over "an employer there itself",
+   * the place wrong once and stated twice, then missing from the sentence.
    */
   it("a forked step names its country once, and its sentence says the same one", () => {
     const rows = listStepRows(EXPLORER);

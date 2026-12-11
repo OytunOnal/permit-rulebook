@@ -1,6 +1,6 @@
 /**
- * What both halves of s25's suite (`experience-questions.test.ts`, `experience-questions-walk.test.ts`)
- * read: the shipped dataset, the two experience field ids, the critique's
+ * What both experience-question suites (`experience-questions.test.ts`,
+ * `experience-questions-walk.test.ts`) read: the shipped dataset, the two experience field ids, the critique's
  * reader and a plain-text reading of drawn HTML.
  */
 import rawDataset from "permit-rulebook-data/data/dataset.json";
@@ -20,7 +20,7 @@ export const SEVEN = "experience_7y";
  * The critique's reader, made concrete: a Turkish vocational worker with a
  * German offer whose qualification is not yet recognised — so the Opportunity
  * Card counts its points (a fully recognised qualification takes the direct
- * path and counts nothing, s23) and the experience rows show in the tally.
+ * path and counts nothing) and the experience rows show in the tally.
  * The experienced-worker route never reads recognition.
  */
 export const JOB_OFFER: Profile = {

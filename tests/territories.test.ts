@@ -14,7 +14,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 const passports = fieldOptions(SHIPPED_DATASET, "citizenship");
 
 /**
- * #160 — a territory typed in the passport search names its passport.
+ * A territory typed in the passport search names its passport.
  *
  * A dependent territory is no row of the list: its people hold the passport of
  * the country it belongs to. When what the reader typed is a territory's name

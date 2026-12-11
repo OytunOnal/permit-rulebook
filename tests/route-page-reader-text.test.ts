@@ -27,7 +27,7 @@ const pages = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 /**
  * The pages for routes the product states and does not score. They are route
  * pages in every other respect, and a handful of cases below are about the
- * results-shaped furniture they deliberately lack (s9).
+ * results-shaped furniture they deliberately lack.
  */
 const unscoredPaths = new Set(
   listRouteAddresses(SHIPPED_DATASET).filter((a) => !isScored(a.route)).map((a) => a.path),
@@ -99,7 +99,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       const callsToAction = [...page.html.matchAll(/href="\/\?route=([a-z0-9-]+)"/g)].map((m) => m[1]);
       // A route the interview never offers is a route no page may offer to
       // check: the way on from one of these is the country's own interview,
-      // which the shared header and footer carry (s9).
+      // which the shared header and footer carry.
       expect(callsToAction, page.path).toEqual(isScored(address.route) ? [address.route.id] : []);
     }
   });
@@ -114,7 +114,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       expect(text, page.path).toContain(whoFor);
       // Before the rules, not after the last of them. Anchored on the section
       // rather than on the first rule card, because a route the product does
-      // not score has statements and no cards (s9).
+      // not score has statements and no cards.
       expect(page.html.indexOf(whoFor.slice(0, 40))).toBeLessThan(page.html.indexOf('<section class="rules"'));
     }
   });
@@ -125,7 +125,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
       expect(text, page.path).toContain(DISCLAIMER);
       // Each page carries the addendum written for what it is: the scored
       // pages say they describe rather than decide, and the ones the checker
-      // does not ask about say it never rules on them at all (s9).
+      // does not ask about say it never rules on them at all.
       expect(text, page.path).toContain(
         unscoredPaths.has(page.path)
           ? ROUTE_PAGE_UNSCORED_ADDENDUM
@@ -263,7 +263,7 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     for (const page of pages) {
       const cards = [...page.html.matchAll(/<article class="rule">([\s\S]*?)<\/article>/g)].map((m) => m[1]);
       // A rule card is what a criterion renders as, so a route with no
-      // criteria has none — and must have none (s9).
+      // criteria has none — and must have none.
       if (unscoredPaths.has(page.path)) expect(cards.length, page.path).toBe(0);
       else expect(cards.length, page.path).toBeGreaterThan(0);
       for (const card of cards) {

@@ -13,8 +13,8 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * The identity pair is one drawing, used twice.
  *
  * The PR mark above a stamp, tilted the other way, its bottom-right corner on
- * the middle of the stamp's top edge: the route page's "Rules read" stamp since
- * 2026-09-07, the results page's "Record generated" stamp since 2026-09-08. The
+ * the middle of the stamp's top edge: the route page's "Rules read" stamp, the
+ * results page's "Record generated" stamp. The
  * rules live in `identity.css` and nowhere else — the route page inlines that
  * text, the results page links the same file — so the two screens cannot drift
  * into two identities.
@@ -79,7 +79,7 @@ describe(ONE_DEFINITION, () => {
     expect(identity, "precondition: identity.css places the pair").toContain(".masthead-with-stamps .stamps {");
     expect(builtCss).toContain(".masthead-with-stamps .stamps{");
     // What it renders, read off what it renders — the markup comes from
-    // `identity.ts` (Standards review, 2026-09-08).
+    // `identity.ts`.
     const built = read("dist/index.html");
     expect(built).toContain('class="stamps"');
     expect(built).toContain('class="mark"');
@@ -94,9 +94,9 @@ describe(ONE_DEFINITION, () => {
   });
 
   it("identity.css places the pair as well as drawing it", () => {
-    // Placement lived on each page until 2026-09-08 — the route page centred
-    // the pair, the results page pinned it flush right — so the two drifted on
-    // the one thing a reader compares them by. One rule now.
+    // Placement on each page — the route page centring the pair, the results
+    // page pinning it flush right — lets the two drift on the one thing a
+    // reader compares them by. One rule.
     for (const rule of [".masthead-with-stamps {", ".masthead-with-stamps > :first-child {", ".masthead-with-stamps .stamps {"])
       expect(identity, rule).toContain(rule);
     // Where they place it, centred and in its 37rem column, is measured on the
@@ -165,9 +165,9 @@ describe(ONE_DEFINITION, () => {
 });
 
 /**
- * The identity was written out four times — the route page, the country page,
- * the 404 and the interview — with the same words, the same classes and four
- * chances to drift (Standards review, 2026-09-08). `identity.css` holds the one
+ * The identity is written once: four copies — the route page, the country
+ * page, the 404 and the interview — with the same words and the same classes
+ * are four chances to drift. `identity.css` holds the one
  * set of rules that places it; `identity.ts` holds the one set of elements
  * those rules place.
  */
@@ -228,8 +228,8 @@ describe(ONE_SET_OF_ELEMENTS, () => {
   /**
    * Four links, and each is a size somebody actually asks for: the .ico for the
    * tab, the SVG for a display that can scale it, a 96px PNG because a search
-   * engine wants a square that is a multiple of 48 (Google's own rule — the
-   * site was in the results with no mark beside it, 2026-09-09), and a 180px
+   * engine wants a square that is a multiple of 48 (Google's own rule —
+   * without one the site is in the results with no mark beside it), and a 180px
    * PNG for a home screen.
    */
   it("every built page carries the same four icon links, and the files exist", () => {

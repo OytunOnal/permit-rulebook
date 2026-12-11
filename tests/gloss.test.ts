@@ -11,9 +11,9 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * A reader on a phone asked what "§" means (human walk, 2026-09-08).
+ * The shorthand on a card a stranger may not read: "§", and the acts it cites.
  *
- * It is in the name of every German route, so it reaches a stranger on the
+ * "§" is in the name of every German route, so it reaches a stranger on the
  * results card before any prose does — and the card is the screen most readers
  * see first. One first use per screen says it in words; after that the short
  * form stands, because a name repeated with its gloss stops being a name.
@@ -30,8 +30,7 @@ const RETIRED_EXPLAINER = "§ = section";
 function expectActSaidOnceInTheCitationsForm(): void {
   const glossary = createPageGlossary();
   // Outside a bracket, the act's words follow the citation in one form, the
-  // form any abbreviation takes there: "§ 18g AufenthG (the Residence Act)"
-  // (#151, story 25; the fix round, 2026-10-22).
+  // form any abbreviation takes there: "§ 18g AufenthG (the Residence Act)".
   expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
   expect(createPageGlossary().prose("§ 18g AufenthG")).toBe(`§ 18g ${createPageGlossary().prose("AufenthG")}`);
   // And does not then explain AufenthG a second time.
@@ -46,8 +45,8 @@ function expectActSaidOnceInTheCitationsForm(): void {
 /** Checks nothing inside a citation is expanded, and a run of several sections stays whole. */
 function expectCitationsLeftWhole(): void {
   // A route is known by its name, and a citation is a string a person pastes
-  // into a search box: "§ 19c / § 6 BeschV" has to survive whole (Spec
-  // review, 2026-09-08; it used to cut the run in half). The act is named
+  // into a search box: "§ 19c / § 6 BeschV" has to survive whole, never cut
+  // in half. The act is named
   // only where one section cites it; a run of several adds nothing and
   // leaves the act for the prose after it.
   expect(createPageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
@@ -99,8 +98,8 @@ describe("the section sign carries no explainer; the act it names is said once p
 });
 
 /** A German profile that opens German routes, so the cards carry § names.
- * A real passport: the record keeps only answers a question offers (s25), and
- * the class the rules reason with was never one (Spec review, 2026-09-08). */
+ * A real passport: the record keeps only answers a question offers, and
+ * the class the rules reason with is not one. */
 const GERMAN: Profile = {
   destination: "de", citizenship: "IN", situation: "offer",
   qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",
