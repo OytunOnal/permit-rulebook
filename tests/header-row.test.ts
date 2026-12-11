@@ -8,21 +8,15 @@ import { ds, skipped, warnFeedbackDoorNotWalked } from "./s13-feedback-door.js";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 
 /**
- * s13 — the feedback door: the header that carries the word *Feedback*,
- * measured rather than assumed.
+ * The header row that carries the word *Feedback*, measured rather than
+ * assumed: the row with the generic stack forced, and the opened list against
+ * every other item's box.
  *
- * The 2026-09-08 measurement warned that six items filled 94% of the row on
- * CI's fonts. The countries are under one word now and the row holds four
- * items — but "fewer items" is an argument, not a measurement, so the row is
- * measured with the generic stack forced, and the opened list is measured
- * against every other item's box.
- *
- * NOT at 761 px, the width first named for it. Below 960 px the header
- * folds behind Menu, since the row is too wide to sit beside the wordmark
- * there even on the wide side, so at 761 there is no row to measure — every item's box is 0 by 0, and the first draft of this
- * case passed on exactly that. The row is measured at the narrowest width it
- * IS a row, 960 px, where the header's container is at its tightest; 761 is
- * asserted for what it actually is there, the folded header.
+ * Below 960 px the header folds behind Menu, since the row is too wide to sit
+ * beside the wordmark there even on the wide side, and every item's box is 0
+ * by 0: a row measured there holds anything. So the row is measured at the
+ * narrowest width it is a row, 960 px, where the header's container is at its
+ * tightest, and the narrow/wide breakpoint is asserted folded.
  */
 
 const { PHONE } = await import("../scripts/browser/browser.mjs");
@@ -53,8 +47,8 @@ function readOpenListInPage(): string {
   const d = nav.querySelector("details")!;
   const list = d.querySelector(".list")!.getBoundingClientRect();
   const roundBox = (r: DOMRect) => [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
-  // The separator too: the list ran 45 px under it on the shortest word
-  // before the disclosure was given its margin (the human's walk, 2026-09-16).
+  // The separator too: on the shortest word the list overhangs the most, and
+  // only the disclosure's margin keeps it off the separator.
   const hits = [...nav.querySelectorAll(":scope > a, :scope > .sep")].map((a) => {
     const r = a.getBoundingClientRect();
     const overlap = !(r.right <= list.left || r.left >= list.right || r.bottom <= list.top || r.top >= list.bottom);
@@ -158,8 +152,7 @@ async function openedListThroughCloses(
 function openedListSeen(): Promise<OpenedListSeen> {
   return withSite<OpenedListSeen>(async ({ page: tab, url }) => {
     // Every word the summary can be, because the list is centred on the
-    // word and the shortest word overhangs the most: "Spain" ran 45 px
-    // under the separator where "Netherlands" ran 15 (measured, 2026-09-16).
+    // word and the shortest word overhangs the most.
     const words = await listOpenedOnEveryWord(tab, url, true);
     const { opened, escaped, again, outside } = await openedListThroughCloses(tab, url);
     return { opened, escaped, again, outside, words };
