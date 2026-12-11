@@ -1,10 +1,12 @@
 // @level application
 import {
-  SITUATION_FIELD, type Country, type Dataset, type RouteResult,
+  DESTINATION_FIELD, SITUATION_FIELD, periodOf, type Country, type Dataset, type Profile, type RouteResult,
 } from "permit-rulebook-data";
-import { writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
-import { groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes } from "../lib/in-view.js";
-import { headlineOf, namedCountryOf } from "./lib/headline.js";
+import { SITUATION_COUNTRY_FIELD, writtenStateMarkFor, type WrittenStateMark } from "../../../situations.js";
+import {
+  EVERY_COUNTRY_ANSWER, groupedRoutesOf, routeIdsOf, type Compared, type GroupedRoutes,
+} from "../lib/in-view.js";
+import { headlineOf, type HeadlineReads } from "./lib/headline.js";
 import { notYetGroupOf } from "./lib/not-yet-group.js";
 import { reckonRouteStandings } from "./lib/route-standing.js";
 import {
@@ -21,6 +23,19 @@ import type {
  * what the strip and each summary row count, and what kind of headline it
  * has. The files that draw word it; none of them decides it.
  */
+
+/** The country the reader named at question 3, where the destination is all
+ * four, or none: the direct path never asks question 3, so a country answer
+ * under a one-country destination names nothing. */
+const namedCountryOf = (answers: Profile): string | undefined =>
+  answers[DESTINATION_FIELD] === EVERY_COUNTRY_ANSWER ? answers[SITUATION_COUNTRY_FIELD] : undefined;
+
+/** What the headline reads off the answers and the dataset's questions, read
+ * here so the headline's file reaches nothing outside the project. */
+const headlineReadsOf = ({ dataset, answers }: AnsweredDataset): HeadlineReads => ({
+  destination: answers[DESTINATION_FIELD], situation: answers[SITUATION_FIELD], namedCountry: namedCountryOf(answers),
+  periodOf: (field) => periodOf(dataset, field),
+});
 
 /** The s19 mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
@@ -156,7 +171,7 @@ function oneCountryLayoutOf(answeredDataset: AnsweredDataset, compared: Compared
   const groups = groupsOf(answeredDataset, {
     grouped: compared.whole, steps, ...linesIn(compared, code), results: compared.inView.results,
   });
-  const headline = headlineOf(answeredDataset, compared);
+  const headline = headlineOf(answeredDataset, headlineReadsOf(answeredDataset), compared);
   return {
     kind: "one-country", country: code, strip: stripOf(compared), headline, groups, routeStandings: compared.routeStandings,
     stepsOnLine: (headlineNamesAStep(headline) || !steps.length) ? null : steps.length,
@@ -238,8 +253,9 @@ function countrySection(answeredDataset: AnsweredDataset, compared: ComparedWith
  */
 function countrySectionsLayoutOf(answeredDataset: AnsweredDataset, compared: ComparedWithRouteStandings): ComparedLayout {
   const { visible } = compared.inView;
-  const headline = headlineOf(answeredDataset, compared);
-  const lead = namedCountryOf(answeredDataset.answers);
+  const reads = headlineReadsOf(answeredDataset);
+  const headline = headlineOf(answeredDataset, reads, compared);
+  const lead = reads.namedCountry;
   const sections = namedFirst(visible, lead).map((country) => countrySection(answeredDataset, compared, { country, lead }));
   const holdings: CountryHolding[] = sections.map((s) => ({ country: s.country, steps: s.tally.steps, open: s.tally.open }));
   return {
