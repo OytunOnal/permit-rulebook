@@ -4,6 +4,7 @@ import { listCountryAddresses, listRouteAddresses } from "../src/lib/slug.js";
 import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { limitForScreens, skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { sayWhyNoBuild } from "./why-no-build.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { LIVE_WATCH_STATE, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { isArrowOnLastWordLine, isAsWideAsTextAndArrow, type CardLink } from "./card-link.js";
 import {
@@ -102,7 +103,7 @@ describe.skipIf(noBuild !== null)("the files the build writes", () => {
     // page's placement is first-paint-html's case; the policy's words are csp's.
     const built = new Map(readBuiltPages().map((p) => [p.where, p.html]));
     const drawn = drawPages(LIVE_WATCH_STATE).filter((p) => p.where !== "/");
-    expect(drawn.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(drawn, "the builders drew too few pages");
     for (const { where, html } of drawn) {
       const file = where === "/404" ? "/404.html" : `${where}/index.html`;
       expect(built.get(file)?.replace(POLICY_TAG, ""), file).toBe(html);
@@ -114,12 +115,12 @@ describe("every page its builder draws", () => {
   const pages = drawPages(PINNED_WATCH_STATE);
 
   it("opens every heading and sentence led by a country's name with a capital", () => {
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expect(lowerOpened(pages)).toEqual([]);
   });
 
   it("names a country with its article wherever its name falls in a heading or a sentence", () => {
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     expect(findArticleDropped(pages)).toEqual([]);
   });
 });

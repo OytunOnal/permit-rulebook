@@ -8,6 +8,7 @@ import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../s
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
@@ -351,7 +352,7 @@ describe("every address the site publishes is the address it serves", () => {
     const server = await serve(dist);
     try {
       const locs = listLocs(drawSitemapXml(SHIPPED_DATASET, PINNED_WATCH_STATE));
-      expect(locs.length).toBeGreaterThan(25);
+      expectAtLeastTheFewestPages(locs, "the sitemap lists too few pages");
       for (const loc of locs) {
         const path = new URL(loc).pathname;
         const res = await fetch(server.url(path), { redirect: "manual" });

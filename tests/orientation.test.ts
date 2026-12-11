@@ -12,6 +12,7 @@ import { DATA_PATH, FEEDBACK_PATH, composeAbsoluteUrl, resolveSiteUrl } from "..
 import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { dist } from "./browser-walk.js";
 import { drawFrameAlone, readSiteHeader } from "./frame-alone.js";
+import { expectAtLeastTheFewestPages } from "./fewest-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { drawPages, type ReaderPage } from "./reader-pages.js";
 import { readText } from "./read-text.js";
@@ -52,7 +53,7 @@ describe("one header, every page", () => {
   const pages = drawPages(PINNED_WATCH_STATE);
 
   it("every page carries the header, and it is the same markup on all of them", () => {
-    expect(pages.length, "the builders drew too few pages").toBeGreaterThan(25);
+    expectAtLeastTheFewestPages(pages, "the builders drew too few pages");
     const reference = dropMarks(readSiteHeader(drawFrameAlone(SHIPPED_DATASET)));
     for (const page of pages) {
       const header = findSiteHeader(page.html);
