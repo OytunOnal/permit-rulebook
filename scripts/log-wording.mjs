@@ -34,7 +34,7 @@ const MAX_LOGGED_LENGTH = 40;
  * reference, the host one names, the path one resolves to, a `content-type`
  * the origin chose. The live address is not among them; it is the other
  * population, and its rule is all or nothing — printed whole once it has
- * parsed, or not printed at all (`pageUrlOf`, in `carry-assets/carry.mjs`).
+ * parsed, or not printed at all (`parsePageUrl`, in `carry-assets/carry.mjs`).
  */
 export const shortenForLog = (text) => (text.length > MAX_LOGGED_LENGTH ? `${text.slice(0, MAX_LOGGED_LENGTH)}…` : text);
 

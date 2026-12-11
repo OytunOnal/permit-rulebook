@@ -9777,7 +9777,7 @@
     "exported": true
    },
    {
-    "name": "recordOfCarry",
+    "name": "runCarry",
     "kind": "fn",
     "exported": false
    },
@@ -9787,22 +9787,22 @@
     "exported": false
    },
    {
-    "name": "unreadableListWords",
+    "name": "wordUnreadableList",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "liveDigestsProblemsOf",
+    "name": "wordLiveDigestsProblems",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "carryRecordOf",
+    "name": "makeCarryRecord",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "pageUrlOf",
+    "name": "parsePageUrl",
     "kind": "fn",
     "exported": false
    }
@@ -14625,5 +14625,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "3138fe95589ee3f825bf995a8f7ebcf59a09cde3866adbf9ae119a7996ffcceb"
+ "digest": "cac23ffe1f1407c2e6ad96e08d7028b6c08bb0a337cbd146c479481f64158e07"
 }

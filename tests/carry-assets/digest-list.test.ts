@@ -23,7 +23,7 @@ async function listPublishedBy(buildDirectory: BuildDirectory & Pick<BuildInMemo
 }
 
 /** A build whose `_astro/` lists `files`, as they are, and writes its list in memory. */
-const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBuildDirectoryInMemory(), builtAssets: () => files });
+const buildListing = (files: { name: string; bytes: Buffer }[]) => ({ ...openBuildDirectoryInMemory(), listBuiltAssets: () => files });
 
 /**
  * The carry from a live deploy of the CSS and the JS whose digest list is

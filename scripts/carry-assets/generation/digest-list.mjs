@@ -57,14 +57,14 @@ const DIGESTS_LINE = new RegExp(`^([0-9a-f]{64}) {2}(${NAME_PATTERN})$`);
  * out before its `bytes` are read, so a file the list will never name cannot
  * fail the list either.
  */
-export function digestListOf(files, digestOf) {
-  const listed = files.filter(({ name }) => PLAIN_NAME.test(name)).sort(byName);
+export function makeDigestList(files, digestOf) {
+  const listed = files.filter(({ name }) => PLAIN_NAME.test(name)).sort(compareByName);
   const lines = [DIGESTS_HEADER, ...listed.map(({ name, bytes }) => `${digestOf(bytes)}  ${name}`)];
   return { text: `${lines.join("\n")}\n`, count: listed.length };
 }
 
 /** Two files in the order a plain `.sort()` puts their names: by code unit. */
-const byName = (a, b) => (a.name < b.name ? -1 : Number(a.name > b.name));
+const compareByName = (a, b) => (a.name < b.name ? -1 : Number(a.name > b.name));
 
 /**
  * Read a digest list, strictly.

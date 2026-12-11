@@ -91,7 +91,7 @@ async function expectUnwritableDistSurvived(): Promise<void> {
   // A build whose `_astro/` cannot be listed or written into, the way a
   // `dist/` holding `_astro` as a FILE refuses. That the disk adapter leaves
   // such a path as it was is `build-directory-on-disk.test.ts`'s.
-  const build = openBuildDirectoryInMemory({}, { refusing: ["builtAssets", "writeCarriedAsset", "writeDigestList"] });
+  const build = openBuildDirectoryInMemory({}, { refusing: ["listBuiltAssets", "writeCarriedAsset", "writeDigestList"] });
   try {
     const run = await flowRunInProcess(live.url, build);
     expect(run.status, run.out).toBe(0);

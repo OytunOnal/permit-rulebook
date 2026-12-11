@@ -77,12 +77,12 @@
  * window may be open is written where the outcome is decided, in
  * `outcome/outcome.mjs`.
  */
-import { DIGESTS_HEADER, DIGESTS_NAME, digestListOf } from "./generation/digest-list.mjs";
+import { DIGESTS_HEADER, DIGESTS_NAME, makeDigestList } from "./generation/digest-list.mjs";
 import { ATTESTED_REASONS, carryAttestedAssets } from "./live-deploy/attested-assets.mjs";
 import { LIST_REFUSALS, readLiveDigestsMatchingPage } from "./live-deploy/live-digests.mjs";
-import { LIVE_PAGE_REASONS, assetNamesOfLivePage } from "./live-deploy/live-page.mjs";
+import { LIVE_PAGE_REASONS, readLivePageAssetNames } from "./live-deploy/live-page.mjs";
 import { DECLINED, MAX_NAME } from "./generation/asset-names.mjs";
-import { outcomeOf } from "./outcome/outcome.mjs";
+import { classifyOutcome } from "./outcome/outcome.mjs";
 import { boundedList, sentenceOfError, wordForCount } from "../log-wording.mjs";
 
 // The digest list's name, why a page's reference is declined with the longest
@@ -109,7 +109,7 @@ export { DIGESTS_NAME, DECLINED, MAX_NAME, LIVE_PAGE_REASONS, ATTESTED_REASONS }
  * directory refuses it, and the flow turns that into a line.
  *
  * @typedef {{
- *   builtAssets: () => { name: string, bytes: Buffer }[],
+ *   listBuiltAssets: () => { name: string, bytes: Buffer }[],
  *   isBuilt: (name: string) => boolean,
  *   writeCarriedAsset: (name: string, bytes: Buffer) => void,
  *   writeDigestList: (name: string, text: string) => void,
@@ -167,7 +167,7 @@ function publishDigestList(buildDirectory, { dryRun, digestOf }) {
   if (!buildDirectory) return { status: "no build" };
   if (dryRun) return { status: "dry run" };
   try {
-    const list = digestListOf(buildDirectory.builtAssets(), digestOf);
+    const list = makeDigestList(buildDirectory.listBuiltAssets(), digestOf);
     buildDirectory.writeDigestList(DIGESTS_NAME, list.text);
     return { status: "published", count: list.count };
   } catch (error) {
@@ -200,18 +200,18 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
   // A throw is not one of the run's own bails and has none of their phrases to
   // carry, so this one blames nothing: what stopped the run is the caught
   // error, printed as its own line just above.
-  let record = carryRecordOf({ problems: [], where: "nowhere — the line above says what stopped this run" });
+  let record = makeCarryRecord({ problems: [], where: "nowhere — the line above says what stopped this run" });
   try {
-    record = await recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
+    record = await runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun });
   } catch (e) {
     record.problems.push(`anything: ${sentenceOfError(e)}`);
   }
-  return { ...record, outcome: outcomeOf(record), digestList };
+  return { ...record, outcome: classifyOutcome(record), digestList };
 }
 
 /**
  * What one run did: which names it carried and from where, which it left
- * behind and why. Every field `outcomeOf` reads to tell the three outcomes
+ * behind and why. Every field `classifyOutcome` reads to tell the three outcomes
  * apart comes from here. It runs in phases — parse the address, read the live
  * page, read its digest list, carry each asset — and each returns what it
  * found, which this merges in the order the phases ran, so the lines come out
@@ -243,10 +243,10 @@ export async function carryAssets({ origin, buildDirectory, liveAnswerFor, now, 
  * parsed, not what was handed in. `where` is what the counted line names where
  * a page would be, when there is no page. It is decided AT THE BAIL that ends
  * the run, because that is the only place that knows which bail it was: three
- * phrases reach the counted line with no page read, the two `pageUrlOf` chooses
+ * phrases reach the counted line with no page read, the two `parsePageUrl` chooses
  * about the origin and the one below about the build. Nothing of an unparsed value ever enters it.
  */
-async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun }) {
+async function runCarry({ origin, buildDirectory, liveAnswerFor, now, digestOf, dryRun }) {
   const deadline = now() + BUDGET_MS;
   /**
    * The live answer for `url`, with the request's timeout cut to what is left
@@ -260,22 +260,22 @@ async function recordOfCarry({ origin, buildDirectory, liveAnswerFor, now, diges
   // What every phase in `live-deploy/` is handed.
   const run = { buildDirectory, now, digestOf, dryRun, budgetMs: BUDGET_MS, deadline, answerWithinBudget };
 
-  const address = pageUrlOf(origin);
-  if (!address.pageUrl) return carryRecordOf(address);
+  const address = parsePageUrl(origin);
+  if (!address.pageUrl) return makeCarryRecord(address);
   // A build to fill, checked before a request is spent on a page whose assets
   // there is nowhere to put. The one bail that is not about the origin, so the
   // counted line says so rather than naming a variable nothing was wrong with.
   if (!buildDirectory) {
     const where = "nowhere — no build directory was given, so no page was asked for";
-    return carryRecordOf({ problems: ["anything: no build directory was given"], where });
+    return makeCarryRecord({ problems: ["anything: no build directory was given"], where });
   }
-  const page = await assetNamesOfLivePage(address.pageUrl, run);
-  if (page.needed.length === 0) return carryRecordOf(page);
+  const page = await readLivePageAssetNames(address.pageUrl, run);
+  if (page.needed.length === 0) return makeCarryRecord(page);
   const list = await readLiveDigestsMatchingPage(page, run);
-  const listProblems = liveDigestsProblemsOf(list);
-  if (!list.digests) return carryRecordOf({ ...page, problems: [...page.problems, ...listProblems] });
+  const listProblems = wordLiveDigestsProblems(list);
+  if (!list.digests) return makeCarryRecord({ ...page, problems: [...page.problems, ...listProblems] });
   const carry = await carryAttestedAssets(page, list.digests, run);
-  return carryRecordOf({ ...page, carried: carry.carried, problems: [...page.problems, ...listProblems, ...carry.problems] });
+  return makeCarryRecord({ ...page, carried: carry.carried, problems: [...page.problems, ...listProblems, ...carry.problems] });
 }
 
 /** The words of each refusal `live-deploy/live-digests.mjs` declares, from its values. */
@@ -283,11 +283,11 @@ const LIST_REFUSAL_WORDS = new Map([
   [LIST_REFUSALS.unanswered, ({ why }) => why],
   [LIST_REFUSALS.notPublished, ({ status }) => `answered ${status} — the live deploy published no digest list for this one to check bytes against`],
   [LIST_REFUSALS.bodyUnread, ({ why }) => `its body ${why}`],
-  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${unreadableListWords(listRefusal)}`],
+  [LIST_REFUSALS.unreadable, ({ listRefusal }) => `it ${wordUnreadableList(listRefusal)}`],
 ]);
 
 /** Why `generation/digest-list.mjs` refused a list's text, in words, from its `refused` code and values. */
-function unreadableListWords({ refused, line, name }) {
+function wordUnreadableList({ refused, line, name }) {
   if (refused === "no-header") return `does not begin "${DIGESTS_HEADER}"`;
   if (refused === "not-a-digest-line") return `line ${line} is not a sha256 and a name`;
   if (refused === "named-twice") return `names ${name} twice`;
@@ -298,7 +298,7 @@ function unreadableListWords({ refused, line, name }) {
  * The problems the digest-list phase's answer comes to, worded: its refusal,
  * which ends the run, or the needed names its list does not carry.
  */
-function liveDigestsProblemsOf({ refusal, unlisted }) {
+function wordLiveDigestsProblems({ refusal, unlisted }) {
   if (refusal?.code === LIST_REFUSALS.otherDeploy) {
     const { names } = refusal;
     return [
@@ -319,11 +319,11 @@ function liveDigestsProblemsOf({ refusal, unlisted }) {
 }
 
 /**
- * The record `outcomeOf` and the step's words read, from what the phases that ran found: a phase
+ * The record `classifyOutcome` and the step's words read, from what the phases that ran found: a phase
  * that never ran found nothing, and `where` is the page read whenever there
  * is one.
  */
-function carryRecordOf({ carried = [], declined = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", where = from }) {
+function makeCarryRecord({ carried = [], declined = [], problems, alreadyBuilt = [], needed = [], unserved = [], looked = false, from = "", where = from }) {
   return { carried, declined, problems, alreadyBuilt, needed, unserved, looked, from, where };
 }
 
@@ -369,7 +369,7 @@ function carryRecordOf({ carried = [], declined = [], problems, alreadyBuilt = [
  * it: whitespace, a line break and a fragment all end here rather than in a
  * request or in a log line.
  */
-function pageUrlOf(origin) {
+function parsePageUrl(origin) {
   // The two parse failures say nothing of the value, so they share one phrase.
   const unparsed = `a ${ORIGIN_VAR} no page could be read from`;
   if (typeof origin !== "string" || origin.trim() === "")
