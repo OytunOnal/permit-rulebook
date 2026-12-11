@@ -3,8 +3,8 @@ import {
   SITUATION_FIELD, fieldOptions, forEachCriterion, itemRows, routesAJobOfferFrees, unlockProfile,
   type Dataset, type FieldOption, type Profile, type RouteResult, type RoutesFreedByAJobOffer, type Unlock,
 } from "permit-rulebook-data";
-import { indexByUniqueKey } from "../../lib/by-key.js";
-import { findField } from "../../lib/field-of.js";
+import { findField } from "../../lib/find-field.js";
+import { indexByUniqueKey } from "../../lib/index-by-unique-key.js";
 import { decideFigureGaps } from "./figure-gaps.js";
 import { findBand } from "./money-shortfall.js";
 import type { AnsweredDataset, RouteWithStepTaken } from "./verdict-layout.js";
