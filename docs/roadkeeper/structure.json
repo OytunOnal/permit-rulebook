@@ -12983,6 +12983,11 @@
   ],
   "src/lib/countries.ts": [
    {
+    "name": "CodedCountries",
+    "kind": "type",
+    "exported": false
+   },
+   {
     "name": "countryOf",
     "kind": "fn",
     "exported": true
@@ -14157,5 +14162,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "58811940a894dd4b9e304ddbe2f0c2d13824331169e346a2ea9c9bd4c4b2366c"
+ "digest": "1a0ab6d5d886cc77bd292fc041dc93c847fba3f454e653f37001f889433076af"
 }

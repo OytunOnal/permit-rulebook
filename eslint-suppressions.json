@@ -1,9 +1,4 @@
 {
-  "src/lib/countries.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  },
   "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": {
     "roadkeeper/inner-levels-pure": {
       "count": 1
