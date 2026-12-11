@@ -5792,12 +5792,12 @@
   },
   {
    "from": "tests/five-slips-walk.test.ts",
-   "to": "tests/masthead-of.ts",
+   "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/five-slips-walk.test.ts",
-   "to": "tests/s26-walks.ts",
+   "to": "tests/masthead-of.ts",
    "kind": "dependency"
   },
   {
@@ -5903,6 +5903,11 @@
   {
    "from": "tests/footer.test.ts",
    "to": "tests/watch-state-at.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/four-country-walks.ts",
+   "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
   {
@@ -6058,6 +6063,46 @@
   {
    "from": "tests/hand-run-commands.test.ts",
    "to": "tests/throwaway-folder.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "scripts/browser/browser.mjs",
+   "kind": "type-only"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/copy/frame.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/first-paint.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "src/lib/slug.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/browser-walk.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/fallback-stack.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/header-row.test.ts",
+   "to": "tests/s13-feedback-door.ts",
    "kind": "dependency"
   },
   {
@@ -6687,7 +6732,7 @@
   },
   {
    "from": "tests/named-country-headline.test.ts",
-   "to": "tests/s26-walks.ts",
+   "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
@@ -7846,46 +7891,6 @@
    "kind": "dependency"
   },
   {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "scripts/browser/browser.mjs",
-   "kind": "type-only"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/copy/frame.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/first-paint.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "src/lib/slug.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/browser-walk.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/fallback-stack.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s13-header-row.test.ts",
-   "to": "tests/s13-feedback-door.ts",
-   "kind": "dependency"
-  },
-  {
    "from": "tests/s25-walk.test.ts",
    "to": "scripts/browser/browser.mjs",
    "kind": "type-only"
@@ -7967,7 +7972,7 @@
   },
   {
    "from": "tests/s26-walk.test.ts",
-   "to": "tests/s26-walks.ts",
+   "to": "tests/four-country-walks.ts",
    "kind": "dependency"
   },
   {
@@ -7978,11 +7983,6 @@
   {
    "from": "tests/s26-walk.test.ts",
    "to": "tests/wire.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s26-walks.ts",
-   "to": "src/lib/situations.ts",
    "kind": "dependency"
   },
   {
@@ -8032,17 +8032,17 @@
   },
   {
    "from": "tests/s27.test.ts",
+   "to": "tests/four-country-walks.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/s27.test.ts",
    "to": "tests/frame-alone.ts",
    "kind": "dependency"
   },
   {
    "from": "tests/s27.test.ts",
    "to": "tests/masthead-of.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "tests/s27.test.ts",
-   "to": "tests/s26-walks.ts",
    "kind": "dependency"
   },
   {
@@ -14012,5 +14012,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "d9d807c6c5af4823b8005827eed290f2c9837b955eb3cbe348d3ce309e87ea23"
+ "digest": "e3bfa0d43888045bfb1cc9f768e771d0867a4457bb37c0e7690434583355c007"
 }

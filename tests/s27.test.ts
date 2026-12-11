@@ -12,7 +12,7 @@ import { url } from "../src/lib/site.js";
 import { frameAlone, headerIn, interviewFrameAlone } from "./frame-alone.js";
 import { blocksIn, countryNamed, drawnRouteOn, everyDrawnRouteIn, verdictFor } from "./verdict-cards.js";
 import { NOT_FOUND_SENTENCE_KEY, headerOf, mastheadOf, nameOf } from "./masthead-of.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./s26-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./four-country-walks.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
 const textOf = (html: string): string =>

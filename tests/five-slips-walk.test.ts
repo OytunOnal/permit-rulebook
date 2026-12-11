@@ -12,7 +12,7 @@ import { DESK, PHONE, type PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { dist, evaluateAtRest, openAtRest, skipReason, warnNotWalked, withSite } from "./browser-walk.js";
 import { NOT_FOUND_SENTENCE_KEY, headerOf, nameOf } from "./masthead-of.js";
-import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./s26-walks.js";
+import { WALKED_TO_A_GERMAN_ROUTE, WALKED_TO_NOTHING_OPEN, ds } from "./four-country-walks.js";
 
 const read = (path: string): string => readFileSync(path, "utf8").split("\r\n").join("\n");
 
