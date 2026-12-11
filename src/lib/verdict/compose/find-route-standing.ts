@@ -2,7 +2,7 @@
 import type {
   ComparedLayout, ReckonedComparison, RouteStanding, Step, StepPlace, VerdictGroup,
 } from "../reckon/reckon-verdict.js";
-import { readOwnValueOrThrow } from "../lib/by-key.js";
+import { readOwnValueOrThrow } from "../lib/index-by-unique-key.js";
 
 /** A route's standing on a comparison's layout, by its id; a route the
  * layout stands nowhere is refused. */

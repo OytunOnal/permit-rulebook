@@ -6,7 +6,7 @@ import { readSiteBase } from "../scripts/site-base.mjs";
  * that is no URL must stop the run: read as the root, it drives a site that is
  * not there and every check fails for a reason none of them names.
  */
-describe("siteBase", () => {
+describe("readSiteBase", () => {
   it("is empty when SITE_URL is unset", () => {
     expect(readSiteBase("")).toBe("");
   });

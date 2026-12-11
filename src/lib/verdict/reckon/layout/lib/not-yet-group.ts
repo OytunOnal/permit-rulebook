@@ -1,5 +1,5 @@
 // @level application
-import { findField } from "../../../lib/field-of.js";
+import { findField } from "../../../lib/find-field.js";
 import { listRouteIds } from "../../lib/in-view.js";
 import type { AnswerRef, AnsweredDataset, Fold, VerdictGroup } from "../../lib/verdict-layout.js";
 
@@ -12,10 +12,10 @@ type Criterion = RouteResult["criteria"][number]["criterion"];
 
 /** What the not-yet group reads from the data package, handed over by the
  * layout's entry: where a row stands, and a field's options. */
-export interface NotYetDataReads {
+export interface NotYetReads {
   isPlacedElsewhere: (routeResult: RouteResult, answers: Answers) => boolean;
   isStepGated: (dataset: Dataset, routeResult: RouteResult, answers: Answers) => boolean;
-  fieldOptions: (dataset: Dataset, id: string) => { value: string; is_fallback?: boolean }[];
+  listFieldOptions: (dataset: Dataset, id: string) => { value: string; is_fallback?: boolean }[];
 }
 
 /** One section's not-yet rows, and what the section draws above them for the
@@ -41,9 +41,9 @@ function listWantedValues(criterion: Criterion): string[] {
 
 /** The path answers a failed criterion asks for; the fallback answer is never
  * one. */
-function listPathAnswersAskedBy(reads: NotYetDataReads, dataset: Dataset, criterion: Criterion): AnswerRef[] {
+function listPathAnswersAskedBy(reads: NotYetReads, dataset: Dataset, criterion: Criterion): AnswerRef[] {
   if (!("field" in criterion) || findField(dataset, criterion.field)?.kind !== "path") return [];
-  const options = reads.fieldOptions(dataset, criterion.field);
+  const options = reads.listFieldOptions(dataset, criterion.field);
   return listWantedValues(criterion).flatMap((value) => {
     const option = options.find((o) => o.value === value);
     return option && !option.is_fallback ? [{ field: criterion.field, value }] : [];
@@ -54,7 +54,7 @@ function listPathAnswersAskedBy(reads: NotYetDataReads, dataset: Dataset, criter
  * included, each once, in the order the rows first ask them: a fixed list of
  * every path answer would tell a reader who declared a transfer that they
  * need one. */
-function listPathAnswersNamedFor(reads: NotYetDataReads, dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
+function listPathAnswersNamedFor(reads: NotYetReads, dataset: Dataset, rows: RouteResult[]): AnswerRef[] {
   const asked = new Map<string, AnswerRef>();
   for (const cr of rows.flatMap((r) => r.criteria.filter((c) => c.outcome === "fail")))
     for (const answer of listPathAnswersAskedBy(reads, dataset, cr.criterion)) asked.set(`${answer.field}=${answer.value}`, answer);
@@ -79,7 +79,7 @@ function listElsewhereItems(rows: RouteResult[]): (string | Fold)[] {
  * items are listed in the order they are drawn, so the first row to use an
  * abbreviation explains it.
  */
-export function reckonNotYetGroup(reads: NotYetDataReads, answeredDataset: AnsweredDataset, notYetRows: NotYetRows): VerdictGroup | null {
+export function reckonNotYetGroup(reads: NotYetReads, answeredDataset: AnsweredDataset, notYetRows: NotYetRows): VerdictGroup | null {
   const { rows, stepsAndLinesAbove } = notYetRows;
   if (!rows.length) return null;
   const gated: RouteResult[] = [], elsewhere: RouteResult[] = [], individual: RouteResult[] = [];

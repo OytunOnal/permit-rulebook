@@ -8,7 +8,7 @@ export function readOwnValueOrThrow<T>(record: Record<string, T>, key: string, m
 }
 
 /** Each value by its key, as the entries list them; a key listed twice is
- * refused with the message `twice` writes for it. */
+ * refused with the message `describeTwice` writes for it. */
 export function indexByUniqueKey<T>(entries: [key: string, value: T][], describeTwice: (key: string) => string): Record<string, T> {
   const byKey: Record<string, T> = {};
   for (const [key, value] of entries) {

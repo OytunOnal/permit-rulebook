@@ -36,7 +36,7 @@ function readStepAfter(state: InterviewState, gesture: Gesture): InterviewStep {
 const openOnto = (record: KeptRecord, search: string): InterviewStep =>
   readStepAfter(EMPTY_INTERVIEW, { kind: "loaded", record, search });
 
-describe("interviewAfter: loaded", () => {
+describe("stepInterview: loaded onto no record, or a record still asking", () => {
   it("loaded onto no record: question one, no line, the first paint's landing, no beat, no save, no history move", () => {
     const step = openOnto(NO_RECORD, "");
     expect(step.screen).toEqual({ kind: "question", field: FIRST_FIELD, started: false });
@@ -75,7 +75,7 @@ describe("interviewAfter: loaded", () => {
   });
 });
 
-describe("interviewAfter: loaded", () => {
+describe("stepInterview: loaded onto a finished record, or one the rules have moved past", () => {
   it("loaded onto a finished record: the verdict, with the resumed line counting the answers kept, and no history move", () => {
     const step = openOnto(EU_PASSPORT, "");
     expect(step.screen).toEqual({ kind: "verdict" });
@@ -97,7 +97,7 @@ describe("interviewAfter: loaded", () => {
   });
 });
 
-describe("interviewAfter: answered", () => {
+describe("stepInterview: answered", () => {
   it("answered: the next question under the header, the beat, the record saved, a new history entry", () => {
     const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "answered", value: "degree" });
     expect(step.screen).toEqual({ kind: "question", field: "recognition_de", started: true });
@@ -138,7 +138,7 @@ describe("interviewAfter: answered", () => {
   });
 });
 
-describe("interviewAfter: editedRow and back", () => {
+describe("stepInterview: editedRow and back", () => {
   it("editedRow: the question reopened in place, the ledger folded and the card landed, the beat, no save", () => {
     const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });
@@ -166,7 +166,7 @@ describe("interviewAfter: editedRow and back", () => {
   });
 });
 
-describe("interviewAfter: kept", () => {
+describe("stepInterview: kept", () => {
   it("kept: the first unanswered question, landed as an answer is, a new history entry, nothing saved", () => {
     const editing = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" }).state;
     const step = readStepAfter(editing, { kind: "kept" });
@@ -186,7 +186,7 @@ describe("interviewAfter: kept", () => {
 });
 
 /** Where "Keep this answer" goes, said on its label (#56, ruling 6). */
-describe("interviewAfter: Keep this answer's target", () => {
+describe("stepInterview: Keep this answer's target", () => {
   it("Keep on an edit with questions left: the first question still asked, where kept lands", () => {
     const editing = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "editedRow", field: "situation" });
     expect(editing.keepGoesTo).toEqual({ kind: "question", field: "qualification" });
@@ -205,7 +205,7 @@ describe("interviewAfter: Keep this answer's target", () => {
   });
 });
 
-describe("interviewAfter: restarted", () => {
+describe("stepInterview: restarted", () => {
   it("restarted on /: an empty record, question one, no line, the record cleared, the entries gone", () => {
     const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "restarted", search: "" });
     expect(step.screen).toEqual({ kind: "question", field: FIRST_FIELD, started: false });
@@ -245,7 +245,7 @@ describe("interviewAfter: restarted", () => {
   });
 });
 
-describe("interviewAfter: the resumed line marks the return only", () => {
+describe("stepInterview: the resumed line marks the return only", () => {
   it("no gesture after the first screen gives the resumed line, on a question or the verdict", () => {
     for (const record of [GERMAN_THREE, EU_PASSPORT]) {
       const first = openOnto(record, "");
@@ -264,7 +264,7 @@ describe("interviewAfter: the resumed line marks the return only", () => {
   });
 });
 
-describe("interviewAfter: browserMoved", () => {
+describe("stepInterview: browserMoved", () => {
   it("browserMoved onto a later question: it shows in place, the card landed after the browser's restore, no history move", () => {
     const step = readStepAfter(openOnto(GERMAN_THREE, "").state, { kind: "browserMoved", field: "situation", ontoFirstScreen: false });
     expect(step.screen).toEqual({ kind: "question", field: "situation", started: true });

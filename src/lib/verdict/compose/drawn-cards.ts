@@ -6,7 +6,7 @@ import {
 } from "./card/cards.js";
 import type { ReckonedComparison, StepPlace, VerdictGroup } from "../reckon/reckon-verdict.js";
 import { findRouteStanding, findStep, listGroups } from "./find-route-standing.js";
-import { indexByUniqueKey, readOwnValueOrThrow } from "../lib/by-key.js";
+import { indexByUniqueKey, readOwnValueOrThrow } from "../lib/index-by-unique-key.js";
 
 /** A step as the steps group offers it: its title, and its card's markup. */
 export interface StepCard {
