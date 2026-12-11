@@ -49,11 +49,11 @@ function lookUpWords(words, code) {
 }
 
 /** The sentence of the declared reason `reason`, a reason code. */
-export const wordReason = (reason) => lookUpWords(REASON_WORDS, reason);
+export const sayReason = (reason) => lookUpWords(REASON_WORDS, reason);
 
 /** The words of a `LockRefusal`, from its codes: what was refused, then why. */
-export function wordLockRefusal({ reason, context }) {
-  const why = wordReason(reason);
+export function sayLockRefusal({ reason, context }) {
+  const why = sayReason(reason);
   return context === undefined ? why : `${lookUpWords(CONTEXT_WORDS, context)}: ${why}`;
 }
 

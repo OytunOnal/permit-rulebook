@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
+import { carryAssets, LIST_REFUSALS, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
-import { readFixedClock } from "./carry-runs.js";
+import { readFixedClock, runFlowInProcess } from "./carry-runs.js";
 import { CSS, CSS_NAME, DIGESTS, HEADER, JS, JS_NAME, makeLiveDeployAnswers, hashSha256 } from "./deploy-fixtures.js";
 import { readLiveAnswerInMemory, openLiveSiteInMemory } from "./live-site-in-memory.js";
 
@@ -34,14 +34,15 @@ async function carryAgainstList(list: string): Promise<{ carried: string[]; aske
   return { carried, asked };
 }
 
-/** `carryAgainstList`, with the problems the run's record names besides. */
-async function carryWithProblemsAgainstList(list: string): Promise<{ carried: string[]; asked: string[]; problems: string[] }> {
+/** `carryAgainstList`, with the problems the run's record names and the log the step prints besides. */
+async function carryWithProblemsAgainstList(list: string): Promise<{ carried: string[]; asked: string[]; problems: unknown[]; out: string }> {
   const answers = makeLiveDeployAnswers({ [CSS_NAME]: CSS, [JS_NAME]: JS });
   answers[`/${DIGESTS}`] = { type: "text/plain; charset=utf-8", body: Buffer.from(list, "utf8") };
   const live = openLiveSiteInMemory(answers);
   try {
-    const record = await carryAssets({ origin: live.url, buildDirectory: openBuildDirectoryInMemory(), liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock, digestOf: hashSha256Hex });
-    return { carried: record.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked, problems: record.problems };
+    const { out, result } = await runFlowInProcess(live.url, openBuildDirectoryInMemory());
+    if (!result) throw new Error(`the carry threw, which it never may: ${out}`);
+    return { carried: result.carried.map(({ name }: { name: string }) => name).sort(), asked: live.asked, problems: result.problems, out };
   } finally { live.close(); }
 }
 
@@ -66,9 +67,12 @@ async function expectOnlyPlainNamesListedSorted(): Promise<void> {
  * live side checks no content type, so the header is the only guard.
  */
 async function expectAnErrorPageRefusedAsAList(): Promise<void> {
-  const { problems, ...run } = await carryWithProblemsAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${hashSha256(CSS)}  ${CSS_NAME}\n`);
+  const { problems, out, ...run } = await carryWithProblemsAgainstList(`<!DOCTYPE html><html><body>not found</body></html>\n${hashSha256(CSS)}  ${CSS_NAME}\n`);
   expect(run).toEqual({ carried: [], asked: onlyPageAndList });
-  expect(problems).toEqual([`anything: ${DIGESTS}: it does not begin "${HEADER}"`]);
+  // The flow hands back the refusal as data; the step words it.
+  expect(problems).toEqual([expect.objectContaining({ listRefusal: expect.objectContaining({ refused: "no-header" }) })]);
+  expect(problems).toEqual([expect.objectContaining({ reason: LIST_REFUSALS.unreadable })]);
+  expect(out).toContain(`could not carry anything: ${DIGESTS}: it does not begin "${HEADER}"`);
 }
 
 describe("the digest list's format", () => {

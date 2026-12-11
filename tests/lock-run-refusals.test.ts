@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHOOSE_COMMIT_REFUSALS, PIN_REFUSALS } from "../scripts/data-lock/data-lock.mjs";
-import { wordReason, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { sayReason, RUN_REFUSALS } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
 import { CUT_SHA_LENGTH, composeGoodLockText, dropLine, addSecondLine, cutShaShort } from "./broken-lock.js";
 import { type CommandRun, runNode, readScriptArguments } from "./script-run.js";
@@ -31,7 +31,7 @@ function expectOneRefusalLine(run: CommandRun, reason: string): void {
   expect(lines, "the refusal printed more than its one line").toHaveLength(1);
   const line = JSON.parse(lines[0]!) as { level: string; msg: string };
   expect(line.level).toBe("error");
-  expect(line.msg).toContain(wordReason(reason));
+  expect(line.msg).toContain(sayReason(reason));
 }
 
 /** The site's own data.lock's last write, so a case can say it was not written. */

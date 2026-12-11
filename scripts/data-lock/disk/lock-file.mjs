@@ -9,13 +9,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { SITE_ROOT } from "../../site-paths.mjs";
 
-/** The lock of the site checked out at `siteDir`, relative to the working folder. */
-export function findLockPath(siteDir) {
+/** The path of the lock of the site checked out at `siteDir`, relative to the working folder. */
+export function composeLockPath(siteDir) {
   return join(resolve(siteDir), "data.lock");
 }
 
 /** The site's own lock. */
-export const siteLockPath = findLockPath(SITE_ROOT);
+export const siteLockPath = composeLockPath(SITE_ROOT);
 
 /** The text of the lock at `lockPath`. */
 export function readLockText(lockPath = siteLockPath) {

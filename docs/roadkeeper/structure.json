@@ -9792,17 +9792,12 @@
     "exported": false
    },
    {
-    "name": "LIST_REFUSAL_WORDS",
+    "name": "LIST_LACKS_NAMES",
     "kind": "const",
-    "exported": false
+    "exported": true
    },
    {
-    "name": "wordUnreadableList",
-    "kind": "fn",
-    "exported": false
-   },
-   {
-    "name": "wordLiveDigestsProblems",
+    "name": "listLiveDigestsProblems",
     "kind": "fn",
     "exported": false
    },
@@ -10941,17 +10936,17 @@
   ],
   "scripts/cli-carry-assets.mjs": [
    {
-    "name": "makeCarryLogLines",
+    "name": "sayCarryLogLines",
     "kind": "fn",
     "exported": true
    },
    {
-    "name": "makeDigestListLines",
+    "name": "sayDigestListLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeRunLogLines",
+    "name": "sayRunLogLines",
     "kind": "fn",
     "exported": false
    },
@@ -10966,7 +10961,7 @@
     "exported": false
    },
    {
-    "name": "makeDeclinedLine",
+    "name": "sayDeclinedLine",
     "kind": "fn",
     "exported": false
    },
@@ -10976,22 +10971,32 @@
     "exported": false
    },
    {
+    "name": "sayUnreadableList",
+    "kind": "fn",
+    "exported": false
+   },
+   {
+    "name": "LIST_SENTENCES",
+    "kind": "const",
+    "exported": false
+   },
+   {
     "name": "ATTESTED_SENTENCES",
     "kind": "const",
     "exported": false
    },
    {
-    "name": "wordProblem",
+    "name": "sayProblem",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeVerdictLines",
+    "name": "sayVerdictLines",
     "kind": "fn",
     "exported": false
    },
    {
-    "name": "makeGiveUpLine",
+    "name": "sayGiveUpLine",
     "kind": "fn",
     "exported": true
    }
@@ -11025,7 +11030,7 @@
     "exported": false
    },
    {
-    "name": "wordUnreadReason",
+    "name": "sayUnreadReason",
     "kind": "fn",
     "exported": false
    }
@@ -11165,7 +11170,7 @@
   ],
   "scripts/log-wording.mjs": [
    {
-    "name": "wordBoundedList",
+    "name": "sayBoundedList",
     "kind": "fn",
     "exported": true
    },
@@ -11190,7 +11195,7 @@
     "exported": true
    },
    {
-    "name": "wordError",
+    "name": "sayError",
     "kind": "fn",
     "exported": true
    }
@@ -14635,5 +14640,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "2937678b540cc60e8c9f4dfebb1c20812d98e4b8b50a363661d5f54db82a311e"
+ "digest": "58a89e776dfb70a00fd7fc5ab7ae0da9b99b3435035c67df57240715e8a6d93e"
 }

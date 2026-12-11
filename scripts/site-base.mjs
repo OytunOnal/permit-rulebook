@@ -12,13 +12,13 @@
  *
  * Returns "" at a domain root and "/permit-rulebook" under a subpath — no
  * trailing slash, so `${base}${path}` is always right. A SITE_URL that is no
- * URL throws, naming it: read as the root, it would drive a site that is not
- * there.
+ * URL throws, saying how to set it and not echoing its value: read as the
+ * root, it would drive a site that is not there.
  */
 export function readSiteBase(siteUrl = process.env.SITE_URL) {
   if (!siteUrl) return "";
   if (!URL.canParse(siteUrl)) {
-    throw new Error(`SITE_URL is not a URL: "${siteUrl}". Set it to the site's full address, such as https://permitrulebook.com/, or unset it.`);
+    throw new Error("Set SITE_URL to the site's full address, such as https://permitrulebook.com/, or unset it: its value is not a URL.");
   }
   return new URL(siteUrl).pathname.replace(/[/]+$/, "");
 }

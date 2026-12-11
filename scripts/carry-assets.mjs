@@ -35,7 +35,7 @@
  */
 import { openBuildDirectoryOnDisk } from "./build-directory-on-disk.mjs";
 import { ORIGIN_VAR, carryAssets } from "./carry-assets/carry.mjs";
-import { makeCarryLogLines, makeGiveUpLine } from "./cli-carry-assets.mjs";
+import { sayCarryLogLines, sayGiveUpLine } from "./cli-carry-assets.mjs";
 import { OptionMissing, findOptionValue } from "./find-option-value.mjs";
 import { fetchLiveAnswerOverHttp } from "./live-site-over-http.mjs";
 import { hashSha256Hex } from "./sha256-digest.mjs";
@@ -56,8 +56,8 @@ function findBuildPath(argv) {
 }
 
 // The floor under everything below: whatever gets this far is a printed line,
-// worded by `makeGiveUpLine`, and a zero exit.
-const giveUp = (e) => { console.log(makeGiveUpLine(e)); process.exit(0); };
+// worded by `sayGiveUpLine`, and a zero exit.
+const giveUp = (e) => { console.log(sayGiveUpLine(e)); process.exit(0); };
 process.on("uncaughtException", giveUp);
 process.on("unhandledRejection", giveUp);
 
@@ -78,5 +78,5 @@ const result = await carryAssets({
   digestOf: hashSha256Hex,
   dryRun,
 });
-for (const line of makeCarryLogLines(result, { dryRun })) console.log(line);
+for (const line of sayCarryLogLines(result, { dryRun })) console.log(line);
 process.exit(0);

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { wordReason } from "../scripts/data-lock-run/data-lock-run.mjs";
+import { sayReason } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { LF } from "./throwaway-folder.js";
 import { readStepRunLine } from "./workflow-text.js";
 
@@ -28,7 +28,7 @@ export function expectRefusedStep<Reasons extends Readonly<Record<string, string
 ): void {
   expect(exitCode, printed).toBe(1);
   expect(outputLines).toEqual([]);
-  expect(printed, "the refusal does not say why").toContain(wordReason(reasons[refusal]!));
+  expect(printed, "the refusal does not say why").toContain(sayReason(reasons[refusal]!));
   if (refused !== undefined) expect(printed, "the refusal prints the value it refused").not.toContain(refused);
 }
 

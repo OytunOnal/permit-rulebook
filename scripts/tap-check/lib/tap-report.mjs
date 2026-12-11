@@ -9,17 +9,17 @@ import { findProblems } from "./problems.mjs";
 import { REQUIRED_CONTROLS } from "./required-controls.mjs";
 
 /** The ok line's note on how the Strip wrapped, said only where the screen draws one. */
-const makeStripNote = (screen) =>
+const sayStripNote = (screen) =>
   screen.stripLineCounts.length === 0 ? "" : `, Strip on ${screen.stripLineCounts.join("+")} line(s), none starting with a dot`;
 
 /** The ok line's note on each control a seed can require, said only for the ones the screen draws. */
-const makeRequiredControlsNote = (screen) => REQUIRED_CONTROLS
+const sayRequiredControlsNote = (screen) => REQUIRED_CONTROLS
   .filter(({ name }) => screen.requiredControlCounts[name] > 0)
   .map(({ name, note }) => `, ${screen.requiredControlCounts[name]} ${note} among them`)
   .join("");
 
 /** One problem's line under a screen's `FAIL`, by its kind. */
-function makeProblemLine(problem) {
+function sayProblemLine(problem) {
   switch (problem.kind) {
     case "under-floor": return `     under the floor: ${problem.heightPx}px · ${problem.words}`;
     case "overflow": return `     horizontal overflow: ${problem.pxPastViewport}px`;
@@ -27,19 +27,19 @@ function makeProblemLine(problem) {
     case "short-of-result": return `     not a result: stops at ${problem.questionAskedIfAny ?? "a screen with no question card"}`;
     case "comparison-without-strip": return "     no Strip on a result that compares routes";
     case "missing-control": return `     no ${problem.controlName} on a result seeded to draw one`;
-    default: throw new Error(`add a line for the problem kind "${problem.kind}" to makeScreenLines in scripts/tap-check/lib/tap-report.mjs: it has none`);
+    default: throw new Error(`add a line for the problem kind "${problem.kind}" to sayProblemLine in scripts/tap-check/lib/tap-report.mjs: it has none`);
   }
 }
 
 /** A screen's lines, from `problems`, its problems: one `ok` when there are none, else a `FAIL` and a line for each. */
-export function makeScreenLines(screen, problems) {
+export function sayScreenLines(screen, problems) {
   if (problems.length === 0)
-    return [`ok   ${screen.name} — ${screen.innerWidth}px, ${screen.controls} controls${makeRequiredControlsNote(screen)}, none under ${screen.floorPx}px, no overflow${makeStripNote(screen)}`];
+    return [`ok   ${screen.name} — ${screen.innerWidth}px, ${screen.controls} controls${sayRequiredControlsNote(screen)}, none under ${screen.floorPx}px, no overflow${sayStripNote(screen)}`];
   const tapMin = screen.kind === "built" ? ` · --tap-min ${screen.tapMin}` : "";
   return [
     `FAIL ${screen.name}`,
     `     viewport ${screen.innerWidth}px · scrollWidth ${screen.scrollWidth}px · ${screen.controls} controls${tapMin}`,
-    ...problems.map(makeProblemLine),
+    ...problems.map(sayProblemLine),
   ];
 }
 

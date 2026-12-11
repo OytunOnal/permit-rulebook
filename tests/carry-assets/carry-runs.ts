@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect } from "vitest";
 import { carryAssets, type BuildDirectory } from "../../scripts/carry-assets/carry.mjs";
-import { makeCarryLogLines } from "../../scripts/cli-carry-assets.mjs";
+import { sayCarryLogLines } from "../../scripts/cli-carry-assets.mjs";
 import { hashSha256Hex } from "../../scripts/sha256-digest.mjs";
 import { openBuildDirectoryInMemory, type BuildInMemory } from "./build-directory-in-memory.js";
 import { readLiveAnswerInMemory, openLiveSiteInMemory, type Answer } from "./live-site-in-memory.js";
@@ -48,7 +48,7 @@ export async function runFlowInProcess(
 ): Promise<FlowRun> {
   try {
     const result = await carryAssets({ origin, buildDirectory: into, liveAnswerFor: readLiveAnswerInMemory, now: readFixedClock, digestOf: hashSha256Hex, dryRun });
-    return { status: 0, out: makeCarryLogLines(result, { dryRun }).map((line: string) => `${line}\n`).join(""), result };
+    return { status: 0, out: sayCarryLogLines(result, { dryRun }).map((line: string) => `${line}\n`).join(""), result };
   } catch (error) {
     return { status: 1, out: String(error), result: undefined };
   }

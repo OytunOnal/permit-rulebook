@@ -58,7 +58,7 @@ const KIND_NAMES = new Map([
 ]);
 
 /** The sentence the report prints for `failure`; a reason with no words here stops the run naming it. */
-function wordFailure(failure) {
+function sayFailure(failure) {
   const sentence = SENTENCES.get(failure.reason);
   if (sentence === undefined) throw new Error(`add words for the reason "${failure.reason}" to SENTENCES in cli-smoke.mjs`);
   return sentence(failure);
@@ -72,23 +72,23 @@ function namePage({ kind, path }) {
 }
 
 /** What a run prints for one page load: a FAIL line with its failures under it, or one ok line. */
-function makeReportLines(pageLoad) {
+function sayReportLines(pageLoad) {
   const { surface, path, value, failures } = pageLoad;
   const name = namePage(pageLoad);
   if (!failures.length) return [`ok   [${surface}] ${path} (${name}) — ${JSON.stringify(value)}, 0 console errors`];
-  return [`FAIL [${surface}] ${path} (${name})`, ...failures.map((failure) => `     ${wordFailure(failure)}`)];
+  return [`FAIL [${surface}] ${path} (${name})`, ...failures.map((failure) => `     ${sayFailure(failure)}`)];
 }
 
 /** What the command prints to stdout, and the code it exits with: 0 when no page load broke, 1 when one did. */
 export function makeSmokeReport(results) {
   const failed = results.filter((r) => r.failures.length).length;
   return {
-    out: [...results.flatMap(makeReportLines), `\n${results.length} page loads in a real browser — ${failed} broken`],
+    out: [...results.flatMap(sayReportLines), `\n${results.length} page loads in a real browser — ${failed} broken`],
     exitCode: failed === 0 ? 0 : 1,
   };
 }
 
 /** What the command prints to stderr when `smoke` refuses to walk with `refusal`, a `SmokeRefusal`, and the code it exits with. */
 export function makeSmokeRefusalReport(refusal) {
-  return { err: [wordFailure({ ...refusal.values, reason: refusal.reason })], exitCode: 1 };
+  return { err: [sayFailure({ ...refusal.values, reason: refusal.reason })], exitCode: 1 };
 }

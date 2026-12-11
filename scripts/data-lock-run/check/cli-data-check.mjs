@@ -37,7 +37,7 @@ const REMEDY_WORDS = {
  * `REMEDY_WORDS`, picked by its kind and the clone's branch: a diverged
  * master merges, since git refuses to pull it forward.
  */
-function wordRemedy({ kind, branch }) {
+function pickRemedy({ kind, branch }) {
   if (kind === "no-clone") return "clone";
   if (kind === "diverged") return "merge-master";
   if (branch === null) return "switch-to-master";
@@ -45,8 +45,8 @@ function wordRemedy({ kind, branch }) {
 }
 
 /** The red's one sentence for `shortfall`: what the clone lacks and the one thing to run. */
-export function wordShortfall(shortfall) {
-  return `${LACK_WORDS[shortfall.kind](shortfall)}; ${REMEDY_WORDS[wordRemedy(shortfall)](shortfall)}.`;
+export function sayShortfall(shortfall) {
+  return `${LACK_WORDS[shortfall.kind](shortfall)}; ${REMEDY_WORDS[pickRemedy(shortfall)](shortfall)}.`;
 }
 
 /**
@@ -60,7 +60,7 @@ export function makeDataCheckReport({ lockSha, clonePath }, shortfall) {
     return { out: [JSON.stringify({ level: "info", msg: "the data clone holds the lock's commit", clone: clonePath, lock_sha: lockSha })], exitCode: 0 };
   const { head, branch } = shortfall;
   const line = {
-    level: "error", msg: wordShortfall(shortfall), remedy: wordRemedy(shortfall), clone: clonePath, lock_sha: lockSha,
+    level: "error", msg: sayShortfall(shortfall), remedy: pickRemedy(shortfall), clone: clonePath, lock_sha: lockSha,
     ...(head ? { head } : {}),
     ...(branch ? { branch } : {}),
   };
