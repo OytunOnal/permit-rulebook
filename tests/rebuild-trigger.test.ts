@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { basename, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, join } from "node:path";
+import { dataClonePath } from "../scripts/data-lock/data-lock.mjs";
 import { readText } from "./read-text.js";
 import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 
@@ -30,15 +30,8 @@ import { pagesYaml as pages, workflowPaths } from "./workflow-text.js";
 const BOT_NAME = "github-actions[bot]";
 const BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
 
-/**
- * The data repository is found the way the site itself finds it — through the
- * `file:` dependency `npm install` linked — rather than by guessing at a
- * sibling directory, which is what `tests/name-sweep.test.ts` already does and
- * what the Pages workflow does when it decides where to check the data out.
- */
-const dataRepo = dirname(fileURLToPath(
-  new URL("../node_modules/permit-rulebook-data/package.json", import.meta.url),
-));
+/** The data clone, found the one way the site's scripts find it. */
+const dataClone = dataClonePath();
 
 /** The first `cron:` of a workflow, as minutes since midnight UTC. */
 function cronMinutes(yaml: string): number {
@@ -63,7 +56,7 @@ describe("the site rebuilds when the data moves", () => {
   });
 
   it("and its hour sits comfortably after the watch that feeds it", () => {
-    const watch = readText(join(dataRepo, ".github", "workflows", "watch.yml"));
+    const watch = readText(join(dataClone, ".github", "workflows", "watch.yml"));
     const site = cronMinutes(pages);
     const data = cronMinutes(watch);
     expect(data, "the data watch is no longer at 05:17 UTC").toBe(5 * 60 + 17);

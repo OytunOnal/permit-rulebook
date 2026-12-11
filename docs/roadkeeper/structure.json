@@ -7188,6 +7188,11 @@
   },
   {
    "from": "tests/rebuild-trigger.test.ts",
+   "to": "scripts/data-lock/data-lock.mjs",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/rebuild-trigger.test.ts",
    "to": "tests/read-text.ts",
    "kind": "dependency"
   },
@@ -13893,5 +13898,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "747cad7e843eeca53b2a3c5f9e0e41fd7d3a9a1bf0cc07e12c1d410a70379478"
+ "digest": "d12f7a1e8fd3bb2fffa78d9aa383286886868efffe1b5b32518a61f84eb9b76b"
 }
