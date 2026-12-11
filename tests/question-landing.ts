@@ -17,8 +17,8 @@ import { InterviewPage, type CardLayout } from "../scripts/interview-page/interv
  */
 function readWhereInPage(wideQuery: string): string {
   const head = document.querySelector(".site-head")!;
-  const decl = document.getElementById("decl") as HTMLDetailsElement;
-  const declBox = decl.getBoundingClientRect();
+  const ledger = document.getElementById("decl") as HTMLDetailsElement;
+  const ledgerBox = ledger.getBoundingClientRect();
   const main = document.getElementById("main")!.getBoundingClientRect();
   const masthead = document.querySelector(".masthead-with-stamps")!.getBoundingClientRect();
   const strip = document.querySelector("#main .strip");
@@ -31,10 +31,10 @@ function readWhereInPage(wideQuery: string): string {
     viewport: window.innerHeight,
     mainLeft: main.left,
     mainTop: main.top,
-    declTop: declBox.top,
-    declBottom: declBox.bottom,
-    declLeft: declBox.left,
-    declOpen: decl.open,
+    ledgerTop: ledgerBox.top,
+    ledgerBottom: ledgerBox.bottom,
+    ledgerLeft: ledgerBox.left,
+    ledgerOpen: ledger.open,
     answered: document.documentElement.dataset.answered !== undefined,
     mastheadTop: masthead.top,
     mastheadBottom: masthead.bottom,
@@ -55,10 +55,10 @@ export interface Where {
   cardLeft: number | null;
   mainLeft: number;
   mainTop: number;
-  declTop: number;
-  declBottom: number;
-  declLeft: number;
-  declOpen: boolean;
+  ledgerTop: number;
+  ledgerBottom: number;
+  ledgerLeft: number;
+  ledgerOpen: boolean;
   answered: boolean;
   mastheadTop: number;
   mastheadBottom: number;
@@ -89,7 +89,7 @@ function standingOf(stood: string, card: CardLayout | null): Omit<Where, "questi
 }
 
 /** Where the reader is, and which question is being asked. */
-export async function where(page: BrowserPage): Promise<Where> {
+export async function readWhere(page: BrowserPage): Promise<Where> {
   const interview = new InterviewPage({ page });
   const stood = await page.evaluate(`(${readWhereInPage})(${JSON.stringify(WIDE_QUERY)})`);
   return { ...standingOf(stood, await interview.readCardLayout()), question: (await interview.readScreen()).question };
@@ -110,7 +110,7 @@ export async function answerFirstAndReadAtOnce(page: BrowserPage): Promise<Omit<
 export function expectLanded(step: Omit<Where, "question">, label: string): void {
   expect(step.state, `${label}: left the interview`).toBe("questions");
   expect(step.cardTop, `${label}: no question card`).not.toBeNull();
-  expect(step.declBottom, `${label}: the ledger (bottom ${step.declBottom}) is not above the card (${step.cardTop})`)
+  expect(step.ledgerBottom, `${label}: the ledger (bottom ${step.ledgerBottom}) is not above the card (${step.cardTop})`)
     .toBeLessThanOrEqual(step.cardTop!);
   const landing = step.headerHeight + step.gap;
   expect(
