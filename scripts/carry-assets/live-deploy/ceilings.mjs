@@ -2,10 +2,10 @@
 /**
  * What one origin may make this step do.
  *
- * A name is bounded where names are read, in `generation/asset-names.mjs`. A
- * page is at most 512 KB and an asset at most 4 MB — two ceilings, because
- * they bound two different things: how much text is read for names, and how
- * large a file may be written. A run asks the origin for at most 20 assets,
+ * A name is bounded where names are read, in `generation/asset-names.mjs`. The
+ * page and an asset get two ceilings, because they bound two different
+ * things: how much text is read for names, and how large a file may be
+ * written. A run asks the origin for at most 20 assets,
  * counted whether they answer or 404, so a page of dead references costs
  * twenty requests against our own origin and no more. The log is bounded for
  * the same reason the network is, and how is `scripts/log-wording.mjs`'s.
@@ -30,12 +30,12 @@
  * is the FALSE alarm, on the one line the carry exists to make trustworthy. A
  * name the list still carries does spend one of the twenty, and is then
  * carried: a wasted request and nothing else, no line and no annotation.
- *
- * `MAX_LIST_BYTES` is the same idea one file down: today's list is a 33-byte
- * header and two lines of 85 and 121 bytes, and 64 KB holds five hundred more
- * of the longer one.
  */
 export const MAX_ASSETS = 20;
+// how much page text is read for names: today's page is 11,569 bytes
 export const MAX_PAGE_BYTES = 512 * 1024;
+// how large a carried file may be written: today's largest asset is 244 KB
 export const MAX_ASSET_BYTES = 4 * 1024 * 1024;
+// the page's ceiling one file down: today's `asset-digests.txt` is a 33-byte
+// header and lines of 85 and 121 bytes, and 64 KB holds five hundred more
 export const MAX_LIST_BYTES = 64 * 1024;
