@@ -21,17 +21,17 @@ const FINISHED: Profile = {
  * was a `span` with no class, which a tag name alone does not locate.
  */
 function readOverflowInPage(): string {
-  const w = document.documentElement.clientWidth;
+  const viewportWidth = document.documentElement.clientWidth;
   const worst = [];
-  for (const el of document.querySelectorAll("body *")) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.right <= w + 0.5) continue;
-    const cls = (el.className || "").toString().trim();
-    const said = (el.textContent || "").split(/\s+/).join(" ").trim().slice(0, 40);
-    worst.push(`${el.tagName.toLowerCase()}${cls ? "." + cls.slice(0, 24) : ` "${said}"`}`
-      + ` ${Math.round(r.width)} px wide, right edge ${Math.round(r.right)} of ${w}`);
+  for (const element of document.querySelectorAll("body *")) {
+    const box = element.getBoundingClientRect();
+    if (box.width === 0 || box.right <= viewportWidth + 0.5) continue;
+    const className = (element.className || "").toString().trim();
+    const said = (element.textContent || "").split(/\s+/).join(" ").trim().slice(0, 40);
+    worst.push(`${element.tagName.toLowerCase()}${className ? "." + className.slice(0, 24) : ` "${said}"`}`
+      + ` ${Math.round(box.width)} px wide, right edge ${Math.round(box.right)} of ${viewportWidth}`);
   }
-  return JSON.stringify({ overflow: document.documentElement.scrollWidth - w, worst: worst.slice(0, 4) });
+  return JSON.stringify({ overflow: document.documentElement.scrollWidth - viewportWidth, worst: worst.slice(0, 4) });
 }
 
 /** What sticks out, if anything: the expression a case evaluates. */
@@ -39,9 +39,9 @@ const OVERFLOW = `(${readOverflowInPage})()`;
 
 /** In the page: a style sheet of `css` added to the page. */
 function addStyleInPage(css: string): number {
-  const s = document.createElement("style");
-  s.textContent = css;
-  document.head.appendChild(s);
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
   return 1;
 }
 

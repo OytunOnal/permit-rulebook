@@ -164,11 +164,11 @@ function readJsonListHeadsInPage(): string {
   return JSON.stringify([...document.querySelectorAll(".jsonlinks")].map((nav) => {
     const label = nav.querySelector(".label")!;
     const link = nav.querySelector("a")!;
-    const l = label.getBoundingClientRect();
-    const a = link.getBoundingClientRect();
-    return { text: (label.textContent ?? "").trim(), height: Math.round(l.height),
-      bottom: Math.round(l.bottom), linkTop: Math.round(a.top),
-      linkHeight: Math.round(a.height) }; }));
+    const labelBox = label.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    return { text: (label.textContent ?? "").trim(), height: Math.round(labelBox.height),
+      bottom: Math.round(labelBox.bottom), linkTop: Math.round(linkBox.top),
+      linkHeight: Math.round(linkBox.height) }; }));
 }
 
 /**
@@ -201,10 +201,10 @@ describe.skipIf(skipped !== null)("the data page's headings sit clear of their l
 
 /** In the page: the menu button clicked, and its `aria-expanded` after, or "no button" where the page has none. */
 function openTheMenuInPage(): string | null {
-  const b = document.querySelector<HTMLElement>(".menu");
-  if (!b) return "no button";
-  b.click();
-  return b.getAttribute("aria-expanded");
+  const button = document.querySelector<HTMLElement>(".menu");
+  if (!button) return "no button";
+  button.click();
+  return button.getAttribute("aria-expanded");
 }
 
 /** And the pages still work under their own policy, in a browser: the walk
