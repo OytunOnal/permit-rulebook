@@ -10,6 +10,7 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
+import { HOSTILE } from "./personas.js";
 import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdictFor } from "./verdict-cards.js";
 
 /**
@@ -24,14 +25,6 @@ import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdict
  */
 
 const ds = dataset as unknown as Dataset;
-
-/** The critique's hostile walk: a Nigerian passport, Germany, a job offer, no
- * completed qualification, IT, two years in the last five. One route stands
- * within reach of it on salary, and none is open. */
-const HOSTILE: Profile = {
-  destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
-  occupation_it: "yes", experience_5y: "2plus",
-};
 
 /** A reader every German salary route can be measured against. */
 const QUALIFIED: Profile = {
@@ -49,6 +42,7 @@ const POINTS_SHORT: Profile = {
   funds_eur_month: "band_1",
 };
 
+/** The money field every gap here is measured on: the yearly salary, the German routes' threshold. */
 const SALARY = "salary_eur_year";
 const bands = deriveBands(ds, SALARY);
 const lowest = bands.find((b) => b.min === undefined)!;
@@ -59,8 +53,8 @@ const period = ds.fields.find((f) => f.id === SALARY)!.period;
 function nearOn(answers: Profile) {
   const near = evaluate(ds, answers).filter((r) => r.status === "near" && r.gap_max !== undefined);
   expect(near.length, "precondition: one route within reach on a money gap").toBe(1);
-  const r = near[0]!;
-  return { route: r.route.id, threshold: gapCriterionOf(ds, r, answers)!.threshold.amount };
+  const nearest = near[0]!;
+  return { route: nearest.route.id, threshold: gapCriterionOf(ds, nearest, answers)!.threshold.amount };
 }
 
 /** The line the hostile walk's one route within reach asks. */
@@ -68,9 +62,9 @@ const asked = (): number => nearOn({ ...HOSTILE, [SALARY]: lowest.id }).threshol
 
 /** The headline's emphasis, as the page draws it. */
 const emphasisOf = (answers: Profile): string => {
-  const m = /<b>([\s\S]*)<\/b>/.exec(verdictFor(answers).action.masthead.headline);
-  expect(m, "the headline carries no emphasis").not.toBeNull();
-  return m![1]!;
+  const emphasis = /<b>([\s\S]*)<\/b>/.exec(verdictFor(answers).action.masthead.headline);
+  expect(emphasis, "the headline carries no emphasis").not.toBeNull();
+  return emphasis![1]!;
 };
 
 /** The words a copy template puts round its one argument, read out of `text`;
@@ -141,19 +135,19 @@ describe("a band open at the bottom names the line", () => {
   });
 });
 
-describe("a bounded band is short by up to one gap, printed one way", () => {
-  /** The gap as the headline, the card's note and the rail's row print it. */
-  function printedGaps(answers: Profile) {
-    const { route } = nearOn(answers);
-    const card = drawnRouteOn(verdictFor(answers), route);
-    const rows = rowsOf(blocksIn(card, "rail"));
-    return {
-      headline: filledIn(shortByUpToLine, emphasisOf(answers)),
-      card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
-      rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
-    };
-  }
+/** The gap as the headline, the card's note and the rail's row print it. */
+function printedGaps(answers: Profile) {
+  const { route } = nearOn(answers);
+  const card = drawnRouteOn(verdictFor(answers), route);
+  const rows = rowsOf(blocksIn(card, "rail"));
+  return {
+    headline: filledIn(shortByUpToLine, emphasisOf(answers)),
+    card: filledIn(shortByUpTo, stressedIn(blocksIn(card, "gap-note"))),
+    rail: rows.map((row) => filledIn(upToShort, row)).find((g) => g !== undefined),
+  };
+}
 
+describe("a bounded band is short by up to one gap, printed one way", () => {
   it("the headline says up to, and the headline, the card and the rail print the same gap", () => {
     const band = bands.find((b) => b.min !== undefined && b.max !== undefined && b.max <= asked())!;
     const answers: Profile = { ...HOSTILE, [SALARY]: band.id };
@@ -188,40 +182,40 @@ describe("a bounded band is short by up to one gap, printed one way", () => {
   });
 });
 
+/** A graduate whose degree is not yet assessed, with under two years'
+ * experience: recognition and experience are steps that bring German routes
+ * within reach on salary. */
+const STEPPER: Profile = {
+  ...QUALIFIED, recognition_de: "not_assessed", experience_5y: "lt2", experience_7y: "lt3", german: "none",
+  funds_eur_month: "band_0",
+};
+
+/** What the verdict's steps print after "would then be short only" (ruling
+ * 9 on #187). */
+const leftShortLinesIn = (answers: Profile): string[] =>
+  stepsIn(verdictFor(answers)).flatMap((step) =>
+    [...step.html.matchAll(new RegExp(`${WOULD_THEN_BE_SHORT_ONLY} ([^<]*)`, "g"))].map((m) => m[1]!));
+/** Whether one of the steps' printed gaps carries these words. */
+const printsAmong = (printed: string[], words: string): boolean => printed.some((p) => p.includes(words));
+
+/** The routes the engine's steps bring within reach on a money gap, with the
+ * answers as they would stand with each step taken. */
+const moneyReached = (answers: Profile) =>
+  unlocks(ds, answers).flatMap((unlock) => unlock.routes
+    .filter((r) => r.status === "near" && r.gap_max)
+    .map((result) => ({ result, taken: unlockProfile(unlock, answers) })));
+
 describe("a step prints the gap it leaves the same way", () => {
-  /** A graduate whose degree is not yet assessed, with under two years'
-   * experience: recognition and experience are steps that bring German routes
-   * within reach on salary. */
-  const STEPPER: Profile = {
-    ...QUALIFIED, recognition_de: "not_assessed", experience_5y: "lt2", experience_7y: "lt3", german: "none",
-    funds_eur_month: "band_0",
-  };
-
-  /** What the verdict's steps print after "would then be short only" (ruling
-   * 9 on #187). */
-  const leftShortLinesIn = (answers: Profile): string[] =>
-    stepsIn(verdictFor(answers)).flatMap((s) =>
-      [...s.html.matchAll(new RegExp(`${WOULD_THEN_BE_SHORT_ONLY} ([^<]*)`, "g"))].map((m) => m[1]!));
-  /** Whether one of the steps' printed gaps carries these words. */
-  const printsAmong = (printed: string[], words: string): boolean => printed.some((p) => p.includes(words));
-
-  /** The routes the engine's steps bring within reach on a money gap, with the
-   * answers as they would stand with each step taken. */
-  const moneyReached = (answers: Profile) =>
-    unlocks(ds, answers).flatMap((u) => u.routes
-      .filter((r) => r.status === "near" && r.gap_max)
-      .map((r) => ({ r, taken: unlockProfile(u, answers) })));
-
   it("a bounded band's gap, exact, with its cents and its period", () => {
     const band = bands.find((b) => b.min !== undefined && b.max !== undefined && b.max === asked())!;
     const answers: Profile = { ...STEPPER, [SALARY]: band.id };
     const reached = moneyReached(answers);
     expect(reached.length, "precondition: a step brings a route within reach on money").toBeGreaterThan(0);
     const printed = leftShortLinesIn(answers);
-    for (const { r, taken } of reached) {
-      const measured = gapCriterionOf(ds, r, taken)!;
+    for (const { result, taken } of reached) {
+      const measured = gapCriterionOf(ds, result, taken)!;
       const exact = formatEURPer(measured.threshold.amount - band.min!, period);
-      expect(printsAmong(printed, escapeHtml(exact)), r.route.id).toBe(true);
+      expect(printsAmong(printed, escapeHtml(exact)), result.route.id).toBe(true);
     }
     expect(printed.some((p) => /\.\d\d\//.test(p)), "precondition: a gap with cents").toBe(true);
   });
@@ -231,9 +225,9 @@ describe("a step prints the gap it leaves the same way", () => {
     const reached = moneyReached(answers);
     expect(reached.length, "precondition: a step brings a route within reach on money").toBeGreaterThan(0);
     const printed = leftShortLinesIn(answers);
-    for (const { r, taken } of reached) {
-      const line = formatEURPer(gapCriterionOf(ds, r, taken)!.threshold.amount, period);
-      expect(printsAmong(printed, escapeHtml(asksOrMore(line))), r.route.id).toBe(true);
+    for (const { result, taken } of reached) {
+      const line = formatEURPer(gapCriterionOf(ds, result, taken)!.threshold.amount, period);
+      expect(printsAmong(printed, escapeHtml(asksOrMore(line))), result.route.id).toBe(true);
     }
   });
 });

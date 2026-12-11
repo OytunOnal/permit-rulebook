@@ -5,7 +5,7 @@ import {
   moreWithDifferentSituationCount, moreWithJobOfferCount, notYetCount, orAbove, upToTitle,
 } from "../src/lib/copy/verdict.js";
 import { DUTCH_JOB_OFFER_ON_FOUR } from "../scripts/seeded-results.mjs";
-import { ALGERIAN, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
+import { ALGERIAN, HOSTILE, PERSONA_A, PERSONA_C, PRIYA } from "./personas.js";
 import { plainTextOf } from "./text-of.js";
 import { layoutPinOf, sectionNamed, summaryRowOf, verdictFor, type LayoutPin } from "./verdict-cards.js";
 
@@ -21,10 +21,7 @@ const ds = dataset as unknown as Dataset;
  */
 
 /** The Nigerian reader of the hostile walk, on €41,356.36–€45,630. */
-const NIGERIAN: Profile = {
-  destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
-  occupation_it: "yes", experience_5y: "2plus", salary_eur_year: "band_3",
-};
+const NIGERIAN: Profile = { ...HOSTILE, salary_eur_year: "band_3" };
 
 /** Persona A on the lowest salary band. */
 const PERSONA_A_LOWEST: Profile = { ...PERSONA_A, salary_eur_year: "band_0" };
