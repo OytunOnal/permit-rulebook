@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync, type PathLike } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
-import { chromePath } from "../scripts/browser/browser.mjs";
+import { findChromePath } from "../scripts/browser/browser.mjs";
 
 /**
- * Chrome found on PATH (`chromePath`, from `scripts/browser/browser.mjs`)
+ * Chrome found on PATH (`findChromePath`, from `scripts/browser/browser.mjs`)
  * where its fixed locations miss: only in PATH's absolute folders, since a
  * relative folder names wherever the run happens to stand.
  *
@@ -53,6 +53,6 @@ describe("Chrome on PATH", () => {
     const relativeEntry = relative(process.cwd(), reachedRelatively);
     expect(isAbsolute(relativeEntry), `the temp folder is on another drive: ${relativeEntry}`).toBe(false);
     process.env.PATH = [relativeEntry, absolute].join(delimiter);
-    expect(chromePath()).toBe(join(absolute, CHROME_ON_PATH));
+    expect(findChromePath()).toBe(join(absolute, CHROME_ON_PATH));
   });
 });

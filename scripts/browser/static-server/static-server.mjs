@@ -21,7 +21,7 @@ function isInside(folder, file) {
 }
 
 /** `file`'s real path, every link on the way to it followed; null when there is no such file. */
-function realPathOf(file) {
+function resolveRealPath(file) {
   try { return realpathSync(file); } catch { return null; }
 }
 
@@ -30,11 +30,11 @@ function realPathOf(file) {
  * there is none inside it. Inside means the path as written and the file's real
  * path both, so a link in the folder that leads out of it reaches nothing.
  */
-function fileFor(folder, path) {
+function findServedFile(folder, path) {
   const named = join(folder, path);
   if (!isInside(folder, named)) return null;
   const file = existsSync(named) && statSync(named).isDirectory() ? join(named, "index.html") : named;
-  const real = realPathOf(file);
+  const real = resolveRealPath(file);
   // A file that is there sits under `folder`, so the folder is there too.
   const staysInside = real !== null && isInside(realpathSync(folder), real);
   return staysInside ? file : null;
@@ -78,7 +78,7 @@ export async function serve(dir, { base = siteBase(), delayJsMs = 0, htmlInPiece
     let path = "";
     try { path = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { refuse(res, 400, "bad request"); return; }
     if (isUnderBase(path, base)) path = path.slice(base.length) || "/";
-    const file = fileFor(folder, path);
+    const file = findServedFile(folder, path);
     if (!file) { refuse(res, 404, "not found"); return; }
     const send = () => {
       res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromePath } from "../scripts/browser/browser.mjs";
+import { findChromePath } from "../scripts/browser/browser.mjs";
 import { dataClonePath, parseLock, PIN_REFUSALS, pinnedLockTextOf } from "../scripts/data-lock/data-lock.mjs";
 import { reasonWordsOf } from "../scripts/data-lock-run/data-lock-run.mjs";
 import { runGit } from "../scripts/run-git.mjs";
@@ -38,7 +38,7 @@ if (walkSkipReason) warnNotWalked("THE PICTURE AND THE SMOKE COMMAND", walkSkipR
 /** Why the assets' render cannot draw here: it needs Chrome alone, no build. Null when it can. */
 function chromeMissingReason(): string | null {
   try {
-    chromePath();
+    findChromePath();
     return null;
   } catch (e) {
     return (e as Error).message;

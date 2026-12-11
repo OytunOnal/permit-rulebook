@@ -36,7 +36,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromePath } from "./browser/browser.mjs";
+import { findChromePath } from "./browser/browser.mjs";
 import { decodePngSize } from "./decode-png-size.mjs";
 import { SITE_ROOT } from "./site-paths.mjs";
 
@@ -75,7 +75,7 @@ function drawPage({ html, size, out, beside = {} }) {
     for (const [name, text] of Object.entries(beside)) writeFileSync(join(dir, name), text, "utf8");
     const page = join(dir, "page.html");
     writeFileSync(page, html, "utf8");
-    execFileSync(chromePath(), [
+    execFileSync(findChromePath(), [
       "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
       "--default-background-color=00000000",
       `--window-size=${width},${height}`, `--screenshot=${out}`,
