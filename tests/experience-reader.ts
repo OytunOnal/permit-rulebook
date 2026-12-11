@@ -1,5 +1,5 @@
 /**
- * What both halves of s25's suite (`experience-questions.test.ts`, `s25-walk.test.ts`)
+ * What both halves of s25's suite (`experience-questions.test.ts`, `experience-questions-walk.test.ts`)
  * read: the shipped dataset, the two experience field ids, the critique's
  * reader and a plain-text reading of drawn HTML.
  */
