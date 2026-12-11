@@ -8,7 +8,7 @@ import { LAST_RUN, READ_DAILY, composeUnreadLabel } from "../src/lib/copy/frame.
 import { dataPage } from "../src/lib/data-page.js";
 import { routePages, type RoutePage } from "../src/lib/route-page/route-page.js";
 import {
-  reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
+  reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { footerIn, frameAlone } from "./frame-alone.js";
 import { watchStateAt, PINNED_WATCH_STATE } from "./watch-state-at.js";
@@ -142,7 +142,7 @@ function everySurfaceSays(facts: DatasetFacts, routes: RoutePage[], data: string
   expect(routes.length, day).toBeGreaterThan(20);
   for (const page of routes) {
     const seen = readerSees(page.html);
-    expect(seen, `${page.path} on ${day}`).toContain(`${composeDailyCheck(routeFactsOf(facts, page.json.route as Route).unread.length)}.`);
+    expect(seen, `${page.path} on ${day}`).toContain(`${composeDailyCheck(findRouteFacts(facts, page.json.route as Route).unread.length)}.`);
     expect(seen, `${page.path} on ${day}`).toContain(parenthesis);
     if (!unread.length) expect(seen, `${page.path} on ${day}`).not.toContain("unread");
   }
@@ -193,7 +193,7 @@ describe("the state this site is built against", () => {
     for (const page of pages)
       expect(readerSees(page.html), page.path).toContain(`${READ_DAILY} (${LAST_RUN} ${run} · ${composeUnreadLabel(1)})`);
     expect(readerSees(dataPage(SHIPPED_DATASET, AS_RECORDED).html)).not.toContain(`${composeDailyCheck(0)}.`);
-    const citing = routes.filter((p) => routeFactsOf(facts, p.json.route as Route).unread.length);
+    const citing = routes.filter((p) => findRouteFacts(facts, p.json.route as Route).unread.length);
     expect(citing.map((p) => p.path).every((x) => x.startsWith("/spain/")), "the UGE PDF backs Spanish values").toBe(true);
     expect(citing.length).toBeGreaterThan(0);
     for (const page of routes) {

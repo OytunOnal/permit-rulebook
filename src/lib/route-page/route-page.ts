@@ -15,7 +15,7 @@ import {
   FEEDBACK_PATH, REPO_DATA, absolute, url,
 } from "../site.js";
 import {
-  reckonDatasetFacts, routeFactsOf, type PrintedQuotes, type RouteFacts, type RuleCardKind,
+  reckonDatasetFacts, findRouteFacts, type PrintedQuotes, type RouteFacts, type RuleCardKind,
 } from "../dataset-facts/reckon-dataset-facts.js";
 import {
   ROUTE_PAGE_ADDENDUM,
@@ -123,7 +123,7 @@ function description(dataset: Dataset, address: RouteAddress, printed: PrintedQu
 export function routePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
   const facts = reckonDatasetFacts(dataset, state);
   const { country, route } = address;
-  const routeFacts = routeFactsOf(facts, route);
+  const routeFacts = findRouteFacts(facts, route);
   const read = routeFacts.stamp;
   const title = `${route.name} · ${country.name} · ${PRODUCT_NAME}`;
   const metaDescription = description(dataset, address, routeFacts.printed);

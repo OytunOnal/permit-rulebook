@@ -24,7 +24,7 @@ import {
   COUNTRIES_JSON_PATH, DATASET_JSON_PATH, DATA_PATH, FEEDBACK_PATH, REPO_DATA, STATUS_PATH, absolute, url,
 } from "./site.js";
 import {
-  reckonDatasetFacts, routeFactsOf, type DatasetFacts, type WatchRun,
+  reckonDatasetFacts, findRouteFacts, type DatasetFacts, type WatchRun,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import { rulesRead } from "./identity.js";
 import { routeJsonPath } from "./slug.js";
@@ -161,7 +161,7 @@ function countryJsonLinksHtml(facts: DatasetFacts, country: Country): string {
       <nav class="jsonlinks" aria-label="${escapeAttribute(composeCountryAsJsonLabel(phraseOf(country.code)))}">
         <b class="label">${escapeHtml(phraseOf(country.code))}</b>${country.routes.map((route) => `
         <a class="tap-min" href="${escapeAttribute(url(routeJsonPath(country, route)))}">${escapeHtml(route.name)}<small>${
-    escapeHtml(composeReadOn(routeFactsOf(facts, route).stamp))}</small></a>`).join("")}
+    escapeHtml(composeReadOn(findRouteFacts(facts, route).stamp))}</small></a>`).join("")}
       </nav>`;
 }
 

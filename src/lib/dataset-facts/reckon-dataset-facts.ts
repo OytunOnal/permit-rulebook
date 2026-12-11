@@ -3,7 +3,7 @@
  * The dataset's facts, reckoned once, with no words and no markup: the dates,
  * the counts and the watch run every page prints (#323). A page takes its
  * facts from one call and only draws what it is handed, so two pages cannot
- * print two newest days. `reckonDatasetFacts`, `countryFactsOf`, `routeFactsOf`
+ * print two newest days. `reckonDatasetFacts`, `findCountryFacts`, `findRouteFacts`
  * and the types leave this entry. Which quotes each route page prints is part
  * of the facts, so a route page draws its cards from the answer its stamp is
  * reckoned on (#323).
@@ -19,9 +19,9 @@ import {
   type Country, type Dataset, type Route, type UnreadSource, type WatchState,
 } from "permit-rulebook-data";
 import {
-  datasetCountsOf, routeCountsOf, type DatasetCounts, type RouteCounts,
+  countDataset, countRoutes, type DatasetCounts, type RouteCounts,
 } from "./dataset-wide/dataset-counts.ts";
-import { newestDayOf, readRangeOf, type ReadRange } from "./dataset-wide/read-range.ts";
+import { findNewestDay, reckonReadRange, type ReadRange } from "./dataset-wide/read-range.ts";
 import { reckonRouteFacts, type RouteFacts } from "./per-page/reckon-route-facts.ts";
 
 export type { DatasetCounts, RouteCounts } from "./dataset-wide/dataset-counts.ts";
@@ -68,23 +68,23 @@ export interface DatasetFacts {
 
 /** Every fact a page prints about the dataset, on the watch's `watchState`. */
 export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): DatasetFacts {
-  const watchRun = watchRunOf(dataset, watchState);
+  const watchRun = reckonWatchRun(dataset, watchState);
   const routes = new Map(dataset.countries.flatMap((country) => country.routes)
     .map((route) => [route.id, reckonRouteFacts(dataset, route, watchRun.unread)]));
   // A country page's stamp is the newest of its route pages' stamps: the day
   // the newest sentence any of them prints was read.
-  const stampOf = (route: Route): string => routeFactsIn(routes, route).stamp;
-  const valueDays = valueReadDaysOf(dataset);
+  const readStamp = (route: Route): string => findRouteFactsIn(routes, route).stamp;
+  const valueDays = listValueReadDays(dataset);
   return {
-    readRange: readRangeOf([...valueDays, ...noticeReadDaysOf(dataset)]),
+    readRange: reckonReadRange([...valueDays, ...listNoticeReadDays(dataset)]),
     // Values and nothing else, the only date the word "changed" allows:
     // re-reading a notice is not a value moving.
-    newestValueChanged: newestDayOf(valueDays),
+    newestValueChanged: findNewestDay(valueDays),
     watchRun,
-    counts: datasetCountsOf(dataset),
+    counts: countDataset(dataset),
     countries: new Map(dataset.countries.map((country) => [country.code, {
-      stamp: newestDayOf(country.routes.map(stampOf)),
-      counts: routeCountsOf(country.routes),
+      stamp: findNewestDay(country.routes.map(readStamp)),
+      counts: countRoutes(country.routes),
     }])),
     routes,
   };
@@ -95,34 +95,34 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
  * of the ones a reader is looking at. A render about another run is handed a
  * state that carries that run (#382).
  */
-function watchRunOf(dataset: Dataset, state: WatchState): WatchRun {
+function reckonWatchRun(dataset: Dataset, state: WatchState): WatchRun {
   return { lastRun: state.last_run ?? "", unread: unreadSources(dataset, state) };
 }
 
 /** The day every value in the dataset was read on. */
-function valueReadDaysOf(dataset: Dataset): string[] {
+function listValueReadDays(dataset: Dataset): string[] {
   return dataset.countries.flatMap((country) => country.routes)
     .flatMap((route) => routeProvenance(route).map((entry) => entry.value.retrieved_at));
 }
 
 /** The day every notice's quoted sentence was read on. */
-function noticeReadDaysOf(dataset: Dataset): string[] {
+function listNoticeReadDays(dataset: Dataset): string[] {
   return (dataset.notices ?? []).flatMap((notice) => noticeSources(notice).map((value) => value.retrieved_at));
 }
 
 /** `country`'s facts in `facts`. Throws, naming the country, where the reckoning holds none. */
-export function countryFactsOf(facts: DatasetFacts, country: Country): CountryFacts {
+export function findCountryFacts(facts: DatasetFacts, country: Country): CountryFacts {
   const countryFacts = facts.countries.get(country.code);
   if (!countryFacts) throw new Error(`the dataset's facts hold nothing for ${country.code}`);
   return countryFacts;
 }
 
 /** `route`'s facts in `facts`. Throws, naming the route, where the reckoning holds none. */
-export function routeFactsOf(facts: DatasetFacts, route: Route): RouteFacts {
-  return routeFactsIn(facts.routes, route);
+export function findRouteFacts(facts: DatasetFacts, route: Route): RouteFacts {
+  return findRouteFactsIn(facts.routes, route);
 }
 
-function routeFactsIn(routes: ReadonlyMap<string, RouteFacts>, route: Route): RouteFacts {
+function findRouteFactsIn(routes: ReadonlyMap<string, RouteFacts>, route: Route): RouteFacts {
   const routeFacts = routes.get(route.id);
   if (!routeFacts) throw new Error(`the dataset's facts hold nothing for ${route.id}`);
   return routeFacts;

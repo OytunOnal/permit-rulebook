@@ -9,7 +9,7 @@ import {
 import { escapeHtml, escapeAttribute } from "./escape-html.js";
 import { framedPageHtml, type BuiltPage } from "./frame/framed-page.js";
 import {
-  countryFactsOf, reckonDatasetFacts, routeFactsOf, type CountryFacts, type DatasetFacts,
+  findCountryFacts, reckonDatasetFacts, findRouteFacts, type CountryFacts, type DatasetFacts,
 } from "./dataset-facts/reckon-dataset-facts.js";
 import {
   gist, routeFigure, whoRoutesAreForSentence,
@@ -78,7 +78,7 @@ interface CountryCardContext {
  */
 function routeCard(context: CountryCardContext, route: Route): string {
   const { dataset, facts, country, glossary } = context;
-  const { printed, stamp } = routeFactsOf(facts, route);
+  const { printed, stamp } = findRouteFacts(facts, route);
   const figure = isScored(route) ? routeFigure(dataset, route, printed) : undefined;
   return `
       <li><a class="card tap-min" href="${escapeAttribute(url(routePath(country, route)))}"><span class="name">${
@@ -140,7 +140,7 @@ function countryMastheadHtml(country: Country, countryFacts: CountryFacts): stri
 
 /** The section under the routes the checker asks about: the ones it does not, counted by the reckoning. */
 function quotedOnlySectionHtml(context: CountryCardContext, quotedOnly: Route[]): string {
-  const count = countryFactsOf(context.facts, context.country).counts.quotedOnly;
+  const count = findCountryFacts(context.facts, context.country).counts.quotedOnly;
   return `<section class="quoted-only" aria-labelledby="quoted-only-h">
       <h2 class="label" id="quoted-only-h">${escapeHtml(QUOTED_ONLY_HEADING)}</h2>
       <p class="lede">${escapeHtml(composeNotAskedLede(capitalise(countedWords(count, "route")), count))}</p>
@@ -163,7 +163,7 @@ function countryCtaHtml(country: Country, quotedOnlyCount: number): string {
 /** The page's main: the routes the checker asks about, the ones it does not, and the way on. */
 function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country): string {
   const { scored, quotedOnly } = listedRoutesOf(country);
-  const quotedOnlyCount = countryFactsOf(facts, country).counts.quotedOnly;
+  const quotedOnlyCount = findCountryFacts(facts, country).counts.quotedOnly;
   // One page, one memory of what it has already explained. A stranger meets
   // "§" here as readily as on a route page — this is a landing page too.
   const cardContext: CountryCardContext = { dataset, facts, country, glossary: pageGlossary() };
@@ -186,7 +186,7 @@ function countryMainHtml(dataset: Dataset, facts: DatasetFacts, country: Country
 export function countryPage(dataset: Dataset, address: CountryAddress, state: WatchState): BuiltPage {
   const { country, path } = address;
   const facts = reckonDatasetFacts(dataset, state);
-  const countryFacts = countryFactsOf(facts, country);
+  const countryFacts = findCountryFacts(facts, country);
   const title = composeCountryPageTitle(phraseOf(country.code));
   const metaDescription = description(country, countryFacts.counts.total);
   const content = `${countryMastheadHtml(country, countryFacts)}

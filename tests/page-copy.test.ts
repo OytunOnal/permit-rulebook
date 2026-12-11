@@ -12,7 +12,7 @@ import { routePage, routePages } from "../src/lib/route-page/route-page.js";
 import { dataPage } from "../src/lib/data-page.js";
 import { interviewPage } from "../src/lib/interview-page.js";
 import { PINNED_WATCH_STATE, watchStateAt } from "./watch-state-at.js";
-import { reckonDatasetFacts, routeFactsOf } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
+import { reckonDatasetFacts, findRouteFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { routeAddresses } from "../src/lib/slug.js";
 import { blocksIn, drawnRouteOn, verdictFor } from "./verdict-cards.js";
 import { PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -79,7 +79,7 @@ function expectOnlyCitingPagesCarryTheClause(run: string, own: WatchedSource): v
   const state = watchStateAt(run, [own]);
   const pages = routePages(SHIPPED_DATASET, state);
   const facts = reckonDatasetFacts(SHIPPED_DATASET, state);
-  const citing = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => routeFactsOf(facts, a.route).unread.length).map((a) => a.path));
+  const citing = new Set(routeAddresses(SHIPPED_DATASET).filter((a) => findRouteFacts(facts, a.route).unread.length).map((a) => a.path));
   expect(citing.size).toBeGreaterThan(0);
   expect(citing.size).toBeLessThan(pages.length);
   for (const page of pages)
