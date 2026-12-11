@@ -10,6 +10,7 @@ import {
 } from "../src/lib/copy/verdict.js";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import type { RouteStanding } from "../src/lib/verdict/verdict.js";
+import { HOSTILE } from "./personas.js";
 import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdictFor } from "./verdict-cards.js";
 
 /**
@@ -24,14 +25,6 @@ import { blocksIn, drawnRouteOn, everyDrawnRouteIn, standingOn, stepsIn, verdict
  */
 
 const ds = dataset as unknown as Dataset;
-
-/** The critique's hostile walk: a Nigerian passport, Germany, a job offer, no
- * completed qualification, IT, two years in the last five. One route stands
- * within reach of it on salary, and none is open. */
-const HOSTILE: Profile = {
-  destination: "de", citizenship: "NG", situation: "offer", situation_country: "de", qualification: "none",
-  occupation_it: "yes", experience_5y: "2plus",
-};
 
 /** A reader every German salary route can be measured against. */
 const QUALIFIED: Profile = {

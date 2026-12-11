@@ -8772,6 +8772,11 @@
   },
   {
    "from": "tests/verdict-gap.test.ts",
+   "to": "tests/personas.ts",
+   "kind": "dependency"
+  },
+  {
+   "from": "tests/verdict-gap.test.ts",
    "to": "tests/verdict-cards.ts",
    "kind": "dependency"
   },
@@ -14047,5 +14052,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "db13bd48549e0cadfd1556d3913bc45915b74d9207a6b7655ab0ba6463477a0f"
+ "digest": "7f01837b47bd38c51899aad4d2b1f1c1c07a6ce4cde91aa41fd8ae53a736957f"
 }
