@@ -54,8 +54,8 @@ describe(ONE_PAGE_PER_ROUTE, () => {
     expect(datasetDay("2026.09.07")).toBe("2026-09-07");
     expect(datasetDay("0.5.0")).toBe("0.5.0");
     // Every page states the dataset's version in the shared footer, in the
-    // version's own form; the schema version moved to the data page, where a
-    // reader who wants it is standing (human, 2026-09-08).
+    // version's own form; the schema version stands on the data page alone,
+    // where a reader who wants it is standing.
     for (const page of pages) {
       const text = textOf(page.html);
       expect(text, page.path).toContain(`dataset ${datasetDay(ds.dataset_version)}`);
@@ -76,9 +76,7 @@ const DATES_WHAT_IT_PRINTS = "a route page dates what it prints";
  * cannot.
  */
 
-// Newer than every read the dataset carries, so only the bent sources can
-// put it on a stamp: the dataset's newest read is 2026-10-21 since the
-// German Blue Card's IT path was read (#134), past the 2026-09-30 used before.
+// Newer than every read the dataset carries, so only the bent sources can put it on a stamp.
 const NEVER_PRINTED = "2026-11-30";
 const bent = structuredClone(ds);
 const audience = noPermitNeededNoticeOf(bent);
