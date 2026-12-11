@@ -16,6 +16,7 @@ import { sayDataLedeOpen, sayDataMetaDescription, sayRoutesCount } from "../src/
 import { LAST_RUN, PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { composeWatchState, PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 const WATCH_STATE = composeWatchState("2026-09-10"); // one run for every page, so a data update does not move them
 const pages = buildRoutePages(SHIPPED_DATASET, WATCH_STATE);
@@ -33,7 +34,7 @@ const readCollapsedText = (html: string): string =>
 const listUnscoredAddresses = () => listRouteAddresses(SHIPPED_DATASET).filter((address) => !isScored(address.route));
 
 /** What the interview makes of an address, for a reader with nothing on the record. */
-const decideArrivalAt = (search: string) => decideArrival(SHIPPED_DATASET, search, { answers: {}, order: [] });
+const decideArrivalAt = (search: string) => decideArrival(arrivalReads, SHIPPED_DATASET, { search, record: { answers: {}, order: [] } });
 
 /**
  * The routes this product states and will not score, on the site.

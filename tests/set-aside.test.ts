@@ -7,6 +7,7 @@ import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, tapPencil, waitUntilPastTheBeat, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
 import { measureShiftScoreSince } from "./layout-shifts.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * #137 — a change of country names the answers it set aside.
@@ -48,18 +49,18 @@ const NOTHING_SET_ASIDE: Walk = {
 describe("the replay reports what it set aside", () => {
   it("France → Spain: the answers only France reads, in asked order, and none it kept", () => {
     const { answers, order } = TO_A_QUESTION;
-    const replayed = replayRecord(SHIPPED_DATASET, { ...answers, destination: "es" }, order);
+    const replayed = replayRecord(arrivalReads, SHIPPED_DATASET, { answers: { ...answers, destination: "es" }, order });
     expect(replayed.setAside).toEqual(["fr_degree", "fr_innovative_employer"]);
     expect(replayed.setAside.filter((f) => replayed.order.includes(f))).toEqual([]);
   });
 
   it("a change the new scope reads all of sets nothing aside", () => {
     const { answers, order } = NOTHING_SET_ASIDE;
-    expect(replayRecord(SHIPPED_DATASET, { ...answers, destination: "es" }, order).setAside).toEqual([]);
+    expect(replayRecord(arrivalReads, SHIPPED_DATASET, { answers: { ...answers, destination: "es" }, order }).setAside).toEqual([]);
   });
 
   it("the walks are what their names say", () => {
-    const readAnswersAfter = (w: Walk) => replayRecord(SHIPPED_DATASET, { ...w.answers, destination: "es" }, w.order).answers;
+    const readAnswersAfter = (w: Walk) => replayRecord(arrivalReads, SHIPPED_DATASET, { answers: { ...w.answers, destination: "es" }, order: w.order }).answers;
     for (const w of [TO_A_QUESTION, TO_THE_RESULT, NOTHING_SET_ASIDE])
       expect(remainingQuestions(SHIPPED_DATASET, w.answers), "the France record is not finished").toEqual([]);
     expect(remainingQuestions(SHIPPED_DATASET, readAnswersAfter(TO_A_QUESTION)).map((q) => q.field)).toEqual(["qualification_recent"]);

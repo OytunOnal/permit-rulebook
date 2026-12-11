@@ -1,6 +1,6 @@
 // @level application
 import type { DataTypes } from "../../../data-types.js";
-import { SITUATION_COUNTRY_FIELD, type WrittenStateMark } from "../../../situations.js";
+import { SITUATION_COUNTRY_FIELD, findWrittenStateMark, type WrittenStateMark } from "../../../situations.js";
 import {
   EVERY_COUNTRY_ANSWER, groupRoutes, listRouteIds, type Compared, type GroupedRoutes,
 } from "../lib/in-view.js";
@@ -40,10 +40,10 @@ const gatherHeadlineReads = <T extends DataTypes>(answeredDataset: AnsweredDatas
 
 /** The written-state mark on one country of the four-country result, for the declared
  * situation, or none: reckoned once, onto its tally, which its words read. */
-function findCountryMark<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, country: T["Country"]): WrittenStateMark | null {
+function findCountryMark<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, country: T["Country"]): WrittenStateMark<T> | null {
   const { dataset, answers, reads } = answeredDataset;
   const situation = answers[reads.fieldIds.situation];
-  return situation === undefined ? null : reads.findWrittenStateMark(dataset, country.code.toLowerCase(), situation);
+  return situation === undefined ? null : findWrittenStateMark(reads, dataset, { destination: country.code.toLowerCase(), situation });
 }
 
 /** What one section holds: the whole screen on the one-country layout, one
@@ -166,7 +166,7 @@ function reckonStrip<T extends DataTypes>(compared: ComparedWithRouteStandings<T
 const drawsChoiceLineOver = (openRoutes: number): boolean => openRoutes > 1;
 
 /** Whether the headline already names a step, so no Steps line is drawn (ruling 9 on #362). */
-const headlineNamesAStep = (headline: HeadlineLayout): boolean => headline.kind === "steps";
+const headlineNamesAStep = <T extends DataTypes>(headline: HeadlineLayout<T>): boolean => headline.kind === "steps";
 
 /** Single destination: the flat layout, no country sections. */
 function reckonOneCountryLayout<T extends DataTypes>(
@@ -215,7 +215,7 @@ const countDistinctRoutesOpenedByArrangedAnswers = <T extends DataTypes>(compare
 /** Whether a section holds anything the reader can act on (ruling 6 of
  * #187): an open, unsettled or short-on-a-figure route, a step, an arranged
  * line, a job offer line, or a live unknown. */
-const holdsSomethingToActOn = <T extends DataTypes>(section: Section<T>, tally: Tally): boolean =>
+const holdsSomethingToActOn = <T extends DataTypes>(section: Section<T>, tally: Tally<T>): boolean =>
   tally.open + tally.unsettled + tally.withinReach + tally.openUnknowns + section.steps.length > 0
   || section.jobOfferLine !== null || section.arranged !== null;
 
@@ -233,7 +233,7 @@ const holdsSomethingToActOn = <T extends DataTypes>(section: Section<T>, tally: 
  */
 function reckonCountrySection<T extends DataTypes>(
   answeredDataset: AnsweredDataset<T>, compared: ComparedWithRouteStandings<T>, at: SectionPlace<T>,
-): CountrySection {
+): CountrySection<T> {
   const { country, lead } = at;
   const code = country.code;
   const { inView } = compared;
@@ -242,7 +242,7 @@ function reckonCountrySection<T extends DataTypes>(
   const listRoutesOfStep = (step: Step<T>) => step.unlock.routes.filter((r) => r.country === code);
   const steps = placeSteps(answeredDataset, compared.steps, { code, listRoutesOfStep }).filter((place) => place.routes.length);
   const section: Section<T> = { grouped, steps, ...reckonLines(compared, code), results: countryResults };
-  const tally: Tally = {
+  const tally: Tally<T> = {
     open: grouped.met.length, unsettled: grouped.unsettled.length, withinReach: grouped.near.length, notYet: grouped.hold.length,
     openUnknowns: countOpenUnknowns(compared.routeStandings, countryResults), closed: grouped.closed.length, steps: steps.length,
     checkedWithJobOffer: section.jobOfferLine?.routes ?? 0,

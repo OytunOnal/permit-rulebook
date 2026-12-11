@@ -11,6 +11,7 @@ import { evaluateAtRest, openAtRest, walkBuiltSite, skipReason, tapPencil } from
 import { ANOTHER_SALARY_BAND, FINISHED } from "./personas.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * The correction lands on the question and returns to the verdict.
@@ -263,7 +264,7 @@ async function expectHalfDoneRecordSaysResumed(): Promise<void> {
   expect(seen.resumed.state).toBe("questions");
   // The count is the ledger's own: what the replay keeps of the record,
   // not what was stored (France never asks situation_country).
-  const kept = replayRecord(SHIPPED_DATASET, halfDone, Object.keys(halfDone)).order.length;
+  const kept = replayRecord(arrivalReads, SHIPPED_DATASET, { answers: halfDone, order: Object.keys(halfDone) }).order.length;
   expect(kept).toBe(3);
   expect(seen.resumed.resumed).toBe(`${sayResumedLine(kept)} ${START_OVER}`);
   expect(seen.resumed.resumedRestart, "Start over is not in the line, or not shown").toBe(true);

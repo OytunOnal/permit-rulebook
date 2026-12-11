@@ -11,6 +11,7 @@ import { readCountryName, listCountrySections, readSaidLine, composeVerdictOn, t
 import { findCountryQuestion } from "./country-question.js";
 import { readMarks } from "./situation-marks.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { situationReads } from "../src/lib/data-package.js";
 
 const france = SHIPPED_DATASET.countries.find((c) => c.code === "FR")!;
 const researcher = france.routes.find((r) => r.id === "fr-talent-chercheur")!;
@@ -69,7 +70,7 @@ describe("question 3 marks a country the declared situation cannot use", () => {
   });
 
   it("the mark's link is internal and says so: no out class", () => {
-    expect(drawWrittenStateMark(findWrittenStateMark(SHIPPED_DATASET, "fr", "research")!)).not.toMatch(/class="[^"]*\bout\b/);
+    expect(drawWrittenStateMark(findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: "fr", situation: "research" })!)).not.toMatch(/class="[^"]*\bout\b/);
     expect(drawCountryScreen("research")).not.toMatch(/class="[^"]*\bout\b/);
   });
 });
@@ -77,15 +78,15 @@ describe("question 3 marks a country the declared situation cannot use", () => {
 /** Checks that question 3's mark and question 2's come from the one derivation, each keyed its own way. */
 function expectOneDerivationKeyedEitherWay(): void {
   const answers = { [DESTINATION_FIELD]: "all", [SITUATION_FIELD]: "research" };
-  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers)).toEqual(findWrittenStateMark(SHIPPED_DATASET, "fr", "research"));
-  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "de" }, answers)).toBeNull();
+  expect(findMarkUnder(situationReads, SHIPPED_DATASET, { option: { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers })).toEqual(findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: "fr", situation: "research" }));
+  expect(findMarkUnder(situationReads, SHIPPED_DATASET, { option: { field: SITUATION_COUNTRY_FIELD, value: "de" }, answers })).toBeNull();
   // Question 2 keeps its own key: the option is the situation, the destination is declared.
-  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_FIELD, value: "research" }, { [DESTINATION_FIELD]: "fr" }))
-    .toEqual(findWrittenStateMark(SHIPPED_DATASET, "fr", "research"));
+  expect(findMarkUnder(situationReads, SHIPPED_DATASET, { option: { field: SITUATION_FIELD, value: "research" }, answers: { [DESTINATION_FIELD]: "fr" } }))
+    .toEqual(findWrittenStateMark(situationReads, SHIPPED_DATASET, { destination: "fr", situation: "research" }));
   // With no situation on the record there is nothing to mark a country against.
-  expect(findMarkUnder(SHIPPED_DATASET, { field: SITUATION_COUNTRY_FIELD, value: "fr" }, { [DESTINATION_FIELD]: "all" })).toBeNull();
+  expect(findMarkUnder(situationReads, SHIPPED_DATASET, { option: { field: SITUATION_COUNTRY_FIELD, value: "fr" }, answers: { [DESTINATION_FIELD]: "all" } })).toBeNull();
   // And no other question is ever marked.
-  expect(findMarkUnder(SHIPPED_DATASET, { field: "qualification", value: "degree" }, answers)).toBeNull();
+  expect(findMarkUnder(situationReads, SHIPPED_DATASET, { option: { field: "qualification", value: "degree" }, answers })).toBeNull();
 }
 
 /** Checks that over every situation × country, question 3 marks exactly the countries situationsAsked leaves out. */

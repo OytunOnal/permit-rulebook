@@ -79,10 +79,11 @@ export interface CountryShape<T extends DataTypes> {
   routes: T["Route"][];
 }
 
-/** A route: its id, its kind, its criteria, and the situations a quoted
- * route would ask about. */
+/** A route: its id, its name, its kind, its criteria, and the situations a
+ * quoted route would ask about. */
 export interface RouteShape<T extends DataTypes> {
   id: string;
+  name: string;
   kind: string;
   criteria: T["Criterion"][];
   situations?: string[];

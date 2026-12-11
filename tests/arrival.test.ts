@@ -18,6 +18,7 @@ import { walkBuiltSite, skipReason } from "./browser-walk.js";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * A reader who has answered before, arriving from a country or a route page.
@@ -44,7 +45,7 @@ const untouched = { record: { answers: {}, order: [] }, arrivalRouteId: null, li
 /** Checks a German record arriving in France is re-scoped to France, keeping the facts France reads. */
 function expectGermanRecordAnswersAboutFrance() {
   const order = Object.keys(germanRecord);
-  const { record, line } = decideArrival(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
+  const { record, line } = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=fr", record: { answers: germanRecord, order } });
   expect(line?.movedFromAnotherCountry, "the move from Germany is not said as a move").toBe(true);
   expect(record.answers["destination"]).toBe("fr");
   // Facts France reads are hers still; facts only Germany reads are gone.
@@ -64,17 +65,17 @@ function expectGermanRecordAnswersAboutFrance() {
 describe("an arrival that names a country re-scopes the record", () => {
   it("the country in the link is where the record now stands", () => {
     // The arrival names a country; this is only the address it resolves to.
-    expect(decideArrival(SHIPPED_DATASET, "?country=fr", noRecord).record.answers["destination"]).toBe("fr");
-    expect(decideArrival(SHIPPED_DATASET, "?route=fr-talent-blue-card", noRecord).record.answers["destination"]).toBe("fr");
-    expect(decideArrival(SHIPPED_DATASET, "?country=zz", noRecord)).toEqual(untouched);
-    expect(decideArrival(SHIPPED_DATASET, "?route=de-does-not-exist", noRecord)).toEqual(untouched);
+    expect(decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=fr", record: noRecord }).record.answers["destination"]).toBe("fr");
+    expect(decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=fr-talent-blue-card", record: noRecord }).record.answers["destination"]).toBe("fr");
+    expect(decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=zz", record: noRecord })).toEqual(untouched);
+    expect(decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=de-does-not-exist", record: noRecord })).toEqual(untouched);
   });
 
   it("a German record arriving in France answers about France, keeping what it can", expectGermanRecordAnswersAboutFrance);
 
   it("arriving where the record already is changes nothing at all", () => {
     const order = Object.keys(germanRecord);
-    const arrival = decideArrival(SHIPPED_DATASET, "?country=de", { answers: germanRecord, order });
+    const arrival = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=de", record: { answers: germanRecord, order } });
     expect(arrival.line).toBeNull();
     expect(arrival.record).toEqual({ answers: germanRecord, order });
   });
@@ -224,7 +225,7 @@ describe("the arrival line says what actually happens next", () => {
 
   it("France three times: a country's own page names the country once before it says anything else", () => {
     const order = Object.keys(germanRecord);
-    const { line } = decideArrival(SHIPPED_DATASET, "?country=fr", { answers: germanRecord, order });
+    const { line } = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=fr", record: { answers: germanRecord, order } });
     expect(line?.route, "a country's own page is not a route").toBeNull();
     const text = readLineText(line!);
     expect(text.slice(0, text.indexOf(".") + 1)).toBe(sayPlaceOnRecordNowLine(phraseAtStartOf("FR")));
@@ -233,7 +234,7 @@ describe("the arrival line says what actually happens next", () => {
   it("the route's name is glossed with the screen's glossary, once", expectRouteNameGlossedOnce);
 
   it("is one status line, with the dataset's words escaped", () => {
-    const facts = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
+    const facts = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=de-blue-card-general", record: noRecord }).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
     const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, createPageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
@@ -242,7 +243,7 @@ describe("the arrival line says what actually happens next", () => {
 
   it("an arrival that changes nothing is not an event", () => {
     const record = makeFullRecord("DE");
-    expect(decideArrival(SHIPPED_DATASET, "?country=de", record).line).toBeNull();
+    expect(decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?country=de", record }).line).toBeNull();
   });
 });
 
@@ -252,7 +253,7 @@ function expectArrivalLineNamesOnlyWhatComes() {
     for (const to of SHIPPED_DATASET.countries) {
       if (from.code === to.code) continue;
       const record = makeFullRecord(from.code);
-      const { record: after, line } = decideArrival(SHIPPED_DATASET, `?country=${to.code.toLowerCase()}`, record);
+      const { record: after, line } = decideArrival(arrivalReads, SHIPPED_DATASET, { search: `?country=${to.code.toLowerCase()}`, record });
       const where = `${from.code} → ${to.code}`;
       expect(line?.movedFromAnotherCountry, `${where}: the move is not said as a move`).toBe(true);
 
@@ -311,14 +312,14 @@ function expectArrivalLineBuiltAsRuled() {
   // how many are coming.
   expect(readLineText({ route: null, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(sayPlaceOnRecordLine(phraseAtStartOf("DE")));
-  const route = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!.route!;
+  const route = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=de-blue-card-general", record: noRecord }).line!.route!;
   expect(readLineText({ route, country: "DE", movedFromAnotherCountry: false, kept: [], asks: 12 }))
     .toBe(sayComingFromRouteLine(route.name, phraseOf("DE")));
 }
 
 /** Checks a route's name has its shorthand explained on the screen's first use, and not after. */
 function expectRouteNameGlossedOnce() {
-  const facts = decideArrival(SHIPPED_DATASET, "?route=de-blue-card-general", noRecord).line!;
+  const facts = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=de-blue-card-general", record: noRecord }).line!;
   // No route's name cites a single section of an act today; one that did
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };

@@ -11,6 +11,7 @@ import { composeRoutePath } from "../../slug.js";
 import type { WrittenStateMark } from "../../situations.js";
 import { phraseAnswer, phraseAnswerRef } from "./answer-phrase.js";
 import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
+import type { PackageTypes } from "../../data-package.js";
 
 /**
  * What the verdict says where the declared situation is one no scored route
@@ -25,7 +26,7 @@ import type { WrittenStateKey } from "../reckon/reckon-verdict.js";
 
 /** Where the quoted route's page is: the mark names the route and its
  * country, and the verdict builds the address (ruling 19). */
-const composeQuotedHref = (quoted: NonNullable<WrittenStateMark["quoted"]>): string => resolveSiteUrl(composeRoutePath(quoted.country, quoted.route));
+const composeQuotedHref = (quoted: NonNullable<WrittenStateMark<PackageTypes>["quoted"]>): string => resolveSiteUrl(composeRoutePath(quoted.country, quoted.route));
 
 /**
  * One country's summary line on the four-country result, when the declared
@@ -46,7 +47,7 @@ export interface WrittenStateTally {
   html: string;
 }
 
-export function composeWrittenStateTally(dataset: Dataset, mark: WrittenStateMark, situation: string): WrittenStateTally {
+export function composeWrittenStateTally(dataset: Dataset, mark: WrittenStateMark<PackageTypes>, situation: string): WrittenStateTally {
   const phrase = phraseAnswerRef(dataset, { field: SITUATION_FIELD, value: situation });
   const text = sayWrittenStateTallyLine(mark.country, phrase, mark.quoted?.route.name);
   const html = mark.quoted ? drawSentenceWithLink(text, mark.quoted.route.name, composeQuotedHref(mark.quoted)) : escapeHtml(text);
@@ -84,7 +85,7 @@ export interface WrittenState {
  * "the routes below" are four countries' here. The four-country result
  * leads with the same named country, the layout's.
  */
-export function composeWrittenState(dataset: Dataset, keyed: WrittenStateKey): WrittenState {
+export function composeWrittenState(dataset: Dataset, keyed: WrittenStateKey<PackageTypes>): WrittenState {
   const { key, named, mark, situation } = keyed;
   const asked = situationsAsked(dataset).get(key) ?? new Set<string>();
   const steps = joinOr(fieldOptions(dataset, SITUATION_FIELD)

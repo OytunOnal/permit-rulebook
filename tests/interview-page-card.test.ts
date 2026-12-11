@@ -11,6 +11,7 @@ import { skipReason, tapPencil, warnNotWalked, walkBuiltSite } from "./browser-w
 import { BEFORE_PASSPORT, FIRST_ANSWER, findLabel, firstQuestion, walkWithInterview } from "./interview-on-site.js";
 import { readPlainText } from "./text-of.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * `InterviewPage.readScreen()` on the built site (#485): the question card's
@@ -71,7 +72,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("an arrival from a route page: the arrival line above the question, as the page words it", async () => {
     const search = "?route=de-blue-card-general";
     const card = await readArrivedCard(search);
-    expect(card.arrival).toBe(readPlainText(drawArrivalLine(SHIPPED_DATASET, decideArrival(SHIPPED_DATASET, search, NO_RECORD).line!, createPageGlossary())));
+    expect(card.arrival).toBe(readPlainText(drawArrivalLine(SHIPPED_DATASET, decideArrival(arrivalReads, SHIPPED_DATASET, { search, record: NO_RECORD }).line!, createPageGlossary())));
   }, 120000);
 });
 

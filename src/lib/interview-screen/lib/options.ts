@@ -11,6 +11,7 @@ import { composeRoutePath } from "../../slug.js";
 // situation under a declared country, or by the country under a declared
 // situation.
 import { type WrittenStateMark, findMarkUnder } from "../../situations.js";
+import { situationReads, type PackageTypes } from "../../data-package.js";
 import type { QuestionScreen } from "./question-screen.js";
 
 /** Above a dozen options the question becomes a filter over a list
@@ -43,7 +44,7 @@ export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): st
               // route's page, and a link inside a button is not one. The button
               // is described by it, so a reader who Tabs to the answer hears the
               // mark too, not only the one who sees it.
-              const mark = findMarkUnder(dataset, { field: question.field, value: option.value }, answers);
+              const mark = findMarkUnder(situationReads, dataset, { option: { field: question.field, value: option.value }, answers });
               return `<button class="opt${chosen ? " sel" : ""}" data-value="${escapeAttribute(option.value)}"${
                 chosen ? ` aria-pressed="true"` : ""}${mark ? ` aria-describedby="mark-${escapeAttribute(option.value)}"` : ""}><span class="opt-label">${escapeHtml(option.label)}${
                 chosen ? `<span class="tick" aria-hidden="true">✓</span>` : ""}</span>${
@@ -55,7 +56,7 @@ export function drawOptions(screen: QuestionScreen & { glossary: Glossary }): st
 
 /** The mark as the question screen draws it: the copy's line, with the door
  * on the last three words where there is a page to open. */
-export function drawWrittenStateMark(mark: WrittenStateMark): string {
+export function drawWrittenStateMark(mark: WrittenStateMark<PackageTypes>): string {
   if (!mark.quoted) return escapeHtml(sayNotCheckedLine(mark.country));
   const { country, route } = mark.quoted;
   return drawSentenceWithLink(sayNotCheckedQuotedLine(mark.country, route.name), READ_IT_HERE, resolveSiteUrl(composeRoutePath(country, route)));

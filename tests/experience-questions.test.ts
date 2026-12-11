@@ -14,6 +14,7 @@ import { replayRecord } from "../src/lib/arrival.js";
 import { readCardBlocks, readDrawnRoute, listSteps, composeVerdictFor, composeVerdictOn } from "./verdict-cards.js";
 import { FIVE, JOB_OFFER, SEVEN, ds, readCollapsedText, makeExperienceReader } from "./experience-reader.js";
 import { findResult } from "./route-of.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
@@ -280,7 +281,7 @@ describe("a record from before this slice loses its experience answers", () => {
 
   it("the interview asks the two questions again, and the resumed line counts the kept answers", () => {
     const kept = restore(serialize(old, Object.keys(old)), known);
-    const replayed = replayRecord(ds, kept.answers, kept.history);
+    const replayed = replayRecord(arrivalReads, ds, { answers: kept.answers, order: kept.history });
     expect(replayed.order).toHaveLength(5);
     expect(sayResumedLine(replayed.order.length)).toBe(sayResumedLine(5));
     // Both are asked again. Germany asks `occupation_it` before them since the

@@ -10,6 +10,7 @@ import type { Profile } from "permit-rulebook-data";
 import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * s13 — the feedback door, walked in a browser: the line under the verdict on
@@ -50,7 +51,7 @@ async function expectLineOnResultsScreen(profile: Profile, arrival: string): Pro
       // interview, which drops what it would not ask (France never
       // asks the five-year question).
       painted: JSON.parse(await tab.evaluate(composePaintedAsComposedScript(
-        composeVerdictFor(replayRecord(SHIPPED_DATASET, profile, Object.keys(profile)).answers),
+        composeVerdictFor(replayRecord(arrivalReads, SHIPPED_DATASET, { answers: profile, order: Object.keys(profile) }).answers),
       ))),
     };
   }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as {

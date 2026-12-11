@@ -12,19 +12,19 @@
  * route's and step's markup by its id (#314).
  */
 import {
-  contradictionsIn, decidingCriteria, deriveBands, evaluate, fieldOptions, forEachCriterion, gapCriterionOf, isClosed,
-  isPlacedElsewhere, isStepGated, itemRows, liveUnknowns, notices, periodOf, routesAJobOfferFrees, unlockProfile, unlocks,
+  contradictionsIn, decidingCriteria, deriveBands, evaluate, forEachCriterion, gapCriterionOf, isClosed, isPlacedElsewhere,
+  isStepGated, itemRows, liveUnknowns, notices, periodOf, routesAJobOfferFrees, unlockProfile, unlocks,
   type Dataset, type Profile,
 } from "permit-rulebook-data";
 import { drawNotice, type VerdictScreen } from "./compose/card/cards.js";
-import { fieldIds, type PackageTypes } from "../data-package.js";
+import { situationReads, type PackageTypes } from "../data-package.js";
 import { escapeHtml } from "../escape-html.js";
 import { createPageGlossary } from "../gloss.js";
-import { findWrittenStateMark } from "../situations.js";
 import { drawCards } from "./compose/drawn-cards.js";
 import {
-  reckonVerdict, type ComparedLayout as ComparedLayoutOf, type ReckonedComparison, type ReckonedNoticeScreen,
-  type ResultsInView, type RouteStanding as RouteStandingOf, type VerdictLayout as VerdictLayoutOf, type VerdictReads,
+  reckonVerdict, type ComparedLayout as ComparedLayoutOf, type CountrySection as CountrySectionOf,
+  type HeadlineLayout as HeadlineLayoutOf, type ReckonedComparison, type ReckonedNoticeScreen, type ResultsInView,
+  type RouteStanding as RouteStandingOf, type Tally as TallyOf, type VerdictLayout as VerdictLayoutOf, type VerdictReads,
 } from "./reckon/reckon-verdict.js";
 import { composeComparedHeadline } from "./compose/headline.js";
 import { drawBody } from "./compose/body-html.js";
@@ -40,25 +40,30 @@ import "./verdict.css";
 export type { InterviewSoFar, Verdict, VerdictAction } from "./compose/types.js";
 export type { StepCard } from "./compose/drawn-cards.js";
 export type {
-  AnswerRef, ArrangedLine, CountrySection, Explore, Fold, HeadlineLayout, JobOfferLine, RouteGroupKind,
-  StepPlace, Strip, Tally, VerdictGroup,
+  AnswerRef, ArrangedLine, Explore, Fold, JobOfferLine, RouteGroupKind, StepPlace, Strip, VerdictGroup,
 } from "./reckon/reckon-verdict.js";
 
 /** A comparison's layout, its routes' standings in the data package's types. */
 export type ComparedLayout = ComparedLayoutOf<PackageTypes>;
+/** One country's section, its written-state mark in the data package's types. */
+export type CountrySection = CountrySectionOf<PackageTypes>;
+/** The headline's kind, its written-state mark in the data package's types. */
+export type HeadlineLayout = HeadlineLayoutOf<PackageTypes>;
+/** One country's summary row, its written-state mark in the data package's types. */
+export type Tally = TallyOf<PackageTypes>;
 /** A route's standing on the reader's answers, in the data package's types. */
 export type RouteStanding = RouteStandingOf<PackageTypes>;
 /** The screen's body as data, in the data package's types. */
 export type VerdictLayout = VerdictLayoutOf<PackageTypes>;
 
 /** What the verdict's reckoning reads from the data package, handed to it
- * here, so the reckoning imports nothing outside the project; the
- * written-state mark is `situations.ts`'. */
+ * here, so the reckoning imports nothing outside the project: the
+ * written-state mark's reads, and its own. */
 const verdictReads: VerdictReads<PackageTypes> = {
-  fieldIds, evaluate, isClosed, deriveBands, forEachCriterion, isPlacedElsewhere, isStepGated, findWrittenStateMark,
+  ...situationReads,
+  evaluate, isClosed, deriveBands, forEachCriterion, isPlacedElsewhere, isStepGated,
   listNotices: notices,
   listUnlocks: unlocks,
-  listFieldOptions: fieldOptions,
   readPeriod: periodOf,
   listItemRows: itemRows,
   listRoutesFreedByAJobOffer: routesAJobOfferFrees,

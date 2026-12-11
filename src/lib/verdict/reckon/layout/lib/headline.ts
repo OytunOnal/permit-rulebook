@@ -1,5 +1,6 @@
 // @level application
 import type { DataTypes, ThresholdCriterionOf } from "../../../../data-types.js";
+import { findWrittenStateMark } from "../../../../situations.js";
 import type { Compared } from "../../lib/in-view.js";
 import { findMeasuredCriterion } from "../../lib/money-shortfall.js";
 import { findNearestStep, composeStepKey } from "../../lib/steps.js";
@@ -21,13 +22,13 @@ export interface HeadlineReads<T extends DataTypes> extends AnsweredDataset<T> {
 
 /** The written state's key for these answers, or none: reckoned once, onto
  * the written-state headline, which the written state's words read. */
-function findWrittenStateKey<T extends DataTypes>(headlineReads: HeadlineReads<T>): WrittenStateKey | null {
+function findWrittenStateKey<T extends DataTypes>(headlineReads: HeadlineReads<T>): WrittenStateKey<T> | null {
   const { destination, situation, namedCountry: named } = headlineReads;
   if (destination === undefined || situation === undefined) return null;
   // Keyed by the named country where the destination is all four, and by the
   // destination itself everywhere else.
   const key = named ?? destination;
-  const mark = headlineReads.reads.findWrittenStateMark(headlineReads.dataset, key, situation);
+  const mark = findWrittenStateMark(headlineReads.reads, headlineReads.dataset, { destination: key, situation });
   return mark ? { key, named, mark, situation } : null;
 }
 
@@ -93,7 +94,7 @@ function findNearestRouteWithinReach<T extends DataTypes>(answeredDataset: Answe
  * an arranged answer or the job offer line is no step, so neither is
  * counted or named (#175); with neither, nothing open, pointing at country
  * sections only where there are some. */
-function reckonStepsOrNothingOpenHeadline<T extends DataTypes>(compared: Compared<T>): HeadlineLayout {
+function reckonStepsOrNothingOpenHeadline<T extends DataTypes>(compared: Compared<T>): HeadlineLayout<T> {
   const nearest = findNearestStep(compared.steps);
   if (nearest) return { kind: "steps", steps: compared.steps.length, nearest: composeStepKey(nearest) };
   return { kind: "nothing-open", explore: compared.inView.visible.length === 1 ? "one-country" : "several-countries" };
@@ -108,7 +109,7 @@ function reckonStepsOrNothingOpenHeadline<T extends DataTypes>(compared: Compare
  * whatever else is on screen, the route nearest within reach second (ruling
  * 12 on #187). Something open: the open routes, and that nearest route.
  */
-export function reckonHeadline<T extends DataTypes>(headlineReads: HeadlineReads<T>, compared: Compared<T>): HeadlineLayout {
+export function reckonHeadline<T extends DataTypes>(headlineReads: HeadlineReads<T>, compared: Compared<T>): HeadlineLayout<T> {
   const { whole } = compared;
   const writtenStateKey = compared.zeroOpen ? findWrittenStateKey(headlineReads) : null;
   if (writtenStateKey) return { kind: "written-state", writtenStateKey };

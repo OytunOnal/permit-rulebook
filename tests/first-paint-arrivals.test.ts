@@ -10,6 +10,7 @@ import {
   type AtFirstPaint, type Measured,
 } from "./first-paint-measure.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
+import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
  * The first paint, measured the way the field measures it.
@@ -150,7 +151,7 @@ function expectResumedLineExactlyOnResume(screen: Screen, arrival: Arrival): voi
   // page, not on an arrival that narrates itself.
   const measured = readMeasuredAt(screen, arrival);
   const kept = arrival.record
-    ? replayRecord(SHIPPED_DATASET, arrival.record.answers, [...arrival.record.history])
+    ? replayRecord(arrivalReads, SHIPPED_DATASET, { answers: arrival.record.answers, order: [...arrival.record.history] })
     : { answers: {}, order: [] };
   const resumes = (arrival.shape === "record" || arrival.shape === "verdict") && kept.order.length > 0;
   expect(measured.resumed, `the resumed line is ${measured.resumed ? "there" : "missing"}`).toBe(resumes);

@@ -39,7 +39,7 @@ function stressNearNote(headline: string, note: string): Headline {
 }
 
 /** The written state's words, for the key the layout's headline carries. */
-function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey): Headline {
+function composeWrittenStateHeadline(screen: VerdictScreen, writtenStateKey: WrittenStateKey<PackageTypes>): Headline {
   const writtenState = composeWrittenState(screen.dataset, writtenStateKey);
   return { headline: writtenState.headline, writtenState };
 }

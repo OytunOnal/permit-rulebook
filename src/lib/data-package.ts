@@ -13,14 +13,17 @@
  */
 import {
   DESTINATION_FIELD, SITUATION_FIELD,
-  deriveQuestions, forEachCriterion, isLocalization, isScored, noticeSources, proseProvenance, provenancedValuesOf,
-  referencedFields, routeProvenance, routeStatements, statementSources, thresholdsUnder, unreadSources,
+  deriveQuestions, fieldOptions, forEachCriterion, isLocalization, isScored, noticeSources, phraseOf, proseProvenance,
+  provenancedValuesOf, referencedFields, remainingQuestions, routeProvenance, routeStatements, situationsAsked,
+  statementSources, thresholdsUnder, unreadSources,
   type Country, type Criterion, type CriterionResult, type Dataset, type FieldOption, type Notice, type PointsItem,
   type Route, type RouteResult, type RoutesFreedByAJobOffer, type RouteStatement, type Unlock, type UnreadSource,
   type WatchState,
 } from "permit-rulebook-data";
+import type { ArrivalReads } from "./arrival.ts";
 import type { DataTypes, FieldIds } from "./data-types.ts";
 import type { DatasetFactsReads } from "./dataset-facts/reckon-dataset-facts.ts";
+import type { SituationReads } from "./situations.ts";
 
 /** The data package's types, bound to the shapes the inner levels read. */
 export interface PackageTypes extends DataTypes {
@@ -55,4 +58,18 @@ export const datasetFactsReads: DatasetFactsReads<PackageTypes> = {
   listStatementSources: statementSources,
   listThresholdsUnder: thresholdsUnder,
   listUnreadSources: unreadSources,
+};
+
+/** What an arrival reads from the data package. */
+export const arrivalReads: ArrivalReads<PackageTypes> = {
+  fieldIds, isScored,
+  listRemainingQuestions: remainingQuestions,
+};
+
+/** What the written-state mark reads from the data package. */
+export const situationReads: SituationReads<PackageTypes> = {
+  fieldIds, isScored,
+  listFieldOptions: fieldOptions,
+  indexSituationsAsked: situationsAsked,
+  findCountryPhrase: phraseOf,
 };

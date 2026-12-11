@@ -1,12 +1,1 @@
-{
-  "src/lib/arrival.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 2
-    }
-  },
-  "src/lib/situations.ts": {
-    "roadkeeper/inner-levels-pure": {
-      "count": 1
-    }
-  }
-}
+{}
