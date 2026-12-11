@@ -79,7 +79,7 @@ export function readCpuSlowdown() {
  * the page's shape wants the layout, not the platform's chrome around it.
  * The one case that asks is about the chrome — a classic scrollbar takes
  * its width from the layout when it appears, and only a browser that
- * draws one can show whether the page reserves the room (s31).
+ * draws one can show whether the page reserves the room.
  */
 export async function launchChrome({ scrollbars }) {
   const userDataDir = join(tmpdir(), `${PROFILE_PREFIX}${process.pid}-${nextProfile++}`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import { drawDeclaration } from "../src/lib/interview-screen/interview-screen.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { drawVerdict } from "../src/lib/verdict/verdict.js";
@@ -12,9 +12,9 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
- * A reader on a phone asked what "§" means (human walk, 2026-09-08).
+ * The shorthand on a card a stranger may not read: "§", and the acts it cites.
  *
- * It is in the name of every German route, so it reaches a stranger on the
+ * "§" is in the name of every German route, so it reaches a stranger on the
  * results card before any prose does — and the card is the screen most readers
  * see first. One first use per screen says it in words; after that the short
  * form stands, because a name repeated with its gloss stops being a name.
@@ -29,54 +29,53 @@ const RETIRED_EXPLAINER = "§ = section";
 
 /** Checks a citation that names an act says the act once, in the citation's own form, without the sign's words. */
 function expectActSaidOnceInTheCitationsForm(): void {
-  const glossary = createPageGlossary();
+  const glossary = composePageGlossary();
   // Outside a bracket, the act's words follow the citation in one form, the
-  // form any abbreviation takes there: "§ 18g AufenthG (the Residence Act)"
-  // (#151, story 25; the fix round, 2026-10-22).
+  // form any abbreviation takes there: "§ 18g AufenthG (the Residence Act)".
   expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
-  expect(createPageGlossary().prose("§ 18g AufenthG")).toBe(`§ 18g ${createPageGlossary().prose("AufenthG")}`);
+  expect(composePageGlossary().prose("§ 18g AufenthG")).toBe(`§ 18g ${composePageGlossary().prose("AufenthG")}`);
   // And does not then explain AufenthG a second time.
   expect(glossary.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG");
-  expect(createPageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
+  expect(composePageGlossary().prose("§ 6 BeschV")).toBe("§ 6 BeschV (the Employment Ordinance)");
   // Inside a name's own bracket the words follow the citation there.
-  expect(createPageGlossary().section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
+  expect(composePageGlossary().section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
   for (const text of ["§ 18g AufenthG", "§ 6 BeschV", "Card (§ 6 BeschV)"])
-    expect(createPageGlossary().prose(text), text).not.toContain(RETIRED_EXPLAINER);
+    expect(composePageGlossary().prose(text), text).not.toContain(RETIRED_EXPLAINER);
 }
 
 /** Checks nothing inside a citation is expanded, and a run of several sections stays whole. */
 function expectCitationsLeftWhole(): void {
   // A route is known by its name, and a citation is a string a person pastes
-  // into a search box: "§ 19c / § 6 BeschV" has to survive whole (Spec
-  // review, 2026-09-08; it used to cut the run in half). The act is named
+  // into a search box: "§ 19c / § 6 BeschV" has to survive whole, never cut
+  // in half. The act is named
   // only where one section cites it; a run of several adds nothing and
   // leaves the act for the prose after it.
-  expect(createPageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
+  expect(composePageGlossary().section("Experienced worker (§ 19c / § 6 BeschV)"))
     .toBe("Experienced worker (§ 19c / § 6 BeschV)");
   for (const name of [
     "Experienced worker (§ 19c / § 6 BeschV)",
     "Opportunity Card (Chancenkarte, § 20a)",
     "Skilled worker — academic (§ 18b)",
   ])
-    expect(createPageGlossary().section(name), name).toContain(name.slice(name.indexOf("§"), name.indexOf(")")));
+    expect(composePageGlossary().section(name), name).toContain(name.slice(name.indexOf("§"), name.indexOf(")")));
 }
 
 describe("the section sign carries no explainer; the act it names is said once per page", () => {
   it("a citation naming no act is left exactly as written, first use or not", () => {
-    const glossary = createPageGlossary();
+    const glossary = composePageGlossary();
     expect(glossary.prose("Researcher (§ 18d)")).toBe("Researcher (§ 18d)");
     expect(glossary.prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
-    expect(createPageGlossary().prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
-    expect(createPageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
-    expect(createPageGlossary().section("Opportunity Card (Chancenkarte, § 20a)")).toBe("Opportunity Card (Chancenkarte, § 20a)");
+    expect(composePageGlossary().prose("Skilled worker — academic (§ 18b)")).toBe("Skilled worker — academic (§ 18b)");
+    expect(composePageGlossary().section("§ 18d states it")).toBe("§ 18d states it");
+    expect(composePageGlossary().section("Opportunity Card (Chancenkarte, § 20a)")).toBe("Opportunity Card (Chancenkarte, § 20a)");
     // And nothing is spent by it: no key for the sign exists any more, so
     // every abbreviation is still explained on this page's first use of it.
     for (const [token, words] of ABBREVIATIONS) expect(glossary.prose(token), token).toBe(`${token} (${words})`);
   });
 
   it("keeps each page's memory its own: one page's first use spends nothing on another", () => {
-    const first = createPageGlossary();
-    const second = createPageGlossary();
+    const first = composePageGlossary();
+    const second = composePageGlossary();
     expect(first.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
     expect(first.section("Card (§ 6 BeschV)")).toBe("Card (§ 6 BeschV; BeschV = the Employment Ordinance)");
     expect(second.prose("§ 18g AufenthG")).toBe("§ 18g AufenthG (the Residence Act)");
@@ -93,15 +92,15 @@ describe("the section sign carries no explainer; the act it names is said once p
   });
 
   it("leaves text with no citation alone", () => {
-    const glossary = createPageGlossary();
+    const glossary = composePageGlossary();
     expect(glossary.prose("EU Blue Card — general")).toBe("EU Blue Card — general");
     expect(glossary.prose("ICT Card — intra-corporate transfer (§ 19)")).toBe("ICT Card — intra-corporate transfer (§ 19)");
   });
 });
 
 /** A German profile that opens German routes, so the cards carry § names.
- * A real passport: the record keeps only answers a question offers (s25), and
- * the class the rules reason with was never one (Spec review, 2026-09-08). */
+ * A real passport: the record keeps only answers a question offers, and
+ * the class the rules reason with is not one. */
 const GERMAN: Profile = {
   destination: "de", citizenship: "IN", situation: "offer",
   qualification: "degree", recognition_de: "recognized", occupation_shortage: "yes",

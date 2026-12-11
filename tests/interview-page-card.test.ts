@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, optionMeans, remainingQuestions, type Profile } from "permit-rulebook-data";
 import { drawArrivalLine } from "../src/lib/arrival-line.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { EDIT_LINE, sayCountriesToSearchLine, sayQuestionCounter } from "../src/lib/copy/interview.js";
 import { decideArrival } from "../src/lib/arrival.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
@@ -72,7 +72,7 @@ describe.skipIf(skipped !== null)("readScreen() reads the question card as a rea
   it("an arrival from a route page: the arrival line above the question, as the page words it", async () => {
     const search = "?route=de-blue-card-general";
     const card = await readArrivedCard(search);
-    expect(card.arrival).toBe(readPlainText(drawArrivalLine(SHIPPED_DATASET, decideArrival(arrivalReads, SHIPPED_DATASET, { search, record: NO_RECORD }).line!, createPageGlossary())));
+    expect(card.arrival).toBe(readPlainText(drawArrivalLine(SHIPPED_DATASET, decideArrival(arrivalReads, SHIPPED_DATASET, { search, record: NO_RECORD }).line!, composePageGlossary())));
   }, 120000);
 });
 

@@ -125,7 +125,7 @@ async function expectWalkAndEditSendNoAnswer() {
   expect(seen.declared.length, "the walk answered nothing").toBeGreaterThan(5);
 
   const { origin } = seen;
-  // The same assertion the s26 walk makes over its requests (tests/expect-nothing-left.ts).
+  // The same assertion the four-country walk makes over its requests (tests/expect-nothing-left.ts).
   for (const [where, sent] of [["the walk", seen.walk], ["the edit", seen.afterEdit]] as const)
     expectNothingLeft(sent, { origin, where, declared: seen.declared, routes: seen.routes });
 

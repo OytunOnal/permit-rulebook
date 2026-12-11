@@ -7,7 +7,7 @@ import {
   APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, NO_THRESHOLD_ON_ROUTE, sayMoreQuotes, sayPerPeriod,
 } from "../../../../copy/verdict.js";
 import type { Glossary } from "../../../../gloss.js";
-// One line for every quote the product shows (#387).
+// One line for every quote the product shows, so a quote reads the same on every page.
 import { drawQuoteLine, type QuoteLineOptions } from "../../../../quote.js";
 import type { CardScreen } from "./card-screen.js";
 import { dropStatementsOfPathsNotTaken } from "./route-statements.js";
@@ -182,7 +182,7 @@ export function drawProvenance(screen: CardScreen, r: RouteResult, shown: Quotes
   // route's thresholds are against them.
   const isContested = entries.some((e) => e.amount !== undefined && e.applied === false);
   // The same line the route pages draw a quote with: its frame, and its own
-  // link to its source, with the card's additions (#387).
+  // link to its source, with the card's additions.
   const lines = keepLinesInView(listDistinctProvenanceLines(entries, glossary, (entry, citation) =>
     drawQuoteLine(entry.value, composeCardLineOptions({ dataset, route: r.route, isContested }, entry, citation))), quotesInView);
 

@@ -108,9 +108,9 @@ function expectEveryRunningInlineScriptHashed(pages: ReaderPage[]): void {
 /**
  * The one policy names every inline script the site has, and each page runs
  * the ones it needs: three hashes everywhere, because a page with a policy
- * of its own is a page nobody compares (s10); the interview runs the
- * pre-paint script and the menu, /feedback/ the menu and the copy button
- * (s13), every other page the menu alone. Stated as counts so a fourth
+ * of its own is a page nobody compares; the interview runs the
+ * pre-paint script and the menu, /feedback/ the menu and the copy button,
+ * every other page the menu alone. Stated as counts so a fourth
  * script, or a page quietly running one it should not, turns this red.
  */
 function expectExactlyTheScriptsEachPageNeeds(pages: ReaderPage[]): void {

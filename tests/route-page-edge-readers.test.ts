@@ -3,10 +3,10 @@ import { FOR_KIND, sayAsksFor, sayWhoRoutesAreForLine } from "../src/lib/copy/ro
 import { criterionPhrase, evaluate, notices, type Dataset, type Profile } from "permit-rulebook-data";
 import { escapeHtml } from "../src/lib/escape-html.js";
 import { decideArrival, sortArrivalRouteFirst } from "../src/lib/arrival.js";
-import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses, type RouteAddress } from "../src/lib/slug.js";
 import { formatDatasetDay, formatIsoDay } from "../src/lib/copy/frame.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { findNoPermitNeededNotice } from "./no-permit-needed-notice.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
@@ -21,7 +21,7 @@ function findBlueCardAddress(data: Dataset): RouteAddress {
 
 /** Checks the German Blue Card page says who it is for before its first rule, and its first rule card is the authority's notice. */
 function expectWhoForSaidBeforeTheFirstRule(): void {
-  const page = buildRoutePage(SHIPPED_DATASET, findBlueCardAddress(SHIPPED_DATASET), PINNED_WATCH_STATE);
+  const page = makeRoutePage(SHIPPED_DATASET, findBlueCardAddress(SHIPPED_DATASET), PINNED_WATCH_STATE);
   const notice = findNoPermitNeededNotice(SHIPPED_DATASET);
   // The notice is a dataset value like any other: quote, source, read date.
   expect(notice.kind).toBe("no-permit-needed");
@@ -43,7 +43,7 @@ describe("the Irish reader on a German page", () => {
   it("the page says who it is for before the first rule, in the authority's words", expectWhoForSaidBeforeTheFirstRule);
 
   it("the call to action leads to the notice, not to a rejection", () => {
-    const page = buildRoutePage(SHIPPED_DATASET, findBlueCardAddress(SHIPPED_DATASET), PINNED_WATCH_STATE);
+    const page = makeRoutePage(SHIPPED_DATASET, findBlueCardAddress(SHIPPED_DATASET), PINNED_WATCH_STATE);
     expect(page.html).toContain('href="/?route=de-blue-card-general"');
 
     // What the interview does with that link for an Irish reader: the
@@ -86,7 +86,7 @@ describe("a route page's card about the passport with a quote of its own", () =>
     expect(passport.source, "the card already carries a quote of its own").toBeUndefined();
     passport.source = { source_url: salary.threshold.source_url, quote: OWN_QUOTE, retrieved_at: ownDay };
     const notice = findNoPermitNeededNotice(bent);
-    const page = buildRoutePage(bent, address, PINNED_WATCH_STATE);
+    const page = makeRoutePage(bent, address, PINNED_WATCH_STATE);
     const cards = [...page.html.matchAll(/<article class="rule">[\s\S]*?<\/article>/g)].map((m) => m[0]);
     const card = cards.find((c) => c.includes(FOR_KIND));
     expect(card, "no card about the passport on the page").toBeDefined();
@@ -149,7 +149,7 @@ describe("one date format", () => {
   });
 
   it("the page carries the element the results stamp is printed into", () => {
-    const { body } = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+    const { body } = makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
     expect(body).toContain('id="stamp-date"');
   });
 

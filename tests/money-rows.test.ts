@@ -119,7 +119,7 @@ const WALKS = [
   { field: "salary_eur_month", destination: "nl" },
 ] as const;
 
-describe.skipIf(skipped !== null)("a money row answered with its open unknown is a declaration like any other (#136)", () => {
+describe.skipIf(skipped !== null)("a money row answered with its open unknown is a declaration like any other", () => {
   for (const { field, destination } of WALKS) {
     it(`${field} answered with its open unknown draws an answered row with its pencil`, async () => {
       const seen = await walkBuiltSite(async (site) => {

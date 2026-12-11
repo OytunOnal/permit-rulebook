@@ -4,7 +4,7 @@ import {
 } from "permit-rulebook-data";
 import { decideArrival, type ArrivalFacts } from "../src/lib/arrival.js";
 import { drawArrivalLine } from "../src/lib/arrival-line.js";
-import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import {
   sayComingFromRouteLine, sayPlaceAsksMoreClause, sayPlaceOnRecordLine, sayPlaceOnRecordNowLine,
 } from "../src/lib/copy/interview.js";
@@ -23,12 +23,12 @@ import { arrivalReads } from "../src/lib/data-package.js";
 /**
  * A reader who has answered before, arriving from a country or a route page.
  *
- * The pre-scoped "Check yours" is the one call to action on 27 of the 29 pages,
- * and for anyone with a saved record it was dead: `/?country=fr` rendered the
- * German answers unchanged, with the word France nowhere on the screen
- * (isolated v1-gate critique, 2026-09-08, B2). "A link is not louder than a
- * declaration" was the old rule; it is louder than a STALE one, which is what a
- * record for another country becomes the moment the reader asks about this one.
+ * The pre-scoped "Check yours" is the one call to action on most pages, and
+ * for anyone with a saved record it must not be dead: `/?country=fr` drawing
+ * the German answers unchanged, with the word France nowhere on the screen,
+ * ignores the link. A link is not louder than a declaration, but it is louder
+ * than a STALE one, which is what a record for another country becomes the
+ * moment the reader asks about this one.
  */
 const germanRecord: Profile = {
   destination: "de", citizenship: "IN", situation: "offer", qualification: "degree",
@@ -171,7 +171,7 @@ async function expectRouteArrivalLandsOnItsCard() {
     // The landing scrolls to the card, after the draw.
     await page.waitUntilAtRest();
     return page.evaluate(`(${readCameFromCard})()`);
-  },{ viewport: { width: 1100, height: 1000 }, mobile: false }) as string) as
+  }, { viewport: { width: 1100, height: 1000 }, mobile: false }) as string) as
     { found: string | null; inView: boolean; open: boolean };
 
   // Which card is marked, and what it says, is the verdict's ("a route
@@ -189,7 +189,7 @@ describe.skipIf(skipped !== null)("the walk the critique took, with a record in 
 });
 
 /** The line as a reader reads it, on a screen whose glossary is fresh. */
-const readLineText = (facts: ArrivalFacts): string => readPlainText(drawArrivalLine(SHIPPED_DATASET, facts, createPageGlossary()));
+const readLineText = (facts: ArrivalFacts): string => readPlainText(drawArrivalLine(SHIPPED_DATASET, facts, composePageGlossary()));
 /** A complete record for one country, every question answered. */
 const makeFullRecord = (code: string): { answers: Profile; order: string[] } => {
   // A complete interview for one country, answered the way a reader would.
@@ -208,13 +208,11 @@ const makeFullRecord = (code: string): { answers: Profile; order: string[] } => 
 /**
  * The sentence the arrival prints, over every country pair.
  *
- * Two defects, both read off the live site (deploy 34263141644 and the Spec
- * review, 2026-09-08). It lower-cased the ledger label "IT work" into the
- * fragment "it work"; and it was built from the answers the move DROPPED, so a
- * reader arriving in France was told five German questions were coming back
- * when what actually followed were two French ones. The line reads forwards,
- * off the facts `decideArrival` returns: what survived, and how many questions
- * this country still has.
+ * It keeps a ledger label's case ("IT work", never "it work"), and it reads
+ * forwards, off the facts `decideArrival` returns: what survived, and how many
+ * questions this country still has. A line built from the answers the move
+ * DROPPED tells a reader arriving in France that five German questions are
+ * coming back when what follows is two French ones.
  */
 describe("the arrival line says what actually happens next", () => {
   it("names only answers that survived and only questions that are actually coming", expectArrivalLineNamesOnlyWhatComes);
@@ -236,7 +234,7 @@ describe("the arrival line says what actually happens next", () => {
   it("is one status line, with the dataset's words escaped", () => {
     const facts = decideArrival(arrivalReads, SHIPPED_DATASET, { search: "?route=de-blue-card-general", record: noRecord }).line!;
     const route = { ...facts.route!, name: "EU Blue Card <general> & more" };
-    const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, createPageGlossary());
+    const html = drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, composePageGlossary());
     expect(html).toMatch(/^<p class="recorded" role="status">[^<]*<\/p>$/);
     expect(readPlainText(html)).toContain(route.name);
   });
@@ -324,7 +322,7 @@ function expectRouteNameGlossedOnce() {
   // would have it explained on the screen's first use and not after.
   const route = { ...facts.route!, name: "EU Blue Card (§ 18g AufenthG)" };
   const [, words] = ABBREVIATIONS.find(([token]) => token === "AufenthG")!;
-  const glossary = createPageGlossary();
+  const glossary = composePageGlossary();
   expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).toContain(words);
   expect(readPlainText(drawArrivalLine(SHIPPED_DATASET, { ...facts, route }, glossary))).not.toContain(words);
 }

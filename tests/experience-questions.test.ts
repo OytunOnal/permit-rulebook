@@ -19,14 +19,14 @@ import { arrivalReads } from "../src/lib/data-package.js";
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
 /**
- * s25 — the experience ladder is two questions (v1.1 critique F2).
+ * The experience ladder is two questions.
  *
- * One question with four rungs and a false implication (`y3in7 ⇒ y2in5`)
- * became two: how much related experience in the last five years, and how
- * much in the last seven. The site asks the two as it asks every other
+ * How much related experience in the last five years, and how much in the
+ * last seven: two questions, because one with four rungs carries a false
+ * implication (`y3in7 ⇒ y2in5`). The site asks the two as it asks every other
  * question, reads the points table's two-field item through the package's
- * row helpers, and carries no literal of the old answers. A record written
- * before this slice loses its experience answers and is asked again; the
+ * row helpers, and carries no literal of the one-question answers. A record
+ * holding those loses its experience answers and is asked again; the
  * resumed line counts what was kept. This file holds the cases read from the
  * dataset, the site's source and the drawn HTML; `experience-questions-walk.test.ts`
  * holds the walks.

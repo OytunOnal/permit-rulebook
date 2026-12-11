@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COPIED, FEEDBACK_DOORS } from "../src/lib/copy/feedback.js";
 import { FEEDBACK_ADDRESS, FEEDBACK_PATH, resolveSiteUrl } from "../src/lib/site.js";
-import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/feedback-page.js";
+import { composeFeedbackGmail, composeFeedbackMailto } from "../src/lib/make-feedback-page.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { PAINTED_AS_COMPOSED, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
 import { walkBuiltSite } from "./browser-walk.js";
@@ -13,11 +13,11 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
- * s13 — the feedback door, walked in a browser: the line under the verdict on
+ * The feedback door, walked in a browser: the line under the verdict on
  * a results screen, /feedback/ reached from it, and the page's own copy
  * button and tap targets.
  *
- * The bound this slice exists to keep: the mail carries nothing the reader
+ * The bound the door keeps: the mail carries nothing the reader
  * declared. On a real screen, with a record on the device, every link to a
  * mail is still the build-time constant.
  */
@@ -64,8 +64,8 @@ async function expectLineOnResultsScreen(profile: Profile, arrival: string): Pro
   expect(seen.painted).toEqual(PAINTED_AS_COMPOSED);
   expect(seen.say.height, `the link is ${seen.say.height} px`).toBeGreaterThanOrEqual(44);
   // No mailto: anywhere on a results screen: the door in the body is a
-  // link to a page, and the footer stopped carrying the address on the
-  // s13 walk. Nothing here could carry the record into a mail.
+  // link to a page, and the footer carries no address. Nothing here could
+  // carry the record into a mail.
   expect(seen.say.mailtos, "a mailto: on the results screen").toEqual([]);
 }
 

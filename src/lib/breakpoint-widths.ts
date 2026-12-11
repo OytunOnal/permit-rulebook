@@ -38,7 +38,7 @@ interface SheetStep {
  * reads it as CSS; a sheet inlined through `?raw` arrives as a module holding
  * its text, where the name is the same string.
  */
-export const buildBreakpointWidthsStep = (): SheetStep => ({
+export const composeBreakpointWidthsStep = (): SheetStep => ({
   name: "breakpoint-widths",
   enforce: "pre",
   transform: (code, id) => (SHEET_ID.test(id) ? writeBreakpointWidths(code) : null),

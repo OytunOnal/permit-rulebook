@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import IDENTITY_AS_BUILT from "../identity.css?raw";
 import { drawSeal, drawStampPair } from "../src/lib/identity.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { listBuiltPagePaths, readBuiltSheets, read, resolveFromRoot } from "./built-sheets.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { drawHomeDocument } from "./reader-pages.js";
@@ -13,8 +13,8 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * The identity pair is one drawing, used twice.
  *
  * The PR mark above a stamp, tilted the other way, its bottom-right corner on
- * the middle of the stamp's top edge: the route page's "Rules read" stamp since
- * 2026-09-07, the results page's "Record generated" stamp since 2026-09-08. The
+ * the middle of the stamp's top edge: the route page's "Rules read" stamp, the
+ * results page's "Record generated" stamp. The
  * rules live in `identity.css` and nowhere else — the route page inlines that
  * text, the results page links the same file — so the two screens cannot drift
  * into two identities.
@@ -79,14 +79,14 @@ describe(ONE_DEFINITION, () => {
     expect(identity, "precondition: identity.css places the pair").toContain(".masthead-with-stamps .stamps {");
     expect(builtCss).toContain(".masthead-with-stamps .stamps{");
     // What it renders, read off what it renders — the markup comes from
-    // `identity.ts` (Standards review, 2026-09-08).
+    // `identity.ts`.
     const built = read("dist/index.html");
     expect(built).toContain('class="stamps"');
     expect(built).toContain('class="mark"');
     expect(built).toContain('id="stamp-label"');
     // And neither the page nor the stylesheets it is built with state anything
     // about the pair beyond identity.css — not what it is made of, nor where it goes.
-    expect(buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
+    expect(makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body).toContain('<header class="masthead-with-stamps">');
     expect(builtCss).not.toContain("header .stamps{position:absolute");
     for (const property of ["border:var(--stamp-border)", "var(--font-mono)", "letter-spacing:.1em"])
       expect(drawHomeDocument(PINNED_WATCH_STATE) + builtCss, property)
@@ -94,9 +94,9 @@ describe(ONE_DEFINITION, () => {
   });
 
   it("identity.css places the pair as well as drawing it", () => {
-    // Placement lived on each page until 2026-09-08 — the route page centred
-    // the pair, the results page pinned it flush right — so the two drifted on
-    // the one thing a reader compares them by. One rule now.
+    // Placement on each page — the route page centring the pair, the results
+    // page pinning it flush right — lets the two drift on the one thing a
+    // reader compares them by. One rule.
     for (const rule of [".masthead-with-stamps {", ".masthead-with-stamps > :first-child {", ".masthead-with-stamps .stamps {"])
       expect(identity, rule).toContain(rule);
     // Where they place it, centred and in its 37rem column, is measured on the
@@ -165,9 +165,9 @@ describe(ONE_DEFINITION, () => {
 });
 
 /**
- * The identity was written out four times — the route page, the country page,
- * the 404 and the interview — with the same words, the same classes and four
- * chances to drift (Standards review, 2026-09-08). `identity.css` holds the one
+ * The identity is written once: four copies — the route page, the country
+ * page, the 404 and the interview — with the same words and the same classes
+ * are four chances to drift. `identity.css` holds the one
  * set of rules that places it; `identity.ts` holds the one set of elements
  * those rules place.
  */
@@ -228,8 +228,8 @@ describe(ONE_SET_OF_ELEMENTS, () => {
   /**
    * Four links, and each is a size somebody actually asks for: the .ico for the
    * tab, the SVG for a display that can scale it, a 96px PNG because a search
-   * engine wants a square that is a multiple of 48 (Google's own rule — the
-   * site was in the results with no mark beside it, 2026-09-09), and a 180px
+   * engine wants a square that is a multiple of 48 (Google's own rule —
+   * without one the site is in the results with no mark beside it), and a 180px
    * PNG for a home screen.
    */
   it("every built page carries the same four icon links, and the files exist", () => {

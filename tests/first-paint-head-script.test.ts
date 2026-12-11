@@ -7,7 +7,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 /**
  * The first paint: the page as the build wrote it must already be the reader's
  * page, so who the reader is — fresh, returning, arriving by a link, owed a
- * verdict — is decided in <head> before anything is painted (s10, s22).
+ * verdict — is decided in <head> before anything is painted.
  */
 
 interface Reader { search?: string; stored?: string | null; throws?: boolean; narrow?: boolean }
@@ -47,7 +47,7 @@ const READERS: Record<string, Reader> = Object.fromEntries([
 function expectEveryCoverDeclaredAndTakenOffAlone(): void {
   // The set is the contract the stylesheet's cover rules are rendered from,
   // so a cover outside it is one no rule hides and no step takes off; a
-  // cover left standing drew a card with every child invisible (s20).
+  // cover left standing draws a card with every child invisible.
   for (const [name, reader] of Object.entries(READERS)) {
     const dataset = runHeadScriptFor(reader);
     const cover = dataset.cover;
@@ -93,7 +93,7 @@ function expectABlockedStoreIsNoRecord(): void {
 function expectAnsweredSeedForRecordsAndLinks(): void {
   // A record and a link both bring an answer; a fresh visit brings none. A
   // verdict's ledger is the module's to place, not the head's: on a phone it
-  // stands above the result once answers exist (s30 amendment 7), but s22's
+  // stands above the result once answers exist, but the verdict's
   // cover hides #app until the module draws, so the head has nothing to
   // decide there. The head cannot know whether a link's code is one the
   // page knows, so the seed is written for every link and the module keeps
@@ -123,10 +123,10 @@ function expectNoDatasetNameInTheScript(): void {
  * read for its one decision at a time, with the three things it looks at held
  * still — the link, the store and the width — because the gate can only seed
  * what the product writes and the script has to be right about what the
- * product never writes too (s22).
+ * product never writes too.
  */
-describe("the pre-paint script decides who the reader is from a few bytes (s10, s22)", () => {
-  it("every cover it writes is a declared one, and covers off takes it off and nothing else (#67)", () => {
+describe("the pre-paint script decides who the reader is from a few bytes", () => {
+  it("every cover it writes is a declared one, and covers off takes it off and nothing else", () => {
     expectEveryCoverDeclaredAndTakenOffAlone();
   });
 
@@ -146,7 +146,7 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
 
   it("reads one key, and nothing else in the record can stand in for it", () => expectOnlyTheOneKeyMarksFinished());
 
-  it("a record longer than any the page writes is no record: the head does not parse it (#25)", () => {
+  it("a record longer than any the page writes is no record: the head does not parse it", () => {
     const stored = JSON.stringify({ version: 1, answers: {}, history: [], done: true, pad: "x".repeat(RECORD_MAX_LENGTH) });
     expect(runHeadScriptFor({ stored }).cover).toBeUndefined();
   });
@@ -159,7 +159,7 @@ describe("the pre-paint script decides who the reader is from a few bytes (s10, 
 
   it("a browser that refuses site data is a reader with no record", () => expectABlockedStoreIsNoRecord());
 
-  it("says whether the reader has answered, so a phone paints the ledger line where it will stay (s30)",
+  it("says whether the reader has answered, so a phone paints the ledger line where it will stay",
     () => expectAnsweredSeedForRecordsAndLinks());
 
   it("names nothing from the dataset", () => expectNoDatasetNameInTheScript());

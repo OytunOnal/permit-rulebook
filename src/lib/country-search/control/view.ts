@@ -57,7 +57,7 @@ function drawRow(option: FieldOption, row: { index: number; active: boolean }, m
 
 /** The ranked rows, the highlight on one of them, and the count of what the
  * list leaves out. */
-function buildRowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
+function makeRowsView({ options, marks }: SearchedList, state: ListboxState, matches: number): SearchView {
   const shown = listShownOptions(options, state);
   const rows = shown.map((option, index) => drawRow(option, { index, active: index === state.active }, marks));
   const more = matches > shown.length ? `<p class="cmore">${escapeHtml(sayMoreMatchesLine(matches - shown.length))}</p>` : "";
@@ -69,7 +69,7 @@ function buildRowsView({ options, marks }: SearchedList, state: ListboxState, ma
   };
 }
 
-export function buildView(list: SearchedList, state: ListboxState): SearchView {
+export function makeView(list: SearchedList, state: ListboxState): SearchView {
   const expanded = state.open && state.query.trim() !== "";
   // An untouched or closed box shows no rows: typing finds a country by any
   // of its names, so opening on sixty rows is noise (tracker #4).
@@ -78,7 +78,7 @@ export function buildView(list: SearchedList, state: ListboxState): SearchView {
     return { listHtml, status: "", activeRowId: null, expanded };
   }
   const matches = matchOptions(list.options, state.query).length;
-  if (matches > 0) return buildRowsView(list, state, matches);
+  if (matches > 0) return makeRowsView(list, state, matches);
   // An empty list says what to do about it, or, for a territory, whose
   // passport its people hold (#160).
   const said = composeNoMatchLine(state.query);

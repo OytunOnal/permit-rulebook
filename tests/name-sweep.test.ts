@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import dataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DISCLAIMER, PRODUCT_NAME, TAGLINE } from "../src/lib/copy/frame.js";
@@ -12,8 +12,8 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { readText } from "./read-text.js";
 
 /**
- * s6 decision 1 — the name changed in one sweep, and nothing user-facing may
- * still say the working name.
+ * The product has one name, and nothing user-facing may still say the
+ * working name.
  *
  * It is checked by grep, not by eye, so this is a grep, run over what
  * `git ls-files` tracks in both repositories. What it does NOT read is stated
@@ -162,7 +162,7 @@ function expectNewNameInDecisionOnesPlaces(): void {
   expect(readFlowed(site, "README.md")).toContain(PRODUCT_NAME);
   expect(readFlowed(data, "README.md")).toContain(PRODUCT_NAME);
   // The route pages, which the suite renders without a build.
-  const page = buildRoutePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
+  const page = makeRoutePages(dataset as unknown as Dataset, PINNED_WATCH_STATE)[0];
   expect(page.title).toContain(PRODUCT_NAME);
   expect(page.html).not.toMatch(WORKING_NAME);
   expect(JSON.parse(read(data, "schema/ruleset.schema.json")).title).toBe("Permit Rulebook dataset");
@@ -187,7 +187,7 @@ function expectTaglineAndDisclaimerQuotedFromOneSource(): void {
   }
 }
 
-describe("s6 — the working name is gone from everything a reader can see (ledgers, GLOSSARY.md, docs/roadkeeper, docs/adr, data/verify-* and git history excluded by name)", () => {
+describe("the working name is gone from everything a reader can see (ledgers, GLOSSARY.md, docs/roadkeeper, docs/adr, data/verify-* and git history excluded by name)", () => {
   for (const [name, repo] of Object.entries(REPOS))
     it(`${name}: no tracked file outside the excluded history carries the working name`, () => {
       expect(listOffenders(repo)).toEqual([]);

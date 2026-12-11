@@ -4,7 +4,7 @@ import type { BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage, type CardLayout } from "../scripts/interview-page/interview-page.mjs";
 
 /**
- * Where the reader stands as s30 reads it — the card's top against the
+ * Where the reader stands as the question's landing reads it — the card's top against the
  * viewport, the header's height and the breath it keeps under itself, the
  * ledger, and what holds the focus — and the landing it checks that against.
  */

@@ -260,6 +260,6 @@ describe.skipIf(skipped !== null)("the set-aside line, walked", () => {
     expect(seen.after.state, "the answer did not lead to the verdict").toBe("results");
     expect(seen.afterRow.collapsed, "the panel is open, not folded to its summary row").toBe(true);
     expect(seen.afterRow.shown).toEqual([]);
-    expect(seen.shiftScore,"the summary row's line shifted the page").toBe(0);
+    expect(seen.shiftScore, "the summary row's line shifted the page").toBe(0);
   }, 180_000);
 });

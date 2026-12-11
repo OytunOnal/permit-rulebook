@@ -19,8 +19,8 @@ const isLinkedToAPathNotTaken = (s: RouteStatement, notTaken: ReadonlySet<string
 
 /**
  * The route as a card states it: without the preconditions linked to a path
- * the card's route did not take, which bind no reader of that card (#315,
- * ruling 5). The "Also required" block, the scope line's count and the source
+ * the card's route did not take, which bind no reader of that card. The
+ * "Also required" block, the scope line's count and the source
  * list all read it, so none of them states, counts or quotes an item the card
  * dropped.
  */
@@ -39,7 +39,7 @@ export function dropStatementsOfPathsNotTaken(route: Route, notTaken: ReadonlySe
  *
  * A precondition linked to a path (`path`) drops where that path is one the
  * card's route did not take (`notTaken`), and stays as written wherever no
- * path has decided: a not-yet row, or a page with no reader (#315, ruling 5).
+ * path has decided: a not-yet row, or a page with no reader.
  */
 export function drawPreconditions(screen: CardScreen, route: Route, notTaken: ReadonlySet<string> = new Set()): string {
   const { dataset, answers, glossary } = screen;
@@ -145,9 +145,8 @@ export function drawCarveOut(screen: CardScreen, route: Route): string {
  */
 export function drawScoped(route: Route, answers: Profile, href: string): string {
   // The scope line stands alone; the door is a line of its own under it, not
-  // a third item after a separator. Its look is a link about
-  // the route's, shared with the link to the authority's route page (#401,
-  // ruling 7).
+  // a third item after a separator. Its look is a link about the route's,
+  // shared with the link to the authority's route page.
   return `<div class="scoped">${escapeHtml(scopeLine(route, { reader: "answered", profile: answers }))}<a class="door route-link" href="${
     escapeAttribute(href)}">${escapeHtml(ROUTE_DOOR)}</a></div>`;
 }

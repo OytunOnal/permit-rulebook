@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRODUCT_NAME } from "../src/lib/copy/frame.js";
 import { NOT_FOUND_HEADLINE } from "../src/lib/copy/not-found.js";
 import { fileURLToPath } from "node:url";
-import { buildNotFoundPage } from "../src/lib/not-found.js";
+import { makeNotFoundPage } from "../src/lib/not-found.js";
 import { listCountryLinks } from "../src/lib/slug.js";
 import { resolveSiteUrl } from "../src/lib/site.js";
 import { drawFrameAlone, readStyle } from "./frame-alone.js";
@@ -12,14 +12,14 @@ import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { SHIPPED_DATASET } from "./shipped-dataset.js";
 
 /**
- * B4 — a wrong URL landed the visitor on GitHub's own error page.
+ * A wrong URL lands the visitor on this product's own error page.
  *
- * The isolated critique of 2026-09-08 requested `/nope-not-here` from the live
- * host and got a body titled "Page not found · GitHub Pages": another company's
- * branding, no masthead, no way back, nothing. A mistyped link, a shared link
- * that lost a character, a route slug that changed — every one of them ended
- * there. GitHub Pages serves `/404.html` for an unknown path if the site
- * carries one, so the fix is a page in this product's own design.
+ * Without one, `/nope-not-here` on the live host answers with a body titled
+ * "Page not found · GitHub Pages": another company's branding, no masthead, no
+ * way back, nothing. A mistyped link, a shared link that lost a character, a
+ * route slug that changed — every one of them ends there. GitHub Pages serves
+ * `/404.html` for an unknown path if the site carries one, so the site carries
+ * a page in this product's own design.
  *
  * Two halves, as with the browser checks: the page as it is generated, which
  * this suite can read without a build, and the file the build actually emits,
@@ -27,7 +27,7 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * so out loud, and CI may not skip it.
  */
 
-const page = buildNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const page = makeNotFoundPage(SHIPPED_DATASET, PINNED_WATCH_STATE);
 /** The frame's own stylesheet, the one every page built as a string opens with. */
 const frameSheet = readStyle(drawFrameAlone(SHIPPED_DATASET));
 /** The built error page, from the project's root, as GitHub Pages serves it. */

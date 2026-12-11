@@ -10,7 +10,7 @@ import { HELD_MODULE, VIEWPORTS, describeMeasured, readMeasured, skipped } from 
  * The first paint, measured the way the field measures it: the HTML on screen
  * before the script lands, because on a loopback the module arrives with the
  * HTML and Chrome paints once, so CLS reads 0. The server holds the module
- * back (s10), and here the HTML too.
+ * back, and here the HTML too.
  */
 
 /**

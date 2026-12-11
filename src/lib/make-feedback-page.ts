@@ -95,7 +95,7 @@ const COPY_ICON = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden
  * `state`. Nothing else about a reader's answers or the routes reaches
  * this render, which is what keeps the mail links constants.
  */
-export function buildFeedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
+export function makeFeedbackPage(dataset: Dataset, state: WatchState): BuiltPage {
   const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const title = `${FEEDBACK} · ${PRODUCT_NAME}`;
   const metaDescription = FEEDBACK_META_DESCRIPTION;

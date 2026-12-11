@@ -1,12 +1,12 @@
 import type { Dataset } from "permit-rulebook-data";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import {
-  drawFramedPage, buildInterviewFrame, type InterviewFrame, type PageInFrame,
+  drawFramedPage, makeInterviewFrame, type InterviewFrame, type PageInFrame,
 } from "../src/lib/frame/framed-page.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { datasetFactsReads } from "../src/lib/data-package.js";
-import { buildRoutePage } from "../src/lib/route-page/route-page.js";
+import { makeRoutePage } from "../src/lib/route-page/make-route-page.js";
 import { listRouteAddresses } from "../src/lib/slug.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 
@@ -25,7 +25,7 @@ export const drawFrameAlone = (dataset: Dataset, page: Partial<PageInFrame> = {}
 
 /** The interview page's frame, on the dataset's facts on the pinned watch state. */
 export const drawInterviewFrameAlone = (dataset: Dataset): InterviewFrame =>
-  buildInterviewFrame(dataset, reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE));
+  makeInterviewFrame(dataset, reckonDatasetFacts(datasetFactsReads, dataset, PINNED_WATCH_STATE));
 
 /** The part of `html` from `open` to the end of the first `close` after it. Throws, naming the tag, where either is missing. */
 function readPart(html: string, open: string, close: string): string {
@@ -58,6 +58,6 @@ export const readStyle = (html: string): string => readPart(html, "<style>", "</
  * about what those pages draw between them.
  */
 export function collectPagesRules(dataset: Dataset): string {
-  const pages = [buildRoutePage(dataset, listRouteAddresses(dataset)[0]!, PINNED_WATCH_STATE), buildCountryPages(dataset, PINNED_WATCH_STATE)[0]!, buildDataPage(dataset, PINNED_WATCH_STATE)];
+  const pages = [makeRoutePage(dataset, listRouteAddresses(dataset)[0]!, PINNED_WATCH_STATE), makeCountryPages(dataset, PINNED_WATCH_STATE)[0]!, makeDataPage(dataset, PINNED_WATCH_STATE)];
   return [...new Set(pages.flatMap((page) => readStyle(page.html).split("\n")))].join("\n");
 }

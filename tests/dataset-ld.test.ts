@@ -3,14 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import rawDataset from "permit-rulebook-data/data/dataset.json";
 import type { Dataset } from "permit-rulebook-data";
-import { drawDatasetLd } from "../src/lib/dataset-ld.js";
+import { drawDatasetLd } from "../src/lib/draw-dataset-ld.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
 import { datasetFactsReads } from "../src/lib/data-package.js";
 import { DATA_PATH } from "../src/lib/site.js";
 import { FLAG_READ_WITHIN, FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { LD_JSON_BLOCK, POLICY_TAG, drawHomeDocument } from "./reader-pages.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
 import { warnBuildNotTested, sayWhyNoBuild } from "./why-no-build.js";
@@ -62,7 +62,7 @@ function expectOnlyBuiltDownloads(): void {
 /**
  * The promise a crawler carries is the page's own: both sentences that say
  * how soon a flag is read compose that time from one constant, so neither
- * can move without the other (#62; Standards review of #64). The time is the
+ * can move without the other. The time is the
  * data repository's clock's, and is pinned with its source.
  */
 function expectThePagesFlagPromise(): void {
@@ -76,11 +76,10 @@ function expectThePagesFlagPromise(): void {
  * The coverage is the dataset's countries, each typed `Place` and not
  * `Country`. `Country` is the more precise schema.org type and a `Place` by
  * inheritance — and Google's Dataset parser drops it: `spatialCoverage` is
- * read as Text or as `{"@type": "Place"}` and nothing else, and every day
- * since 2026-09-11 Search Console reported the field as an invalid object
- * type (export of 2026-09-16, site #11). A type the only reader discards
- * carries the only geographic fact this block has, so the block says `Place`
- * and keeps the name as a name (s18).
+ * read as Text or as `{"@type": "Place"}` and nothing else, and Search
+ * Console reports any other as an invalid object type. A type the only
+ * reader discards would drop the only geographic fact this block has, so the
+ * block says `Place` and keeps the name as a name.
  */
 function expectTheCountriesAsPlaces(): void {
   const places = block.spatialCoverage as { "@type": string; name: string }[];
@@ -90,7 +89,7 @@ function expectTheCountriesAsPlaces(): void {
 
 /** Checks the drawn data page carries the block, and that it parses. */
 function expectTheBlockInTheDataPage(): void {
-  const html = buildDataPage(dataset, PINNED_WATCH_STATE).html;
+  const html = makeDataPage(dataset, PINNED_WATCH_STATE).html;
   const script = html.match(LD_JSON_BLOCK);
   expect(script, "the data page carries no Dataset block").not.toBeNull();
   JSON.parse(script![1]!);
@@ -115,8 +114,8 @@ function expectTheHomePagesPolicyOnTheDataPage(): void {
 function expectNoBlockOffTheDataPage(): void {
   const pages = {
     "/": drawHomeDocument(PINNED_WATCH_STATE),
-    "/germany": buildCountryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
-    "/germany/eu-blue-card-general": buildRoutePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
+    "/germany": makeCountryPages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany")!.html,
+    "/germany/eu-blue-card-general": makeRoutePages(dataset, PINNED_WATCH_STATE).find((p) => p.path === "/germany/eu-blue-card-general")!.html,
   };
   for (const [page, html] of Object.entries(pages))
     expect(html, page).not.toContain("application/ld+json");

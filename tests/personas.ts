@@ -46,7 +46,7 @@ export const PRIYA: Profile = {
   salary_eur_month: "band_4", nl_recent_grad: "no", top200_grad: "unknown",
 };
 
-/** Priya exploring all four countries (persona P2, s23): an Indian passport, no
+/** Priya exploring all four countries (persona P2): an Indian passport, no
  * offer, a degree whose recognition she does not know, one point short of the
  * Opportunity Card. Nothing is open, and there are steps that would change that. */
 export const PRIYA_EXPLORING_ALL: Profile = {
@@ -55,7 +55,7 @@ export const PRIYA_EXPLORING_ALL: Profile = {
   top200_grad: "unknown", funds_eur_month: "band_1", age_band: "u30", de_stay6m: "no", partner_ck: "no",
 };
 
-/** Deniz: Turkish engineer with a Berlin offer (persona P1, s23). An offer-holder. */
+/** Deniz: Turkish engineer with a Berlin offer (persona P1). An offer-holder. */
 export const DENIZ: Profile = {
   destination: "de", citizenship: "TR", situation: "offer", situation_country: "de", qualification: "degree",
   recognition_de: "unknown", occupation_shortage: "yes", occupation_it: "yes", experience_5y: "lt2", experience_7y: "3to5", german: "a1",
@@ -79,7 +79,7 @@ export const HOSTILE: Profile = {
   occupation_it: "yes", experience_5y: "2plus",
 };
 
-/** s20's finished reader: an offer in Germany, a Turkish passport, the band
+/** The finished reader: an offer in Germany, a Turkish passport, the band
  * just under the Blue Card line, every question the interview asks today
  * answered — a record that restores straight to a verdict. */
 export const FINISHED: Profile = {

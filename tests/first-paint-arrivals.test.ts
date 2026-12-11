@@ -15,18 +15,14 @@ import { arrivalReads } from "../src/lib/data-package.js";
 /**
  * The first paint, measured the way the field measures it.
  *
- * The counter's Core Web Vitals (Cloudflare, read 2026-09-10, bots excluded)
- * put Cumulative Layout Shift poor for 23% of samples while LCP and INP were
- * good for 100%, and named what moves: `#app` at 0.402 and the shared footer
- * at 0.414, against Google's "poor" line of 0.25. The page shipped
- * `<main id="main"></main>` empty and a 220 KB module drew the first question
- * into it afterwards; everything below moved down to make room.
+ * The field reads Cumulative Layout Shift from real visits, against Google's
+ * "poor" line of 0.25. A page that ships `<main id="main"></main>` empty and
+ * lets a 220 KB module draw the first question into it afterwards moves
+ * everything below down to make room: `#app` and the shared footer.
  *
- * No gate here could see it. On a loopback the module arrives with the HTML
- * and Chrome paints once, so CLS reads 0 — the defect only exists when the
- * HTML is on screen before the script lands. So this case asks the server to
- * hold the module back, which is the one thing the reproduction of 2026-09-15
- * had that the suite did not (s10).
+ * On a loopback the module arrives with the HTML and Chrome paints once, so
+ * CLS reads 0 — the defect only exists when the HTML is on screen before the
+ * script lands. So this case asks the server to hold the module back.
  *
  * What it asserts is four things, because the number alone is not the promise.
  * The number, on every arrival. WHICH nodes moved, because a 0.09 made
@@ -35,8 +31,7 @@ import { arrivalReads } from "../src/lib/data-package.js";
  * score cannot see a footer below the fold and the reader with a taller phone
  * can. And that the module leaves the built screen ALONE: rewriting identical
  * markup shifts nothing, so the number reads 0 whether the module skips the
- * write or repeats it, and only node identity tells the two apart (Spec and
- * Standards reviews, 2026-09-15).
+ * write or repeats it, and only node identity tells the two apart.
  *
  * The reader who comes back to a finished record is the one arrival a held
  * box cannot keep still: the routes carry the footer thousands of pixels in
@@ -70,14 +65,14 @@ const STAND_IN = {
   fresh: [], record: [RETURNING_LINE], link: [LINK_ARRIVAL_LINE], verdict: [RETURNING_LINE],
 } as const;
 /** The cover the pre-paint script writes for each reader — none for a fresh
- * visit, and `verdict` for a record that says it was finished (s22). */
+ * visit, and `verdict` for a record that says it was finished. */
 const COVER = { fresh: "", record: "record", link: "link", verdict: "verdict" } as const;
 
 /** Writes the arrival's record into the site's storage the way the product writes it, or takes the record off it. */
 async function seedTheStore(site: PageOnSite, arrival: Arrival): Promise<void> {
   const interview = new InterviewPage(site);
   // Seeded the way the product writes it: a record that reached a
-  // verdict carries the bit that says so (s22).
+  // verdict carries the bit that says so.
   if (arrival.record) {
     await interview.seed(arrival.record.answers, { history: [...arrival.record.history], done: arrival.shape === "verdict" });
     return;
@@ -126,11 +121,10 @@ function expectNothingMoves(screen: Screen, arrival: Arrival): void {
 
 /** Checks the box carried the reader's own cover and line, and question one only for a fresh visit. */
 function expectTheBoxSaysSomethingTrue(screen: Screen, arrival: Arrival): void {
-  // A returning reader was shown question one — a question they had
-  // already answered — until the module swapped it, every time they
-  // came back. Nothing untrue is ever on this screen (human's walk,
-  // 2026-09-15), so the box carries the reader's own line instead, and
-  // question one is covered for exactly those readers.
+  // Question one, to a returning reader, is a question they have
+  // already answered. Nothing untrue is ever on this screen, so the box
+  // carries the reader's own line instead, and question one is covered
+  // for exactly those readers.
   const painted = readPainted(screen, arrival);
   expect(painted.cover, `the pre-paint script wrote data-cover=${JSON.stringify(painted.cover)}`)
     .toBe(COVER[arrival.shape]);
@@ -219,7 +213,7 @@ function expectTheSameBoxForEveryQuestion(screen: Screen): void {
   // number instead would drift the first time the card changed.
   //
   // Everybody but the reader whose screen is a verdict: nothing the
-  // build painted below the eyebrow is theirs, and since s31 it takes
+  // build painted below the eyebrow is theirs, so it takes
   // no room — the box included — until the module draws the page they
   // came back to. Their line is under the eyebrow, not in a box.
   const questioned = ARRIVALS.filter((a) => a.shape !== "verdict");
@@ -253,15 +247,15 @@ function expectColdKeepsTheBuiltNode(screen: Screen): void {
 
 /** Checks the cold / ledger is open on a wide screen and folded on a narrow one. */
 function expectLedgerFitsTheWidth(screen: Screen): void {
-  // Which it is was decided 700 ms late until s10, and the cold page
-  // shifted by 0.008 when the module folded it (Spec review). It is
-  // decided in <head> now, before anything is painted.
+  // Open or folded is decided in <head>, before anything is painted: decided
+  // by the module, it would come 700 ms late, and the cold page would
+  // shift when the module folded it.
   const measured = readCold(screen);
   expect(measured.ledgerOpen, `the ledger came out ${measured.ledgerOpen ? "open" : "closed"}`)
     .toBe(screen.viewport.width >= WIDE_FROM_PX);
 }
 
-describe.skipIf(skipped !== null)("the page as it first paints is already the page (s10)", () => {
+describe.skipIf(skipped !== null)("the page as it first paints is already the page", () => {
   beforeAll(() => measureEveryArrival(), 600000);
 
   for (const screen of VIEWPORTS)
@@ -270,13 +264,13 @@ describe.skipIf(skipped !== null)("the page as it first paints is already the pa
         it(`${arrival.name}: nothing the reader did not ask for moves`, () => expectNothingMoves(screen, arrival));
         it(`${arrival.name}: the box says something true before the module lands`,
           () => expectTheBoxSaysSomethingTrue(screen, arrival));
-        it(`${arrival.name}: the resumed line is there exactly when the reader resumed (s20)`,
+        it(`${arrival.name}: the resumed line is there exactly when the reader resumed`,
           () => expectResumedLineExactlyOnResume(screen, arrival));
-        it(`${arrival.name}: lands on the screen the row names (s22)`, () => expectLandsOnItsScreen(screen, arrival));
+        it(`${arrival.name}: lands on the screen the row names`, () => expectLandsOnItsScreen(screen, arrival));
         it(`${arrival.name}: nothing above the box moves`, () => expectNothingAboveTheBoxMoves(screen, arrival));
-        it(`${arrival.name}: the footer takes room only once the reader's screen is drawn (#66)`,
+        it(`${arrival.name}: the footer takes room only once the reader's screen is drawn`,
           () => expectFooterRoomOnlyOnceDrawn(screen, arrival));
-        it(`${arrival.name}: the ledger's count is unseen until it is the reader's (#66)`,
+        it(`${arrival.name}: the ledger's count is unseen until it is the reader's`,
           () => expectCountUnseenUntilTheReaders(screen, arrival));
       }
 

@@ -4,8 +4,8 @@ import {
   drawReadRange, sayUnreadLabel,
 } from "../src/lib/copy/frame.js";
 import { listCountryLinks } from "../src/lib/slug.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
-import { buildDataPage } from "../src/lib/data-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
+import { makeDataPage } from "../src/lib/make-data-page.js";
 import { FRESHNESS_HUMAN_HAND } from "../src/lib/copy/data-page.js";
 import { DATA_PATH, FEEDBACK_PATH, NEW_NEED_URL, REPO_DATA, SPONSOR_URL, TRACKER_URL, resolveSiteUrl } from "../src/lib/site.js";
 import { reckonDatasetFacts } from "../src/lib/dataset-facts/reckon-dataset-facts.js";
@@ -67,7 +67,7 @@ function expectOneFooterOnEveryPage(pages: ReaderPage[]) {
   const reference = dropPermittedDifferences(readSiteFooter(drawFrameAlone(SHIPPED_DATASET)));
   for (const page of pages) {
     expect(() => readSiteFooter(page.html), `${page.where} has no site footer`).not.toThrow();
-    expect(dropPermittedDifferences(readSiteFooter(page.html)),`${page.where}'s footer differs from every other page's`).toBe(reference);
+    expect(dropPermittedDifferences(readSiteFooter(page.html)), `${page.where}'s footer differs from every other page's`).toBe(reference);
   }
 }
 
@@ -78,14 +78,14 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
     const footer = readSiteFooter(page.html);
     expect(footer, page.where).toContain('aria-current="page"');
   }
-  for (const route of buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
+  for (const route of makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE)) {
     const footer = readSiteFooter(route.html);
     expect(footer, route.path).toContain('aria-current="true"');
     // And the route's own JSON, which no other page may claim.
     expect(footer, route.path).toContain(ROUTE_AS_JSON);
     expect(footer, route.path).toContain(`href="${resolveSiteUrl(`${route.path}.json`)}"`);
   }
-  const routePaths = new Set(buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
+  const routePaths = new Set(makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => r.path));
   for (const page of pages.filter((p) => !routePaths.has(p.where)))
     expect(readSiteFooter(page.html), `${page.where} offers a route's JSON`).not.toContain(ROUTE_AS_JSON);
 }
@@ -94,7 +94,7 @@ function expectOnlyTheTwoDifferences(pages: ReaderPage[]) {
 function expectEveryFooterLinkResolves(pages: ReaderPage[]) {
   const inside = new Set([
     ...listCountryLinks(SHIPPED_DATASET).map((l) => resolveSiteUrl(l.path)),
-    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
+    resolveSiteUrl("/"), resolveSiteUrl(DATA_PATH), resolveSiteUrl(FEEDBACK_PATH), ...makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((r) => resolveSiteUrl(`${r.path}.json`)),
   ]);
   // The tracker's links live on /feedback/, where they are named as the option
   // for a reader with an account; the footer's own outbound links are the
@@ -128,8 +128,8 @@ function expectDataLineStatesTheReadSpan() {
   const footer = readSiteFooter(drawFrameAlone(SHIPPED_DATASET));
   expect(footer).toContain(`${READ_RANGE_OPENING}<b><time datetime="${read.oldest}">`);
   // "Re-read daily" is a claim, so the day it last happened is printed with
-  // it, from the watch's own state (devils-advocate, 2026-09-08) — and, on
-  // a day that run left a source unread, how many (s11).
+  // it, from the watch's own state — and, on a day that run left a source
+  // unread, how many.
   const state = readWatchDay();
   expect(readSeenText(footer), state.day).toContain(`${READ_DAILY} ${state.parenthesis}`);
   expect(state.run, "the watch has never recorded a run").toMatch(new RegExp(`^${ISO_DAY}$`));
@@ -318,7 +318,7 @@ async function expectNothingHeldWiderThanItsColumn() {
 describe.skipIf(skipped !== null)("the footer lays out where it says it does", () => {
   // The mock's own steps: three columns, two on the narrow side, one below 480. Measured
   // per page, because a count that depends on how wide the page happens to be
-  // is not a design (Spec review, 2026-09-08).
+  // is not a design.
   for (const [width, columns] of [[1100, 3], [WIDE_FROM_PX, 3], [WIDE_FROM_PX - 1, 2], [600, 2], [481, 2], [390, 1]] as const)
     it(`${columns} column${columns === 1 ? "" : "s"} at ${width} px`, () => expectFooterColumnsAt(width, columns), 180000);
 
@@ -332,7 +332,7 @@ describe.skipIf(skipped !== null)("the footer lays out where it says it does", (
  */
 describe("what the site says about the daily check is what the watch recorded", () => {
   it("the data page prints the watch's own last-run day", () => {
-    const html = buildDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
+    const html = makeDataPage(SHIPPED_DATASET, PINNED_WATCH_STATE).html;
     const run = reckonDatasetFacts(datasetFactsReads, SHIPPED_DATASET, PINNED_WATCH_STATE).watchRun.lastRun;
     expect(run, "the watch state carries no last_run").toMatch(new RegExp(`^${ISO_DAY}$`));
     expect(html).toContain(`${LAST_RUN} <b><time datetime="${run}">${run}</time></b>`);

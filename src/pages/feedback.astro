@@ -2,14 +2,14 @@
 // @level presentation
 // The watch's own record of its last run: the one input of this page that moves without a person.
 import watchState from "permit-rulebook-data/watch/state.json";
-import { buildFeedbackPage } from "../lib/feedback-page.js";
+import { makeFeedbackPage } from "../lib/make-feedback-page.js";
 import { dataset } from "../lib/valid-dataset.js";
 
 /**
  * `/feedback/` — one address, three kinds of mail, and the tracker beneath it
  * named. The header's word, the footer's row and the line under the verdict all
- * lead here (s13).
+ * lead here.
  */
-const { html } = buildFeedbackPage(dataset, watchState);
+const { html } = makeFeedbackPage(dataset, watchState);
 ---
 <Fragment set:html={html} />

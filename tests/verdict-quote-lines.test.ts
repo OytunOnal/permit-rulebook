@@ -5,7 +5,7 @@ import {
 } from "permit-rulebook-data";
 import { escapeHtml, escapeAttribute } from "../src/lib/escape-html.js";
 import { composeGlossedLearnLinkText, composeLinkLabel } from "../src/lib/quote.js";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { APPLIES_TO_YOU, DOES_NOT_APPLY_TO_YOU, sayPerPeriod } from "../src/lib/copy/verdict.js";
 import { findAuthorityRoutePageLinks } from "./authority-route-page-links.js";
 import { ALGERIAN, DUTCH_GRADUATE, PRIYA_EXPLORING_ALL } from "./personas.js";
@@ -42,14 +42,14 @@ function findQuoted(line: QuoteLine, candidates: Quoted[]): Quoted {
 function listLinesWithoutTheirSource(html: string, candidates: Quoted[], where: string): string[] {
   return listQuoteLines(html).flatMap((line) => {
     const { source_url } = findQuoted(line, candidates);
-    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText ===`${escapeHtml(composeLinkLabel(source_url))} &#8599;`;
+    const linksItsSource = line.href === escapeAttribute(source_url) && line.linkText === `${escapeHtml(composeLinkLabel(source_url))} &#8599;`;
     return linksItsSource ? [] : [`${where}: ${source_url} has ${line.href ?? "no link"}`];
   });
 }
 
 const findTopBand = (field: string): string => deriveBands(SHIPPED_DATASET, field).at(-1)!.id;
 
-/** The Algerian reader moved to France by their group: the transfer permit is closed to them (s8). */
+/** The Algerian reader moved to France by their group: the transfer permit is closed to them. */
 const TRANSFERRED_ALGERIAN: Profile = {
   ...ALGERIAN, situation: "ict", salary_eur_month: findTopBand("salary_eur_month"),
 };
@@ -153,7 +153,7 @@ describe(NOTICE_FOOT, () => {
     expect(withPage.length, "precondition: the readers draw a notice with a page of its own").toBeGreaterThan(0);
     for (const { notice, article } of withPage)
       expect(listFootLinks(article), notice.id).toEqual([
-        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(composeGlossedLearnLinkText(notice.learn!, createPageGlossary())) },
+        { href: escapeAttribute(notice.learn!.url), text: escapeHtml(composeGlossedLearnLinkText(notice.learn!, composePageGlossary())) },
       ]);
   });
 });
@@ -200,9 +200,9 @@ function listAuthorityLinkPlacementProblems(html: string, authorityRoutePageUrl:
 }
 
 // The title these cases sit under; each block below repeats it, so a block stays a short function.
-const AUTHORITY_LINK_STANDS_APART ="a route's link to its authority's route page stands apart from its quotes";
+const AUTHORITY_LINK_STANDS_APART = "a route's link to its authority's route page stands apart from its quotes";
 
-describe(AUTHORITY_LINK_STANDS_APART,() => {
+describe(AUTHORITY_LINK_STANDS_APART, () => {
   it("every full card, not-yet row and closed row carries one link to its authority's route page, in the copy's words, after its door or title and before its first quote line", () => {
     const offenders: string[] = [];
     const shapes = new Set<string>();

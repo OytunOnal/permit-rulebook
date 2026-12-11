@@ -60,11 +60,11 @@ export async function fetchLiveAnswerOverHttp(url, { byteCeiling, timeoutMs }) {
  * to 14,192 with no error at all. An answer that LIES about its encoding
  * declares nothing to refuse it by, and is caught by the digest.
  *
- * The declared length is checked against what was read: a backstop behind
- * undici's own enforcement, which throws first. It stays because it costs a
- * comparison, and the day undici's behaviour changes it is the line that
- * notices. Nothing here decides that a body is the right file — only its
- * digest does.
+ * The declared length is checked against what was read. On a body, undici's
+ * own enforcement throws first; on an answer whose status carries no body (a
+ * 304's length describes the 200 it stands for), fetch hands back nothing at
+ * all, and this comparison is the line that refuses it. Nothing here decides
+ * that a body is the right file — only its digest does.
  */
 async function readBodyWithin(response, limit) {
   const encoding = (response.headers.get("content-encoding") ?? "").trim().toLowerCase();

@@ -10,7 +10,7 @@
  * scroll the browser restores.
  */
 import { COUNTRY_SEARCH_IDS } from "../../../country-search/country-search.js";
-import type { Meeting } from "../../flow/interview-after.js";
+import type { Meeting } from "../../flow/step-interview.js";
 import type { DrawingSurface } from "./drawing-surface.js";
 
 /** The motion a scroll of ours makes: none for a reader who asked for none. */

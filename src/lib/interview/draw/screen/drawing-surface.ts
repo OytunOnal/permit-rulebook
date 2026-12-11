@@ -8,7 +8,7 @@ import type { Dataset, Question } from "permit-rulebook-data";
 import { WIDE_QUERY } from "../../../first-paint.js";
 import { STAMP_IDS } from "../../../identity.js";
 import { INTERVIEW_PAGE_IDS } from "../../../interview-page-ids.js";
-import type { Gesture } from "../../flow/interview-after.js";
+import type { Gesture } from "../../flow/step-interview.js";
 
 /** Where a drawn control's gesture goes. */
 export interface GestureHands {

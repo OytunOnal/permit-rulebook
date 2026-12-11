@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "../src/lib/copy/frame.js";
-import { buildCountryPage, buildCountryPages } from "../src/lib/country-page.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeCountryPage, makeCountryPages } from "../src/lib/make-country-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import { listBuiltPaths, listIndexedPaths, composeRobotsTxt, drawSitemapXml } from "../src/lib/sitemap.js";
 import { DATA_PATH, FEEDBACK_PATH, SITE_URL, composeAbsoluteUrl, resolveSiteUrl } from "../src/lib/site.js";
 import { listCountryAddresses, listCountryLinks, composeCountryPath } from "../src/lib/slug.js";
@@ -9,7 +9,7 @@ import { drawFrameAlone, readStyle } from "./frame-alone.js";
 import { dist, skipReason } from "./browser-walk.js";
 import { warnBuildNotTested } from "./why-no-build.js";
 import { PINNED_WATCH_STATE } from "./watch-state-at.js";
-import { buildInterviewPage } from "../src/lib/interview-page.js";
+import { makeInterviewPage } from "../src/lib/make-interview-page.js";
 import { ABBREVIATIONS } from "../src/lib/gloss.js";
 import {
   CLOSED_HEADING, NOTHING_OPEN_HEADLINE, OPEN_HEADING, RULES_MET, SHORT_ON_A_FIGURE_HEADING, STATUS_LABEL,
@@ -28,8 +28,8 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
  * page stops being linked.
  */
 
-const routes = buildRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
-const countries = buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const routes = makeRoutePages(SHIPPED_DATASET, PINNED_WATCH_STATE);
+const countries = makeCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE);
 
 /** The words a results screen rules with, its badges and section headings, as the verdict's copy writes them. */
 const VERDICT_WORDS = [
@@ -170,7 +170,7 @@ function expectHomeFooterRendersTheCountryLinks(): void {
   // Read off what the page's builder draws, not off how it is written: a page
   // that listed the four links by hand would pass a source grep and fail a
   // reader the day a fifth country lands.
-  const home = buildInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
+  const home = makeInterviewPage(SHIPPED_DATASET, PINNED_WATCH_STATE).body;
   const footer = home.slice(home.lastIndexOf("<footer"), home.lastIndexOf("</footer>"));
   expect(footer.length, "no footer in the home page").toBeGreaterThan(0);
   for (const link of listCountryLinks(SHIPPED_DATASET))
@@ -220,7 +220,7 @@ function expectCountryPagesHoldTheirParts(): void {
   expect(countries.length).toBe(SHIPPED_DATASET.countries.length);
   for (const address of listCountryAddresses(SHIPPED_DATASET)) {
     const country = address.country;
-    const page = buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
+    const page = makeCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE);
     const text = readCollapsedText(page.html);
     expect(page.path).toBe(composeCountryPath(country));
     // Every one of that country's routes, by name, with its one-line gist,
@@ -328,7 +328,7 @@ describe("a country page prints the section sign bare", () => {
       address.country.routes.filter((route) => route.name.includes("(§")).map((route) => ({ address, route })));
     expect(citing.length, "no route name carries a citation").toBeGreaterThan(0);
     for (const { address, route } of citing) {
-      const text = readCollapsedText(buildCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
+      const text = readCollapsedText(makeCountryPage(SHIPPED_DATASET, address, PINNED_WATCH_STATE).html);
       const cited = route.name.slice(0, route.name.lastIndexOf(")"));
       expect(bracketEnds.some((end) => text.includes(`${cited}${end}`)), route.name).toBe(true);
     }

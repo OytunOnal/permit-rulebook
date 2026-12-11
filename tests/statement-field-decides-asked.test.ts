@@ -58,13 +58,12 @@ const TRANSFEREE_FR: Profile = { destination: "fr", situation: "ict", citizenshi
 /**
  * A statement names the question that asks it.
  *
- * s19 read "asked" off a shared sentence: a precondition whose quote a
- * criterion of the same route quoted verbatim was rendered as answered. Three
- * more shared a sentence by containment, and the sentence would have decided
- * two of them wrongly — de-ict-card's six months with the company wraps the
- * situation gate's own quote, and a tenure is not what the situation question
- * asks. The dataset now types the decision on the statement (`field`), and
- * the card reads that and nothing else.
+ * "Asked" is never read off a shared sentence: statements share a sentence
+ * with a criterion by containment, and the sentence would decide some of them
+ * wrongly — de-ict-card's six months with the company wraps the situation
+ * gate's own quote, and a tenure is not what the situation question asks.
+ * The dataset types the decision on the statement (`field`), and the card
+ * reads that and nothing else.
  */
 describe("the card reads the statement's field, not its sentence", () => {
   it("de-researcher: the hosting agreement moves into the asked block, beside the research answer", () => {
@@ -167,7 +166,7 @@ function expectOnlyTheElevenDrawAskedBlocks(): void {
 }
 
 /** A transferee in Germany, every question the interview puts to them
- * answered, so the record restores straight to the verdict (s22). */
+ * answered, so the record restores straight to the verdict. */
 const transferee: Profile = { ...TRANSFEREE_DE, qualification: "none" };
 
 describe("the transferee's ICT card, from the verdict", () => {

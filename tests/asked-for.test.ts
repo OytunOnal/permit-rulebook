@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fieldOptions, type Profile } from "permit-rulebook-data";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { DESK, PHONE, type BrowserPage } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import {
@@ -102,7 +102,7 @@ async function measureLineGeometry(page: BrowserPage): Promise<LineGeometry | nu
 }
 
 // The title these cases have always sat under; every block below repeats it, so each case keeps its id.
-const THE_ASKED_FOR_LINE = "a question says which routes ask it: the asked-for line (#139)";
+const THE_ASKED_FOR_LINE = "a question says which routes ask it: the asked-for line";
 
 describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
   for (const field of ["funds_eur_month", "age_band"])
@@ -178,7 +178,7 @@ describe.skipIf(skipped !== null)(THE_ASKED_FOR_LINE, () => {
     expect(listNamedRoutes(seen.line)).toEqual([["de-chancenkarte", "DE"]]);
     // Each name the line marks reads as its card's name through the screen's
     // one memory of what it has explained, spent in the line's order.
-    const memory = createPageGlossary();
+    const memory = composePageGlossary();
     for (const { route, text } of seen.line.named)
       expect(text, route).toBe(memory.section(readCardName(route)));
     // This one cites no act, so the expansion leaves it as the card prints it

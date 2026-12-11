@@ -76,8 +76,9 @@ function readYearlyAmountAsked<T extends DataTypes>(answeredDataset: AnsweredDat
 }
 
 /** The route within reach with the smallest share of its amount still
- * missing (ruling 11 on #187); on a tie, the smaller amount, then the
- * dataset's order (ruling 29 on #310); none where no route is within reach. */
+ * missing, a share because it compares routes of any size; on a tie, the
+ * smaller amount, then the dataset's order, so the same answers always name
+ * the same route; none where no route is within reach. */
 function findNearestRouteWithinReach<T extends DataTypes>(answeredDataset: AnsweredDataset<T>, near: T["RouteResult"][]): string | null {
   const order = answeredDataset.dataset.countries.flatMap((country) => country.routes.map((route) => route.id));
   const ranked = near
@@ -92,7 +93,7 @@ function findNearestRouteWithinReach<T extends DataTypes>(answeredDataset: Answe
 /** The headline's kind with nothing open, none unsettled and none within
  * reach. With steps, the step worth naming is the first the list offers —
  * an arranged answer or the job offer line is no step, so neither is
- * counted or named (#175); with neither, nothing open, pointing at country
+ * counted or named; with neither, nothing open, pointing at country
  * sections only where there are some. */
 function reckonStepsOrNothingOpenHeadline<T extends DataTypes>(compared: Compared<T>): HeadlineLayout<T> {
   const nearest = findNearestStep(compared.steps);
@@ -106,8 +107,8 @@ function reckonStepsOrNothingOpenHeadline<T extends DataTypes>(compared: Compare
  * the country the reader named at question 3 — in place of the
  * zero-open headlines. Nothing open otherwise, unsettled routes: their rules
  * met under an open question is not "nothing open", and they lead
- * whatever else is on screen, the route nearest within reach second (ruling
- * 12 on #187). Something open: the open routes, and that nearest route.
+ * whatever else is on screen, the route nearest within reach second.
+ * Something open: the open routes, and that nearest route.
  */
 export function reckonHeadline<T extends DataTypes>(headlineReads: HeadlineReads<T>, compared: Compared<T>): HeadlineLayout<T> {
   const { whole } = compared;

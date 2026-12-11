@@ -15,7 +15,7 @@
  * The browser is a port, so the rule is tested in Node against a history in
  * memory; `browser-history.ts` is the adapter over `window.history`.
  */
-import { makeEntryState, readFirstHeldStep, readEntry } from "./list/entry-state.js";
+import { makeEntryState, readFirstHeldStep, readEntry } from "./list/make-entry-state.js";
 import {
   clampStep, makeEmptyHistory, findHeldStepBehind, rebuildHistory, recordAdvance, recordInPlace, findScreenAt,
   type HistoryWrite, type RecordedScreen, type ScreenHistory,

@@ -36,7 +36,7 @@ import { drawRulesReadStampPair } from "./identity.js";
  */
 
 /** The 404, its stamp and its footer from `state`'s reckoning of the dataset's facts; it has no description, as it has no link preview. */
-export function buildNotFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPage, "description"> {
+export function makeNotFoundPage(dataset: Dataset, state: WatchState): Omit<BuiltPage, "description"> {
   const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const title = NOT_FOUND_TITLE;
   const read = facts.readRange.newest;

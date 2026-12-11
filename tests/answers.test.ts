@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "permit-rulebook-data";
-import { createPageGlossary } from "../src/lib/gloss.js";
+import { composePageGlossary } from "../src/lib/gloss.js";
 import { replayRecord } from "../src/lib/arrival.js";
 import { readPlainText } from "./text-of.js";
 import { PAINTED_AS_COMPOSED, listEveryDrawnRoute, composePaintedAsComposedScript, composeVerdictFor } from "./verdict-cards.js";
@@ -10,15 +10,14 @@ import { SHIPPED_DATASET } from "./shipped-dataset.js";
 import { arrivalReads } from "../src/lib/data-package.js";
 
 /**
- * Two things the interview did not do, walked in a browser.
+ * Two things the interview does, walked in a browser.
  *
- * The help for "German recognition" arrived three screens after the question,
- * on a result card that had already assumed an answer (isolated v1-gate
- * critique, 2026-09-08, F13) — the reader was made to guess, then told where
- * she could have looked.
+ * The help for "German recognition" stands at the question, not three screens
+ * later on a result card that has already assumed an answer — there the reader
+ * is made to guess, then told where she could have looked.
  *
- * And a verdict arrived on two answers that cannot both be true, with both of
- * them in the sidebar and nothing on the screen noticing (F7).
+ * And a verdict on two answers that cannot both be true says so on the
+ * screen, not only in the sidebar that holds both.
  */
 
 /** The critique's own hostile walk: no qualification, and a degree from a
@@ -65,7 +64,7 @@ async function expectLookupAtTheRecognitionQuestion() {
     const interview = new InterviewPage(site);
     // Answered up to the German recognition question, and no further — with
     // a real passport, since the record keeps only answers a question
-    // offers (s25) and the class the rules reason with was never one.
+    // offers, and the class the rules reason with is not one.
     await interview.seed({
       destination: "de", citizenship: "IN", situation: "offer",
       qualification: "degree", occupation_shortage: "yes",
@@ -77,9 +76,9 @@ async function expectLookupAtTheRecognitionQuestion() {
     { question: string; help: string | null; href: string | null };
 
   const recognition = SHIPPED_DATASET.fields.find((f) => f.id === "recognition_de")!;
-  expect(seen.question).toContain(createPageGlossary().prose(recognition.label));
+  expect(seen.question).toContain(composePageGlossary().prose(recognition.label));
   expect(seen.help, "the question offers no way to find the answer out").toBeTruthy();
-  expect(seen.help!).toContain(createPageGlossary().prose(recognition.learn!.label));
+  expect(seen.help!).toContain(composePageGlossary().prose(recognition.learn!.label));
   expect(seen.href).toBe(recognition.learn!.url);
 }
 
@@ -107,14 +106,11 @@ async function expectClashPaintedAsComposed() {
 }
 
 /**
- * The interview used to print "§" here — the shortage question's help cited
- * § 18g AufenthG — and glossed it on first use (Spec review, 2026-09-08),
- * so the link read "§ 18g AufenthG (§ = section; AufenthG = the Residence
- * Act) lists …": an explainer inside a link, underlined end to end (the
- * human's walk, 2026-09-17). The help is a link, and a link says what the
- * reader does there in the data's own words, with no citation in it (s28);
- * its other shorthand is explained on first use like the rest of the card
- * (#151, ruling 8).
+ * The shortage question's help is a link, and a link says what the reader
+ * does there in the data's own words, with no citation in it: a cited
+ * "§ 18g AufenthG", glossed on first use, would put an explainer inside the
+ * link, underlined end to end. Its other shorthand is explained on first use
+ * like the rest of the card.
  */
 async function expectShortageHelpInTheDatasetsWords() {
   const seen = await walkBuiltSite(async (site) => {
@@ -133,14 +129,14 @@ async function expectShortageHelpInTheDatasetsWords() {
     { question: string; help: string | null; href: string | null };
 
   const shortage = SHIPPED_DATASET.fields.find((f) => f.id === "occupation_shortage")!;
-  expect(seen.question).toContain(createPageGlossary().prose(shortage.label));
+  expect(seen.question).toContain(composePageGlossary().prose(shortage.label));
   expect(seen.help, "the shortage question offers no help at all").toBeTruthy();
   // The link's text is the label as the data wrote it, whole, glossed on
   // the card's memory: nothing above it on the card uses its shorthand.
   const door = shortage.learn!;
-  expect(seen.help!).toContain(createPageGlossary().prose(door.label));
+  expect(seen.help!).toContain(composePageGlossary().prose(door.label));
   // And no act was explained into it: no citation to explain.
-  expect(seen.help!).not.toContain(createPageGlossary().prose("AufenthG"));
+  expect(seen.help!).not.toContain(composePageGlossary().prose("AufenthG"));
 }
 
 describe.skipIf(skipped !== null)("the interview helps where it asks", () => {

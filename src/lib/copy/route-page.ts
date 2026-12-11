@@ -26,7 +26,7 @@ export const ROUTE_TAGLINE = "The rules, quoted and dated:";
  * sentence; `countryOpening` its possessive where it opens one ("The
  * Netherlands'"); `asks` the route's first few conditions, joined.
  */
-export const sayWhoRoutesAreForLine =(country: string): string => `This page is for people who need a permit to work in ${country}.`;
+export const sayWhoRoutesAreForLine = (country: string): string => `This page is for people who need a permit to work in ${country}.`;
 export const sayAlsoInHeading = (country: string): string => `Also in ${country}`;
 export const sayAskedRouteDescription = (countryOpening: string, routeName: string, asks: string): string =>
   `${countryOpening} ${routeName}: ${asks} — every value quoted from its official page with the date it was read.`;

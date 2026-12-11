@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { deriveQuestions, type Profile } from "permit-rulebook-data";
-import { buildCountryPages } from "../src/lib/country-page.js";
-import { ABBREVIATIONS, createPageGlossary } from "../src/lib/gloss.js";
+import { makeCountryPages } from "../src/lib/make-country-page.js";
+import { ABBREVIATIONS, composePageGlossary } from "../src/lib/gloss.js";
 import { drawQuestionCard } from "../src/lib/interview-screen/interview-screen.js";
-import { buildRoutePages } from "../src/lib/route-page/route-page.js";
+import { makeRoutePages } from "../src/lib/route-page/make-route-page.js";
 import type { PageOnSite } from "../scripts/browser/browser.mjs";
 import { InterviewPage } from "../scripts/interview-page/interview-page.mjs";
 import { skipReason, warnNotWalked, walkBuiltSite } from "./browser-walk.js";
@@ -95,10 +95,10 @@ function listBreaches(page: Page): string[] {
 
 /** Every page the build draws from the shipped dataset with no reader on it. */
 const READERLESS: Page[] = [
-  ...buildRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => readMarkupPage(p.path, p.html)),
-  ...buildCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => readMarkupPage(p.path, p.html)),
+  ...makeRoutePages(SHIPPED_DATASET, composeWatchState("1970-01-01")).map((p) => readMarkupPage(p.path, p.html)),
+  ...makeCountryPages(SHIPPED_DATASET, PINNED_WATCH_STATE).map((p) => readMarkupPage(p.path, p.html)),
   ...deriveQuestions(SHIPPED_DATASET).map((question) => readMarkupPage(`question ${question.field}`, drawQuestionCard({
-    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: createPageGlossary(),
+    dataset: SHIPPED_DATASET, question, answers: {}, asked: [], editing: null, total: 10, glossary: composePageGlossary(),
   }))),
 ];
 
@@ -106,7 +106,7 @@ const READERLESS: Page[] = [
 const ADDED_BY_151 = ["MVV", "IELTS", "Schengen", "ISCO-08"];
 
 describe("shorthand is explained on first use, on every page", () => {
-  it("the four names #151 adds are on the gloss list, and each is met on a page the walk draws", () => {
+  it("MVV, IELTS, Schengen and ISCO-08 are on the gloss list, and each is met on a page the walk draws", () => {
     expect(ABBREVIATIONS.map(([token]) => token)).toEqual(expect.arrayContaining(ADDED_BY_151));
     for (const token of ADDED_BY_151)
       expect(READERLESS.some((p) => new RegExp(`\\b${escapeForRegExp(token)}\\b`).test(p.prose)), `${token} is on no page`).toBe(true);

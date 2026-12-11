@@ -6,7 +6,7 @@ import {
 } from "permit-rulebook-data";
 // One module explains an abbreviation, so the route page and the results card
 // say the same words for the same token.
-import { type Glossary, createPageGlossary } from "../gloss.js";
+import { type Glossary, composePageGlossary } from "../gloss.js";
 // One set of elements for the identity the shared CSS places.
 import { drawRulesReadStampPair } from "../identity.js";
 import { drawFramedPage, type BuiltPage } from "../frame/framed-page.js";
@@ -38,8 +38,8 @@ import { composeGist, composeWhoRoutesAreForSentence } from "../route-lines.js";
 import { drawAuthorityRoutePageLink } from "../quote.js";
 import { drawNoticeSection } from "./blocks/notices.js";
 import { drawAnswerBlock } from "./blocks/route-figure.js";
-import { drawRuleCard, type RulePage } from "./blocks/rule-card.js";
-import { drawStatedBlocks } from "./blocks/stated-blocks.js";
+import { drawRuleCard, type RulePage } from "./blocks/draw-rule-card.js";
+import { drawStatedBlocks } from "./blocks/draw-stated-blocks.js";
 import { composeTapMinClassAttribute } from "../tap.js";
 import ROUTE_PAGE_RULES from "./route-page.css?raw";
 
@@ -121,7 +121,7 @@ function composeRouteDescription(dataset: Dataset, address: RouteAddress, printe
  * page that cannot change by itself. A render about another run is
  * handed a copy of the state that carries that run.
  */
-export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
+export function makeRoutePage(dataset: Dataset, address: RouteAddress, state: WatchState): RoutePage {
   const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
   const { country, route } = address;
   const routeFacts = findRouteFacts(facts, route);
@@ -136,7 +136,7 @@ export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: W
   // the reader has met the symbol before or not. The trail
   // above it repeats the name for navigation and is not a use; a neighbouring
   // route's name is a cross-reference and keeps the short form.
-  const glossary = createPageGlossary();
+  const glossary = composePageGlossary();
   const page: RulePage = { dataset, country, route, glossary };
   const content = `${drawRouteMasthead(page, read)}
 
@@ -148,12 +148,12 @@ export function buildRoutePage(dataset: Dataset, address: RouteAddress, state: W
     title, meta: { description: metaDescription, path, kind: "article" }, css: ROUTE_PAGE_RULES, facts, content,
     place: { countryPath: composeCountryPath(country), current: "true", jsonPath, checkPath: composeCountryCheckPath(country) },
   });
-  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: buildRouteRecord(dataset, address, read) };
+  return { path, jsonPath, title, description: metaDescription, readDate: read, html, json: makeRouteRecord(dataset, address, read) };
 }
 
 /** Every route page this dataset produces. 23 at launch. */
-export function buildRoutePages(dataset: Dataset, state: WatchState): RoutePage[] {
-  return listRouteAddresses(dataset).map((a) => buildRoutePage(dataset, a, state));
+export function makeRoutePages(dataset: Dataset, state: WatchState): RoutePage[] {
+  return listRouteAddresses(dataset).map((a) => makeRoutePage(dataset, a, state));
 }
 
 /** The masthead: the route's name, the tagline, the lede, the link to the
@@ -240,7 +240,7 @@ ${drawNeighbours(country, route, glossary)}
 }
 
 /** The route as the dataset holds it, plus where it came from: what the data door hands over. */
-function buildRouteRecord(dataset: Dataset, address: RouteAddress, read: string): Record<string, unknown> {
+function makeRouteRecord(dataset: Dataset, address: RouteAddress, read: string): Record<string, unknown> {
   const { country, route } = address;
   return {
     country: { code: country.code, name: country.name },

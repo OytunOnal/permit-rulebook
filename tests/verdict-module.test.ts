@@ -46,7 +46,7 @@ function listWholeCards(answers: Profile): string[] {
     .flatMap((g) => listDrawnRoutes(verdict, g).map((c) => c.html));
 }
 
-describe("drawVerdict's cards — the badge's one home (#95; ruling 10 on #55)", () => {
+describe("drawVerdict's cards — the badge's one home", () => {
   it("on the one-country layout a card's first line is the country's chip and the badge, above the title", () => {
     const cards = listWholeCards(DUTCH_JOB_OFFER);
     expect(cards.length, "precondition: whole cards on the verdict").toBeGreaterThan(0);

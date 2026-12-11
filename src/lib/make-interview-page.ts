@@ -17,7 +17,7 @@ import { FIRST_PAINT_SCRIPT, FIRST_PAINT_STYLE } from "./first-paint.js";
 // preview, the header, the footer, the menu script and the counter's tag every
 // other page wears (#142), and the pair,
 // its stamp on the dataset's newest read day (#384).
-import { buildInterviewFrame, type InterviewFrame } from "./frame/framed-page.js";
+import { makeInterviewFrame, type InterviewFrame } from "./frame/framed-page.js";
 // The product's own words, in one place: the name, the tagline and the
 // disclaimer are said here, on 23 route pages and in both READMEs (decision 9).
 import { HOME_TITLE, TAGLINE } from "./copy/frame.js";
@@ -43,10 +43,10 @@ export interface InterviewDocument {
  * the watch's state the page is built on: the live one, which is what the
  * build does, or a frozen copy, so a render is about the run it is handed.
  */
-export function buildInterviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
+export function makeInterviewPage(dataset: Dataset, state: WatchState): InterviewDocument {
   // The dataset's facts, reckoned once for the page: the stamp's, the footer's and the preview's.
   const facts = reckonDatasetFacts(datasetFactsReads, dataset, state);
-  const frame = buildInterviewFrame(dataset, facts);
+  const frame = makeInterviewFrame(dataset, facts);
   return {
     head: drawInterviewHead(frame),
     body: drawInterviewBody(dataset, frame),
@@ -117,7 +117,7 @@ function drawBoxAndLedger(dataset: Dataset): string {
       One live region for the whole screen, created empty and filled after the
       render that has something to say. A region inserted with its text already
       in it is not reliably announced, and a second one created inside a card
-      dies with that card (Standards and Spec reviews, 2026-09-08).
+      dies with that card.
     -->`
     + `<p class="visually-hidden" id="${escapeAttribute(INTERVIEW_PAGE_IDS.status)}" role="status" aria-live="polite"></p>${
       drawFirstLedger(dataset, firstQuestions[0])}</div>`;

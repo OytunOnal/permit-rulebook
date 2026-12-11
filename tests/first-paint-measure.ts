@@ -21,13 +21,12 @@ const DELAY_JS_MS = 700;
 export const HELD_MODULE = { folder: dist, delayJsMs: DELAY_JS_MS };
 
 /**
- * Four screens, because the defect hid in them. At 390x844 the footer is below
- * the fold on every arrival and its movement costs nothing; at 390x1400 the
- * same page moved it 44 to 140 px in plain sight. A gate that measured only the
- * short phone would have called a moving footer fixed (Spec review,
- * 2026-09-15). The desktop rows are where the ledger is a panel rather than a
- * disclosure, which is the other decision the module used to take after the
- * page had painted; at 1280x800 the footer is in view as well (#66).
+ * Four screens, because a defect can hide in any one. At 390x844 the footer is
+ * below the fold on every arrival and its movement costs nothing; at 390x1400
+ * the same move is in plain sight. A gate that measured only the short phone
+ * would call a moving footer fixed. The desktop rows are where the ledger is a
+ * panel rather than a disclosure, the other decision that must not wait until
+ * the page has painted; at 1280x800 the footer is in view as well.
  */
 export const VIEWPORTS = [
   { name: "390x844", viewport: { width: 390, height: 844 }, mobile: true },
@@ -71,7 +70,7 @@ export interface Measured {
    * in pixels, signed; null when the first paint gave it no room. The
    * footer's travel is a requirement of its own, and the aggregate hides
    * it: at 390x844 the footer is off the bottom of the screen and can
-   * move 140 px for nothing (Spec review, 2026-09-15). */
+   * move 140 px for nothing. */
   footMoved: number | null;
   /**
    * The masthead's promise, in pixels. It is the direct cause of every shift
@@ -85,10 +84,10 @@ export interface Measured {
   /** Whether the module drew the resumed line over the question or the
    * verdict — the one thing a returning reader's screen carries that the first
    * paint could not hold room for, so the record arrivals are measured with it
-   * there (s20, #56). */
+   * there. */
   resumed: boolean;
   /** The screen the module drew — `questions` or `results` — so a row that
-   * names a verdict is proven to be measuring one (s22). */
+   * names a verdict is proven to be measuring one. */
   state: string;
 }
 
@@ -116,10 +115,9 @@ export const describeMeasured = (m: Measured) =>
  * It holds the card's node by reference, never by marking it: an attribute
  * would change what the box serialises to, and the skip this exists to prove
  * is a comparison of exactly that. And it reads what a reader actually sees in
- * the box, because from s10's second round the built page carries question one
- * AND the two lines that stand in for it, and which of the three shows is the
- * stylesheet's answer to a cover — not something the built HTML can be read for
- * (human's walk, 2026-09-15). The question is read by the interview's own
+ * the box, because the built page carries question one AND the two lines
+ * that stand in for it, and which of the three shows is the stylesheet's
+ * answer to a cover — not something the built HTML can be read for. The question is read by the interview's own
  * `readScreen`, in the same moment, the module still held.
  */
 export async function readAtFirstPaint(page: BrowserPage): Promise<AtFirstPaint> {
@@ -129,7 +127,7 @@ export async function readAtFirstPaint(page: BrowserPage): Promise<AtFirstPaint>
 }
 
 /** What is on the screen at the first paint, its question aside: the expression the read evaluates. */
-const AT_FIRST_PAINT =`(${readBuiltPaint})()`;
+const AT_FIRST_PAINT = `(${readBuiltPaint})()`;
 
 /** In the page: what is on the screen at the first paint, its question aside, as JSON, with the box's node and the
  * footer's top left on the window for the read once the module has drawn. */
@@ -159,13 +157,13 @@ export interface AtFirstPaint {
   cover: string;
   /** The box the reader meets, in pixels. It is the same box whichever line is
    * in it: the stand-in sits OVER the question card rather than in place of
-   * it, so the card holds the height open (s10). Zero for the reader owed a
-   * verdict, whose box takes no room until the module draws (s31). */
+   * it, so the card holds the height open. Zero for the reader owed a
+   * verdict, whose box takes no room until the module draws. */
   box: number;
   /** Question one's label, if a reader can read it; empty if it is covered. */
   question: string;
   /** The line standing in for it, if any — in the box, or under the eyebrow
-   * for the reader owed a verdict (s31). Never more than one. */
+   * for the reader owed a verdict. Never more than one. */
   standIn: string[];
   /** Whether the footer takes any room on the page yet. */
   footBox: boolean;
@@ -178,8 +176,7 @@ export interface AtFirstPaint {
 /**
  * Every way a reader's first screen can differ from the one the build drew.
  * All seven are measured at all four viewports. `shape` is the reader the
- * pre-paint script names — `fresh`, `link`, `record` or, since s22, `verdict`
- * — and the stand-in and the cover are asserted from it.
+ * pre-paint script names — `fresh`, `link`, `record` or `verdict` — and the stand-in and the cover are asserted from it.
  */
 export const ARRIVALS = [
   { name: "/ cold, with no record", path: "/", record: null, shape: "fresh" },
@@ -230,7 +227,7 @@ export const ARRIVALS = [
  * Which screen each arrival lands on once the module has drawn it. Said per
  * row rather than derived, so a seed the interview has stopped accepting turns
  * the row red instead of quietly measuring a question screen under a verdict's
- * name (s22).
+ * name.
  */
 export const LANDS_ON: Record<(typeof ARRIVALS)[number]["name"], "questions" | "results"> = {
   "/ cold, with no record": "questions",

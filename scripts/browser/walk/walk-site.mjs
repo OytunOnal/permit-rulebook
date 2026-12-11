@@ -1,6 +1,6 @@
 // @level infrastructure
 import { serve } from "../static-server/static-server.mjs";
-import { composeAbsoluteUrl, readSiteBase } from "../../site-base.mjs";
+import { composeAbsoluteUrl, readSiteBase } from "../../read-site-base.mjs";
 import { openBrowser } from "./open-browser/open-browser.mjs";
 
 export { DESK, PHONE } from "./screens/screens.mjs";
