@@ -207,7 +207,6 @@
    "files": [
     "src/lib/dataset-facts/dataset-wide/dataset-counts.ts",
     "src/lib/dataset-facts/dataset-wide/read-range.ts",
-    "src/lib/dataset-facts/dataset-wide/watch-run.ts",
     "src/lib/dataset-facts/per-page/reckon-route-facts.ts",
     "src/lib/dataset-facts/reckon-dataset-facts.ts"
    ]
@@ -535,7 +534,6 @@
   "src/lib/data-page.ts": "presentation",
   "src/lib/dataset-facts/dataset-wide/dataset-counts.ts": "application",
   "src/lib/dataset-facts/dataset-wide/read-range.ts": "application",
-  "src/lib/dataset-facts/dataset-wide/watch-run.ts": "application",
   "src/lib/dataset-facts/per-page/reckon-route-facts.ts": "application",
   "src/lib/dataset-facts/reckon-dataset-facts.ts": "application",
   "src/lib/dataset-ld.ts": "presentation",
@@ -1863,16 +1861,6 @@
   {
    "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
    "to": "src/lib/dataset-facts/dataset-wide/read-range.ts",
-   "kind": "type-only"
-  },
-  {
-   "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "to": "src/lib/dataset-facts/dataset-wide/watch-run.ts",
-   "kind": "dependency"
-  },
-  {
-   "from": "src/lib/dataset-facts/reckon-dataset-facts.ts",
-   "to": "src/lib/dataset-facts/dataset-wide/watch-run.ts",
    "kind": "type-only"
   },
   {
@@ -9513,6 +9501,11 @@
   "src/lib/country-search/country-search.ts": [],
   "src/lib/dataset-facts/reckon-dataset-facts.ts": [
    {
+    "name": "WatchRun",
+    "kind": "type",
+    "exported": true
+   },
+   {
     "name": "CountryFacts",
     "kind": "type",
     "exported": true
@@ -9526,6 +9519,11 @@
     "name": "reckonDatasetFacts",
     "kind": "fn",
     "exported": true
+   },
+   {
+    "name": "watchRunOf",
+    "kind": "fn",
+    "exported": false
    },
    {
     "name": "valueReadDaysOf",
@@ -14172,5 +14170,5 @@
   "src/pages/status.astro",
   "vitest.config.ts"
  ],
- "digest": "6da22cfd59cc5fb99c31adb69bfc9bb31d9b191f141be62e1622f0b1821bba29"
+ "digest": "6df8322c5d19e6bae815c4d640fcc6ccbfbf92b83d83285a42164c4bf5122cb0"
 }

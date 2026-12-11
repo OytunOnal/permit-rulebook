@@ -15,19 +15,33 @@
  * plain Node with no build step, reaches it as the site and the suite do.
  */
 import {
-  noticeSources, routeProvenance, type Country, type Dataset, type Route, type WatchState,
+  noticeSources, routeProvenance, unreadSources,
+  type Country, type Dataset, type Route, type UnreadSource, type WatchState,
 } from "permit-rulebook-data";
 import {
   datasetCountsOf, routeCountsOf, type DatasetCounts, type RouteCounts,
 } from "./dataset-wide/dataset-counts.ts";
 import { newestDayOf, readRangeOf, type ReadRange } from "./dataset-wide/read-range.ts";
-import { watchRunOf, type WatchRun } from "./dataset-wide/watch-run.ts";
 import { reckonRouteFacts, type RouteFacts } from "./per-page/reckon-route-facts.ts";
 
 export type { DatasetCounts, RouteCounts } from "./dataset-wide/dataset-counts.ts";
 export type { ReadRange } from "./dataset-wide/read-range.ts";
-export type { WatchRun } from "./dataset-wide/watch-run.ts";
 export type { PrintedCard, PrintedQuotes, RouteFacts, RuleCardKind } from "./per-page/reckon-route-facts.ts";
+
+/**
+ * The watch's last run as a page prints it: its day, and the sources it could
+ * not read.
+ *
+ * The day is the one date on this site that moves without a person: every run
+ * of the watch writes it, changed or not. The newest `retrieved_at` only a
+ * person writes, so this is the one printed beside "re-read daily"
+ * (devils-advocate, 2026-09-08).
+ */
+export interface WatchRun {
+  /** The day the watch last ran — empty where it never has. */
+  lastRun: string;
+  unread: UnreadSource[];
+}
 
 /** What a country page prints about its country. */
 export interface CountryFacts {
@@ -75,6 +89,15 @@ export function reckonDatasetFacts(dataset: Dataset, watchState: WatchState): Da
     }])),
     routes,
   };
+}
+
+/**
+ * The run `state` records: its day, and the sources that pass could not read,
+ * of the ones a reader is looking at. A render about another run is handed a
+ * state that carries that run (#382, ruling 22).
+ */
+function watchRunOf(dataset: Dataset, state: WatchState): WatchRun {
+  return { lastRun: state.last_run ?? "", unread: unreadSources(dataset, state) };
 }
 
 /** The day every value in the dataset was read on. */
